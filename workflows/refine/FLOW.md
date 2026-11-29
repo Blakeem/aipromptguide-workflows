@@ -93,25 +93,25 @@ flowchart TD
 | BLOCKED (the folded plan file no longer parses - every later consumer reads it) | the plan file stops parsing after the fold | derived |
 | BLOCKED (the plan editor returned nothing - it was skipped or died and may have partly edited the plan file) | the plan editor dies | derived |
 | BLOCKED (the run was launched inside a user turn, so the harness relayed that message to every agent) | the plan critic reports a user request relayed into its context | derived |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 29) |
-| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 32) |
-| throw: args.root is required | args.root is missing | throw (line 37) |
-| throw: args.planPath is required | args.planPath is missing | throw (line 43) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 49) |
-| throw: Invalid numeric arg | maxRounds is not a number | throw (line 62) |
-| throw: Retired arg | args.priorRounds is set | throw (line 74) |
-| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 83) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 101) |
-| throw: Unknown role key in a role map | models carries a key outside critic \| editor | throw (line 106) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 109) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside critic \| editor, or maps one to a blank name | throw (line 123) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 140) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 158) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 177) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 193) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 202) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 232) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 529) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 30) |
+| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 33) |
+| throw: args.root is required | args.root is missing | throw (line 38) |
+| throw: args.planPath is required | args.planPath is missing | throw (line 44) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 50) |
+| throw: Invalid numeric arg | maxRounds is not a number | throw (line 63) |
+| throw: Retired arg | args.priorRounds is set | throw (line 75) |
+| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 84) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 102) |
+| throw: Unknown role key in a role map | models carries a key outside critic \| editor | throw (line 107) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 110) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside critic \| editor, or maps one to a blank name | throw (line 124) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 141) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 159) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 178) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 194) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 203) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 233) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 530) |
 
 ## Coverage
 

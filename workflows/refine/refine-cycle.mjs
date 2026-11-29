@@ -7,6 +7,7 @@ export const meta = {
     { title: 'Fold', detail: 'Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch\'s confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user\'s choice to NEEDS-USER.md, and re-runs the plan-block tool to prove the file still parses.' },
   ],
 };
+// Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
 
 // =============================================================================
 // Config - everything plan-specific arrives via args so the engine stays general.
