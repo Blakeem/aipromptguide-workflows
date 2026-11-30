@@ -1,6 +1,7 @@
 // Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/, workflows/investigate/src/roles/,
-// workflows/brainstorm/src/roles/, workflows/docs/src/roles/ and workflows/audit/src/roles/ builds its prompt from
-// its input record alone, so plain Node imports it here and renders each prompt with no engine around it.
+// workflows/brainstorm/src/roles/, workflows/docs/src/roles/, workflows/audit/src/roles/ and
+// workflows/develop/src/roles/ builds its prompt from its input record alone, so plain Node imports it here and
+// renders each prompt with no engine around it.
 import { CRITIC_SCHEMA, criticPrompt } from '../workflows/refine/src/roles/critic.mjs';
 import { EDITOR_SCHEMA, editorPrompt } from '../workflows/refine/src/roles/editor.mjs';
 import { OPEN_SCHEMA, openPrompt } from '../workflows/decide/src/roles/opening-investigator.mjs';
@@ -18,6 +19,8 @@ import { REVIEW_SCHEMA as DEFECTS_REVIEW_SCHEMA, reviewPrompt as defectsReviewPr
 import { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt } from '../workflows/audit/src/roles/defects-verifier.mjs';
 import { FIND_SCHEMA, findPrompt } from '../workflows/audit/src/roles/enhancements-finder.mjs';
 import { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt } from '../workflows/audit/src/roles/enhancements-verifier.mjs';
+import { QUALITY_SCHEMA, qualityPrompt } from '../workflows/develop/src/roles/quality-reviewer.mjs';
+import { SWEEP_SCHEMA, sweepPrompt } from '../workflows/develop/src/roles/sweep-agent.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
@@ -433,18 +436,18 @@ const DEFECTS_ROLES = [
     ],
   },
 ];
-// A builder that reads a name its record lacks renders undefined, or throws on a missing array or function.
-const renderAudit = (role, omitted) => {
+// A builder that reads a name its record lacks renders undefined, or throws on a missing array, object or function.
+const renderRole = (role, omitted) => {
   const record = Object.fromEntries(Object.entries(role.record).filter(([name]) => name !== omitted));
   try { return role.renders(record).join('\n'); } catch (error) { return `undefined (${error.message})`; }
 };
 
 section('audit defects role units: input records');
 for (const role of DEFECTS_ROLES) {
-  const full = renderAudit(role);
+  const full = renderRole(role);
   ok(!full.includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
   for (const name of Object.keys(role.record)) {
-    ok(renderAudit(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
+    ok(renderRole(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
   }
 }
 
@@ -542,10 +545,10 @@ const ENHANCE_ROLES = [
 
 section('audit enhancements role units: input records');
 for (const role of ENHANCE_ROLES) {
-  const full = renderAudit(role);
+  const full = renderRole(role);
   ok(!full.includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
   for (const name of Object.keys(role.record)) {
-    ok(renderAudit(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
+    ok(renderRole(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
   }
 }
 
@@ -593,4 +596,97 @@ section('audit enhancements role units: schemas');
   }), 'an enhancements verdict requires five fields and holds four optional ones');
   ok(FIND_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the enhancements finder, a first agent, takes the shared relay field');
   ok(!('relayed_request' in ENHANCE_VERIFY_SCHEMA.properties), 'the enhancements verifier, never a first agent, has no relay field');
+}
+
+// Each develop record holds only the names its entry wrapper passes. The quality reviewer renders COMMIT on and off, both
+// gates set and none, and a DISMISSED file present and absent. The sweep agent renders COMMIT on and off. Each function
+// is a stand-in with the entry's parameters.
+const DEV_STATE_DIR = 'E:/state/runs/r-develop';
+const DEV_LAUNCH_DIR = `${DEV_STATE_DIR}/launch-2`;
+const DEV_GATE_DIR = formatAddress(DEV_STATE_DIR, 'gate');
+const DEV_QUALITY_DIR = formatAddress(DEV_LAUNCH_DIR, 'gate');
+const DEV_SWEEP_FILE = formatAddress(DEV_LAUNCH_DIR, 'SWEEP.md');
+const DEV_BLOCK = { id: 'blk-a', mode: 'feature' };
+const QUALITY_INPUT = {
+  CONVENTIONS: 'CONVENTIONS-TEXT', GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, COMMIT: true, REPO: 'E:/repo',
+  CONVENTION_FILES_BLOCK: 'CONVENTION-FILES-BLOCK', GATE_DIR: DEV_GATE_DIR, QUALITY_DIR: DEV_QUALITY_DIR,
+  qualityFile: (id, r) => formatAddress(DEV_QUALITY_DIR, `quality-review-${id}-r${r}.md`),
+  dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`),
+  SETTLED: (id, canContest, originLedgers = false, dismissedAbsent = false) => `SETTLED ${id} ${canContest} ${originLedgers} ${dismissedAbsent}`,
+  DIFF_READ_ORDER: 'DIFF-READ-ORDER', ROUND_NOTE: (round, dir) => `ROUND-NOTE ${round} ${dir}`, TOOLS_LINE: 'TOOLS-LINE',
+  SEVERITY_SCALE: 'SEVERITY-SCALE', FIX_DIRECTION: 'FIX-DIRECTION', REACH: 'REACH-STEP', CHECKLIST: 'CHECKLIST-TEXT',
+  REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE', WROTE_NOTE,
+};
+const SWEEP_INPUT = {
+  COMMIT: true, STATE_DIR: DEV_STATE_DIR, LAUNCH_DIR: DEV_LAUNCH_DIR, PLAN_FILES: ['E:/state/plans/a/plan.md', 'E:/state/plans/b/plan.md'],
+  DECISIONS: formatAddress(DEV_STATE_DIR, 'DECISIONS.md'), SWEEP_FILE: DEV_SWEEP_FILE, RETIRED_LINES: 'RETIRED-LINES',
+  RETIRED_AMENDMENTS: 'RETIRED-AMENDMENTS', ENV: 'ENV-TEXT', GATE_RUN: (name) => `GATE-RUN ${name}`, FIX_DIRECTION: 'FIX-DIRECTION',
+  spotCheckStep: (commits) => `SPOT-CHECK ${commits.map((c) => c.sha).join(' ')}`, REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE', WROTE_NOTE,
+};
+// A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
+const withBranch = (record, values) => ({ ...record, ...Object.fromEntries(Object.entries(values).filter(([name]) => name in record)) });
+const DEVELOP_ROLES = [
+  {
+    name: 'quality reviewer', record: QUALITY_INPUT,
+    renders: (r) => [true, false].flatMap((commit) => [QUALITY_INPUT.GATES, {}].flatMap((gates) => [false, true].map((dismissed) =>
+      qualityPrompt(withBranch(r, { COMMIT: commit, GATES: gates }), DEV_BLOCK, 2, { dismissed })))),
+  },
+  {
+    name: 'sweep agent', record: SWEEP_INPUT,
+    renders: (r) => [true, false].map((commit) => sweepPrompt(withBranch(r, { COMMIT: commit }), ['blk-a', 'blk-b'], [{ id: 'blk-a', sha: 'sha-a' }])),
+  },
+];
+
+section('develop role units: input records');
+for (const role of DEVELOP_ROLES) {
+  const full = renderRole(role);
+  ok(!full.includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
+  for (const name of Object.keys(role.record)) {
+    ok(renderRole(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
+  }
+}
+
+section('quality-reviewer.mjs: qualityPrompt');
+{
+  const renders = DEVELOP_ROLES[0].renders(QUALITY_INPUT);
+  const [committedFull, stagedBare] = [renders[0], renders[7]];
+  const reviewFile = `${DEV_QUALITY_DIR}/quality-review-blk-a-r2.md`;
+  ok(renders.every((text) => text.includes(`WRITE your findings to ${reviewFile} (create ${DEV_QUALITY_DIR}/ if needed). LAUNCH-REPLACE-NOTE ${WROTE_NOTE}\nGroup them`)),
+    'the write step names the review file, its folder, the launch note and the wrote note in every branch');
+  ok(committedFull.includes(`read only ${DEV_GATE_DIR}/DISMISSED-blk-a.md there. At`) && committedFull.includes('\nSETTLED blk-a true false false\n')
+    && stagedBare.includes('read no file there. At') && stagedBare.includes('\nSETTLED blk-a true false true\n'),
+    'the DISMISSED file is read only when it exists, and the settled line knows when it is absent');
+  ok(committedFull.includes('is STAGED, and only its unstaged half') && committedFull.includes('HEAD is the ACCEPTED baseline, each accepted block one commit')
+    && stagedBare.includes('is STAGED: the staged half of an `AM` or `MM` file is baseline, and only')
+    && stagedBare.includes('`git -C E:/repo diff --staged` is the ACCEPTED baseline'), 'COMMIT picks the baseline the scope names');
+  ok(committedFull.includes('  build: BUILD-CMD\n  test:  TEST-CMD\n') && stagedBare.includes('  build: (none)\n  test:  (none)\n'), 'an absent gate reads (none)');
+  ok(committedFull.includes(`outside ${DEV_GATE_DIR}/ and ${DEV_QUALITY_DIR}/.`) && committedFull.includes(`\nROUND-NOTE 2 ${DEV_QUALITY_DIR}\nTARGET REPO: E:/repo\n`)
+    && committedFull.includes('CONVENTIONS (judge against these): CONVENTIONS-TEXT\nCONVENTION-FILES-BLOCK\n')
+    && committedFull.includes('\nSEVERITY-SCALE\n') && committedFull.includes('\nREACH-STEP\n\nCHECKLIST-TEXT\n') && committedFull.includes('and FIX-DIRECTION.'),
+    'the folders and the fragments reach the prompt');
+}
+
+section('sweep-agent.mjs: sweepPrompt');
+{
+  const [committed, staged] = DEVELOP_ROLES[1].renders(SWEEP_INPUT);
+  ok([committed, staged].every((text) => text.includes(`4. WRITE ${DEV_SWEEP_FILE} (create ${DEV_LAUNCH_DIR}/ if needed). LAUNCH-REPLACE-NOTE ${WROTE_NOTE} It holds`)),
+    'step 4 names the sweep file, the launch folder, the launch note and the wrote note in every branch');
+  ok(committed.includes('its work is COMMITTED. Verify') && committed.includes("every file in this launch's commits")
+    && staged.includes('its work is STAGED. Verify') && staged.includes('every file in the staged diff'), 'COMMIT picks committed or staged work');
+  ok(committed.includes(': E:/state/plans/a/plan.md , E:/state/plans/b/plan.md.\nENV-TEXT\nCOMPLETED BLOCKS: blk-a, blk-b\n'),
+    'the plan files, the fragment and the done blocks reach the prompt');
+  ok(committed.includes(`READ ${DEV_STATE_DIR}/DECISIONS.md and every ${DEV_STATE_DIR}/AMENDED-<id>.md`)
+    && committed.includes('only if it exists. RETIRED-LINES RETIRED-AMENDMENTS\n'), 'the ledger reads name the state dir and the retired rules');
+  ok(committed.includes('real outcome. GATE-RUN sweep If') && committed.includes('3. SPOT-CHECK sha-a Look for') && committed.includes('gives FIX-DIRECTION)'),
+    'the gate run, the spot check and the fix direction sit at their steps');
+}
+
+section('develop role units: schemas');
+{
+  eq(JSON.stringify(schemaFields(QUALITY_SCHEMA)), JSON.stringify({
+    required: ['wrote_file', 'clean', 'issue_count'], properties: ['wrote_file', 'clean', 'issue_count', 'contested_dismissals'],
+  }), 'the quality reviewer schema requires three fields and holds the optional contested_dismissals');
+  const sweepFields = ['wrote_file', 'complete', 'gap_count', 'suite_result'];
+  eq(JSON.stringify(schemaFields(SWEEP_SCHEMA)), JSON.stringify({ required: sweepFields, properties: sweepFields }),
+    'the sweep agent schema holds and requires its four fields');
 }
