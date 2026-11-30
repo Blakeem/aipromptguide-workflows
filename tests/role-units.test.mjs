@@ -21,9 +21,11 @@ import { FIND_SCHEMA, findPrompt } from '../workflows/audit/src/roles/enhancemen
 import { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt } from '../workflows/audit/src/roles/enhancements-verifier.mjs';
 import { QUALITY_SCHEMA, qualityPrompt } from '../workflows/develop/src/roles/quality-reviewer.mjs';
 import { SWEEP_SCHEMA, sweepPrompt } from '../workflows/develop/src/roles/sweep-agent.mjs';
+import { parkSchema, parkPrompt } from '../workflows/develop/src/roles/park-agent.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
-  formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
+  READ_FIRST_NOTE,
 } from '../workflows/shared/bus/file-transport.mjs';
 import { section, ok, eq } from './harness.mjs';
 
@@ -599,8 +601,9 @@ section('audit enhancements role units: schemas');
 }
 
 // Each develop record holds only the names its entry wrapper passes. The quality reviewer renders COMMIT on and off, both
-// gates set and none, and a DISMISSED file present and absent. The sweep agent renders COMMIT on and off. Each function
-// is a stand-in with the entry's parameters.
+// gates set and none, and a DISMISSED file present and absent. The sweep agent renders COMMIT on and off. The park agent
+// renders every branch of its record, its block and its call values, a call that passes no `absent` included. Each
+// function is a stand-in with the entry's parameters.
 const DEV_STATE_DIR = 'E:/state/runs/r-develop';
 const DEV_LAUNCH_DIR = `${DEV_STATE_DIR}/launch-2`;
 const DEV_GATE_DIR = formatAddress(DEV_STATE_DIR, 'gate');
@@ -623,6 +626,52 @@ const SWEEP_INPUT = {
   RETIRED_AMENDMENTS: 'RETIRED-AMENDMENTS', ENV: 'ENV-TEXT', GATE_RUN: (name) => `GATE-RUN ${name}`, FIX_DIRECTION: 'FIX-DIRECTION',
   spotCheckStep: (commits) => `SPOT-CHECK ${commits.map((c) => c.sha).join(' ')}`, REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE', WROTE_NOTE,
 };
+const DEV_BACKLOG_DIR = 'E:/state/backlog/proj';
+const PARK_INPUT = {
+  PROACTIVE: true, COMMIT: true, slug: (s) => `slug-${s}`, REPO: 'E:/repo', STATE_DIR: DEV_STATE_DIR, BACKLOG_DIR: DEV_BACKLOG_DIR,
+  pulledMark: (blockId) => `r-develop#${blockId}`, shq: (s) => `'${s}'`, quotedCommands: (p) => `\`PLAN-BLOCK ${p.id}\``,
+  dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`), amendedFile: (id) => formatAddress(DEV_STATE_DIR, `AMENDED-${id}.md`),
+  pulledFile: (id) => formatAddress(DEV_LAUNCH_DIR, `PULLED-${id}.md`), parkIndexFile: (id) => `${DEV_STATE_DIR}/scratch/park-${id}.index`,
+  parkMessageFile: (id) => `${DEV_STATE_DIR}/scratch/park-${id}.msg`, backlogFile: (id) => formatAddress(DEV_BACKLOG_DIR, `run-${id}.md`),
+  unfinishedBranch: (id) => `aipg-unfinished/run-${id}`, RETIRED_MARK: (n) => `RETIRED launch ${n}: `, ENV: 'ENV-TEXT',
+  GATE_RUN: (name) => `GATE-RUN ${name}`, entryNew: (file, blockId, flags) => `ENTRY-NEW ${file} ${blockId} ${flags}`, entryIntro: 'ENTRY-INTRO',
+  entryFill: (file, { title, what, fix = '', fixText = '' }, indent) => `${indent}ENTRY-FILL ${file} ${title} ${what} ${fix}${fixText}`,
+  DECISION_RULE: 'DECISION-RULE', pulledLine: (ids) => `PULLED-LINE ${ids}`, BRANCH_ENTRIES: 'BRANCH-ENTRIES',
+  ownContinues: (p) => p.continues === true, NOTHING_ABSENT: { dismissed: false, amended: false, pulled: false },
+  parkReason: (haltKind, id) => `PARK-REASON ${haltKind} ${id}`,
+  parkWhat: (p, { escalated, userOnly, kind, haltText, closingRecorded, lastReviewPath }) =>
+    `PARK-WHAT ${p.id} ${escalated} ${userOnly} ${kind} ${haltText} ${closingRecorded.join(' ')} ${lastReviewPath}`,
+  parkBuildable: (p) => p.gate !== 'red-baseline', unbuildableWhy: (p) => `UNBUILDABLE ${p.gate}`, originOf: (p) => `ORIGIN ${p.id}`,
+  unreportedPulled: (known) => `UNREPORTED ${known.join(' ')}`, REPLACE_NOTE_RELAUNCH, WROTE_NOTE,
+};
+// A feature block, a pass of a red-baseline block, a fix block that continues parked work and one that does not.
+const PARK_BLOCKS = [
+  { id: 'blk-a', mode: 'feature', gate: 'green', title: 'Block "A"', planPath: 'E:/state/plans/a/plan.md' },
+  { id: 'blk-r', mode: 'section', gate: 'red-baseline', title: 'Block R', planPath: 'E:/state/plans/a/plan.md', blocks: [{ id: 'blk-r1', planPath: 'E:/state/plans/r/plan.md' }] },
+  { id: 'blk-f', mode: 'fix', gate: 'green', title: 'Fix F', planPath: 'E:/state/plans/f/issues.md', continues: true },
+  { id: 'blk-g', mode: 'fix', gate: 'green', title: 'Fix G', planPath: 'E:/state/plans/g/issues.md', continues: false },
+];
+const PARK_HALTS = [
+  { escalated: true, needsUser: true, stopsRun: true, haltKind: 'needs-user', haltText: 'HALT-NEEDS-USER' },
+  { escalated: true, needsUser: false, stopsRun: false, haltKind: 'agent-dead', haltText: 'HALT-AGENT-DEAD' },
+  { escalated: false, needsUser: false, stopsRun: true, haltKind: '', haltText: '' },
+];
+// The first passes no `absent`, so the builder takes NOTHING_ABSENT of its record.
+const PARK_FILES = [
+  { fixedIds: ['e-1'], pulledIds: ['e-2'], pulledKnown: ['e-3'] },
+  { fixedIds: [], pulledIds: [], pulledKnown: [], absent: { dismissed: true, amended: true, pulled: true } },
+];
+const PARK_RUNS = [
+  { values: { PROACTIVE: true, COMMIT: true }, pulledNone: false },
+  { values: { PROACTIVE: true, COMMIT: false }, pulledNone: true },
+  { values: { PROACTIVE: false, COMMIT: false }, pulledNone: false },
+];
+const PARK_REVIEW = formatAddress(DEV_LAUNCH_DIR, 'acceptance-review-r3.md');
+const PARK_CASES = PARK_BLOCKS.flatMap((p) => PARK_HALTS.flatMap((halt) => [false, true].flatMap((heldHalt) => PARK_FILES.flatMap((files) =>
+  PARK_RUNS.map((run) => ({
+    p, values: run.values,
+    site: { lastReviewPath: PARK_REVIEW, ...halt, heldHalt, closingRecorded: ['e-4'], pulledNone: run.pulledNone, ...files },
+  }))))));
 // A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
 const withBranch = (record, values) => ({ ...record, ...Object.fromEntries(Object.entries(values).filter(([name]) => name in record)) });
 const DEVELOP_ROLES = [
@@ -634,6 +683,10 @@ const DEVELOP_ROLES = [
   {
     name: 'sweep agent', record: SWEEP_INPUT,
     renders: (r) => [true, false].map((commit) => sweepPrompt(withBranch(r, { COMMIT: commit }), ['blk-a', 'blk-b'], [{ id: 'blk-a', sha: 'sha-a' }])),
+  },
+  {
+    name: 'park agent', record: PARK_INPUT,
+    renders: (r) => PARK_CASES.map((c) => parkPrompt(withBranch(r, c.values), c.p, c.site)),
   },
 ];
 
@@ -681,6 +734,21 @@ section('sweep-agent.mjs: sweepPrompt');
     'the gate run, the spot check and the fix direction sit at their steps');
 }
 
+section('park-agent.mjs: parkPrompt');
+{
+  const renders = DEVELOP_ROLES[2].renders(PARK_INPUT);
+  ok(PARK_CASES.every((c, i) => renders[i].includes(
+    `with no quotes and no other line.\n      ${REPLACE_NOTE_RELAUNCH} When`) && renders[i].includes(`-F ${PARK_INPUT.parkMessageFile(c.p.id)}\``)),
+  'the commit message step names the message file and holds the relaunch note in every branch');
+  ok(renders.every((text) => !text.includes(REPLACE_NOTE_ATTEMPT)), 'no branch holds the attempt note');
+  ok(renders.every((text) => text.includes(`Then return entry_written=true. ${WROTE_NOTE}`)), 'the entry step holds the wrote note in every branch');
+  const flags = (p) => ` --ledger '${PARK_INPUT.dismissedFile(p.id)}' --amended '${PARK_INPUT.amendedFile(p.id)}'`;
+  ok(PARK_CASES.every((c, i) => ('absent' in c.site) !== renders[i].includes(flags(c.p))),
+    'a call that passes no absent renders the --ledger and --amended flags, and a call whose files are absent renders neither');
+  ok(PARK_CASES.every((c, i) => (c.p.mode === 'fix') === renders[i].includes('entry_written + superseded_entries via the schema.')),
+    'only a fix block returns superseded_entries');
+}
+
 section('develop role units: schemas');
 {
   eq(JSON.stringify(schemaFields(QUALITY_SCHEMA)), JSON.stringify({
@@ -689,4 +757,12 @@ section('develop role units: schemas');
   const sweepFields = ['wrote_file', 'complete', 'gap_count', 'suite_result'];
   eq(JSON.stringify(schemaFields(SWEEP_SCHEMA)), JSON.stringify({ required: sweepFields, properties: sweepFields }),
     'the sweep agent schema holds and requires its four fields');
+  const parkFields = ['saved', 'cleared', 'gates_green', 'commit_sha', 'entry_written'];
+  eq(JSON.stringify(schemaFields(parkSchema('fix'))), JSON.stringify({
+    required: [...parkFields, 'superseded_entries'], properties: [...parkFields, 'superseded_entries', 'notes'],
+  }), 'the park schema of a fix block holds and requires superseded_entries, beside five required fields and the optional notes');
+  for (const mode of ['feature', 'section']) {
+    eq(JSON.stringify(schemaFields(parkSchema(mode))), JSON.stringify({ required: parkFields, properties: [...parkFields, 'notes'] }),
+      `the park schema of a ${mode} block holds five required fields and the optional notes, and no superseded_entries`);
+  }
 }
