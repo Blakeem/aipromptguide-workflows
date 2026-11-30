@@ -1,12 +1,13 @@
-// Each hand-written engine, audit, develop and docs, holds its own copy of develop's roleMap and agentTypeMap
-// functions and its two value sets. refine-cycle.mjs, decide-cycle.mjs, investigate-cycle.mjs and
-// brainstorm-cycle.mjs are built from source and import them from workflows/shared/role-maps.mjs, which
-// shared-units.test.mjs covers. A copy that drifts would accept a model, effort or agent type key that
-// develop rejects, or the reverse. The module's four parts, with the `export ` prefix removed, are compared
-// with develop's byte for byte. Its roleMap takes the role keys as a `keys` parameter, so that parameter and
-// each `keys.` read are first renamed to develop's ROLE_KEYS. When develop is converted while another engine
-// holds a copy, the read of develop's parts fails, so compare each remaining copy with the module instead.
-// Delete the module comparison when the last hand-written copy is converted.
+// Each hand-written engine, audit and develop, holds its own copy of develop's roleMap and agentTypeMap
+// functions and its two value sets. refine-cycle.mjs, decide-cycle.mjs, investigate-cycle.mjs,
+// brainstorm-cycle.mjs and docs-cycle.mjs are built from source and import them from
+// workflows/shared/role-maps.mjs, which shared-units.test.mjs covers. A copy that drifts would accept a
+// model, effort or agent type key that develop rejects, or the reverse. The module's four parts, with the
+// `export ` prefix removed, are compared with develop's byte for byte. Its roleMap takes the role keys as a
+// `keys` parameter, so that parameter and each `keys.` read are first renamed to develop's ROLE_KEYS. When
+// develop is converted while another engine holds a copy, the read of develop's parts fails, so compare each
+// remaining copy with the module instead. Delete the module comparison when the last hand-written copy is
+// converted.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ENGINES, REPO_ROOT, section, ok } from './harness.mjs';

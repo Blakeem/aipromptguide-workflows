@@ -8,6 +8,121 @@ export const meta = {
     { title: 'Curate', detail: 'One curator reads the WHOLE set: organizes + splits at heading boundaries (text moves verbatim), deletes what the brief does not need (outDir is a dedicated, engine-owned folder for THIS doc set — anything it finds there that is neither a source-headed capture for this set (this or an earlier run) nor a curator-written file is left alone and reported), writes INDEX.md (one line per file + Coverage notes holding cross-source inconsistencies and one id-tagged entry per open gap, naming the file, the source and the reason), spot-checks each recapture against its source before deleting the file it replaces, then spot-checks up to fidelitySample files against the source cited in their own header. Gaps it returns as { kind, id } (missing coverage, or a recapture — wrong version, failed spot-check) spawn a bounded gap-fill Gather round (maxRounds).' },
   ],
 };
+// Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/args.mjs
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+// args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
+// payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
+const parseArgs = (raw) => {
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
+  }
+};
+// `extra` is the sentence an engine adds to the message, or the empty text.
+const requireRoot = (A, extra) => {
+  if (!A.root) {
+    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
+  }
+};
+// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
+// `consequence` is the sentence that names what a bad bound does in the engine.
+const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
+  if (v === undefined || v === null) return dflt;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
+    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
+  }
+  return Math.floor(v);
+};
+
+
+
+
+
+
+
+;
+return { __proto__: null, numWith, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/role-maps.mjs
+const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
+const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
+const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
+const DEFAULT_EFFORT = 'high';
+// Static lead clauses: gen-flows labels each throw node from them.
+const roleMap = (keys, name, value, legal) => {
+  if (value === undefined) return {};
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
+  }
+  const entries = Object.entries(value);
+  for (const [role, setting] of entries) {
+    if (!keys.includes(role)) {
+      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${keys.join(' | ')}.`);
+    }
+    if (!legal.has(setting)) {
+      throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
+    }
+  }
+  return Object.fromEntries(entries);
+};
+// agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
+// outside them must throw, or its subagent is dropped without a word.
+const agentTypeMap = (value, keys) => {
+  if (value === undefined) return {};
+  const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
+  const invalid = !entries || entries.some(([role, type]) => !keys.includes(role) || typeof type !== 'string' || !type.trim());
+  if (invalid) {
+    throw new Error(`Invalid agentTypes arg: args.agentTypes must map a role key (${keys.join(' | ')}) to a subagent type name; got ${JSON.stringify(value)}.`);
+  }
+  return Object.fromEntries(entries);
+};
+const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
+
+
+;
+
+
+
+
+;
+return { __proto__: null, absUnder, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/exit-survey.mjs
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
+// args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
+const notesArg = (value) => {
+  if (value === undefined) return null;
+  const valid = value !== null && typeof value === 'object' && !Array.isArray(value)
+    && [value.dir, value.survey].every((p) => typeof p === 'string' && /^([a-zA-Z]:)?\//.test(norm(p.trim())));
+  if (!valid) {
+    throw new Error(`Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`);
+  }
+  return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
+};
+const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
+const makeCallAgent = (notes) => (prompt, opts) => agent(notes
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+  : prompt, opts);
+return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/relay-field.mjs
+const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
+const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
+return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+
+;
+;
+;
+;
+;
 
 // =============================================================================
 // Config — everything project-specific arrives via args so the engine stays general.
@@ -35,32 +150,17 @@ export const meta = {
 // not a guard that makes one safe.
 // The main agent frames the brief + sources + a dedicated outDir with the user BEFOREHAND (#4).
 // =============================================================================
-// args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
-// payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
-let A;
-try {
-  A = typeof args === 'string' ? JSON.parse(args) : args;
-} catch (e) {
-  throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
-}
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
 if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, sources, brief|planPath }; got typeof=' + (typeof args));
 }
-if (!A.root) {
-  throw new Error('args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory).');
-}
+requireRoot(A, '');
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (for repo sources)
-// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0,
-// and fidelitySample: 0 is legal (spot-check off), so a coerced '' would silently skip the spot-check.
-const num = (v, name, min, dflt, max = 1_000_000) => {
-  if (v === undefined || v === null) return dflt;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. It is not coerced — a bound that absorbs garbage produces a zero-round run, or silently disables the fidelity spot-check, and reports either as an ordinary result.`);
-  }
-  return Math.floor(v);
-};
+// fidelitySample: 0 is legal (spot-check off), so a coerced '' would silently skip the spot-check.
+const num = numWith('It is not coerced — a bound that absorbs garbage produces a zero-round run, or silently disables the fidelity spot-check, and reports either as an ordinary result.');
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 2, 50);    // curate passes: the initial one + gap-fill rounds
 const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically verify claims (e.g. read-only curl against a live API)
 const FIDELITY_N  = num(A.fidelitySample, 'fidelitySample', 0, 3);     // files the curator spot-checks against their cited source (0 disables)
@@ -68,63 +168,17 @@ const FIDELITY_N  = num(A.fidelitySample, 'fidelitySample', 0, 3);     // files 
 // Per-role model tiers + OPTIONAL custom subagent types. Docs work is simple next to code — every role
 // defaults to a fast tier: gather + curate copy/organize/judge (sonnet); scrub strips junk (haiku).
 const ROLE_KEYS = ['gather', 'scrub', 'curate'];
-const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
-const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
-const DEFAULT_EFFORT = 'high';
-// Copy of develop's roleMap, since an engine cannot import: a test pins the copies equal.
-// Static lead clauses: gen-flows labels each throw node from them.
-const roleMap = (name, value, legal) => {
-  if (value === undefined) return {};
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
-  }
-  const entries = Object.entries(value);
-  for (const [role, setting] of entries) {
-    if (!ROLE_KEYS.includes(role)) {
-      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${ROLE_KEYS.join(' | ')}.`);
-    }
-    if (!legal.has(setting)) {
-      throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
-    }
-  }
-  return Object.fromEntries(entries);
-};
-const M  = { gather: 'sonnet', scrub: 'haiku', curate: 'sonnet', ...roleMap('models', A.models, VALID_MODELS) };
-const EF = { gather: DEFAULT_EFFORT, scrub: DEFAULT_EFFORT, curate: DEFAULT_EFFORT, ...roleMap('efforts', A.efforts, VALID_EFFORTS) };
-// agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
-// outside them must throw, or its subagent is dropped without a word. A test pins the copies equal.
-const agentTypeMap = (value, keys) => {
-  if (value === undefined) return {};
-  const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
-  const invalid = !entries || entries.some(([role, type]) => !keys.includes(role) || typeof type !== 'string' || !type.trim());
-  if (invalid) {
-    throw new Error(`Invalid agentTypes arg: args.agentTypes must map a role key (${keys.join(' | ')}) to a subagent type name; got ${JSON.stringify(value)}.`);
-  }
-  return Object.fromEntries(entries);
-};
+const M  = { gather: 'sonnet', scrub: 'haiku', curate: 'sonnet', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { gather: DEFAULT_EFFORT, scrub: DEFAULT_EFFORT, curate: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
 const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+const roleOpts = roleOptsOf(M, EF, AT);
 log(`docs: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
 
-const ROOT        = String(A.root).replace(/\\/g, '/').replace(/\/+$/, '');
-const norm        = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const abs         = (p) => { const n = norm(p); return (ROOT && !/^([a-zA-Z]:)?\//.test(n)) ? `${ROOT}/${n}` : n; };
-// args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
-const notesArg = (value) => {
-  if (value === undefined) return null;
-  const valid = value !== null && typeof value === 'object' && !Array.isArray(value)
-    && [value.dir, value.survey].every((p) => typeof p === 'string' && /^([a-zA-Z]:)?\//.test(norm(p.trim())));
-  if (!valid) {
-    throw new Error(`Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`);
-  }
-  return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
-};
+const ROOT        = norm(A.root);
+const abs         = (p) => absUnder(ROOT, p);
 const NOTES = notesArg(A.notes);
-const notesFile = (label) => `${NOTES.dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = (prompt, opts) => agent(NOTES
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${NOTES.survey} and append your answers to ${notesFile(opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
-  : prompt, opts);
+const callAgent = makeCallAgent(NOTES);
 const slug        = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
 
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
@@ -172,7 +226,6 @@ const KIND_GUIDE = {
 // Schemas — DECISIONS/COUNTS ONLY (control plane, #8). The docs ARE the files. A gap is a kind and the
 // id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read.
 // =============================================================================
-const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 const GATHER_SCHEMA = {
   type: 'object',
   required: ['files_written', 'relayed_request'],

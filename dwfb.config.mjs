@@ -5,5 +5,6 @@ export default {
     { entry: 'workflows/decide/src/entry.js', out: 'workflows/decide/decide-cycle.mjs' },
     { entry: 'workflows/investigate/src/entry.js', out: 'workflows/investigate/investigate-cycle.mjs' },
     { entry: 'workflows/brainstorm/src/entry.js', out: 'workflows/brainstorm/brainstorm-cycle.mjs' },
+    { entry: 'workflows/docs/src/entry.js', out: 'workflows/docs/docs-cycle.mjs' },
   ],
 };

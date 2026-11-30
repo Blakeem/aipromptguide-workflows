@@ -255,7 +255,8 @@ code, so every role defaults to a fast tier (override via `models`).
 
 ## 7. Args reference
 
-Full schema + defaults: the Config block atop `docs-cycle.mjs`. Pass `args` inline.
+Full schema + defaults: the Config block atop `workflows/docs/src/entry.js` (the canonical source, which
+dwfb builds into `docs-cycle.mjs`). Pass `args` inline.
 - **Required:** `runId` · `root` (§3) · `sources` (§4) · `brief` (inline) **or** `planPath` (absolute
   path to a framing file).
 - **Optional:** `outDir` (a fresh dir dedicated to this set, usually `<project>/docs/<system>/`; default
