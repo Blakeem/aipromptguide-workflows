@@ -126,8 +126,8 @@ have written the determination. develop keeps
 `LAUNCH_REPLACE_NOTE`, so its test pins each note in its own call. audit keeps `REPLACE_NOTE` for its
 issue and proposal files in the stateDir, and its review and candidates files in the launch folder carry
 `LAUNCH_REPLACE_NOTE`, so its tests pin each note in its own call too. decide and brainstorm write every
-file in a launch folder, so decide sends `REPLACE_NOTE_REPLAY` from
-`workflows/shared/bus/file-transport.mjs`, brainstorm's `REPLACE_NOTE` takes its wording, and their tests
+file in a launch folder, so each sends `REPLACE_NOTE_REPLAY` from
+`workflows/shared/bus/file-transport.mjs`, and their tests
 pass that text to `pinWriteNotes`. A Read-first note
 sits at each site that replaces a file in full, apart from develop's risk
 file, whose read step says `risk-check.mjs` leaves an existing file in place, since the tool writes none.
@@ -228,7 +228,7 @@ against (halt); an unreachable feature does not (flag).
   `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.) A
   fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when a
   hand-written engine's `roleMap`, its `agentTypeMap` or its two value sets differ from develop's, or when
-  those of `workflows/shared/role-maps.mjs` do, so change the four copies and the module together.
+  those of `workflows/shared/role-maps.mjs` do, so change the three copies and the module together.
   `convention-files-copies.test.mjs` fails when develop's `conventionFilesOf`, or that of
   `workflows/shared/convention-files.mjs`, differs from audit's, so change both copies and the module
   together. Each of the two skips an engine whose built script binds the compared function from a module
@@ -244,8 +244,8 @@ against (halt); an unreachable feature does not (flag).
   its scope does not read, a binding that no statement reads, or a module scope it cannot read.
   `notes.test.mjs` fails when an engine's exit-survey instruction differs from the test's copy, or when an
   engine calls `agent(` anywhere but inside its `callAgent`, so route every new call site through
-  `callAgent` and change all five instructions together. `relay-guard.test.mjs` fails when an engine's
-  `RELAYED_REQUEST` line differs from develop's, so change all five together. An engine built from source
+  `callAgent` and change all four instructions together. `relay-guard.test.mjs` fails when an engine's
+  `RELAYED_REQUEST` line differs from develop's, so change all four together. An engine built from source
   takes `RELAYED_REQUEST` from `workflows/shared/relay-field.mjs`. The role input check of
   `static.test.mjs` fails when a prompt builder of a role unit under `workflows/*/src/roles/`, an exported
   function whose name ends in `Prompt`, takes no flat destructure as its first parameter, or when its

@@ -152,7 +152,8 @@ One role. The JS conductor only fans out and passes paths (#1); each generator i
 
 ## 6. Args reference
 
-Full schema + defaults: the Config block atop `brainstorm-cycle.mjs`. Pass `args` inline.
+Full schema + defaults: the Config block atop `workflows/brainstorm/src/entry.js` (the canonical source,
+which dwfb builds into `brainstorm-cycle.mjs`). Pass `args` inline.
 - **Required:** `runId` · `root` (§3) · `lenses` (array of axes) · `brief` (inline string) **or**
   `planPath` (absolute path to a brief/requirements file) · `launchDir` (the absolute path of the
   `launch-<n>` folder that `node <launch.mjs> reserve <stateDir>` prints, newly reserved for every launch

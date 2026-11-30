@@ -6,52 +6,57 @@ export const meta = {
     { title: 'Generate', detail: 'One generator per lens (CONCURRENT). Each reads the shared brief (verbatim) + its lens, produces a complete variation fully committed to that lens, and writes it into <launchDir>/variations/<lens>/. Returns only the entry path, a one-line differentiator and whether its context holds a relayed user request. No review, no staging.' },
   ],
 };
-
-// =============================================================================
-// Config — everything problem-specific arrives via args so the engine stays general.
-// Brainstorm is DIVERGENT and read-only w.r.t. any target repo: it writes ONLY into its launch folder
-// (variations/<lens>/), never the repo, and never stages or commits. There is NO review stage —
-// the user is the judge (see WORKFLOW-PRINCIPLES.md: generative workflows honor only the core
-// principles). The main agent picks the lenses + (optional) brief with the user BEFOREHAND (#4) —
-// the engine spawns no setup/loader/scribe agent.
-// =============================================================================
+// Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/args.mjs
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
-let A;
-try {
-  A = typeof args === 'string' ? JSON.parse(args) : args;
-} catch (e) {
-  throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
-}
-if (!A || !A.runId) {
-  throw new Error('args must include at least { runId, root, launchDir, lenses, brief|planPath }; got typeof=' + (typeof args));
-}
-if (!A.root) {
-  throw new Error('args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory).');
-}
+const parseArgs = (raw) => {
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
+  }
+};
+// `extra` is the sentence an engine adds to the message, or the empty text.
+const requireRoot = (A, extra) => {
+  if (!A.root) {
+    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
+  }
+};
 
-const RUN_ID      = A.runId;
-const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (brainstorm often needs no repo)
-const CONSTRAINTS = A.constraints ?? '';                   // shared constraints every lens must respect
-const FORMAT      = A.outputFormat ?? 'a single self-contained Markdown document';   // what each variation IS
-const KIND        = A.kind ?? 'variation';                 // noun for the thing being produced (e.g. "web design", "product idea")
 
-// Per-role model tier + OPTIONAL custom subagent type. Default: no agentType (standard subagent).
-const ROLE_KEYS = ['generate'];
+
+
+
+
+
+
+;
+
+
+
+
+
+
+
+;
+return { __proto__: null, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/role-maps.mjs
+const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
 const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 const DEFAULT_EFFORT = 'high';
-// Copy of develop's roleMap, since an engine cannot import: a test pins the copies equal.
 // Static lead clauses: gen-flows labels each throw node from them.
-const roleMap = (name, value, legal) => {
+const roleMap = (keys, name, value, legal) => {
   if (value === undefined) return {};
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
   }
   const entries = Object.entries(value);
   for (const [role, setting] of entries) {
-    if (!ROLE_KEYS.includes(role)) {
-      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${ROLE_KEYS.join(' | ')}.`);
+    if (!keys.includes(role)) {
+      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${keys.join(' | ')}.`);
     }
     if (!legal.has(setting)) {
       throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
@@ -59,10 +64,8 @@ const roleMap = (name, value, legal) => {
   }
   return Object.fromEntries(entries);
 };
-const M  = { generate: 'opus', ...roleMap('models', A.models, VALID_MODELS) };
-const EF = { generate: DEFAULT_EFFORT, ...roleMap('efforts', A.efforts, VALID_EFFORTS) };
 // agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
-// outside them must throw, or its subagent is dropped without a word. A test pins the copies equal.
+// outside them must throw, or its subagent is dropped without a word.
 const agentTypeMap = (value, keys) => {
   if (value === undefined) return {};
   const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
@@ -72,13 +75,25 @@ const agentTypeMap = (value, keys) => {
   }
   return Object.fromEntries(entries);
 };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
-log(`brainstorm: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
 
-const ROOT        = String(A.root).replace(/\\/g, '/').replace(/\/+$/, '');
-const norm        = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const abs         = (p) => { const n = norm(p); return (ROOT && !/^([a-zA-Z]:)?\//.test(n)) ? `${ROOT}/${n}` : n; };
+
+;
+
+
+
+
+;
+return { __proto__: null, absUnder, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/exit-survey.mjs
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
 const notesArg = (value) => {
   if (value === undefined) return null;
@@ -89,17 +104,13 @@ const notesArg = (value) => {
   }
   return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
 };
-const NOTES = notesArg(A.notes);
-const notesFile = (label) => `${NOTES.dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
-// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = (prompt, opts) => agent(NOTES
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${NOTES.survey} and append your answers to ${notesFile(opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
+const makeCallAgent = (notes) => (prompt, opts) => agent(notes
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
   : prompt, opts);
-const slug        = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
-
-const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
-const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
-// Copy of the launch folder check each engine with a launch folder holds, since an engine cannot import: a test pins the copies equal.
+return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-dir.mjs
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -124,10 +135,83 @@ const launchDirOf = (value, stateDir) => {
   }
   return dir;
 };
+return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/relay-field.mjs
+const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
+const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
+return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/bus/file-transport.mjs
+const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
+// The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
+// Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
+// A function is named `format` plus the noun of the text it gives, and `WithFolder` marks the step that also names the folder to create.
+const formatAddress = (base, name) => `${base}/${name}`;
+
+
+
+;
+;
+// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
+// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
+const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
+const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
+// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
+const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
+;
+return { __proto__: null, FILE_WRITE_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+
+;
+;
+;
+;
+;
+;
+;
+
+// =============================================================================
+// Config — everything problem-specific arrives via args so the engine stays general.
+// Brainstorm is DIVERGENT and read-only w.r.t. any target repo: it writes ONLY into its launch folder
+// (variations/<lens>/), never the repo, and never stages or commits. There is NO review stage —
+// the user is the judge (see WORKFLOW-PRINCIPLES.md: generative workflows honor only the core
+// principles). The main agent picks the lenses + (optional) brief with the user BEFOREHAND (#4) —
+// the engine spawns no setup/loader/scribe agent.
+// =============================================================================
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
+if (!A || !A.runId) {
+  throw new Error('args must include at least { runId, root, launchDir, lenses, brief|planPath }; got typeof=' + (typeof args));
+}
+requireRoot(A, '');
+
+const RUN_ID      = A.runId;
+const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (brainstorm often needs no repo)
+const CONSTRAINTS = A.constraints ?? '';                   // shared constraints every lens must respect
+const FORMAT      = A.outputFormat ?? 'a single self-contained Markdown document';   // what each variation IS
+const KIND        = A.kind ?? 'variation';                 // noun for the thing being produced (e.g. "web design", "product idea")
+
+// Per-role model tier + OPTIONAL custom subagent type. Default: no agentType (standard subagent).
+const ROLE_KEYS = ['generate'];
+const M  = { generate: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { generate: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
+const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
+const roleOpts = roleOptsOf(M, EF, AT);
+log(`brainstorm: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+
+const ROOT        = norm(A.root);
+const abs         = (p) => absUnder(ROOT, p);
+const NOTES = notesArg(A.notes);
+// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
+const callAgent = makeCallAgent(NOTES);
+const slug        = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+
+const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
+const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // A launch carries no state, so every lens folder it writes lies here, a re-run of failed lenses included.
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
-const VAR_DIR     = `${LAUNCH_DIR}/variations`;
-const lensDir     = (id) => `${VAR_DIR}/${id}`;
+const VAR_DIR     = formatAddress(LAUNCH_DIR, 'variations');
+const lensDir     = (id) => formatAddress(VAR_DIR, id);
 
 // Shared brief: a single source of truth (#11), read VERBATIM by every generator (#2). Either a file
 // (richer requirements for a complex problem, authored in plan mode) or a short inline string.
@@ -159,7 +243,6 @@ if (dupes.length) {
 // =============================================================================
 // Schema — DECISIONS/INDEX ONLY (control plane). The variation itself lives in the file (#8).
 // =============================================================================
-const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 const GENERATE_SCHEMA = {
   type: 'object',
   required: ['entry', 'summary', 'relayed_request'],
@@ -170,12 +253,6 @@ const GENERATE_SCHEMA = {
   },
 };
 
-// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
-// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder.
 const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}', and launchDir is the folder it prints`;
@@ -199,7 +276,7 @@ PROCEDURE:
    the lens's influence obvious and concrete.
 2. WRITE it into ${lensDir(lens.id)}/ (create it): the main artifact at
    ${lensDir(lens.id)}/index.<ext> (the extension the format implies, e.g. .md/.html), any supporting
-   files alongside it. For each file: ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
+   files alongside it. For each file: ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
 3. LIST every file in ${lensDir(lens.id)}/ in a final "Files in this folder" section of your entry file,
    in that file's own format: one line per file with its path relative to the folder. An interrupted
    attempt of this launch, which a replay meets, may have left files there, so mark each file you did not
