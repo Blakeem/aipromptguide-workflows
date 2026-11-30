@@ -224,12 +224,16 @@ against (halt); an unreachable feature does not (flag).
   modules under `workflows/shared/` instead. It takes its write notes from
   `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.) A
   fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when a
-  hand-written engine's `roleMap`, its `agentTypeMap` or its two value sets differ from develop's, so change
-  the six copies and `workflows/shared/role-maps.mjs` together. `convention-files-copies.test.mjs` fails
-  when develop's `conventionFilesOf` differs from audit's, so change both copies and
-  `workflows/shared/convention-files.mjs` together. Each of the two skips an engine whose built script binds
-  the compared function from a module scope. `develop.test.mjs` fails when develop's `WRITER_TITLE` or its
-  own copy differs from `tools/plan-edit.mjs`'s, so change all three together. `launch-dir-copies.test.mjs`
+  hand-written engine's `roleMap`, its `agentTypeMap` or its two value sets differ from develop's, or when
+  those of `workflows/shared/role-maps.mjs` do, so change the six copies and the module together.
+  `convention-files-copies.test.mjs` fails when develop's `conventionFilesOf`, or that of
+  `workflows/shared/convention-files.mjs`, differs from audit's, so change both copies and the module
+  together. Each of the two skips an engine whose built script binds the compared function from a module
+  scope, and renames the module's parameters to the reference's names before it compares. When the reference
+  engine is converted while another engine holds a copy, the reference read fails, so make the module the
+  reference of each remaining copy. Delete each module comparison by hand when the last copy is converted.
+  `develop.test.mjs` fails when develop's `WRITER_TITLE` or its own copy differs from
+  `tools/plan-edit.mjs`'s, so change all three together. `launch-dir-copies.test.mjs`
   fails when an engine's `launchDirOf` differs from refine's, which is the text of
   `workflows/shared/launch-dir.mjs` in refine's built script, so change the module and every copy together.
   `build-check.test.mjs` fails when a built script differs from its source, so build after each source

@@ -103,12 +103,12 @@ flowchart TD
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 191) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 211) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 227) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 240) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 298) |
-| throw: review requires a non-empty args.units array | args.units is empty | throw (line 957) |
-| throw: Issue file collision | two unit ids map to one issue file | throw (line 967) |
-| throw: Plan id collision | two unit ids map to one plan id | throw (line 968) |
-| throw: A user request was relayed into the context of the reviewer for ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 1096) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 241) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 299) |
+| throw: review requires a non-empty args.units array | args.units is empty | throw (line 958) |
+| throw: Issue file collision | two unit ids map to one issue file | throw (line 968) |
+| throw: Plan id collision | two unit ids map to one plan id | throw (line 969) |
+| throw: A user request was relayed into the context of the reviewer for ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 1097) |
 
 ## Coverage
 
@@ -119,9 +119,9 @@ audit.mjs also runs the enhancements kind, drawn in FLOW-enhancements.md, so the
 Uncovered roles: find.
 
 Uncovered throw (line 115): args.minImpact must be one of ...
-Uncovered throw (line 263): args.scope is required
-Uncovered throw (line 269): args.target.repo is required when any args.scope path is relative
-Uncovered throw (line 275): args.target.repo is required when any args.conventionFiles entry is relative
-Uncovered throw (line 410): args.lenses is required
-Uncovered throw (line 414): lens ids collide after slugging
-Uncovered throw (line 1208): A user request was relayed into the context of the finder for ... ahead of its task
+Uncovered throw (line 264): args.scope is required
+Uncovered throw (line 270): args.target.repo is required when any args.scope path is relative
+Uncovered throw (line 276): args.target.repo is required when any args.conventionFiles entry is relative
+Uncovered throw (line 411): args.lenses is required
+Uncovered throw (line 415): lens ids collide after slugging
+Uncovered throw (line 1209): A user request was relayed into the context of the finder for ... ahead of its task

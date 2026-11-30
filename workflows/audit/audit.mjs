@@ -232,7 +232,8 @@ const launchDirOf = (value, stateDir) => {
 // documents, so they stay in the stateDir, and the reserve command keeps a copy of each in the launch folder.
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
 // `conventions` is a distilled index, so each agent also reads the project's own instruction files in full.
-// refine-cycle.mjs and develop-cycle.mjs hold copies, since an engine cannot import: a test pins the copies equal.
+// develop-cycle.mjs holds a copy, since a hand-written engine cannot import, and refine imports
+// workflows/shared/convention-files.mjs. tests/convention-files-copies.test.mjs checks both against this one.
 // Static lead clause: gen-flows labels the throw node from it.
 const conventionFilesOf = (value) => {
   if (value === undefined) return [];
