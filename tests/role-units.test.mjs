@@ -1,6 +1,6 @@
-// Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/, workflows/investigate/src/roles/ and
-// workflows/brainstorm/src/roles/ builds its prompt from its input record alone, so plain Node imports it here and
-// renders each prompt with no engine around it.
+// Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/, workflows/investigate/src/roles/,
+// workflows/brainstorm/src/roles/ and workflows/docs/src/roles/ builds its prompt from its input record alone, so
+// plain Node imports it here and renders each prompt with no engine around it.
 import { CRITIC_SCHEMA, criticPrompt } from '../workflows/refine/src/roles/critic.mjs';
 import { EDITOR_SCHEMA, editorPrompt } from '../workflows/refine/src/roles/editor.mjs';
 import { OPEN_SCHEMA, openPrompt } from '../workflows/decide/src/roles/opening-investigator.mjs';
@@ -11,8 +11,13 @@ import { CRITERIA_SCHEMA, criteriaPrompt } from '../workflows/investigate/src/ro
 import { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt } from '../workflows/investigate/src/roles/investigator.mjs';
 import { CRITIQUE_SCHEMA, critiquePrompt } from '../workflows/investigate/src/roles/acceptance-critic.mjs';
 import { GENERATE_SCHEMA, generatePrompt } from '../workflows/brainstorm/src/roles/generator.mjs';
+import { GATHER_SCHEMA, gatherPrompt, gapGatherPrompt } from '../workflows/docs/src/roles/gatherer.mjs';
+import { SCRUB_SCHEMA, scrubPrompt } from '../workflows/docs/src/roles/scrubber.mjs';
+import { CURATE_SCHEMA, curatePrompt } from '../workflows/docs/src/roles/curator.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
-import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
+import {
+  formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+} from '../workflows/shared/bus/file-transport.mjs';
 import { section, ok, eq } from './harness.mjs';
 
 const STATE_DIR = 'E:/state/runs/r-refine';
@@ -274,4 +279,103 @@ section('generator.mjs: GENERATE_SCHEMA');
   eq(JSON.stringify(schemaFields(GENERATE_SCHEMA)), JSON.stringify({ required: ['entry', 'summary', 'relayed_request'], properties: ['entry', 'summary', 'relayed_request'] }),
     'the generator schema holds and requires its three fields');
   ok(GENERATE_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the generator, a first agent, takes the shared relay field');
+}
+
+// Each docs record holds only the names its entry wrapper passes. Each builder renders every branch its call values and
+// its record pick: round-1 sources of two kinds, gaps of two kinds, and curate rounds 1 and 2 with the sample on and off.
+const DOCS_OUT = 'E:/state/runs/r-docs/docs';
+const DOCS_INDEX = formatAddress(DOCS_OUT, 'INDEX.md');
+const KIND_GUIDE = { web: 'WEB-GUIDE', repo: 'REPO-GUIDE', files: 'FILES-GUIDE' };
+const DOCS_NOTES = { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE };
+const GATHERER_INPUT = { ENV: 'ENV-TEXT', TESTBED_ENV: '\nTESTBED-TEXT', KIND_GUIDE, OUT_DIR: DOCS_OUT, ...DOCS_NOTES };
+const GAP_GATHERER_INPUT = { ...GATHERER_INPUT, INDEX_FILE: DOCS_INDEX, SCRUB_RULES: 'SCRUB-RULES' };
+const SCRUBBER_INPUT = {
+  OUT_DIR: DOCS_OUT, VERBATIM_RULE: 'VERBATIM-RULE', WRITE_BOUNDARY: 'WRITE-BOUNDARY', SCRUB_RULES: 'SCRUB-RULES', FILE_WRITE_NOTE, READ_FIRST_NOTE,
+};
+const CURATOR_INPUT = { ENV: 'ENV-TEXT', TESTBED_ENV: '\nTESTBED-TEXT', OUT_DIR: DOCS_OUT, INDEX_FILE: DOCS_INDEX, FIDELITY_N: 3, ...DOCS_NOTES };
+const DOCS_SOURCES = [{ id: 'api', kind: 'web', focus: 'the API reference' }, { id: 'repo-docs', kind: 'repo', focus: 'the repo docs' }];
+const DOCS_GAPS = [{ id: 'gap-r1-1', kind: 'web', gapId: 'gap-r1-1' }, { id: 'gap-r1-2', kind: 'files', gapId: 'gap-r1-2' }];
+const NEW_DIRS = [`${DOCS_OUT}/gap-r1-1/ (gap gap-r1-1)`];
+const DOCS_ROLES = [
+  { name: 'gatherer', record: GATHERER_INPUT, renders: (r) => DOCS_SOURCES.map((src) => gatherPrompt(r, src)) },
+  { name: 'gap-fill gatherer', record: GAP_GATHERER_INPUT, renders: (r) => [gapGatherPrompt(r, DOCS_GAPS)] },
+  { name: 'scrubber', record: SCRUBBER_INPUT, renders: (r) => DOCS_SOURCES.map((src) => scrubPrompt(r, src)) },
+  {
+    name: 'curator', record: CURATOR_INPUT,
+    renders: (r) => [1, 2].flatMap((round) => [r, { ...r, FIDELITY_N: r.FIDELITY_N && 0 }].map((rec) => curatePrompt(rec, round, round > 1 ? NEW_DIRS : []))),
+  },
+];
+// A builder that reads a name its record lacks renders undefined, or throws on a missing object.
+const renderDocs = (role, omitted) => {
+  const record = Object.fromEntries(Object.entries(role.record).filter(([name]) => name !== omitted));
+  try { return role.renders(record).join('\n'); } catch (error) { return `undefined (${error.message})`; }
+};
+
+section('docs role units: input records');
+for (const role of DOCS_ROLES) {
+  const full = renderDocs(role);
+  ok(!full.includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
+  // FIDELITY_N left out picks the disabled branch and renders no undefined, so a read shows as a changed prompt.
+  for (const name of Object.keys(role.record)) {
+    ok(renderDocs(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
+  }
+}
+
+section('gatherer.mjs: gatherPrompt and gapGatherPrompt');
+{
+  const guard = `${REPLACE_NOTE_RELAUNCH} Replace it only when it\n   starts with a source header. Otherwise leave it and write under another name.`;
+  const gatherer = gatherPrompt(GATHERER_INPUT, DOCS_SOURCES[0]);
+  ok(gatherer.includes(`into ${DOCS_OUT}/api/ (create it)`), 'the round-1 gatherer names its source folder');
+  ok(gatherer.includes(guard), 'the round-1 gatherer sends the relaunch note with its guard sentence');
+  ok(gatherer.includes(`\n   ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}\nReturn files_written + skipped via the schema.`),
+    'the last note line of the round-1 gatherer holds the three write notes');
+  ok(gatherer.includes('KIND: web — WEB-GUIDE'), 'the round-1 gatherer takes the guide of its kind');
+  const gapFill = gapGatherPrompt(GAP_GATHERER_INPUT, DOCS_GAPS);
+  ok(gapFill.includes(`  - gap-r1-1 (web): write its captures into ${DOCS_OUT}/gap-r1-1/\n  - gap-r1-2 (files): write its captures into ${DOCS_OUT}/gap-r1-2/`),
+    'the gap-fill gatherer lists one line per gap');
+  ok(gapFill.includes('  - web: WEB-GUIDE\n  - files: FILES-GUIDE\n'), 'the gap-fill gatherer lists the guide of each kind once');
+  ok(gapFill.includes(guard), 'the gap-fill gatherer sends the relaunch note with its guard sentence');
+  ok(gapFill.includes(`under these rules:\nSCRUB-RULES\n`), 'the gap-fill gatherer sends the scrub rules of its record');
+  ok(gapFill.includes(`\n${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}\nReturn files_written + skipped via the schema, summed`),
+    'the last note line of the gap-fill gatherer holds the three write notes');
+  ok(gapFill.includes(`the Coverage notes of ${DOCS_INDEX}`), 'the gap-fill gatherer names the index path');
+}
+
+section('scrubber.mjs: scrubPrompt');
+{
+  const text = scrubPrompt(SCRUBBER_INPUT, DOCS_SOURCES[0]);
+  ok(text.includes(`${DOCS_OUT}/api/ IN PLACE. ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}\n`), 'the scrubber names its source folder, the write-tool note and the read-first note');
+  ok(text.includes('\nVERBATIM-RULE\nWRITE-BOUNDARY\nSCRUB-RULES\n'), 'the scrubber sends its three rule texts');
+  ok(!text.includes(WROTE_NOTE), 'the scrubber, which attests no written file, sends no rejected-write note');
+  ok(!text.includes(REPLACE_NOTE_RELAUNCH), 'the scrubber, which edits in place, sends no replace note');
+}
+
+section('curator.mjs: curatePrompt');
+{
+  const roundOne = curatePrompt(CURATOR_INPUT, 1, []);
+  const roundTwo = curatePrompt(CURATOR_INPUT, 2, NEW_DIRS);
+  ok(roundOne.includes(`5. INDEX — write ${DOCS_INDEX}. ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} It holds one line per file`),
+    'job 5 sends the relaunch note and the three write notes');
+  ok(roundOne.includes('### [gap-r1-<n>] <short title>'), 'the gap entry format of round 1 names round 1');
+  ok(roundTwo.includes('### [gap-r2-<n>] <short title>'), 'the gap entry format of round 2 names round 2');
+  ok(roundTwo.includes(`were written under: ${NEW_DIRS[0]}\n`), 'a gap-fill round names its new folders');
+  ok(!roundOne.includes('This is curate round'), 'round 1 names no gap-fill round');
+  ok(roundOne.includes('Pick up to 3 captured file(s)'), 'the sample size reaches the prompt');
+  ok(curatePrompt({ ...CURATOR_INPUT, FIDELITY_N: 0 }, 1, []).includes('The sample spot-check is disabled for this run'), 'a sample size of 0 disables the sample');
+}
+
+section('docs role units: schemas');
+{
+  eq(JSON.stringify(schemaFields(GATHER_SCHEMA)),
+    JSON.stringify({ required: ['files_written', 'relayed_request'], properties: ['relayed_request', 'files_written', 'skipped', 'missing_entries'] }),
+    'the gatherer schema requires two fields and holds two optional ones');
+  eq(JSON.stringify(schemaFields(SCRUB_SCHEMA)), JSON.stringify({ required: ['files_cleaned'], properties: ['files_cleaned'] }),
+    'the scrubber schema holds and requires one field');
+  eq(JSON.stringify(schemaFields(CURATE_SCHEMA)), JSON.stringify({
+    required: ['wrote_index', 'files', 'inconsistencies', 'gaps', 'fidelity_checked', 'foreign_content'],
+    properties: ['wrote_index', 'files', 'deleted', 'inconsistencies', 'fidelity_checked', 'fidelity_failures', 'foreign_content', 'foreign_paths', 'gaps'],
+  }), 'the curator schema requires six fields and holds three optional ones');
+  ok(GATHER_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the gatherer, a first agent, takes the shared relay field');
+  ok(!('relayed_request' in SCRUB_SCHEMA.properties), 'the scrubber, never a first agent, has no relay field');
+  ok(!('relayed_request' in CURATE_SCHEMA.properties), 'the curator, never a first agent, has no relay field');
 }
