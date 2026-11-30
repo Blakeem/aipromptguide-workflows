@@ -143,6 +143,271 @@ const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProper
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/opening-investigator.mjs
+const __dwfb_roles_opening_investigator_mjs_0c883f16 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+;
+
+// The opening investigator role: its return schema and its prompt builder, which reads only its input record.
+// Attestations only. The options cross to the chain through the investigation file (#8).
+const OPEN_SCHEMA = {
+  type: 'object',
+  required: ['wrote_file', 'relayed_request'],
+  properties: {
+    wrote_file:      { type: 'boolean', description: 'true if you wrote your investigation file' },
+    relayed_request: RELAYED_REQUEST,
+  },
+};
+
+const openPrompt = ({ ENV, REPO, invFile, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }) => `
+You are the OPENING INVESTIGATOR of a decision. Find the best answer: every option worth weighing, with
+the evidence for and against each.
+${ENV}
+
+PROCEDURE:
+1. Search the web${REPO ? ' and the codebase above' : ''} with the tools you have for the options that address the decision, including
+   a simple baseline. Read the sources, search, and measure where you can. When the rubric holds
+   \`## Given options\`, each entry there is an option of ${invFile(1)} under its own id, ahead of the
+   options you find, and is judged like the rest.
+2. Judge each option against every non-negotiable and weighted criterion of the rubric.
+${write(invFile(1))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+It holds these sections, in this order:
+- \`## Options\`: every option you weighed, each under a run-wide id (O1, O2 and so on) with a description
+  of what would be built or done, its pros and its cons. Each pro and con names the non-negotiable or
+  criterion it bears on and its source. Each defect you find in one of your options and do not fix is a
+  con of that option that states the failure. A defect you fix goes into that option's description, with
+  the failure the fix removes.
+- \`## Leader assumptions\`: the assumptions the leading option rests on.
+- \`## Standing\`: every option in order, best first, one line each saying which criteria place it there.
+- \`## Searched\`: each direction you tried that yielded no option, with why.
+Be concrete and terse. A later investigator reads your file and tries to beat or improve its leader.
+Do NOT modify any repo, stage, or commit.
+Return via the schema.`;
+return { __proto__: null, OPEN_SCHEMA, openPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/challenger.mjs
+const __dwfb_roles_challenger_mjs_b44a50af = Object.freeze(Object.defineProperty((() => {
+// The challenger role: its return schema and its prompt builder, which reads only its input record, its call value and this module's names.
+// An attestation and one flag. The contributions cross to the chain through the investigation file (#8).
+
+// A challenger's contributions are what the next agent must beat, so the rule is stated where it is applied.
+const contributionRule = (latest) => `CONTRIBUTION: one of five kinds:
+- a NEW OPTION, which includes a COMBINATION of options that genuinely compose (no Frankenstein), naming
+  each part by its option id
+- a FEATURE ADDED to an option
+- a FEATURE REMOVED from an option for a stated reason (it is overkill, or it serves an edge case too
+  unlikely to justify its cost)
+- a CORRECTION of an error in an earlier file
+- a DEFECT in an option under the DEFECT RULE, with its fix when you have one
+A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides,
+to what would be built or done. It must make the option better on at least one weighted criterion or on a
+plain measure the rubric does not name, such as simpler, more efficient, faster, or more robust where
+robustness is needed, and it cites its evidence. A DEFECT counts with or without a fix, since it records a
+failure that no later agent may build on. No size threshold applies, since several small contributions can
+lift an option over another. A FEATURE ADDED, FEATURE REMOVED or CORRECTION contribution targets one of the
+three leading options (every option when fewer stand) under \`## Standing\` in ${latest}, unless it names the shortcoming that holds a lower option down and gives evidence that the
+contribution resolves it. A contribution that other options can carry unchanged names each of them under
+\`also fits\`, by option id, and counts in each option it names. A DEFECT targets the option it is found in,
+at any standing. A DEFECT in a contribution names that contribution's id and holds against every option
+that carries it.`;
+
+const CHALLENGE_SCHEMA = {
+  type: 'object',
+  required: ['wrote_file', 'contributed'],
+  properties: {
+    wrote_file:  { type: 'boolean', description: 'true if you wrote your investigation file' },
+    contributed: { type: 'boolean', description: 'false only when your `## Contributions` section reads "None." and your `## Searched` section holds the attempts and the defect checks the prompt names. A DEFECT contribution with no fix is a contribution. false ends the chain.' },
+  },
+};
+
+const challengePrompt = ({ ENV, list, invFile, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, k) => `
+You are CHALLENGER ${k} of an investigator chain on a decision. Each investigator reads every earlier
+file of the chain and must beat or improve what it holds.
+${ENV}
+EARLIER INVESTIGATION FILES (read each VERBATIM, in this order):
+${list(Array.from({ length: k - 1 }, (_, i) => invFile(i + 1)))}
+${contributionRule(invFile(k - 1))}
+
+PROCEDURE:
+1. REPLACE THE LEADER: reject one assumption under \`## Leader assumptions\` in ${invFile(k - 1)} and
+   search for an option that does better without it. Think past the framing the earlier files share.
+2. IMPROVE: try to improve any option under the contribution rule above.
+3. Contribute one or more things whenever you can. Record each defect you come across while you replace,
+   improve or verify as a DEFECT contribution. Never build a contribution on a part a recorded defect
+   names unless that contribution fixes it. Never repeat a contribution an earlier file holds, and never
+   edit an earlier file.
+${writeInExistingFolder(invFile(k))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+It holds these sections, in this order:
+- \`## Contributions\`: each under an id C${k}.1, C${k}.2 and so on, with its kind, the option id it targets
+  or, for a new option, the next free option id, the option ids under \`also fits\`, if any, what changes
+  in what would be built or done, its pros and its cons (each naming the non-negotiable or criterion it
+  bears on and its source), and the earlier statement it corrects, if any. With no contribution the
+  section reads \`None.\`
+- \`## Leader assumptions\`: the assumptions the leading option now rests on.
+- \`## Standing\`: every option of the run in order after your contributions, with each recorded defect no
+  file fixes yet weighed against its option, best first, one line each saying which criteria place it
+  there.
+- \`## Searched\`: each replacement attempt, improvement attempt and defect check that added nothing, with
+  why.
+Set contributed=false only when \`## Contributions\` reads \`None.\` and \`## Searched\` holds at least one
+replacement attempt against the leader's assumptions, and an improvement attempt and a defect check for
+each of the three leading options (every option when fewer stand) under \`## Standing\` in ${invFile(k - 1)}. A defect check on a design of software or a process names each of the five hostile inputs with its
+result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
+today's design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the
+contribution rule.
+contributed=false ends the chain, and the decider runs next.
+Do NOT modify any repo, stage, or commit.
+Return via the schema.`;
+return { __proto__: null, CHALLENGE_SCHEMA, challengePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/decider.mjs
+const __dwfb_roles_decider_mjs_feb459f4 = Object.freeze(Object.defineProperty((() => {
+// The decider role: its return schema and its prompt builder, which reads only its input record, its call value and this module's names.
+// The ranking index, the flip grade and one count. The matrix crosses to the reviewer through decision.md (#8).
+
+// The final reviewer's schema reads the ranking index and the flip grades too, and the entry reads the flip grades.
+const RANKING = {
+  type: 'array',
+  description: 'the ranking, best first, as an INDEX only: the reasoning and the matrix live in the decision file',
+  items: {
+    type: 'object',
+    required: ['rank', 'title'],
+    properties: {
+      rank:          { type: 'integer', description: '1 = the top answer' },
+      title:         { type: 'string' },
+      combines_with: { type: 'array', items: { type: 'integer' }, description: 'ranks of the other ranked options this one genuinely composes with' },
+      excludes:      { type: 'array', items: { type: 'integer' }, description: 'ranks of the ranked options that are MUTUALLY EXCLUSIVE with this one' },
+    },
+  },
+};
+const FLIP_GRADES = ['dominant', 'robust', 'fragile'];
+
+const NO_AGENT_CHECK = "such as one that needs a testbed the run lacks, a source no agent can open or the user's own hardware";
+
+const DECIDE_SCHEMA = {
+  type: 'object',
+  required: ['wrote_file', 'ranking', 'flip', 'user_checks'],
+  properties: {
+    wrote_file:  { type: 'boolean', description: 'true if you wrote the decision file' },
+    ranking:     RANKING,
+    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 is at least as good as rank 2 on every criterion, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not' },
+    user_checks: { type: 'integer', description: 'count of entries under `## Checks for the user` in the decision file (0 if none)' },
+  },
+};
+
+const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+You are the DECIDER. Rank every option the investigation files hold in one weighted decision matrix. You
+rank only those options: the investigation chain builds every option and every combination.
+${ENV}
+INVESTIGATION FILES (read each VERBATIM, in this order):
+${list(files)}
+You MAY search the web${REPO ? ' and the codebase' : ''} to fill a gap the files leave.
+
+PROCEDURE:
+1. Collect every option of the investigation files under its id, with the contributions it carries. A
+   contribution counts in the option it targets and in each option under its \`also fits\`. Each
+   defect you find, or that an investigation file records and no file fixes, is a con of that option and
+   bears on its cells. ${CONTRIBUTION_DEFECT} The option without that contribution goes under
+   \`## Checks for the user\`, with the check that would rank it. A combination the files do not hold goes
+   under \`## Checks for the user\` as an untested combination, with the option ids it would join, the
+   check that would test it and the result that would change the ranking, and is not ranked. A
+   \`combines with\` mark says only that two ranked options compose, and adds no check.
+2. Build ONE decision matrix under the rubric: every option and, when not acting is possible, the
+   do-nothing option, judged pass or fail on every non-negotiable and scored on every weighted criterion,
+   with its weighted total. Each cell cites its source (the investigation file and the
+   claim, with the original source it cites) or is marked "own judgment". Never fabricate a citation.
+3. RANK every option that passes every non-negotiable by weighted total under the TIE RULE: ${TIE_RULE}
+   The file says where a tie group puts a simpler option above a higher total. When the do-nothing
+   option ranks first, the answer is not to act.
+4. FLIP CHECK: ${FLIP_RULE}
+${writeInExistingFolder(DECISION_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+It holds these sections, in this order:
+- \`## Ranking\`: every option that passes every non-negotiable, best first, one line each with its rank,
+  title, total, \`combines with\` (the ranks it genuinely composes with) and \`excludes\` (the ranks it is
+  mutually exclusive with).
+- \`## Options\`: per ranked option, what would be built or done, its pros, its cons and the contributions
+  it carries, by id.
+- \`## Matrix\`: the matrix table, every option scored.
+- \`## Flip check\`: the swap and the grade.
+- \`## Ruled out\`: each option that fails a non-negotiable, with the non-negotiable, the evidence that
+  rules it out (a cited locator, or a complete search of a named scope that found no support) and the
+  one observation that would reverse that.
+- \`## Changes to investigation facts\`: each fact of an investigation file your own research changed,
+  with the old fact, the new fact and the source, or \`None.\`
+- \`## Checks for the user\`: each question no agent can settle, ${NO_AGENT_CHECK}, with
+  the check and the result that would change the ranking, each option step 1 sends here and each untested
+  combination of step 1, or \`None.\` When the decision is about what to test, these checks are part of
+  the deliverable.
+Every option an investigation file gives an option id, under \`## Options\`, \`## Contributions\` or
+\`## Searched\`, appears under \`## Ranking\` or \`## Ruled out\`. A candidate named without an option id is
+not an option. Each entry under the rubric's \`## Given options\` that no investigation file gives an
+option id goes under \`## Checks for the user\` as a given option no agent weighed, with the check that
+would weigh it.
+Do NOT modify any repo, stage, or commit.
+Return via the schema.`;
+return { __proto__: null, DECIDE_SCHEMA, FLIP_GRADES, RANKING, decidePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/reviewer.mjs
+const __dwfb_roles_reviewer_mjs_b0988435 = Object.freeze(Object.defineProperty((() => { const { RANKING, FLIP_GRADES } = __dwfb_roles_decider_mjs_feb459f4;
+;
+
+// The final reviewer role: its return schema and its prompt builder, which reads only its input record and its call value.
+// Counts, and the ranking and the flip grade as its edits leave them. Each defect crosses to the user through review.md (#8).
+const REVIEW_SCHEMA = {
+  type: 'object',
+  required: ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip'],
+  properties: {
+    wrote_file: { type: 'boolean', description: 'true if you wrote your review file and the decision file holds every edit it lists' },
+    defects:    { type: 'integer', description: 'count of entries under `## Defects` in your review file (0 when it reads "None.")' },
+    edits:      { type: 'integer', description: 'count of lines under `## Edits` in your review file (0 when it reads "None.")' },
+    flags:      { type: 'integer', description: 'count of entries under `## Flags` in your review file (0 when it reads "None.")' },
+    ranking:    { ...RANKING, description: 'the ranking of the decision file after your edits, best first, as an INDEX only' },
+    flip:       { type: 'string', enum: FLIP_GRADES, description: 'the grade under `## Flip check` in the decision file after your edits: dominant, robust or fragile, as the prompt defines them' },
+  },
+};
+
+// The last investigation file reaches the ranking with no later investigator reading it, so the reviewer hunts there too.
+const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+You are the FINAL REVIEWER. Hunt defects in the top options first, then verify the decision file against
+its sources and correct each error you can prove.
+${ENV}
+INVESTIGATION FILES (read each VERBATIM, in this order):
+${list(files)}
+THE DECISION FILE (read it verbatim): ${DECISION_FILE}
+
+PROCEDURE:
+1. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
+   options against the DEFECT RULE. For a combination, check that its parts fit together. Check ${files.length > 1 ? 'each contribution' : 'each option'} of ${files[files.length - 1]}, since no later investigator read it.
+   A defect you show with a concrete failure, cited to the option's text, is an edit to ${DECISION_FILE}:
+   add it as a con under that option in \`## Options\` and rescore the cells it bears on, or move the
+   option to \`## Ruled out\` when the defect breaks a non-negotiable. Then update the totals, the order,
+   the \`combines with\` and \`excludes\` ranks and \`## Flip check\` as steps 3 to 5 say. Never write the
+   fix into the option, since no agent would check a fix added after the chain. ${CONTRIBUTION_DEFECT}
+   Flag the option without that contribution. A defect you suspect and cannot show is a flag.
+2. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
+   judgment of every ranked option and behind the evidence of every \`## Ruled out\` entry. Rerun each script under ${SCRIPTS_DIR}/${TESTBED ? ' and each testbed command' : ''} such a cell rests on.
+   Sample the sources behind the other cells.
+3. Recompute every total. Check that the order follows the TIE RULE: ${TIE_RULE}
+   Check that every option an investigation file gives an option id is ranked or ruled out, that each
+   entry under the rubric's \`## Given options\` is such an option or a check for the user, and that each
+   \`combines with\` and \`excludes\` claim agrees with the entry it names.
+4. Fix in ${DECISION_FILE}, with the Edit tool, each error a source, a rerun or the arithmetic proves,
+   such as a wrong citation, a fact the source contradicts, a wrong total, an order that does not follow
+   the totals, a missing option, a ranked option that fails a non-negotiable (move it to
+   \`## Ruled out\`), or a ruled-out option whose failing non-negotiable a source disproves (score it in
+   \`## Matrix\` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
+   to another rank or out of the ranking updates every \`combines with\` and \`excludes\` rank that names a
+   moved option.
+5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
+   \`## Flip check\` in ${DECISION_FILE} and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
+${writeInExistingFolder(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+It holds these sections, in this order:
+- \`## Defects\`: each defect step 1 showed, with the option id, its failure and the fix it would take
+  when one is within reach, or \`None.\`
+- \`## Edits\`: one line per edit you made to the decision file: the section, the text before, the text
+  after and the evidence, or \`None.\`
+- \`## Flags\`: each score or order you would judge differently with no proven error, each option without
+  a ruling-out contribution that step 1 flags, and each defect you suspect and cannot show, each with your
+  reason, or \`None.\`
+Do NOT modify any repo, stage, or commit.
+Return via the schema.`;
+return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/file-transport.mjs
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
@@ -166,8 +431,11 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const attested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, attested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
+;
+;
+;
 ;
 ;
 ;
@@ -243,67 +511,6 @@ if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
 const PLAN_PATH   = abs(A.planPath);
 const REQ_REF     = `the requirements at ${PLAN_PATH} (read them verbatim: the fixed rubric)`;
 
-// =============================================================================
-// Schemas — DECISIONS ONLY (control plane). All reasoning/matrices live in files (#8).
-// =============================================================================
-const RANKING = {
-  type: 'array',
-  description: 'the ranking, best first, as an INDEX only: the reasoning and the matrix live in the decision file',
-  items: {
-    type: 'object',
-    required: ['rank', 'title'],
-    properties: {
-      rank:          { type: 'integer', description: '1 = the top answer' },
-      title:         { type: 'string' },
-      combines_with: { type: 'array', items: { type: 'integer' }, description: 'ranks of the other ranked options this one genuinely composes with' },
-      excludes:      { type: 'array', items: { type: 'integer' }, description: 'ranks of the ranked options that are MUTUALLY EXCLUSIVE with this one' },
-    },
-  },
-};
-const FLIP_GRADES = ['dominant', 'robust', 'fragile'];
-
-const OPEN_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'relayed_request'],
-  properties: {
-    wrote_file:      { type: 'boolean', description: 'true if you wrote your investigation file' },
-    relayed_request: RELAYED_REQUEST,
-  },
-};
-
-const CHALLENGE_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'contributed'],
-  properties: {
-    wrote_file:  { type: 'boolean', description: 'true if you wrote your investigation file' },
-    contributed: { type: 'boolean', description: 'false only when your `## Contributions` section reads "None." and your `## Searched` section holds the attempts and the defect checks the prompt names. A DEFECT contribution with no fix is a contribution. false ends the chain.' },
-  },
-};
-
-const DECIDE_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'ranking', 'flip', 'user_checks'],
-  properties: {
-    wrote_file:  { type: 'boolean', description: 'true if you wrote the decision file' },
-    ranking:     RANKING,
-    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 is at least as good as rank 2 on every criterion, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not' },
-    user_checks: { type: 'integer', description: 'count of entries under `## Checks for the user` in the decision file (0 if none)' },
-  },
-};
-
-const REVIEW_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip'],
-  properties: {
-    wrote_file: { type: 'boolean', description: 'true if you wrote your review file and the decision file holds every edit it lists' },
-    defects:    { type: 'integer', description: 'count of entries under `## Defects` in your review file (0 when it reads "None.")' },
-    edits:      { type: 'integer', description: 'count of lines under `## Edits` in your review file (0 when it reads "None.")' },
-    flags:      { type: 'integer', description: 'count of entries under `## Flags` in your review file (0 when it reads "None.")' },
-    ranking:    { ...RANKING, description: 'the ranking of the decision file after your edits, best first, as an INDEX only' },
-    flip:       { type: 'string', enum: FLIP_GRADES, description: 'the grade under `## Flip check` in the decision file after your edits: dominant, robust or fragile, as the prompt defines them' },
-  },
-};
-
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
@@ -315,7 +522,6 @@ const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
 // Shared prompt fragments
 // =============================================================================
 const CITE = 'Cite each factual claim to its original source: a file:line, a measurement (the exact command and its result), a source URL, or "own judgment" where you have none.';
-const NO_AGENT_CHECK = "such as one that needs a testbed the run lacks, a source no agent can open or the user's own hardware";
 const HOSTILE_INPUTS = 'a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet';
 // Simplicity counts the parts left to run, since a rubric that cares about build effort weights it as a criterion.
 const SIMPLEST = 'The simplest option has the fewest parts to run and maintain once it is in place (components, steps and rules), and the smaller build breaks a tie that remains.';
@@ -367,190 +573,26 @@ as working or build on it.`;
 
 const list = (paths) => paths.map((p) => `  - ${p}`).join('\n');
 
-// A challenger's contributions are what the next agent must beat, so the rule is stated where it is applied.
-const contributionRule = (latest) => `CONTRIBUTION: one of five kinds:
-- a NEW OPTION, which includes a COMBINATION of options that genuinely compose (no Frankenstein), naming
-  each part by its option id
-- a FEATURE ADDED to an option
-- a FEATURE REMOVED from an option for a stated reason (it is overkill, or it serves an edge case too
-  unlikely to justify its cost)
-- a CORRECTION of an error in an earlier file
-- a DEFECT in an option under the DEFECT RULE, with its fix when you have one
-A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides,
-to what would be built or done. It must make the option better on at least one weighted criterion or on a
-plain measure the rubric does not name, such as simpler, more efficient, faster, or more robust where
-robustness is needed, and it cites its evidence. A DEFECT counts with or without a fix, since it records a
-failure that no later agent may build on. No size threshold applies, since several small contributions can
-lift an option over another. A FEATURE ADDED, FEATURE REMOVED or CORRECTION contribution targets one of the
-three leading options (every option when fewer stand) under \`## Standing\` in ${latest}, unless it names the shortcoming that holds a lower option down and gives evidence that the
-contribution resolves it. A contribution that other options can carry unchanged names each of them under
-\`also fits\`, by option id, and counts in each option it names. A DEFECT targets the option it is found in,
-at any standing. A DEFECT in a contribution names that contribution's id and holds against every option
-that carries it.`;
-
 // =============================================================================
-// Role prompts
+// Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
-const openPrompt = () => `
-You are the OPENING INVESTIGATOR of a decision. Find the best answer: every option worth weighing, with
-the evidence for and against each.
-${ENV}
+const openPrompt = () => openPromptOf({
+  ENV, REPO, invFile, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+});
 
-PROCEDURE:
-1. Search the web${REPO ? ' and the codebase above' : ''} with the tools you have for the options that address the decision, including
-   a simple baseline. Read the sources, search, and measure where you can. When the rubric holds
-   \`## Given options\`, each entry there is an option of ${invFile(1)} under its own id, ahead of the
-   options you find, and is judged like the rest.
-2. Judge each option against every non-negotiable and weighted criterion of the rubric.
-${write(invFile(1))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
-It holds these sections, in this order:
-- \`## Options\`: every option you weighed, each under a run-wide id (O1, O2 and so on) with a description
-  of what would be built or done, its pros and its cons. Each pro and con names the non-negotiable or
-  criterion it bears on and its source. Each defect you find in one of your options and do not fix is a
-  con of that option that states the failure. A defect you fix goes into that option's description, with
-  the failure the fix removes.
-- \`## Leader assumptions\`: the assumptions the leading option rests on.
-- \`## Standing\`: every option in order, best first, one line each saying which criteria place it there.
-- \`## Searched\`: each direction you tried that yielded no option, with why.
-Be concrete and terse. A later investigator reads your file and tries to beat or improve its leader.
-Do NOT modify any repo, stage, or commit.
-Return via the schema.`;
+const challengePrompt = (k) => challengePromptOf({
+  ENV, list, invFile, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, k);
 
-const challengePrompt = (k) => `
-You are CHALLENGER ${k} of an investigator chain on a decision. Each investigator reads every earlier
-file of the chain and must beat or improve what it holds.
-${ENV}
-EARLIER INVESTIGATION FILES (read each VERBATIM, in this order):
-${list(Array.from({ length: k - 1 }, (_, i) => invFile(i + 1)))}
-${contributionRule(invFile(k - 1))}
+const decidePrompt = (files) => decidePromptOf({
+  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, writeInExistingFolder,
+  REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, files);
 
-PROCEDURE:
-1. REPLACE THE LEADER: reject one assumption under \`## Leader assumptions\` in ${invFile(k - 1)} and
-   search for an option that does better without it. Think past the framing the earlier files share.
-2. IMPROVE: try to improve any option under the contribution rule above.
-3. Contribute one or more things whenever you can. Record each defect you come across while you replace,
-   improve or verify as a DEFECT contribution. Never build a contribution on a part a recorded defect
-   names unless that contribution fixes it. Never repeat a contribution an earlier file holds, and never
-   edit an earlier file.
-${writeInExistingFolder(invFile(k))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
-It holds these sections, in this order:
-- \`## Contributions\`: each under an id C${k}.1, C${k}.2 and so on, with its kind, the option id it targets
-  or, for a new option, the next free option id, the option ids under \`also fits\`, if any, what changes
-  in what would be built or done, its pros and its cons (each naming the non-negotiable or criterion it
-  bears on and its source), and the earlier statement it corrects, if any. With no contribution the
-  section reads \`None.\`
-- \`## Leader assumptions\`: the assumptions the leading option now rests on.
-- \`## Standing\`: every option of the run in order after your contributions, with each recorded defect no
-  file fixes yet weighed against its option, best first, one line each saying which criteria place it
-  there.
-- \`## Searched\`: each replacement attempt, improvement attempt and defect check that added nothing, with
-  why.
-Set contributed=false only when \`## Contributions\` reads \`None.\` and \`## Searched\` holds at least one
-replacement attempt against the leader's assumptions, and an improvement attempt and a defect check for
-each of the three leading options (every option when fewer stand) under \`## Standing\` in ${invFile(k - 1)}. A defect check on a design of software or a process names each of the five hostile inputs with its
-result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
-today's design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the
-contribution rule.
-contributed=false ends the chain, and the decider runs next.
-Do NOT modify any repo, stage, or commit.
-Return via the schema.`;
-
-const decidePrompt = (files) => `
-You are the DECIDER. Rank every option the investigation files hold in one weighted decision matrix. You
-rank only those options: the investigation chain builds every option and every combination.
-${ENV}
-INVESTIGATION FILES (read each VERBATIM, in this order):
-${list(files)}
-You MAY search the web${REPO ? ' and the codebase' : ''} to fill a gap the files leave.
-
-PROCEDURE:
-1. Collect every option of the investigation files under its id, with the contributions it carries. A
-   contribution counts in the option it targets and in each option under its \`also fits\`. Each
-   defect you find, or that an investigation file records and no file fixes, is a con of that option and
-   bears on its cells. ${CONTRIBUTION_DEFECT} The option without that contribution goes under
-   \`## Checks for the user\`, with the check that would rank it. A combination the files do not hold goes
-   under \`## Checks for the user\` as an untested combination, with the option ids it would join, the
-   check that would test it and the result that would change the ranking, and is not ranked. A
-   \`combines with\` mark says only that two ranked options compose, and adds no check.
-2. Build ONE decision matrix under the rubric: every option and, when not acting is possible, the
-   do-nothing option, judged pass or fail on every non-negotiable and scored on every weighted criterion,
-   with its weighted total. Each cell cites its source (the investigation file and the
-   claim, with the original source it cites) or is marked "own judgment". Never fabricate a citation.
-3. RANK every option that passes every non-negotiable by weighted total under the TIE RULE: ${TIE_RULE}
-   The file says where a tie group puts a simpler option above a higher total. When the do-nothing
-   option ranks first, the answer is not to act.
-4. FLIP CHECK: ${FLIP_RULE}
-${writeInExistingFolder(DECISION_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
-It holds these sections, in this order:
-- \`## Ranking\`: every option that passes every non-negotiable, best first, one line each with its rank,
-  title, total, \`combines with\` (the ranks it genuinely composes with) and \`excludes\` (the ranks it is
-  mutually exclusive with).
-- \`## Options\`: per ranked option, what would be built or done, its pros, its cons and the contributions
-  it carries, by id.
-- \`## Matrix\`: the matrix table, every option scored.
-- \`## Flip check\`: the swap and the grade.
-- \`## Ruled out\`: each option that fails a non-negotiable, with the non-negotiable, the evidence that
-  rules it out (a cited locator, or a complete search of a named scope that found no support) and the
-  one observation that would reverse that.
-- \`## Changes to investigation facts\`: each fact of an investigation file your own research changed,
-  with the old fact, the new fact and the source, or \`None.\`
-- \`## Checks for the user\`: each question no agent can settle, ${NO_AGENT_CHECK}, with
-  the check and the result that would change the ranking, each option step 1 sends here and each untested
-  combination of step 1, or \`None.\` When the decision is about what to test, these checks are part of
-  the deliverable.
-Every option an investigation file gives an option id, under \`## Options\`, \`## Contributions\` or
-\`## Searched\`, appears under \`## Ranking\` or \`## Ruled out\`. A candidate named without an option id is
-not an option. Each entry under the rubric's \`## Given options\` that no investigation file gives an
-option id goes under \`## Checks for the user\` as a given option no agent weighed, with the check that
-would weigh it.
-Do NOT modify any repo, stage, or commit.
-Return via the schema.`;
-
-// The last investigation file reaches the ranking with no later investigator reading it, so the reviewer hunts there too.
-const reviewPrompt = (files) => `
-You are the FINAL REVIEWER. Hunt defects in the top options first, then verify the decision file against
-its sources and correct each error you can prove.
-${ENV}
-INVESTIGATION FILES (read each VERBATIM, in this order):
-${list(files)}
-THE DECISION FILE (read it verbatim): ${DECISION_FILE}
-
-PROCEDURE:
-1. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
-   options against the DEFECT RULE. For a combination, check that its parts fit together. Check ${files.length > 1 ? 'each contribution' : 'each option'} of ${files[files.length - 1]}, since no later investigator read it.
-   A defect you show with a concrete failure, cited to the option's text, is an edit to ${DECISION_FILE}:
-   add it as a con under that option in \`## Options\` and rescore the cells it bears on, or move the
-   option to \`## Ruled out\` when the defect breaks a non-negotiable. Then update the totals, the order,
-   the \`combines with\` and \`excludes\` ranks and \`## Flip check\` as steps 3 to 5 say. Never write the
-   fix into the option, since no agent would check a fix added after the chain. ${CONTRIBUTION_DEFECT}
-   Flag the option without that contribution. A defect you suspect and cannot show is a flag.
-2. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
-   judgment of every ranked option and behind the evidence of every \`## Ruled out\` entry. Rerun each script under ${SCRIPTS_DIR}/${TESTBED ? ' and each testbed command' : ''} such a cell rests on.
-   Sample the sources behind the other cells.
-3. Recompute every total. Check that the order follows the TIE RULE: ${TIE_RULE}
-   Check that every option an investigation file gives an option id is ranked or ruled out, that each
-   entry under the rubric's \`## Given options\` is such an option or a check for the user, and that each
-   \`combines with\` and \`excludes\` claim agrees with the entry it names.
-4. Fix in ${DECISION_FILE}, with the Edit tool, each error a source, a rerun or the arithmetic proves,
-   such as a wrong citation, a fact the source contradicts, a wrong total, an order that does not follow
-   the totals, a missing option, a ranked option that fails a non-negotiable (move it to
-   \`## Ruled out\`), or a ruled-out option whose failing non-negotiable a source disproves (score it in
-   \`## Matrix\` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
-   to another rank or out of the ranking updates every \`combines with\` and \`excludes\` rank that names a
-   moved option.
-5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
-   \`## Flip check\` in ${DECISION_FILE} and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
-${writeInExistingFolder(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
-It holds these sections, in this order:
-- \`## Defects\`: each defect step 1 showed, with the option id, its failure and the fix it would take
-  when one is within reach, or \`None.\`
-- \`## Edits\`: one line per edit you made to the decision file: the section, the text before, the text
-  after and the evidence, or \`None.\`
-- \`## Flags\`: each score or order you would judge differently with no proven error, each option without
-  a ruling-out contribution that step 1 flags, and each defect you suspect and cannot show, each with your
-  reason, or \`None.\`
-Do NOT modify any repo, stage, or commit.
-Return via the schema.`;
+const reviewPrompt = (files) => reviewPromptOf({
+  ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR,
+  writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, files);
 
 // =============================================================================
 // Run state
