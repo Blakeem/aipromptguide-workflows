@@ -2,5 +2,6 @@
 export default {
   workflows: [
     { entry: 'workflows/refine/src/entry.js', out: 'workflows/refine/refine-cycle.mjs' },
+    { entry: 'workflows/decide/src/entry.js', out: 'workflows/decide/decide-cycle.mjs' },
   ],
 };

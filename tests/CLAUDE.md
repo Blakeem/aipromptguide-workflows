@@ -11,11 +11,11 @@ Read it before you change an engine, and work §8's steps in order.
 ## 1. Fix it in EVERY engine, not the one you found it in
 
 A hand-written engine is a standalone file that keeps its own copy of the code it shares with its siblings
-(#11 does not apply across them, see §5). An engine built from source, refine today, imports that code from
-the modules under `workflows/shared/`. So a defect in one engine is usually a defect in three, and a fix of
-shared code changes the module and each remaining copy. And the review workflow structurally *cannot* see
-this: each reviewer gets one unit, so a sibling's copy of the same bug is invisible to it. Finding the twins
-is the **operator's** job at triage.
+(#11 does not apply across them, see §5). An engine built from source, such as refine or decide, imports that
+code from the modules under `workflows/shared/`. So a defect in one engine is usually a defect in three, and a
+fix of shared code changes the module and each remaining copy. And the review workflow structurally *cannot*
+see this: each reviewer gets one unit, so a sibling's copy of the same bug is invisible to it. Finding the
+twins is the **operator's** job at triage.
 
 **The families** — a fix in one member almost always belongs in the others:
 
@@ -221,11 +221,11 @@ against (halt); an unreachable feature does not (flag).
 
 - **Duplication between sibling engines.** Deliberate: a hand-written engine is standalone and copyable,
   so it keeps its own copy of shared code. An engine built from source imports its shared code from the
-  modules under `workflows/shared/` instead. It takes its write notes from
+  modules under `workflows/shared/` instead. An engine whose write notes are converted takes them from
   `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.) A
   fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when a
   hand-written engine's `roleMap`, its `agentTypeMap` or its two value sets differ from develop's, or when
-  those of `workflows/shared/role-maps.mjs` do, so change the six copies and the module together.
+  those of `workflows/shared/role-maps.mjs` do, so change the five copies and the module together.
   `convention-files-copies.test.mjs` fails when develop's `conventionFilesOf`, or that of
   `workflows/shared/convention-files.mjs`, differs from audit's, so change both copies and the module
   together. Each of the two skips an engine whose built script binds the compared function from a module
@@ -241,8 +241,8 @@ against (halt); an unreachable feature does not (flag).
   its scope does not read, a binding that no statement reads, or a module scope it cannot read.
   `notes.test.mjs` fails when an engine's exit-survey instruction differs from the test's copy, or when an
   engine calls `agent(` anywhere but inside its `callAgent`, so route every new call site through
-  `callAgent` and change all seven instructions together. `relay-guard.test.mjs` fails when an engine's
-  `RELAYED_REQUEST` line differs from develop's, so change all seven together. An engine built from source
+  `callAgent` and change all six instructions together. `relay-guard.test.mjs` fails when an engine's
+  `RELAYED_REQUEST` line differs from develop's, so change all six together. An engine built from source
   takes `RELAYED_REQUEST` from `workflows/shared/relay-field.mjs`. The role input check of
   `static.test.mjs` fails when a prompt builder of a role unit under `workflows/*/src/roles/`, an exported
   function whose name ends in `Prompt`, takes no flat destructure as its first parameter, or when its

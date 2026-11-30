@@ -8,76 +8,57 @@ export const meta = {
     { title: 'Review', detail: 'One final reviewer reads the requirements, every investigation file and decision.md. It first hunts defects: it tests what would be built under each of the three top-ranked options, checks that the parts of a combination fit together, and checks each contribution of the last investigation file (each option when that file is i1.md), since no later investigator read it. Each defect it shows with a concrete failure becomes a con or a ruled-out entry in decision.md and an entry under ## Defects in review.md, with the fix it would take but never written into the option. Then it opens the source behind every cell of the three top-ranked options, every must judgment and every ruled-out entry, reruns each saved script and testbed command they rest on, and recomputes every total. It corrects in decision.md each error a source, a rerun or the arithmetic proves, redoes the flip check when an edit moves rank 1 or rank 2, and writes review.md with its defects, its edits and its flags. Returns the counts, the ranking index and the flip grade after its edits.' },
   ],
 };
-
-// =============================================================================
-// Config — everything decision-specific arrives via args so the engine stays general.
-// Decide is a CONVERGENCE workflow: it produces a ranked conclusion, not code, so nothing is staged or
-// committed. No stage loops back. A decision has no clean convergence point, so maxInvestigators bounds
-// the run instead of agreement, and the most agents it starts is known at launch. The main agent authors the
-// requirements with the user BEFOREHAND (#4), so the engine spawns no setup agent.
-// =============================================================================
+// Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/args.mjs
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
-let A;
-try {
-  A = typeof args === 'string' ? JSON.parse(args) : args;
-} catch (e) {
-  throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
-}
-if (!A || !A.runId) {
-  throw new Error('args must include at least { runId, root, planPath, launchDir }; got typeof=' + (typeof args));
-}
-if (!A.root) {
-  throw new Error('args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory).');
-}
-
-// Retired args throw, never ignored: an old payload would otherwise run a chain its operator never chose.
-const RETIRED_ARGS = {
-  lenses: 'the investigator chain finds the options, so no lens list is passed',
-  checkTool: 'the final reviewer verifies decision.md directly, so no check tool runs',
-  selection: 'every run returns a ranked list, and rank 1 is the top answer',
-  shortlist: 'the decider ranks every option that passes every must',
-  maxRounds: 'no stage loops back, so maxInvestigators bounds the run',
-  maxResearchRounds: 'each investigator researches as it goes, so maxInvestigators bounds the research',
-  maxResearchers: 'the investigators run one at a time, so maxInvestigators bounds them',
-};
-for (const [name, replacement] of Object.entries(RETIRED_ARGS)) {
-  if (A[name] !== undefined) {
-    throw new Error(`Retired arg: args.${name} is retired, since ${replacement}. Drop it and relaunch. Got ${name} ${JSON.stringify(A[name])}.`);
+const parseArgs = (raw) => {
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
   }
-}
-
-const RUN_ID      = A.runId;
-const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
-const CONTEXT     = A.context ?? '';                       // short extra framing (domain facts the agents won't know)
-const TESTBED     = A.testbed ?? '';                       // OPTIONAL: how agents may empirically test claims (e.g. a read-only sqlite db + how to query it)
+};
+// `extra` is the sentence an engine adds to the message, or the empty text.
+const requireRoot = (A, extra) => {
+  if (!A.root) {
+    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
+  }
+};
 // Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
-// The upper bound stops a fat-fingered maxInvestigators from spawning agents until something dies.
-const num = (v, name, min, dflt, max = 1_000_000) => {
+// `consequence` is the sentence that names what a bad bound does in the engine.
+const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
   if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. It is not coerced — a bound that absorbs garbage produces a zero-round run and reports it as an ordinary result.`);
+    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
   return Math.floor(v);
 };
-const MAX_INVESTIGATORS = num(A.maxInvestigators, 'maxInvestigators', 1, 4, 10);
-
-// Per-role model tiers + OPTIONAL custom subagent types. Every role reads and judges the rubric, so every role is opus.
-const ROLE_KEYS = ['investigate', 'decide', 'review'];
+// Retired args throw, never ignored: an old payload would otherwise run a launch its operator never chose.
+const refuseRetiredArgs = (A, retired) => {
+  for (const [name, replacement] of Object.entries(retired)) {
+    if (A[name] !== undefined) {
+      throw new Error(`Retired arg: args.${name} is retired, since ${replacement}. Drop it and relaunch. Got ${name} ${JSON.stringify(A[name])}.`);
+    }
+  }
+};
+return { __proto__: null, numWith, parseArgs, refuseRetiredArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/role-maps.mjs
+const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
 const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 const DEFAULT_EFFORT = 'high';
-// Copy of develop's roleMap, since an engine cannot import: a test pins the copies equal.
 // Static lead clauses: gen-flows labels each throw node from them.
-const roleMap = (name, value, legal) => {
+const roleMap = (keys, name, value, legal) => {
   if (value === undefined) return {};
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
   }
   const entries = Object.entries(value);
   for (const [role, setting] of entries) {
-    if (!ROLE_KEYS.includes(role)) {
-      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${ROLE_KEYS.join(' | ')}.`);
+    if (!keys.includes(role)) {
+      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${keys.join(' | ')}.`);
     }
     if (!legal.has(setting)) {
       throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
@@ -85,10 +66,8 @@ const roleMap = (name, value, legal) => {
   }
   return Object.fromEntries(entries);
 };
-const M  = { investigate: 'opus', decide: 'opus', review: 'opus', ...roleMap('models', A.models, VALID_MODELS) };
-const EF = { investigate: DEFAULT_EFFORT, decide: DEFAULT_EFFORT, review: DEFAULT_EFFORT, ...roleMap('efforts', A.efforts, VALID_EFFORTS) };
 // agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
-// outside them must throw, or its subagent is dropped without a word. A test pins the copies equal.
+// outside them must throw, or its subagent is dropped without a word.
 const agentTypeMap = (value, keys) => {
   if (value === undefined) return {};
   const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
@@ -98,14 +77,25 @@ const agentTypeMap = (value, keys) => {
   }
   return Object.fromEntries(entries);
 };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
-const MAX_AGENTS = MAX_INVESTIGATORS + 2;
-log(`decide: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}, at most ${MAX_AGENTS} agents (${MAX_INVESTIGATORS} investigator(s), the decider and the reviewer)`);
+const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
 
-const ROOT        = String(A.root).replace(/\\/g, '/').replace(/\/+$/, '');
-const norm        = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const abs         = (p) => { const n = norm(p); return (ROOT && !/^([a-zA-Z]:)?\//.test(n)) ? `${ROOT}/${n}` : n; };
+
+;
+
+
+
+
+;
+return { __proto__: null, absUnder, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/exit-survey.mjs
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
 const notesArg = (value) => {
   if (value === undefined) return null;
@@ -116,16 +106,13 @@ const notesArg = (value) => {
   }
   return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
 };
-const NOTES = notesArg(A.notes);
-const notesFile = (label) => `${NOTES.dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
-// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = (prompt, opts) => agent(NOTES
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${NOTES.survey} and append your answers to ${notesFile(opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
+const makeCallAgent = (notes) => (prompt, opts) => agent(notes
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
   : prompt, opts);
-
-const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
-const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
-// Copy of the launch folder check each engine with a launch folder holds, since an engine cannot import: a test pins the copies equal.
+return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-dir.mjs
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -150,6 +137,71 @@ const launchDirOf = (value, stateDir) => {
   }
   return dir;
 };
+return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/relay-field.mjs
+const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
+const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
+return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+
+;
+;
+;
+;
+;
+;
+
+// =============================================================================
+// Config — everything decision-specific arrives via args so the engine stays general.
+// Decide is a CONVERGENCE workflow: it produces a ranked conclusion, not code, so nothing is staged or
+// committed. No stage loops back. A decision has no clean convergence point, so maxInvestigators bounds
+// the run instead of agreement, and the most agents it starts is known at launch. The main agent authors the
+// requirements with the user BEFOREHAND (#4), so the engine spawns no setup agent.
+// =============================================================================
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
+if (!A || !A.runId) {
+  throw new Error('args must include at least { runId, root, planPath, launchDir }; got typeof=' + (typeof args));
+}
+requireRoot(A, '');
+
+const RETIRED_ARGS = {
+  lenses: 'the investigator chain finds the options, so no lens list is passed',
+  checkTool: 'the final reviewer verifies decision.md directly, so no check tool runs',
+  selection: 'every run returns a ranked list, and rank 1 is the top answer',
+  shortlist: 'the decider ranks every option that passes every must',
+  maxRounds: 'no stage loops back, so maxInvestigators bounds the run',
+  maxResearchRounds: 'each investigator researches as it goes, so maxInvestigators bounds the research',
+  maxResearchers: 'the investigators run one at a time, so maxInvestigators bounds them',
+};
+refuseRetiredArgs(A, RETIRED_ARGS);
+
+const RUN_ID      = A.runId;
+const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
+const CONTEXT     = A.context ?? '';                       // short extra framing (domain facts the agents won't know)
+const TESTBED     = A.testbed ?? '';                       // OPTIONAL: how agents may empirically test claims (e.g. a read-only sqlite db + how to query it)
+// The upper bound stops a fat-fingered maxInvestigators from spawning agents until something dies.
+const num = numWith('It is not coerced — a bound that absorbs garbage produces a zero-round run and reports it as an ordinary result.');
+const MAX_INVESTIGATORS = num(A.maxInvestigators, 'maxInvestigators', 1, 4, 10);
+
+// Per-role model tiers + OPTIONAL custom subagent types. Every role reads and judges the rubric, so every role is opus.
+const ROLE_KEYS = ['investigate', 'decide', 'review'];
+const M  = { investigate: 'opus', decide: 'opus', review: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { investigate: DEFAULT_EFFORT, decide: DEFAULT_EFFORT, review: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
+const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
+const roleOpts = roleOptsOf(M, EF, AT);
+const MAX_AGENTS = MAX_INVESTIGATORS + 2;
+log(`decide: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}, at most ${MAX_AGENTS} agents (${MAX_INVESTIGATORS} investigator(s), the decider and the reviewer)`);
+
+const ROOT        = norm(A.root);
+const abs         = (p) => absUnder(ROOT, p);
+const NOTES = notesArg(A.notes);
+// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
+const callAgent = makeCallAgent(NOTES);
+
+const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
+const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch reruns the chain from the opening investigator and carries no state, so every file it writes lies here.
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const INV_DIR     = `${LAUNCH_DIR}/investigations`;
@@ -169,7 +221,6 @@ const REQ_REF     = `the requirements at ${PLAN_PATH} (read them verbatim: the f
 // =============================================================================
 // Schemas — DECISIONS ONLY (control plane). All reasoning/matrices live in files (#8).
 // =============================================================================
-const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 const RANKING = {
   type: 'array',
   description: 'the ranking, best first, as an INDEX only: the reasoning and the matrix live in the decision file',

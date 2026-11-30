@@ -327,7 +327,8 @@ return's `decisionFile` and `investigationFiles`, never a listing of the folder.
 
 ## 8. Args reference
 
-Full schema + defaults: the Config block atop `decide-cycle.mjs`. Pass `args` inline.
+Full schema + defaults: the Config block atop `workflows/decide/src/entry.js` (the canonical source, which
+dwfb builds into `decide-cycle.mjs`). Pass `args` inline.
 - **Required:** `runId` · `root` (§3) · `planPath` (absolute path to the rubric file) · `launchDir` (the
   absolute path of the `launch-<n>` folder that `node <launch.mjs> reserve <stateDir>` prints, newly
   reserved for every launch but a replay, which passes the replayed launch's own. The engine **throws** when
