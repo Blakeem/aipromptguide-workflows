@@ -221,14 +221,17 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   // A function-built schema declares some fields for one mode alone, such as develop's parkSchema, so a call
   // with no argument misses them. Every combination of three arguments drawn from undefined, true, false and
   // each text the function compares with `=== '<text>'` reaches each mode, and the fields are unioned.
-  const variantsOf = (fn) => {
+  // A function whose text opens with a destructured parameter takes an input record ahead of the three
+  // arguments, and each name read from that record gives the pass's stand-in, as a free identifier does.
+  const variantsOf = (fn, unknown) => {
     const texts = [...new Set([...fn.toString().matchAll(/===\s*'([^'\\]*)'/g)].map((m) => m[1]))];
     const values = [undefined, true, false, ...texts];
+    const record = /^\(\s*\{/.test(fn.toString()) ? [new Proxy({}, { get: () => unknown })] : [];
     const properties = {};
     let produced = false;
     for (const a of values) for (const b of values) for (const c of values) {
       let v;
-      try { v = fn(a, b, c); } catch { continue; }
+      try { v = fn(...record, a, b, c); } catch { continue; }
       if (!v || typeof v.properties !== 'object' || v.properties === null) continue;
       produced = true;
       Object.assign(properties, v.properties);
@@ -243,7 +246,7 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   const evalSchema = (expr, unknown) => {
     const scope = new Proxy({}, { has: (t, k) => typeof k === 'string' && !(k in globalThis), get: () => unknown });
     let v = new Function('__s', 'with (__s) { return (' + expr + '); }')(scope);
-    if (typeof v === 'function') v = variantsOf(v);     // develop-cycle.mjs builds developSchema(mode, closing, round1) and others from args
+    if (typeof v === 'function') v = variantsOf(v, unknown);     // develop-cycle.mjs builds developSchema(mode, closing, round1) and others from args
     return v;
   };
 
@@ -476,6 +479,8 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
     const site = s.sites.find((x) => x.name === 'developSchema');
     ok(!!site && site.keys.includes('baseline_dirty_files'),
       `the extractor reads FUNCTION-BUILT schemas too — develop-cycle.mjs's developSchema(mode, closing, round1) SITE contributed baseline_dirty_files${site ? '' : ' — no developSchema site was found at all'}`);
+    ok(!!site && site.keys.includes('baseline_staged_files') && site.keys.includes('pulled_results'),
+      'a field that a name of the input record gates is read too: baseline_staged_files under COMMIT and pulled_results under PROACTIVE');
   }
   {
     const s = readSchemas("const throwingSchema = (mode) => { throw new Error(mode); };\nconst r = await callAgent(p, roleOpts('x', { schema: throwingSchema(mode) }));\n");

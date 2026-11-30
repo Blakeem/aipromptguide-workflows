@@ -22,6 +22,7 @@ import { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt } from '../workflows/audit/s
 import { QUALITY_SCHEMA, qualityPrompt } from '../workflows/develop/src/roles/quality-reviewer.mjs';
 import { SWEEP_SCHEMA, sweepPrompt } from '../workflows/develop/src/roles/sweep-agent.mjs';
 import { parkSchema, parkPrompt } from '../workflows/develop/src/roles/park-agent.mjs';
+import { developSchema, developPrompt } from '../workflows/develop/src/roles/developer.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
@@ -602,8 +603,9 @@ section('audit enhancements role units: schemas');
 
 // Each develop record holds only the names its entry wrapper passes. The quality reviewer renders COMMIT on and off, both
 // gates set and none, and a DISMISSED file present and absent. The sweep agent renders COMMIT on and off. The park agent
-// renders every branch of its record, its block and its call values, a call that passes no `absent` included. Each
-// function is a stand-in with the entry's parameters.
+// renders every branch of its record, its block and its call values, a call that passes no `absent` included. The
+// developer renders each mode, round 1, a later round and the closing round, COMMIT and PROACTIVE on and off, a review
+// path set and none, and a DISMISSED file present and absent. Each function is a stand-in with the entry's parameters.
 const DEV_STATE_DIR = 'E:/state/runs/r-develop';
 const DEV_LAUNCH_DIR = `${DEV_STATE_DIR}/launch-2`;
 const DEV_GATE_DIR = formatAddress(DEV_STATE_DIR, 'gate');
@@ -672,6 +674,27 @@ const PARK_CASES = PARK_BLOCKS.flatMap((p) => PARK_HALTS.flatMap((halt) => [fals
     p, values: run.values,
     site: { lastReviewPath: PARK_REVIEW, ...halt, heldHalt, closingRecorded: ['e-4'], pulledNone: run.pulledNone, ...files },
   }))))));
+const DEV_FRAME_KEYS = 'opening,ledgerNote,zones,staging,rework,lastFix,classifyBase';
+// A stand-in frame returns its mode, its block, its round and the name and value of each part it is handed.
+const devFrame = (mode) => (p, round, parts) =>
+  `FRAME ${mode} ${p.id} r${round} KEYS ${Object.keys(parts).join(',')}\n${Object.entries(parts).map(([k, v]) => `${k}=${v}`).join('\n')}`;
+const DEVELOPER_INPUT = {
+  MAX_ROUNDS: 3, CHANGE_POLICY: 'focused', PROACTIVE: true, COMMIT: true, REPO: 'E:/repo', STEP0_TREE: 'STEP0-TREE',
+  dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`), amendedFile: (id) => formatAddress(DEV_STATE_DIR, `AMENDED-${id}.md`),
+  RETIRED_LINES: 'RETIRED-LINES', CLOSING_ROUND: 4, CODE_ZONES: (mode) => `CODE-ZONES ${mode}`,
+  POLICY_STANCE: { focused: 'STANCE-FOCUSED', proactive: 'STANCE-PROACTIVE' }, ZONE_ROUTING: (mode) => `ZONE-ROUTING ${mode}`,
+  REVIEW_CLAIMS: 'REVIEW-CLAIMS', DEVELOP_FRAME: { feature: devFrame('feature'), section: devFrame('section'), fix: devFrame('fix') },
+  fixOpening: (p) => `FIX-OPENING ${p.id}`, RISK_GAP_NOTE: 'RISK-GAP-NOTE', closingRework: (id, reviewPath) => `CLOSING-REWORK ${id} ${reviewPath}`,
+  pullStep: (p) => `PULL-STEP ${p.id}`, ledgerRecheckStep: (p) => `LEDGER-RECHECK ${p.id}`,
+  pulledLaterNote: (p, lastPulled, none) => `PULLED-LATER ${p.id} ${lastPulled.map(([id, status]) => `${id}:${status}`).join(' ')} ${none}`,
+};
+const DEVELOPER_REVIEW = formatAddress(DEV_LAUNCH_DIR, 'quality-review-blk-r2.md');
+const DEVELOPER_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [1, 2, DEVELOPER_INPUT.CLOSING_ROUND].flatMap((round) =>
+  [DEVELOPER_REVIEW, null].flatMap((reviewPath) => [false, true].flatMap((dismissedNone) => [true, false].flatMap((PROACTIVE) =>
+    [true, false].map((COMMIT) => ({
+      p: { id: `blk-${mode}`, mode }, round, reviewPath, values: { PROACTIVE, COMMIT },
+      site: { lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, base: 'BASE-TREE' },
+    })))))));
 // A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
 const withBranch = (record, values) => ({ ...record, ...Object.fromEntries(Object.entries(values).filter(([name]) => name in record)) });
 const DEVELOP_ROLES = [
@@ -687,6 +710,10 @@ const DEVELOP_ROLES = [
   {
     name: 'park agent', record: PARK_INPUT,
     renders: (r) => PARK_CASES.map((c) => parkPrompt(withBranch(r, c.values), c.p, c.site)),
+  },
+  {
+    name: 'developer', record: DEVELOPER_INPUT,
+    renders: (r) => DEVELOPER_CASES.map((c) => developPrompt(withBranch(r, c.values), c.p, c.round, c.reviewPath, c.site)),
   },
 ];
 
@@ -749,6 +776,32 @@ section('park-agent.mjs: parkPrompt');
     'only a fix block returns superseded_entries');
 }
 
+section('developer.mjs: developPrompt');
+{
+  const renders = DEVELOP_ROLES[3].renders(DEVELOPER_INPUT);
+  const each = (pick, has) => DEVELOPER_CASES.every((c, i) => !pick(c) || has(renders[i], c));
+  ok(each(() => true, (text, c) => text.startsWith(`FRAME ${c.p.mode} ${c.p.id} r${c.round} KEYS ${DEV_FRAME_KEYS}\n`)),
+    'the frame of the block\'s mode gets the round and the seven parts, in their order, in every branch');
+  ok(each(() => true, (text, c) => text.includes('\nlastFix=e-1,FIXED\n') && text.includes(`\nzones=STANCE-FOCUSED\nCODE-ZONES ${c.p.mode}\nZONE-ROUTING ${c.p.mode}\n`)),
+    'the last fix results and the zones of the block\'s mode reach the frame');
+  ok(each(() => true, (text, c) => text.endsWith(`\nclassifyBase=${c.round === 1 ? 'STEP0-TREE' : 'BASE-TREE'}`)),
+    'round 1 classifies against the STEP 0 tree and a later round against its base');
+  ok(each((c) => c.round === 1, (text, c) => text.includes(c.values.COMMIT ? 'report baseline_staged_files' : 'If it IS 0, run')
+    && text.includes(c.p.mode === 'fix' ? `Then FIX-OPENING ${c.p.id}\nLEDGER-RECHECK ${c.p.id}` : `scratch on top of the accepted baseline.\nLEDGER-RECHECK ${c.p.id}`)
+    && text.includes(`PULL-STEP ${c.p.id}`) === c.values.PROACTIVE && text.includes('Skip each line there that the LEDGER RE-CHECK calls retired.')),
+    'round 1 opens with STEP 0 for COMMIT on and off, the fix opening of a fix block, the ledger re-check and, under PROACTIVE, the pull step');
+  ok(each((c) => c.round > 1, (text, c) => text.includes(`PULLED-LATER ${c.p.id} e-2:STALE false`) === c.values.PROACTIVE
+    && (c.site.dismissedNone ? text.includes(`${DEVELOPER_INPUT.dismissedFile(c.p.id)} does not exist`) : text.includes('RETIRED-LINES'))),
+    'a later round carries the pulled note under PROACTIVE and the ledger note for a DISMISSED file present and absent');
+  ok(each((c) => c.round === DEVELOPER_INPUT.CLOSING_ROUND, (text, c) => text.includes('Round 3 ended without a passed acceptance')
+    && text.includes(`rework=CLOSING-REWORK ${c.p.id} ${c.reviewPath}`)), 'the closing round opens as the closing pass and takes the closing rework');
+  ok(each((c) => c.round === 2, (text, c) => (c.reviewPath
+    ? text.includes(`A prior review flagged issues in ${c.reviewPath}.`) && text.includes(`rework=READ ${c.reviewPath}`) && text.includes('REVIEW-CLAIMS RISK-GAP-NOTE')
+    : text.includes('was not green') && text.includes('\nrework=\n'))), 'a later round reads its review when one flagged issues and reruns the gate when none did');
+  ok(each(() => true, (text, c) => text.includes(c.values.COMMIT ? 'never commit, reset or revert' : 'never unstage, restage or revert')),
+    'COMMIT picks the staging rule');
+}
+
 section('develop role units: schemas');
 {
   eq(JSON.stringify(schemaFields(QUALITY_SCHEMA)), JSON.stringify({
@@ -765,4 +818,38 @@ section('develop role units: schemas');
     eq(JSON.stringify(schemaFields(parkSchema(mode))), JSON.stringify({ required: parkFields, properties: [...parkFields, 'notes'] }),
       `the park schema of a ${mode} block holds five required fields and the optional notes, and no superseded_entries`);
   }
+}
+
+section('developer.mjs: developSchema');
+{
+  const statuses = ['FIXED', 'STALE', 'FAILED'];
+  const schemaOf = (values, mode, closing, round1) => developSchema({ PROACTIVE: false, COMMIT: false, PULLED_STATUSES: statuses, ...values }, mode, closing, round1);
+  const holds = (schema, field) => field in schema.properties && schema.required.includes(field);
+  const lacks = (schema, field) => !(field in schema.properties) && !schema.required.includes(field);
+  const baseRequired = ['plan_obtained', 'relayed_request', 'build_passed', 'test_outcome', 'tests_run_count', 'full_suite_outcome', 'unstaged_confirmed',
+    'needs_user', 'plan_amendments', 'dismissed_count', 'backlog_entries', 'backlog_blocks', 'review_needed', 'risk_snapshot'];
+  const baseOptional = ['verification_method', 'gate_output'];
+  const calls = ['feature', 'section', 'fix'].flatMap((mode) => [false, true].flatMap((closing) => [true, false].flatMap((round1) =>
+    [false, true].flatMap((PROACTIVE) => [false, true].map((COMMIT) => schemaOf({ PROACTIVE, COMMIT }, mode, closing, round1))))));
+  ok(calls.every((s) => baseRequired.every((f) => holds(s, f)) && baseOptional.every((f) => f in s.properties && !s.required.includes(f))),
+    'every call holds the fourteen required base fields and the optional verification_method and gate_output');
+  const roundOne = ['baseline_dirty_files', 'baseline_index_tree', 'earlier_files'];
+  const uncommitted = schemaOf({ COMMIT: false }, 'feature', false, true);
+  ok(roundOne.every((f) => holds(uncommitted, f)) && lacks(uncommitted, 'baseline_staged_files'),
+    'round 1 outside commit mode holds baseline_dirty_files, baseline_index_tree and earlier_files, and no baseline_staged_files');
+  const committed = schemaOf({ COMMIT: true }, 'feature', false, true);
+  ok([...roundOne, 'baseline_staged_files'].every((f) => holds(committed, f)), 'round 1 in commit mode also holds baseline_staged_files');
+  const later = schemaOf({ COMMIT: true }, 'feature', false, false);
+  ok([...roundOne, 'baseline_staged_files'].every((f) => lacks(later, f)), 'a later round holds none of the four round-1 fields');
+  const proactive = schemaOf({ PROACTIVE: true }, 'feature', false, true);
+  ok(holds(proactive, 'pulled_results') && proactive.properties.pulled_results.items.properties.status.enum === statuses
+    && lacks(schemaOf({}, 'feature', false, true), 'pulled_results'), 'only PROACTIVE holds pulled_results, whose status names are PULLED_STATUSES');
+  const fixFirst = schemaOf({}, 'fix', false, true);
+  const fixLater = schemaOf({}, 'fix', false, false);
+  ok(['results', 'restore_failed', 'restored_branches'].every((f) => holds(fixFirst, f)) && holds(fixLater, 'results')
+    && lacks(fixLater, 'restore_failed') && lacks(fixLater, 'restored_branches') && lacks(schemaOf({}, 'section', false, true), 'results'),
+    'a fix block holds results, and in round 1 restore_failed and restored_branches');
+  ok(holds(schemaOf({}, 'feature', true, false), 'recorded_entries') && lacks(schemaOf({}, 'feature', false, false), 'recorded_entries'),
+    'only the closing pass holds recorded_entries');
+  ok(uncommitted.properties.relayed_request === RELAYED_REQUEST, 'the developer, a first agent, takes the shared relay field');
 }
