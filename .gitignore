@@ -4,3 +4,4 @@ plans/
 /backlog/
 .claude/settings.local.json
 tools/.cache/
+node_modules/

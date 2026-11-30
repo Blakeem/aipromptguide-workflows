@@ -87,8 +87,9 @@ matching `skills/<x>/SKILL.md` paths must move with it. The debug and enhance sk
 (`workflows/<x>/FLOW.md`; audit's are `FLOW-defects.md` and `FLOW-enhancements.md`) — every agent, gate,
 loop and terminal state, drawn from real traced runs. Read one before driving a workflow you have not run
 before. Edit an engine and you must re-run `node tools/gen-flows.mjs`, or the suite goes red. An engine
-built from source, such as refine, is edited in its source and built first with
-`node <dwfb checkout>/bin/dwfb.js build` in the repo root.
+built from source, such as refine, is edited in its source and built first with `npx --no dwfb build` in
+the repo root, once `npm ci` has installed dwfb there. The flag `--no` keeps npx from fetching and running
+a registry package named `dwfb` when none is installed.
 The generator and the rest of the repo's own machinery are catalogued in [`tools/CLAUDE.md`](tools/CLAUDE.md).
 
 **Want each agent's view of a run?** Pass the `notes` arg, which each workflow guide's args reference

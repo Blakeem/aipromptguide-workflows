@@ -1,0 +1,7 @@
+{
+  "name": "aipromptguide-workflows",
+  "private": true,
+  "devDependencies": {
+    "dynamic-workflow-bundler": "0.1.0"
+  }
+}

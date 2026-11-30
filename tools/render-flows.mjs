@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Renders each generated FLOW.md through REAL Mermaid in headless Chrome, then measures the result and
-// reports labels that overlap. Plain Node, run directly (the gen-units.mjs precedent) — and, like the
-// rest of this repo, ZERO npm dependencies: it drives the browser already on the machine with
+// reports labels that overlap. Plain Node, run directly (the gen-units.mjs precedent) — with no npm
+// dependency of its own: it drives the browser already on the machine with
 // `--dump-dom`, so there is no puppeteer, no playwright, no driver library.
 //
 // WHY THIS EXISTS. gen-flows.mjs can guarantee a diagram is CORRECT — every node, edge and terminal is

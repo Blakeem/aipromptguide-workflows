@@ -7,9 +7,9 @@ node tests/run.mjs --jobs 1     # one file at a time
 ```
 
 Exit 0 green, 1 red. The suite needs no config or network. Its one dependency is dwfb, which
-`build-check.test.mjs` runs to check each built engine against its source. The test finds dwfb in the folder
-that `DWFB` names, else in the `dynamic-workflow-bundler` folder beside the main checkout. `DWFB=none` skips
-the dwfb check.
+`build-check.test.mjs` runs to check each built engine against its source. Run `npm ci` once in the repo root
+to install the version that `package.json` pins. `DWFB` names a dwfb checkout to run in its place, and
+`DWFB=none` skips the dwfb check.
 
 The runner runs each test file in its own child process, at most `--jobs` at once. The default is the CPU count,
 capped at the number of selected files. A `--jobs` value that is not a positive integer exits 1. Each file's

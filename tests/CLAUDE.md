@@ -375,8 +375,8 @@ node tools/render-flows.mjs develop    # one
 node tools/render-flows.mjs --png      # also write PNGs to tools/.cache/render/ (gitignored)
 ```
 
-It drives the Chrome already on the machine with `--dump-dom` — no puppeteer, no playwright, still zero
-npm dependencies. Mermaid itself is fetched once into `tools/.cache/`. **It is not wired into
+It drives the Chrome already on the machine with `--dump-dom` — no puppeteer, no playwright, and no npm
+dependency of its own. Mermaid itself is fetched once into `tools/.cache/`. **It is not wired into
 `node tests/run.mjs`**, deliberately: it needs a browser and (once) the network, and the suite must stay
 runnable anywhere. Run it by hand after changing anything that affects layout.
 
@@ -455,8 +455,10 @@ run's agent works in the `target.repo` its prompt names, which stands in for the
 5. Guard each new agent return for `null` (§3), and make each new exit path park or change nothing (§4).
    Output: the case that exercises each.
 6. (when prompt text changed) Build each engine built from source first, with
-   `node <dwfb checkout>/bin/dwfb.js build` run in the repo root. The committed engines are built with dwfb
-   0.0.11. Then run `node tools/gen-prompts.mjs` and read its snapshot diff for variants the
+   `npx --no dwfb build` run in the repo root, once `npm ci` has installed dwfb there. The flag `--no`
+   keeps npx from fetching and running a registry package named `dwfb` when none is installed.
+   `package.json` pins the dwfb version that builds the committed engines. Then run
+   `node tools/gen-prompts.mjs` and read its snapshot diff for variants the
    change was not meant to reach. Then read each changed prompt in `tests/snapshots/<engine>.prompts.md` as
    the agent that receives it reads it, since a constant's new sentence sits beside text the edit did not
    show. It prints each role's largest prompt size beside its budget in `tests/prompt-budgets.json`, and the
@@ -464,8 +466,8 @@ run's agent works in the `target.repo` its prompt names, which stands in for the
    cost. Lower a budget to the printed size when its prompt shrank, since the suite never fails on a size
    under its budget. Output: the variants the change reached, and each budget changed.
 7. (when an engine changed) Build each engine built from source first, with
-   `node <dwfb checkout>/bin/dwfb.js build` run in the repo root. The committed engines are built with dwfb
-   0.0.11. Then run `node tools/gen-flows.mjs`, adding a scenario in
+   `npx --no dwfb build` run in the repo root. `package.json` pins the dwfb version that builds the
+   committed engines. Then run `node tools/gen-flows.mjs`, adding a scenario in
    `tools/flows/<name>.flow.mjs` for a new agent, guard or terminal state (§7). Output: the updated
    `FLOW.md`.
 8. (when the change affects a map's layout) Run `node tools/render-flows.mjs` (§7). Output: its report with
@@ -485,9 +487,9 @@ but an edit or branch switch in this working tree reaches a tool call already in
 change in its own worktree off `main`, and point develop's `target.repo` at it:
 
 ```
-node tools/wt.mjs open --repo <checkout> --name <name> --base main   # build, gate and commit in the path it prints
+node tools/wt.mjs open --repo <checkout> --name <name> --base main --provision "npm ci"   # build, gate and commit in the path it prints
 node tools/wt.mjs close --repo <checkout> --name <name> --into main --gate "node tests/run.mjs"
-node tests/run.mjs                                                   # here, after the merge
+node tests/run.mjs                                                                        # here, after the merge
 ```
 
 `open` cuts `aipg/<name>` from `main`, whatever branch the checkout is on, in the project folder that
@@ -497,11 +499,15 @@ committed, since finished worktrees left for later pile up in that folder. `clos
 fast-forwards `main` to it. Only then does it move the worktree folder to the trash, remove the project folder
 once it holds no entry and delete the branch. It refuses a worktree with modified, staged or
 untracked files, an unfinished operation or submodule git directories, a rebase that would drop a merge commit
-of the branch, and a rebase or fast-forward that would delete an ignored file. Run the suite here after the
-merge, since a worktree holds only tracked files (docs/worktree-batches.md, "untracked files"). A detached
+of the branch, and a rebase or fast-forward that would delete an ignored file. `--provision "npm ci"`
+installs the dwfb that `package.json` pins in the worktree, where `build-check.test.mjs` runs it. Run the
+suite here after the merge, since a worktree holds only tracked files (docs/worktree-batches.md, "untracked
+files"). Run `npm ci` here first when the merge changed `package-lock.json`. A detached
 snapshot worktree that a read-only run audits is removed when that run ends, since its findings name the
 commit. Parallel chains use the batch verbs of `tools/wt.mjs`, whose `clean` verb moves the folder to the
-trash, runs `git worktree prune` and keeps the branch.
+trash, runs `git worktree prune` and keeps the branch. Their `prep` verb takes `--provision "npm ci"` here
+too, and a develop run on this repo saves `npm ci` as its provision command with
+`project-settings.mjs set --provision "npm ci"`.
 
 ## 10. After a build lands here
 
