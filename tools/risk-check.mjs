@@ -17,7 +17,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const EXIT = { ok: 0, problems: 1, usage: 2 };
-// develop-cycle.mjs cannot import, so it holds its own copies of these three. A test compares the copies.
+// develop-cycle.mjs cannot import a tool, so its source holds its own copies of these three. A test compares the copies.
 export const SNAPSHOT_LINE = 'Snapshot:';
 export const SWEEP_HEADING = '## Sweep';
 export const NO_CHANGES = 'No changes.';

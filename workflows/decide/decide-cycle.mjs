@@ -140,7 +140,7 @@ const launchDirOf = (value, stateDir) => {
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/relay-field.mjs
 const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
-// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each built script's line to this one.
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/opening-investigator.mjs

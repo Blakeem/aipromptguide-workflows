@@ -10,18 +10,170 @@ export const meta = {
     { title: 'Sweep', detail: 'Only when the plan file asks for it (sweep: goal-coverage) and every non-skip block is done: an independent agent re-greps the whole surface from the GOAL, runs the full gates, spot-checks the staged diff, or in commit mode this launch\'s commits, writes SWEEP.md. Advisory — a dead sweep never halts.' },
   ],
 };
+// Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/args.mjs
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+// args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
+// payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
+const parseArgs = (raw) => {
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
+  }
+};
+// `extra` is the sentence an engine adds to the message, or the empty text.
+const requireRoot = (A, extra) => {
+  if (!A.root) {
+    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
+  }
+};
+// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
+// `consequence` is the sentence that names what a bad bound does in the engine.
+const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
+  if (v === undefined || v === null) return dflt;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
+    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
+  }
+  return Math.floor(v);
+};
+
+
+
+
+
+
+
+;
+return { __proto__: null, numWith, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/role-maps.mjs
+const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
+const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
+const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
+const DEFAULT_EFFORT = 'high';
+// Static lead clauses: gen-flows labels each throw node from them.
+const roleMap = (keys, name, value, legal) => {
+  if (value === undefined) return {};
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
+  }
+  const entries = Object.entries(value);
+  for (const [role, setting] of entries) {
+    if (!keys.includes(role)) {
+      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${keys.join(' | ')}.`);
+    }
+    if (!legal.has(setting)) {
+      throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
+    }
+  }
+  return Object.fromEntries(entries);
+};
+// agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
+// outside them must throw, or its subagent is dropped without a word.
+const agentTypeMap = (value, keys) => {
+  if (value === undefined) return {};
+  const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
+  const invalid = !entries || entries.some(([role, type]) => !keys.includes(role) || typeof type !== 'string' || !type.trim());
+  if (invalid) {
+    throw new Error(`Invalid agentTypes arg: args.agentTypes must map a role key (${keys.join(' | ')}) to a subagent type name; got ${JSON.stringify(value)}.`);
+  }
+  return Object.fromEntries(entries);
+};
+const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
+// Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
+// A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
+const pathKey = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
+const insideRepo = (repo, p) => {
+  const path = pathKey(p);
+  const root = pathKey(repo);
+  return path === root || path.startsWith(`${root}/`);
+};
+return { __proto__: null, absUnder, insideRepo, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/exit-survey.mjs
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
+// args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
+const notesArg = (value) => {
+  if (value === undefined) return null;
+  const valid = value !== null && typeof value === 'object' && !Array.isArray(value)
+    && [value.dir, value.survey].every((p) => typeof p === 'string' && /^([a-zA-Z]:)?\//.test(norm(p.trim())));
+  if (!valid) {
+    throw new Error(`Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`);
+  }
+  return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
+};
+const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
+const makeCallAgent = (notes) => (prompt, opts) => agent(notes
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+  : prompt, opts);
+return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/convention-files.mjs
+const __dwfb_shared_convention_files_mjs_e31222a6 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
+// Static lead clause: gen-flows labels the throw node from it.
+const conventionFilesOf = (value, repo) => {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || !value.every((p) => typeof p === 'string' && p.trim())) {
+    throw new Error(`Invalid args.conventionFiles: it must be an array of file paths, each absolute or relative to target.repo; got ${JSON.stringify(value)}.`);
+  }
+  return value.map((p) => { const n = norm(p.trim()); return /^([a-zA-Z]:)?\//.test(n) ? n : `${repo}/${n}`; });
+};
+return { __proto__: null, conventionFilesOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-dir.mjs
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
+// A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
+// where another did. Static lead clauses: gen-flows labels each throw node from them.
+const launchDirOf = (value, stateDir) => {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error(`Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`);
+  }
+  const dir = value.trim().replace(/\\/g, '/').replace(/\/+$/, '');
+  // reserve may get another spelling of the stateDir, so both sides drop `.`, `..` and repeated slashes. Windows folds case in a drive or UNC path.
+  const key = (p) => {
+    const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
+    const segments = [];
+    for (const segment of p.slice(lead.length).split('/')) {
+      if (segment === '..') segments.pop();
+      else if (segment && segment !== '.') segments.push(segment);
+    }
+    const path = `${lead}${segments.join('/')}`;
+    return lead.length > 1 ? path.toLowerCase() : path;
+  };
+  const cut = dir.lastIndexOf('/');
+  if (cut < 0 || key(dir.slice(0, cut)) !== key(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
+    throw new Error(`Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir ${stateDir}, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`);
+  }
+  return dir;
+};
+return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/relay-field.mjs
+const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each built script's line to this one.
+const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
+return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+
+;
+;
+;
+;
+;
+;
+;
 
 // =============================================================================
 // Config. Developer and acceptance read each block verbatim from its plan file (#2). Only the thin
 // `plans` routing knobs, printed by `plan-edit.mjs args`, and the round number travel as control (#1/#8).
 // =============================================================================
-// A bare parse error names the runtime, not the payload the operator must fix.
-let A;
-try {
-  A = typeof args === 'string' ? JSON.parse(args) : args;
-} catch (e) {
-  throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
-}
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
 // Name the shape received: nesting the object `plan-edit.mjs args` prints under plans is the likely mistake.
 if (!A || !Array.isArray(A.plans) || !A.plans.length) {
   const shape = !A ? 'no args at all' : A.plans === undefined ? 'nothing' : Array.isArray(A.plans) ? 'an empty array' : A.plans === null ? 'null' : `a ${typeof A.plans}`;
@@ -31,9 +183,7 @@ if (!A.runId) {
   throw new Error('args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] }; got typeof=' + (typeof args));
 }
 // The main agent supplies root (#4). No in-engine agent detects it.
-if (!A.root) {
-  throw new Error('args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory). The engine no longer spawns an agent to auto-detect it.');
-}
+requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 // No default: '.' would aim every git -C, park and gate command at ROOT.
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo. There is no default — an omitted repo would silently run every git command (including park\'s checkout/delete) against this workflow tool\'s own directory.');
@@ -44,15 +194,8 @@ const TARGET      = A.target ?? {};                         // { repo, lang, fra
 const REFERENCE   = A.reference ?? '';                      // optional: a completed example to mirror
 const CONVENTIONS = A.conventions ?? '(none supplied — infer from the surrounding code)';
 const GATES       = A.gates ?? {};                          // { build, test, testSetup }
-// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
 // The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
-const num = (v, name, min, dflt, max = 1_000_000) => {
-  if (v === undefined || v === null) return dflt;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. It is not coerced — a bound that absorbs garbage parks every block without ever spawning a developer, or never stops at the token floor.`);
-  }
-  return Math.floor(v);
-};
+const num = numWith('It is not coerced — a bound that absorbs garbage parks every block without ever spawning a developer, or never stops at the token floor.');
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // develop rounds per block, before the closing pass
 const MIN_PLAN_BUDGET = num(A.minPlanBudget, 'minPlanBudget', 0, 150_000); // token floor to start another block
 // A typo that coerced would silently widen or narrow every developer's diff.
@@ -92,46 +235,14 @@ if (CONTEXT_ROWS.length) {
 }
 
 const ROLE_KEYS = ['develop', 'park', 'quality', 'acceptance', 'sweep'];
-const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
-const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
-const DEFAULT_EFFORT = 'high';
-// Static lead clauses: gen-flows labels each throw node from them. A role map that coerced would send an
-// agent to an unintended model or effort, and the run would never say so.
-const roleMap = (name, value, legal) => {
-  if (value === undefined) return {};
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
-  }
-  const entries = Object.entries(value);
-  for (const [role, setting] of entries) {
-    if (!ROLE_KEYS.includes(role)) {
-      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${ROLE_KEYS.join(' | ')}.`);
-    }
-    if (!legal.has(setting)) {
-      throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
-    }
-  }
-  return Object.fromEntries(entries);
-};
 // park has no default: it follows its block's developer.
 // The blind critic is opus because the fast tier surfaced one deep defect per round on large diffs. Sweep is
 // opus too: the runtime relays the launching user message to every agent, and a sonnet agent may follow it over its task.
-const M  = { develop: 'opus', quality: 'opus', acceptance: 'opus', sweep: 'opus', ...roleMap('models', A.models, VALID_MODELS) };
-const EF = { develop: DEFAULT_EFFORT, quality: DEFAULT_EFFORT, acceptance: DEFAULT_EFFORT, sweep: DEFAULT_EFFORT, ...roleMap('efforts', A.efforts, VALID_EFFORTS) };
-// agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
-// outside them must throw, or its subagent is dropped without a word. A test pins the copies equal.
-const agentTypeMap = (value, keys) => {
-  if (value === undefined) return {};
-  const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
-  const invalid = !entries || entries.some(([role, type]) => !keys.includes(role) || typeof type !== 'string' || !type.trim());
-  if (invalid) {
-    throw new Error(`Invalid agentTypes arg: args.agentTypes must map a role key (${keys.join(' | ')}) to a subagent type name; got ${JSON.stringify(value)}.`);
-  }
-  return Object.fromEntries(entries);
-};
+const M  = { develop: 'opus', quality: 'opus', acceptance: 'opus', sweep: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { develop: DEFAULT_EFFORT, quality: DEFAULT_EFFORT, acceptance: DEFAULT_EFFORT, sweep: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
 // The park agent takes agentTypes.develop, so a park key would be dropped.
 const AT = agentTypeMap(A.agentTypes, ROLE_KEYS.filter((role) => role !== 'park'));
-const roleOpts = (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+const roleOpts = roleOptsOf(M, EF, AT);
 
 // Every engine line goes through logLine: a bare log() escapes the budget and can push status lines past the cap.
 const STATUS_LOG = 'status-sync ';
@@ -162,10 +273,9 @@ function logLine(line) {
 const statusRoom = () => LOG_CAP - Math.max(logCount, LOG_BUDGET) - (logBudgetNoticed ? 0 : 1);
 
 // Absolute, so every agent and git -C call is cwd-independent.
-const ROOT        = String(A.root).replace(/\\/g, '/').replace(/\/+$/, '');
-const norm        = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const ROOT        = norm(A.root);
 const isAbsolute  = (p) => /^([a-zA-Z]:)?\//.test(p);
-const abs         = (p) => { const n = norm(p); return (ROOT && !isAbsolute(n)) ? `${ROOT}/${n}` : n; };
+const abs         = (p) => absUnder(ROOT, p);
 // A long slug keeps a hash of its full form: two block ids sharing a 60-char prefix would otherwise share
 // every run-state file, the DISMISSED ledger, the backlog file and the unfinished branch included.
 const fnv1a       = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
@@ -177,31 +287,14 @@ const slug        = (s) => {
 const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
 const REPO        = abs(TARGET.repo);                      // absolute path to the target git repo (required)
 // `conventions` is a distilled index, so each agent also reads the project's own instruction files in full.
-// Copy of conventionFilesOf of workflows/shared/convention-files.mjs, since a hand-written engine cannot import: a test pins the copy to it.
-// Static lead clause: gen-flows labels the throw node from it.
-const conventionFilesOf = (value) => {
-  if (value === undefined) return [];
-  if (!Array.isArray(value) || !value.every((p) => typeof p === 'string' && p.trim())) {
-    throw new Error(`Invalid args.conventionFiles: it must be an array of file paths, each absolute or relative to target.repo; got ${JSON.stringify(value)}.`);
-  }
-  return value.map((p) => { const n = norm(p.trim()); return /^([a-zA-Z]:)?\//.test(n) ? n : `${REPO}/${n}`; });
-};
-const CONVENTION_FILES = conventionFilesOf(A.conventionFiles);
+const CONVENTION_FILES = conventionFilesOf(A.conventionFiles, REPO);
 // ENV carries it to every agent but the blind reviewer, whose prompt renders it itself.
 const CONVENTION_FILES_BLOCK = CONVENTION_FILES.length ? `CONVENTION FILES (the project's own rules, which the CONVENTIONS text above indexes. Read each one in full, whatever any rule below limits your reads to):
 ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 ` : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);   // <root>/runs/<runId> unless overridden
-// Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
-// A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
-const pathKey     = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
-const insideRepo  = (p) => {
-  const path = pathKey(p);
-  const repo = pathKey(REPO);
-  return path === repo || path.startsWith(`${repo}/`);
-};
 // Run-state inside the target repo puts the review and ledger files in the blind reviewer's reach (#3).
-if (insideRepo(STATE_DIR)) {
+if (insideRepo(REPO, STATE_DIR)) {
   logLine(`⚠ run-state (${STATE_DIR}) is INSIDE the target repo — the blind quality reviewer could see the review/ledger files. Point args.root back at your run-state base — the checkout, or the plugin data dir the skill resolved — never the plugin install dir (see CLAUDE.md).`);
 }
 // An installed plugin keeps tools/ in its cache and ROOT in its data dir, so no path derived from ROOT
@@ -218,34 +311,9 @@ const BACKLOG_DIR = typeof A.backlogDir === 'string' ? norm(A.backlogDir) : '';
 if (!isAbsolute(BACKLOG_DIR)) {
   throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer, fix acceptance and closing acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
 }
-if (insideRepo(BACKLOG_DIR)) {
+if (insideRepo(REPO, BACKLOG_DIR)) {
   throw new Error(`args.backlogDir is inside the target repo. The developer's writes there would join the unstaged diff that the blind reviewer judges, acceptance stages and park clears. Got ${BACKLOG_DIR}, inside ${REPO}. Pass the folder that \`${backlogCommand('<dir>')}\` prints for a <dir> outside the target repo.`);
 }
-// Copy of the launch folder check each engine with a launch folder holds, since an engine cannot import: a test pins the copies equal.
-// A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
-// where another did. Static lead clauses: gen-flows labels each throw node from them.
-const launchDirOf = (value, stateDir) => {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw new Error(`Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`);
-  }
-  const dir = value.trim().replace(/\\/g, '/').replace(/\/+$/, '');
-  // reserve may get another spelling of the stateDir, so both sides drop `.`, `..` and repeated slashes. Windows folds case in a drive or UNC path.
-  const key = (p) => {
-    const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
-    const segments = [];
-    for (const segment of p.slice(lead.length).split('/')) {
-      if (segment === '..') segments.pop();
-      else if (segment && segment !== '.') segments.push(segment);
-    }
-    const path = `${lead}${segments.join('/')}`;
-    return lead.length > 1 ? path.toLowerCase() : path;
-  };
-  const cut = dir.lastIndexOf('/');
-  if (cut < 0 || key(dir.slice(0, cut)) !== key(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
-    throw new Error(`Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir ${stateDir}, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`);
-  }
-  return dir;
-};
 // develop reserves its launch folder through its args command, so a missing folder names that command's flag.
 if (typeof A.launchDir !== 'string' || !A.launchDir.trim()) {
   throw new Error(`Missing args.launchDir: run \`node '${toolPath('plan-edit.mjs')}' args <planPath> --reserve '${STATE_DIR}'\`, with the other flags the develop guide's pre-launch step names, and spread the object it prints, whose launchDir is a newly reserved launch folder. Every launch reserves its own. Got ${JSON.stringify(A.launchDir)}.`);
@@ -254,26 +322,13 @@ if (typeof A.launchDir !== 'string' || !A.launchDir.trim()) {
 // sweep report that an earlier launch wrote. The ledgers and questions stay in the stateDir across launches.
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch in each amendment and question heading
-// args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
-const notesArg = (value) => {
-  if (value === undefined) return null;
-  const valid = value !== null && typeof value === 'object' && !Array.isArray(value)
-    && [value.dir, value.survey].every((p) => typeof p === 'string' && /^([a-zA-Z]:)?\//.test(norm(p.trim())));
-  if (!valid) {
-    throw new Error(`Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`);
-  }
-  return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
-};
 const NOTES = notesArg(A.notes);
-const notesFile = (label) => `${NOTES.dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = (prompt, opts) => agent(NOTES
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${NOTES.survey} and append your answers to ${notesFile(opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
-  : prompt, opts);
-if (NOTES && insideRepo(NOTES.dir)) {
+const callAgent = makeCallAgent(NOTES);
+if (NOTES && insideRepo(REPO, NOTES.dir)) {
   throw new Error(`args.notes.dir is inside the target repo. Every agent appends its survey answers there, and those files would join the unstaged diff that the blind reviewer judges, acceptance stages and park clears. Got ${NOTES.dir}, inside ${REPO}. Pass a folder outside the target repo, such as <root>/runs/<runId>-notes.`);
 }
-const insideState = (p) => pathKey(p) === pathKey(STATE_DIR) || pathKey(p).startsWith(`${pathKey(STATE_DIR)}/`);
+const insideState = (p) => insideRepo(STATE_DIR, p);
 if (NOTES && insideState(NOTES.dir)) {
   throw new Error(`args.notes.dir is inside the run-state folder. The blind reviewer's prompt names the notes folder, and no run-state path outside ${STATE_DIR}/gate and ${LAUNCH_DIR}/gate may enter it. Got ${NOTES.dir}, inside ${STATE_DIR}. Pass a folder outside it, such as <root>/runs/<runId>-notes.`);
 }
@@ -453,7 +508,7 @@ if (DUPE_IDS.size) {
 // The sweep reads these. A plan file in the target repo has run-state's exposure (#3). Warn, not throw: a
 // throw strands a run the operator may still want.
 const PLAN_FILES = [...new Set(ALL_PLANS.flatMap((p) => (p.blocks ? p.blocks.map((b) => b.planPath) : [p.planPath])))];
-for (const path of PLAN_FILES.filter(insideRepo)) {
+for (const path of PLAN_FILES.filter((planFile) => insideRepo(REPO, planFile))) {
   logLine(`⚠ plan file (${path}) resolves inside the target repo — the blind quality reviewer could read the spec straight out of the repo tree, and the diff/park machinery could sweep it. Move the plan under ${ROOT}/plans/ (any path outside ${REPO}) and pass THAT absolute path — never one inside the target repo.`);
 }
 
@@ -521,7 +576,7 @@ const RUN_SLUG       = runSlugOf(RUN_ID);
 // writer block and run.
 const BACKLOG_BUILT_TITLES = new Map(ALL_PLANS.flatMap((p) => p.blocks ?? [p])
   .filter((b) => pathKey(b.planPath) === pathKey(`${BACKLOG_DIR}/${b.id}.md`)).map((b) => [b.id, b.title]));
-// Copy of plan-edit.mjs's WRITER_TITLE, since an engine cannot import: a test pins the copies equal.
+// Copy of plan-edit.mjs's WRITER_TITLE, since an engine cannot import a tool: a test pins the copies equal.
 const WRITER_TITLE   = /^backlog from block ([a-z0-9]+(?:-[a-z0-9]+)*) of run (.+)$/;
 // The middle of a file id that its header's writer run and block rebuild exactly, else null, so an edited
 // title strips nothing. The title parser rewrites a spaced dash other than " - " and trailing whitespace in a
@@ -616,7 +671,6 @@ function gateOk(gate, dev) {
 // =============================================================================
 // A fix worker returns per-issue `results`, from which the engine derives whether a round closed anything,
 // so a round that only SKIPPED entries cannot claim work it never did. `closing` marks the closing pass.
-const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 // `round1` false drops the fields only round 1 reports. It defaults true so tests/static.test.mjs, which calls this with no arguments, sweeps every round-1 field.
 const developSchema = (mode, closing, round1 = true) => ({
   type: 'object',

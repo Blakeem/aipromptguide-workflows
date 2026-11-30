@@ -2,7 +2,7 @@
 // them here and runs each export with no engine around it.
 import { parseArgs, requireRoot, numWith, refuseRetiredArgs } from '../workflows/shared/args.mjs';
 import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../workflows/shared/role-maps.mjs';
-import { norm, absUnder, insideRepo } from '../workflows/shared/paths.mjs';
+import { norm, absUnder, pathKey, insideRepo } from '../workflows/shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../workflows/shared/exit-survey.mjs';
 import { launchDirOf } from '../workflows/shared/launch-dir.mjs';
 import { conventionFilesOf } from '../workflows/shared/convention-files.mjs';
@@ -122,6 +122,10 @@ section('paths.mjs');
   eq(absUnder('E:/root', 'D:\\plan.md'), 'D:/plan.md', 'a drive path stays');
   eq(absUnder('E:/root', '/srv/plan.md'), '/srv/plan.md', 'a POSIX absolute path stays');
   eq(absUnder('', 'runs/x'), 'runs/x', 'an empty root leaves a relative path relative');
+  eq(pathKey('E:/Repo/X'), 'e:/repo/x', 'pathKey folds a drive path to lower case');
+  eq(pathKey('//HOST/Share/X'), '//host/share/x', 'pathKey folds a UNC path to lower case');
+  eq(pathKey('/Home/Repo'), '/Home/Repo', 'pathKey keeps the case of a POSIX path');
+  eq(pathKey('Runs/X'), 'Runs/X', 'pathKey keeps the case of a relative path');
   ok(insideRepo('E:/repo', 'E:/repo'), 'the repo itself is inside');
   ok(insideRepo('E:/repo', 'e:/Repo/x'), 'a drive path in another case is inside');
   ok(!insideRepo('E:/repo', 'E:/repo-state/x'), 'a sibling that shares the prefix is outside');

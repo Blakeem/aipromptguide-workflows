@@ -10,12 +10,12 @@ Read it before you change an engine, and work §8's steps in order.
 
 ## 1. Fix it in EVERY engine, not the one you found it in
 
-A hand-written engine is a standalone file that keeps its own copy of the code it shares with its siblings
-(#11 does not apply across them, see §5). An engine built from source, such as refine or decide, imports that
-code from the modules under `workflows/shared/`. So a defect in one engine is usually a defect in three, and a
-fix of shared code changes the module and each remaining copy. And the review workflow structurally *cannot*
-see this: each reviewer gets one unit, so a sibling's copy of the same bug is invisible to it. Finding the
-twins is the **operator's** job at triage.
+Each engine is built from source and imports the code it shares with its siblings from the modules under
+`workflows/shared/`, so a fix of shared code changes one module (see §5). Code that an engine holds alone,
+such as a prompt, a schema or a run loop, often has a parallel form in a sibling, so a defect in one engine
+is usually a defect in three. And the review workflow structurally *cannot* see this: each reviewer gets
+one unit, so a sibling's copy of the same bug is invisible to it. Finding the twins is the **operator's**
+job at triage.
 
 **The families** — a fix in one member almost always belongs in the others:
 
@@ -42,9 +42,9 @@ state lives in a ledger (`DISQUALIFIED.md`). decide's chain also finds candidate
 when fixing how one of them hands the earlier files to the next agent, check the other.
 
 **Do it by grep, not memory.** `grep -n "TARGET.repo" workflows/*/*.mjs` finds in seconds what a reviewer
-cannot find at all. Then fix each hand-written engine in its own file with parallel wording, and fix an
-engine built from source in the `workflows/shared/` module it imports, or in its own source for code it
-alone holds. A hit in a built script is fixed in its source (§5).
+cannot find at all. Then fix each engine in the `workflows/shared/` module it imports, or in its own source
+for code it alone holds, with parallel wording across the siblings. A hit in a built script is fixed in its
+source (§5).
 
 ---
 
@@ -225,29 +225,24 @@ against (halt); an unreachable feature does not (flag).
 
 ## 5. Not defects — don't spend review cycles here
 
-- **Duplication between sibling engines.** Deliberate: a hand-written engine is standalone and copyable,
-  so it keeps its own copy of shared code. An engine built from source imports its shared code from the
-  modules under `workflows/shared/` instead. An engine whose write notes are converted takes them from
-  `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.) A
-  fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when
-  the `roleMap`, the `agentTypeMap` or a value set of `workflows/shared/role-maps.mjs` differs from
-  develop's, so change develop's copy and the module together. `convention-files-copies.test.mjs` fails
-  when develop's `conventionFilesOf` differs from that of `workflows/shared/convention-files.mjs`, so
-  change develop's copy and the module together. Each of the two renames the module's parameters to
-  develop's names before it compares, and skips an engine whose built script binds the compared function
-  from a module scope. Delete both test files by hand when develop is converted.
+- **Duplication between sibling engines.** Each engine is built from source and imports its shared code
+  from the modules under `workflows/shared/`, so that code has one copy, and a fix of it changes the
+  module. An engine whose write notes are converted takes them from
+  `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.)
+  Code that two engines hold in a parallel form outside those modules, such as the first six lines of
+  `SEVERITY_SCALE` in develop and audit, is deliberate until a module takes it.
   `develop.test.mjs` fails when develop's `WRITER_TITLE` or its own copy differs from
   `tools/plan-edit.mjs`'s, so change all three together. `launch-dir-copies.test.mjs`
   fails when an engine's `launchDirOf` differs from refine's, which is the text of
-  `workflows/shared/launch-dir.mjs` in refine's built script, so change the module and every copy together.
+  `workflows/shared/launch-dir.mjs` in refine's built script, so no entry holds a check of its own.
   `build-check.test.mjs` fails when a built script differs from its source, so build after each source
   edit. `shared-exports.test.mjs` fails when a built script holds a module export that no import names and
   its scope does not read, a binding that no statement reads, or a module scope it cannot read.
   `notes.test.mjs` fails when an engine's exit-survey instruction differs from the test's copy, or when an
   engine calls `agent(` anywhere but inside its `callAgent`, so route every new call site through
-  `callAgent` and change all three instructions together. `relay-guard.test.mjs` fails when an engine's
-  `RELAYED_REQUEST` line differs from develop's, so change both together. An engine built from source
-  takes `RELAYED_REQUEST` from `workflows/shared/relay-field.mjs`. The role input check of
+  `callAgent` and change both instructions together. `relay-guard.test.mjs` fails when a built script's
+  `RELAYED_REQUEST` line differs from that of `workflows/shared/relay-field.mjs`, which every engine
+  imports for the schema of its first agent. The role input check of
   `static.test.mjs` fails when a prompt builder of a role unit under `workflows/*/src/roles/`, an exported
   function whose name ends in `Prompt`, takes no flat destructure as its first parameter, or when its
   entry's object literal lacks a name the builder destructures. The check reads each entry from

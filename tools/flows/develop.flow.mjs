@@ -119,7 +119,7 @@ export default {
   allowUncovered: {
     throws: [{
       prefix: 'Missing args.launchDir: pass the launchDir',
-      reason: "launchDirOf's missing-arg branch, a copy every launch-folder engine holds byte for byte; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag",
+      reason: "launchDirOf's missing-arg branch, in workflows/shared/launch-dir.mjs, which every launch-folder engine imports; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag",
     }],
   },
   scenarios: [

@@ -80,13 +80,13 @@ for (const spec of specs) {
 
 section('the first agent of every engine is asked, and the question reads the same in every engine');
 {
-  const reference = readFileSync(join(REPO_ROOT, 'workflows/develop/develop-cycle.mjs'), 'utf8').match(/^const RELAYED_REQUEST = .*$/m)?.[0];
-  ok(!!reference, 'develop holds the RELAYED_REQUEST constant');
+  const reference = readFileSync(join(REPO_ROOT, 'workflows/shared/relay-field.mjs'), 'utf8').match(/^export const RELAYED_REQUEST = .*$/m)?.[0]?.replace(/^export /, '');
+  ok(!!reference, 'workflows/shared/relay-field.mjs holds the RELAYED_REQUEST constant');
   for (const spec of specs) {
     const want = EXPECT[spec.name];
     if (!want) continue;
     const copy = readFileSync(join(REPO_ROOT, spec.engine), 'utf8').match(/^const RELAYED_REQUEST = .*$/m)?.[0];
-    ok(copy === reference, `${spec.engine} holds develop's RELAYED_REQUEST line, byte for byte`);
+    ok(copy === reference, `${spec.engine} holds the RELAYED_REQUEST line of workflows/shared/relay-field.mjs, byte for byte`);
     for (const relayed of spec.scenarios.filter((s) => s.name.startsWith('a user request is relayed'))) {
       const first = (await runTrace(spec.engine, { args: relayed.args, respond: relayed.respond })).calls[0];
       eq(first?.opts.schema?.properties?.relayed_request?.type, 'boolean', `${spec.name} "${relayed.name}": the first agent's schema carries relayed_request`);

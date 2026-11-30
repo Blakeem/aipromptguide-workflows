@@ -1121,7 +1121,8 @@ hash of the whole id, so two long ids that share a prefix get separate files.
 
 ## 9. Args reference
 
-Full schema + defaults: the Config block atop `develop-cycle.mjs` (the canonical source).
+Full schema + defaults: the Config block atop `workflows/develop/src/entry.js` (the canonical source, which
+dwfb builds into `develop-cycle.mjs`).
 - **Required:** `runId` · `root` · `plans` (non-empty array of
   `{ id, title?, planPath, mode, gate, status, model?, effort?, continues? }` rows that `plan-edit.mjs args`
   prints, or a `--pack` pass `{ id, title?, mode: fix, gate, status, model?, effort?,
