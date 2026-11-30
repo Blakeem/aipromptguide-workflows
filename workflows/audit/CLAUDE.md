@@ -204,6 +204,8 @@ the defects kind, hand the triaged files to develop and land and report the resu
 ## Adapting the engine (not running it)
 
 - The engine is **general** — everything project-specific arrives via `args`; don't hardcode specifics.
+- `audit.mjs` is a built script. Edit its source under `workflows/audit/src/` or `workflows/shared/`, then
+  run `npx --no dwfb build` in the repo root (root `CLAUDE.md`).
 - It runs under the Workflow runtime (`agent()`/`pipeline()`/`phase()`/`args`/`budget` are harness
   globals) — you can NOT `node audit.mjs`. `gen-units.mjs` IS plain Node —
   run it directly. `meta` stays a pure literal; top-level `return`/`await` are legal.
@@ -461,8 +463,8 @@ only the units it names. Never clear `runs/<runId>/`.
 
 ### Args reference
 
-Full schema + defaults: the Config block atop `audit.mjs` (the canonical source). Pass `args` inline,
-with `units` from `gen-units.mjs`.
+Full schema + defaults: the Config block atop `workflows/audit/src/entry.js` (the canonical source, which
+dwfb builds into `audit.mjs`). Pass `args` inline, with `units` from `gen-units.mjs`.
 
 - **Kind:** `kind: defects`, or no `kind`, since `defects` is its default. An enhancements-only arg
   **throws** (Scope, "Pass the kind").
@@ -695,8 +697,8 @@ No `issues/` directory (deliberately — Contracts), no status files, no run sum
 
 ### Args reference
 
-Full schema + defaults: the Config block atop `audit.mjs` (the canonical source). Pass `args`
-inline.
+Full schema + defaults: the Config block atop `workflows/audit/src/entry.js` (the canonical source, which
+dwfb builds into `audit.mjs`). Pass `args` inline.
 - **Required:** `kind: enhancements` (a defects-only arg **throws**, Scope, "Pass the kind") · `runId` ·
   `root` (Pre-run setup) · `scope` (array of paths every finder reads) · `lenses` (array of axes —
   strings or `{ id, focus, criteria }`) · `launchDir` (the absolute path of the `launch-<n>` folder that

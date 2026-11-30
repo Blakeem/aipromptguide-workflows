@@ -228,15 +228,13 @@ against (halt); an unreachable feature does not (flag).
   so it keeps its own copy of shared code. An engine built from source imports its shared code from the
   modules under `workflows/shared/` instead. An engine whose write notes are converted takes them from
   `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.) A
-  fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when a
-  hand-written engine's `roleMap`, its `agentTypeMap` or its two value sets differ from develop's, or when
-  those of `workflows/shared/role-maps.mjs` do, so change both copies and the module together.
-  `convention-files-copies.test.mjs` fails when develop's `conventionFilesOf`, or that of
-  `workflows/shared/convention-files.mjs`, differs from audit's, so change both copies and the module
-  together. Each of the two skips an engine whose built script binds the compared function from a module
-  scope, and renames the module's parameters to the reference's names before it compares. When the reference
-  engine is converted while another engine holds a copy, the reference read fails, so make the module the
-  reference of each remaining copy. Delete each module comparison by hand when the last copy is converted.
+  fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when
+  the `roleMap`, the `agentTypeMap` or a value set of `workflows/shared/role-maps.mjs` differs from
+  develop's, so change develop's copy and the module together. `convention-files-copies.test.mjs` fails
+  when develop's `conventionFilesOf` differs from that of `workflows/shared/convention-files.mjs`, so
+  change develop's copy and the module together. Each of the two renames the module's parameters to
+  develop's names before it compares, and skips an engine whose built script binds the compared function
+  from a module scope. Delete both test files by hand when develop is converted.
   `develop.test.mjs` fails when develop's `WRITER_TITLE` or its own copy differs from
   `tools/plan-edit.mjs`'s, so change all three together. `launch-dir-copies.test.mjs`
   fails when an engine's `launchDirOf` differs from refine's, which is the text of
@@ -247,7 +245,7 @@ against (halt); an unreachable feature does not (flag).
   `notes.test.mjs` fails when an engine's exit-survey instruction differs from the test's copy, or when an
   engine calls `agent(` anywhere but inside its `callAgent`, so route every new call site through
   `callAgent` and change all three instructions together. `relay-guard.test.mjs` fails when an engine's
-  `RELAYED_REQUEST` line differs from develop's, so change all three together. An engine built from source
+  `RELAYED_REQUEST` line differs from develop's, so change both together. An engine built from source
   takes `RELAYED_REQUEST` from `workflows/shared/relay-field.mjs`. The role input check of
   `static.test.mjs` fails when a prompt builder of a role unit under `workflows/*/src/roles/`, an exported
   function whose name ends in `Prompt`, takes no flat destructure as its first parameter, or when its

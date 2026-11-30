@@ -1,52 +1,49 @@
-// audit.mjs and develop-cycle.mjs each hold a copy of conventionFilesOf. refine-cycle.mjs is built from source
-// and imports it from workflows/shared/convention-files.mjs, which shared-units.test.mjs covers. A copy that
-// drifts would accept or resolve a conventionFiles path that another engine rejects. The module's function is
-// compared with audit's byte for byte. It takes the repo as a `repo` parameter, so that parameter and its
-// `${repo}/` read are first renamed to audit's REPO. When audit is converted while develop holds a copy, the
-// read of audit's copy fails, so compare develop's copy with the module instead. Delete the module comparison
-// when the last hand-written copy is converted.
+// develop-cycle.mjs, the one hand-written engine, holds a copy of conventionFilesOf. refine-cycle.mjs and
+// audit.mjs are built from source and import it from workflows/shared/convention-files.mjs, which
+// shared-units.test.mjs covers. A copy that drifts would accept or resolve a conventionFiles path that another
+// engine rejects. Develop's copy is compared with the module's function byte for byte. The module takes the
+// repo as a `repo` parameter, so that parameter and its `${repo}/` read are first renamed to develop's REPO.
+// Delete this file when develop is converted.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq } from './harness.mjs';
 
-const REFERENCE = 'workflows/audit/audit.mjs';
-const COPIES = ['workflows/refine/refine-cycle.mjs', 'workflows/develop/develop-cycle.mjs'];
 const MODULE = 'workflows/shared/convention-files.mjs';
+const DEVELOP = 'workflows/develop/develop-cycle.mjs';
+const AUDIT = 'workflows/audit/audit.mjs';
+const ENGINES = ['workflows/refine/refine-cycle.mjs', AUDIT, DEVELOP];
 
 /** The conventionFilesOf function of one engine's source, or null when it lacks one. */
 const helperOf = (src) => src.match(/^const conventionFilesOf = [\s\S]*?\n\};\n/m)?.[0] ?? null;
-/** The module's conventionFilesOf in audit's form: `export ` removed, and its `repo` parameter renamed to REPO. */
+/** The module's conventionFilesOf in develop's form: `export ` removed, and its `repo` parameter renamed to REPO. */
 const moduleHelperOf = (src) => helperOf(src.replace(/^export /gm, ''))?.replace('(value, repo)', '(value)').replace('${repo}/', '${REPO}/') ?? null;
 const sourceOf = (rel) => readFileSync(join(REPO_ROOT, rel), 'utf8');
 // dwfb writes every import binding of the entry on one line, so the binding may sit anywhere on it.
 const importsHelper = (src) => /\bconst \{[^}]*\bconventionFilesOf\b[^}]*\} = __dwfb_/.test(src);
 
-section('every copy of conventionFilesOf matches audit\'s, byte for byte');
+section('every copy of conventionFilesOf matches the module\'s, byte for byte');
 {
-  const reference = helperOf(sourceOf(REFERENCE));
-  ok(reference !== null, `${REFERENCE} holds conventionFilesOf`);
-  for (const rel of COPIES.filter((each) => !importsHelper(sourceOf(each)))) ok(helperOf(sourceOf(rel)) === reference, `${rel} holds ${REFERENCE}'s conventionFilesOf`);
+  const reference = moduleHelperOf(sourceOf(MODULE));
+  ok(reference !== null, `${MODULE} holds conventionFilesOf`);
+  const copies = ENGINES.filter((each) => !importsHelper(sourceOf(each)));
+  eq(copies.join(), DEVELOP, 'develop alone holds a copy, and each other engine imports the module');
+  for (const rel of copies) ok(helperOf(sourceOf(rel)) === reference, `${rel} holds ${MODULE}'s conventionFilesOf`);
 }
 
 section('a copy that differs in one word is caught');
 // Proves the comparison above can fail.
 {
-  const src = sourceOf(REFERENCE);
+  const reference = moduleHelperOf(sourceOf(MODULE));
+  const src = sourceOf(DEVELOP);
   const mutated = src.replace('each absolute or relative to target.repo', 'each absolute');
   ok(mutated !== src, 'the mutation changed the source');
-  ok(helperOf(mutated) !== helperOf(src), 'a copy with a changed message differs from the reference');
-}
-
-section(`${MODULE} holds audit's conventionFilesOf, byte for byte`);
-{
-  const module = moduleHelperOf(sourceOf(MODULE));
-  ok(module !== null && module === helperOf(sourceOf(REFERENCE)), `${MODULE} holds ${REFERENCE}'s conventionFilesOf`);
+  ok(helperOf(mutated) !== null && helperOf(mutated) !== reference, 'a copy with a changed message differs from the module');
 }
 
 section('a module that differs in one word is caught');
-// Proves the module comparison above can fail.
+// Proves the comparison above can fail from the module's side.
 {
-  const reference = helperOf(sourceOf(REFERENCE));
+  const copy = helperOf(sourceOf(DEVELOP));
   const src = sourceOf(MODULE);
   const mutations = [
     ['message', src.replace('each absolute or relative to target.repo', 'each absolute')],
@@ -55,12 +52,13 @@ section('a module that differs in one word is caught');
   ];
   for (const [part, mutated] of mutations) {
     ok(mutated !== src, `the module mutation for its ${part} changed the source`);
-    ok(moduleHelperOf(mutated) !== reference, `a module with a changed ${part} differs from ${REFERENCE}'s`);
+    ok(moduleHelperOf(mutated) !== copy, `a module with a changed ${part} differs from ${DEVELOP}'s copy`);
   }
 }
 
 section('the skip reads an import binding of a built script, and no copy');
 {
   ok(importsHelper('const { a } = __dwfb_x; const { norm, conventionFilesOf } = __dwfb_y;'), 'a binding after another on its line is read');
-  ok(!importsHelper(sourceOf(REFERENCE)), `${REFERENCE}, which holds a copy, is not skipped`);
+  ok(importsHelper(sourceOf(AUDIT)), `${AUDIT}, a built script that imports the module, is skipped`);
+  ok(!importsHelper(sourceOf(DEVELOP)), `${DEVELOP}, which holds a copy, is not skipped`);
 }

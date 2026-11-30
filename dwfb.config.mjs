@@ -6,5 +6,6 @@ export default {
     { entry: 'workflows/investigate/src/entry.js', out: 'workflows/investigate/investigate-cycle.mjs' },
     { entry: 'workflows/brainstorm/src/entry.js', out: 'workflows/brainstorm/brainstorm-cycle.mjs' },
     { entry: 'workflows/docs/src/entry.js', out: 'workflows/docs/docs-cycle.mjs' },
+    { entry: 'workflows/audit/src/entry.js', out: 'workflows/audit/audit.mjs' },
   ],
 };

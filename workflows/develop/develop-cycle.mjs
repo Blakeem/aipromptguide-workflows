@@ -177,7 +177,7 @@ const slug        = (s) => {
 const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
 const REPO        = abs(TARGET.repo);                      // absolute path to the target git repo (required)
 // `conventions` is a distilled index, so each agent also reads the project's own instruction files in full.
-// Copy of audit.mjs's conventionFilesOf, since an engine cannot import: a test pins the copies equal.
+// Copy of conventionFilesOf of workflows/shared/convention-files.mjs, since a hand-written engine cannot import: a test pins the copy to it.
 // Static lead clause: gen-flows labels the throw node from it.
 const conventionFilesOf = (value) => {
   if (value === undefined) return [];
