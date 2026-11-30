@@ -150,8 +150,32 @@ const launchDirOf = (value, stateDir) => {
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240;
+// ../../shared/bus/file-transport.mjs
+const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
+// The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
+// Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
+const address = (base, name) => `${base}/${name}`;
+const write = (file) => {
+  const cut = file.lastIndexOf('/');
+  return cut < 0 ? `WRITE ${file}.` : `WRITE ${file} (create ${file.slice(0, cut)}/ if needed).`;
+};
+// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
+// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
+const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
+const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
+// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
+const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
+const READ_FIRST_NOTE = 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
+return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, address, write }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/bus/attest.mjs
+const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
+// A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
+const attested = (ret, field) => ret?.[field] === true;
+return { __proto__: null, attested }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
+;
+;
 ;
 ;
 ;
@@ -256,9 +280,9 @@ const BLOCK_TOOL  = abs(A.blockTool);
 // launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
 const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
 
-const critiqueFile = (r) => `${LAUNCH_DIR}/plan-critique-${r}.md`;  // one per round of this launch, the critic's full findings
-const DISMISSED    = `${STATE_DIR}/DISMISSED-PLAN.md`;              // the editor's declined gaps, one line each, kept across launches
-const NEEDS_USER   = `${STATE_DIR}/NEEDS-USER.md`;                  // questions in full, kept across launches; ends the run needs-answers
+const critiqueFile = (r) => address(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
+const DISMISSED    = address(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
+const NEEDS_USER   = address(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
 
 // Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
 // the target repo: develop-cycle's blind quality reviewer runs against that repo's tree later, and either
@@ -315,12 +339,6 @@ ${CONVENTION_FILES.length ? `CONVENTION FILES (the target's own rules, which the
 ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 ` : ''}${REFERENCE_P ? `REFERENCE - a completed example the plan should mirror: ${REFERENCE_P}\n` : ''}`;
 
-// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
-// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
 // A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
@@ -360,7 +378,7 @@ PROCEDURE:
 2. Read the plan file and grep the repo, judging each todo block by THE DEFECT BAR, THE TWO KINDS OF PLAN
    TEXT, BLOCK METADATA, the SCOPE RULES and THE SEVERITY FLOOR below. Output: each gap and question,
    with its evidence.
-3. WRITE ${critiqueFile(round)} (create ${LAUNCH_DIR}/ if needed). ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Put EVERYTHING there VERBATIM, since it
+3. ${write(critiqueFile(round))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} Put EVERYTHING there VERBATIM, since it
    is your ONLY channel to the editor: a numbered GAPS section, then a QUESTIONS section, or in the
    converged round only what step 5 names. Per gap: the block id, which of the four classes it is, which
    kind of text it is in (REQUIREMENT TEXT or METHOD TEXT), its grade, its evidence with the plan line
@@ -533,7 +551,7 @@ PROCEDURE:
    landing at the top of a block BODY joins the preamble run and throws as an unrecognized key. Non-zero
    exit: FIX the file and re-run until it exits 0. Report plan_parses=false only if you could not.
 Do NOT modify the target repo. Do NOT stage or commit anything.
-${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema.`;
 
 // =============================================================================
@@ -579,7 +597,7 @@ while (round < MAX_ROUNDS) {
   openGaps  = Math.max(0, Number(crit.gap_count) || 0);
   questions = Math.max(0, Number(crit.question_count) || 0);
   belowFloor = Math.max(0, Number(crit.fyi_count) || 0);
-  const wroteCritique = crit.wrote_file === true;
+  const wroteCritique = attested(crit, 'wrote_file');
   if (wroteCritique) lastCritique = critiqueFile(round);
 
   // The editor's only input is that file, and a clean round's "No gaps." is the record that a critic
@@ -638,7 +656,7 @@ while (round < MAX_ROUNDS) {
   // Folded gaps with no write attestation means the plan file is UNCHANGED while the engine believes the
   // round made progress - the next critic would re-find the same gaps and the loop would burn its budget
   // reporting folds that never happened.
-  if (folded > 0 && fold.wrote_file !== true) {
+  if (folded > 0 && !attested(fold, 'wrote_file')) {
     haltKind = 'fold-unattested';
     haltReason = `The editor reported ${folded} folded gap(s) in round ${round} but did not confirm writing ${PLAN_PATH}, so the fold exists nowhere.`;
     log(`  ✋ r${round}: editor reported ${folded} folded gap(s) but did NOT confirm writing ${PLAN_PATH} - the fold exists nowhere; halting`);

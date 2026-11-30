@@ -96,10 +96,10 @@ a *missing* value. Check the null path separately, before the sentinel logic.
 
 **Attestation theater.** A schema field the prompt demands and the harness never reads does nothing.
 **TOP-LEVEL fields are gate-enforced:** `static.test.mjs` resolves every schema a `callAgent()` call is handed
-— including the function-built one — and fails any top-level property with no `.field` / `['field']` /
-destructured read **through that site's RECEIVER variable** (aliases via bare `x = recv;` assignments count,
-transitively; a receiver name with more than one binding in the file is a loud extractor error — rename the
-colliding local). Sites with no resolvable receiver (pipeline stages, `.then` chains, bare
+— including the function-built one — and fails any top-level property with no `.field` / destructured /
+`attested(x, 'field')` read **through that site's RECEIVER variable** (aliases via bare `x = recv;`
+assignments count, transitively; a receiver name with more than one binding in the file is a loud extractor
+error — rename the colliding local). Sites with no resolvable receiver (pipeline stages, `.then` chains, bare
 `return callAgent(`) fall back to the old file-wide name-level match and are LISTED in the test file, so
 degraded coverage is visible. NESTED item fields are still on you: they are excluded deliberately (measured —
 an all-depth rule was 33 false positives out of 36) because a container is routinely consumed wholesale, so a
@@ -111,9 +111,9 @@ without can report success having written nothing. Make the set consistent.
 **A relaunch's file is a file the agent has not read.** A relaunch with the same `runId` writes to
 the paths the earlier launch used, and the Write tool refuses to overwrite a file the agent has not
 read. An agent that ignores the refusal still returns `wrote_file: true`, and the next stage's agent
-reads the earlier launch's text as the new round's. Every engine holds `REPLACE_NOTE` and
+reads the earlier launch's text as the new round's. Every hand-written engine holds `REPLACE_NOTE` and
 `WROTE_NOTE` once. refine writes its records in a launch folder that no other launch writes, so its
-`REPLACE_NOTE` names a file an interrupted attempt of the same launch left, and its test passes that note
+`REPLACE_NOTE_REPLAY` names a file an interrupted attempt of this launch left, and its test passes that note
 to `pinWriteNotes`. investigate keeps `REPLACE_NOTE` for its option files in the stateDir, and its review
 and determination sites in the launch folder carry `REVIEW_REPLACE_NOTE` and `DETERMINATION_REPLACE_NOTE`,
 since an earlier round of the same launch may also have written the determination. develop keeps
@@ -134,7 +134,8 @@ write site needs a row there.
 In every engine but develop, `WROTE_NOTE` is followed by `FILE_WRITE_NOTE`, which tells the agent to
 write file content, and any script that edits a file, with the Write or Edit tool.
 In each engine whose agents edit a file they did not write, it also tells the agent to Read a file
-before its first Edit. Audit's and brainstorm's agents only write their own files, so their note omits that.
+before its first Edit, a sentence refine sends as its own `READ_FIRST_NOTE`. Audit's and brainstorm's
+agents only write their own files, so their note omits that.
 `pinFileWriteNote` counts it in the same rows, and its `readFirst` argument says which form an engine
 carries.
 Docs' scrubber carries `FILE_WRITE_NOTE` without `WROTE_NOTE`, so docs' test gives it its own row.
@@ -216,7 +217,8 @@ against (halt); an unreachable feature does not (flag).
 
 - **Duplication between sibling engines.** Deliberate: a hand-written engine is standalone and copyable,
   so it keeps its own copy of shared code. An engine built from source imports its shared code from the
-  modules under `workflows/shared/` instead. (#11 governs *facts*, not code across independent tools.) A
+  modules under `workflows/shared/` instead. It takes its write notes from
+  `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.) A
   fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when a
   hand-written engine's `roleMap`, its `agentTypeMap` or its two value sets differ from develop's, so change
   the six copies and `workflows/shared/role-maps.mjs` together. `convention-files-copies.test.mjs` fails

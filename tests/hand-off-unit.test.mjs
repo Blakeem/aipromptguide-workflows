@@ -1,0 +1,38 @@
+// The hand-off unit under workflows/shared/bus/ takes every engine value as a parameter, so plain Node imports
+// it here and runs each export with no engine around it.
+import { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
+import { attested } from '../workflows/shared/bus/attest.mjs';
+import { section, ok, eq } from './harness.mjs';
+
+section('file-transport.mjs: address');
+{
+  eq(address('E:/state/launch-1', 'plan-critique-2.md'), 'E:/state/launch-1/plan-critique-2.md', 'a file name joins its base with one slash');
+}
+
+section('file-transport.mjs: write');
+{
+  eq(write('E:/state/launch-1/plan-critique-2.md'), 'WRITE E:/state/launch-1/plan-critique-2.md (create E:/state/launch-1/ if needed).',
+    'a file in a folder names that folder to create');
+  eq(write('notes.md'), 'WRITE notes.md.', 'a file with no folder names no folder to create');
+}
+
+section('file-transport.mjs: notes');
+{
+  eq(REPLACE_NOTE_REPLAY, 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.',
+    'the replay replace note holds its text');
+  eq(WROTE_NOTE, 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.',
+    'the rejected-write note holds its text');
+  eq(FILE_WRITE_NOTE, 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.',
+    'the write-tool note holds its text');
+  eq(READ_FIRST_NOTE, 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.',
+    'the read-first note holds its text');
+}
+
+section('attest.mjs: attested');
+{
+  ok(attested({ wrote_file: true }, 'wrote_file') === true, 'the literal true attests');
+  ok(attested({ wrote_file: 'true' }, 'wrote_file') === false, "the text 'true' does not attest");
+  ok(attested({ wrote_file: 1 }, 'wrote_file') === false, 'the number 1 does not attest');
+  ok(attested({}, 'wrote_file') === false, 'a missing field does not attest');
+  ok(attested(null, 'wrote_file') === false, 'a null return does not attest');
+}

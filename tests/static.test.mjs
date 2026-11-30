@@ -356,7 +356,8 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
     return out;
   };
 
-  // The two ways this codebase reads a returned field: `x.field` / `x?.field`, and a destructure —
+  // The three ways this codebase reads a returned field: `x.field` / `x?.field`, a destructure, and
+  // `attested(x, 'field')` (attestedBy below) —
   // SCOPED to the site's own receiver set, so a sibling schema's reader can no longer stand in. The
   // destructure form demands a following `= <receiver>` so an ordinary object literal that merely CONTAINS
   // the name (`{ schema: X, phase: 'Fix', label }`) cannot pass as a read.
@@ -368,10 +369,22 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
     return new RegExp(`\\b${R}\\s*\\??\\s*\\.\\s*${f}\\b|\\{[^{}]*\\b${f}\\b[^{}]*\\}\\s*=\\s*${R}\\b`).test(scan);
   };
 
+  // Masking blanks the field name inside `attested(x, 'field')`, so the call is matched in the raw source,
+  // and counts only where the scan still holds `attested`, which a comment or a string would have blanked.
+  const attestedBy = (src, scan, recv, f) => {
+    const R = `(?:${recv.map(RX).join('|')})`;
+    const calls = src.matchAll(new RegExp(`\\battested\\(\\s*${R}\\s*,\\s*(['"])${f}\\1\\s*\\)`, 'g'));
+    return [...calls].some((m) => scan.startsWith('attested', m.index));
+  };
+
   // FALLBACK sites only: the pre-2026-08-02 rule, file-wide and name-level, with no receiver to bind to.
   const consumed = (scan, f) => new RegExp(
     `\\.\\s*${f}\\b|\\{[^{}]*\\b${f}\\b[^{}]*\\}\\s*=(?![=>])`,
   ).test(scan);
+
+  // The one read rule that both the sweep and the ALLOW cannot-rot check apply to a site's field.
+  const readAt = (src, scan, site, f) => (site.recvKind === 'none' ? consumed(scan, f)
+    : consumedBy(scan, site.recv, f) || attestedBy(src, scan, site.recv, f));
 
   const suppressed = new Map(ALLOW.map((a) => [a, 0]));
   const fellBack = new Map(FALLBACK.map((f) => [f, 0]));
@@ -396,8 +409,7 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
       for (const f of site.keys) {
         const entry = ALLOW.find((a) => a.engine === rel && a.schema === site.name && a.field === f);
         if (entry) { suppressed.set(entry, suppressed.get(entry) + 1); continue; }
-        const read = site.recvKind === 'none' ? consumed(s.scan, f) : consumedBy(s.scan, site.recv, f);
-        if (!read) unread.push(`${site.name}.${f}`);
+        if (!readAt(src, s.scan, site, f)) unread.push(`${site.name}.${f}`);
       }
     }
     ok(undeclared.length === 0,
@@ -424,10 +436,11 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   // Cannot-rot: an allowlisted field that no longer exists, or that IS consumed now, is a hole nobody
   // would notice, so it fails on its own rather than quietly widening the sweep.
   for (const a of ALLOW) {
-    const s = readSchemas(readFileSync(join(REPO_ROOT, a.engine), 'utf8'));
+    const src = readFileSync(join(REPO_ROOT, a.engine), 'utf8');
+    const s = readSchemas(src);
     const site = s.sites.find((x) => x.name === a.schema);
     ok(suppressed.get(a) > 0, `allowlisted ${a.engine} ${a.schema}.${a.field} is still declared${suppressed.get(a) ? '' : ' — MATCHES NOTHING: delete the entry'}`);
-    ok(!!site && !(site.recvKind === 'none' ? consumed(s.scan, a.field) : consumedBy(s.scan, site.recv, a.field)),
+    ok(!!site && !readAt(src, s.scan, site, a.field),
       `allowlisted ${a.engine} ${a.schema}.${a.field} is still unread through its own receiver — ${a.reason}`);
   }
 }
