@@ -154,7 +154,7 @@ const gatherPrompt = (src) => gatherPromptOf({
   REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, src);
 
-const scrubPrompt =(src) => scrubPromptOf({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES, FILE_WRITE_NOTE, READ_FIRST_NOTE }, src);
+const scrubPrompt = (src) => scrubPromptOf({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES, FILE_WRITE_NOTE, READ_FIRST_NOTE }, src);
 
 const gapGatherPrompt = (gaps) => gapGatherPromptOf({
   ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE,
