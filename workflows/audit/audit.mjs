@@ -182,7 +182,263 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
+// roles/defects-reviewer.mjs
+const __dwfb_roles_defects_reviewer_mjs_dc848dc8 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+;
+
+// The defects reviewer role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file (#8).
+const REVIEW_SCHEMA = {
+  type: 'object',
+  required: ['finding_count', 'wrote_file', 'wrote_clean_marker', 'relayed_request'],
+  properties: {
+    relayed_request: RELAYED_REQUEST,
+    finding_count: { type: 'integer', minimum: 0, description: 'the number of finding entries in your review file, 0 when you report none' },
+    wrote_file: { type: 'boolean', description: 'true ONLY if you wrote your review file, false when you report no finding' },
+    wrote_clean_marker: { type: 'boolean', description: 'true ONLY if you wrote the clean-unit marker file, false whenever you report any finding' },
+  },
+};
+
+// `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
+const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
+You are the REVIEWER ${L.mandate}. This is a
+FIND-ONLY pass: you report defects, and later phases verify and fix them. Do NOT modify any file in
+the target repo. The only files you may write are your review file${cleanEligible
+    ? ' and the clean-unit marker, both described below, in the run-state dir.'
+    : ', described below, in the run-state dir. Another pass decides the unit\'s marker. Return wrote_clean_marker=false.'}
+${POLICY_LINE}
+${REVIEW_ENV}
+UNIT: ${unit.id}${L.isSet ? `\nLENS: ${L.id}` : ''}
+FILES TO REVIEW (read each one in full, in as many reads as its length needs. The token target never shortens that read):
+${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
+PROCEDURE:
+${numberedSteps([
+  prior.length && `ALREADY FOUND in a prior pass over this unit. Read each of these review files before you review:
+${prior.map((f) => `  - [${f.lens}] ${f.path}`).join('\n')}
+   Output: the findings they hold, which you do not report again.`,
+  'Review the FILES TO REVIEW against the criteria and RULES below. Output: your findings.',
+  `WRITE the REVIEW FILE below when you report a finding${cleanEligible ? ', or the CLEAN-UNIT MARKER below when you report none' : ''}. Output: the file, or none.`,
+  'Return via the schema. Output: finding_count, wrote_file, wrote_clean_marker and relayed_request.',
+])}
+
+Assess against these criteria:
+  ${L.criteria}.${L.categories.includes('convention') ? "\n  File deviations from CONVENTIONS as 'convention' findings." : ''}
+
+RULES:
+- SEVERITY FLOOR: report ONLY ${REVIEW_SEV_NAME}+ ${L.findingNoun}. Do NOT report below-floor,
+  stylistic, or speculative "could be more defensive" suggestions. If in doubt it's below the floor, omit it.
+- ${SEVERITY_SCALE}
+- Do NOT report anything the current code already handles${prior.length ? ', or anything an ALREADY FOUND file above holds, even rephrased' : ''}.
+- Stay INSIDE this unit's files. Cross-file concerns: mention as context in a finding's **What:** line, do not chase.
+- Report DEFECTS, not redesigns. No speculative rewrites, no gold-plating, no scope creep. Your brief
+  above narrows WHICH defects matter here. It never licenses proposing a new capability, a feature, or
+  an efficiency idea, and those are rejected downstream. Every finding must be something the code gets
+  WRONG today, not something it could do better.
+- Each finding: specific file + line, the right category/severity, what's wrong and why it matters${L.matters},
+  the evidence that shows it, and ${FIX_DIRECTION}.
+
+REVIEW FILE: if you report at least one finding, WRITE ${reviewFile} (create ${REVIEWS_DIR}/ if
+needed). ${LAUNCH_REPLACE_NOTE} Number your findings ${findingId(unit, 1, tag)}, ${findingId(unit, 2, tag)} and on, one entry each, in EXACTLY
+this format, then return finding_count (the number of entries) and wrote_file=true:
+-----
+# Review: ${unit.id}${L.isSet ? ` / ${L.id}` : ''}
+
+### [<finding id>] <short, specific title>
+
+- file: <repo-relative path>:<line number or range>
+- category: <one of ${L.categories.join(' | ')}>
+- severity: <critical | high | medium | low>
+
+**What:** <what is wrong and why it matters${L.matters}>
+**Evidence:** <the input or path that reaches it, the lines that show it, or the check you ran and its output>
+**Suggested fix:** <${FIX_DIRECTION}>
+-----
+If you report no finding, write no review file and return finding_count=0 and wrote_file=false.
+${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${cleanEligible ? `
+CLEAN-UNIT MARKER: if AND ONLY IF you find ZERO ${REVIEW_SEV_NAME}+ findings, WRITE the file ${issueFile(unit.id)} (create
+${ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} Write EXACTLY this content, then set wrote_clean_marker=true:
+-----
+---
+unit: ${unit.id}
+hash: ${unit.hash}
+reviewed: true
+---
+# Review: ${unit.id}
+
+No issues found.
+-----
+If you report ANY ${REVIEW_SEV_NAME}+ finding, write NO marker and set wrote_clean_marker=false.
+` : ''}
+Zero findings (a clean unit) is a normal, good outcome.`;
+return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/defects-verifier.mjs
+const __dwfb_roles_defects_verifier_mjs_13c50d2f = Object.freeze(Object.defineProperty((() => {
+// The defects verifier role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file (#8).
+const REVIEW_VERIFY_SCHEMA = {
+  type: 'object',
+  required: ['verdicts', 'wrote_file'],
+  properties: {
+    wrote_file: { type: 'boolean', description: 'true if you wrote the unit issue file (always required, even when clean)' },
+    verdicts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['finding_id', 'file', 'is_real', 'severity', 'decision', 'matrix'],
+        properties: {
+          finding_id: { type: 'string' },
+          file: { type: 'string', description: 'the repo-relative path of the file the finding is in' },
+          is_real: { type: 'boolean' },
+          severity: { type: 'string', enum: ['critical', 'high', 'medium', 'low'], description: 'YOUR confirmed severity (reviewers over-rate; correct it)' },
+          decision: { type: 'string', enum: ['ACTIONABLE', 'NEEDS_USER', 'DEFER', 'REJECT'] },
+          // No harness line reads matrix: it is the verifier's routing scaffold and the source of each entry's `- size:` line.
+          matrix: {
+            type: 'object',
+            required: ['clarity', 'size', 'blast_radius', 'scope', 'architectural'],
+            properties: {
+              clarity: { type: 'string', enum: ['clear', 'ambiguous'] },
+              size: { type: 'string', enum: ['trivial', 'small', 'medium', 'large'] },
+              blast_radius: { type: 'string', enum: ['local', 'cross-cutting'] },
+              scope: { type: 'string', enum: ['in-scope', 'scope-creep'] },
+              architectural: { type: 'boolean' },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+// CONTRACT with develop's fix mode — change both together. The issue-file BLOCK FORMAT the verifier writes
+// below (frontmatter unit/hash/reviewed; a `## Plan: <unitSlug(unit.id)>` header with its mode/gate/status
+// preamble; `### [<id>]` blocks; `- ` header lines, `- status: open` among them; the decision values; the
+// `**Fix:**` line) is a plan-bus fix-mode plan file that develop's fixer + acceptance read through
+// tools/plan-block.mjs and tools/plan-edit.mjs args writes statuses back into.
+// `lensDied` stamps `hash: incomplete`, which gen-units reads as `changed`, so resume re-runs the dead lens.
+// `sources` lists the review files that hold findings, each { lens, path, tag, count }.
+const reviewVerifyPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE }, unit, sources, lensDied) => {
+  const lenses = lensesOf(unit);
+  const multi = lenses.length > 1;
+  const lensLine = !lenses[0].isSet ? '' : `- lens: ${multi ? '<the lens id, without brackets, of the review file that holds the kept candidate>' : lenses[0].id}\n`;
+  return `
+You are the VERIFIER, read-only on SOURCE: you write exactly one inventory file and nothing else, except
+a probe that confirms a **Fix:** line (PROCEDURE step 6). Reject false positives and gold-plating
+ruthlessly, in particular anything the code ALREADY does and anything that is a preference rather than a
+defect.
+PROCEDURE - work these steps in order. Each names its output.
+1. Read each review file under CANDIDATE FINDINGS in full. Output: every candidate id its line names.
+2. FOLD DUPLICATES as its rule below says. Output: one kept id per underlying defect, each other copy
+   REJECTed as the id it duplicates.
+3. Inspect the ACTUAL code to confirm each remaining candidate is real. A candidate the code leaves
+   unsettled keeps is_real=true, and ROUTING sends it to NEEDS_USER. Output: is_real for each candidate,
+   and each candidate the code leaves unsettled.
+4. Correct each real finding's severity by the SEVERITY scale. Output: its confirmed severity.
+5. Draft the **Fix:** line of each real finding. A candidate's suggested fix is a hint, never an
+   instruction. Write the **Fix:** line that closes the defect you confirmed, which may differ from the
+   suggestion. Before you write it, ${FIX_CHECK} The **Fix:** line covers every file, string or path its
+   **What:** names as wrong, and never tells the fixer to leave one of them unchanged. Then score the
+   finding on the DECISION MATRIX. Output: its draft fix and its matrix.
+6. When a **Fix:** line prescribes a command, flag, or library, tool or API behavior the repo does not
+   already use the same way, confirm that behavior against the dependency's own docs or source, or a probe
+   in a temporary directory outside the repo, before step 9 writes it. Never prescribe a behavior you did
+   not confirm. Make that probe in a fresh directory you create for it alone (such as \`mktemp -d\`),
+   outside the target repo and the run-state dir ${STATE_DIR}, and remove that directory before you
+   return. Output: each behavior a draft **Fix:** line rests on, confirmed or unconfirmed.
+7. Before routing a finding that reverses a documented design choice, check the gotchas in the CLAUDE.md
+   nearest the unit's files. Output: the gotcha that bears on it, or none.
+8. Route each finding by ROUTING. Output: its decision.
+9. WRITE the INVENTORY FILE below, or the clean marker when no verdict is kept, and end it with the
+   \`## Rejected\` section when you rejected a candidate. Output: the file, and wrote_file=true.
+10. Return all verdicts via the schema. Output: the verdicts.
+${SEVERITY_SCALE}
+${POLICY_LINE}
+${REVIEW_ENV}
+UNIT: ${unit.id}
+UNIT FILES (each entry's \`- loc:\` value comes from this list):
+${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
+THE REVIEWER${multi ? "S'" : "'S"} BRIEF${multi ? 'S' : ''} (context for judging severity). ${multi
+    ? `${lenses.length} reviewers each swept these files under a DIFFERENT brief. Judge each candidate against
+the brief of the review file that holds it. A brief narrows which defects matter. It does NOT widen what counts as one.
+${lenses.map((l) => `  [${l.id}] ${l.mandate}`).join('\n')}`
+    : `It narrows which defects matter. It does NOT widen what counts as one:
+  ${lenses[0].mandate}`}
+CANDIDATE FINDINGS: the review files below. Each \`### [<finding id>]\` entry in a file is one
+candidate, with its file:line, category, the reviewer's severity, what is wrong, the reviewer's evidence
+and a suggested fix. Each file holds the ids its line names${multi ? ', and its [lens] is the lens of every candidate it holds' : ''}:
+${sources.map((s) => `  - ${multi ? `[${s.lens.id}] ` : ''}${s.path} (${findingId(unit, 1, s.tag)} to ${findingId(unit, s.count, s.tag)})`).join('\n')}
+
+FOLD DUPLICATES FIRST. ${multi ? 'Different briefs' : 'One reviewer'} can surface the SAME underlying defect in different words. Where
+two or more candidates are one defect, keep ONE verdict for it (the clearest id, at the highest
+justified severity, with a **Fix:** line that closes the whole thing) and REJECT the others.
+Candidates that merely share a file and category are NOT duplicates.
+
+DECISION MATRIX — score each real finding on:
+  clarity      : clear (one obvious correct fix) | ambiguous (multiple valid fixes / unclear intent)
+  size         : trivial (one-liner) | small (localized, <~30 lines) | medium (<~150 lines, this unit) | large
+  blast_radius : local (this unit) | cross-cutting (touches shared contracts / many files)
+  scope        : in-scope (a real defect in current behavior) | scope-creep (nice-to-have / new feature)
+  architectural: true if it questions a design/structural decision
+
+ROUTING (apply in order; first match wins):
+  - is_real == false -> REJECT
+  - its review file grades it below ${REVIEW_SEV_NAME} -> REJECT (below-floor)
+  - scope == scope-creep -> REJECT (do not pursue)
+  - the code neither confirms nor refutes it -> NEEDS_USER with is_real=true, never REJECT (its
+    **Options:** line names the check that would settle it)
+  - architectural == true -> NEEDS_USER (fill its **Options:** and **Recommendation:** lines)
+  - clarity == ambiguous with materially different valid fixes -> NEEDS_USER (fill its **Options:** and
+    **Recommendation:** lines)
+  - size == large OR blast_radius == cross-cutting -> DEFER (too big for an autonomous batch)
+  - its **Fix:** line rests on a behavior step 6 left unconfirmed -> NEEDS_USER (its **Options:** line
+    names that behavior and the check that would settle it)
+  - otherwise -> ACTIONABLE (write ${ROUTED_FIX_LINE})
+An alternative that another fix clearly dominates is not a materially different valid fix.
+
+INVENTORY FILE: write ${issueFile(unit.id)} (create ${ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:
+-----
+---
+unit: ${unit.id}
+hash: ${lensDied ? 'incomplete' : unit.hash}
+reviewed: true
+---
+
+## Plan: ${unitSlug(unit.id)} - review findings
+
+mode: fix
+gate: green
+status: todo
+
+(for EACH kept verdict — ACTIONABLE, NEEDS_USER, or DEFER, in that order — one entry:)
+### [<finding_id>] <title>
+
+- id: <finding_id>
+- status: open
+- file: <file>:<line>
+- loc: <that file's LOC from UNIT FILES>
+- severity: <your confirmed severity>
+- category: <category>
+${lensLine}- size: <matrix size>
+- decision: <ACTIONABLE | NEEDS_USER | DEFER>
+
+**What:** <detail — what's wrong and why it matters${multi ? '' : lenses[0].matters}>
+**Evidence:** <what you confirmed: the triggering input, the probe command and its output, or the cited document>
+**Fix:** <${TEMPLATE_FIX_LINE}>  (ACTIONABLE; for NEEDS_USER leave the chosen option for the user)
+**Options:** <the distinct choices and their tradeoffs>  (NEEDS_USER only)
+**Recommendation:** <your suggested direction>           (NEEDS_USER only)
+-----
+The \`## Plan:\` line, the three preamble lines under it, and every entry's \`- status: open\` are
+REQUIRED: without them the file is not a plan the fixer can build. Write the header id exactly as shown. It is
+the slug of the unit id, not the unit id.
+The \`- file:\` line takes ONE line number. For a range or a list ("840-842, 880"), write its first line (840).
+${multi ? "A fold across lenses lists each folded candidate's lens id on its `- lens:` line, comma-separated.\n" : ''}If there are NO kept verdicts, write NO \`## Plan:\` header at all — the file is the clean marker instead:
+the frontmatter above, then \`# Review: ${unit.id}\`, then the single line "No issues found."
+When you reject at least one candidate, end the file with a \`## Rejected\` heading and one line per
+rejection, in the inventory and in the clean marker alike:
+\`<finding_id> [<its file:line>] <its title>: <the file:line that refutes it, the id it duplicates, scope-creep, or below-floor>\`.
+When you reject none, write no \`## Rejected\` heading.`; };
+return { __proto__: null, REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f;
 
 ;
 ;
@@ -192,6 +448,8 @@ const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALI
 ;
 ;
 // A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
+;
+;
 ;
 ;
 
@@ -498,54 +756,6 @@ if (dupes.length) {
 }
 
 // =============================================================================
-// kind defects: structured-output schemas — DECISIONS ONLY (control plane). All prose/content lives in files.
-// =============================================================================
-const REVIEW_SCHEMA = {
-  type: 'object',
-  required: ['finding_count', 'wrote_file', 'wrote_clean_marker', 'relayed_request'],
-  properties: {
-    relayed_request: RELAYED_REQUEST,
-    finding_count: { type: 'integer', minimum: 0, description: 'the number of finding entries in your review file, 0 when you report none' },
-    wrote_file: { type: 'boolean', description: 'true ONLY if you wrote your review file, false when you report no finding' },
-    wrote_clean_marker: { type: 'boolean', description: 'true ONLY if you wrote the clean-unit marker file, false whenever you report any finding' },
-  },
-};
-
-const REVIEW_VERIFY_SCHEMA = {
-  type: 'object',
-  required: ['verdicts', 'wrote_file'],
-  properties: {
-    wrote_file: { type: 'boolean', description: 'true if you wrote the unit issue file (always required, even when clean)' },
-    verdicts: {
-      type: 'array',
-      items: {
-        type: 'object',
-        required: ['finding_id', 'file', 'is_real', 'severity', 'decision', 'matrix'],
-        properties: {
-          finding_id: { type: 'string' },
-          file: { type: 'string', description: 'the repo-relative path of the file the finding is in' },
-          is_real: { type: 'boolean' },
-          severity: { type: 'string', enum: ['critical', 'high', 'medium', 'low'], description: 'YOUR confirmed severity (reviewers over-rate; correct it)' },
-          decision: { type: 'string', enum: ['ACTIONABLE', 'NEEDS_USER', 'DEFER', 'REJECT'] },
-          // No harness line reads matrix: it is the verifier's routing scaffold and the source of each entry's `- size:` line.
-          matrix: {
-            type: 'object',
-            required: ['clarity', 'size', 'blast_radius', 'scope', 'architectural'],
-            properties: {
-              clarity: { type: 'string', enum: ['clear', 'ambiguous'] },
-              size: { type: 'string', enum: ['trivial', 'small', 'medium', 'large'] },
-              blast_radius: { type: 'string', enum: ['local', 'cross-cutting'] },
-              scope: { type: 'string', enum: ['in-scope', 'scope-creep'] },
-              architectural: { type: 'boolean' },
-            },
-          },
-        },
-      },
-    },
-  },
-};
-
-// =============================================================================
 // kind defects: shared prompt fragments
 // =============================================================================
 const REVIEW_ENV = `TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
@@ -573,208 +783,17 @@ const ROUTED_FIX_LINE = PROACTIVE ? `a precise **Fix:** line that prescribes the
 const TEMPLATE_FIX_LINE = PROACTIVE ? `a precise instruction for the fixer that prescribes the fix with ${BEST_FIX}` : 'a precise, minimal instruction for the fixer';
 
 // =============================================================================
-// Review-phase prompts
+// kind defects: role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
-// `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
-const reviewPrompt = (unit, L, { reviewFile, tag, prior, cleanEligible }) => `
-You are the REVIEWER ${L.mandate}. This is a
-FIND-ONLY pass: you report defects, and later phases verify and fix them. Do NOT modify any file in
-the target repo. The only files you may write are your review file${cleanEligible
-    ? ' and the clean-unit marker, both described below, in the run-state dir.'
-    : ', described below, in the run-state dir. Another pass decides the unit\'s marker. Return wrote_clean_marker=false.'}
-${POLICY_LINE}
-${REVIEW_ENV}
-UNIT: ${unit.id}${L.isSet ? `\nLENS: ${L.id}` : ''}
-FILES TO REVIEW (read each one in full, in as many reads as its length needs. The token target never shortens that read):
-${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
-PROCEDURE:
-${numberedSteps([
-  prior.length && `ALREADY FOUND in a prior pass over this unit. Read each of these review files before you review:
-${prior.map((f) => `  - [${f.lens}] ${f.path}`).join('\n')}
-   Output: the findings they hold, which you do not report again.`,
-  'Review the FILES TO REVIEW against the criteria and RULES below. Output: your findings.',
-  `WRITE the REVIEW FILE below when you report a finding${cleanEligible ? ', or the CLEAN-UNIT MARKER below when you report none' : ''}. Output: the file, or none.`,
-  'Return via the schema. Output: finding_count, wrote_file, wrote_clean_marker and relayed_request.',
-])}
+const reviewPrompt = (unit, L, site) => reviewPromptOf({
+  REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV,
+  POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE,
+}, unit, L, site);
 
-Assess against these criteria:
-  ${L.criteria}.${L.categories.includes('convention') ? "\n  File deviations from CONVENTIONS as 'convention' findings." : ''}
-
-RULES:
-- SEVERITY FLOOR: report ONLY ${REVIEW_SEV_NAME}+ ${L.findingNoun}. Do NOT report below-floor,
-  stylistic, or speculative "could be more defensive" suggestions. If in doubt it's below the floor, omit it.
-- ${SEVERITY_SCALE}
-- Do NOT report anything the current code already handles${prior.length ? ', or anything an ALREADY FOUND file above holds, even rephrased' : ''}.
-- Stay INSIDE this unit's files. Cross-file concerns: mention as context in a finding's **What:** line, do not chase.
-- Report DEFECTS, not redesigns. No speculative rewrites, no gold-plating, no scope creep. Your brief
-  above narrows WHICH defects matter here. It never licenses proposing a new capability, a feature, or
-  an efficiency idea, and those are rejected downstream. Every finding must be something the code gets
-  WRONG today, not something it could do better.
-- Each finding: specific file + line, the right category/severity, what's wrong and why it matters${L.matters},
-  the evidence that shows it, and ${FIX_DIRECTION}.
-
-REVIEW FILE: if you report at least one finding, WRITE ${reviewFile} (create ${REVIEWS_DIR}/ if
-needed). ${LAUNCH_REPLACE_NOTE} Number your findings ${findingId(unit, 1, tag)}, ${findingId(unit, 2, tag)} and on, one entry each, in EXACTLY
-this format, then return finding_count (the number of entries) and wrote_file=true:
------
-# Review: ${unit.id}${L.isSet ? ` / ${L.id}` : ''}
-
-### [<finding id>] <short, specific title>
-
-- file: <repo-relative path>:<line number or range>
-- category: <one of ${L.categories.join(' | ')}>
-- severity: <critical | high | medium | low>
-
-**What:** <what is wrong and why it matters${L.matters}>
-**Evidence:** <the input or path that reaches it, the lines that show it, or the check you ran and its output>
-**Suggested fix:** <${FIX_DIRECTION}>
------
-If you report no finding, write no review file and return finding_count=0 and wrote_file=false.
-${WROTE_NOTE} ${FILE_WRITE_NOTE}
-${cleanEligible ? `
-CLEAN-UNIT MARKER: if AND ONLY IF you find ZERO ${REVIEW_SEV_NAME}+ findings, WRITE the file ${issueFile(unit.id)} (create
-${ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} Write EXACTLY this content, then set wrote_clean_marker=true:
------
----
-unit: ${unit.id}
-hash: ${unit.hash}
-reviewed: true
----
-# Review: ${unit.id}
-
-No issues found.
------
-If you report ANY ${REVIEW_SEV_NAME}+ finding, write NO marker and set wrote_clean_marker=false.
-` : ''}
-Zero findings (a clean unit) is a normal, good outcome.`;
-
-// CONTRACT with develop's fix mode — change both together. The issue-file BLOCK FORMAT the verifier writes
-// below (frontmatter unit/hash/reviewed; a `## Plan: <unitSlug(unit.id)>` header with its mode/gate/status
-// preamble; `### [<id>]` blocks; `- ` header lines, `- status: open` among them; the decision values; the
-// `**Fix:**` line) is a plan-bus fix-mode plan file that develop's fixer + acceptance read through
-// tools/plan-block.mjs and tools/plan-edit.mjs args writes statuses back into.
-// `lensDied` stamps `hash: incomplete`, which gen-units reads as `changed`, so resume re-runs the dead lens.
-// `sources` lists the review files that hold findings, each { lens, path, tag, count }.
-const reviewVerifyPrompt = (unit, sources, lensDied) => {
-  const lenses = lensesOf(unit);
-  const multi = lenses.length > 1;
-  const lensLine = !lenses[0].isSet ? '' : `- lens: ${multi ? '<the lens id, without brackets, of the review file that holds the kept candidate>' : lenses[0].id}\n`;
-  return `
-You are the VERIFIER, read-only on SOURCE: you write exactly one inventory file and nothing else, except
-a probe that confirms a **Fix:** line (PROCEDURE step 6). Reject false positives and gold-plating
-ruthlessly, in particular anything the code ALREADY does and anything that is a preference rather than a
-defect.
-PROCEDURE - work these steps in order. Each names its output.
-1. Read each review file under CANDIDATE FINDINGS in full. Output: every candidate id its line names.
-2. FOLD DUPLICATES as its rule below says. Output: one kept id per underlying defect, each other copy
-   REJECTed as the id it duplicates.
-3. Inspect the ACTUAL code to confirm each remaining candidate is real. A candidate the code leaves
-   unsettled keeps is_real=true, and ROUTING sends it to NEEDS_USER. Output: is_real for each candidate,
-   and each candidate the code leaves unsettled.
-4. Correct each real finding's severity by the SEVERITY scale. Output: its confirmed severity.
-5. Draft the **Fix:** line of each real finding. A candidate's suggested fix is a hint, never an
-   instruction. Write the **Fix:** line that closes the defect you confirmed, which may differ from the
-   suggestion. Before you write it, ${FIX_CHECK} The **Fix:** line covers every file, string or path its
-   **What:** names as wrong, and never tells the fixer to leave one of them unchanged. Then score the
-   finding on the DECISION MATRIX. Output: its draft fix and its matrix.
-6. When a **Fix:** line prescribes a command, flag, or library, tool or API behavior the repo does not
-   already use the same way, confirm that behavior against the dependency's own docs or source, or a probe
-   in a temporary directory outside the repo, before step 9 writes it. Never prescribe a behavior you did
-   not confirm. Make that probe in a fresh directory you create for it alone (such as \`mktemp -d\`),
-   outside the target repo and the run-state dir ${STATE_DIR}, and remove that directory before you
-   return. Output: each behavior a draft **Fix:** line rests on, confirmed or unconfirmed.
-7. Before routing a finding that reverses a documented design choice, check the gotchas in the CLAUDE.md
-   nearest the unit's files. Output: the gotcha that bears on it, or none.
-8. Route each finding by ROUTING. Output: its decision.
-9. WRITE the INVENTORY FILE below, or the clean marker when no verdict is kept, and end it with the
-   \`## Rejected\` section when you rejected a candidate. Output: the file, and wrote_file=true.
-10. Return all verdicts via the schema. Output: the verdicts.
-${SEVERITY_SCALE}
-${POLICY_LINE}
-${REVIEW_ENV}
-UNIT: ${unit.id}
-UNIT FILES (each entry's \`- loc:\` value comes from this list):
-${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
-THE REVIEWER${multi ? "S'" : "'S"} BRIEF${multi ? 'S' : ''} (context for judging severity). ${multi
-    ? `${lenses.length} reviewers each swept these files under a DIFFERENT brief. Judge each candidate against
-the brief of the review file that holds it. A brief narrows which defects matter. It does NOT widen what counts as one.
-${lenses.map((l) => `  [${l.id}] ${l.mandate}`).join('\n')}`
-    : `It narrows which defects matter. It does NOT widen what counts as one:
-  ${lenses[0].mandate}`}
-CANDIDATE FINDINGS: the review files below. Each \`### [<finding id>]\` entry in a file is one
-candidate, with its file:line, category, the reviewer's severity, what is wrong, the reviewer's evidence
-and a suggested fix. Each file holds the ids its line names${multi ? ', and its [lens] is the lens of every candidate it holds' : ''}:
-${sources.map((s) => `  - ${multi ? `[${s.lens.id}] ` : ''}${s.path} (${findingId(unit, 1, s.tag)} to ${findingId(unit, s.count, s.tag)})`).join('\n')}
-
-FOLD DUPLICATES FIRST. ${multi ? 'Different briefs' : 'One reviewer'} can surface the SAME underlying defect in different words. Where
-two or more candidates are one defect, keep ONE verdict for it (the clearest id, at the highest
-justified severity, with a **Fix:** line that closes the whole thing) and REJECT the others.
-Candidates that merely share a file and category are NOT duplicates.
-
-DECISION MATRIX — score each real finding on:
-  clarity      : clear (one obvious correct fix) | ambiguous (multiple valid fixes / unclear intent)
-  size         : trivial (one-liner) | small (localized, <~30 lines) | medium (<~150 lines, this unit) | large
-  blast_radius : local (this unit) | cross-cutting (touches shared contracts / many files)
-  scope        : in-scope (a real defect in current behavior) | scope-creep (nice-to-have / new feature)
-  architectural: true if it questions a design/structural decision
-
-ROUTING (apply in order; first match wins):
-  - is_real == false -> REJECT
-  - its review file grades it below ${REVIEW_SEV_NAME} -> REJECT (below-floor)
-  - scope == scope-creep -> REJECT (do not pursue)
-  - the code neither confirms nor refutes it -> NEEDS_USER with is_real=true, never REJECT (its
-    **Options:** line names the check that would settle it)
-  - architectural == true -> NEEDS_USER (fill its **Options:** and **Recommendation:** lines)
-  - clarity == ambiguous with materially different valid fixes -> NEEDS_USER (fill its **Options:** and
-    **Recommendation:** lines)
-  - size == large OR blast_radius == cross-cutting -> DEFER (too big for an autonomous batch)
-  - its **Fix:** line rests on a behavior step 6 left unconfirmed -> NEEDS_USER (its **Options:** line
-    names that behavior and the check that would settle it)
-  - otherwise -> ACTIONABLE (write ${ROUTED_FIX_LINE})
-An alternative that another fix clearly dominates is not a materially different valid fix.
-
-INVENTORY FILE: write ${issueFile(unit.id)} (create ${ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:
------
----
-unit: ${unit.id}
-hash: ${lensDied ? 'incomplete' : unit.hash}
-reviewed: true
----
-
-## Plan: ${unitSlug(unit.id)} - review findings
-
-mode: fix
-gate: green
-status: todo
-
-(for EACH kept verdict — ACTIONABLE, NEEDS_USER, or DEFER, in that order — one entry:)
-### [<finding_id>] <title>
-
-- id: <finding_id>
-- status: open
-- file: <file>:<line>
-- loc: <that file's LOC from UNIT FILES>
-- severity: <your confirmed severity>
-- category: <category>
-${lensLine}- size: <matrix size>
-- decision: <ACTIONABLE | NEEDS_USER | DEFER>
-
-**What:** <detail — what's wrong and why it matters${multi ? '' : lenses[0].matters}>
-**Evidence:** <what you confirmed: the triggering input, the probe command and its output, or the cited document>
-**Fix:** <${TEMPLATE_FIX_LINE}>  (ACTIONABLE; for NEEDS_USER leave the chosen option for the user)
-**Options:** <the distinct choices and their tradeoffs>  (NEEDS_USER only)
-**Recommendation:** <your suggested direction>           (NEEDS_USER only)
------
-The \`## Plan:\` line, the three preamble lines under it, and every entry's \`- status: open\` are
-REQUIRED: without them the file is not a plan the fixer can build. Write the header id exactly as shown. It is
-the slug of the unit id, not the unit id.
-The \`- file:\` line takes ONE line number. For a range or a list ("840-842, 880"), write its first line (840).
-${multi ? "A fold across lenses lists each folded candidate's lens id on its `- lens:` line, comma-separated.\n" : ''}If there are NO kept verdicts, write NO \`## Plan:\` header at all — the file is the clean marker instead:
-the frontmatter above, then \`# Review: ${unit.id}\`, then the single line "No issues found."
-When you reject at least one candidate, end the file with a \`## Rejected\` heading and one line per
-rejection, in the inventory and in the clean marker alike:
-\`<finding_id> [<its file:line>] <its title>: <the file:line that refutes it, the id it duplicates, scope-creep, or below-floor>\`.
-When you reject none, write no \`## Rejected\` heading.`; };
+const reviewVerifyPrompt = (unit, sources, lensDied) => reviewVerifyPromptOf({
+  REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV,
+  POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
+}, unit, sources, lensDied);
 
 // =============================================================================
 // kind enhancements: structured-output schemas — DECISIONS ONLY (control plane). All prose lives in the

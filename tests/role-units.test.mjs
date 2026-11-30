@@ -1,6 +1,6 @@
 // Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/, workflows/investigate/src/roles/,
-// workflows/brainstorm/src/roles/ and workflows/docs/src/roles/ builds its prompt from its input record alone, so
-// plain Node imports it here and renders each prompt with no engine around it.
+// workflows/brainstorm/src/roles/, workflows/docs/src/roles/ and workflows/audit/src/roles/ builds its prompt from
+// its input record alone, so plain Node imports it here and renders each prompt with no engine around it.
 import { CRITIC_SCHEMA, criticPrompt } from '../workflows/refine/src/roles/critic.mjs';
 import { EDITOR_SCHEMA, editorPrompt } from '../workflows/refine/src/roles/editor.mjs';
 import { OPEN_SCHEMA, openPrompt } from '../workflows/decide/src/roles/opening-investigator.mjs';
@@ -14,6 +14,8 @@ import { GENERATE_SCHEMA, generatePrompt } from '../workflows/brainstorm/src/rol
 import { GATHER_SCHEMA, gatherPrompt, gapGatherPrompt } from '../workflows/docs/src/roles/gatherer.mjs';
 import { SCRUB_SCHEMA, scrubPrompt } from '../workflows/docs/src/roles/scrubber.mjs';
 import { CURATE_SCHEMA, curatePrompt } from '../workflows/docs/src/roles/curator.mjs';
+import { REVIEW_SCHEMA as DEFECTS_REVIEW_SCHEMA, reviewPrompt as defectsReviewPrompt } from '../workflows/audit/src/roles/defects-reviewer.mjs';
+import { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt } from '../workflows/audit/src/roles/defects-verifier.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
@@ -378,4 +380,135 @@ section('docs role units: schemas');
   ok(GATHER_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the gatherer, a first agent, takes the shared relay field');
   ok(!('relayed_request' in SCRUB_SCHEMA.properties), 'the scrubber, never a first agent, has no relay field');
   ok(!('relayed_request' in CURATE_SCHEMA.properties), 'the curator, never a first agent, has no relay field');
+}
+
+// Each audit defects record holds only the names its entry wrapper passes. The reviewer renders the clean marker on and
+// off, a prior file or none, a set lens or the default, and the convention category or not. The verifier renders one
+// lens or several, a set lens or the default, and a dead lens or none. Each function is a stand-in with the entry's
+// parameters.
+const AUDIT_STATE_DIR = 'E:/state/runs/r-audit';
+const AUDIT_ISSUES_DIR = formatAddress(AUDIT_STATE_DIR, 'issues');
+const AUDIT_REVIEWS_DIR = formatAddress(`${AUDIT_STATE_DIR}/launch-2`, 'reviews');
+const unitSlug = (s) => `slug-${s}`;
+const auditLens = (id, more = {}) => ({
+  id, mandate: `auditing ${id}`, criteria: `criteria of ${id}`, categories: ['correctness', 'convention'],
+  findingNoun: 'production DEFECTS', matters: ' in production', isSet: true, ...more,
+});
+const AUDIT_LENSES = { u1: [auditLens('lens1', { isSet: false })], u2: [auditLens('alpha'), auditLens('beta')], u3: [auditLens('gamma')] };
+const DEFECTS_SHARED = {
+  REVIEW_SEV_NAME: 'medium', SEVERITY_SCALE: 'SEVERITY-SCALE', ISSUES_DIR: AUDIT_ISSUES_DIR,
+  issueFile: (unitId) => formatAddress(AUDIT_ISSUES_DIR, `${unitId}.md`), findingId: (unit, n, tag = '') => `${unitSlug(unit.id)}-${tag}${n}`,
+  REVIEW_ENV: 'REVIEW-ENV', POLICY_LINE: 'POLICY-LINE', REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
+};
+const DEFECTS_REVIEWER_INPUT = {
+  ...DEFECTS_SHARED, REVIEWS_DIR: AUDIT_REVIEWS_DIR, FIX_DIRECTION: 'FIX-DIRECTION', LAUNCH_REPLACE_NOTE: 'LAUNCH-REPLACE-NOTE',
+  numberedSteps: (steps) => steps.filter(Boolean).map((s, i) => `${i + 1}. ${s}`).join('\n'),
+};
+const DEFECTS_VERIFIER_INPUT = {
+  ...DEFECTS_SHARED, STATE_DIR: AUDIT_STATE_DIR, lensesOf: (unit) => AUDIT_LENSES[unit.id], unitSlug,
+  FIX_CHECK: 'FIX-CHECK', ROUTED_FIX_LINE: 'ROUTED-FIX-LINE', TEMPLATE_FIX_LINE: 'TEMPLATE-FIX-LINE',
+};
+const auditUnit = (id) => ({ id, hash: `hash-${id}`, files: [{ path: `src/${id}.js`, loc: 120 }, { path: 'src/b.js', loc: 7 }] });
+const AUDIT_PRIOR = [{ lens: 'alpha', path: formatAddress(AUDIT_REVIEWS_DIR, 'u2-alpha.md') }];
+const auditSources = (lenses, counts) => lenses.map((lens, p) => ({
+  lens, path: formatAddress(AUDIT_REVIEWS_DIR, `${lens.id}.md`), tag: lenses.length > 1 ? 'ab'[p] : '', count: counts[p],
+}));
+const DEFECTS_ROLES = [
+  {
+    name: 'defects reviewer', record: DEFECTS_REVIEWER_INPUT,
+    renders: (r) => [
+      defectsReviewPrompt(r, auditUnit('u1'), AUDIT_LENSES.u1[0], { reviewFile: formatAddress(AUDIT_REVIEWS_DIR, 'u1.md'), tag: '', prior: [], cleanEligible: true }),
+      defectsReviewPrompt(r, auditUnit('u2'), auditLens('beta', { categories: ['correctness'] }),
+        { reviewFile: formatAddress(AUDIT_REVIEWS_DIR, 'u2-beta.md'), tag: 'b', prior: AUDIT_PRIOR, cleanEligible: false }),
+    ],
+  },
+  {
+    name: 'defects verifier', record: DEFECTS_VERIFIER_INPUT,
+    renders: (r) => [
+      reviewVerifyPrompt(r, auditUnit('u1'), auditSources(AUDIT_LENSES.u1, [2]), false),
+      reviewVerifyPrompt(r, auditUnit('u2'), auditSources(AUDIT_LENSES.u2, [1, 3]), true),
+      reviewVerifyPrompt(r, auditUnit('u3'), auditSources(AUDIT_LENSES.u3, [1]), false),
+    ],
+  },
+];
+// A builder that reads a name its record lacks renders undefined, or throws on a missing function.
+const renderDefects = (role, omitted) => {
+  const record = Object.fromEntries(Object.entries(role.record).filter(([name]) => name !== omitted));
+  try { return role.renders(record).join('\n'); } catch (error) { return `undefined (${error.message})`; }
+};
+
+section('audit defects role units: input records');
+for (const role of DEFECTS_ROLES) {
+  const full = renderDefects(role);
+  ok(!full.includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
+  for (const name of Object.keys(role.record)) {
+    ok(renderDefects(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
+  }
+}
+
+section('defects-reviewer.mjs: reviewPrompt');
+{
+  const [clean, later] = DEFECTS_ROLES[0].renders(DEFECTS_REVIEWER_INPUT);
+  ok(clean.includes(`WRITE ${AUDIT_REVIEWS_DIR}/u1.md (create ${AUDIT_REVIEWS_DIR}/ if\nneeded). LAUNCH-REPLACE-NOTE Number your findings slug-u1-1, slug-u1-2 and on`),
+    'the review file step names the file, its folder, the launch note and the first two ids');
+  ok(later.includes('Number your findings slug-u2-b1, slug-u2-b2 and on'), 'a lens tag sits in the finding ids');
+  ok(!clean.includes(`if\nneeded). ${REPLACE_NOTE_RELAUNCH}`), 'the review file step, which writes in the launch folder, sends no relaunch note');
+  ok(clean.includes(`wrote_file=false.\n${WROTE_NOTE} ${FILE_WRITE_NOTE}\n`) && later.includes(`wrote_file=false.\n${WROTE_NOTE} ${FILE_WRITE_NOTE}\n`),
+    'the note line holds the two write notes');
+  ok(clean.includes(`WRITE the file ${AUDIT_ISSUES_DIR}/u1.md (create\n${AUDIT_ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} Write EXACTLY this content`),
+    'the marker step of an eligible pass names the issue file and the relaunch note');
+  ok(clean.includes('---\nunit: u1\nhash: hash-u1\nreviewed: true\n---'), 'the marker of an eligible pass holds the unit hash');
+  ok(!later.includes('CLEAN-UNIT MARKER') && !later.includes(REPLACE_NOTE_RELAUNCH), 'a pass that is not eligible holds no marker section and no relaunch note');
+  ok(later.includes("Another pass decides the unit's marker. Return wrote_clean_marker=false."), 'a pass that is not eligible is told another pass decides the marker');
+  ok(later.includes(`1. ALREADY FOUND in a prior pass over this unit.`) && later.includes(`  - [alpha] ${AUDIT_REVIEWS_DIR}/u2-alpha.md`),
+    'a prior review file is step 1');
+  ok(clean.includes('1. Review the FILES TO REVIEW') && !clean.includes('ALREADY FOUND'), 'with no prior file the review is step 1');
+  ok(later.includes('\nLENS: beta\n') && later.includes('# Review: u2 / beta\n') && !clean.includes('\nLENS: ') && clean.includes('# Review: u1\n'),
+    'only a set lens is named');
+  ok(clean.includes("File deviations from CONVENTIONS as 'convention' findings.") && !later.includes("as 'convention' findings"),
+    'the convention line follows the lens categories');
+  ok(clean.includes('report ONLY medium+ production DEFECTS') && clean.includes('\n- SEVERITY-SCALE\n'), 'the floor and the scale sit in the rules');
+}
+
+section('defects-verifier.mjs: reviewVerifyPrompt');
+{
+  const [single, multi, set] = DEFECTS_ROLES[1].renders(DEFECTS_VERIFIER_INPUT);
+  ok(single.includes(`INVENTORY FILE: write ${AUDIT_ISSUES_DIR}/u1.md (create ${AUDIT_ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:`),
+    'the inventory step names the issue file, the relaunch note and the two write notes');
+  ok(single.includes('## Plan: slug-u1 - review findings\n\nmode: fix\ngate: green\nstatus: todo\n') && !single.includes('## Plan: u1 '),
+    'the plan header holds the unit slug, not the unit id');
+  ok(single.includes('hash: hash-u1\n') && multi.includes('hash: incomplete\n') && !multi.includes('hash: hash-u2'), 'a dead lens stamps the hash incomplete');
+  ok(single.includes(`  - ${AUDIT_REVIEWS_DIR}/lens1.md (slug-u1-1 to slug-u1-2)`), 'a source line names its file and its id range');
+  ok(multi.includes(`  - [alpha] ${AUDIT_REVIEWS_DIR}/alpha.md (slug-u2-a1 to slug-u2-a1)\n  - [beta] ${AUDIT_REVIEWS_DIR}/beta.md (slug-u2-b1 to slug-u2-b3)`),
+    'a source line of several lenses names its lens and its tagged ids');
+  ok(single.includes('- category: <category>\n- size: ') && set.includes('- lens: gamma\n- size: ') && multi.includes('- lens: <the lens id, without brackets'),
+    'the lens line follows the lens count and isSet');
+  ok(single.includes("THE REVIEWER'S BRIEF (context") && set.includes('one:\n  auditing gamma\n')
+    && multi.includes("THE REVIEWERS' BRIEFS (context") && multi.includes('  [alpha] auditing alpha\n  [beta] auditing beta'),
+    'the brief section follows the lens count');
+  ok(single.includes(`outside the target repo and the run-state dir ${AUDIT_STATE_DIR}, and remove`), 'the probe step names the state dir');
+  ok(single.includes('Before you write it, FIX-CHECK The') && single.includes('(write ROUTED-FIX-LINE)') && single.includes('**Fix:** <TEMPLATE-FIX-LINE>'),
+    'the three fix texts sit at their sites');
+  ok(single.includes('grades it below medium -> REJECT') && single.includes('\nSEVERITY-SCALE\nPOLICY-LINE\nREVIEW-ENV\n'), 'the floor, the scale and the fragments reach the prompt');
+}
+
+section('audit defects role units: schemas');
+{
+  eq(JSON.stringify(schemaFields(DEFECTS_REVIEW_SCHEMA)), JSON.stringify({
+    required: ['finding_count', 'wrote_file', 'wrote_clean_marker', 'relayed_request'],
+    properties: ['relayed_request', 'finding_count', 'wrote_file', 'wrote_clean_marker'],
+  }), 'the defects reviewer schema holds and requires its four fields');
+  eq(JSON.stringify(schemaFields(REVIEW_VERIFY_SCHEMA)), JSON.stringify({ required: ['verdicts', 'wrote_file'], properties: ['wrote_file', 'verdicts'] }),
+    'the defects verifier schema holds and requires its two fields');
+  const verdict = REVIEW_VERIFY_SCHEMA.properties.verdicts.items;
+  eq(JSON.stringify(schemaFields(verdict)), JSON.stringify({
+    required: ['finding_id', 'file', 'is_real', 'severity', 'decision', 'matrix'],
+    properties: ['finding_id', 'file', 'is_real', 'severity', 'decision', 'matrix'],
+  }), 'a defects verdict holds and requires its six fields');
+  eq(JSON.stringify(schemaFields(verdict.properties.matrix)), JSON.stringify({
+    required: ['clarity', 'size', 'blast_radius', 'scope', 'architectural'],
+    properties: ['clarity', 'size', 'blast_radius', 'scope', 'architectural'],
+  }), 'the routing matrix holds and requires its five fields');
+  ok(DEFECTS_REVIEW_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the defects reviewer, a first agent, takes the shared relay field');
+  ok(!('relayed_request' in REVIEW_VERIFY_SCHEMA.properties), 'the defects verifier, never a first agent, has no relay field');
 }

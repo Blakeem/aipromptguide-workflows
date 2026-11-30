@@ -25,7 +25,7 @@ twins is the **operator's** job at triage.
 - **Read-only fan-outs:** `audit`'s two kinds, defects and enhancements, in one engine
   (finder → verifier, one output file per unit/lens, clean-marker written by the finder). The code both
   kinds run is one copy, and each kind's prompts, schemas and flow are their own, so a defect in one kind's
-  code may recur in the other kind's parallel code in the same file.
+  code may recur in the other kind's parallel code, in the entry or in that kind's role units.
 - **Lensed generative:** `brainstorm` · `docs` · `audit` enhancements
   (an id-keyed array fanned out to one file each)
 - **Rubric review loops:** `investigate` · `refine`
