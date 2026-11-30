@@ -125,8 +125,9 @@ since an earlier round of the same launch may also have written the determinatio
 `LAUNCH_REPLACE_NOTE`, so its test pins each note in its own call. audit keeps `REPLACE_NOTE` for its
 issue and proposal files in the stateDir, and its review and candidates files in the launch folder carry
 `LAUNCH_REPLACE_NOTE`, so its tests pin each note in its own call too. decide and brainstorm write every
-file in a launch folder, so their `REPLACE_NOTE` takes refine's wording and their tests pass it to
-`pinWriteNotes`. A Read-first note
+file in a launch folder, so decide sends `REPLACE_NOTE_REPLAY` from
+`workflows/shared/bus/file-transport.mjs`, brainstorm's `REPLACE_NOTE` takes its wording, and their tests
+pass that text to `pinWriteNotes`. A Read-first note
 sits at each site that replaces a file in full, apart from develop's risk
 file, whose read step says `risk-check.mjs` leaves an existing file in place, since the tool writes none.
 `WROTE_NOTE` sits once in each prompt whose return attests a file the agent writes with the Write tool.
@@ -138,8 +139,9 @@ write site needs a row there.
 In every engine but develop, `WROTE_NOTE` is followed by `FILE_WRITE_NOTE`, which tells the agent to
 write file content, and any script that edits a file, with the Write or Edit tool.
 In each engine whose agents edit a file they did not write, it also tells the agent to Read a file
-before its first Edit, a sentence refine sends as its own `READ_FIRST_NOTE`. Audit's and brainstorm's
-agents only write their own files, so their note omits that.
+before its first Edit, a sentence refine and decide send as `READ_FIRST_NOTE` from
+`workflows/shared/bus/file-transport.mjs`. Audit's and brainstorm's agents only write their own files, so
+their note omits that.
 `pinFileWriteNote` counts it in the same rows, and its `readFirst` argument says which form an engine
 carries.
 Docs' scrubber carries `FILE_WRITE_NOTE` without `WROTE_NOTE`, so docs' test gives it its own row.

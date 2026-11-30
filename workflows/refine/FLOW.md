@@ -105,13 +105,13 @@ flowchart TD
 | throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 121) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 132) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 148) |
-| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 438) |
-| throw: args.planPath is required | args.planPath is missing | throw (line 447) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 453) |
-| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 475) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 511) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 532) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 613) |
+| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 439) |
+| throw: args.planPath is required | args.planPath is missing | throw (line 448) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 454) |
+| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 476) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 512) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 533) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 614) |
 
 ## Coverage
 

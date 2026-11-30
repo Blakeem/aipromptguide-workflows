@@ -1,6 +1,6 @@
 // The hand-off unit under workflows/shared/bus/ takes every engine value as a parameter, so plain Node imports
 // it here and runs each export with no engine around it.
-import { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
+import { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
 import { attested } from '../workflows/shared/bus/attest.mjs';
 import { section, ok, eq } from './harness.mjs';
 
@@ -14,6 +14,12 @@ section('file-transport.mjs: write');
   eq(write('E:/state/launch-1/plan-critique-2.md'), 'WRITE E:/state/launch-1/plan-critique-2.md (create E:/state/launch-1/ if needed).',
     'a file in a folder names that folder to create');
   eq(write('notes.md'), 'WRITE notes.md.', 'a file with no folder names no folder to create');
+}
+
+section('file-transport.mjs: writeInExistingFolder');
+{
+  eq(writeInExistingFolder('E:/state/launch-1/decision.md'), 'WRITE E:/state/launch-1/decision.md.',
+    'a file whose folder exists names no folder to create');
 }
 
 section('file-transport.mjs: notes');

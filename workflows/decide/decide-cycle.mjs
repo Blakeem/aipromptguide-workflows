@@ -143,8 +143,33 @@ const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProper
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+// ../../shared/bus/file-transport.mjs
+const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
+// The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
+// Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
+const address = (base, name) => `${base}/${name}`;
+const write = (file) => {
+  const cut = file.lastIndexOf('/');
+  return cut < 0 ? `WRITE ${file}.` : `WRITE ${file} (create ${file.slice(0, cut)}/ if needed).`;
+};
+const writeInExistingFolder = (file) => `WRITE ${file}.`;
+// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
+// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
+const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
+const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
+// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
+const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
+const READ_FIRST_NOTE = 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
+return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, address, write, writeInExistingFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/bus/attest.mjs
+const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
+// A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
+const attested = (ret, field) => ret?.[field] === true;
+return { __proto__: null, attested }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
+;
+;
 ;
 ;
 ;
@@ -204,11 +229,11 @@ const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch reruns the chain from the opening investigator and carries no state, so every file it writes lies here.
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
-const INV_DIR     = `${LAUNCH_DIR}/investigations`;
-const invFile     = (k) => `${INV_DIR}/i${k}.md`;
-const SCRIPTS_DIR = `${LAUNCH_DIR}/scripts`;
-const DECISION_FILE = `${LAUNCH_DIR}/decision.md`;
-const REVIEW_FILE = `${LAUNCH_DIR}/review.md`;
+const INV_DIR     = address(LAUNCH_DIR, 'investigations');
+const invFile     = (k) => address(INV_DIR, `i${k}.md`);
+const SCRIPTS_DIR = address(LAUNCH_DIR, 'scripts');
+const DECISION_FILE = address(LAUNCH_DIR, 'decision.md');
+const REVIEW_FILE = address(LAUNCH_DIR, 'review.md');
 
 // Requirements: the FIXED rubric of non-negotiable constraints and weighted criteria, read verbatim
 // (#2/#11) by every agent. It lives in a file (planPath).
@@ -279,12 +304,6 @@ const REVIEW_SCHEMA = {
   },
 };
 
-// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
-// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
@@ -383,7 +402,7 @@ PROCEDURE:
    \`## Given options\`, each entry there is an option of ${invFile(1)} under its own id, ahead of the
    options you find, and is judged like the rest.
 2. Judge each option against every non-negotiable and weighted criterion of the rubric.
-WRITE ${invFile(1)} (create ${INV_DIR}/ if needed). ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${write(invFile(1))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Options\`: every option you weighed, each under a run-wide id (O1, O2 and so on) with a description
   of what would be built or done, its pros and its cons. Each pro and con names the non-negotiable or
@@ -413,7 +432,7 @@ PROCEDURE:
    improve or verify as a DEFECT contribution. Never build a contribution on a part a recorded defect
    names unless that contribution fixes it. Never repeat a contribution an earlier file holds, and never
    edit an earlier file.
-WRITE ${invFile(k)}. ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${writeInExistingFolder(invFile(k))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Contributions\`: each under an id C${k}.1, C${k}.2 and so on, with its kind, the option id it targets
   or, for a new option, the next free option id, the option ids under \`also fits\`, if any, what changes
@@ -461,7 +480,7 @@ PROCEDURE:
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
 4. FLIP CHECK: ${FLIP_RULE}
-WRITE ${DECISION_FILE}. ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${writeInExistingFolder(DECISION_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Ranking\`: every option that passes every non-negotiable, best first, one line each with its rank,
   title, total, \`combines with\` (the ranks it genuinely composes with) and \`excludes\` (the ranks it is
@@ -521,7 +540,7 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
    \`## Flip check\` in ${DECISION_FILE} and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
-WRITE ${REVIEW_FILE}. ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${writeInExistingFolder(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Defects\`: each defect step 1 showed, with the option id, its failure and the fix it would take
   when one is within reach, or \`None.\`
@@ -570,7 +589,7 @@ run: {
   if (opened.relayed_request === true) {
     throw new Error(`A user request was relayed into the context of the opening investigator ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}.`);
   }
-  if (opened.wrote_file !== true) { unattested('opening investigator', invFile(1)); break run; }
+  if (!attested(opened, 'wrote_file')) { unattested('opening investigator', invFile(1)); break run; }
   investigationFiles.push(invFile(1));
   log(`  ✓ i1 wrote ${invFile(1)}`);
 
@@ -578,7 +597,7 @@ run: {
     agents.investigate++;
     const challenge = await callAgent(challengePrompt(k), roleOpts('investigate', { schema: CHALLENGE_SCHEMA, phase: 'Investigate', label: `investigate i${k}` }));
     if (!challenge) throw new Error(`Challenger returned nothing (investigate i${k}: agent skipped or died). ${RESUME}`);
-    if (challenge.wrote_file !== true) { unattested(`challenger i${k}`, invFile(k)); break run; }
+    if (!attested(challenge, 'wrote_file')) { unattested(`challenger i${k}`, invFile(k)); break run; }
     investigationFiles.push(invFile(k));
     if (challenge.contributed === false) {
       stop = 'dry';
@@ -599,7 +618,7 @@ run: {
   agents.decide++;
   const dec = await callAgent(decidePrompt(investigationFiles), roleOpts('decide', { schema: DECIDE_SCHEMA, phase: 'Decide', label: 'decide' }));
   if (!dec) throw new Error(`Decider returned nothing (decide: agent skipped or died). ${RESUME}`);
-  if (dec.wrote_file !== true) { unattested('decider', DECISION_FILE); break run; }
+  if (!attested(dec, 'wrote_file')) { unattested('decider', DECISION_FILE); break run; }
   decisionFile = DECISION_FILE;
   ranking = rankingOf(dec.ranking);
   flip = FLIP_GRADES.includes(dec.flip) ? dec.flip : '';
@@ -613,7 +632,7 @@ run: {
   agents.review++;
   const rev = await callAgent(reviewPrompt(investigationFiles), roleOpts('review', { schema: REVIEW_SCHEMA, phase: 'Review', label: 'review' }));
   if (!rev) throw new Error(`Reviewer returned nothing (review: agent skipped or died). ${RESUME}`);
-  if (rev.wrote_file !== true) { unattested('final reviewer', REVIEW_FILE); break run; }
+  if (!attested(rev, 'wrote_file')) { unattested('final reviewer', REVIEW_FILE); break run; }
   reviewFile = REVIEW_FILE;
   ranking = rankingOf(rev.ranking);
   flip = FLIP_GRADES.includes(rev.flip) ? rev.flip : '';

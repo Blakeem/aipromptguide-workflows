@@ -5,6 +5,7 @@ export const write = (file) => {
   const cut = file.lastIndexOf('/');
   return cut < 0 ? `WRITE ${file}.` : `WRITE ${file} (create ${file.slice(0, cut)}/ if needed).`;
 };
+export const writeInExistingFolder = (file) => `WRITE ${file}.`;
 // A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
 // overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
 export const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
