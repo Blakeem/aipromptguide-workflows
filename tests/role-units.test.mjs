@@ -1,5 +1,6 @@
-// Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/ and workflows/investigate/src/roles/
-// builds its prompt from its input record alone, so plain Node imports it here and renders each prompt with no engine around it.
+// Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/, workflows/investigate/src/roles/ and
+// workflows/brainstorm/src/roles/ builds its prompt from its input record alone, so plain Node imports it here and
+// renders each prompt with no engine around it.
 import { CRITIC_SCHEMA, criticPrompt } from '../workflows/refine/src/roles/critic.mjs';
 import { EDITOR_SCHEMA, editorPrompt } from '../workflows/refine/src/roles/editor.mjs';
 import { OPEN_SCHEMA, openPrompt } from '../workflows/decide/src/roles/opening-investigator.mjs';
@@ -9,6 +10,7 @@ import { REVIEW_SCHEMA, reviewPrompt } from '../workflows/decide/src/roles/revie
 import { CRITERIA_SCHEMA, criteriaPrompt } from '../workflows/investigate/src/roles/criteria-critic.mjs';
 import { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt } from '../workflows/investigate/src/roles/investigator.mjs';
 import { CRITIQUE_SCHEMA, critiquePrompt } from '../workflows/investigate/src/roles/acceptance-critic.mjs';
+import { GENERATE_SCHEMA, generatePrompt } from '../workflows/brainstorm/src/roles/generator.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
 import { section, ok, eq } from './harness.mjs';
@@ -229,4 +231,47 @@ section('investigate role units: schemas');
   ok(!('relayed_request' in CRITIQUE_SCHEMA.properties), 'the acceptance critic, never a first agent, has no relay field');
   ok(INVESTIGATE_SCHEMA.properties.claim.enum === CLAIMS, 'the claim enum is the CLAIMS its unit exports');
   ok(INVESTIGATE_SCHEMA.properties.next_avenue_confidence.enum === CONFIDENCE, 'the next avenue confidence enum is the CONFIDENCE its unit exports');
+}
+
+// The generator record holds only the names its entry wrapper passes. REFERENCES, REPO and CONSTRAINTS each pick a branch,
+// so the record renders once with all three set and once with all three empty. An omitted name stays omitted in both.
+const VAR_DIR = 'E:/state/runs/r-brainstorm/launch-2/variations';
+const LENS = { id: 'bold', focus: 'bold editorial' };
+const GENERATOR_INPUT = {
+  KIND: 'web design', BRIEF_REF: 'BRIEF-REF', REFERENCES: ['E:/refs/a.md'], REPO: 'E:/repo', TARGET: { lang: 'js' },
+  CONSTRAINTS: 'CONSTRAINTS-TEXT', FORMAT: 'one HTML file', lensDir: (id) => formatAddress(VAR_DIR, id),
+  REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE,
+};
+// A builder that reads a name its record lacks renders undefined, or throws on a missing array, object or function.
+const renderGenerator = (omitted) => {
+  const record = Object.fromEntries(Object.entries(GENERATOR_INPUT).filter(([name]) => name !== omitted));
+  const emptied = { ...record, REFERENCES: record.REFERENCES && [], REPO: record.REPO && '', CONSTRAINTS: record.CONSTRAINTS && '' };
+  try { return [record, emptied].map((r) => generatePrompt(r, LENS)).join('\n'); } catch (error) { return `undefined (${error.message})`; }
+};
+
+section('generator.mjs: input record');
+{
+  const full = renderGenerator();
+  ok(!full.includes('undefined'), 'the generator prompt from its wrapper\'s record holds no undefined in any branch');
+  // REPO and CONSTRAINTS left out drop their line and render no undefined, so a read shows as a changed prompt.
+  for (const name of Object.keys(GENERATOR_INPUT)) {
+    ok(renderGenerator(name) !== full, `the generator prompt reads ${name} of its record in some branch`);
+  }
+}
+
+section('generator.mjs: generatePrompt');
+{
+  const text = generatePrompt(GENERATOR_INPUT, LENS);
+  ok(text.includes(`2. WRITE it into ${VAR_DIR}/bold/ (create it): the main artifact at\n   ${VAR_DIR}/bold/index.<ext>`),
+    'the write step names the lens folder and its main artifact');
+  ok(text.includes(`3. LIST every file in ${VAR_DIR}/bold/ in a final`), 'the list step names the lens folder');
+  ok(text.includes(`For each file: ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE}\n`), 'the line "For each file:" holds the three write notes');
+  ok(!text.includes(READ_FIRST_NOTE), 'the generator, which edits no file it did not write, sends no read-first note');
+}
+
+section('generator.mjs: GENERATE_SCHEMA');
+{
+  eq(JSON.stringify(schemaFields(GENERATE_SCHEMA)), JSON.stringify({ required: ['entry', 'summary', 'relayed_request'], properties: ['entry', 'summary', 'relayed_request'] }),
+    'the generator schema holds and requires its three fields');
+  ok(GENERATE_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the generator, a first agent, takes the shared relay field');
 }
