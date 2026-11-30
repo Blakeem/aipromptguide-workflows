@@ -166,6 +166,20 @@ cd aipg && git pull        # refreshes every workflow's CLAUDE.md + engine
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-11-30
+
+- **The refine and decide engines are built from source files.** `refine-cycle.mjs` and `decide-cycle.mjs`
+  are now built scripts. [dynamic-workflow-bundler](https://www.npmjs.com/package/dynamic-workflow-bundler)
+  builds each from `workflows/<workflow>/src/` and the shared modules in `workflows/shared/`. Both built
+  scripts are committed, so a run needs no install, and every prompt keeps its text.
+- **A change to refine or decide goes in the source.** Edit a file under `src/` or `workflows/shared/`,
+  then run `npx --no dwfb build` in the repo root. The other five engines are still hand-written files.
+- **The test suite needs one install.** Run `npm ci` in the repo root before `node tests/run.mjs`. It
+  installs the pinned bundler, and the suite fails without it, since a test checks that each built script
+  matches its source. `DWFB=none` skips that test.
+- **A run worktree of this repo needs `npm ci` too.** Pass `--provision "npm ci"` to `wt.mjs open`, or save
+  it once with `project-settings.mjs set --provision "npm ci"`.
+
 ### 2026-11-23
 
 - **Run worktrees sit in one folder outside your checkout.** With no `--dir`, `wt.mjs open` and `init` make
