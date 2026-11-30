@@ -8,67 +8,57 @@ export const meta = {
     { title: 'Critique', detail: 'Adversarial non-blind critic — skipped only in a round that adds no option, flags no ledger line, claims no termination, owes no determination and is not this run\'s first round: verifies each new option and every unverified option file against every criterion and each citation against its source, writes its verdict as the first line of each file it judges, disqualifies what fails (appending to the same ledger), checks every ledger line added since the last critique against its source and locator and rules on each FLAG among them, re-checks every NEAR-MISS marker among those lines, attacks any exhaustion / no-solution / saturation claim, and, when a determination was written, corrects its ANSWER, COMPARISON, WHICH TO PICK WHEN and NEAR MISSES to match its verdicts and reports any other defect. Agreement on a claim ends the loop; a contested claim buys another round.' },
   ],
 };
-
-// =============================================================================
-// Config: everything investigation-specific arrives via args so the engine stays general.
-// One investigator per round, then the critic, never in parallel: that alone keeps the shared ledger safe.
-// =============================================================================
+// Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/args.mjs
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
-let A;
-try {
-  A = typeof args === 'string' ? JSON.parse(args) : args;
-} catch (e) {
-  throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
-}
-if (!A || !A.runId) {
-  throw new Error('args must include at least { runId, root, planPath }; got typeof=' + (typeof args));
-}
-if (!A.root) {
-  throw new Error('args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory).');
-}
-
-const PHASE       = A.phase ?? 'run';                       // 'refine' (critique the criteria, stop) | 'run' (search)
-if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
-  throw new Error(`Invalid phase: args.phase must be refine | run; got ${JSON.stringify(A.phase)}. It is not coerced, because any other value would skip the mandatory criteria refine and run the full search.`);
-}
-const RUN_ID      = A.runId;
-const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
-const CONTEXT     = A.context ?? '';                        // short extra framing (domain facts the agents won't know)
-const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically test a candidate
+const parseArgs = (raw) => {
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
+  }
+};
+// `extra` is the sentence an engine adds to the message, or the empty text.
+const requireRoot = (A, extra) => {
+  if (!A.root) {
+    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
+  }
+};
 // Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
-// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
-const num = (v, name, min, dflt, max = 1_000_000) => {
+// `consequence` is the sentence that names what a bad bound does in the engine.
+const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
   if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. It is not coerced — an arg that absorbs garbage produces a zero-round run, misnumbered rounds that misorder the verdict lines and ledger tags, or a disabled budget stop, and the run reports each as an ordinary exit.`);
+    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
   return Math.floor(v);
 };
-const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // this invocation's investigator ⇄ critic rounds before "not exhaustive"
-// Token floor to START another round. A round that begins with too little budget dies mid-search and
-// leaves the ledger half-written; stopping cleanly between rounds keeps the memory consistent and makes
-// the resume free (mirrors develop-cycle's minPlanBudget).
-const MIN_ROUND_BUDGET = num(A.minRoundBudget, 'minRoundBudget', 0, 100_000);
 
-// Per-role model tiers + OPTIONAL custom subagent types. All three roles are opus: the search is the
-// hard part, the critic must re-verify citations against their sources, and there are few agents per
-// run — this is not a fan-out where a fast tier pays.
-const ROLE_KEYS = ['criteria', 'investigate', 'critique'];
+
+
+
+
+
+
+;
+return { __proto__: null, numWith, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/role-maps.mjs
+const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
 const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 const DEFAULT_EFFORT = 'high';
-// Copy of develop's roleMap, since an engine cannot import: a test pins the copies equal.
 // Static lead clauses: gen-flows labels each throw node from them.
-const roleMap = (name, value, legal) => {
+const roleMap = (keys, name, value, legal) => {
   if (value === undefined) return {};
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
   }
   const entries = Object.entries(value);
   for (const [role, setting] of entries) {
-    if (!ROLE_KEYS.includes(role)) {
-      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${ROLE_KEYS.join(' | ')}.`);
+    if (!keys.includes(role)) {
+      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${keys.join(' | ')}.`);
     }
     if (!legal.has(setting)) {
       throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
@@ -76,10 +66,8 @@ const roleMap = (name, value, legal) => {
   }
   return Object.fromEntries(entries);
 };
-const M  = { criteria: 'opus', investigate: 'opus', critique: 'opus', ...roleMap('models', A.models, VALID_MODELS) };
-const EF = { criteria: DEFAULT_EFFORT, investigate: DEFAULT_EFFORT, critique: DEFAULT_EFFORT, ...roleMap('efforts', A.efforts, VALID_EFFORTS) };
 // agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
-// outside them must throw, or its subagent is dropped without a word. A test pins the copies equal.
+// outside them must throw, or its subagent is dropped without a word.
 const agentTypeMap = (value, keys) => {
   if (value === undefined) return {};
   const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
@@ -89,13 +77,25 @@ const agentTypeMap = (value, keys) => {
   }
   return Object.fromEntries(entries);
 };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
-log(`investigate: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
 
-const ROOT        = String(A.root).replace(/\\/g, '/').replace(/\/+$/, '');
-const norm        = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const abs         = (p) => { const n = norm(p); return (ROOT && !/^([a-zA-Z]:)?\//.test(n)) ? `${ROOT}/${n}` : n; };
+
+;
+
+
+
+
+;
+return { __proto__: null, absUnder, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/exit-survey.mjs
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
 const notesArg = (value) => {
   if (value === undefined) return null;
@@ -106,16 +106,13 @@ const notesArg = (value) => {
   }
   return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
 };
-const NOTES = notesArg(A.notes);
-const notesFile = (label) => `${NOTES.dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
-// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = (prompt, opts) => agent(NOTES
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${NOTES.survey} and append your answers to ${notesFile(opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
+const makeCallAgent = (notes) => (prompt, opts) => agent(notes
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
   : prompt, opts);
-
-const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
-const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
-// Copy of the launch folder check each engine with a launch folder holds, since an engine cannot import: a test pins the copies equal.
+return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-dir.mjs
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -140,6 +137,66 @@ const launchDirOf = (value, stateDir) => {
   }
   return dir;
 };
+return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/relay-field.mjs
+const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
+const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
+return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+
+;
+;
+;
+;
+;
+;
+
+// =============================================================================
+// Config: everything investigation-specific arrives via args so the engine stays general.
+// One investigator per round, then the critic, never in parallel: that alone keeps the shared ledger safe.
+// =============================================================================
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
+if (!A || !A.runId) {
+  throw new Error('args must include at least { runId, root, planPath }; got typeof=' + (typeof args));
+}
+requireRoot(A, '');
+
+const PHASE       = A.phase ?? 'run';                       // 'refine' (critique the criteria, stop) | 'run' (search)
+if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
+  throw new Error(`Invalid phase: args.phase must be refine | run; got ${JSON.stringify(A.phase)}. It is not coerced, because any other value would skip the mandatory criteria refine and run the full search.`);
+}
+const RUN_ID      = A.runId;
+const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
+const CONTEXT     = A.context ?? '';                        // short extra framing (domain facts the agents won't know)
+const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically test a candidate
+// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
+const num = numWith('It is not coerced — an arg that absorbs garbage produces a zero-round run, misnumbered rounds that misorder the verdict lines and ledger tags, or a disabled budget stop, and the run reports each as an ordinary exit.');
+const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // this invocation's investigator ⇄ critic rounds before "not exhaustive"
+// Token floor to START another round. A round that begins with too little budget dies mid-search and
+// leaves the ledger half-written; stopping cleanly between rounds keeps the memory consistent and makes
+// the resume free (mirrors develop-cycle's minPlanBudget).
+const MIN_ROUND_BUDGET = num(A.minRoundBudget, 'minRoundBudget', 0, 100_000);
+
+// Per-role model tiers + OPTIONAL custom subagent types. All three roles are opus: the search is the
+// hard part, the critic must re-verify citations against their sources, and there are few agents per
+// run — this is not a fan-out where a fast tier pays.
+const ROLE_KEYS = ['criteria', 'investigate', 'critique'];
+const M  = { criteria: 'opus', investigate: 'opus', critique: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { criteria: DEFAULT_EFFORT, investigate: DEFAULT_EFFORT, critique: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
+const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
+const roleOpts = roleOptsOf(M, EF, AT);
+log(`investigate: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+
+const ROOT        = norm(A.root);
+const abs         = (p) => absUnder(ROOT, p);
+const NOTES = notesArg(A.notes);
+// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
+const callAgent = makeCallAgent(NOTES);
+
+const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
+const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // The search's memory stays in the stateDir across launches. Each run-phase launch writes its reviews and its
 // determination in its own launch folder, defined with the run phase below.
 const OPTIONS_DIR = `${STATE_DIR}/options`;                 // one file per option written (a disqualified one's file stays)
@@ -184,7 +241,6 @@ const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] 
 const CONFIDENCE = ['high', 'medium', 'low', 'none'];
 const CLAIMS = ['none', 'exhausted', 'no_solution', 'saturated'];
 
-const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 const INVESTIGATE_SCHEMA = {
   type: 'object',
   required: ['relayed_request', 'wrote_files', 'option_ids', 'disqualified_added', 'flagged', 'rediscovered', 'next_avenue_confidence', 'claim', 'needs_user'],

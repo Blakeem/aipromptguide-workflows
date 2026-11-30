@@ -1,7 +1,7 @@
-// Each hand-written engine that writes its records in a launch folder, investigate, develop, audit and
-// brainstorm, holds its own copy of the launchDirOf check. refine-cycle.mjs and decide-cycle.mjs are built
-// from source and import it from workflows/shared/launch-dir.mjs. Each built script holds the module's text,
-// and refine's is the reference here. A copy that drifts would accept a launchDir that another engine
+// Each hand-written engine that writes its records in a launch folder, develop, audit and brainstorm, holds
+// its own copy of the launchDirOf check. refine-cycle.mjs, decide-cycle.mjs and investigate-cycle.mjs are
+// built from source and import it from workflows/shared/launch-dir.mjs. Each built script holds the module's
+// text, and refine's is the reference here. A copy that drifts would accept a launchDir that another engine
 // rejects, and a launch could then write where an earlier launch did.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

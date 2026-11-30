@@ -400,8 +400,8 @@ interrupted attempt left in its own.
 
 ## 9. Args reference
 
-Full schema + defaults: the Config block atop `investigate-cycle.mjs` (the canonical source). Pass `args`
-inline.
+Full schema + defaults: the Config block atop `workflows/investigate/src/entry.js` (the canonical source,
+which dwfb builds into `investigate-cycle.mjs`). Pass `args` inline.
 - **Required:** `runId` · `root` (§3) · `planPath` (absolute path to the criteria file) ·
   `priorRounds` on `phase:"run"` (0 for a new search, the value the last return's `nextStep` names on a
   resume (§8), the value the last run took when it threw, or with neither a `nextStep` nor a thrown error

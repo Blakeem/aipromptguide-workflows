@@ -22,17 +22,17 @@ flowchart TD
   t8(["BLOCKED (needs user input)"])
   t9(["BLOCKED (an agent did not confirm writing its files)"])
   x1[/"throw: Invalid args JSON"/]
-  x2[/"throw: args must include at least { runId, root, planPath }"/]
-  x3[/"throw: args.root is required"/]
-  x4[/"throw: Invalid phase"/]
-  x5[/"throw: Invalid numeric arg"/]
-  x6[/"throw: Invalid role map"/]
-  x7[/"throw: Unknown role key in a role map"/]
-  x8[/"throw: Illegal role value in a role map"/]
-  x9[/"throw: Invalid agentTypes arg"/]
-  x10[/"throw: Invalid notes arg"/]
-  x11[/"throw: Missing args.launchDir"/]
-  x12[/"throw: Invalid args.launchDir"/]
+  x2[/"throw: args.root is required"/]
+  x3[/"throw: Invalid numeric arg"/]
+  x4[/"throw: Invalid role map"/]
+  x5[/"throw: Unknown role key in a role map"/]
+  x6[/"throw: Illegal role value in a role map"/]
+  x7[/"throw: Invalid agentTypes arg"/]
+  x8[/"throw: Invalid notes arg"/]
+  x9[/"throw: Missing args.launchDir"/]
+  x10[/"throw: Invalid args.launchDir"/]
+  x11[/"throw: args must include at least { runId, root, planPath }"/]
+  x12[/"throw: Invalid phase"/]
   x13[/"throw: args.planPath is required"/]
   x14[/"throw: args.priorRounds is required for phase:#quot;run#quot;"/]
   x15[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
@@ -104,24 +104,24 @@ flowchart TD
 | stopped on token budget (rounds remain, and the ledgers carry the search) | too few tokens left to start a round | derived |
 | BLOCKED (needs user input) | the investigator hits a user-only call · the critic finds a criteria contradiction · the investigator escalates before finding anything | derived |
 | BLOCKED (an agent did not confirm writing its files) | the investigator does not confirm writing its files · the critic does not confirm writing its review file | derived |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 22) |
-| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 25) |
-| throw: args.root is required | args.root is missing | throw (line 28) |
-| throw: Invalid phase | phase is neither refine nor run | throw (line 33) |
-| throw: Invalid numeric arg | maxRounds is not a number | throw (line 44) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 66) |
-| throw: Unknown role key in a role map | models carries a key outside criteria \| investigate \| critique | throw (line 71) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 74) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside criteria \| investigate \| critique, or maps one to a blank name | throw (line 88) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 20) |
+| throw: args.root is required | args.root is missing | throw (line 26) |
+| throw: Invalid numeric arg | maxRounds is not a number | throw (line 34) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 56) |
+| throw: Unknown role key in a role map | models carries a key outside criteria \| investigate \| critique | throw (line 61) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside criteria \| investigate \| critique, or maps one to a blank name | throw (line 76) |
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 105) |
-| throw: Missing args.launchDir | phase:"run" and args.launchDir is missing or blank | throw (line 123) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 139) |
-| throw: args.planPath is required | args carry no planPath | throw (line 155) |
-| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 165) |
-| throw: A user request was relayed into the context of the ... ahead of its task | phase:"refine" and the criteria critic reports a user request relayed into its context · the investigator reports a user request relayed into its context | throw (line 276) |
-| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 576) |
-| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 669) |
-| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 702) |
+| throw: Missing args.launchDir | phase:"run" and args.launchDir is missing or blank | throw (line 120) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 136) |
+| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 162) |
+| throw: Invalid phase | phase is neither refine nor run | throw (line 168) |
+| throw: args.planPath is required | args carry no planPath | throw (line 212) |
+| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 222) |
+| throw: A user request was relayed into the context of the ... ahead of its task | phase:"refine" and the criteria critic reports a user request relayed into its context · the investigator reports a user request relayed into its context | throw (line 332) |
+| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 632) |
+| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 725) |
+| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 758) |
 
 ## Coverage
 
