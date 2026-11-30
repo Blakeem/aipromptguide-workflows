@@ -1,11 +1,15 @@
-// Each role unit under workflows/refine/src/roles/ and workflows/decide/src/roles/ builds its prompt from its
-// input record alone, so plain Node imports it here and renders each prompt with no engine around it.
+// Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/ and workflows/investigate/src/roles/
+// builds its prompt from its input record alone, so plain Node imports it here and renders each prompt with no engine around it.
 import { CRITIC_SCHEMA, criticPrompt } from '../workflows/refine/src/roles/critic.mjs';
 import { EDITOR_SCHEMA, editorPrompt } from '../workflows/refine/src/roles/editor.mjs';
 import { OPEN_SCHEMA, openPrompt } from '../workflows/decide/src/roles/opening-investigator.mjs';
 import { CHALLENGE_SCHEMA, challengePrompt } from '../workflows/decide/src/roles/challenger.mjs';
 import { RANKING, FLIP_GRADES, DECIDE_SCHEMA, decidePrompt } from '../workflows/decide/src/roles/decider.mjs';
 import { REVIEW_SCHEMA, reviewPrompt } from '../workflows/decide/src/roles/reviewer.mjs';
+import { CRITERIA_SCHEMA, criteriaPrompt } from '../workflows/investigate/src/roles/criteria-critic.mjs';
+import { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt } from '../workflows/investigate/src/roles/investigator.mjs';
+import { CRITIQUE_SCHEMA, critiquePrompt } from '../workflows/investigate/src/roles/acceptance-critic.mjs';
+import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
 import { section, ok, eq } from './harness.mjs';
 
@@ -141,4 +145,88 @@ section('decide role units: schemas');
   eq(JSON.stringify(REVIEW_SCHEMA.properties.ranking.items), JSON.stringify(RANKING.items), 'the reviewer ranks with the decider\'s ranking items');
   eq(JSON.stringify(DECIDE_SCHEMA.properties.flip.enum), JSON.stringify(FLIP_GRADES), 'the decider grades with the flip grades of its unit');
   eq(JSON.stringify(REVIEW_SCHEMA.properties.flip.enum), JSON.stringify(FLIP_GRADES), 'the reviewer grades with the decider\'s flip grades');
+}
+
+// Each investigate record holds only the names its entry wrapper passes. A resumed search (PRIOR_ROUNDS 3) reaches the
+// branches of a resumed first round, which alone read PRIOR_ROUNDS and STATE_DIR.
+const INV_STATE_DIR = 'E:/state/runs/r-investigate';
+const INV_LAUNCH_DIR = `${INV_STATE_DIR}/launch-2`;
+const INV_REVIEW = formatAddress(INV_LAUNCH_DIR, 'acceptance-review-r1.md');
+const PRIOR_ROUNDS_CASES = [0, 3];
+const searchRecord = (priorRounds) => ({
+  ENV: 'ENV-TEXT', PRIOR_ROUNDS: priorRounds, resumedRound: (r) => priorRounds > 0 && r === priorRounds + 1,
+  OPTIONS_DIR: formatAddress(INV_STATE_DIR, 'options'), LEDGER: formatAddress(INV_STATE_DIR, 'DISQUALIFIED.md'),
+  SEARCHED: formatAddress(INV_STATE_DIR, 'SEARCHED.md'), NEEDS_USER: formatAddress(INV_STATE_DIR, 'NEEDS-USER.md'),
+  DETERMINATION: formatAddress(INV_LAUNCH_DIR, 'DETERMINATION.md'), LAUNCH_N: 2,
+  ledgerLine: (round, writer) => `r${round} ${writer} LEDGER-LINE`, NEAR_MISS_RULE: 'NEAR-MISS-RULE', NEAR_MISSES_SET: 'NEAR-MISSES-SET',
+  WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+});
+const investigatorRecord = (priorRounds) => ({
+  ...searchRecord(priorRounds), LAST_ROUND: priorRounds + 3, STATE_DIR: INV_STATE_DIR,
+  REPLACE_NOTE: 'OPTION-REPLACE-NOTE', DETERMINATION_REPLACE_NOTE: 'DETERMINATION-REPLACE-NOTE',
+});
+const acceptanceCriticRecord = (priorRounds) => ({
+  ...searchRecord(priorRounds), reviewFile: (r) => formatAddress(INV_LAUNCH_DIR, `acceptance-review-r${r}.md`),
+  newLines: (round, since) => `NEW-LINES ${since}-${round}`, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY,
+});
+// The run's first round, a later round and its last round, each with and without a review path.
+const investigatorRenders = (record, priorRounds) => [1, 2, 3].flatMap((k) =>
+  ['', INV_REVIEW].map((reviewPath) => investigatePrompt(record, priorRounds + k, reviewPath)));
+const acceptanceCriticRenders = (record, priorRounds) => [1, 2].flatMap((k) => [[], ['opt-a']].flatMap((ids) =>
+  ['', 'coverage', 'saturation'].flatMap((claimKind) => [false, true].map((det) =>
+    critiquePrompt(record, priorRounds + k, ids, claimKind, det, priorRounds + 1)))));
+const INVESTIGATE_ROLES = [
+  { name: 'criteria critic', record: () => ({ ENV: 'ENV-TEXT' }), renders: (record) => [criteriaPrompt(record)] },
+  { name: 'investigator', record: investigatorRecord, renders: investigatorRenders },
+  { name: 'acceptance critic', record: acceptanceCriticRecord, renders: acceptanceCriticRenders },
+];
+// A builder that reads a name its record lacks renders undefined, or throws on a missing function.
+const renderBranches = (role, omitted) => PRIOR_ROUNDS_CASES.map((priorRounds) => {
+  const record = Object.fromEntries(Object.entries(role.record(priorRounds)).filter(([name]) => name !== omitted));
+  try { return role.renders(record, priorRounds).join('\n'); } catch (error) { return `undefined (${error.message})`; }
+}).join('\n');
+
+section('investigate role units: input records');
+for (const role of INVESTIGATE_ROLES) {
+  ok(!renderBranches(role).includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
+  for (const name of Object.keys(role.record(0))) {
+    ok(renderBranches(role, name).includes('undefined'), `the ${role.name} prompt reads ${name} of its record in some branch`);
+  }
+}
+
+section('acceptance-critic.mjs: critiquePrompt');
+{
+  ok(critiquePrompt(acceptanceCriticRecord(0), 3, [], '', false, 1).includes(`WRITE ${INV_LAUNCH_DIR}/acceptance-review-r3.md (create ${INV_LAUNCH_DIR}/ if needed). ${NOTE_TAIL} Per option`),
+    'the write step names the round\'s review file, the folder to create and the four notes');
+  ok(critiquePrompt(acceptanceCriticRecord(3), 4, [], '', true, 4).includes('This search resumes after round 3'),
+    'a resumed first round names the prior rounds');
+}
+
+section('investigator.mjs: investigatePrompt');
+{
+  const text = investigatePrompt(investigatorRecord(0), 1, '');
+  ok(text.includes(`\n${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}\nReturn via the schema, option_ids included.`),
+    'the last note line holds the three write notes');
+  ok(text.includes('OPTION-REPLACE-NOTE'), 'the prompt sends the option replace note of its record');
+  ok(text.includes('DETERMINATION-REPLACE-NOTE'), 'the prompt sends the determination replace note of its record');
+  ok(investigatePrompt(investigatorRecord(3), 4, '').includes('This search resumes after round 3'),
+    'a resumed first round names the prior rounds');
+}
+
+section('investigate role units: schemas');
+{
+  const investigateFields = ['relayed_request', 'wrote_files', 'option_ids', 'disqualified_added', 'flagged', 'rediscovered', 'next_avenue_confidence', 'claim', 'needs_user'];
+  eq(JSON.stringify(schemaFields(INVESTIGATE_SCHEMA)), JSON.stringify({ required: investigateFields, properties: investigateFields }),
+    'the investigator schema holds and requires its nine fields');
+  const critiqueFields = ['wrote_file', 'upheld', 'verified_ids', 'disqualified', 'contests_claim', 'agree', 'needs_user', 'determination_defects', 'reopened'];
+  eq(JSON.stringify(schemaFields(CRITIQUE_SCHEMA)), JSON.stringify({ required: critiqueFields, properties: critiqueFields }),
+    'the acceptance critic schema holds and requires its nine fields');
+  eq(JSON.stringify(schemaFields(CRITERIA_SCHEMA)),
+    JSON.stringify({ required: ['gaps', 'questions', 'unfalsifiable', 'relayed_request'], properties: ['relayed_request', 'gaps', 'questions', 'unfalsifiable', 'notes'] }),
+    'the criteria critic schema requires four fields and holds the optional notes');
+  ok(INVESTIGATE_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the investigator, a first agent, takes the shared relay field');
+  ok(CRITERIA_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the criteria critic, a first agent, takes the shared relay field');
+  ok(!('relayed_request' in CRITIQUE_SCHEMA.properties), 'the acceptance critic, never a first agent, has no relay field');
+  ok(INVESTIGATE_SCHEMA.properties.claim.enum === CLAIMS, 'the claim enum is the CLAIMS its unit exports');
+  ok(INVESTIGATE_SCHEMA.properties.next_avenue_confidence.enum === CONFIDENCE, 'the next avenue confidence enum is the CONFIDENCE its unit exports');
 }

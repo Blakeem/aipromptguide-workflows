@@ -138,11 +138,6 @@ const launchDirOf = (value, stateDir) => {
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/relay-field.mjs
-const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
-// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
-const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
-return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/file-transport.mjs
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
@@ -167,138 +162,17 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
-
-;
-;
-;
-;
-;
-;
-;
+// ../../shared/relay-field.mjs
+const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
+const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
+return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/criteria-critic.mjs
+const __dwfb_roles_criteria_critic_mjs_4672d943 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
 ;
 
-// =============================================================================
-// Config: everything investigation-specific arrives via args so the engine stays general.
-// One investigator per round, then the critic, never in parallel: that alone keeps the shared ledger safe.
-// =============================================================================
-// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
-const A = parseArgs(args);
-if (!A || !A.runId) {
-  throw new Error('args must include at least { runId, root, planPath }; got typeof=' + (typeof args));
-}
-requireRoot(A, '');
-
-const PHASE       = A.phase ?? 'run';                       // 'refine' (critique the criteria, stop) | 'run' (search)
-if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
-  throw new Error(`Invalid phase: args.phase must be refine | run; got ${JSON.stringify(A.phase)}. It is not coerced, because any other value would skip the mandatory criteria refine and run the full search.`);
-}
-const RUN_ID      = A.runId;
-const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
-const CONTEXT     = A.context ?? '';                        // short extra framing (domain facts the agents won't know)
-const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically test a candidate
-// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
-const num = numWith('It is not coerced — an arg that absorbs garbage produces a zero-round run, misnumbered rounds that misorder the verdict lines and ledger tags, or a disabled budget stop, and the run reports each as an ordinary exit.');
-const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // this invocation's investigator ⇄ critic rounds before "not exhaustive"
-// Token floor to START another round. A round that begins with too little budget dies mid-search and
-// leaves the ledger half-written; stopping cleanly between rounds keeps the memory consistent and makes
-// the resume free (mirrors develop-cycle's minPlanBudget).
-const MIN_ROUND_BUDGET = num(A.minRoundBudget, 'minRoundBudget', 0, 100_000);
-
-// Per-role model tiers + OPTIONAL custom subagent types. All three roles are opus: the search is the
-// hard part, the critic must re-verify citations against their sources, and there are few agents per
-// run — this is not a fan-out where a fast tier pays.
-const ROLE_KEYS = ['criteria', 'investigate', 'critique'];
-const M  = { criteria: 'opus', investigate: 'opus', critique: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { criteria: DEFAULT_EFFORT, investigate: DEFAULT_EFFORT, critique: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`investigate: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
-
-const ROOT        = norm(A.root);
-const abs         = (p) => absUnder(ROOT, p);
-const NOTES = notesArg(A.notes);
-// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = makeCallAgent(NOTES);
-
-const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
-const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
-// The search's memory stays in the stateDir across launches. Each run-phase launch writes its reviews and its
-// determination in its own launch folder, defined with the run phase below.
-const OPTIONS_DIR = formatAddress(STATE_DIR, 'options');                // one file per option written (a disqualified one's file stays)
-const LEDGER      = formatAddress(STATE_DIR, 'DISQUALIFIED.md');        // append-only search memory (both roles write it)
-const SEARCHED    = formatAddress(STATE_DIR, 'SEARCHED.md');            // append-only avenue log: swept ground + what is next
-const NEEDS_USER  = formatAddress(STATE_DIR, 'NEEDS-USER.md');          // user-only escalations (may halt the run)
-
-// Criteria: the FIXED pass/fail rubric, read verbatim (#2/#11) by the investigator AND the critic. The
-// single source of truth that makes qualification decidable. It lives in a file (planPath).
-// This guard is UNCONDITIONAL — it fires for every phase, refine included, so there is no second
-// refine-only "with neither" branch to drift out of sync (or to sit unreachable behind this one).
-if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
-  throw new Error('args.planPath is required: pass the ABSOLUTE path to the criteria FILE (the pass/fail rubric the search qualifies candidates against). There is no inline `criteria` arg. A rubric written without plan mode goes to plans/<runId>/ under root first.');
-}
-const PLAN_PATH   = abs(A.planPath);
-const CRITERIA_REF = `the criteria at ${PLAN_PATH} (read them verbatim: the fixed pass/fail rubric)`;
-
-// A resumed search continues the round numbers that order the verdict lines, the ledger tags and SEARCHED.md's
-// r<N> lines across launches. The engine reads no files, so the operator passes the count, and a default would
-// let a forgotten one restart them under the earlier rounds' numbers.
-const PRIOR_ROUNDS_RULE = `0 for a new search, or, to continue an earlier search, the value its last run's nextStep names, the value its last run took when it threw, or with neither at hand the highest <N> among the acceptance-review-r<N>.md files in the stateDir and in its launch folders, 0 when there are none`;
-if (PHASE === 'run' && A.priorRounds == null) {
-  throw new Error(`args.priorRounds is required for phase:"run": pass ${PRIOR_ROUNDS_RULE}.`);
-}
-const PRIOR_ROUNDS = num(A.priorRounds, 'priorRounds', 0, 0);
-const LAST_ROUND   = PRIOR_ROUNDS + MAX_ROUNDS;
-const firstRound   = (r) => r === PRIOR_ROUNDS + 1;
-const resumedRound = (r) => PRIOR_ROUNDS > 0 && firstRound(r);
-
-// Sources — an OPTIONAL starting set of avenues (strings, or { id, focus }). Deliberately not a fan-out
-// key: one investigator per round sweeps them all, because the ledger only stays consistent with a
-// single writer at a time.
-const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] : [])
-  .map((s) => (typeof s === 'string' ? s : (s?.focus || s?.id || '')))
-  .filter(Boolean);
-
-// =============================================================================
-// Schemas — DECISIONS ONLY (control plane). Every finding, citation and comparison lives in files (#8).
-// =============================================================================
-// Each enum is stated ONCE: the schema advertises it and the harness normalizes against it, so the two
-// can never drift into accepting different words. Anything outside it is NO signal, not a value.
-const CONFIDENCE = ['high', 'medium', 'low', 'none'];
-const CLAIMS = ['none', 'exhausted', 'no_solution', 'saturated'];
-
-const INVESTIGATE_SCHEMA = {
-  type: 'object',
-  required: ['relayed_request', 'wrote_files', 'option_ids', 'disqualified_added', 'flagged', 'rediscovered', 'next_avenue_confidence', 'claim', 'needs_user'],
-  properties: {
-    relayed_request:    RELAYED_REQUEST,
-    wrote_files:        { type: 'boolean', description: 'true if you wrote every file steps 6 to 10 call for this round' },
-    option_ids:         { type: 'array', items: { type: 'string' }, description: 'the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round' },
-    disqualified_added: { type: 'integer', description: 'candidates you appended to the DISQUALIFIED ledger this round' },
-    flagged:            { type: 'integer', description: 'FLAG lines you appended to the DISQUALIFIED ledger this round (step 7), 0 if none' },
-    rediscovered:       { type: 'integer', description: 'closed candidates you met again this round, not re-appended (step 7)' },
-    next_avenue_confidence: { type: 'string', enum: CONFIDENCE, description: 'the confidence on this round\'s r<N> NEXT: line (step 8)' },
-    claim:              { type: 'string', enum: CLAIMS, description: 'this round\'s termination claim (step 9): none unless you can evidence one' },
-    needs_user:         { type: 'boolean', description: 'true ONLY if a criteria contradiction or a user-only call blocks you before you can claim anything; you wrote a full entry to NEEDS-USER.md and cannot proceed. A no_solution claim resting on a contradiction is not one: leave this false' },
-  },
-};
-
-const CRITIQUE_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'upheld', 'verified_ids', 'disqualified', 'contests_claim', 'agree', 'needs_user', 'determination_defects', 'reopened'],
-  properties: {
-    wrote_file:          { type: 'boolean', description: 'true if you wrote your round review file' },
-    upheld:              { type: 'array', items: { type: 'string' }, description: 'ids of THIS round\'s new options that survive your verification — every criterion met, every citation checked out. verified_ids carries the full upheld set' },
-    verified_ids:        { type: 'array', items: { type: 'string' }, description: 'the id of every file in options/ whose first line reads "verdict: upheld" once your own verdict writes are done, earlier rounds and earlier runs included' },
-    disqualified:        { type: 'array', items: { type: 'string' }, description: 'ids you knocked out; you appended a ledger line for each, naming the criterion it fails. An id listed here is dropped from the answer set even if an earlier round upheld it' },
-    contests_claim:      { type: 'boolean', description: 'true if you contest THIS round\'s termination claim with a cited avenue (step 5)' },
-    agree:               { type: 'boolean', description: 'true if you accept this round\'s termination claim (step 5)' },
-    needs_user:          { type: 'boolean', description: 'true ONLY if you found a criteria contradiction only the USER can resolve that this round\'s termination claim does not state; you wrote it to NEEDS-USER.md. A contradiction the claim rests on is judged through agree' },
-    determination_defects: { type: 'integer', description: 'defects left in the determination after your step-6 corrections, each written in your review file. 0 when none, or when no determination was due. They never change agree' },
-    reopened:            { type: 'integer', description: 'ledger candidates you re-opened under step 3, 0 if none' },
-  },
-};
-
+// The criteria critic role: its return schema and its prompt builder, which reads only its input record.
+// An attestation, the gaps, the blocking questions, the criteria no evidence could settle and optional notes. This role writes no file, so its return carries them.
 const CRITERIA_SCHEMA = {
   type: 'object',
   required: ['gaps', 'questions', 'unfalsifiable', 'relayed_request'],
@@ -346,52 +220,54 @@ const CRITERIA_SCHEMA = {
   },
 };
 
-// A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
-const LAUNCH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
-// A new run-phase launch reserves its launch folder and keeps the option files as they were before it.
-const RUN_LAUNCH = `${LAUNCH}. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep options, and launchDir is the folder it prints`;
-// A replay keeps its launch's folder, so its pre-launch command is the refine phase's, which reserves none.
-const REPLAY = `${LAUNCH}. A replay keeps its launchDir, so that pre-launch command is ${REPO ? `git -C '${REPO}' status --short` : 'node --version'}, which reserves no launch folder`;
-// A run launched inside a user turn relays that message to every agent, so the first agent of the launch stops it.
-const haltIfRelayed = (role, relayed, relaunch) => {
-  if (relayed === true) {
-    throw new Error(`A user request was relayed into the context of the ${role} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${relaunch}.`);
-  }
+const criteriaPrompt = ({ ENV }) => `
+You are an INDEPENDENT CRITERIA CRITIC (read-only). A search is about to be judged ENTIRELY against these
+criteria. Find what would make that judgement impossible or wrong, not what would make the criteria
+prettier. An empty result is a GOOD outcome.
+${ENV}
+
+PROCEDURE — three failure modes, and only these:
+1. GAPS: a constraint the question plainly implies but no criterion states, a missing EVIDENCE STANDARD
+   (what would count as proof that a criterion is met), or a search space so unbounded that no exhaustion
+   claim over it could ever be evidenced. Each gap's evidence quotes, verbatim, the line of the criteria
+   file it rests on, or reads "absent: <section>" when the gap is a section the file lacks. The operator
+   checks each gap against that line before folding it, so a gap with neither a line nor an absent section
+   behind it is not one.
+2. UNFALSIFIABLE: a criterion no evidence could settle either way as written ("must be maintainable",
+   "should be popular"), or one that CONTRADICTS another so nothing could satisfy both.
+3. QUESTIONS: only what genuinely BLOCKS the search and only the USER can answer.
+Do NOT write any file. Do NOT modify any repo, stage, or commit.
+Return via the schema.`;
+return { __proto__: null, CRITERIA_SCHEMA, criteriaPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/investigator.mjs
+const __dwfb_roles_investigator_mjs_4a4be99d = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+;
+
+// The investigator role: its return schema and its prompt builder, which reads only its input record and its call values.
+// Two attestations, option ids, counts, one claim, one confidence and one flag. Every finding crosses to the critic through the files (#8).
+
+// Each enum is stated ONCE: the schema advertises it and the harness normalizes against it, so the two
+// can never drift into accepting different words. Anything outside it is NO signal, not a value.
+const CONFIDENCE = ['high', 'medium', 'low', 'none'];
+const CLAIMS = ['none', 'exhausted', 'no_solution', 'saturated'];
+
+const INVESTIGATE_SCHEMA = {
+  type: 'object',
+  required: ['relayed_request', 'wrote_files', 'option_ids', 'disqualified_added', 'flagged', 'rediscovered', 'next_avenue_confidence', 'claim', 'needs_user'],
+  properties: {
+    relayed_request:    RELAYED_REQUEST,
+    wrote_files:        { type: 'boolean', description: 'true if you wrote every file steps 6 to 10 call for this round' },
+    option_ids:         { type: 'array', items: { type: 'string' }, description: 'the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round' },
+    disqualified_added: { type: 'integer', description: 'candidates you appended to the DISQUALIFIED ledger this round' },
+    flagged:            { type: 'integer', description: 'FLAG lines you appended to the DISQUALIFIED ledger this round (step 7), 0 if none' },
+    rediscovered:       { type: 'integer', description: 'closed candidates you met again this round, not re-appended (step 7)' },
+    next_avenue_confidence: { type: 'string', enum: CONFIDENCE, description: 'the confidence on this round\'s r<N> NEXT: line (step 8)' },
+    claim:              { type: 'string', enum: CLAIMS, description: 'this round\'s termination claim (step 9): none unless you can evidence one' },
+    needs_user:         { type: 'boolean', description: 'true ONLY if a criteria contradiction or a user-only call blocks you before you can claim anything; you wrote a full entry to NEEDS-USER.md and cannot proceed. A no_solution claim resting on a contradiction is not one: leave this false' },
+  },
 };
 
-// A relaunch with the same runId finds the earlier launch's option files, and the Write tool refuses to
-// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
-// A launch folder holds no earlier launch's file, so only a replay, or for the determination an earlier round
-// of the same launch, meets one there. The review takes the replay note of the hand-off unit.
-const DETERMINATION_REPLACE_NOTE = 'The file exists before you write it only when an earlier round of this launch or an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
-
-// Both ledger writers share one line shape. The round tag lets a critic find the lines no critic has
-// checked yet, and the locator is what it checks each one against.
-const ledgerLine = (round, writer) => `r${round} ${writer} — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`;
-const newLines = (round, since) => (since >= round ? `\`r${round} inv\`` : `\`r<K> inv\` for K from ${since} to ${round}`);
-const NEAR_MISS_RULE = 'A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate>';
-// The investigator writes NEAR MISSES and the critic corrects it, so both read one rule. A FLAG line and a
-// re-proposal leave a candidate's latest FAILS or UNPROVEN line as the one that decides.
-const NEAR_MISSES_SET = 'every candidate whose latest FAILS or UNPROVEN ledger line carries `NEAR-MISS:` and that ANSWER does not link';
-
-// =============================================================================
-// Shared prompt fragment
-// =============================================================================
-const ENV = `THE QUESTION + CRITERIA: ${CRITERIA_REF}
-${REPO ? `CODEBASE (read-only context — fit / feasibility only; do NOT modify): ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})\n` : ''}${CONTEXT ? `EXTRA CONTEXT: ${CONTEXT}\n` : ''}${SOURCES.length ? `WHERE TO LOOK (a starting set, NOT a closed list: an avenue you find yourself counts equally, and one you rule out is logged in ${SEARCHED}, never in ${LEDGER}):\n${SOURCES.map((s) => `  - ${s}`).join('\n')}\n` : ''}${TESTBED ? `TESTBED — ground claims EMPIRICALLY where you can: ${TESTBED}\nPrefer MEASURED evidence over reasoning: run the check and cite the exact command + result, so the
-other role can re-run it. Treat the testbed as READ-ONLY unless it says otherwise. Leave no artifacts.
-A measured difference smaller than the spread across repeated runs settles nothing: the criterion it bears
-on is UNPROVEN.\n` : ''}EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no weighted total, no
-"close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
-passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
-either way is UNPROVEN, not failed: its ledger line reads \`UNPROVEN\` in place of \`FAILS\`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.`;
-
-// =============================================================================
-// Role prompts
-// =============================================================================
-const investigatePrompt = (round, reviewPath) => `
+const investigatePrompt = ({ ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, reviewPath) => `
 You are the INVESTIGATOR (round ${round} of at most ${LAST_ROUND}). Find an answer that ALREADY EXISTS and
 meets every criterion. You are SEARCHING, not designing: prefer what is documented, shipped and citable
 over anything you could invent.
@@ -515,10 +391,30 @@ PROCEDURE:
 Do NOT modify any repo, stage, or commit.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema, option_ids included.`;
+return { __proto__: null, CLAIMS, CONFIDENCE, INVESTIGATE_SCHEMA, investigatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/acceptance-critic.mjs
+const __dwfb_roles_acceptance_critic_mjs_5155190a = Object.freeze(Object.defineProperty((() => {
+// The acceptance critic role: its return schema and its prompt builder, which reads only its input record and its call values.
+// An attestation, option ids, verdict flags and counts. Each ruling crosses to the next investigator through the review file (#8).
+const CRITIQUE_SCHEMA = {
+  type: 'object',
+  required: ['wrote_file', 'upheld', 'verified_ids', 'disqualified', 'contests_claim', 'agree', 'needs_user', 'determination_defects', 'reopened'],
+  properties: {
+    wrote_file:          { type: 'boolean', description: 'true if you wrote your round review file' },
+    upheld:              { type: 'array', items: { type: 'string' }, description: 'ids of THIS round\'s new options that survive your verification — every criterion met, every citation checked out. verified_ids carries the full upheld set' },
+    verified_ids:        { type: 'array', items: { type: 'string' }, description: 'the id of every file in options/ whose first line reads "verdict: upheld" once your own verdict writes are done, earlier rounds and earlier runs included' },
+    disqualified:        { type: 'array', items: { type: 'string' }, description: 'ids you knocked out; you appended a ledger line for each, naming the criterion it fails. An id listed here is dropped from the answer set even if an earlier round upheld it' },
+    contests_claim:      { type: 'boolean', description: 'true if you contest THIS round\'s termination claim with a cited avenue (step 5)' },
+    agree:               { type: 'boolean', description: 'true if you accept this round\'s termination claim (step 5)' },
+    needs_user:          { type: 'boolean', description: 'true ONLY if you found a criteria contradiction only the USER can resolve that this round\'s termination claim does not state; you wrote it to NEEDS-USER.md. A contradiction the claim rests on is judged through agree' },
+    determination_defects: { type: 'integer', description: 'defects left in the determination after your step-6 corrections, each written in your review file. 0 when none, or when no determination was due. They never change agree' },
+    reopened:            { type: 'integer', description: 'ledger candidates you re-opened under step 3, 0 if none' },
+  },
+};
 
 // NON-BLIND on purpose (#3 guards code-regression anchoring, not evidence checking): the critic must see
 // the option and the criteria to verify either. Its job is to break them, not to confirm the investigator.
-const critiquePrompt = (round, ids, claimKind, det, since) => `
+const critiquePrompt = ({ ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile, ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, ids, claimKind, det, since) => `
 You are the ACCEPTANCE CRITIC, adversarial and non-blind. Try to BREAK this round's result: an option that
 misses a criterion, a citation that does not say what it is cited for, ${claimKind === 'coverage'
     ? 'and above all a claim that the search is finished when an avenue is still open'
@@ -619,25 +515,157 @@ no_solution): judge that claim through agree, and set needs_user=true only for a
 does not state.
 Return via the schema. Its verified_ids lists the id of EVERY file in ${OPTIONS_DIR}/ whose first line reads
 \`verdict: upheld\` once your own writes are done, earlier rounds and earlier runs included.`;
+return { __proto__: null, CRITIQUE_SCHEMA, critiquePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITERIA_SCHEMA, criteriaPrompt: criteriaPromptOf } = __dwfb_roles_criteria_critic_mjs_4672d943; const { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt: investigatePromptOf } = __dwfb_roles_investigator_mjs_4a4be99d; const { CRITIQUE_SCHEMA, critiquePrompt: critiquePromptOf } = __dwfb_roles_acceptance_critic_mjs_5155190a;
 
-const criteriaPrompt = () => `
-You are an INDEPENDENT CRITERIA CRITIC (read-only). A search is about to be judged ENTIRELY against these
-criteria. Find what would make that judgement impossible or wrong, not what would make the criteria
-prettier. An empty result is a GOOD outcome.
-${ENV}
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
 
-PROCEDURE — three failure modes, and only these:
-1. GAPS: a constraint the question plainly implies but no criterion states, a missing EVIDENCE STANDARD
-   (what would count as proof that a criterion is met), or a search space so unbounded that no exhaustion
-   claim over it could ever be evidenced. Each gap's evidence quotes, verbatim, the line of the criteria
-   file it rests on, or reads "absent: <section>" when the gap is a section the file lacks. The operator
-   checks each gap against that line before folding it, so a gap with neither a line nor an absent section
-   behind it is not one.
-2. UNFALSIFIABLE: a criterion no evidence could settle either way as written ("must be maintainable",
-   "should be popular"), or one that CONTRADICTS another so nothing could satisfy both.
-3. QUESTIONS: only what genuinely BLOCKS the search and only the USER can answer.
-Do NOT write any file. Do NOT modify any repo, stage, or commit.
-Return via the schema.`;
+// =============================================================================
+// Config: everything investigation-specific arrives via args so the engine stays general.
+// One investigator per round, then the critic, never in parallel: that alone keeps the shared ledger safe.
+// =============================================================================
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
+if (!A || !A.runId) {
+  throw new Error('args must include at least { runId, root, planPath }; got typeof=' + (typeof args));
+}
+requireRoot(A, '');
+
+const PHASE       = A.phase ?? 'run';                       // 'refine' (critique the criteria, stop) | 'run' (search)
+if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
+  throw new Error(`Invalid phase: args.phase must be refine | run; got ${JSON.stringify(A.phase)}. It is not coerced, because any other value would skip the mandatory criteria refine and run the full search.`);
+}
+const RUN_ID      = A.runId;
+const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
+const CONTEXT     = A.context ?? '';                        // short extra framing (domain facts the agents won't know)
+const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically test a candidate
+// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
+const num = numWith('It is not coerced — an arg that absorbs garbage produces a zero-round run, misnumbered rounds that misorder the verdict lines and ledger tags, or a disabled budget stop, and the run reports each as an ordinary exit.');
+const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // this invocation's investigator ⇄ critic rounds before "not exhaustive"
+// Token floor to START another round. A round that begins with too little budget dies mid-search and
+// leaves the ledger half-written; stopping cleanly between rounds keeps the memory consistent and makes
+// the resume free (mirrors develop-cycle's minPlanBudget).
+const MIN_ROUND_BUDGET = num(A.minRoundBudget, 'minRoundBudget', 0, 100_000);
+
+// Per-role model tiers + OPTIONAL custom subagent types. All three roles are opus: the search is the
+// hard part, the critic must re-verify citations against their sources, and there are few agents per
+// run — this is not a fan-out where a fast tier pays.
+const ROLE_KEYS = ['criteria', 'investigate', 'critique'];
+const M  = { criteria: 'opus', investigate: 'opus', critique: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { criteria: DEFAULT_EFFORT, investigate: DEFAULT_EFFORT, critique: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
+const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
+const roleOpts = roleOptsOf(M, EF, AT);
+log(`investigate: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+
+const ROOT        = norm(A.root);
+const abs         = (p) => absUnder(ROOT, p);
+const NOTES = notesArg(A.notes);
+// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
+const callAgent = makeCallAgent(NOTES);
+
+const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
+const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
+// The search's memory stays in the stateDir across launches. Each run-phase launch writes its reviews and its
+// determination in its own launch folder, defined with the run phase below.
+const OPTIONS_DIR = formatAddress(STATE_DIR, 'options');                // one file per option written (a disqualified one's file stays)
+const LEDGER      = formatAddress(STATE_DIR, 'DISQUALIFIED.md');        // append-only search memory (both roles write it)
+const SEARCHED    = formatAddress(STATE_DIR, 'SEARCHED.md');            // append-only avenue log: swept ground + what is next
+const NEEDS_USER  = formatAddress(STATE_DIR, 'NEEDS-USER.md');          // user-only escalations (may halt the run)
+
+// Criteria: the FIXED pass/fail rubric, read verbatim (#2/#11) by the investigator AND the critic. The
+// single source of truth that makes qualification decidable. It lives in a file (planPath).
+// This guard is UNCONDITIONAL — it fires for every phase, refine included, so there is no second
+// refine-only "with neither" branch to drift out of sync (or to sit unreachable behind this one).
+if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
+  throw new Error('args.planPath is required: pass the ABSOLUTE path to the criteria FILE (the pass/fail rubric the search qualifies candidates against). There is no inline `criteria` arg. A rubric written without plan mode goes to plans/<runId>/ under root first.');
+}
+const PLAN_PATH   = abs(A.planPath);
+const CRITERIA_REF = `the criteria at ${PLAN_PATH} (read them verbatim: the fixed pass/fail rubric)`;
+
+// A resumed search continues the round numbers that order the verdict lines, the ledger tags and SEARCHED.md's
+// r<N> lines across launches. The engine reads no files, so the operator passes the count, and a default would
+// let a forgotten one restart them under the earlier rounds' numbers.
+const PRIOR_ROUNDS_RULE = `0 for a new search, or, to continue an earlier search, the value its last run's nextStep names, the value its last run took when it threw, or with neither at hand the highest <N> among the acceptance-review-r<N>.md files in the stateDir and in its launch folders, 0 when there are none`;
+if (PHASE === 'run' && A.priorRounds == null) {
+  throw new Error(`args.priorRounds is required for phase:"run": pass ${PRIOR_ROUNDS_RULE}.`);
+}
+const PRIOR_ROUNDS = num(A.priorRounds, 'priorRounds', 0, 0);
+const LAST_ROUND   = PRIOR_ROUNDS + MAX_ROUNDS;
+const firstRound   = (r) => r === PRIOR_ROUNDS + 1;
+const resumedRound = (r) => PRIOR_ROUNDS > 0 && firstRound(r);
+
+// Sources — an OPTIONAL starting set of avenues (strings, or { id, focus }). Deliberately not a fan-out
+// key: one investigator per round sweeps them all, because the ledger only stays consistent with a
+// single writer at a time.
+const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] : [])
+  .map((s) => (typeof s === 'string' ? s : (s?.focus || s?.id || '')))
+  .filter(Boolean);
+
+// A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
+const LAUNCH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
+// A new run-phase launch reserves its launch folder and keeps the option files as they were before it.
+const RUN_LAUNCH = `${LAUNCH}. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep options, and launchDir is the folder it prints`;
+// A replay keeps its launch's folder, so its pre-launch command is the refine phase's, which reserves none.
+const REPLAY = `${LAUNCH}. A replay keeps its launchDir, so that pre-launch command is ${REPO ? `git -C '${REPO}' status --short` : 'node --version'}, which reserves no launch folder`;
+// A run launched inside a user turn relays that message to every agent, so the first agent of the launch stops it.
+const haltIfRelayed = (role, relayed, relaunch) => {
+  if (relayed === true) {
+    throw new Error(`A user request was relayed into the context of the ${role} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${relaunch}.`);
+  }
+};
+
+// A relaunch with the same runId finds the earlier launch's option files, and the Write tool refuses to
+// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
+const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
+// A launch folder holds no earlier launch's file, so only a replay, or for the determination an earlier round
+// of the same launch, meets one there. The review takes the replay note of the hand-off unit.
+const DETERMINATION_REPLACE_NOTE = 'The file exists before you write it only when an earlier round of this launch or an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
+
+// Both ledger writers share one line shape. The round tag lets a critic find the lines no critic has
+// checked yet, and the locator is what it checks each one against.
+const ledgerLine = (round, writer) => `r${round} ${writer} — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`;
+const newLines = (round, since) => (since >= round ? `\`r${round} inv\`` : `\`r<K> inv\` for K from ${since} to ${round}`);
+const NEAR_MISS_RULE = 'A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate>';
+// The investigator writes NEAR MISSES and the critic corrects it, so both read one rule. A FLAG line and a
+// re-proposal leave a candidate's latest FAILS or UNPROVEN line as the one that decides.
+const NEAR_MISSES_SET = 'every candidate whose latest FAILS or UNPROVEN ledger line carries `NEAR-MISS:` and that ANSWER does not link';
+
+// =============================================================================
+// Shared prompt fragment
+// =============================================================================
+const ENV = `THE QUESTION + CRITERIA: ${CRITERIA_REF}
+${REPO ? `CODEBASE (read-only context — fit / feasibility only; do NOT modify): ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})\n` : ''}${CONTEXT ? `EXTRA CONTEXT: ${CONTEXT}\n` : ''}${SOURCES.length ? `WHERE TO LOOK (a starting set, NOT a closed list: an avenue you find yourself counts equally, and one you rule out is logged in ${SEARCHED}, never in ${LEDGER}):\n${SOURCES.map((s) => `  - ${s}`).join('\n')}\n` : ''}${TESTBED ? `TESTBED — ground claims EMPIRICALLY where you can: ${TESTBED}\nPrefer MEASURED evidence over reasoning: run the check and cite the exact command + result, so the
+other role can re-run it. Treat the testbed as READ-ONLY unless it says otherwise. Leave no artifacts.
+A measured difference smaller than the spread across repeated runs settles nothing: the criterion it bears
+on is UNPROVEN.\n` : ''}EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no weighted total, no
+"close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
+passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
+either way is UNPROVEN, not failed: its ledger line reads \`UNPROVEN\` in place of \`FAILS\`, and its locator
+names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.`;
+
+// =============================================================================
+// Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
+// =============================================================================
+const investigatePrompt = (round, reviewPath) => investigatePromptOf({
+  ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION,
+  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round, reviewPath);
+
+const critiquePrompt = (round, ids, claimKind, det, since) => critiquePromptOf({
+  ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile,
+  ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round, ids, claimKind, det, since);
+
+const criteriaPrompt = () => criteriaPromptOf({ ENV });
 
 // =============================================================================
 // PHASE: refine — critique the criteria; return the findings to the orchestrator. STOP.

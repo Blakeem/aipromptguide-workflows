@@ -14,9 +14,11 @@ import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, rol
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
-import { RELAYED_REQUEST } from '../../shared/relay-field.mjs';
 import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
+import { CRITERIA_SCHEMA, criteriaPrompt as criteriaPromptOf } from './roles/criteria-critic.mjs';
+import { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt as investigatePromptOf } from './roles/investigator.mjs';
+import { CRITIQUE_SCHEMA, critiquePrompt as critiquePromptOf } from './roles/acceptance-critic.mjs';
 
 // =============================================================================
 // Config: everything investigation-specific arrives via args so the engine stays general.
@@ -99,93 +101,6 @@ const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] 
   .map((s) => (typeof s === 'string' ? s : (s?.focus || s?.id || '')))
   .filter(Boolean);
 
-// =============================================================================
-// Schemas — DECISIONS ONLY (control plane). Every finding, citation and comparison lives in files (#8).
-// =============================================================================
-// Each enum is stated ONCE: the schema advertises it and the harness normalizes against it, so the two
-// can never drift into accepting different words. Anything outside it is NO signal, not a value.
-const CONFIDENCE = ['high', 'medium', 'low', 'none'];
-const CLAIMS = ['none', 'exhausted', 'no_solution', 'saturated'];
-
-const INVESTIGATE_SCHEMA = {
-  type: 'object',
-  required: ['relayed_request', 'wrote_files', 'option_ids', 'disqualified_added', 'flagged', 'rediscovered', 'next_avenue_confidence', 'claim', 'needs_user'],
-  properties: {
-    relayed_request:    RELAYED_REQUEST,
-    wrote_files:        { type: 'boolean', description: 'true if you wrote every file steps 6 to 10 call for this round' },
-    option_ids:         { type: 'array', items: { type: 'string' }, description: 'the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round' },
-    disqualified_added: { type: 'integer', description: 'candidates you appended to the DISQUALIFIED ledger this round' },
-    flagged:            { type: 'integer', description: 'FLAG lines you appended to the DISQUALIFIED ledger this round (step 7), 0 if none' },
-    rediscovered:       { type: 'integer', description: 'closed candidates you met again this round, not re-appended (step 7)' },
-    next_avenue_confidence: { type: 'string', enum: CONFIDENCE, description: 'the confidence on this round\'s r<N> NEXT: line (step 8)' },
-    claim:              { type: 'string', enum: CLAIMS, description: 'this round\'s termination claim (step 9): none unless you can evidence one' },
-    needs_user:         { type: 'boolean', description: 'true ONLY if a criteria contradiction or a user-only call blocks you before you can claim anything; you wrote a full entry to NEEDS-USER.md and cannot proceed. A no_solution claim resting on a contradiction is not one: leave this false' },
-  },
-};
-
-const CRITIQUE_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'upheld', 'verified_ids', 'disqualified', 'contests_claim', 'agree', 'needs_user', 'determination_defects', 'reopened'],
-  properties: {
-    wrote_file:          { type: 'boolean', description: 'true if you wrote your round review file' },
-    upheld:              { type: 'array', items: { type: 'string' }, description: 'ids of THIS round\'s new options that survive your verification — every criterion met, every citation checked out. verified_ids carries the full upheld set' },
-    verified_ids:        { type: 'array', items: { type: 'string' }, description: 'the id of every file in options/ whose first line reads "verdict: upheld" once your own verdict writes are done, earlier rounds and earlier runs included' },
-    disqualified:        { type: 'array', items: { type: 'string' }, description: 'ids you knocked out; you appended a ledger line for each, naming the criterion it fails. An id listed here is dropped from the answer set even if an earlier round upheld it' },
-    contests_claim:      { type: 'boolean', description: 'true if you contest THIS round\'s termination claim with a cited avenue (step 5)' },
-    agree:               { type: 'boolean', description: 'true if you accept this round\'s termination claim (step 5)' },
-    needs_user:          { type: 'boolean', description: 'true ONLY if you found a criteria contradiction only the USER can resolve that this round\'s termination claim does not state; you wrote it to NEEDS-USER.md. A contradiction the claim rests on is judged through agree' },
-    determination_defects: { type: 'integer', description: 'defects left in the determination after your step-6 corrections, each written in your review file. 0 when none, or when no determination was due. They never change agree' },
-    reopened:            { type: 'integer', description: 'ledger candidates you re-opened under step 3, 0 if none' },
-  },
-};
-
-const CRITERIA_SCHEMA = {
-  type: 'object',
-  required: ['gaps', 'questions', 'unfalsifiable', 'relayed_request'],
-  properties: {
-    relayed_request: RELAYED_REQUEST,
-    gaps: {
-      type: 'array',
-      description: 'the GAPS you found (procedure step 1)',
-      items: {
-        type: 'object',
-        required: ['title', 'evidence'],
-        properties: {
-          title:      { type: 'string' },
-          evidence:   { type: 'string', description: 'the line of the criteria file the gap rests on, quoted verbatim, or "absent: <section>" when the gap is a section the file lacks' },
-          why:        { type: 'string', description: 'what the search would get wrong without it' },
-          suggestion: { type: 'string', description: 'how to fix the criteria file. The operator checks it against the file first' },
-        },
-      },
-    },
-    questions: {
-      type: 'array',
-      description: 'blocking questions only the USER can answer',
-      items: {
-        type: 'object',
-        required: ['question'],
-        properties: {
-          question:     { type: 'string' },
-          why_blocking: { type: 'string', description: 'why the search is not safe to start without an answer' },
-        },
-      },
-    },
-    unfalsifiable: {
-      type: 'array',
-      description: 'the UNFALSIFIABLE criteria you found (procedure step 2)',
-      items: {
-        type: 'object',
-        required: ['criterion'],
-        properties: {
-          criterion: { type: 'string' },
-          why:       { type: 'string', description: 'what evidence would be needed, and why none can exist as written' },
-        },
-      },
-    },
-    notes: { type: 'string' },
-  },
-};
-
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 const LAUNCH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 // A new run-phase launch reserves its launch folder and keeps the option files as they were before it.
@@ -229,255 +144,19 @@ either way is UNPROVEN, not failed: its ledger line reads \`UNPROVEN\` in place 
 names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.`;
 
 // =============================================================================
-// Role prompts
+// Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
-const investigatePrompt = (round, reviewPath) => `
-You are the INVESTIGATOR (round ${round} of at most ${LAST_ROUND}). Find an answer that ALREADY EXISTS and
-meets every criterion. You are SEARCHING, not designing: prefer what is documented, shipped and citable
-over anything you could invent.
-${ENV}
-SEARCH MEMORY — the three files step 2 reads:
-  • ${LEDGER} — every candidate already disqualified, and why. Do NOT re-propose one unless a critique
-    re-opens it: FLAG a line you can contradict with a citation instead (step 7). Do NOT re-walk an
-    avenue it closes.${resumedRound(round)
-    ? ` This search resumes after round ${PRIOR_ROUNDS}, and the criteria
-    may have changed since: a line whose named failing criterion no longer disqualifies the candidate as
-    the criteria read now is OPEN, so re-propose that candidate.`
-    : ''}
-  • ${SEARCHED} — every AVENUE already swept, with its terms and yield. Do not re-run a search recorded
-    here with the same terms. Pick up from its last \`NEXT:\` line, or say what you are doing differently.
-  • ${OPTIONS_DIR}/ — one file per option written so far. A critic records its verdict as a file's FIRST
-    line, \`verdict: upheld r<N>\` or \`verdict: disqualified r<N>\`, N the round it judged. Never write
-    a verdict line yourself. A file whose verdict line reads \`verdict: disqualified\` and names a round
-    before round ${round} is OUT: never link it in ANSWER. A file with no verdict line, or one naming round
-    ${round} or a later round, is unverified until a critic judges it. Bring a disqualified option back
-    only on a critique's re-open note, by re-proposing it: rewrite its whole file with no verdict line.
+const investigatePrompt = (round, reviewPath) => investigatePromptOf({
+  ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION,
+  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round, reviewPath);
 
-PROCEDURE:
-1. Read the criteria VERBATIM and list them NUMBERED. Every step below checks against that numbering.
-2. READ ALL THREE SEARCH MEMORY files before you search, under the rules that section states.${round === 1
-    ? ` Round 1: none of
-   them may exist yet. Create them as you go.`
-    : ''} Output: the closed candidates and swept avenues this round avoids.
-3. ${round === 1
-    ? `Round 1 has no review.`
-    : resumedRound(round) || reviewPath
-      ? `${resumedRound(round)
-        ? `This search resumes after round ${PRIOR_ROUNDS}, whose review is acceptance-review-r${PRIOR_ROUNDS}.md
-   in an earlier launch's folder ${STATE_DIR}/launch-<n>/, or directly in ${STATE_DIR}/ when an engine
-   from before launch folders wrote it. The review is the copy in the highest-numbered launch folder that
-   holds one, or, when no launch folder holds one, the copy directly in ${STATE_DIR}/. If no copy exists,
-   that round ran no critic, and this round's critic checks its ledger lines. Change the avenue rather
-   than repeat it. If a copy exists, READ it`
-        : `The critic reviewed the last round. READ ${reviewPath}`} and answer EVERY point it raises. A
-   disqualified option needs a DIFFERENT candidate, not a re-argued one. A candidate the review re-opens is
-   the exception: re-propose it. A contested exhaustion claim names an avenue you did not sweep: sweep it.
-   Output: each review point answered, and each contested avenue swept.`
-      : `The last round added no option and claimed nothing, so NO critique was written. Change the avenue
-   rather than repeat the last one. Output: the avenue this round takes in its place.`}
-4. SEARCH the avenues above and any you find yourself. Prefer primary sources (official docs, the source
-   itself, release notes, the spec) over summaries.
-5. SELF-CHECK each candidate against EVERY criterion BEFORE you write anything. Do not soften a criterion
-   to keep a candidate you like.
-6. QUALIFIERS: write ${OPTIONS_DIR}/<id>.md per option, <id> a short kebab slug that no file in
-   ${OPTIONS_DIR} uses yet (create the dir if needed). ${REPLACE_NOTE} Replace an existing <id>.md only when re-proposing a
-   disqualified option or rewriting an unverified file (no verdict line, or one naming round ${round} or later) for the
-   same candidate. Each file holds a per-criterion table of EVIDENCE and CITATION,
-   what the option BUYS, what it COSTS, and its sources. Terse and concrete.
-7. REJECTS: APPEND one line each to ${LEDGER}:
-   \`${ledgerLine(round, 'inv')}\`
-   A FAILS line's locator is the exact passage, section, line or command output that shows the failure.
-   An UNPROVEN line's locator follows the UNPROVEN rule above. The critic checks the line against it.
-   ${NEAR_MISS_RULE} and put the
-   shortfall in NUMBERS wherever the criterion has any.
-   FLAGS: a line already in the ledger that you can contradict with a citation (a passage showing the
-   candidate meets the criterion the line names) gets a FLAG, never a re-proposal${resumedRound(round)
-    ? ', unless the resumed-search\n   rule above makes the line OPEN'
-    : ''}. APPEND:
-   \`r${round} inv — FLAG <candidate> — <criterion> — <why the line is wrong> — <source and locator>\`
-   The next critic rules on it, and a flag it upholds re-opens the candidate. Return their count as flagged.
-   Append only: never rewrite, reorder or prune it.
-   Do NOT re-append a REDISCOVERED candidate (one the ledger already closed that your search turned up
-   again). Return their count as rediscovered.
-8. AVENUES — APPEND to ${SEARCHED} one line per avenue you actually SWEPT this round:
-   \`r${round} SWEPT: <avenue> — <queries/terms used> — <result: X new, Y rediscovered | nothing>\`
-   Then EXACTLY ONE line saying where you would look next:
-   \`r${round} NEXT: <most promising unswept avenue> — confidence: high|medium|low|none — <why>\`
-   \`confidence: none\` means NO unswept avenue remains. That is step 9's exhaustion claim, so write it
-   only with the evidence step 9 demands. Return the same value as next_avenue_confidence.
-   Append only: never rewrite, reorder or prune it.
-9. TERMINATION — claim it only when you can EVIDENCE it, and return it in claim (none when you claim
-   nothing). The critic will attack the evidence.
-   • exhausted = the search space is closed, evidenced in the COVERAGE section of step 10. "I did not find
-     more" is not exhaustion. Return claim=exhausted.
-   • no_solution = no candidate CAN meet these criteria (usually a criterion pair nothing satisfies), a
-     stronger fact than finding none. Say which criterion every candidate died on. Return
-     claim=no_solution.${round >= 2
-      ? `
-   • saturated = DIMINISHING RETURNS. CHECK FOR it every round: before you finish, weigh what THIS round
-     genuinely added against the r<N> trajectory in ${SEARCHED}. Claim it when this round added nothing
-     genuinely new, OR its yield collapsed to well under half the best round so far AND the best unswept
-     avenue is at most \`medium\` confidence. The claim TERMINATES this round: write ${DETERMINATION},
-     OPEN it with the words "stopped on saturation — the search is OPEN, not closed", give it the WHERE
-     NEXT section, and return claim=saturated. It is the WEAKEST claim: another round is not worth its
-     cost, never that nothing else is out there. If you can EVIDENCE exhaustion or no_solution instead,
-     claim that.`
-      : ''}
-10. THE DETERMINATION — write ${DETERMINATION} on a terminating round${round >= LAST_ROUND
-      ? `, AND on this one: round ${round} is this run's LAST, so it gets written whatever you conclude`
-      : ''}. ${DETERMINATION_REPLACE_NOTE} LINK to each
-   ${OPTIONS_DIR}/<id>.md, never restate one. These sections, in this order:
-   • ANSWER — one linked line per qualifying option: each option whose file reads \`verdict: upheld\`, plus
-     this round's new options. None qualified? Say so, then skip to NEAR MISSES.
-   • COMPARISON — the qualifiers tabled over the axes they actually DIFFER on (what each BUYS and COSTS,
-     from their files). NOT the criteria: every qualifier passes those, so a criteria table compares
-     nothing. Exactly one qualifier: say so and omit the table.
-   • WHICH TO PICK WHEN — one line per option: the situation it is the right answer for. UNRANKED, since
-     qualification is pass/fail.
-   • NEAR MISSES — ${NEAR_MISSES_SET}: the ONE criterion it failed, the shortfall in
-     numbers, and whether it is worth doing anyway on its own merits. Say plainly that none is a
-     qualifier, even if worth doing.
-   • COVERAGE — the avenues you swept, what remains untried, and why what remains cannot hold a qualifier.
-   • WHERE NEXT — REQUIRED on a STOPPED result (a saturation, a no_solution, or a partial last round).
-     One line per UNSWEPT avenue with its own \`confidence: high|medium|low|none\`, then the ONE change to
-     the premise or the criteria that would open search space this run could not reach. Omit the section
-     only on an evidenced exhaustion.
-   For no_solution ALSO: why nothing qualifies, and the SINGLE criterion the user could relax to change
-   that. That criterion IS the WHERE NEXT premise change. Append it to ${NEEDS_USER} as well, opening the entry with the line \`## launch ${LAUNCH_N} r${round} investigator\`. That entry is
-   informational: needs_user stays false, because the critic verifies the no_solution claim itself.${round >= LAST_ROUND
-      ? `\n   If you are NOT claiming termination, OPEN the file stating the search is NOT exhaustive and this
-   is a PARTIAL result. Say what stopped it (the round budget, or the escalation you are about to write
-   to ${NEEDS_USER}), never that nothing more is there.`
-      : ''}
-11. (when a criteria contradiction, or a call only the user can make, blocks you before you can claim
-   anything) Append a full entry to ${NEEDS_USER} that opens with the line \`## launch ${LAUNCH_N} r${round} investigator\`, and
-   set needs_user=true. Output: the appended entry.
-Do NOT modify any repo, stage, or commit.
-${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
-Return via the schema, option_ids included.`;
+const critiquePrompt = (round, ids, claimKind, det, since) => critiquePromptOf({
+  ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile,
+  ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round, ids, claimKind, det, since);
 
-// NON-BLIND on purpose (#3 guards code-regression anchoring, not evidence checking): the critic must see
-// the option and the criteria to verify either. Its job is to break them, not to confirm the investigator.
-const critiquePrompt = (round, ids, claimKind, det, since) => `
-You are the ACCEPTANCE CRITIC, adversarial and non-blind. Try to BREAK this round's result: an option that
-misses a criterion, a citation that does not say what it is cited for, ${claimKind === 'coverage'
-    ? 'and above all a claim that the search is finished when an avenue is still open'
-    : claimKind === 'saturation'
-      ? 'and above all a claim that the search has run dry when a promising avenue is still open'
-      : 'a candidate promoted on assertion rather than evidence'}. Uphold an option only when you
-genuinely cannot break it.
-${ENV}
-THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
-${ids.length ? ids.map((id) => `  - ${OPTIONS_DIR}/${id}.md`).join('\n') : '  (the investigator named no new option this round)'}
-${resumedRound(round)
-    ? `Then EVERY other file in ${OPTIONS_DIR}/, whatever verdict line it carries: judge each against the
-criteria as they read now, because the criteria may have changed since an earlier run judged it.`
-    : `Then every other file in ${OPTIONS_DIR}/ that is UNVERIFIED: its first line is not a verdict line, or its
-verdict line names round ${round} or a later round (only an interrupted earlier attempt at this round could
-have written it). Leave every other verdict line as it is.`}
-THE VERDICT LINE — make it the FIRST line of each option file you judge, replacing any verdict line there,
-exactly \`verdict: upheld r${round}\` or \`verdict: disqualified r${round}\`.
-THE LEDGER (read it, then APPEND to it, never rewrite it): ${LEDGER}
-THE AVENUE LOG (the investigator's record of the GROUND it swept, the terms it used, and what it says is
-left. Read it before you judge any coverage claim. Do not write to it): ${SEARCHED}
-
-CHECK:
-1. Each option you judge against EVERY criterion. On a miss, append its line to ${LEDGER}
-   (\`${ledgerLine(round, 'crit')}\`), write its disqualified verdict line,
-   and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. ${NEAR_MISS_RULE} and give the shortfall in numbers.
-2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
-   from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
-   it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
-   merely flagged.
-3. THE NEW LEDGER LINES: ${resumedRound(round)
-    ? 'no critic of this run has checked the lines the investigator\n   appended,'
-    : 'no critic has checked the lines the investigator appended since the last\n   critique,'} the ones tagged ${newLines(round, since)}. Open each line's source at its locator and confirm
-   it supports the FAILS the line states, or, on an UNPROVEN line, that the sources it cites leave the
-   criterion unsettled. A line it does not support was read wrong: append a
-   corrected \`r${round} crit\` line when you find the passage that does disqualify the candidate, and
-   otherwise re-open the candidate. Rule on each FLAG line among them: open its citation, re-open the
-   candidate when the citation shows it meets the criterion the flagged line names, and otherwise say in
-   your review file why the flag fails.
-   Then check the rest of the ledger for a candidate disqualified on a WRONG reading that should be
-   re-opened. A re-open cites the passage the original reading got wrong, or, on a resumed search, the
-   criterion as it reads now. An uncited re-open is not one. Say so in your review file (the next
-   investigator reads it). Count every re-open in reopened.${resumedRound(round)
-    ? `
-   This search resumes after round ${PRIOR_ROUNDS}, and the criteria may have changed since. So read EVERY
-   line of ${LEDGER}, re-open in your review file every line whose named failing criterion no longer
-   disqualifies the candidate as the criteria read now, and count each in reopened.`
-    : ''}
-4. NEAR-MISS MARKERS: check every \`NEAR-MISS: \` line among the lines step 3 checks. One whose candidate
-   fails a second criterion is mismarked: append a corrected \`r${round} crit\` line naming the additional
-   criterion. Append a corrected line for one of those lines that should carry the marker and does not.
-${claimKind === 'coverage'
-    ? `5. ATTACK THE COVERAGE CLAIM, the check that matters most. The investigator says the search is closed.
-   Check that first against ${SEARCHED}, its record of the ground swept.
-   Name ONE avenue, source, phrasing or adjacent domain it did not sweep that could plausibly hold a
-   qualifier, and CITE it: the source plus the exact locator, and which criterion or search-space bound
-   that source puts back in play. An UNCITED contest is not a contest. Set contests_claim=true only
-   with that citation written into your review file. Set agree=true ONLY when you have genuinely tried
-   and cannot: agreeing asserts nothing else is there.`
-    : claimKind === 'saturation'
-      ? `5. ATTACK THE SATURATION CLAIM. It is NOT that the search is CLOSED. It is that another round is not
-   worth its cost, because this one added nothing genuinely new or its yield collapsed against earlier
-   rounds. Check that TRAJECTORY in the r<N> SWEPT lines of ${SEARCHED} and the growth of ${LEDGER}. Did the
-   yield really collapse, or did this round search BADLY: the same avenue re-run with the same terms, an
-   obvious phrasing never tried, last round's r<N> NEXT: avenue never swept?
-   Contest it exactly ONE way: name an unswept avenue that is CITED (the source plus the exact locator),
-   CONNECTED to a criterion or a search-space bound, and plausibly worth a whole round.
-   An UNCITED contest is not a contest. Set contests_claim=true only with that citation written into
-   your review file. Set agree=true to accept the stop: the run reports an OPEN, STOPPED search, never an
-   exhaustive one.`
-      : `5. No termination was claimed this round: leave agree and contests_claim false.`}
-${det
-    ? `6. THE DETERMINATION (${DETERMINATION}), the run's product file. The investigator wrote it before your
-   verdicts, so after your verdict writes and ledger appends, CORRECT these sections in place to match them.
-   ANSWER links every option whose file reads \`verdict: upheld\` and no other. COMPARISON and WHICH TO PICK
-   WHEN hold a row or line for each ANSWER option and no other, taken from its file. When ANSWER links
-   exactly one option, COMPARISON says so and holds no table. When it links none, ANSWER says so and the
-   file has no COMPARISON or WHICH TO PICK WHEN. NEAR MISSES holds ${NEAR_MISSES_SET},
-   your own lines included, less each candidate you re-opened this round, and none reads as an answer.
-   Then read it for these defects, which you report and do not correct. Its COMPARISON tables the
-   criteria every qualifier passes instead of the axes they DIFFER on. Its WHICH TO PICK WHEN
-   smuggles in a ranking (the options are unranked). On any STOPPED result (a saturation, a no_solution,
-   or a partial last round), its WHERE NEXT is missing or empty. A correction the tool rejected was not
-   made, so it is a defect too. This does NOT change agree.
-   Write each correction and each defect in your review file, and count the defects in
-   determination_defects.`
-    : `6. No determination was DUE this round, so do not judge the run on one. Ignore any ${DETERMINATION}
-   on disk: it is not this round's output. Set determination_defects to 0.`}
-${formatWriteStepWithFolder(reviewFile(round))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} Per option, write which criteria hold and which
-fail, with the evidence you checked. Then your rulings on the new ledger lines and FLAG lines, and your
-near-miss corrections. Then your verdict on any termination claim: the avenue still open WITH its
-citation, or that the claim holds.${det ? ` Then each correction you made to ${DETERMINATION} and each defect left in it.` : ''}
-Do NOT modify any repo, stage, or commit.
-If a criteria contradiction only the user can resolve surfaces, append it to ${NEEDS_USER}, opening the entry with the line \`## launch ${LAUNCH_N} r${round} critic\`, and set
-needs_user=true. The exception is a contradiction this round's termination claim already rests on (a
-no_solution): judge that claim through agree, and set needs_user=true only for a contradiction the claim
-does not state.
-Return via the schema. Its verified_ids lists the id of EVERY file in ${OPTIONS_DIR}/ whose first line reads
-\`verdict: upheld\` once your own writes are done, earlier rounds and earlier runs included.`;
-
-const criteriaPrompt = () => `
-You are an INDEPENDENT CRITERIA CRITIC (read-only). A search is about to be judged ENTIRELY against these
-criteria. Find what would make that judgement impossible or wrong, not what would make the criteria
-prettier. An empty result is a GOOD outcome.
-${ENV}
-
-PROCEDURE — three failure modes, and only these:
-1. GAPS: a constraint the question plainly implies but no criterion states, a missing EVIDENCE STANDARD
-   (what would count as proof that a criterion is met), or a search space so unbounded that no exhaustion
-   claim over it could ever be evidenced. Each gap's evidence quotes, verbatim, the line of the criteria
-   file it rests on, or reads "absent: <section>" when the gap is a section the file lacks. The operator
-   checks each gap against that line before folding it, so a gap with neither a line nor an absent section
-   behind it is not one.
-2. UNFALSIFIABLE: a criterion no evidence could settle either way as written ("must be maintainable",
-   "should be popular"), or one that CONTRADICTS another so nothing could satisfy both.
-3. QUESTIONS: only what genuinely BLOCKS the search and only the USER can answer.
-Do NOT write any file. Do NOT modify any repo, stage, or commit.
-Return via the schema.`;
+const criteriaPrompt = () => criteriaPromptOf({ ENV });
 
 // =============================================================================
 // PHASE: refine — critique the criteria; return the findings to the orchestrator. STOP.
