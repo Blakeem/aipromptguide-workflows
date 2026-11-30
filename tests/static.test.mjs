@@ -481,6 +481,9 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
       `the extractor reads FUNCTION-BUILT schemas too — develop-cycle.mjs's developSchema(mode, closing, round1) SITE contributed baseline_dirty_files${site ? '' : ' — no developSchema site was found at all'}`);
     ok(!!site && site.keys.includes('baseline_staged_files') && site.keys.includes('pulled_results'),
       'a field that a name of the input record gates is read too: baseline_staged_files under COMMIT and pulled_results under PROACTIVE');
+    const acceptanceSite = s.sites.find((x) => x.name === 'acceptanceSchema');
+    ok(!!acceptanceSite && acceptanceSite.keys.includes('committed') && acceptanceSite.keys.includes('pulled_checks'),
+      `the acceptanceSchema(mode, closing) site reads committed under COMMIT and pulled_checks under PROACTIVE of its input record${acceptanceSite ? '' : ' — no acceptanceSchema site was found at all'}`);
   }
   {
     const s = readSchemas("const throwingSchema = (mode) => { throw new Error(mode); };\nconst r = await callAgent(p, roleOpts('x', { schema: throwingSchema(mode) }));\n");

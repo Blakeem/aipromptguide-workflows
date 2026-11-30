@@ -23,6 +23,7 @@ import { QUALITY_SCHEMA, qualityPrompt } from '../workflows/develop/src/roles/qu
 import { SWEEP_SCHEMA, sweepPrompt } from '../workflows/develop/src/roles/sweep-agent.mjs';
 import { parkSchema, parkPrompt } from '../workflows/develop/src/roles/park-agent.mjs';
 import { developSchema, developPrompt, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } from '../workflows/develop/src/roles/developer.mjs';
+import { acceptanceSchema, acceptancePrompt } from '../workflows/develop/src/roles/acceptance-verifier.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
@@ -731,6 +732,32 @@ const DEV_FRAMES = [
   frameRole('section', sectionDevelopPrompt, FEATURE_FRAME_INPUT, ['green', 'build-only', 'red-baseline'], [1]),
   frameRole('fix', fixDevelopPrompt, FIX_FRAME_INPUT, ['green'], [1, 2]),
 ];
+// A stand-in acceptance frame returns its mode, its block, its round and the call values it is handed, as JSON.
+const accFrame = (mode) => (p, round, values) => `ACCEPTANCE ${mode} ${p.id} r${round}\n${JSON.stringify(values)}`;
+const ACCEPTANCE_INPUT = {
+  ACCEPTANCE_FRAME: { feature: accFrame('feature'), section: accFrame('section'), fix: accFrame('fix') },
+  NOTHING_ABSENT: { dismissed: 'NOTHING-ABSENT' },
+};
+const ACCEPTANCE_DEFAULTS = {
+  claimedFixed: [], claimedStale: [], reportedSkipped: [], reportedFailed: [], unreportedIssues: null, earlierReviews: [], riskRounds: [],
+  riskSnapshots: {}, closingRecorded: [], pulledReported: [], indexTree: null, absent: ACCEPTANCE_INPUT.NOTHING_ABSENT,
+};
+const ACCEPTANCE_SET = {
+  claimedFixed: ['e-1'], claimedStale: ['e-2'], reportedSkipped: ['e-3'], reportedFailed: ['e-4'], unreportedIssues: ['e-5'],
+  earlierReviews: ['REVIEW-1'], riskRounds: [1], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'],
+  indexTree: 'INDEX-TREE', absent: { dismissed: true, amended: true, pulled: true },
+};
+const ACCEPTANCE_SET_NO_ABSENT = Object.fromEntries(Object.entries(ACCEPTANCE_SET).filter(([name]) => name !== 'absent'));
+// A call with no site, a call with every value but `absent`, and a call with all twelve, for each mode.
+const ACCEPTANCE_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [
+  { site: undefined, values: ACCEPTANCE_DEFAULTS },
+  { site: ACCEPTANCE_SET_NO_ABSENT, values: { ...ACCEPTANCE_SET, absent: ACCEPTANCE_DEFAULTS.absent } },
+  { site: ACCEPTANCE_SET, values: ACCEPTANCE_SET },
+].map((c) => ({ p: { id: `blk-${mode}`, mode }, round: 2, ...c })));
+const ACCEPTANCE_ROLE = {
+  name: 'acceptance verifier', record: ACCEPTANCE_INPUT,
+  renders: (r) => ACCEPTANCE_CASES.map((c) => acceptancePrompt(r, c.p, c.round, c.site)),
+};
 const DEVELOP_ROLES = [
   {
     name: 'quality reviewer', record: QUALITY_INPUT,
@@ -749,6 +776,7 @@ const DEVELOP_ROLES = [
     name: 'developer', record: DEVELOPER_INPUT,
     renders: (r) => DEVELOPER_CASES.map((c) => developPrompt(withBranch(r, c.values), c.p, c.round, c.reviewPath, c.site)),
   },
+  ACCEPTANCE_ROLE,
   ...DEV_FRAMES,
 ];
 
@@ -889,6 +917,17 @@ section('developer.mjs: developPrompt over the three frames');
   }
 }
 
+section('acceptance-verifier.mjs: acceptancePrompt');
+{
+  const renders = ACCEPTANCE_ROLE.renders(ACCEPTANCE_INPUT);
+  ok(ACCEPTANCE_CASES.every((c, i) => renders[i].startsWith(`ACCEPTANCE ${c.p.mode} ${c.p.id} r${c.round}\n`)),
+    'each call renders the frame of its block\'s mode with its block and its round');
+  ok(ACCEPTANCE_CASES.every((c, i) => renders[i].endsWith(`\n${JSON.stringify(c.values)}`)),
+    'each call hands its frame the twelve call values in their order, a default for each one the site leaves out');
+  ok(ACCEPTANCE_CASES.every((c, i) => !c.site?.absent === renders[i].endsWith(`"absent":${JSON.stringify(ACCEPTANCE_INPUT.NOTHING_ABSENT)}}`)),
+    'a call with no absent hands its frame NOTHING_ABSENT of its record, and a call with one hands that one');
+}
+
 section('develop role units: schemas');
 {
   eq(JSON.stringify(schemaFields(QUALITY_SCHEMA)), JSON.stringify({
@@ -939,4 +978,31 @@ section('developer.mjs: developSchema');
   ok(holds(schemaOf({}, 'feature', true, false), 'recorded_entries') && lacks(schemaOf({}, 'feature', false, false), 'recorded_entries'),
     'only the closing pass holds recorded_entries');
   ok(uncommitted.properties.relayed_request === RELAYED_REQUEST, 'the developer, a first agent, takes the shared relay field');
+}
+
+section('acceptance-verifier.mjs: acceptanceSchema');
+{
+  const TERMS = { CLOSING_PASS_TERM: 'CLOSING-PASS-TERM', STAGED_TERM: 'STAGED-TERM', SWEEP_GAP: 'SWEEP-GAP' };
+  const optional = ['regression', 'gap_count', 'suite_result'];
+  const commitFields = ['committed', 'commit_sha', 'commit_subject', 'tree_matches', 'tree_clean'];
+  const backlogFields = ['backlog_entries', 'backlog_blocks'];
+  // The fields the schema holds for each set of its inputs.
+  const fieldsOf = ({ PROACTIVE, COMMIT }, mode, closing) => [
+    'index_matched', 'index_tree', 'plan_obtained', 'wrote_file', 'pass', 'staged', 'earlier_reviews_read', 'risk_misclassified', ...optional,
+    ...(PROACTIVE ? ['pulled_checks'] : []), ...(COMMIT ? commitFields : []),
+    ...(mode === 'fix' ? ['fix_checks', 'branches_kept', ...backlogFields] : ['reachable', 'evidence_recorded', ...(closing ? backlogFields : [])]),
+  ].sort();
+  const calls = ['feature', 'section', 'fix'].flatMap((mode) => [false, true].flatMap((closing) => [false, true].flatMap((PROACTIVE) =>
+    [false, true].map((COMMIT) => ({ values: { PROACTIVE, COMMIT }, mode, closing, schema: acceptanceSchema({ ...TERMS, PROACTIVE, COMMIT }, mode, closing) })))));
+  for (const c of calls) {
+    const name = `${c.mode}${c.closing ? ' closing' : ''} PROACTIVE=${c.values.PROACTIVE} COMMIT=${c.values.COMMIT}`;
+    const expected = fieldsOf(c.values, c.mode, c.closing);
+    eq(JSON.stringify(Object.keys(c.schema.properties).sort()), JSON.stringify(expected), `the ${name} schema holds the fields its inputs gate and no other`);
+    eq(JSON.stringify([...c.schema.required].sort()), JSON.stringify(expected.filter((f) => !optional.includes(f))),
+      `the ${name} schema requires each of them but regression, gap_count and suite_result`);
+  }
+  ok(calls.every((c) => c.schema.properties.staged.description === TERMS.STAGED_TERM), 'the staged description is STAGED_TERM of the record in every mode');
+  ok(calls.every((c) => (c.schema.properties.pass.description === TERMS.CLOSING_PASS_TERM) === c.closing),
+    'the pass description is CLOSING_PASS_TERM of the record in a closing acceptance alone');
+  ok(calls.every((c) => c.schema.properties.risk_misclassified.description.includes(TERMS.SWEEP_GAP)), 'the risk_misclassified description holds SWEEP_GAP of the record');
 }
