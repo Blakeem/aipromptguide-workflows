@@ -118,8 +118,10 @@ read. An agent that ignores the refusal still returns `wrote_file: true`, and th
 reads the earlier launch's text as the new round's. Every hand-written engine holds `REPLACE_NOTE` and
 `WROTE_NOTE` once. refine writes its records in a launch folder that no other launch writes, so its
 `REPLACE_NOTE_REPLAY` names a file an interrupted attempt of this launch left, and its test passes that note
-to `pinWriteNotes`. investigate keeps `REPLACE_NOTE` for its option files in the stateDir. Its review site in
-the launch folder carries `REPLACE_NOTE_REPLAY` from `workflows/shared/bus/file-transport.mjs`, and its
+to `pinWriteNotes`. investigate and docs send `REPLACE_NOTE_RELAUNCH` of
+`workflows/shared/bus/file-transport.mjs`, investigate for its option files in the stateDir and docs for its
+capture files and its index in the outDir. investigate's review site in the launch folder carries
+`REPLACE_NOTE_REPLAY` of the same module, and its
 determination site carries `DETERMINATION_REPLACE_NOTE`, since an earlier round of the same launch may also
 have written the determination. develop keeps
 `REPLACE_NOTE` for its park's message file under `scratch/`, and its round files in the launch folder carry
@@ -134,13 +136,13 @@ file, whose read step says `risk-check.mjs` leaves an existing file in place, si
 `WROTE_NOTE` sits once in each prompt whose return attests a file the agent writes with the Write tool.
 One return falls outside that rule and carries no `WROTE_NOTE`: docs' `files_cleaned`, an in-place Edit count.
 develop's park carries one for its backlog entry, and its commit is attested by the `commit_sha` it returns.
-Two replace sites add a guard after `REPLACE_NOTE`: the investigator's options files and docs' gatherer
-capture files. Each engine's test counts both notes in each such prompt through `pinWriteNotes`, so a new
-write site needs a row there.
+Two replace sites add a guard after `REPLACE_NOTE_RELAUNCH`: the investigator's options files and docs'
+gatherer capture files. Each engine's test counts both notes in each such prompt through `pinWriteNotes`, so
+a new write site needs a row there.
 In every engine but develop, `WROTE_NOTE` is followed by `FILE_WRITE_NOTE`, which tells the agent to
 write file content, and any script that edits a file, with the Write or Edit tool.
 In each engine whose agents edit a file they did not write, it also tells the agent to Read a file
-before its first Edit, a sentence refine, decide and investigate send as `READ_FIRST_NOTE` from
+before its first Edit, a sentence refine, decide, investigate and docs send as `READ_FIRST_NOTE` from
 `workflows/shared/bus/file-transport.mjs`. Audit's and brainstorm's agents only write their own files, so
 their note omits that.
 `pinFileWriteNote` counts it in the same rows, and its `readFirst` argument says which form an engine

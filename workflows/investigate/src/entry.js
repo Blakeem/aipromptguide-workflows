@@ -14,7 +14,7 @@ import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, rol
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
-import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { CRITERIA_SCHEMA, criteriaPrompt as criteriaPromptOf } from './roles/criteria-critic.mjs';
 import { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt as investigatePromptOf } from './roles/investigator.mjs';
@@ -114,11 +114,9 @@ const haltIfRelayed = (role, relayed, relaunch) => {
   }
 };
 
-// A relaunch with the same runId finds the earlier launch's option files, and the Write tool refuses to
-// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
-// A launch folder holds no earlier launch's file, so only a replay, or for the determination an earlier round
-// of the same launch, meets one there. The review takes the replay note of the hand-off unit.
+// The option files in the stateDir take the relaunch note of the hand-off unit. A launch folder holds no
+// earlier launch's file, so only a replay, or for the determination an earlier round of the same launch, meets
+// one there. The review takes the replay note of the hand-off unit.
 const DETERMINATION_REPLACE_NOTE = 'The file exists before you write it only when an earlier round of this launch or an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
 
 // Both ledger writers share one line shape. The round tag lets a critic find the lines no critic has
@@ -148,7 +146,7 @@ names the sources checked that leave it unsettled and the source that would sett
 // =============================================================================
 const investigatePrompt = (round, reviewPath) => investigatePromptOf({
   ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION,
-  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE_RELAUNCH, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, round, reviewPath);
 
 const critiquePrompt = (round, ids, claimKind, det, since) => critiquePromptOf({

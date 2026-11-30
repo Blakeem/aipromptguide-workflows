@@ -165,7 +165,7 @@ const searchRecord = (priorRounds) => ({
 });
 const investigatorRecord = (priorRounds) => ({
   ...searchRecord(priorRounds), LAST_ROUND: priorRounds + 3, STATE_DIR: INV_STATE_DIR,
-  REPLACE_NOTE: 'OPTION-REPLACE-NOTE', DETERMINATION_REPLACE_NOTE: 'DETERMINATION-REPLACE-NOTE',
+  REPLACE_NOTE_RELAUNCH: 'OPTION-REPLACE-NOTE', DETERMINATION_REPLACE_NOTE: 'DETERMINATION-REPLACE-NOTE',
 });
 const acceptanceCriticRecord = (priorRounds) => ({
   ...searchRecord(priorRounds), reviewFile: (r) => formatAddress(INV_LAUNCH_DIR, `acceptance-review-r${r}.md`),

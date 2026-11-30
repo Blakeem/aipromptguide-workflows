@@ -14,6 +14,9 @@ import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, rol
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { RELAYED_REQUEST } from '../../shared/relay-field.mjs';
+// A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
+import { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { isAttested } from '../../shared/bus/attest.mjs';
 
 // =============================================================================
 // Config — everything project-specific arrives via args so the engine stays general.
@@ -74,8 +77,8 @@ const slug        = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
-const OUT_DIR     = A.outDir ? abs(A.outDir) : `${STATE_DIR}/docs`;  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
-const INDEX_FILE  = `${OUT_DIR}/INDEX.md`;
+const OUT_DIR     = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
+const INDEX_FILE  = formatAddress(OUT_DIR, 'INDEX.md');
 
 // The brief: what the docs are FOR — the single source of truth (#11) that decides relevance, read
 // verbatim (#2) by every agent. Either a plan-mode file (planPath) or an inline string. Inline is for
@@ -167,12 +170,6 @@ const CURATE_SCHEMA = {
 // =============================================================================
 // Shared fragment + role prompts
 // =============================================================================
-// A relaunch into the same outDir finds the earlier launch's files, and the Write tool refuses to overwrite
-// a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 const LAUNCH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 // Named fragments so the scrubber, which judges no relevance, can take the rules without the brief.
@@ -204,9 +201,9 @@ PROCEDURE:
 1. Find everything in your source the brief needs. Skip at capture: navigation, marketing, other
    versions, features the brief does not touch.
 2. Copy what you keep VERBATIM into ${OUT_DIR}/${src.id}/ (create it): one kebab-case .md file per
-   page/topic, each with its source header. ${REPLACE_NOTE} Replace it only when it
+   page/topic, each with its source header. ${REPLACE_NOTE_RELAUNCH} Replace it only when it
    starts with a source header. Otherwise leave it and write under another name.
-   ${WROTE_NOTE} ${FILE_WRITE_NOTE}
+   ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return files_written + skipped via the schema.`;
 
 // Shared by the round-1 scrubber and the gap-fill gatherer, which scrubs its own captures.
@@ -218,7 +215,7 @@ the curator judges relevance.`;
 
 const scrubPrompt = (src) => `
 You are a DOC SCRUBBER cleaning freshly captured docs for a coding LLM. Edit every .md file in
-${OUT_DIR}/${src.id}/ IN PLACE. ${FILE_WRITE_NOTE}
+${OUT_DIR}/${src.id}/ IN PLACE. ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 ${VERBATIM_RULE}
 ${WRITE_BOUNDARY}
 ${SCRUB_RULES}
@@ -240,11 +237,11 @@ PROCEDURE, for each gap:
 1. Capture from the source its entry names what its reason says is missing or wrong. Skip at capture:
    navigation, marketing, other versions, features the brief does not touch.
 2. Copy what you keep VERBATIM into that gap's directory (create it): one kebab-case .md file per
-   page/topic, each with its source header. ${REPLACE_NOTE} Replace it only when it
+   page/topic, each with its source header. ${REPLACE_NOTE_RELAUNCH} Replace it only when it
    starts with a source header. Otherwise leave it and write under another name.
 3. SCRUB each web capture in place once it is written, under these rules:
 ${SCRUB_RULES}
-${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return files_written + skipped via the schema, summed over every gap, and missing_entries.`;
 
 // The Coverage-notes entry a gap travels as. The gap-fill gatherer reads it, and the next curator keeps it.
@@ -288,7 +285,7 @@ JOBS (in order):
 4. CHECK — as you read, record: (a) INCONSISTENCIES between sources — version mismatches, contradicting
    statements — citing both files; when the fix is recapturing a source (e.g. the wrong version was
    pulled), return it as a gap; (b) GAPS — things the brief needs that no file covers.
-5. INDEX — write ${INDEX_FILE}. ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE} It holds one line per file (path — what it covers — when to read it), then a
+5. INDEX — write ${INDEX_FILE}. ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} It holds one line per file (path — what it covers — when to read it), then a
    "Coverage notes" section holding the inconsistencies (with citations) and one entry per open gap, in
    this format (the gap-fill gatherer reads the entry as its directive, so name the source precisely):
 ${gapEntry(round)}
@@ -493,11 +490,11 @@ return {
   rounds,
   inconsistencies: inconsistencyCount,
   fidelity,
-  indexWritten: curate?.wrote_index === true,
+  indexWritten: isAttested(curate, 'wrote_index'),
   foreignContent: foreignFound,
   foreignPaths,
   unresolvedGaps,
   failed,
   stateDir: STATE_DIR,
-  nextStep: `${degradedWarning}${curate?.wrote_index === true ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, each failure returned as a recapture gap) — a low or zero check count means the verbatim promise went untested, not that it held. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
+  nextStep: `${degradedWarning}${isAttested(curate, 'wrote_index') ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, each failure returned as a recapture gap) — a low or zero check count means the verbatim promise went untested, not that it held. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
 };

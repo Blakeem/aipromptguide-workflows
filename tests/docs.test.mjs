@@ -275,6 +275,19 @@ section('a dead curator throws with the resume instruction and the notification-
     && msg.includes('the turn its notification starts.'), 'and the re-invoke names the notification-turn launch path');
 }
 
+section('the return counts the index as written only when the curator attests it with the literal true');
+// A truthy text such as 'yes' is no attestation, so an operator relaying nextStep still checks the index.
+{
+  for (const wroteIndex of [false, 'yes']) {
+    const { out } = await run({ 'gather': GATHER, 'scrub': { files_cleaned: 1 }, 'curate': { ...CURATE, wrote_index: wroteIndex } });
+    ok(out.indexWritten === false, `wrote_index ${JSON.stringify(wroteIndex)} leaves indexWritten false: ${out.indexWritten}`);
+    ok(out.nextStep.includes('the curator did not confirm writing'), `and nextStep warns that the index is unconfirmed: ${out.nextStep.slice(0, 120)}`);
+  }
+  const { out } = await run({ 'gather': GATHER, 'scrub': { files_cleaned: 1 }, 'curate': CURATE });
+  ok(out.indexWritten === true, `wrote_index true sets indexWritten true: ${out.indexWritten}`);
+  ok(!out.nextStep.includes('the curator did not confirm writing'), 'and nextStep carries no index warning');
+}
+
 await pinRoleMaps({
   engine: ENGINE, name: 'docs', defaults: { gather: 'sonnet', scrub: 'haiku', curate: 'sonnet' },
   runs: [{ args: baseArgs, respond: { gather: GATHER, scrub: { files_cleaned: 1 }, curate: CURATE }, labels: { gather: 'gather', scrub: 'scrub', curate: 'curate' } }],
