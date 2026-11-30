@@ -403,7 +403,7 @@ const DEFECTS_SHARED = {
   REVIEW_ENV: 'REVIEW-ENV', POLICY_LINE: 'POLICY-LINE', REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
 };
 const DEFECTS_REVIEWER_INPUT = {
-  ...DEFECTS_SHARED, REVIEWS_DIR: AUDIT_REVIEWS_DIR, FIX_DIRECTION: 'FIX-DIRECTION', LAUNCH_REPLACE_NOTE: 'LAUNCH-REPLACE-NOTE',
+  ...DEFECTS_SHARED, REVIEWS_DIR: AUDIT_REVIEWS_DIR, FIX_DIRECTION: 'FIX-DIRECTION', REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE',
   numberedSteps: (steps) => steps.filter(Boolean).map((s, i) => `${i + 1}. ${s}`).join('\n'),
 };
 const DEFECTS_VERIFIER_INPUT = {
@@ -528,7 +528,7 @@ const ENHANCE_SHARED = {
 };
 const FINDER_INPUT = {
   ...ENHANCE_SHARED, CATEGORIES: ['efficiency', 'simplification'], CANDIDATES_DIR: AUDIT_CANDIDATES_DIR,
-  candidatePrefix: (lensId) => `pfx-${lensId}-`, LAUNCH_REPLACE_NOTE: 'LAUNCH-REPLACE-NOTE',
+  candidatePrefix: (lensId) => `pfx-${lensId}-`, REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE',
 };
 const ENHANCE_LENSES = [{ id: 'speed', focus: 'speed focus', criteria: 'SPEED-CRITERIA' }, { id: 'removal', focus: 'removal focus', criteria: '' }];
 const ENHANCE_UNITS = [

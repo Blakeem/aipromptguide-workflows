@@ -167,11 +167,13 @@ const formatAddress = (base, name) => `${base}/${name}`;
 ;
 // A launch that writes where an earlier launch wrote meets that launch's files, which the Write tool refuses the same way as the replay's.
 const REPLACE_NOTE_RELAUNCH = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
+// A launch folder holds no earlier launch's file, so only an interrupted attempt of the same launch leaves one there.
+const REPLACE_NOTE_ATTEMPT = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
 const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
 // Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
 const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
 ;
-return { __proto__: null, FILE_WRITE_NOTE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, formatAddress }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, FILE_WRITE_NOTE, REPLACE_NOTE_ATTEMPT, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, formatAddress }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/attest.mjs
 const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
@@ -200,7 +202,7 @@ const REVIEW_SCHEMA = {
 };
 
 // `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
-const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
+const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
 You are the REVIEWER ${L.mandate}. This is a
 FIND-ONLY pass: you report defects, and later phases verify and fix them. Do NOT modify any file in
 the target repo. The only files you may write are your review file${cleanEligible
@@ -238,7 +240,7 @@ RULES:
   the evidence that shows it, and ${FIX_DIRECTION}.
 
 REVIEW FILE: if you report at least one finding, WRITE ${reviewFile} (create ${REVIEWS_DIR}/ if
-needed). ${LAUNCH_REPLACE_NOTE} Number your findings ${findingId(unit, 1, tag)}, ${findingId(unit, 2, tag)} and on, one entry each, in EXACTLY
+needed). ${REPLACE_NOTE_ATTEMPT} Number your findings ${findingId(unit, 1, tag)}, ${findingId(unit, 2, tag)} and on, one entry each, in EXACTLY
 this format, then return finding_count (the number of entries) and wrote_file=true:
 -----
 # Review: ${unit.id}${L.isSet ? ` / ${L.id}` : ''}
@@ -455,7 +457,7 @@ const FIND_SCHEMA = {
   },
 };
 
-const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
+const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
 You are an ENHANCEMENT FINDER examining an EXISTING, WORKING system through ONE lens. This is a
 FIND-ONLY pass: you propose, a verifier confirms, and a HUMAN decides. Do NOT modify any file in the
 target repo (the ONLY file you may write is the candidates file or the clean-lens marker described below,
@@ -487,7 +489,7 @@ RULES:
 - QUALITY over count. Five substantiated enhancements beat twenty speculative ones.
 
 CANDIDATES FILE: if you have ANY candidate, WRITE the file ${candidatesFile(lens.id)} (create
-${CANDIDATES_DIR}/ if needed). ${LAUNCH_REPLACE_NOTE} The verifier reads it by path, so it holds every
+${CANDIDATES_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} The verifier reads it by path, so it holds every
 candidate whole. Number the candidates ${candidatePrefix(lens.id)}1, ${candidatePrefix(lens.id)}2 and so on, in file order. Its format is EXACTLY this:
 -----
 ---
@@ -667,7 +669,7 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
 ;
 ;
@@ -826,8 +828,6 @@ const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch writes its review and candidates files here. The issue and proposal files are the user's triage
 // documents, so they stay in the stateDir, and the reserve command keeps a copy of each in the launch folder.
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
-// A launch folder holds no earlier launch's file, so only an interrupted attempt of the same launch leaves one there.
-const LAUNCH_REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder, which keeps a copy of the triage documents as they were before it.
 const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}, and launchDir is the folder it prints`;
@@ -1017,7 +1017,7 @@ const TEMPLATE_FIX_LINE = PROACTIVE ? `a precise instruction for the fixer that 
 // =============================================================================
 const reviewPrompt = (unit, L, site) => reviewPromptOf({
   REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV,
-  POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE,
+  POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
 }, unit, L, site);
 
 const reviewVerifyPrompt = (unit, sources, lensDied) => reviewVerifyPromptOf({
@@ -1057,7 +1057,7 @@ BE TOKEN-ECONOMICAL: don't restate large files back.`;
 // =============================================================================
 const findPrompt = (lens) => findPromptOf({
   MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix,
-  ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE,
+  ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
 }, lens);
 
 const enhanceVerifyPrompt = (unit) => enhanceVerifyPromptOf({

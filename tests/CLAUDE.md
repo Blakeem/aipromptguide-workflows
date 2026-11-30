@@ -125,9 +125,9 @@ capture files and its index in the outDir. investigate's review site in the laun
 determination site carries `DETERMINATION_REPLACE_NOTE`, since an earlier round of the same launch may also
 have written the determination. develop keeps
 `REPLACE_NOTE` for its park's message file under `scratch/`, and its round files in the launch folder carry
-`LAUNCH_REPLACE_NOTE`, so its test pins each note in its own call. audit sends `REPLACE_NOTE_RELAUNCH`
-of `workflows/shared/bus/file-transport.mjs` for its issue and proposal files in the stateDir, and its
-review and candidates files in the launch folder carry the `LAUNCH_REPLACE_NOTE` of its entry, so its
+`REPLACE_NOTE_ATTEMPT` of `workflows/shared/bus/file-transport.mjs`, so its test pins each note in its own
+call. audit sends `REPLACE_NOTE_RELAUNCH` of the same module for its issue and proposal files in the
+stateDir and `REPLACE_NOTE_ATTEMPT` for its review and candidates files in the launch folder, so its
 tests pin each note in its own call too. decide and brainstorm write every
 file in a launch folder, so each sends `REPLACE_NOTE_REPLAY` from
 `workflows/shared/bus/file-transport.mjs`, and their tests

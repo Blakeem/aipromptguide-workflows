@@ -18,6 +18,7 @@ import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { RELAYED_REQUEST } from '../../shared/relay-field.mjs';
+import { REPLACE_NOTE_ATTEMPT } from '../../shared/bus/file-transport.mjs';
 
 // =============================================================================
 // Config. Developer and acceptance read each block verbatim from its plan file (#2). Only the thin
@@ -757,8 +758,6 @@ ${FILE_WRITE_NOTE}`;
 // A relaunch with the same runId finds the earlier launch's files in the stateDir, and the Write tool refuses to
 // overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
 const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
-// A launch folder holds no earlier launch's file, so only an interrupted attempt of the same launch leaves one there.
-const LAUNCH_REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
 const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
 
 // A file key, not a mode: suite:scoped allows the mid-run red a test-first migration expects.
@@ -1524,7 +1523,7 @@ block alone fills that. For each entry you take:
      that starts with "**Parked with:**", delete that line, since the tool lists such an entry only once
      the block that line names is done or skip.
   b. List its id, one id per line, in ${pulledFile(p.id)} (create ${LAUNCH_DIR}/ if needed), which holds
-     the ids of every entry you take. ${LAUNCH_REPLACE_NOTE} When you take none, create no file.
+     the ids of every entry you take. ${REPLACE_NOTE_ATTEMPT} When you take none, create no file.
   c. Build its fix as a fix block builds an ACTIONABLE entry: as its checked **Fix:** line instructs,
      with a pinning test where the fix warrants one. A **Fix:** line you verify
      is defective goes under DECISION MATRIX rule 6a.
@@ -1663,7 +1662,7 @@ cited by line. Those four checks and the nit list bound your review of such a hu
 A prompt template or other text an agent or a program acts on is behavior, not string text. Review it
 with the full checklist, and grade a contradiction in it by what an agent that follows it would do.
 
-WRITE your findings to ${qualityFile(p.id, round)} (create ${QUALITY_DIR}/ if needed). ${LAUNCH_REPLACE_NOTE} ${WROTE_NOTE}
+WRITE your findings to ${qualityFile(p.id, round)} (create ${QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE}
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and ${FIX_DIRECTION}. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
@@ -1848,7 +1847,7 @@ const NO_OP_COMMIT = COMMIT ? ' Make no commit, and return committed=true, commi
 const commitStep = (p, round) => (COMMIT ? `
 9. COMMIT, on a pass whose diff is not empty: write the block's title, which is the JSON string
    ${JSON.stringify(p.title)}, decoded, as the one line of ${commitFile(p.id)} (create ${LAUNCH_DIR}/
-   if needed), with no quotes, no other line and no trailer. ${LAUNCH_REPLACE_NOTE} Run \`git -C ${REPO} write-tree\` and keep the
+   if needed), with no quotes, no other line and no trailer. ${REPLACE_NOTE_ATTEMPT} Run \`git -C ${REPO} write-tree\` and keep the
    tree id it prints. Run \`git -C ${REPO} commit -F ${commitFile(p.id)}\`.
    Never pass \`--no-verify\`, \`--no-gpg-sign\` or \`--amend\`. When the commit fails, such as when a hook or
    signing refuses it, append its full output to ${acceptanceFile(p.id, round)}, leave the work staged, and
@@ -1976,7 +1975,7 @@ ${unreportedIssues.map((id) => `     - ${id}`).join('\n') || '     (none: it rep
    ${ACC_SUITE_LINE} If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. ${riskAuditStep(p.id, riskRounds, round, riskSnapshots, indexTree)}
-7. WRITE ${acceptanceFile(p.id, round)} (create ${LAUNCH_DIR}/ if needed) BEFORE step 8${STEP8_GAP_NOTE(round, absent.pulled)}. ${LAUNCH_REPLACE_NOTE} ${WROTE_NOTE} It holds the
+7. WRITE ${acceptanceFile(p.id, round)} (create ${LAUNCH_DIR}/ if needed) BEFORE step 8${STEP8_GAP_NOTE(round, absent.pulled)}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
    result, the triage-held result, the regression result, the gate output, the risk-audit result, and
    each gap with ${FIX_DIRECTION} — or "All fixes close their root cause; every earlier finding closed or declined; triage
@@ -2066,7 +2065,7 @@ PROCEDURE:
 5. ${gateStep}
    ${roundGateRun('acceptance', p.id, round)}
 6. ${riskAuditStep(p.id, riskRounds, round, riskSnapshots, indexTree)}
-7. WRITE ${acceptanceFile(p.id, round)} (create ${LAUNCH_DIR}/ if needed) BEFORE step 8${STEP8_GAP_NOTE(round, absent.pulled)}. ${LAUNCH_REPLACE_NOTE} ${WROTE_NOTE} It holds the
+7. WRITE ${acceptanceFile(p.id, round)} (create ${LAUNCH_DIR}/ if needed) BEFORE step 8${STEP8_GAP_NOTE(round, absent.pulled)}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
    regression result, the gate output, the risk-audit result, and each gap (title + file:line + ${FIX_DIRECTION}) —
    or "All criteria met; every earlier finding closed or declined; reachable; no regression; risk audit
@@ -2332,7 +2331,7 @@ PROCEDURE (read-only except step 4):
 2. Run the gates and record the real outcome. ${GATE_RUN('sweep')} If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. ${spotCheckStep(commits)} Look for suspiciously-untouched areas the GOAL names.
-4. WRITE ${SWEEP_FILE} (create ${LAUNCH_DIR}/ if needed). ${LAUNCH_REPLACE_NOTE} ${WROTE_NOTE} It holds the suite result, then each gap (title + file:line evidence + a suggested
+4. WRITE ${SWEEP_FILE} (create ${LAUNCH_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the suite result, then each gap (title + file:line evidence + a suggested
    follow-up block that gives ${FIX_DIRECTION}) — or "No gaps found." Do NOT modify source code, stage, or commit.
 Report ONLY material, in-GOAL gaps — not improvements, not pre-existing issues. Return via the schema,
 with wrote_file=true ONLY if you wrote ${SWEEP_FILE}, and gap_count = the number of gaps you wrote to it

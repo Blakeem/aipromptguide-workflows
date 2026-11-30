@@ -1,6 +1,6 @@
 // The hand-off unit under workflows/shared/bus/ takes every engine value as a parameter, so plain Node imports
 // it here and runs each export with no engine around it.
-import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
+import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
 import { isAttested } from '../workflows/shared/bus/attest.mjs';
 import { section, ok, eq } from './harness.mjs';
 
@@ -28,6 +28,10 @@ section('file-transport.mjs: notes');
     'the replay replace note holds its text');
   eq(REPLACE_NOTE_RELAUNCH, "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.",
     'the relaunch replace note holds its text');
+  eq(REPLACE_NOTE_ATTEMPT, 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.',
+    'the attempt replace note holds its text');
+  eq(REPLACE_NOTE_REPLAY, REPLACE_NOTE_ATTEMPT.replace('left it,', 'left it, which a replay meets,'),
+    'the replay replace note is the attempt replace note with the replay clause after "left it"');
   eq(WROTE_NOTE, 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.',
     'the rejected-write note holds its text');
   eq(FILE_WRITE_NOTE, 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.',

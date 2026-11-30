@@ -14,7 +14,7 @@ export const REVIEW_SCHEMA = {
 };
 
 // `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
-export const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
+export const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
 You are the REVIEWER ${L.mandate}. This is a
 FIND-ONLY pass: you report defects, and later phases verify and fix them. Do NOT modify any file in
 the target repo. The only files you may write are your review file${cleanEligible
@@ -52,7 +52,7 @@ RULES:
   the evidence that shows it, and ${FIX_DIRECTION}.
 
 REVIEW FILE: if you report at least one finding, WRITE ${reviewFile} (create ${REVIEWS_DIR}/ if
-needed). ${LAUNCH_REPLACE_NOTE} Number your findings ${findingId(unit, 1, tag)}, ${findingId(unit, 2, tag)} and on, one entry each, in EXACTLY
+needed). ${REPLACE_NOTE_ATTEMPT} Number your findings ${findingId(unit, 1, tag)}, ${findingId(unit, 2, tag)} and on, one entry each, in EXACTLY
 this format, then return finding_count (the number of entries) and wrote_file=true:
 -----
 # Review: ${unit.id}${L.isSet ? ` / ${L.id}` : ''}

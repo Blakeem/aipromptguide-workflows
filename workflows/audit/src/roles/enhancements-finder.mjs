@@ -13,7 +13,7 @@ export const FIND_SCHEMA = {
   },
 };
 
-export const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
+export const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
 You are an ENHANCEMENT FINDER examining an EXISTING, WORKING system through ONE lens. This is a
 FIND-ONLY pass: you propose, a verifier confirms, and a HUMAN decides. Do NOT modify any file in the
 target repo (the ONLY file you may write is the candidates file or the clean-lens marker described below,
@@ -45,7 +45,7 @@ RULES:
 - QUALITY over count. Five substantiated enhancements beat twenty speculative ones.
 
 CANDIDATES FILE: if you have ANY candidate, WRITE the file ${candidatesFile(lens.id)} (create
-${CANDIDATES_DIR}/ if needed). ${LAUNCH_REPLACE_NOTE} The verifier reads it by path, so it holds every
+${CANDIDATES_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} The verifier reads it by path, so it holds every
 candidate whole. Number the candidates ${candidatePrefix(lens.id)}1, ${candidatePrefix(lens.id)}2 and so on, in file order. Its format is EXACTLY this:
 -----
 ---

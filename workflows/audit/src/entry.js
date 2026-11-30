@@ -16,7 +16,7 @@ import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 // A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
-import { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { REVIEW_SCHEMA, reviewPrompt as reviewPromptOf } from './roles/defects-reviewer.mjs';
 import { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt as reviewVerifyPromptOf } from './roles/defects-verifier.mjs';
@@ -166,8 +166,6 @@ const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch writes its review and candidates files here. The issue and proposal files are the user's triage
 // documents, so they stay in the stateDir, and the reserve command keeps a copy of each in the launch folder.
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
-// A launch folder holds no earlier launch's file, so only an interrupted attempt of the same launch leaves one there.
-const LAUNCH_REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder, which keeps a copy of the triage documents as they were before it.
 const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}, and launchDir is the folder it prints`;
@@ -357,7 +355,7 @@ const TEMPLATE_FIX_LINE = PROACTIVE ? `a precise instruction for the fixer that 
 // =============================================================================
 const reviewPrompt = (unit, L, site) => reviewPromptOf({
   REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV,
-  POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE,
+  POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
 }, unit, L, site);
 
 const reviewVerifyPrompt = (unit, sources, lensDied) => reviewVerifyPromptOf({
@@ -397,7 +395,7 @@ BE TOKEN-ECONOMICAL: don't restate large files back.`;
 // =============================================================================
 const findPrompt = (lens) => findPromptOf({
   MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix,
-  ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, LAUNCH_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE,
+  ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
 }, lens);
 
 const enhanceVerifyPrompt = (unit) => enhanceVerifyPromptOf({
