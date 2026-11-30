@@ -1,4 +1,4 @@
-// Test runner. `node tests/run.mjs [filter] [--jobs <n>]` — exit 0 green, 1 red. No dependencies, no config.
+// Test runner. `node tests/run.mjs [filter] [--jobs <n>]` — exit 0 green, 1 red. DWFB=none skips the dwfb check.
 // This IS the project's build+test gate: point args.gates.build/test at it when running a workflow
 // against this repo.
 //

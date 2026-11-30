@@ -1,6 +1,7 @@
-// Every engine that writes its records in a launch folder holds its own copy of the launchDirOf check, since
-// an engine cannot import. A copy that drifts would accept a launchDir that another engine rejects, and a
-// launch could then write where an earlier launch did.
+// Each hand-written engine that writes its records in a launch folder holds its own copy of the launchDirOf
+// check. refine-cycle.mjs is built from source and imports it from workflows/shared/launch-dir.mjs, and its
+// built script holds the module's text, the reference here. A copy that drifts would accept a launchDir that
+// another engine rejects, and a launch could then write where an earlier launch did.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT, section, ok } from './harness.mjs';

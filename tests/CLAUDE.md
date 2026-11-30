@@ -10,10 +10,12 @@ Read it before you change an engine, and work §8's steps in order.
 
 ## 1. Fix it in EVERY engine, not the one you found it in
 
-The engines are deliberately standalone copies (#11 does not apply across them — see §5), so a defect in one
-is usually a defect in three. And the review workflow structurally *cannot* see this: each reviewer gets one
-unit, so a sibling's copy of the same bug is invisible to it. Finding the twins is the **operator's** job at
-triage.
+A hand-written engine is a standalone file that keeps its own copy of the code it shares with its siblings
+(#11 does not apply across them, see §5). An engine built from source, refine today, imports that code from
+the modules under `workflows/shared/`. So a defect in one engine is usually a defect in three, and a fix of
+shared code changes the module and each remaining copy. And the review workflow structurally *cannot* see
+this: each reviewer gets one unit, so a sibling's copy of the same bug is invisible to it. Finding the twins
+is the **operator's** job at triage.
 
 **The families** — a fix in one member almost always belongs in the others:
 
@@ -40,8 +42,9 @@ state lives in a ledger (`DISQUALIFIED.md`). decide's chain also finds candidate
 when fixing how one of them hands the earlier files to the next agent, check the other.
 
 **Do it by grep, not memory.** `grep -n "TARGET.repo" workflows/*/*.mjs` finds in seconds what a reviewer
-cannot find at all. Then fix each in its own file with parallel wording — never by extracting a shared
-module (§5).
+cannot find at all. Then fix each hand-written engine in its own file with parallel wording, and fix an
+engine built from source in the `workflows/shared/` module it imports, or in its own source for code it
+alone holds. A hit in a built script is fixed in its source (§5).
 
 ---
 
@@ -211,14 +214,21 @@ against (halt); an unreachable feature does not (flag).
 
 ## 5. Not defects — don't spend review cycles here
 
-- **Duplication between sibling engines.** Deliberate: each is standalone and copyable. Never extract a
-  shared module or import across workflows. (#11 governs *facts*, not code across independent tools.)
-  `role-map-copies.test.mjs` fails when an engine's `roleMap`, its `agentTypeMap` or its two value sets differ
-  from develop's, so change all seven together. `convention-files-copies.test.mjs` fails when refine's
-  or develop's `conventionFilesOf` differs from audit's, so change all three together. `develop.test.mjs`
-  fails when develop's `WRITER_TITLE` or its own copy differs from `tools/plan-edit.mjs`'s, so change all
-  three together. `launch-dir-copies.test.mjs` fails when an engine's `launchDirOf` differs from refine's,
-  so change every copy together.
+- **Duplication between sibling engines.** Deliberate: a hand-written engine is standalone and copyable,
+  so it keeps its own copy of shared code. An engine built from source imports its shared code from the
+  modules under `workflows/shared/` instead. (#11 governs *facts*, not code across independent tools.) A
+  fix of shared code changes the module and each remaining copy. `role-map-copies.test.mjs` fails when a
+  hand-written engine's `roleMap`, its `agentTypeMap` or its two value sets differ from develop's, so change
+  the six copies and `workflows/shared/role-maps.mjs` together. `convention-files-copies.test.mjs` fails
+  when develop's `conventionFilesOf` differs from audit's, so change both copies and
+  `workflows/shared/convention-files.mjs` together. Each of the two skips an engine whose built script binds
+  the compared function from a module scope. `develop.test.mjs` fails when develop's `WRITER_TITLE` or its
+  own copy differs from `tools/plan-edit.mjs`'s, so change all three together. `launch-dir-copies.test.mjs`
+  fails when an engine's `launchDirOf` differs from refine's, which is the text of
+  `workflows/shared/launch-dir.mjs` in refine's built script, so change the module and every copy together.
+  `build-check.test.mjs` fails when a built script differs from its source, so build after each source
+  edit. `shared-exports.test.mjs` fails when a built script holds a module export that no import names and
+  its scope does not read, a binding that no statement reads, or a module scope it cannot read.
   `notes.test.mjs` fails when an engine's exit-survey instruction differs from the test's copy, or when an
   engine calls `agent(` anywhere but inside its `callAgent`, so route every new call site through
   `callAgent` and change all seven instructions together. `relay-guard.test.mjs` fails when an engine's
@@ -280,7 +290,8 @@ against (halt); an unreachable feature does not (flag).
   `node <scratch>/tests/run.mjs <filter>`. For a mutant of the new code, also copy the changed code files
   over the export and apply the mutant to those copies. Never swap files in the working tree for a red run.
 - **Edit engine template text with the Edit tool or a script file written by the Write tool**, never
-  through a Bash command, as `FILE_WRITE_NOTE` in develop-cycle.mjs tells agents. Agents that edited files
+  through a Bash command, as `FILE_WRITE_NOTE` in develop-cycle.mjs tells agents. The text of an engine
+  built from source is edited in its source, never in the built script. Agents that edited files
   through a Bash command or a script it carried lost backslashes, in single quotes too, so the exact-match
   replacement that command feeds then finds nothing. The Edit tool edits only a file the Read tool has read,
   so a Bash `cat` does not unlock it.
@@ -426,14 +437,18 @@ run's agent works in the `target.repo` its prompt names, which stands in for the
    assertion when one ran.
 5. Guard each new agent return for `null` (§3), and make each new exit path park or change nothing (§4).
    Output: the case that exercises each.
-6. (when prompt text changed) Run `node tools/gen-prompts.mjs` and read its snapshot diff for variants the
+6. (when prompt text changed) Build each engine built from source first, with
+   `node <dwfb checkout>/bin/dwfb.js build` run in the repo root. The committed engines are built with dwfb
+   0.0.11. Then run `node tools/gen-prompts.mjs` and read its snapshot diff for variants the
    change was not meant to reach. Then read each changed prompt in `tests/snapshots/<engine>.prompts.md` as
    the agent that receives it reads it, since a constant's new sentence sits beside text the edit did not
    show. It prints each role's largest prompt size beside its budget in `tests/prompt-budgets.json`, and the
    suite fails on a size over its budget. Raise a budget to the printed size only once the growth earns its
    cost. Lower a budget to the printed size when its prompt shrank, since the suite never fails on a size
    under its budget. Output: the variants the change reached, and each budget changed.
-7. (when an engine changed) Run `node tools/gen-flows.mjs`, adding a scenario in
+7. (when an engine changed) Build each engine built from source first, with
+   `node <dwfb checkout>/bin/dwfb.js build` run in the repo root. The committed engines are built with dwfb
+   0.0.11. Then run `node tools/gen-flows.mjs`, adding a scenario in
    `tools/flows/<name>.flow.mjs` for a new agent, guard or terminal state (§7). Output: the updated
    `FLOW.md`.
 8. (when the change affects a map's layout) Run `node tools/render-flows.mjs` (§7). Output: its report with

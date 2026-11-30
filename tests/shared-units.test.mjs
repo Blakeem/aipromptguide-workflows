@@ -1,0 +1,190 @@
+// The shared modules under workflows/shared/ take every engine value as a parameter, so plain Node imports
+// them here and runs each export with no engine around it.
+import { parseArgs, requireRoot, numWith, refuseRetiredArgs } from '../workflows/shared/args.mjs';
+import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../workflows/shared/role-maps.mjs';
+import { norm, absUnder, insideRepo } from '../workflows/shared/paths.mjs';
+import { notesArg, makeCallAgent } from '../workflows/shared/exit-survey.mjs';
+import { launchDirOf } from '../workflows/shared/launch-dir.mjs';
+import { conventionFilesOf } from '../workflows/shared/convention-files.mjs';
+import { section, ok, eq } from './harness.mjs';
+
+/** The message a call throws, or null when it returns. */
+const messageOf = (call) => {
+  try {
+    call();
+    return null;
+  } catch (e) {
+    return e.message;
+  }
+};
+const same = (actual, expected, msg) => eq(JSON.stringify(actual), JSON.stringify(expected), msg);
+
+section('args.mjs: parseArgs');
+{
+  same(parseArgs('{"runId":"r"}'), { runId: 'r' }, 'a JSON string parses');
+  const payload = { runId: 'r' };
+  ok(parseArgs(payload) === payload, 'an object passes through as the same object');
+  eq(parseArgs(undefined), undefined, 'undefined passes through, so the runId guard reports it');
+  const message = messageOf(() => parseArgs('{"runId":'));
+  ok(message?.startsWith('Invalid args JSON ('), `invalid JSON throws the payload message (got ${JSON.stringify(message)})`);
+  ok(message?.endsWith('). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.'), '...naming the fix');
+}
+
+section('args.mjs: requireRoot');
+{
+  eq(messageOf(() => requireRoot({ root: 'E:/state' }, ' Extra.')), null, 'a root passes');
+  eq(messageOf(() => requireRoot({}, ' The engine no longer spawns an agent to auto-detect it.')),
+    'args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory). The engine no longer spawns an agent to auto-detect it.',
+    'a missing root throws with the engine sentence appended');
+  eq(messageOf(() => requireRoot({ root: '' }, '')),
+    'args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory).',
+    'an empty root throws, and an empty extra adds nothing');
+}
+
+section('args.mjs: numWith');
+{
+  const num = numWith('Bad bounds run nothing.');
+  eq(num(undefined, 'maxRounds', 1, 4, 50), 4, 'undefined takes the default');
+  eq(num(null, 'maxRounds', 1, 4, 50), 4, 'null takes the default');
+  eq(num(7.9, 'maxRounds', 1, 4, 50), 7, 'a number in bounds is floored');
+  eq(num(1, 'maxRounds', 1, 4, 50), 1, 'the lower bound is legal');
+  eq(num(50, 'maxRounds', 1, 4, 50), 50, 'the upper bound is legal');
+  eq(num(999_999, 'n', 0, 1), 999_999, 'the default upper bound is 1,000,000');
+  eq(messageOf(() => num(0, 'maxRounds', 1, 4, 50)),
+    'Invalid numeric arg: args.maxRounds must be a number between 1 and 50; got 0. Bad bounds run nothing.', 'below the lower bound throws');
+  eq(messageOf(() => num(51, 'maxRounds', 1, 4, 50)),
+    'Invalid numeric arg: args.maxRounds must be a number between 1 and 50; got 51. Bad bounds run nothing.', 'above the upper bound throws');
+  eq(messageOf(() => num('3', 'maxRounds', 1, 4, 50)),
+    'Invalid numeric arg: args.maxRounds must be a number between 1 and 50; got "3". Bad bounds run nothing.', 'a numeric string is not coerced');
+  eq(messageOf(() => num(Number.NaN, 'n', 0, 1)),
+    'Invalid numeric arg: args.n must be a number between 0 and 1000000; got null. Bad bounds run nothing.', 'NaN throws');
+}
+
+section('args.mjs: refuseRetiredArgs');
+{
+  const retired = { priorRounds: 'each launch counts its rounds from 1' };
+  eq(messageOf(() => refuseRetiredArgs({ runId: 'r' }, retired)), null, 'a payload with no retired arg passes');
+  eq(messageOf(() => refuseRetiredArgs({ priorRounds: 2 }, retired)),
+    'Retired arg: args.priorRounds is retired, since each launch counts its rounds from 1. Drop it and relaunch. Got priorRounds 2.',
+    'a retired arg throws with its replacement');
+  eq(messageOf(() => refuseRetiredArgs({ priorRounds: null }, retired)),
+    'Retired arg: args.priorRounds is retired, since each launch counts its rounds from 1. Drop it and relaunch. Got priorRounds null.',
+    'a retired arg set to null still throws');
+}
+
+section('role-maps.mjs: value sets');
+{
+  same([...VALID_MODELS], ['opus', 'sonnet', 'haiku', 'fable'], 'VALID_MODELS');
+  same([...VALID_EFFORTS], ['low', 'medium', 'high', 'xhigh', 'max'], 'VALID_EFFORTS');
+  eq(DEFAULT_EFFORT, 'high', 'DEFAULT_EFFORT');
+}
+
+section('role-maps.mjs: roleMap');
+{
+  const keys = ['critic', 'editor'];
+  same(roleMap(keys, 'models', undefined, VALID_MODELS), {}, 'undefined maps nothing');
+  same(roleMap(keys, 'models', { critic: 'sonnet' }, VALID_MODELS), { critic: 'sonnet' }, 'a legal map passes');
+  for (const value of [null, [], 'opus']) {
+    eq(messageOf(() => roleMap(keys, 'models', value, VALID_MODELS)),
+      `Invalid role map: args.models must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`,
+      `${JSON.stringify(value)} is not a role map`);
+  }
+  eq(messageOf(() => roleMap(keys, 'models', { judge: 'opus' }, VALID_MODELS)),
+    'Unknown role key in a role map: args.models names "judge", and the role keys are critic | editor.', 'an unknown key throws with the keys passed');
+  eq(messageOf(() => roleMap(keys, 'efforts', { editor: 'huge' }, VALID_EFFORTS)),
+    'Illegal role value in a role map: args.efforts.editor is "huge", and it must be one of low | medium | high | xhigh | max.', 'an illegal value throws');
+}
+
+section('role-maps.mjs: agentTypeMap');
+{
+  const keys = ['critic', 'editor'];
+  same(agentTypeMap(undefined, keys), {}, 'undefined maps nothing');
+  same(agentTypeMap({ editor: 'my-editor' }, keys), { editor: 'my-editor' }, 'a named subagent type passes');
+  for (const value of [null, ['critic'], { judge: 'x' }, { critic: ' ' }, { critic: 3 }]) {
+    eq(messageOf(() => agentTypeMap(value, keys)),
+      `Invalid agentTypes arg: args.agentTypes must map a role key (critic | editor) to a subagent type name; got ${JSON.stringify(value)}.`,
+      `${JSON.stringify(value)} throws`);
+  }
+}
+
+section('role-maps.mjs: roleOptsOf');
+{
+  const roleOpts = roleOptsOf({ critic: 'opus' }, { critic: 'high' }, { critic: 'my-critic' });
+  same(roleOpts('critic', { label: 'c' }), { model: 'opus', effort: 'high', agentType: 'my-critic', label: 'c' }, 'a role with an agent type');
+  same(roleOptsOf({ editor: 'sonnet' }, { editor: 'low' }, {})('editor'), { model: 'sonnet', effort: 'low' }, 'a role with no agent type and no extra');
+}
+
+section('paths.mjs');
+{
+  eq(norm('E:\\state\\runs\\'), 'E:/state/runs', 'norm turns backslashes to slashes and drops a trailing slash');
+  eq(norm('/a//'), '/a', 'norm drops every trailing slash');
+  eq(absUnder('E:/root', 'runs/x'), 'E:/root/runs/x', 'a relative path resolves under root');
+  eq(absUnder('E:/root', 'D:\\plan.md'), 'D:/plan.md', 'a drive path stays');
+  eq(absUnder('E:/root', '/srv/plan.md'), '/srv/plan.md', 'a POSIX absolute path stays');
+  eq(absUnder('', 'runs/x'), 'runs/x', 'an empty root leaves a relative path relative');
+  ok(insideRepo('E:/repo', 'E:/repo'), 'the repo itself is inside');
+  ok(insideRepo('E:/repo', 'e:/Repo/x'), 'a drive path in another case is inside');
+  ok(!insideRepo('E:/repo', 'E:/repo-state/x'), 'a sibling that shares the prefix is outside');
+  ok(!insideRepo('/home/repo', '/home/Repo/x'), 'a POSIX path in another case is outside');
+  ok(insideRepo('//host/share/repo', '//HOST/share/repo/x'), 'a UNC path in another case is inside');
+}
+
+section('exit-survey.mjs: notesArg');
+{
+  eq(notesArg(undefined), null, 'undefined means no survey');
+  same(notesArg({ dir: ' E:\\notes\\ ', survey: '/tools/EXIT-SURVEY.md' }), { dir: 'E:/notes', survey: '/tools/EXIT-SURVEY.md' }, 'absolute paths pass, trimmed and normalized');
+  for (const value of [null, [], { dir: 'notes', survey: '/s.md' }, { dir: '/n' }]) {
+    eq(messageOf(() => notesArg(value)),
+      `Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`,
+      `${JSON.stringify(value)} throws`);
+  }
+}
+
+section('exit-survey.mjs: makeCallAgent');
+{
+  const calls = [];
+  globalThis.agent = (prompt, opts) => { calls.push({ prompt, opts }); return 'returned'; };
+  try {
+    const opts = { label: 'Plan Critic r1' };
+    eq(makeCallAgent(null)('Do the task.', opts), 'returned', 'the call returns what agent returns');
+    eq(calls[0].prompt, 'Do the task.', 'with no notes the prompt is unchanged');
+    ok(calls[0].opts === opts, '...and the options pass through');
+    makeCallAgent({ dir: 'E:/notes', survey: 'E:/tools/EXIT-SURVEY.md' })('Do the task.', opts);
+    ok(calls[1].prompt.startsWith('Do the task.\n\nEXIT SURVEY: before your final return, read E:/tools/EXIT-SURVEY.md and append your answers to E:/notes/plan-critic-r1.md in the format it names,'),
+      'with notes the survey names the answers file of the label');
+    makeCallAgent({ dir: 'E:/notes', survey: 'E:/s.md' })('Do the task.');
+    ok(calls[2].prompt.includes('append your answers to E:/notes/agent.md in'), 'a call with no label answers in agent.md');
+  } finally {
+    delete globalThis.agent;
+  }
+}
+
+section('launch-dir.mjs: launchDirOf');
+{
+  eq(launchDirOf('E:/state/launch-3', 'E:/state'), 'E:/state/launch-3', 'a launch folder of the stateDir passes');
+  eq(launchDirOf(' e:\\State\\launch-1\\ ', 'E:/state'), 'e:/State/launch-1', 'another spelling and case of a drive path passes, normalized');
+  eq(launchDirOf('E:/a/../state/./launch-2', 'E:/state'), 'E:/a/../state/./launch-2', 'dot segments resolve before the comparison');
+  for (const value of [undefined, '', '  ', 3]) {
+    eq(messageOf(() => launchDirOf(value, 'E:/state')),
+      `Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`,
+      `${JSON.stringify(value)} is missing`);
+  }
+  for (const value of ['launch-1', 'E:/other/launch-1', 'E:/state/launch-0', 'E:/state/run-1', '/state/launch-1']) {
+    eq(messageOf(() => launchDirOf(value, 'E:/state')),
+      `Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir E:/state, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`,
+      `${JSON.stringify(value)} is invalid`);
+  }
+  ok(messageOf(() => launchDirOf('/State/launch-1', '/state'))?.startsWith('Invalid args.launchDir:'), 'a POSIX path in another case is invalid');
+}
+
+section('convention-files.mjs: conventionFilesOf');
+{
+  same(conventionFilesOf(undefined, 'E:/repo'), [], 'undefined names no file');
+  same(conventionFilesOf(['CLAUDE.md', ' docs\\STYLE.md ', 'D:/x/AGENTS.md', '/etc/rules.md'], 'E:/repo'),
+    ['E:/repo/CLAUDE.md', 'E:/repo/docs/STYLE.md', 'D:/x/AGENTS.md', '/etc/rules.md'], 'a relative path resolves under the repo and an absolute one stays');
+  for (const value of ['CLAUDE.md', [''], ['a', 2], null]) {
+    eq(messageOf(() => conventionFilesOf(value, 'E:/repo')),
+      `Invalid args.conventionFiles: it must be an array of file paths, each absolute or relative to target.repo; got ${JSON.stringify(value)}.`,
+      `${JSON.stringify(value)} throws`);
+  }
+}

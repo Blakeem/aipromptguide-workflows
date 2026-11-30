@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ENGINES, REPO_ROOT, section, ok, throwsWith } from './harness.mjs';
+import { ENGINES, REPO_ROOT, maskNonCode, section, ok, throwsWith } from './harness.mjs';
 
 section('every engine parses under the harness contract');
 for (const rel of ENGINES) {
@@ -206,38 +206,6 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   // code that is a schema declaration made of prose — and a prompt that merely NAMES a field ("report it
   // as baseline_dirty_files") is exactly the theater being hunted, never proof of a consumer. Template
   // INTERPOLATIONS stay code: `${pk.notes}` in a log line is a real read.
-  const maskNonCode = (src) => {
-    const out = src.split('');
-    const stack = [];
-    const blank = (a, b) => { for (let k = a; k < b && k < out.length; k++) if (out[k] !== '\n') out[k] = ' '; };
-    const prevSig = (at) => { let k = at - 1; while (k >= 0 && /\s/.test(src[k])) k--; return k >= 0 ? src[k] : ''; };
-    let i = 0;
-    while (i < src.length) {
-      const top = stack[stack.length - 1];
-      const ch = src[i];
-      if (top === 'line') { if (ch === '\n') stack.pop(); else out[i] = ' '; i++; continue; }
-      if (top === 'block') { if (ch === '*' && src[i + 1] === '/') { blank(i, i + 2); stack.pop(); i += 2; continue; } if (ch !== '\n') out[i] = ' '; i++; continue; }
-      if (top === "'" || top === '"' || top === '`' || top === 'regex' || top === 'class') {
-        if (ch === '\\') { blank(i, i + 2); i += 2; continue; }                                  // escape: consume the pair
-        if (top === '`' && ch === '$' && src[i + 1] === '{') { stack.push('code'); blank(i, i + 2); i += 2; continue; }
-        if (top === 'regex' && ch === '[') { stack.push('class'); out[i] = ' '; i++; continue; }  // a / inside [...] is literal
-        const closer = top === 'regex' ? '/' : top === 'class' ? ']' : top;
-        if (ch === closer) { stack.pop(); out[i] = ' '; i++; continue; }
-        if (ch !== '\n') out[i] = ' ';
-        i++; continue;
-      }
-      if (ch === '/' && src[i + 1] === '/') { stack.push('line'); blank(i, i + 2); i += 2; continue; }
-      if (ch === '/' && src[i + 1] === '*') { stack.push('block'); blank(i, i + 2); i += 2; continue; }
-      // Regex-vs-division: a `/` opens a literal only where a value cannot already have ended. Without
-      // this, `.replace(/\\/g, '/')` leaves an unbalanced quote and the rest of the file reads as string.
-      if (ch === '/' && !/[\w)\]$]/.test(prevSig(i))) { stack.push('regex'); out[i] = ' '; i++; continue; }
-      if (ch === "'" || ch === '"' || ch === '`') { stack.push(ch); out[i] = ' '; i++; continue; }
-      if (ch === '}' && top === 'code') { stack.pop(); out[i] = ' '; i++; continue; }             // closes a ${…}
-      i++;
-    }
-    return out.join('');
-  };
-
   const endOfStatement = (masked, from) => {
     let depth = 0;
     for (let i = from; i < masked.length; i++) {

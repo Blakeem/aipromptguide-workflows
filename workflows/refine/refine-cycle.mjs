@@ -8,103 +8,56 @@ export const meta = {
   ],
 };
 // Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
-
-// =============================================================================
-// Config - everything plan-specific arrives via args so the engine stays general.
-// Refine is a CONVERGENCE workflow over a PLAN FILE: it produces an edited plan, not code - nothing is
-// built, staged or committed, and there are no gates args. It is a member of the non-blind review-loop
-// family with investigate-cycle: the critic MUST see the plan and the repo to judge them, so #3's
-// blindness does not apply here.
-// What makes THIS loop converge is four things together: the
-// DEFECT BAR (the critic judges only whether the plan's text is correct, and what the plan does not say
-// is never a gap), the severity FLOOR (below-floor findings are recorded, not folded), the DISMISSAL
-// ledger (a declined gap stays declined), and the minimal-fold EDITOR (it may change only what a gap
-// names). Remove any one and the plan grows every round instead of settling.
-// =============================================================================
+// ../../shared/args.mjs
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
-let A;
-try {
-  A = typeof args === 'string' ? JSON.parse(args) : args;
-} catch (e) {
-  throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
-}
-if (!A || !A.runId) {
-  throw new Error('args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }; got typeof=' + (typeof args));
-}
-// `root` is REQUIRED setup the main agent supplies (#4 - no in-engine "find my cwd" agent). It is the
-// absolute path the run-state dir hangs off, normally the workflow tool's own directory.
-if (!A.root) {
-  throw new Error('args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory). The engine no longer spawns an agent to auto-detect it.');
-}
-// The plan file is the whole subject of this loop - the critic reads it and the editor rewrites it - so
-// there is no inline plan and no default. An omitted path would spawn an opus critic against nothing and
-// return a plausible clean round for a plan it never saw.
-if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
-  throw new Error('args.planPath is required: pass the ABSOLUTE path to the plan FILE this loop converges. There is no inline plan and no default - both roles read that one file and the editor rewrites it, so an omitted path would critique nothing and report a clean plan.');
-}
-// `target.repo` is REQUIRED and has NO default. `abs()` resolves a relative path against ROOT, i.e. the
-// workflow tool's own directory - so a fallback would have the critic grep THIS repo and clear a plan it
-// never checked against the code it is about.
-if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
-  throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo the plan builds in. There is no default - the critic verifies every block against real code, and an omitted repo would resolve to this workflow tool\'s own directory and clear a plan it never checked.');
-}
-
-const RUN_ID      = A.runId;
-const TARGET      = A.target ?? {};                         // { repo, lang, framework }
-const REFERENCE   = A.reference ?? '';                      // optional: a completed example the plan should mirror
-const CONVENTIONS = A.conventions ?? '(none supplied - infer from the surrounding code)';
-
+const parseArgs = (raw) => {
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
+  }
+};
+// `extra` is the sentence an engine adds to the message, or the empty text.
+const requireRoot = (A, extra) => {
+  if (!A.root) {
+    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
+  }
+};
 // Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
-// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
-const num = (v, name, min, dflt, max = 1_000_000) => {
+// `consequence` is the sentence that names what a bad bound does in the engine.
+const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
   if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. It is not coerced - an arg that absorbs garbage runs zero rounds, and the run reports that as an ordinary exit.`);
+    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
   return Math.floor(v);
 };
-const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 4, 50);    // this launch's critic rounds, the last a confirm round no editor follows
-
 // Retired args throw, never ignored: an old payload would otherwise run a launch its operator never chose.
-const RETIRED_ARGS = {
-  priorRounds: 'each launch counts its rounds from 1 and writes its critique files in its own launch folder, so pass args.launchDir, the folder that `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints',
-};
-for (const [name, replacement] of Object.entries(RETIRED_ARGS)) {
-  if (A[name] !== undefined) {
-    throw new Error(`Retired arg: args.${name} is retired, since ${replacement}. Drop it and relaunch. Got ${name} ${JSON.stringify(A[name])}.`);
+const refuseRetiredArgs = (A, retired) => {
+  for (const [name, replacement] of Object.entries(retired)) {
+    if (A[name] !== undefined) {
+      throw new Error(`Retired arg: args.${name} is retired, since ${replacement}. Drop it and relaunch. Got ${name} ${JSON.stringify(A[name])}.`);
+    }
   }
-}
-
-// THE SEVERITY FLOOR - which grades COUNT as gaps. Below-floor findings are written only in the converged
-// round (an FYI section of the critique file) and are excluded from gap_count, so they neither drive a fold
-// nor keep the loop alive. A typed illegal value must THROW: a floor that coerces silently changes what "clean" means.
-const VALID_SEVERITY = ['blocking', 'major', 'minor'];
-if (A.critiqueSeverity != null && !VALID_SEVERITY.includes(A.critiqueSeverity)) {
-  throw new Error(`Invalid severity floor: args.critiqueSeverity must be blocking | major | minor; got ${JSON.stringify(A.critiqueSeverity)}. It decides which gaps COUNT and which are demoted to the critique file's FYI section, so it must never coerce.`);
-}
-const SEVERITY      = A.critiqueSeverity ?? 'major';
-const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
-const COUNTED       = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
-const BELOW         = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
-
-// Per-role model tiers + OPTIONAL custom subagent types. Both roles are opus: the critic judges a spec
-// against a whole repo, and the editor rewrites the file every later agent builds from.
-const ROLE_KEYS = ['critic', 'editor'];
+};
+return { __proto__: null, numWith, parseArgs, refuseRetiredArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/role-maps.mjs
+const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
 const VALID_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 const DEFAULT_EFFORT = 'high';
-// Copy of develop's roleMap, since an engine cannot import: a test pins the copies equal.
 // Static lead clauses: gen-flows labels each throw node from them.
-const roleMap = (name, value, legal) => {
+const roleMap = (keys, name, value, legal) => {
   if (value === undefined) return {};
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`Invalid role map: args.${name} must be an object that maps a role key to a value; got ${JSON.stringify(value)}.`);
   }
   const entries = Object.entries(value);
   for (const [role, setting] of entries) {
-    if (!ROLE_KEYS.includes(role)) {
-      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${ROLE_KEYS.join(' | ')}.`);
+    if (!keys.includes(role)) {
+      throw new Error(`Unknown role key in a role map: args.${name} names ${JSON.stringify(role)}, and the role keys are ${keys.join(' | ')}.`);
     }
     if (!legal.has(setting)) {
       throw new Error(`Illegal role value in a role map: args.${name}.${role} is ${JSON.stringify(setting)}, and it must be one of ${[...legal].join(' | ')}.`);
@@ -112,10 +65,8 @@ const roleMap = (name, value, legal) => {
   }
   return Object.fromEntries(entries);
 };
-const M  = { critic: 'opus', editor: 'opus', ...roleMap('models', A.models, VALID_MODELS) };
-const EF = { critic: DEFAULT_EFFORT, editor: DEFAULT_EFFORT, ...roleMap('efforts', A.efforts, VALID_EFFORTS) };
 // agentTypes values name subagents in the caller's registry, so only the keys have a fixed set. A key
-// outside them must throw, or its subagent is dropped without a word. A test pins the copies equal.
+// outside them must throw, or its subagent is dropped without a word.
 const agentTypeMap = (value, keys) => {
   if (value === undefined) return {};
   const entries = (value !== null && typeof value === 'object' && !Array.isArray(value)) ? Object.entries(value) : null;
@@ -125,13 +76,25 @@ const agentTypeMap = (value, keys) => {
   }
   return Object.fromEntries(entries);
 };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
-log(`refine: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
+// Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
+// A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
+const pathKey = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
+const insideRepo = (repo, p) => {
+  const path = pathKey(p);
+  const root = pathKey(repo);
+  return path === root || path.startsWith(`${root}/`);
+};
+return { __proto__: null, absUnder, insideRepo, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/exit-survey.mjs
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
 
-const ROOT        = String(A.root).replace(/\\/g, '/').replace(/\/+$/, '');
-const norm        = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const abs         = (p) => { const n = norm(p); return (ROOT && !/^([a-zA-Z]:)?\//.test(n)) ? `${ROOT}/${n}` : n; };
 // args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
 const notesArg = (value) => {
   if (value === undefined) return null;
@@ -142,35 +105,26 @@ const notesArg = (value) => {
   }
   return { dir: norm(value.dir.trim()), survey: norm(value.survey.trim()) };
 };
-const NOTES = notesArg(A.notes);
-const notesFile = (label) => `${NOTES.dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
-// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = (prompt, opts) => agent(NOTES
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${NOTES.survey} and append your answers to ${notesFile(opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
+const makeCallAgent = (notes) => (prompt, opts) => agent(notes
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
   : prompt, opts);
+return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/convention-files.mjs
+const __dwfb_shared_convention_files_mjs_e31222a6 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+;
 
-const REPO        = abs(TARGET.repo);
-// `conventions` is a distilled index, so both roles also read the target's own instruction files in full.
-// Copy of audit.mjs's conventionFilesOf, since an engine cannot import: a test pins the copies equal.
 // Static lead clause: gen-flows labels the throw node from it.
-const conventionFilesOf = (value) => {
+const conventionFilesOf = (value, repo) => {
   if (value === undefined) return [];
   if (!Array.isArray(value) || !value.every((p) => typeof p === 'string' && p.trim())) {
     throw new Error(`Invalid args.conventionFiles: it must be an array of file paths, each absolute or relative to target.repo; got ${JSON.stringify(value)}.`);
   }
-  return value.map((p) => { const n = norm(p.trim()); return /^([a-zA-Z]:)?\//.test(n) ? n : `${REPO}/${n}`; });
+  return value.map((p) => { const n = norm(p.trim()); return /^([a-zA-Z]:)?\//.test(n) ? n : `${repo}/${n}`; });
 };
-const CONVENTION_FILES = conventionFilesOf(A.conventionFiles);
-const PLAN_PATH   = abs(A.planPath);
-const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
-// The `-refine` suffix is the MECHANISM that keeps this loop's state out of develop-cycle's. The house
-// convention reuses ONE runId across a plan's runs, and the sibling default is `runs/<runId>` - so both
-// engines would compute the IDENTICAL directory, putting plan-critique files (which quote plan content
-// verbatim) one `ls` away from develop's BLIND quality reviewer, whose blindness is a property of
-// placement and nothing else (#3). args.stateDir still overrides: an operator who merges them is choosing
-// that, rather than inheriting it from a shared runId.
-const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
-// Copy of the launch folder check each engine with a launch folder holds, since an engine cannot import: a test pins the copies equal.
+return { __proto__: null, conventionFilesOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-dir.mjs
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -195,6 +149,102 @@ const launchDirOf = (value, stateDir) => {
   }
   return dir;
 };
+return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240;
+
+;
+;
+;
+;
+;
+;
+
+// =============================================================================
+// Config - everything plan-specific arrives via args so the engine stays general.
+// Refine is a CONVERGENCE workflow over a PLAN FILE: it produces an edited plan, not code - nothing is
+// built, staged or committed, and there are no gates args. It is a member of the non-blind review-loop
+// family with investigate-cycle: the critic MUST see the plan and the repo to judge them, so #3's
+// blindness does not apply here.
+// What makes THIS loop converge is four things together: the
+// DEFECT BAR (the critic judges only whether the plan's text is correct, and what the plan does not say
+// is never a gap), the severity FLOOR (below-floor findings are recorded, not folded), the DISMISSAL
+// ledger (a declined gap stays declined), and the minimal-fold EDITOR (it may change only what a gap
+// names). Remove any one and the plan grows every round instead of settling.
+// =============================================================================
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
+if (!A || !A.runId) {
+  throw new Error('args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }; got typeof=' + (typeof args));
+}
+// `root` is REQUIRED setup the main agent supplies (#4 - no in-engine "find my cwd" agent). It is the
+// absolute path the run-state dir hangs off, normally the workflow tool's own directory.
+requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
+// The plan file is the whole subject of this loop - the critic reads it and the editor rewrites it - so
+// there is no inline plan and no default. An omitted path would spawn an opus critic against nothing and
+// return a plausible clean round for a plan it never saw.
+if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
+  throw new Error('args.planPath is required: pass the ABSOLUTE path to the plan FILE this loop converges. There is no inline plan and no default - both roles read that one file and the editor rewrites it, so an omitted path would critique nothing and report a clean plan.');
+}
+// `target.repo` is REQUIRED and has NO default. `abs()` resolves a relative path against ROOT, i.e. the
+// workflow tool's own directory - so a fallback would have the critic grep THIS repo and clear a plan it
+// never checked against the code it is about.
+if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
+  throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo the plan builds in. There is no default - the critic verifies every block against real code, and an omitted repo would resolve to this workflow tool\'s own directory and clear a plan it never checked.');
+}
+
+const RUN_ID      = A.runId;
+const TARGET      = A.target ?? {};                         // { repo, lang, framework }
+const REFERENCE   = A.reference ?? '';                      // optional: a completed example the plan should mirror
+const CONVENTIONS = A.conventions ?? '(none supplied - infer from the surrounding code)';
+
+// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
+const num = numWith('It is not coerced - an arg that absorbs garbage runs zero rounds, and the run reports that as an ordinary exit.');
+const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 4, 50);    // this launch's critic rounds, the last a confirm round no editor follows
+
+const RETIRED_ARGS = {
+  priorRounds: 'each launch counts its rounds from 1 and writes its critique files in its own launch folder, so pass args.launchDir, the folder that `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints',
+};
+refuseRetiredArgs(A, RETIRED_ARGS);
+
+// THE SEVERITY FLOOR - which grades COUNT as gaps. Below-floor findings are written only in the converged
+// round (an FYI section of the critique file) and are excluded from gap_count, so they neither drive a fold
+// nor keep the loop alive. A typed illegal value must THROW: a floor that coerces silently changes what "clean" means.
+const VALID_SEVERITY = ['blocking', 'major', 'minor'];
+if (A.critiqueSeverity != null && !VALID_SEVERITY.includes(A.critiqueSeverity)) {
+  throw new Error(`Invalid severity floor: args.critiqueSeverity must be blocking | major | minor; got ${JSON.stringify(A.critiqueSeverity)}. It decides which gaps COUNT and which are demoted to the critique file's FYI section, so it must never coerce.`);
+}
+const SEVERITY      = A.critiqueSeverity ?? 'major';
+const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
+const COUNTED       = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
+const BELOW         = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
+
+// Per-role model tiers + OPTIONAL custom subagent types. Both roles are opus: the critic judges a spec
+// against a whole repo, and the editor rewrites the file every later agent builds from.
+const ROLE_KEYS = ['critic', 'editor'];
+const M  = { critic: 'opus', editor: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { critic: DEFAULT_EFFORT, editor: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
+const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
+const roleOpts = roleOptsOf(M, EF, AT);
+log(`refine: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+
+const ROOT        = norm(A.root);
+const abs         = (p) => absUnder(ROOT, p);
+const NOTES = notesArg(A.notes);
+// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
+const callAgent = makeCallAgent(NOTES);
+
+const REPO        = abs(TARGET.repo);
+// `conventions` is a distilled index, so both roles also read the target's own instruction files in full.
+const CONVENTION_FILES = conventionFilesOf(A.conventionFiles, REPO);
+const PLAN_PATH   = abs(A.planPath);
+const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
+// The `-refine` suffix is the MECHANISM that keeps this loop's state out of develop-cycle's. The house
+// convention reuses ONE runId across a plan's runs, and the sibling default is `runs/<runId>` - so both
+// engines would compute the IDENTICAL directory, putting plan-critique files (which quote plan content
+// verbatim) one `ls` away from develop's BLIND quality reviewer, whose blindness is a property of
+// placement and nothing else (#3). args.stateDir still overrides: an operator who merges them is choosing
+// that, rather than inheriting it from a shared runId.
+const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch beside each round in NEEDS-USER.md
 // An INSTALLED plugin keeps run-state (ROOT) in its data dir and tools/ in its versioned cache, so no path
@@ -210,26 +260,17 @@ const critiqueFile = (r) => `${LAUNCH_DIR}/plan-critique-${r}.md`;  // one per r
 const DISMISSED    = `${STATE_DIR}/DISMISSED-PLAN.md`;              // the editor's declined gaps, one line each, kept across launches
 const NEEDS_USER   = `${STATE_DIR}/NEEDS-USER.md`;                  // questions in full, kept across launches; ends the run needs-answers
 
-// Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
-// A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
-const pathKey     = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
-const insideRepo  = (p) => {
-  const path = pathKey(p);
-  const repo = pathKey(REPO);
-  return path === repo || path.startsWith(`${repo}/`);
-};
-
 // Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
 // the target repo: develop-cycle's blind quality reviewer runs against that repo's tree later, and either
 // one inside it is a route to the spec. WARN rather than throw, matching the build engines' precedent - a
 // mid-flight throw strands a run the operator may still want, and the loud line names the correction.
-if (insideRepo(STATE_DIR)) {
+if (insideRepo(REPO, STATE_DIR)) {
   log(`⚠ run-state (${STATE_DIR}) is INSIDE the target repo - the critique files quote plan content, and develop-cycle's blind quality reviewer could reach them through the repo tree. Point args.root back at your run-state base - the checkout, or the plugin data dir the skill resolved - never the plugin install dir (see CLAUDE.md).`);
 }
-if (insideRepo(PLAN_PATH)) {
+if (insideRepo(REPO, PLAN_PATH)) {
   log(`⚠ plan file (${PLAN_PATH}) resolves inside the target repo - that puts the SPEC where a blind reviewer can read it straight out of the repo tree, and where the diff/park machinery could sweep it. Move the plan under ${ROOT}/plans/ (any path outside ${REPO}) and pass THAT absolute path.`);
 }
-if (NOTES && insideRepo(NOTES.dir)) {
+if (NOTES && insideRepo(REPO, NOTES.dir)) {
   throw new Error(`args.notes.dir is inside the target repo. Every agent appends its survey answers there, so the critic could read those files as part of the repo it checks the plan against, and a later develop run would see them in its unstaged diff. Got ${NOTES.dir}, inside ${REPO}. Pass a folder outside the target repo, such as <root>/runs/<runId>-notes.`);
 }
 

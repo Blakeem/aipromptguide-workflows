@@ -207,7 +207,8 @@ editor`, and `nextStep` names the launch and round whose entries at the end of t
 
 ## 5. Args reference
 
-Full schema + defaults: the Config block atop `refine-cycle.mjs` (the canonical source).
+Full schema + defaults: the Config block atop `workflows/refine/src/entry.js` (the canonical source, which
+dwfb builds into `refine-cycle.mjs`).
 - **Required:** `runId` · `root` · `planPath` (absolute; no inline plan, no default — an omitted
   path would critique nothing and report a clean plan) · `target.repo` (**throws** if missing — the
   critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that the check
