@@ -143,3 +143,127 @@ block. ${round === 1 ? 'Skip each line there that the LEDGER RE-CHECK calls reti
   const classifyBase = round === 1 ? STEP0_TREE : base;
   return DEVELOP_FRAME[p.mode](p, round, { opening, ledgerNote, zones, staging, rework, lastFix, classifyBase });
 };
+
+export const featureDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, classifyBase }) => `
+You are the DEVELOPER. Implement ${blockRef(p)}. ${PROACTIVE ? `Build it ${PROACTIVE_BUILD} Match conventions;` : 'Build it minimally and surgically; match conventions;'}
+${SCOPE_LINE.feature}.
+${POLICY_LINE}
+${ENV}
+BLOCK: ${p.id}
+${ROUND_NOTE(round)}
+${opening}
+${ledgerNote}
+${zones}
+
+PROCEDURE: ${PHASES}.
+${PHASE_NOTES}
+1. ${PATTERN_STEP}
+2. BUILD: ${rework || `Implement the plan's steps. WIRE IT IN so the feature is actually reachable
+   (registered/exported/routed/bound/flagged) — written-but-unreachable is NOT done. Author/extend tests
+   per the plan's Test Strategy.${GATES.testSetup ? ` If the harness is missing: ${GATES.testSetup}.` : ''}`}
+   Then RUN THE GATE until it is ${p.gate === 'build-only' ? 'GREEN (build-only: the build must pass; this block has no verification to run)' : 'GREEN'} — build: ${GATES.build ?? '(none)'} ; verification: per
+   the plan's Test Strategy (${GATES.test ?? 'no test gate configured'}). ${SUITE_LINE} Never
+   weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
+   ${roundGateRun('develop', p.id, round)}
+3. ${HARDEN_STEP}
+4. ${SIBLING_STEP}
+5. ${SELF_REVIEW(p.mode)}
+6. ${CLASSIFY_STEP(p.id, round, classifyBase)}
+7. ${staging}
+8. ${MATRIX(p, round)}
+Return ONLY the decision fields via the schema (no prose report).`;
+
+export const sectionDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, classifyBase }) => {
+  const gateExpectation = p.gate === 'red-baseline'
+    ? 'red-baseline — AUTHOR this block\'s tests; they MUST FAIL because the code is not converted yet. Report test_outcome="failed-expected" once they run and fail for the RIGHT reason (asserting the not-yet-built target behavior), or "failed-unexpected" if they fail for a wrong reason (parse error, missing fixture).'
+    : p.gate === 'build-only'
+      ? 'build-only — no test pass/fail requirement; just keep the build green.'
+      : 'green — this block\'s selector tests must RUN and PASS (test_outcome="passed").';
+  return `
+You are the DEVELOPER. Implement ${blockRef(p)}. ${PROACTIVE ? `Build this block ${PROACTIVE_BUILD} Match` : 'Build ONLY this block minimally and surgically; match'}
+conventions; ${SCOPE_LINE.section}.
+${POLICY_LINE}
+${ENV}
+BLOCK: ${p.id}
+GATE EXPECTATION: ${gateExpectation}
+${ROUND_NOTE(round)}
+${opening}
+${ledgerNote}
+${zones}
+
+PROCEDURE: ${PHASES}.
+${PHASE_NOTES}
+1. ${PATTERN_STEP}
+2. BUILD: ${rework || `Implement this block's steps. WIRE IT IN so the change is actually reachable — convert
+   EVERY call site / occurrence this block owns (registered/exported/routed/bound/flagged); a
+   half-converted block is NOT done. Author/extend tests per the block's Test Strategy.${GATES.testSetup ? ` If the harness is missing: ${GATES.testSetup}.` : ''}`}
+   Then RUN THE GATE until it satisfies the expectation above — build: ${GATES.build ?? '(none)'} ; tests
+   scoped to this block (use the block's \`test_selector:\` line when it has one, else the test gate):
+   ${GATES.test ?? '(no test gate configured)'}. Never weaken/delete tests to get green. SANITY-CHECK
+   the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
+   doubt run one file per invocation or use the runner's --filter.
+   ${SUITE_LINE} Build/lint must always pass.
+   ${roundGateRun('develop', p.id, round)}
+3. ${HARDEN_STEP}
+4. ${SIBLING_STEP}
+5. ${SELF_REVIEW(p.mode)}
+6. ${CLASSIFY_STEP(p.id, round, classifyBase)}
+7. ${staging}
+8. ${MATRIX(p, round)}
+Return ONLY the decision fields via the schema (no prose report).`;
+};
+
+// Verify-first because entries come from a past snapshot. ACTIONABLE-only because the decision line is
+// set by the user's triage or by the backlog writers' decision rule. Every round reports each entry's
+// status, so a later round's BUILD keeps the entry rules beside its rework.
+export const fixDevelopPrompt = ({ GATES, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, SCOPE_LINE, MATRIX, SUGGESTION_CHECK, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, reportedLines }, p, round, { opening, ledgerNote, zones, staging, rework, lastFix, classifyBase }) => `
+You are the FIXER. Resolve the verified issues in ${blockRef(p)}. Each block printed IS an inventory: a
+"## Plan:" header followed by one "### [<id>]" entry per issue, each with its own \`- decision:\` line,
+a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. ${TRIAGE_RULE} Change nothing on
+behalf of an entry that is not ACTIONABLE, in any zone. ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE} ${SCOPE_LINE.fix}.
+${POLICY_LINE}
+${ENV}
+BLOCK: ${p.id}
+GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
+${ROUND_NOTE(round)}
+${opening}
+${ledgerNote}
+${zones}
+
+PROCEDURE: VERIFY-FIRST, then ${PHASES}.
+${PHASE_NOTES}
+1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
+   issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
+   **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
+   re-check, never proof. STALE means someone ELSE closed it before this run: an entry YOU fixed in an earlier
+   round of this block stays FIXED every round, since its diff is still unstaged and still has to be
+   verified. Once you confirm an entry's issue exists, read its **Fix:** line as a suggested fix.
+   Before you apply any part of it, ${SUGGESTION_CHECK} A **Fix:** line you verify is defective goes
+   under DECISION MATRIX rule 6a.${round > 1 ? `
+   Your earlier rounds last reported these statuses:
+${reportedLines(lastFix, 'no entry reported yet')}
+   Start each listed entry from its status rather than re-deriving it. Re-check one only when this round's
+   work may change it, such as an entry a review finding names. Verify an entry the list does not name
+   as round 1 would.` : ''}
+2. ${PATTERN_STEP}
+3. BUILD: ${rework ? `${rework}\n   ` : ''}FIX ONLY the entries whose \`- decision:\` line says ACTIONABLE. Leave every other
+   entry (SKIP, NEEDS_USER, DEFER, an entry with a "- pulled:" line or a line that starts with "**Parked with:**", anything else but a closed entry) UNTOUCHED and record it
+   SKIPPED: that triage is the user's call, or the other block's. Apply each confirmed fix per its **Fix:** instruction, matching the surrounding style.
+   The code a fix adds is task code, so harden it like any task code. An edge case the prescribed form
+   leaves out, such as an input value the form mishandles, is DECISION MATRIX rule 5 and takes no
+   amendment. A change to what the **Fix:** line prescribes is a conflict with the plan, so it goes under
+   6a, 6b or rule 7 of the DECISION MATRIX below.
+   Where a fix warrants a pinning test, write it. Never weaken or delete existing tests to make the gate
+   pass. Never disable lint rules.
+   Then RUN THE GATE until it is GREEN — build: ${GATES.build ?? '(none)'} ; verification: ${GATES.test ?? '(no test gate configured)'}.
+   ${SUITE_LINE} SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
+   cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
+   with the reason, and keep the rest.
+   ${roundGateRun('develop', p.id, round)}
+4. ${HARDEN_STEP}
+5. ${SIBLING_STEP}
+6. ${SELF_REVIEW(p.mode)}
+7. ${CLASSIFY_STEP(p.id, round, classifyBase)}
+8. ${staging}
+9. ${MATRIX(p, round)}
+Return ONLY the decision fields via the schema (no prose report).`;

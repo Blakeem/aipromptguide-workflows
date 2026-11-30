@@ -22,7 +22,7 @@ import { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt } from '../workflows/audit/s
 import { QUALITY_SCHEMA, qualityPrompt } from '../workflows/develop/src/roles/quality-reviewer.mjs';
 import { SWEEP_SCHEMA, sweepPrompt } from '../workflows/develop/src/roles/sweep-agent.mjs';
 import { parkSchema, parkPrompt } from '../workflows/develop/src/roles/park-agent.mjs';
-import { developSchema, developPrompt } from '../workflows/develop/src/roles/developer.mjs';
+import { developSchema, developPrompt, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } from '../workflows/develop/src/roles/developer.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
@@ -697,6 +697,40 @@ const DEVELOPER_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [1, 2, D
     })))))));
 // A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
 const withBranch = (record, values) => ({ ...record, ...Object.fromEntries(Object.entries(values).filter(([name]) => name in record)) });
+// Each frame record holds the names its entry wrapper passes. Every frame renders a rework set and empty and the gates
+// with a test and a test setup and with neither. The feature and section frames also render PROACTIVE on and off and a
+// green and a build-only gate, the section frame a red-baseline gate too, and the fix frame round 1 and a later round.
+const FRAME_GATES = [{ build: 'BUILD-CMD', test: 'TEST-CMD', testSetup: 'TEST-SETUP' }, { build: 'BUILD-CMD' }];
+const FRAME_SHARED_INPUT = {
+  GATES: FRAME_GATES[0], blockRef: (p) => `BLOCK-REF ${p.id}`, ENV: 'ENV-TEXT', SUITE_LINE: 'SUITE-LINE',
+  roundGateRun: (role, id, round) => `ROUND-GATE-RUN ${role} ${id} r${round}`, ROUND_NOTE: (round, dir = DEV_LAUNCH_DIR) => `ROUND-NOTE ${round} ${dir}`,
+  POLICY_LINE: 'POLICY-LINE', SCOPE_LINE: { feature: 'SCOPE-FEATURE', section: 'SCOPE-SECTION', fix: 'SCOPE-FIX' },
+  MATRIX: (p, round) => `MATRIX ${p.id} r${round}`, PHASES: 'PHASES-TEXT', CLASSIFY_STEP: (id, round, base) => `CLASSIFY ${id} r${round} ${base}`,
+  PATTERN_STEP: 'PATTERN-STEP', PHASE_NOTES: 'PHASE-NOTES', HARDEN_STEP: 'HARDEN-STEP', SIBLING_STEP: 'SIBLING-STEP',
+  SELF_REVIEW: (mode) => `SELF-REVIEW ${mode}`,
+};
+const FEATURE_FRAME_INPUT = { ...FRAME_SHARED_INPUT, PROACTIVE: true, PROACTIVE_BUILD: 'PROACTIVE-BUILD' };
+const FIX_FRAME_INPUT = {
+  ...FRAME_SHARED_INPUT, SUGGESTION_CHECK: 'SUGGESTION-CHECK', PULLED_ENTRY_RULE: 'PULLED-ENTRY-RULE',
+  CLOSED_ENTRY_RULE: 'CLOSED-ENTRY-RULE', TRIAGE_RULE: 'TRIAGE-RULE',
+  reportedLines: (pairs, none) => `REPORTED ${pairs.map(([id, status]) => `${id}:${status}`).join(' ') || none}`,
+};
+const FRAME_PARTS = {
+  opening: 'OPENING-TEXT', ledgerNote: 'LEDGER-NOTE', zones: 'ZONES-TEXT', staging: 'STAGING-TEXT',
+  lastFix: [['e-1', 'FIXED'], ['e-2', 'STALE']], classifyBase: 'BASE-TREE',
+};
+const frameRole = (mode, frame, record, gates, rounds) => {
+  const cases = gates.flatMap((gate) => rounds.flatMap((round) => ['REWORK-TEXT', ''].flatMap((rework) =>
+    ('PROACTIVE' in record ? [true, false] : [undefined]).flatMap((PROACTIVE) => FRAME_GATES.map((GATES) => ({
+      p: { id: `blk-${mode}`, mode, gate }, round, values: { PROACTIVE, GATES }, site: { ...FRAME_PARTS, rework },
+    }))))));
+  return { name: `${mode} frame`, mode, record, cases, renders: (r) => cases.map((c) => frame(withBranch(r, c.values), c.p, c.round, c.site)) };
+};
+const DEV_FRAMES = [
+  frameRole('feature', featureDevelopPrompt, FEATURE_FRAME_INPUT, ['green', 'build-only'], [1]),
+  frameRole('section', sectionDevelopPrompt, FEATURE_FRAME_INPUT, ['green', 'build-only', 'red-baseline'], [1]),
+  frameRole('fix', fixDevelopPrompt, FIX_FRAME_INPUT, ['green'], [1, 2]),
+];
 const DEVELOP_ROLES = [
   {
     name: 'quality reviewer', record: QUALITY_INPUT,
@@ -715,6 +749,7 @@ const DEVELOP_ROLES = [
     name: 'developer', record: DEVELOPER_INPUT,
     renders: (r) => DEVELOPER_CASES.map((c) => developPrompt(withBranch(r, c.values), c.p, c.round, c.reviewPath, c.site)),
   },
+  ...DEV_FRAMES,
 ];
 
 section('develop role units: input records');
@@ -800,6 +835,58 @@ section('developer.mjs: developPrompt');
     : text.includes('was not green') && text.includes('\nrework=\n'))), 'a later round reads its review when one flagged issues and reruns the gate when none did');
   ok(each(() => true, (text, c) => text.includes(c.values.COMMIT ? 'never commit, reset or revert' : 'never unstage, restage or revert')),
     'COMMIT picks the staging rule');
+}
+
+section('developer.mjs: featureDevelopPrompt, sectionDevelopPrompt and fixDevelopPrompt');
+for (const role of DEV_FRAMES) {
+  const renders = role.renders(role.record);
+  const each = (has) => role.cases.every((c, i) => has(renders[i], c));
+  ok(each((text) => ['OPENING-TEXT', 'LEDGER-NOTE', 'ZONES-TEXT', 'STAGING-TEXT'].every((part) => text.includes(part))),
+    `the ${role.name} holds the opening, the ledger note, the zones and the staging rule in every branch`);
+  ok(each((text, c) => text.includes('REWORK-TEXT') === (c.site.rework !== '')), `the ${role.name} holds a rework text only when one is set`);
+  ok(each((text, c) => text.includes(`CLASSIFY blk-${role.mode} r${c.round} BASE-TREE`) && text.includes(`SELF-REVIEW ${role.mode}`)
+    && text.includes(`SCOPE-${role.mode.toUpperCase()}.`)), `the ${role.name} hands its mode, its round and its classify base to its steps`);
+  ok(each((text, c) => text.includes('TEST-CMD') === Boolean(c.values.GATES.test) && text.includes('no test gate configured') === !c.values.GATES.test),
+    `the ${role.name} names the test gate when one is set and says none is configured otherwise`);
+}
+{
+  const [feature, sectionFrame] = DEV_FRAMES;
+  const harness = (text, c) => text.includes('If the harness is missing: TEST-SETUP.') === Boolean(c.values.GATES.testSetup && !c.site.rework);
+  const featureGate = { green: 'until it is GREEN — build: BUILD-CMD', 'build-only': 'until it is GREEN (build-only: the build must pass; this block has no verification to run) — build: BUILD-CMD' };
+  const sectionGate = {
+    green: 'GATE EXPECTATION: green — this block\'s selector tests must RUN and PASS',
+    'build-only': 'GATE EXPECTATION: build-only — no test pass/fail requirement',
+    'red-baseline': 'GATE EXPECTATION: red-baseline — AUTHOR this block\'s tests',
+  };
+  const featureRenders = feature.renders(feature.record);
+  const sectionRenders = sectionFrame.renders(sectionFrame.record);
+  ok(feature.cases.every((c, i) => featureRenders[i].includes(featureGate[c.p.gate]) && harness(featureRenders[i], c)),
+    'the feature frame runs the gate of the block\'s gate and names the harness setup only in a first build with a test setup');
+  ok(sectionFrame.cases.every((c, i) => sectionRenders[i].includes(sectionGate[c.p.gate]) && harness(sectionRenders[i], c)),
+    'the section frame states the expectation of the block\'s gate and names the harness setup only in a first build with a test setup');
+}
+{
+  const fix = DEV_FRAMES[2];
+  const renders = fix.renders(fix.record);
+  ok(fix.cases.every((c, i) => renders[i].includes('\nREPORTED e-1:FIXED e-2:STALE\n') === (c.round > 1)),
+    'the fix frame lists the last reported statuses in a later round alone');
+}
+
+section('developer.mjs: developPrompt over the three frames');
+{
+  const DEVELOP_FRAME = {
+    feature: (p, round, site) => featureDevelopPrompt(FEATURE_FRAME_INPUT, p, round, site),
+    section: (p, round, site) => sectionDevelopPrompt(FEATURE_FRAME_INPUT, p, round, site),
+    fix: (p, round, site) => fixDevelopPrompt(FIX_FRAME_INPUT, p, round, site),
+  };
+  const modes = Object.keys(DEVELOP_FRAME);
+  for (const mode of modes) {
+    const text = developPrompt({ ...DEVELOPER_INPUT, DEVELOP_FRAME }, { id: `blk-${mode}`, mode, gate: 'green' }, 1, null, {});
+    const head = mode === 'fix' ? `\nYou are the FIXER. Resolve the verified issues in BLOCK-REF blk-${mode}.` : `\nYou are the DEVELOPER. Implement BLOCK-REF blk-${mode}.`;
+    ok(text.startsWith(head) && modes.every((m) => text.includes(`SCOPE-${m.toUpperCase()}.`) === (m === mode))
+      && text.includes(`CLASSIFY blk-${mode} r1 STEP0-TREE`) && !text.includes('undefined'),
+    `developPrompt renders the ${mode} frame for a ${mode} block, with the call values it builds`);
+  }
 }
 
 section('develop role units: schemas');
