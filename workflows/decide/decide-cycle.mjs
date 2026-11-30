@@ -158,7 +158,7 @@ const OPEN_SCHEMA = {
   },
 };
 
-const openPrompt = ({ ENV, REPO, invFile, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }) => `
+const openPrompt = ({ ENV, REPO, invFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }) => `
 You are the OPENING INVESTIGATOR of a decision. Find the best answer: every option worth weighing, with
 the evidence for and against each.
 ${ENV}
@@ -169,7 +169,7 @@ PROCEDURE:
    \`## Given options\`, each entry there is an option of ${invFile(1)} under its own id, ahead of the
    options you find, and is judged like the rest.
 2. Judge each option against every non-negotiable and weighted criterion of the rubric.
-${write(invFile(1))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+${formatWriteStepWithFolder(invFile(1))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Options\`: every option you weighed, each under a run-wide id (O1, O2 and so on) with a description
   of what would be built or done, its pros and its cons. Each pro and con names the non-negotiable or
@@ -218,7 +218,7 @@ const CHALLENGE_SCHEMA = {
   },
 };
 
-const challengePrompt = ({ ENV, list, invFile, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, k) => `
+const challengePrompt = ({ ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, k) => `
 You are CHALLENGER ${k} of an investigator chain on a decision. Each investigator reads every earlier
 file of the chain and must beat or improve what it holds.
 ${ENV}
@@ -234,7 +234,7 @@ PROCEDURE:
    improve or verify as a DEFECT contribution. Never build a contribution on a part a recorded defect
    names unless that contribution fixes it. Never repeat a contribution an earlier file holds, and never
    edit an earlier file.
-${writeInExistingFolder(invFile(k))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+${formatWriteStep(invFile(k))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Contributions\`: each under an id C${k}.1, C${k}.2 and so on, with its kind, the option id it targets
   or, for a new option, the next free option id, the option ids under \`also fits\`, if any, what changes
@@ -292,7 +292,7 @@ const DECIDE_SCHEMA = {
   },
 };
 
-const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
 You are the DECIDER. Rank every option the investigation files hold in one weighted decision matrix. You
 rank only those options: the investigation chain builds every option and every combination.
 ${ENV}
@@ -317,7 +317,7 @@ PROCEDURE:
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
 4. FLIP CHECK: ${FLIP_RULE}
-${writeInExistingFolder(DECISION_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+${formatWriteStep(DECISION_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Ranking\`: every option that passes every non-negotiable, best first, one line each with its rank,
   title, total, \`combines with\` (the ranks it genuinely composes with) and \`excludes\` (the ranks it is
@@ -363,7 +363,7 @@ const REVIEW_SCHEMA = {
 };
 
 // The last investigation file reaches the ranking with no later investigator reading it, so the reviewer hunts there too.
-const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
 You are the FINAL REVIEWER. Hunt defects in the top options first, then verify the decision file against
 its sources and correct each error you can prove.
 ${ENV}
@@ -396,7 +396,7 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
    \`## Flip check\` in ${DECISION_FILE} and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
-${writeInExistingFolder(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+${formatWriteStep(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Defects\`: each defect step 1 showed, with the option id, its failure and the fix it would take
   when one is within reach, or \`None.\`
@@ -412,12 +412,13 @@ return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTa
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
 // Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
-const address = (base, name) => `${base}/${name}`;
-const write = (file) => {
+// A function is named `format` plus the noun of the text it gives, and `WithFolder` marks the step that also names the folder to create.
+const formatAddress = (base, name) => `${base}/${name}`;
+const formatWriteStepWithFolder = (file) => {
   const cut = file.lastIndexOf('/');
   return cut < 0 ? `WRITE ${file}.` : `WRITE ${file} (create ${file.slice(0, cut)}/ if needed).`;
 };
-const writeInExistingFolder = (file) => `WRITE ${file}.`;
+const formatWriteStep = (file) => `WRITE ${file}.`;
 // A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
 // overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
 const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
@@ -425,13 +426,13 @@ const WROTE_NOTE = 'A write the tool rejected has not written the file, so repor
 // Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
 const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
 const READ_FIRST_NOTE = 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
-return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, address, write, writeInExistingFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress, formatWriteStep, formatWriteStepWithFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/attest.mjs
 const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
-const attested = (ret, field) => ret?.[field] === true;
-return { __proto__: null, attested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c;
+const isAttested = (ret, field) => ret?.[field] === true;
+return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
 ;
 ;
@@ -497,11 +498,11 @@ const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch reruns the chain from the opening investigator and carries no state, so every file it writes lies here.
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
-const INV_DIR     = address(LAUNCH_DIR, 'investigations');
-const invFile     = (k) => address(INV_DIR, `i${k}.md`);
-const SCRIPTS_DIR = address(LAUNCH_DIR, 'scripts');
-const DECISION_FILE = address(LAUNCH_DIR, 'decision.md');
-const REVIEW_FILE = address(LAUNCH_DIR, 'review.md');
+const INV_DIR     = formatAddress(LAUNCH_DIR, 'investigations');
+const invFile     = (k) => formatAddress(INV_DIR, `i${k}.md`);
+const SCRIPTS_DIR = formatAddress(LAUNCH_DIR, 'scripts');
+const DECISION_FILE = formatAddress(LAUNCH_DIR, 'decision.md');
+const REVIEW_FILE = formatAddress(LAUNCH_DIR, 'review.md');
 
 // Requirements: the FIXED rubric of non-negotiable constraints and weighted criteria, read verbatim
 // (#2/#11) by every agent. It lives in a file (planPath).
@@ -577,21 +578,21 @@ const list = (paths) => paths.map((p) => `  - ${p}`).join('\n');
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const openPrompt = () => openPromptOf({
-  ENV, REPO, invFile, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, REPO, invFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 });
 
 const challengePrompt = (k) => challengePromptOf({
-  ENV, list, invFile, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, k);
 
 const decidePrompt = (files) => decidePromptOf({
-  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, writeInExistingFolder,
+  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep,
   REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, files);
 
 const reviewPrompt = (files) => reviewPromptOf({
   ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR,
-  writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, files);
 
 // =============================================================================
@@ -631,7 +632,7 @@ run: {
   if (opened.relayed_request === true) {
     throw new Error(`A user request was relayed into the context of the opening investigator ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}.`);
   }
-  if (!attested(opened, 'wrote_file')) { unattested('opening investigator', invFile(1)); break run; }
+  if (!isAttested(opened, 'wrote_file')) { unattested('opening investigator', invFile(1)); break run; }
   investigationFiles.push(invFile(1));
   log(`  ✓ i1 wrote ${invFile(1)}`);
 
@@ -639,7 +640,7 @@ run: {
     agents.investigate++;
     const challenge = await callAgent(challengePrompt(k), roleOpts('investigate', { schema: CHALLENGE_SCHEMA, phase: 'Investigate', label: `investigate i${k}` }));
     if (!challenge) throw new Error(`Challenger returned nothing (investigate i${k}: agent skipped or died). ${RESUME}`);
-    if (!attested(challenge, 'wrote_file')) { unattested(`challenger i${k}`, invFile(k)); break run; }
+    if (!isAttested(challenge, 'wrote_file')) { unattested(`challenger i${k}`, invFile(k)); break run; }
     investigationFiles.push(invFile(k));
     if (challenge.contributed === false) {
       stop = 'dry';
@@ -660,7 +661,7 @@ run: {
   agents.decide++;
   const dec = await callAgent(decidePrompt(investigationFiles), roleOpts('decide', { schema: DECIDE_SCHEMA, phase: 'Decide', label: 'decide' }));
   if (!dec) throw new Error(`Decider returned nothing (decide: agent skipped or died). ${RESUME}`);
-  if (!attested(dec, 'wrote_file')) { unattested('decider', DECISION_FILE); break run; }
+  if (!isAttested(dec, 'wrote_file')) { unattested('decider', DECISION_FILE); break run; }
   decisionFile = DECISION_FILE;
   ranking = rankingOf(dec.ranking);
   flip = FLIP_GRADES.includes(dec.flip) ? dec.flip : '';
@@ -674,7 +675,7 @@ run: {
   agents.review++;
   const rev = await callAgent(reviewPrompt(investigationFiles), roleOpts('review', { schema: REVIEW_SCHEMA, phase: 'Review', label: 'review' }));
   if (!rev) throw new Error(`Reviewer returned nothing (review: agent skipped or died). ${RESUME}`);
-  if (!attested(rev, 'wrote_file')) { unattested('final reviewer', REVIEW_FILE); break run; }
+  if (!isAttested(rev, 'wrote_file')) { unattested('final reviewer', REVIEW_FILE); break run; }
   reviewFile = REVIEW_FILE;
   ranking = rankingOf(rev.ranking);
   flip = FLIP_GRADES.includes(rev.flip) ? rev.flip : '';

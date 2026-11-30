@@ -14,8 +14,8 @@ import { norm, absUnder, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
-import { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
-import { attested } from '../../shared/bus/attest.mjs';
+import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { isAttested } from '../../shared/bus/attest.mjs';
 import { CRITIC_SCHEMA, criticPrompt as criticPromptOf } from './roles/critic.mjs';
 import { EDITOR_SCHEMA, editorPrompt as editorPromptOf } from './roles/editor.mjs';
 
@@ -113,9 +113,9 @@ const BLOCK_TOOL  = abs(A.blockTool);
 // launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
 const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
 
-const critiqueFile = (r) => address(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
-const DISMISSED    = address(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
-const NEEDS_USER   = address(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
+const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
+const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
+const NEEDS_USER   = formatAddress(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
 
 // Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
 // the target repo: develop-cycle's blind quality reviewer runs against that repo's tree later, and either
@@ -168,7 +168,7 @@ A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`,
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const criticPrompt = (round) => criticPromptOf({
-  ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, write,
+  ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, formatWriteStepWithFolder,
   REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, round);
 
@@ -220,7 +220,7 @@ while (round < MAX_ROUNDS) {
   openGaps  = Math.max(0, Number(crit.gap_count) || 0);
   questions = Math.max(0, Number(crit.question_count) || 0);
   belowFloor = Math.max(0, Number(crit.fyi_count) || 0);
-  const wroteCritique = attested(crit, 'wrote_file');
+  const wroteCritique = isAttested(crit, 'wrote_file');
   if (wroteCritique) lastCritique = critiqueFile(round);
 
   // The editor's only input is that file, and a clean round's "No gaps." is the record that a critic
@@ -279,7 +279,7 @@ while (round < MAX_ROUNDS) {
   // Folded gaps with no write attestation means the plan file is UNCHANGED while the engine believes the
   // round made progress - the next critic would re-find the same gaps and the loop would burn its budget
   // reporting folds that never happened.
-  if (folded > 0 && !attested(fold, 'wrote_file')) {
+  if (folded > 0 && !isAttested(fold, 'wrote_file')) {
     haltKind = 'fold-unattested';
     haltReason = `The editor reported ${folded} folded gap(s) in round ${round} but did not confirm writing ${PLAN_PATH}, so the fold exists nowhere.`;
     log(`  ✋ r${round}: editor reported ${folded} folded gap(s) but did NOT confirm writing ${PLAN_PATH} - the fold exists nowhere; halting`);

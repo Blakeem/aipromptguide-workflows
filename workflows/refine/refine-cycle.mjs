@@ -154,8 +154,9 @@ return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Mod
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
 // Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
-const address = (base, name) => `${base}/${name}`;
-const write = (file) => {
+// A function is named `format` plus the noun of the text it gives, and `WithFolder` marks the step that also names the folder to create.
+const formatAddress = (base, name) => `${base}/${name}`;
+const formatWriteStepWithFolder = (file) => {
   const cut = file.lastIndexOf('/');
   return cut < 0 ? `WRITE ${file}.` : `WRITE ${file} (create ${file.slice(0, cut)}/ if needed).`;
 };
@@ -167,12 +168,12 @@ const WROTE_NOTE = 'A write the tool rejected has not written the file, so repor
 // Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
 const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
 const READ_FIRST_NOTE = 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
-return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, address, write }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress, formatWriteStepWithFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/attest.mjs
 const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
-const attested = (ret, field) => ret?.[field] === true;
-return { __proto__: null, attested }; })(), Symbol.toStringTag, { value: 'Module' }));
+const isAttested = (ret, field) => ret?.[field] === true;
+return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/relay-field.mjs
 const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
@@ -198,7 +199,7 @@ const CRITIC_SCHEMA = {
 
 const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
 
-const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round) => {
+const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round) => {
   const COUNTED = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
   const BELOW = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
   return `
@@ -214,7 +215,7 @@ PROCEDURE:
 2. Read the plan file and grep the repo, judging each todo block by THE DEFECT BAR, THE TWO KINDS OF PLAN
    TEXT, BLOCK METADATA, the SCOPE RULES and THE SEVERITY FLOOR below. Output: each gap and question,
    with its evidence.
-3. ${write(critiqueFile(round))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} Put EVERYTHING there VERBATIM, since it
+3. ${formatWriteStepWithFolder(critiqueFile(round))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} Put EVERYTHING there VERBATIM, since it
    is your ONLY channel to the editor: a numbered GAPS section, then a QUESTIONS section, or in the
    converged round only what step 5 names. Per gap: the block id, which of the four classes it is, which
    kind of text it is in (REQUIREMENT TEXT or METHOD TEXT), its grade, its evidence with the plan line
@@ -408,7 +409,7 @@ Do NOT modify the target repo. Do NOT stage or commit anything.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema.`;
 return { __proto__: null, EDITOR_SCHEMA, editorPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
 
 ;
 ;
@@ -515,9 +516,9 @@ const BLOCK_TOOL  = abs(A.blockTool);
 // launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
 const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
 
-const critiqueFile = (r) => address(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
-const DISMISSED    = address(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
-const NEEDS_USER   = address(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
+const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
+const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
+const NEEDS_USER   = formatAddress(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
 
 // Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
 // the target repo: develop-cycle's blind quality reviewer runs against that repo's tree later, and either
@@ -570,7 +571,7 @@ A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`,
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const criticPrompt = (round) => criticPromptOf({
-  ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, write,
+  ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, formatWriteStepWithFolder,
   REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, round);
 
@@ -622,7 +623,7 @@ while (round < MAX_ROUNDS) {
   openGaps  = Math.max(0, Number(crit.gap_count) || 0);
   questions = Math.max(0, Number(crit.question_count) || 0);
   belowFloor = Math.max(0, Number(crit.fyi_count) || 0);
-  const wroteCritique = attested(crit, 'wrote_file');
+  const wroteCritique = isAttested(crit, 'wrote_file');
   if (wroteCritique) lastCritique = critiqueFile(round);
 
   // The editor's only input is that file, and a clean round's "No gaps." is the record that a critic
@@ -681,7 +682,7 @@ while (round < MAX_ROUNDS) {
   // Folded gaps with no write attestation means the plan file is UNCHANGED while the engine believes the
   // round made progress - the next critic would re-find the same gaps and the loop would burn its budget
   // reporting folds that never happened.
-  if (folded > 0 && !attested(fold, 'wrote_file')) {
+  if (folded > 0 && !isAttested(fold, 'wrote_file')) {
     haltKind = 'fold-unattested';
     haltReason = `The editor reported ${folded} folded gap(s) in round ${round} but did not confirm writing ${PLAN_PATH}, so the fold exists nowhere.`;
     log(`  ✋ r${round}: editor reported ${folded} folded gap(s) but did NOT confirm writing ${PLAN_PATH} - the fold exists nowhere; halting`);

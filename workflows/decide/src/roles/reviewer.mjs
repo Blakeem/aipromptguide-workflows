@@ -16,7 +16,7 @@ export const REVIEW_SCHEMA = {
 };
 
 // The last investigation file reaches the ranking with no later investigator reading it, so the reviewer hunts there too.
-export const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+export const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
 You are the FINAL REVIEWER. Hunt defects in the top options first, then verify the decision file against
 its sources and correct each error you can prove.
 ${ENV}
@@ -49,7 +49,7 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
    \`## Flip check\` in ${DECISION_FILE} and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
-${writeInExistingFolder(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+${formatWriteStep(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Defects\`: each defect step 1 showed, with the option id, its failure and the fix it would take
   when one is within reach, or \`None.\`

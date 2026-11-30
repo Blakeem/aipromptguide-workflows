@@ -6,18 +6,18 @@ import { OPEN_SCHEMA, openPrompt } from '../workflows/decide/src/roles/opening-i
 import { CHALLENGE_SCHEMA, challengePrompt } from '../workflows/decide/src/roles/challenger.mjs';
 import { RANKING, FLIP_GRADES, DECIDE_SCHEMA, decidePrompt } from '../workflows/decide/src/roles/decider.mjs';
 import { REVIEW_SCHEMA, reviewPrompt } from '../workflows/decide/src/roles/reviewer.mjs';
-import { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
+import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
 import { section, ok, eq } from './harness.mjs';
 
 const STATE_DIR = 'E:/state/runs/r-refine';
 const SHARED = {
   ENV: 'ENV-TEXT\n', TEXT_KINDS: 'TEXT-KINDS', STATE_DIR, LAUNCH_N: 2,
-  NEEDS_USER: address(STATE_DIR, 'NEEDS-USER.md'), DISMISSED: address(STATE_DIR, 'DISMISSED-PLAN.md'),
+  NEEDS_USER: formatAddress(STATE_DIR, 'NEEDS-USER.md'), DISMISSED: formatAddress(STATE_DIR, 'DISMISSED-PLAN.md'),
   WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 };
 const CRITIC_INPUT = {
   ...SHARED, SEVERITY: 'major', VALID_SEVERITY: ['blocking', 'major', 'minor'],
-  critiqueFile: (r) => address(`${STATE_DIR}/launch-2`, `plan-critique-${r}.md`), write, REPLACE_NOTE_REPLAY,
+  critiqueFile: (r) => formatAddress(`${STATE_DIR}/launch-2`, `plan-critique-${r}.md`), formatWriteStepWithFolder, REPLACE_NOTE_REPLAY,
 };
 const EDITOR_INPUT = { ...SHARED, MAX_ROUNDS: 4, PLAN_PATH: 'E:/state/plans/p/plan.md', LIST_CMD: "node 'E:/t/plan-block.mjs' 'E:/state/plans/p/plan.md' --list" };
 
@@ -67,19 +67,19 @@ section('editor.mjs: EDITOR_SCHEMA');
 
 // Each decide record holds only the names its entry wrapper passes, so a builder that reads another name renders undefined or throws.
 const LAUNCH_DIR = 'E:/state/runs/r-decide/launch-1';
-const invFile = (k) => address(`${LAUNCH_DIR}/investigations`, `i${k}.md`);
+const invFile = (k) => formatAddress(`${LAUNCH_DIR}/investigations`, `i${k}.md`);
 const list = (paths) => paths.map((p) => `  - ${p}`).join('\n');
 const NOTES = { REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE };
 const NOTE_TAIL = `${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}`;
 const RULES = { CONTRIBUTION_DEFECT: 'CONTRIBUTION-DEFECT', TIE_RULE: 'TIE-RULE', FLIP_RULE: 'FLIP-RULE' };
-const DECISION_FILE = address(LAUNCH_DIR, 'decision.md');
-const REVIEW_FILE = address(LAUNCH_DIR, 'review.md');
-const OPEN_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', invFile, write, ...NOTES };
-const CHALLENGE_INPUT = { ENV: 'ENV-TEXT', list, invFile, writeInExistingFolder, ...NOTES };
-const DECIDE_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', list, ...RULES, DECISION_FILE, writeInExistingFolder, ...NOTES };
+const DECISION_FILE = formatAddress(LAUNCH_DIR, 'decision.md');
+const REVIEW_FILE = formatAddress(LAUNCH_DIR, 'review.md');
+const OPEN_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', invFile, formatWriteStepWithFolder, ...NOTES };
+const CHALLENGE_INPUT = { ENV: 'ENV-TEXT', list, invFile, formatWriteStep, ...NOTES };
+const DECIDE_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', list, ...RULES, DECISION_FILE, formatWriteStep, ...NOTES };
 const REVIEW_INPUT = {
   ENV: 'ENV-TEXT', TESTBED: 'a testbed', list, ...RULES, DECISION_FILE, REVIEW_FILE,
-  SCRIPTS_DIR: address(LAUNCH_DIR, 'scripts'), writeInExistingFolder, ...NOTES,
+  SCRIPTS_DIR: formatAddress(LAUNCH_DIR, 'scripts'), formatWriteStep, ...NOTES,
 };
 const TWO_FILES = [invFile(1), invFile(2)];
 const schemaFields = (schema) => ({ required: schema.required, properties: Object.keys(schema.properties) });

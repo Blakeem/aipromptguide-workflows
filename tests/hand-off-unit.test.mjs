@@ -1,24 +1,24 @@
 // The hand-off unit under workflows/shared/bus/ takes every engine value as a parameter, so plain Node imports
 // it here and runs each export with no engine around it.
-import { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
-import { attested } from '../workflows/shared/bus/attest.mjs';
+import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
+import { isAttested } from '../workflows/shared/bus/attest.mjs';
 import { section, ok, eq } from './harness.mjs';
 
-section('file-transport.mjs: address');
+section('file-transport.mjs: formatAddress');
 {
-  eq(address('E:/state/launch-1', 'plan-critique-2.md'), 'E:/state/launch-1/plan-critique-2.md', 'a file name joins its base with one slash');
+  eq(formatAddress('E:/state/launch-1', 'plan-critique-2.md'), 'E:/state/launch-1/plan-critique-2.md', 'a file name joins its base with one slash');
 }
 
-section('file-transport.mjs: write');
+section('file-transport.mjs: formatWriteStepWithFolder');
 {
-  eq(write('E:/state/launch-1/plan-critique-2.md'), 'WRITE E:/state/launch-1/plan-critique-2.md (create E:/state/launch-1/ if needed).',
+  eq(formatWriteStepWithFolder('E:/state/launch-1/plan-critique-2.md'), 'WRITE E:/state/launch-1/plan-critique-2.md (create E:/state/launch-1/ if needed).',
     'a file in a folder names that folder to create');
-  eq(write('notes.md'), 'WRITE notes.md.', 'a file with no folder names no folder to create');
+  eq(formatWriteStepWithFolder('notes.md'), 'WRITE notes.md.', 'a file with no folder names no folder to create');
 }
 
-section('file-transport.mjs: writeInExistingFolder');
+section('file-transport.mjs: formatWriteStep');
 {
-  eq(writeInExistingFolder('E:/state/launch-1/decision.md'), 'WRITE E:/state/launch-1/decision.md.',
+  eq(formatWriteStep('E:/state/launch-1/decision.md'), 'WRITE E:/state/launch-1/decision.md.',
     'a file whose folder exists names no folder to create');
 }
 
@@ -34,11 +34,11 @@ section('file-transport.mjs: notes');
     'the read-first note holds its text');
 }
 
-section('attest.mjs: attested');
+section('attest.mjs: isAttested');
 {
-  ok(attested({ wrote_file: true }, 'wrote_file') === true, 'the literal true attests');
-  ok(attested({ wrote_file: 'true' }, 'wrote_file') === false, "the text 'true' does not attest");
-  ok(attested({ wrote_file: 1 }, 'wrote_file') === false, 'the number 1 does not attest');
-  ok(attested({}, 'wrote_file') === false, 'a missing field does not attest');
-  ok(attested(null, 'wrote_file') === false, 'a null return does not attest');
+  ok(isAttested({ wrote_file: true }, 'wrote_file') === true, 'the literal true attests');
+  ok(isAttested({ wrote_file: 'true' }, 'wrote_file') === false, "the text 'true' does not attest");
+  ok(isAttested({ wrote_file: 1 }, 'wrote_file') === false, 'the number 1 does not attest');
+  ok(isAttested({}, 'wrote_file') === false, 'a missing field does not attest');
+  ok(isAttested(null, 'wrote_file') === false, 'a null return does not attest');
 }

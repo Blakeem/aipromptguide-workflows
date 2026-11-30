@@ -31,7 +31,7 @@ export const DECIDE_SCHEMA = {
   },
 };
 
-export const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+export const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
 You are the DECIDER. Rank every option the investigation files hold in one weighted decision matrix. You
 rank only those options: the investigation chain builds every option and every combination.
 ${ENV}
@@ -56,7 +56,7 @@ PROCEDURE:
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
 4. FLIP CHECK: ${FLIP_RULE}
-${writeInExistingFolder(DECISION_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+${formatWriteStep(DECISION_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Ranking\`: every option that passes every non-negotiable, best first, one line each with its rank,
   title, total, \`combines with\` (the ranks it genuinely composes with) and \`excludes\` (the ranks it is

@@ -377,7 +377,7 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   };
 
   // The three ways this codebase reads a returned field: `x.field` / `x?.field`, a destructure, and
-  // `attested(x, 'field')` (attestedBy below) —
+  // `isAttested(x, 'field')` (attestedBy below) —
   // SCOPED to the site's own receiver set, so a sibling schema's reader can no longer stand in. The
   // destructure form demands a following `= <receiver>` so an ordinary object literal that merely CONTAINS
   // the name (`{ schema: X, phase: 'Fix', label }`) cannot pass as a read.
@@ -389,12 +389,12 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
     return new RegExp(`\\b${R}\\s*\\??\\s*\\.\\s*${f}\\b|\\{[^{}]*\\b${f}\\b[^{}]*\\}\\s*=\\s*${R}\\b`).test(scan);
   };
 
-  // Masking blanks the field name inside `attested(x, 'field')`, so the call is matched in the raw source,
-  // and counts only where the scan still holds `attested`, which a comment or a string would have blanked.
+  // Masking blanks the field name inside `isAttested(x, 'field')`, so the call is matched in the raw source,
+  // and counts only where the scan still holds `isAttested`, which a comment or a string would have blanked.
   const attestedBy = (src, scan, recv, f) => {
     const R = `(?:${recv.map(RX).join('|')})`;
-    const calls = src.matchAll(new RegExp(`\\battested\\(\\s*${R}\\s*,\\s*(['"])${f}\\1\\s*\\)`, 'g'));
-    return [...calls].some((m) => scan.startsWith('attested', m.index));
+    const calls = src.matchAll(new RegExp(`\\bisAttested\\(\\s*${R}\\s*,\\s*(['"])${f}\\1\\s*\\)`, 'g'));
+    return [...calls].some((m) => scan.startsWith('isAttested', m.index));
   };
 
   // FALLBACK sites only: the pre-2026-08-02 rule, file-wide and name-level, with no receiver to bind to.
@@ -426,8 +426,8 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
           if (name && !keys.has(name)) undeclared.push(`{ ${name} } = ${r} @${lineAt(hit.index)}`);
         }
       }
-      for (const hit of src.matchAll(new RegExp(`\\battested\\(\\s*${RX(r)}\\s*,\\s*(['"])([^'"]*)\\1\\s*\\)`, 'g'))) {
-        if (s.scan.startsWith('attested', hit.index) && !keys.has(hit[2])) undeclared.push(`attested(${r}, '${hit[2]}') @${lineAt(hit.index)}`);
+      for (const hit of src.matchAll(new RegExp(`\\bisAttested\\(\\s*${RX(r)}\\s*,\\s*(['"])([^'"]*)\\1\\s*\\)`, 'g'))) {
+        if (s.scan.startsWith('isAttested', hit.index) && !keys.has(hit[2])) undeclared.push(`isAttested(${r}, '${hit[2]}') @${lineAt(hit.index)}`);
       }
     }
     return undeclared;

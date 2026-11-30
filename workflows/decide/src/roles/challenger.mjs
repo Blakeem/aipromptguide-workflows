@@ -31,7 +31,7 @@ export const CHALLENGE_SCHEMA = {
   },
 };
 
-export const challengePrompt = ({ ENV, list, invFile, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, k) => `
+export const challengePrompt = ({ ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, k) => `
 You are CHALLENGER ${k} of an investigator chain on a decision. Each investigator reads every earlier
 file of the chain and must beat or improve what it holds.
 ${ENV}
@@ -47,7 +47,7 @@ PROCEDURE:
    improve or verify as a DEFECT contribution. Never build a contribution on a part a recorded defect
    names unless that contribution fixes it. Never repeat a contribution an earlier file holds, and never
    edit an earlier file.
-${writeInExistingFolder(invFile(k))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+${formatWriteStep(invFile(k))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Contributions\`: each under an id C${k}.1, C${k}.2 and so on, with its kind, the option id it targets
   or, for a new option, the next free option id, the option ids under \`also fits\`, if any, what changes

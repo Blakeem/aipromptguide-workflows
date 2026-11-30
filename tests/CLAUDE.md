@@ -97,7 +97,7 @@ a *missing* value. Check the null path separately, before the sentinel logic.
 **Attestation theater.** A schema field the prompt demands and the harness never reads does nothing.
 **TOP-LEVEL fields are gate-enforced:** `static.test.mjs` resolves every schema a `callAgent()` call is handed
 — including the function-built one — and fails any top-level property with no `.field` / destructured /
-`attested(x, 'field')` read **through that site's RECEIVER variable** (aliases via bare `x = recv;`
+`isAttested(x, 'field')` read **through that site's RECEIVER variable** (aliases via bare `x = recv;`
 assignments count, transitively; a receiver name with more than one binding in the file is a loud extractor
 error — rename the colliding local). Sites with no resolvable receiver (pipeline stages, `.then` chains, bare
 `return callAgent(`) fall back to the old file-wide name-level match and are LISTED in the test file, so

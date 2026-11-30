@@ -18,8 +18,8 @@ import { OPEN_SCHEMA, openPrompt as openPromptOf } from './roles/opening-investi
 import { CHALLENGE_SCHEMA, challengePrompt as challengePromptOf } from './roles/challenger.mjs';
 import { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt as decidePromptOf } from './roles/decider.mjs';
 import { REVIEW_SCHEMA, reviewPrompt as reviewPromptOf } from './roles/reviewer.mjs';
-import { address, write, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
-import { attested } from '../../shared/bus/attest.mjs';
+import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { isAttested } from '../../shared/bus/attest.mjs';
 
 // =============================================================================
 // Config — everything decision-specific arrives via args so the engine stays general.
@@ -73,11 +73,11 @@ const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch reruns the chain from the opening investigator and carries no state, so every file it writes lies here.
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
-const INV_DIR     = address(LAUNCH_DIR, 'investigations');
-const invFile     = (k) => address(INV_DIR, `i${k}.md`);
-const SCRIPTS_DIR = address(LAUNCH_DIR, 'scripts');
-const DECISION_FILE = address(LAUNCH_DIR, 'decision.md');
-const REVIEW_FILE = address(LAUNCH_DIR, 'review.md');
+const INV_DIR     = formatAddress(LAUNCH_DIR, 'investigations');
+const invFile     = (k) => formatAddress(INV_DIR, `i${k}.md`);
+const SCRIPTS_DIR = formatAddress(LAUNCH_DIR, 'scripts');
+const DECISION_FILE = formatAddress(LAUNCH_DIR, 'decision.md');
+const REVIEW_FILE = formatAddress(LAUNCH_DIR, 'review.md');
 
 // Requirements: the FIXED rubric of non-negotiable constraints and weighted criteria, read verbatim
 // (#2/#11) by every agent. It lives in a file (planPath).
@@ -153,21 +153,21 @@ const list = (paths) => paths.map((p) => `  - ${p}`).join('\n');
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const openPrompt = () => openPromptOf({
-  ENV, REPO, invFile, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, REPO, invFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 });
 
 const challengePrompt = (k) => challengePromptOf({
-  ENV, list, invFile, writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, k);
 
 const decidePrompt = (files) => decidePromptOf({
-  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, writeInExistingFolder,
+  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep,
   REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, files);
 
 const reviewPrompt = (files) => reviewPromptOf({
   ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR,
-  writeInExistingFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, files);
 
 // =============================================================================
@@ -207,7 +207,7 @@ run: {
   if (opened.relayed_request === true) {
     throw new Error(`A user request was relayed into the context of the opening investigator ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}.`);
   }
-  if (!attested(opened, 'wrote_file')) { unattested('opening investigator', invFile(1)); break run; }
+  if (!isAttested(opened, 'wrote_file')) { unattested('opening investigator', invFile(1)); break run; }
   investigationFiles.push(invFile(1));
   log(`  ✓ i1 wrote ${invFile(1)}`);
 
@@ -215,7 +215,7 @@ run: {
     agents.investigate++;
     const challenge = await callAgent(challengePrompt(k), roleOpts('investigate', { schema: CHALLENGE_SCHEMA, phase: 'Investigate', label: `investigate i${k}` }));
     if (!challenge) throw new Error(`Challenger returned nothing (investigate i${k}: agent skipped or died). ${RESUME}`);
-    if (!attested(challenge, 'wrote_file')) { unattested(`challenger i${k}`, invFile(k)); break run; }
+    if (!isAttested(challenge, 'wrote_file')) { unattested(`challenger i${k}`, invFile(k)); break run; }
     investigationFiles.push(invFile(k));
     if (challenge.contributed === false) {
       stop = 'dry';
@@ -236,7 +236,7 @@ run: {
   agents.decide++;
   const dec = await callAgent(decidePrompt(investigationFiles), roleOpts('decide', { schema: DECIDE_SCHEMA, phase: 'Decide', label: 'decide' }));
   if (!dec) throw new Error(`Decider returned nothing (decide: agent skipped or died). ${RESUME}`);
-  if (!attested(dec, 'wrote_file')) { unattested('decider', DECISION_FILE); break run; }
+  if (!isAttested(dec, 'wrote_file')) { unattested('decider', DECISION_FILE); break run; }
   decisionFile = DECISION_FILE;
   ranking = rankingOf(dec.ranking);
   flip = FLIP_GRADES.includes(dec.flip) ? dec.flip : '';
@@ -250,7 +250,7 @@ run: {
   agents.review++;
   const rev = await callAgent(reviewPrompt(investigationFiles), roleOpts('review', { schema: REVIEW_SCHEMA, phase: 'Review', label: 'review' }));
   if (!rev) throw new Error(`Reviewer returned nothing (review: agent skipped or died). ${RESUME}`);
-  if (!attested(rev, 'wrote_file')) { unattested('final reviewer', REVIEW_FILE); break run; }
+  if (!isAttested(rev, 'wrote_file')) { unattested('final reviewer', REVIEW_FILE); break run; }
   reviewFile = REVIEW_FILE;
   ranking = rankingOf(rev.ranking);
   flip = FLIP_GRADES.includes(rev.flip) ? rev.flip : '';
