@@ -312,6 +312,21 @@ section('a clean finder that attests its marker reports its proposal file');
   ok(!labels.some((l) => l.startsWith('verify')), 'and no verifier is spawned');
 }
 
+section('a finder write attestation counts only as the literal true, never as the text true or yes');
+// The schema types each wrote flag as a boolean, so a flag returned as text vouches for no file.
+{
+  const args = { ...baseArgs, lenses: ['efficiency'] };
+  const FAILED_AT_FIND = JSON.stringify([{ id: 'efficiency', stage: 'find' }]);
+  const textCandidates = await runEngine(ENGINE, { args, respond: { find: { candidate_ids: ['efficiency-1'], wrote_candidates: 'true', wrote_clean_marker: false } } });
+  eq(JSON.stringify(textCandidates.out.failed), FAILED_AT_FIND, 'candidate ids with a candidates flag as the text true land the lens in failed at the find stage');
+  ok(!textCandidates.labels.some((l) => l.startsWith('verify')), 'and no verifier runs');
+
+  const textMarker = await runEngine(ENGINE, { args, respond: { find: { candidate_ids: [], wrote_candidates: false, wrote_clean_marker: 'yes' } } });
+  eq(JSON.stringify(textMarker.out.failed), FAILED_AT_FIND, 'a clean lens whose marker flag is the text yes lands in failed at the find stage');
+  const trueMarker = await runEngine(ENGINE, { args, respond: { find: { candidate_ids: [], wrote_candidates: false, wrote_clean_marker: true } } });
+  eq(JSON.stringify(trueMarker.out.failed), '[]', 'a clean lens whose marker flag is true is not a failure');
+}
+
 section('ENV lets both roles cite out-of-scope evidence, and the verifier states its own reading rule');
 // "read and judge only the scope" stopped a verifier from finding the existing mechanism a candidate
 // duplicates when that mechanism lived outside the scope or used other words.

@@ -156,13 +156,42 @@ const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProper
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+// ../../shared/bus/file-transport.mjs
+const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
+// The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
+// Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
+// A function is named `format` plus the noun of the text it gives, and `WithFolder` marks the step that also names the folder to create.
+const formatAddress = (base, name) => `${base}/${name}`;
+
+
+
+;
+;
+
+
+;
+// A launch that writes where an earlier launch wrote meets that launch's files, which the Write tool refuses the same way as the replay's.
+const REPLACE_NOTE_RELAUNCH = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
+const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
+// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
+const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
+;
+return { __proto__: null, FILE_WRITE_NOTE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, formatAddress }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/bus/attest.mjs
+const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
+// A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
+const isAttested = (ret, field) => ret?.[field] === true;
+return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
 ;
 ;
 ;
 ;
 ;
+;
+;
+// A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
 ;
 ;
 
@@ -309,14 +338,8 @@ const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch writes its review and candidates files here. The issue and proposal files are the user's triage
 // documents, so they stay in the stateDir, and the reserve command keeps a copy of each in the launch folder.
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
-// A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, and the Write
-// tool refuses to overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
 // A launch folder holds no earlier launch's file, so only an interrupted attempt of the same launch leaves one there.
 const LAUNCH_REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder, which keeps a copy of the triage documents as they were before it.
 const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}, and launchDir is the folder it prints`;
@@ -347,8 +370,8 @@ const CONVENTION_FILES = conventionFilesOf(A.conventionFiles, REPO);
 // =============================================================================
 // kind defects: paths, guards and lenses
 // =============================================================================
-const ISSUES_DIR = `${STATE_DIR}/issues`;
-const REVIEWS_DIR = `${LAUNCH_DIR}/reviews`;
+const ISSUES_DIR = formatAddress(STATE_DIR, 'issues');
+const REVIEWS_DIR = formatAddress(LAUNCH_DIR, 'reviews');
 // Blind-reviewer placement guard (#3): run-state (incl. the issue files) must live OUTSIDE the target
 // repo so the blind quality reviewer (in develop's fix mode) cannot wander into it. Warn loudly if root was set wrong.
 if (KIND === 'defects' && insideRepo(REPO, STATE_DIR)) {
@@ -421,7 +444,7 @@ const unitSlug = (s) => {
 
 // The issue-file path scheme runs/<runId>/issues/<fileSafe(unit)>.md is the user's triage surface and
 // the planPath each develop fix-mode entry is handed, so a moved scheme points the fixer at missing files.
-const issueFile      = (unitId) => `${ISSUES_DIR}/${fileSafe(unitId)}.md`;
+const issueFile      = (unitId) => formatAddress(ISSUES_DIR, `${fileSafe(unitId)}.md`);
 // One review file per lens of a unit. fileSafe never emits `-`, so the unit part cannot collide across
 // units, and a lens whose id shares its file-safe form with an earlier lens of the unit takes its position
 // as a suffix.
@@ -431,7 +454,7 @@ const reviewFiles = (unit, lenses) => {
     const base = `${fileSafe(unit.id)}-${fileSafe(L.id)}`;
     const name = taken.has(base) ? `${base}-${p + 1}` : base;
     taken.add(name);
-    return `${REVIEWS_DIR}/${name}.md`;
+    return formatAddress(REVIEWS_DIR, `${name}.md`);
   });
 };
 // Each lens of a multi-lens unit numbers under its own letter tag (a, b, ..., z, aa), so no lens's ids
@@ -443,8 +466,8 @@ const findingId = (unit, n, tag = '') => `${unitSlug(unit.id)}-${tag}${n}`;
 // =============================================================================
 // kind enhancements: paths and lenses
 // =============================================================================
-const PROPOSALS_DIR = `${STATE_DIR}/proposals`;
-const CANDIDATES_DIR = `${LAUNCH_DIR}/candidates`;
+const PROPOSALS_DIR = formatAddress(STATE_DIR, 'proposals');
+const CANDIDATES_DIR = formatAddress(LAUNCH_DIR, 'candidates');
 // The most candidates a verifier carrying several lenses judges. A larger lens gets its own, never split.
 const VERIFY_UNIT_CANDIDATES = 12;
 
@@ -452,8 +475,8 @@ const VERIFY_UNIT_CANDIDATES = 12;
 // share a 60-character prefix throw the collision error below.
 const lensSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 // NOT issues/<unit>.md — that path is develop's fix-mode input and nothing here may be auto-applied.
-const proposalFile = (lensId) => `${PROPOSALS_DIR}/${fileSafe(lensId)}.md`;
-const candidatesFile = (lensId) => `${CANDIDATES_DIR}/${fileSafe(lensId)}.md`;
+const proposalFile = (lensId) => formatAddress(PROPOSALS_DIR, `${fileSafe(lensId)}.md`);
+const candidatesFile = (lensId) => formatAddress(CANDIDATES_DIR, `${fileSafe(lensId)}.md`);
 // The finder mints each id, so the prefix is what ties a verdict back to its lens inside a packed unit.
 const candidatePrefix = (lensId) => `${lensSlug(lensId)}-`;
 // And deliberately NO shared NEEDS-USER.md. Every lens verifies concurrently, and an agent "append" is a
@@ -610,7 +633,7 @@ If you report no finding, write no review file and return finding_count=0 and wr
 ${WROTE_NOTE} ${FILE_WRITE_NOTE}
 ${cleanEligible ? `
 CLEAN-UNIT MARKER: if AND ONLY IF you find ZERO ${REVIEW_SEV_NAME}+ findings, WRITE the file ${issueFile(unit.id)} (create
-${ISSUES_DIR}/ if needed). ${REPLACE_NOTE} Write EXACTLY this content, then set wrote_clean_marker=true:
+${ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} Write EXACTLY this content, then set wrote_clean_marker=true:
 -----
 ---
 unit: ${unit.id}
@@ -710,7 +733,7 @@ ROUTING (apply in order; first match wins):
   - otherwise -> ACTIONABLE (write ${ROUTED_FIX_LINE})
 An alternative that another fix clearly dominates is not a materially different valid fix.
 
-INVENTORY FILE: write ${issueFile(unit.id)} (create ${ISSUES_DIR}/ if needed). ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:
+INVENTORY FILE: write ${issueFile(unit.id)} (create ${ISSUES_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:
 -----
 ---
 unit: ${unit.id}
@@ -881,7 +904,7 @@ lens: ${lens.id}
 Then set wrote_candidates=true and wrote_clean_marker=false, and return every candidate id in file order.
 
 CLEAN-LENS MARKER: if AND ONLY IF you have ZERO candidates, WRITE the file ${proposalFile(lens.id)}
-(create ${PROPOSALS_DIR}/ if needed). ${REPLACE_NOTE} Write EXACTLY this content, then set wrote_clean_marker=true,
+(create ${PROPOSALS_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} Write EXACTLY this content, then set wrote_clean_marker=true,
 wrote_candidates=false and candidate_ids=[]:
 -----
 ---
@@ -958,7 +981,7 @@ ROUTING (apply in order; first match wins):
   - otherwise -> ADOPT (well-scoped, ready to hand to a builder as-is)
 
 PROPOSAL FILE: WRITE each lens's proposal file at the path listed with that lens (create ${PROPOSALS_DIR}/ if needed).
-It holds that lens's candidates only. ${REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:
+It holds that lens's candidates only. ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:
 -----
 ---
 lens: <the lens id>
@@ -1079,10 +1102,10 @@ const auditDefects = async () => {
         // A count with no confirmed file hands the verifier nothing, or a file an interrupted attempt of this launch left at that path.
         // A confirmed file with a zero count holds findings that no verifier would be handed.
         const count = rev.finding_count;
-        if (!Number.isInteger(count) || count < 0 || (count > 0) !== (rev.wrote_file === true)) {
+        if (!Number.isInteger(count) || count < 0 || (count > 0) !== isAttested(rev, 'wrote_file')) {
           log(`  ⚠ ${where}: reviewer returned finding_count ${JSON.stringify(count)} with wrote_file ${JSON.stringify(rev.wrote_file)}, so its count and its review file ${paths[p]} disagree — this lens contributed NO coverage; re-review this unit`);
           // That marker carries the real unit hash, so gen-units --issues-dir reads the unit as unchanged.
-          if (cleanEligible && rev.wrote_clean_marker === true) log(`  ⚠ ${where}: the reviewer also says it wrote the clean marker ${issueFile(unit.id)} — resume reads a unit with that marker as unchanged, so pass this unit to the re-review yourself, which replaces the marker`);
+          if (cleanEligible && isAttested(rev, 'wrote_clean_marker')) log(`  ⚠ ${where}: the reviewer also says it wrote the clean marker ${issueFile(unit.id)} — resume reads a unit with that marker as unchanged, so pass this unit to the re-review yourself, which replaces the marker`);
           lensDied = true;
           failed.push({ id: unit.id, stage: 'review', lens: lens.id, finding_count: count ?? null, wrote_file: rev.wrote_file ?? null });
           continue;
@@ -1120,7 +1143,7 @@ const auditDefects = async () => {
       // ✓ line points at a file that does not exist), and a DEAD verifier, where `verify?.verdicts || []`
       // yields no kept issues at all and this unit's real findings vanish from the returned counts.
       // Same guard as the enhancements kind's verifier.
-      const verifyWrote = verify?.wrote_file === true;
+      const verifyWrote = isAttested(verify, 'wrote_file');
       if (!verifyWrote) {
         log(`  ⚠ ${unit.id}: verifier did NOT confirm writing ${issueFile(unit.id)} (${verify ? 'no wrote_file' : `agent returned nothing — its ${total} finding(s) were DROPPED`}) — check the file before triaging and re-review this unit`);
         failed.push({ id: unit.id, stage: 'verify' });
@@ -1243,7 +1266,7 @@ const auditEnhancements = async () => {
     if (ids.length < returned.length) log(`  ⚠ ${lens.id}: ignored ${returned.length - ids.length} candidate id(s) that repeat or do not read ${candidatePrefix(lens.id)}<n> — check ${candidatesFile(lens.id)}`);
     if (ids.length) {
       // An unattested candidates file may be missing or one an interrupted attempt of this launch left, so the verifier would judge candidates this finder never wrote.
-      if (found.wrote_candidates !== true) {
+      if (!isAttested(found, 'wrote_candidates')) {
         log(`  ⚠ ${lens.id}: the finder did NOT confirm writing ${candidatesFile(lens.id)} — this lens was NOT audited. Re-run it.`);
         return null;
       }
@@ -1255,7 +1278,7 @@ const auditEnhancements = async () => {
       return null;
     }
     // No candidate and no attested marker leaves no file anyone vouches for, so the lens goes to `failed`.
-    if (found.wrote_clean_marker !== true) {
+    if (!isAttested(found, 'wrote_clean_marker')) {
       log(`  ⚠ ${lens.id}: the finder did NOT confirm writing its marker — this lens was NOT audited (no candidates, and any ${proposalFile(lens.id)} on disk is unverified). Re-run it.`);
       return null;
     }

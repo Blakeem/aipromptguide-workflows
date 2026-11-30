@@ -823,6 +823,24 @@ section('a clean reviewer that did not attest its marker is recorded in failed')
   eq(marked.unitsReviewed, 1, 'and counts the unit');
 }
 
+section('the reviewer count check, its marker claim and the verifier file check count only the literal true');
+// The schemas type each wrote flag as a boolean. The clean path's marker read takes any truthy value, so no row reads it.
+{
+  const MARKER_CLAIM = 'also says it wrote the clean marker';
+  const textFile = await run({}, { 'review': { finding_count: 2, wrote_file: 'true', wrote_clean_marker: false } });
+  ok(textFile.out.failed.some((f) => f.id === 'u1' && f.stage === 'review'), `findings with the file flag as the text true are in failed at the review stage: ${JSON.stringify(textFile.out.failed)}`);
+  ok(!textFile.calls.some((c) => c.label.startsWith('verify')), 'and no verifier runs');
+
+  const textMarker = await run({}, { 'review': { finding_count: 0, wrote_file: true, wrote_clean_marker: 'yes' } });
+  ok(!textMarker.logs.some((l) => l.includes(MARKER_CLAIM)), `a marker flag as the text yes is not named as a claimed marker: ${textMarker.logs.join(' | ')}`);
+  const trueMarker = await run({}, { 'review': { finding_count: 0, wrote_file: true, wrote_clean_marker: true } });
+  ok(trueMarker.logs.some((l) => l.includes('u1') && l.includes(MARKER_CLAIM)), 'a marker flag as true is named as a claimed marker');
+
+  const textVerify = await run({}, { 'review': found(1), 'verify': { wrote_file: 'true', verdicts: [keep('u1-1')] } });
+  ok(textVerify.out.failed.some((f) => f.id === 'u1' && f.stage === 'verify'), `a verifier file flag as the text true is in failed at the verify stage: ${JSON.stringify(textVerify.out.failed)}`);
+  ok(textVerify.logs.some((l) => l.includes('u1') && l.includes('verifier did NOT confirm writing')), 'and the unconfirmed write is logged');
+}
+
 section('nextStep leads with the re-review when a failed unit has no trustworthy issue file');
 // A unit in failed without `unmatched` needs a re-review, which rewrites its issue file, so a nextStep that
 // opens on triage would have the operator edit a file the resume then overwrites.

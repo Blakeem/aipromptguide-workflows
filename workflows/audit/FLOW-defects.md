@@ -98,17 +98,17 @@ flowchart TD
 | throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 122) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 133) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 149) |
-| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 197) |
-| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 207) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 211) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 222) |
-| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 238) |
-| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 244) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 358) |
-| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1017) |
-| throw: Issue file collision | two unit ids map to one issue file | throw (line 1027) |
-| throw: Plan id collision | two unit ids map to one plan id | throw (line 1028) |
-| throw: A user request was relayed into the context of the reviewer for ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 1156) |
+| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 226) |
+| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 236) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 240) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 251) |
+| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 267) |
+| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 273) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 381) |
+| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1040) |
+| throw: Issue file collision | two unit ids map to one issue file | throw (line 1050) |
+| throw: Plan id collision | two unit ids map to one plan id | throw (line 1051) |
+| throw: A user request was relayed into the context of the reviewer for ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 1179) |
 
 ## Coverage
 
@@ -118,10 +118,10 @@ audit.mjs also runs the enhancements kind, drawn in FLOW-enhancements.md, so the
 
 Uncovered roles: find.
 
-Uncovered throw (line 264): args.minImpact must be one of ...
-Uncovered throw (line 330): args.scope is required
-Uncovered throw (line 336): args.target.repo is required when any args.scope path is relative
-Uncovered throw (line 342): args.target.repo is required when any args.conventionFiles entry is relative
-Uncovered throw (line 470): args.lenses is required
-Uncovered throw (line 474): lens ids collide after slugging
-Uncovered throw (line 1268): A user request was relayed into the context of the finder for ... ahead of its task
+Uncovered throw (line 293): args.minImpact must be one of ...
+Uncovered throw (line 353): args.scope is required
+Uncovered throw (line 359): args.target.repo is required when any args.scope path is relative
+Uncovered throw (line 365): args.target.repo is required when any args.conventionFiles entry is relative
+Uncovered throw (line 493): args.lenses is required
+Uncovered throw (line 497): lens ids collide after slugging
+Uncovered throw (line 1291): A user request was relayed into the context of the finder for ... ahead of its task
