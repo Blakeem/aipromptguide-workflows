@@ -18,7 +18,9 @@ import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { RELAYED_REQUEST } from '../../shared/relay-field.mjs';
-import { REPLACE_NOTE_ATTEMPT } from '../../shared/bus/file-transport.mjs';
+// A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
+import { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { isAttested } from '../../shared/bus/attest.mjs';
 
 // =============================================================================
 // Config. Developer and acceptance read each block verbatim from its plan file (#2). Only the thin
@@ -189,7 +191,7 @@ const PULL_TOOL = toolPath('plan-pull.mjs');
 // plan-pull.mjs lists only an entry whose id is its file's id and "-<n>", so a pulled entry's id names the file its edits go to.
 const PULLED_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*-\d+$/;
 const pulledEntryBlock = (id) => id.replace(/-\d+$/, '');
-const pulledEntryFile = (id) => `${BACKLOG_DIR}/${pulledEntryBlock(id)}.md`;
+const pulledEntryFile = (id) => formatAddress(BACKLOG_DIR, `${pulledEntryBlock(id)}.md`);
 // The value of the "- pulled:" line a block's round-1 developer writes, which the block's status edits expect.
 const pulledMark = (blockId) => `${RUN_ID}#${blockId}`;
 const PULLED_STATUSES = ['FIXED', 'STALE', 'FAILED'];
@@ -388,36 +390,36 @@ Your blocks are ONLY ${p.blocks.map((b) => `"${b.id}"`).join(', ')}`;
 // Blindness is placement, not instruction (#3). LAUNCH_DIR holds acceptance reviews and STATE_DIR the AMENDED
 // files, NEEDS-USER and DECISIONS, all routes to plan text. No run-state path outside GATE_DIR and QUALITY_DIR ever
 // enters the blind reviewer's prompt.
-const GATE_DIR       = `${STATE_DIR}/gate`;                     // the DISMISSED ledgers the BLIND quality reviewer reads
-const QUALITY_DIR    = `${LAUNCH_DIR}/gate`;                    // the review files the BLIND quality reviewer writes
+const GATE_DIR       = formatAddress(STATE_DIR, 'gate');        // the DISMISSED ledgers the BLIND quality reviewer reads
+const QUALITY_DIR    = formatAddress(LAUNCH_DIR, 'gate');       // the review files the BLIND quality reviewer writes
 const GATE_DIRS      = `${GATE_DIR}/ or ${QUALITY_DIR}/`;
-const qualityFile    = (id, r) => `${QUALITY_DIR}/quality-review-${slug(id)}-r${r}.md`;
-const acceptanceFile = (id, r) => `${LAUNCH_DIR}/acceptance-review-${slug(id)}-r${r}.md`;
+const qualityFile    = (id, r) => formatAddress(QUALITY_DIR, `quality-review-${slug(id)}-r${r}.md`);
+const acceptanceFile = (id, r) => formatAddress(LAUNCH_DIR, `acceptance-review-${slug(id)}-r${r}.md`);
 // A halt points the operator at the acceptance file only when acceptance confirmed writing it.
-const acceptanceCite = (verdictReturn, id, r) => (verdictReturn.wrote_file === true
+const acceptanceCite = (verdictReturn, id, r) => (isAttested(verdictReturn, 'wrote_file')
   ? `see ${acceptanceFile(id, r)}`
   : `it did not confirm writing ${acceptanceFile(id, r)}, so that file may not exist`);
 // The developer's own judgment of its round, outside both gate folders, where it would anchor the blind reviewer.
-const riskFile       = (id, r) => `${LAUNCH_DIR}/risk-${slug(id)}-r${r}.md`;
-const NEEDS_USER     = `${STATE_DIR}/NEEDS-USER.md`;            // full detail; for the user (may halt the run) — GLOBAL/cumulative
+const riskFile       = (id, r) => formatAddress(LAUNCH_DIR, `risk-${slug(id)}-r${r}.md`);
+const NEEDS_USER     = formatAddress(STATE_DIR, 'NEEDS-USER.md');  // full detail; for the user (may halt the run) — GLOBAL/cumulative
 // Only an ordered run halts on a developer's question. An unordered run carries on past it, so the question
 // goes to a file of its block's own, which park copies into the block's backlog entry.
-const questionFile   = (id) => (ORDERED ? NEEDS_USER : `${STATE_DIR}/question-${slug(id)}.md`);
+const questionFile   = (id) => (ORDERED ? NEEDS_USER : formatAddress(STATE_DIR, `question-${slug(id)}.md`));
 // Defaults the developer took, plan amendment pointers and the LOGGED_FIX_TAG lines, for the user to read,
 // never a question.
 const DECISIONS_NAME = 'DECISIONS.md';
-const DECISIONS      = `${STATE_DIR}/${DECISIONS_NAME}`;
+const DECISIONS      = formatAddress(STATE_DIR, DECISIONS_NAME);
 const dismissedName  = (id) => `DISMISSED-${slug(id)}.md`;
-const dismissedFile  = (id) => `${GATE_DIR}/${dismissedName(id)}`;  // terse ledger; developer → reviewers (anti-spin) — PER BLOCK
+const dismissedFile  = (id) => formatAddress(GATE_DIR, dismissedName(id));  // terse ledger; developer → reviewers (anti-spin) — PER BLOCK
 // MATRIX 6a overrides, read by acceptance and the sweep. It quotes plan text, so it stays outside GATE_DIR.
-const amendedFile    = (id) => `${STATE_DIR}/AMENDED-${slug(id)}.md`;
-const commitFile     = (id) => `${LAUNCH_DIR}/commit-${slug(id)}.txt`;  // commit mode: the block's title, the commit's message
+const amendedFile    = (id) => formatAddress(STATE_DIR, `AMENDED-${slug(id)}.md`);
+const commitFile     = (id) => formatAddress(LAUNCH_DIR, `commit-${slug(id)}.txt`);  // commit mode: the block's title, the commit's message
 // The ids of the backlog entries a proactive round-1 developer took beside its block, which acceptance judges.
-const pulledFile     = (id) => `${LAUNCH_DIR}/PULLED-${slug(id)}.md`;
+const pulledFile     = (id) => formatAddress(LAUNCH_DIR, `PULLED-${slug(id)}.md`);
 // Park's copy of the repo's index, so building the branch's commit never writes the index that holds the accepted baseline.
 const parkIndexFile  = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.index`;
 const parkMessageFile = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.msg`;  // the branch commit's message, so no shell quoting touches the title
-const SWEEP_FILE     = `${LAUNCH_DIR}/SWEEP.md`;                // final whole-goal completeness sweep
+const SWEEP_FILE     = formatAddress(LAUNCH_DIR, 'SWEEP.md');   // final whole-goal completeness sweep
 // A closed inventory is what lets a fix loop converge, so an entry found mid-run goes to the backlog and never joins the running inventory.
 // One fixed file per source block, so its triage never waits on another block's relaunch. Every run on the
 // project shares the folder, and two (runId, block id) pairs can slug and join alike, such as run "a" with
@@ -460,7 +462,7 @@ const baseBlockId    = (id) => {
 };
 // The file's block id, and its entries' id prefix. The pair hash takes the raw id, so each park gets its own file.
 const backlogId      = (id) => `${RUN_SLUG}-${slug(baseBlockId(id))}-${fnv1a(JSON.stringify([String(RUN_ID), String(id)]))}`;
-const backlogFile    = (id) => `${BACKLOG_DIR}/${backlogId(id)}.md`;
+const backlogFile    = (id) => formatAddress(BACKLOG_DIR, `${backlogId(id)}.md`);
 // A parked block's work, one commit per park, kept in the repo so it outlives the run worktree. A backlog id
 // is a kebab slug, so the name is a valid ref name.
 const unfinishedBranch = (id) => `aipg-unfinished/${backlogId(id)}`;
@@ -739,8 +741,6 @@ const SWEEP_SCHEMA = {
 // =============================================================================
 // Shared prompt fragments + decision matrix (developer-owned)
 // =============================================================================
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Each launch passes the launch folder its args command reserves.
 const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node '${toolPath('plan-edit.mjs')}' args with --reserve '${STATE_DIR}' beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
@@ -753,12 +753,7 @@ ${CONVENTION_FILES_BLOCK}GATES (the commands that define "it works"):
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
 Write every scratch file, such as a plan block or a test log, under ${STATE_DIR}/scratch/, never under ${GATE_DIRS}. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as \`<block id>-r<round>-<name>\`, with \`park-<block id>-\` when you park a block, or with \`sweep-\` when you are the final sweep.
-${FILE_WRITE_NOTE}`;
-
-// A relaunch with the same runId finds the earlier launch's files in the stateDir, and the Write tool refuses to
-// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
+${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}`;
 
 // A file key, not a mode: suite:scoped allows the mid-run red a test-first migration expects.
 const SUITE_LINE = SUITE === 'green'
@@ -2229,7 +2224,7 @@ PROCEDURE:
       commit_sha "", and continue at step 2.
    e. COMMIT. Write \`unfinished: \` followed by the block's title, which is the JSON string
       ${JSON.stringify(p.title)}, decoded, as the one line of ${message}, with no quotes and no other line.
-      ${REPLACE_NOTE} When \`git -C ${REPO} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
+      ${REPLACE_NOTE_RELAUNCH} When \`git -C ${REPO} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
       \`git -C ${REPO} commit-tree <WORK> -p <BASE> -p <tip> -F ${message}\`. Otherwise run it without
       \`-p <tip>\`.${restored} The command prints NEW, and it runs no commit hook. Then run
@@ -3215,7 +3210,7 @@ for (const p of pending) {
       }
       if (!qualityClean) {
         // An unwritten review file would send the next developer, and park, to a path nobody wrote.
-        if (quality.wrote_file !== true) {
+        if (!isAttested(quality, 'wrote_file')) {
           halted = true;
           escalated = true;
           haltKind = 'review-unwritten';
@@ -3237,7 +3232,7 @@ for (const p of pending) {
           continue;
         }
       } else {
-        if (quality.wrote_file !== true) logLine(`  ⚠ ${p.id} r${round}: quality reviewer did not confirm writing ${qualityFile(p.id, round)}`);
+        if (!isAttested(quality, 'wrote_file')) logLine(`  ⚠ ${p.id} r${round}: quality reviewer did not confirm writing ${qualityFile(p.id, round)}`);
         logLine(`  ✓ ${p.id} r${round}: quality review clean`);
       }
     } else if (closing) {
@@ -3337,7 +3332,7 @@ for (const p of pending) {
       const scoreNote = verdict.score ? ` — ${verdict.score}` : '';
       const thinNote = rec.thinEvidence ? ` ⚠ THIN EVIDENCE (${verdict.evidence}) — audit ${acceptanceFile(p.id, round)}` : '';
       const contraNote = rec.contradicted ? ` ⚠ CONTRADICTS ITS OWN PASS (regression=${acc?.regression}, ${verdict.contraDetail}, risk_misclassified=${acc?.risk_misclassified}, gap_count=${acc?.gap_count}${committedUnstaged ? `, staged=${acc.staged} beside commit ${landedSha || JSON.stringify(acc.commit_sha)}` : ''}${refutedPulled.length ? `, refuted pulled claims=${refutedPulled.join(',')}` : ''}) — audit ${acceptanceFile(p.id, round)}` : '';
-      if (acc.wrote_file !== true) logLine(`  ⚠ ${p.id} r${round}: acceptance verifier did not confirm writing ${acceptanceFile(p.id, round)}`);
+      if (!isAttested(acc, 'wrote_file')) logLine(`  ⚠ ${p.id} r${round}: acceptance verifier did not confirm writing ${acceptanceFile(p.id, round)}`);
       if (acc?.staged === true || committedUnstaged) {
         accepted = true;
         rec.staged = true;
@@ -3370,7 +3365,7 @@ for (const p of pending) {
         escalated = true;   // park saves the unstaged work and clears the tree
         haltKind = 'passed-regression';
         rec.status = 'BLOCKED (acceptance passed a flagged regression and staged nothing)';
-        if (acc.wrote_file === true) reviewPath = acceptanceFile(p.id, round);
+        if (isAttested(acc, 'wrote_file')) reviewPath = acceptanceFile(p.id, round);
         haltReason = `Acceptance PASSED block ${p.id} in ${roundName(round)} but flagged a regression and staged nothing (${acceptanceCite(acc, p.id, round)}). Its work was left UNSTAGED and is flagged as a regression, so never stage it as it is.`;
         logLine(`  ✋ ${p.id} r${round}: acceptance passed but flagged a REGRESSION and staged nothing → parking its work, halting${contraNote}`);
         break;
@@ -3398,11 +3393,11 @@ for (const p of pending) {
         ? `Acceptance REJECTED block ${p.id} in ${roundName(round)} but reported commit ${landedSha || JSON.stringify(acc.commit_sha)} (${accCite}), so work it failed may now sit in the accepted baseline. Inspect \`${commitView}\` and ${commitRevert} before resuming.`
         : `Acceptance REJECTED block ${p.id} in ${roundName(round)} but reported staged=true (${accCite}), so work it failed may now sit in the accepted baseline. Inspect \`${stagedSinceView()}\` and unstage this block's files before resuming.`;
       rec.status = committedRejected ? 'BLOCKED (acceptance committed a rejected block)' : 'BLOCKED (acceptance staged a rejected block)';
-      if (acc.wrote_file !== true) logLine(`  ⚠ ${p.id} r${round}: acceptance verifier did not confirm writing ${acceptanceFile(p.id, round)}`);
+      if (!isAttested(acc, 'wrote_file')) logLine(`  ⚠ ${p.id} r${round}: acceptance verifier did not confirm writing ${acceptanceFile(p.id, round)}`);
       logLine(`  ✋ ${p.id} r${round}: acceptance failed the block but ${committedRejected ? `committed it → halting (inspect ${commitView})` : `staged it → halting (inspect ${stagedSinceView()})`}`);
       break;
     }
-    if (acc.wrote_file !== true) {
+    if (!isAttested(acc, 'wrote_file')) {
       halted = true;
       escalated = true;
       haltKind = 'review-unwritten';
@@ -3484,7 +3479,7 @@ for (const p of pending) {
     rec.parkReturned = pk != null;
     // Only a confirmed clear proves a commitless park had nothing to save.
     rec.parkCleared = pk?.cleared === true;
-    rec.entryWritten = pk?.entry_written === true;
+    rec.entryWritten = isAttested(pk, 'entry_written');
     // Only a saved commit holds the restored work, so a park with no commit supersedes no entry.
     if (fix && pk?.saved === true && !heldHalt && ownContinues(p) && Array.isArray(pk.superseded_entries)) {
       superseded = new Set(pk.superseded_entries.map(trimmedText).filter(Boolean));
@@ -3592,7 +3587,7 @@ if (SWEEP_MODE === 'goal-coverage' && goalCovered && statusPastCap) {
   // A dead sweep is not a clean sweep. It does not halt: every block is accepted, and the sweep is advisory.
   sweepDied = !sweep;
   // The sweep file is cited only when the sweep attested writing it.
-  sweepFileNote = sweep?.wrote_file === true
+  sweepFileNote = isAttested(sweep, 'wrote_file')
     ? `read ${SWEEP_FILE}`
     : `${SWEEP_FILE} was not written, so the gap count comes from the sweep's return alone`;
   sweepGapCount = Number.isInteger(sweep?.gap_count) && sweep.gap_count >= 0 ? sweep.gap_count : null;

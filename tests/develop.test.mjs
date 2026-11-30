@@ -3827,40 +3827,67 @@ section('a quality review routes on its finding count, whatever the tier');
 }
 
 section('a failing reviewer that did not attest its review file halts instead of routing a missing path');
+// The text 'true' is no attestation, so it takes the path of false.
 {
-  const q = await run({ ...GREEN_RUN, quality: { ...FLAGGED, wrote_file: false }, park: PARK_OK });
-  eq(q.out.status, 'BLOCKED (a reviewer failed a block without confirming its review file)', 'quality: status');
-  ok(!/check/i.test(q.out.status) && /Check whether that file exists before resuming/.test(q.out.haltReason),
-    'quality: the check instruction lives in the halt reason, not the status');
-  ok(/Quality reviewer for block block-a reported findings in round 1 but did not confirm writing .*quality-review-block-a-r1\.md/.test(q.out.haltReason), 'quality: the reason names the file');
-  ok(!q.labels.includes('develop block-a r2'), 'quality: no developer is sent to it');
-  ok(q.labels.includes('park:block-a'), 'quality: the work is parked');
-  ok(!/every finding and gap in \S*quality-review-block-a-r1\.md/.test(q.prompt('park:block-a')), 'quality: park never copies the gaps of the unwritten file');
+  const BLOCKED_UNWRITTEN = 'BLOCKED (a reviewer failed a block without confirming its review file)';
+  const SWEPT = { ...baseArgs, sweep: 'goal-coverage', goal: 'g' };
+  const GAPS = { complete: false, gap_count: 1, suite_result: 'green' };
+  for (const unattested of [false, 'true']) {
+    const as = `wrote_file ${JSON.stringify(unattested)}`;
+    const q = await run({ ...GREEN_RUN, quality: { ...FLAGGED, wrote_file: unattested }, park: PARK_OK });
+    eq(q.out.status, BLOCKED_UNWRITTEN, `${as}, quality: status`);
+    ok(!/check/i.test(q.out.status) && /Check whether that file exists before resuming/.test(q.out.haltReason),
+      `${as}, quality: the check instruction lives in the halt reason, not the status`);
+    ok(/Quality reviewer for block block-a reported findings in round 1 but did not confirm writing .*quality-review-block-a-r1\.md/.test(q.out.haltReason), `${as}, quality: the reason names the file`);
+    ok(!q.labels.includes('develop block-a r2'), `${as}, quality: no developer is sent to it`);
+    ok(q.labels.includes('park:block-a'), `${as}, quality: the work is parked`);
+    ok(!/every finding and gap in \S*quality-review-block-a-r1\.md/.test(q.prompt('park:block-a')), `${as}, quality: park never copies the gaps of the unwritten file`);
 
-  const a = await run({ ...GREEN_RUN, acceptance: { ...ACC_FAIL, wrote_file: false }, park: PARK_OK });
-  eq(a.out.status, 'BLOCKED (a reviewer failed a block without confirming its review file)', 'acceptance: status');
-  ok(!/check/i.test(a.out.status) && /Check whether that file exists before resuming/.test(a.out.haltReason),
-    'acceptance: the check instruction lives in the halt reason, not the status');
-  ok(/Acceptance verifier for block block-a failed the block in round 1 but did not confirm writing .*acceptance-review-block-a-r1\.md/.test(a.out.haltReason), 'acceptance: the reason names the file');
-  ok(!a.labels.includes('develop block-a r2'), 'acceptance: no developer is sent to it');
+    const a = await run({ ...GREEN_RUN, acceptance: { ...ACC_FAIL, wrote_file: unattested }, park: PARK_OK });
+    eq(a.out.status, BLOCKED_UNWRITTEN, `${as}, acceptance: status`);
+    ok(!/check/i.test(a.out.status) && /Check whether that file exists before resuming/.test(a.out.haltReason),
+      `${as}, acceptance: the check instruction lives in the halt reason, not the status`);
+    ok(/Acceptance verifier for block block-a failed the block in round 1 but did not confirm writing .*acceptance-review-block-a-r1\.md/.test(a.out.haltReason), `${as}, acceptance: the reason names the file`);
+    ok(!a.labels.includes('develop block-a r2'), `${as}, acceptance: no developer is sent to it`);
+
+    // On the clean and pass paths the verdict needs no file to act on, so only a warning is logged.
+    const passes = await run({ ...GREEN_RUN, quality: { ...CLEAN, wrote_file: unattested }, acceptance: { ...ACC_PASS, wrote_file: unattested } }, ONE_BLOCK);
+    eq(passes.out.status, 'done (all blocks staged)', `${as}: an unattested clean or pass still lands`);
+    ok(passes.logs.some((l) => /quality reviewer did not confirm writing .*quality-review-block-a-r1\.md/.test(l)), `${as}: the quality gap is logged`);
+    ok(passes.logs.some((l) => /acceptance verifier did not confirm writing .*acceptance-review-block-a-r1\.md/.test(l)), `${as}: the acceptance gap is logged`);
+
+    const unwritten = await run({ ...GREEN_RUN, 'final-sweep': { ...GAPS, wrote_file: unattested } }, SWEPT);
+    ok(unwritten.logs.some((l) => /sweep: 1 potential gap\(s\) — .*SWEEP\.md was not written, so the gap count comes from the sweep's return alone/.test(l)), `${as}: an unwritten sweep file is never cited as one to read`);
+    ok(/goal-coverage gaps — .*SWEEP\.md was not written/.test(unwritten.out.nextStep), `${as}: nor in nextStep`);
+  }
 
   const fixA = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: { ...FIX_GAP, wrote_file: false }, park: PARK_OK }, FIX_ONE);
   eq(fixA.out.ledger[0].status, 'backlogged (review file not written)', 'fix-mode acceptance halts the same way, and its backlogged park shows in the ledger row');
   ok(syncOf(fixA.out).startsWith('fix-a=backlogged'), 'and its plan status is backlogged');
 
-  // On the clean and pass paths the verdict needs no file to act on, so only a warning is logged.
-  const passes = await run({ ...GREEN_RUN, quality: { ...CLEAN, wrote_file: false }, acceptance: { ...ACC_PASS, wrote_file: false } }, ONE_BLOCK);
-  eq(passes.out.status, 'done (all blocks staged)', 'an unattested clean or pass still lands');
-  ok(passes.logs.some((l) => /quality reviewer did not confirm writing .*quality-review-block-a-r1\.md/.test(l)), 'the quality gap is logged');
-  ok(passes.logs.some((l) => /acceptance verifier did not confirm writing .*acceptance-review-block-a-r1\.md/.test(l)), 'the acceptance gap is logged');
-
-  const SWEPT = { ...baseArgs, sweep: 'goal-coverage', goal: 'g' };
-  const GAPS = { complete: false, gap_count: 1, suite_result: 'green' };
-  const unwritten = await run({ ...GREEN_RUN, 'final-sweep': { ...GAPS, wrote_file: false } }, SWEPT);
-  ok(unwritten.logs.some((l) => /sweep: 1 potential gap\(s\) — .*SWEEP\.md was not written, so the gap count comes from the sweep's return alone/.test(l)), 'an unwritten sweep file is never cited as one to read');
-  ok(/goal-coverage gaps — .*SWEEP\.md was not written/.test(unwritten.out.nextStep), 'nor in nextStep');
   const written = await run({ ...GREEN_RUN, 'final-sweep': { ...GAPS, wrote_file: true } }, SWEPT);
   ok(/goal-coverage gaps — read .*SWEEP\.md\./.test(written.out.nextStep), 'a written sweep file is cited');
+}
+
+section('a write attestation counts only the literal true, so the text "true" reads as an unwritten file');
+// A truthy read at any of these sites would cite, route or record a file the agent never confirmed writing.
+{
+  const TEXT_TRUE = 'true';
+  const LAST_ACC_REVIEW = /every finding and gap in \S*acceptance-review-block-a-r1\.md/;
+
+  const rejected = await run({ ...GREEN_RUN, acceptance: { ...ACC_FAIL, staged: true, wrote_file: TEXT_TRUE }, park: PARK_OK });
+  ok(/did not confirm writing .*acceptance-review-block-a-r1\.md, so that file may not exist/.test(String(rejected.out.haltReason ?? '')),
+    'a halt never cites the unconfirmed acceptance file as one to see');
+  ok(rejected.logs.some((l) => /⚠ block-a r1: acceptance verifier did not confirm writing/.test(l)), 'a rejected-staged verdict logs its unconfirmed file');
+
+  const REGRESSED = { ...ACC_PASS, staged: false, regression: true };
+  const regressed = flat((await run({ ...GREEN_RUN, acceptance: { ...REGRESSED, wrote_file: TEXT_TRUE }, park: PARK_OK })).prompt('park:block-a'));
+  const regressedWritten = flat((await run({ ...GREEN_RUN, acceptance: REGRESSED, park: PARK_OK })).prompt('park:block-a'));
+  ok(!LAST_ACC_REVIEW.test(regressed) && LAST_ACC_REVIEW.test(regressedWritten),
+    'a passed-regression park names the acceptance file as the last review only when the verifier confirmed writing it');
+
+  const parked = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: { ...PARK_OK, entry_written: TEXT_TRUE } }, ONE_BLOCK);
+  eq(parked.out.parked[0]?.entryWritten, false, 'a park\'s unconfirmed entry is recorded as not written');
 }
 
 section('an acceptance pass with gap_count above 0 is flagged as contradicting itself');
