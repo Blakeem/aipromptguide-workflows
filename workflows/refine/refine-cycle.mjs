@@ -172,138 +172,17 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const attested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, attested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c;
-
-;
-;
-;
-;
-;
-;
-;
-;
-
-// =============================================================================
-// Config - everything plan-specific arrives via args so the engine stays general.
-// Refine is a CONVERGENCE workflow over a PLAN FILE: it produces an edited plan, not code - nothing is
-// built, staged or committed, and there are no gates args. It is a member of the non-blind review-loop
-// family with investigate-cycle: the critic MUST see the plan and the repo to judge them, so #3's
-// blindness does not apply here.
-// What makes THIS loop converge is four things together: the
-// DEFECT BAR (the critic judges only whether the plan's text is correct, and what the plan does not say
-// is never a gap), the severity FLOOR (below-floor findings are recorded, not folded), the DISMISSAL
-// ledger (a declined gap stays declined), and the minimal-fold EDITOR (it may change only what a gap
-// names). Remove any one and the plan grows every round instead of settling.
-// =============================================================================
-// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
-const A = parseArgs(args);
-if (!A || !A.runId) {
-  throw new Error('args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }; got typeof=' + (typeof args));
-}
-// `root` is REQUIRED setup the main agent supplies (#4 - no in-engine "find my cwd" agent). It is the
-// absolute path the run-state dir hangs off, normally the workflow tool's own directory.
-requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
-// The plan file is the whole subject of this loop - the critic reads it and the editor rewrites it - so
-// there is no inline plan and no default. An omitted path would spawn an opus critic against nothing and
-// return a plausible clean round for a plan it never saw.
-if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
-  throw new Error('args.planPath is required: pass the ABSOLUTE path to the plan FILE this loop converges. There is no inline plan and no default - both roles read that one file and the editor rewrites it, so an omitted path would critique nothing and report a clean plan.');
-}
-// `target.repo` is REQUIRED and has NO default. `abs()` resolves a relative path against ROOT, i.e. the
-// workflow tool's own directory - so a fallback would have the critic grep THIS repo and clear a plan it
-// never checked against the code it is about.
-if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
-  throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo the plan builds in. There is no default - the critic verifies every block against real code, and an omitted repo would resolve to this workflow tool\'s own directory and clear a plan it never checked.');
-}
-
-const RUN_ID      = A.runId;
-const TARGET      = A.target ?? {};                         // { repo, lang, framework }
-const REFERENCE   = A.reference ?? '';                      // optional: a completed example the plan should mirror
-const CONVENTIONS = A.conventions ?? '(none supplied - infer from the surrounding code)';
-
-// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
-const num = numWith('It is not coerced - an arg that absorbs garbage runs zero rounds, and the run reports that as an ordinary exit.');
-const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 4, 50);    // this launch's critic rounds, the last a confirm round no editor follows
-
-const RETIRED_ARGS = {
-  priorRounds: 'each launch counts its rounds from 1 and writes its critique files in its own launch folder, so pass args.launchDir, the folder that `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints',
-};
-refuseRetiredArgs(A, RETIRED_ARGS);
-
-// THE SEVERITY FLOOR - which grades COUNT as gaps. Below-floor findings are written only in the converged
-// round (an FYI section of the critique file) and are excluded from gap_count, so they neither drive a fold
-// nor keep the loop alive. A typed illegal value must THROW: a floor that coerces silently changes what "clean" means.
-const VALID_SEVERITY = ['blocking', 'major', 'minor'];
-if (A.critiqueSeverity != null && !VALID_SEVERITY.includes(A.critiqueSeverity)) {
-  throw new Error(`Invalid severity floor: args.critiqueSeverity must be blocking | major | minor; got ${JSON.stringify(A.critiqueSeverity)}. It decides which gaps COUNT and which are demoted to the critique file's FYI section, so it must never coerce.`);
-}
-const SEVERITY      = A.critiqueSeverity ?? 'major';
-const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
-const COUNTED       = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
-const BELOW         = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
-
-// Per-role model tiers + OPTIONAL custom subagent types. Both roles are opus: the critic judges a spec
-// against a whole repo, and the editor rewrites the file every later agent builds from.
-const ROLE_KEYS = ['critic', 'editor'];
-const M  = { critic: 'opus', editor: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { critic: DEFAULT_EFFORT, editor: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`refine: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
-
-const ROOT        = norm(A.root);
-const abs         = (p) => absUnder(ROOT, p);
-const NOTES = notesArg(A.notes);
-// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
-const callAgent = makeCallAgent(NOTES);
-
-const REPO        = abs(TARGET.repo);
-// `conventions` is a distilled index, so both roles also read the target's own instruction files in full.
-const CONVENTION_FILES = conventionFilesOf(A.conventionFiles, REPO);
-const PLAN_PATH   = abs(A.planPath);
-const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
-// The `-refine` suffix is the MECHANISM that keeps this loop's state out of develop-cycle's. The house
-// convention reuses ONE runId across a plan's runs, and the sibling default is `runs/<runId>` - so both
-// engines would compute the IDENTICAL directory, putting plan-critique files (which quote plan content
-// verbatim) one `ls` away from develop's BLIND quality reviewer, whose blindness is a property of
-// placement and nothing else (#3). args.stateDir still overrides: an operator who merges them is choosing
-// that, rather than inheriting it from a shared runId.
-const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
-const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
-const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch beside each round in NEEDS-USER.md
-// An INSTALLED plugin keeps run-state (ROOT) in its data dir and tools/ in its versioned cache, so no path
-// derived from ROOT names the tool. The editor re-validates through it, and the parse-halt log line and nextStep name it.
-if (typeof A.blockTool !== 'string' || !A.blockTool.trim()) {
-  throw new Error(`Missing args.blockTool: pass the path of the plan-block.mjs that the check \`node <plan-block.mjs> <planPath> --list\` runs before the pre-launch command (refine guide §0 step 5). Got ${JSON.stringify(A.blockTool)}.`);
-}
-const BLOCK_TOOL  = abs(A.blockTool);
-// launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
-const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
-
-const critiqueFile = (r) => address(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
-const DISMISSED    = address(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
-const NEEDS_USER   = address(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
-
-// Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
-// the target repo: develop-cycle's blind quality reviewer runs against that repo's tree later, and either
-// one inside it is a route to the spec. WARN rather than throw, matching the build engines' precedent - a
-// mid-flight throw strands a run the operator may still want, and the loud line names the correction.
-if (insideRepo(REPO, STATE_DIR)) {
-  log(`⚠ run-state (${STATE_DIR}) is INSIDE the target repo - the critique files quote plan content, and develop-cycle's blind quality reviewer could reach them through the repo tree. Point args.root back at your run-state base - the checkout, or the plugin data dir the skill resolved - never the plugin install dir (see CLAUDE.md).`);
-}
-if (insideRepo(REPO, PLAN_PATH)) {
-  log(`⚠ plan file (${PLAN_PATH}) resolves inside the target repo - that puts the SPEC where a blind reviewer can read it straight out of the repo tree, and where the diff/park machinery could sweep it. Move the plan under ${ROOT}/plans/ (any path outside ${REPO}) and pass THAT absolute path.`);
-}
-if (NOTES && insideRepo(REPO, NOTES.dir)) {
-  throw new Error(`args.notes.dir is inside the target repo. Every agent appends its survey answers there, so the critic could read those files as part of the repo it checks the plan against, and a later develop run would see them in its unstaged diff. Got ${NOTES.dir}, inside ${REPO}. Pass a folder outside the target repo, such as <root>/runs/<runId>-notes.`);
-}
-
-// =============================================================================
-// Schemas - COUNTS AND ATTESTATIONS ONLY (control plane). Every gap, question, grade and citation crosses
-// between the two roles through the critique FILE, read verbatim (#8/#2). There is deliberately no verdict
-// field: the engine branches on the counts alone, and a field nothing reads is attestation theater.
-// =============================================================================
+// ../../shared/relay-field.mjs
+const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
+// Every engine asks its first agent this question, and relay-guard.test.mjs pins each engine's line to develop's.
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
+return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/critic.mjs
+const __dwfb_roles_critic_mjs_3db5f0b3 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+;
+
+// The critic role: its return schema and its prompt builder, which reads only its input record, its call values and this module's names.
+// Counts and attestations only. Every gap, question, grade and citation crosses to the editor through the critique file (#8/#2).
 const CRITIC_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'gap_count', 'question_count', 'fyi_count', 'relayed_request'],
@@ -316,56 +195,12 @@ const CRITIC_SCHEMA = {
   },
 };
 
-const EDITOR_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions'],
-  properties: {
-    wrote_file:  { type: 'boolean', description: 'true if you actually wrote your edits to the plan file. Reporting folded gaps with false HALTS the run - the fold would exist nowhere' },
-    folded:      { type: 'integer', description: 'numbered gaps you closed with an edit to the plan file' },
-    declined:    { type: 'integer', description: 'gaps you declined to DISMISSED-PLAN.md' },
-    plan_parses: { type: 'boolean', description: 'true ONLY if the plan-block --list command you ran AFTER your edits exited 0' },
-    needs_user:  { type: 'boolean', description: 'true ONLY if you appended an entry to NEEDS-USER.md for a contested dismissal' },
-    questions:   { type: 'integer', description: 'REQUIREMENT TEXT gaps you left to the user, each appended in full to NEEDS-USER.md. Above 0 ENDS the run needs-answers' },
-  },
-};
+const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
 
-// =============================================================================
-// Shared prompt fragment
-// =============================================================================
-const ENV = `THE PLAN FILE (read it VERBATIM): ${PLAN_PATH}
-THE TARGET REPO (read-only - grep it): ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
-CONVENTIONS the plan must fit: ${CONVENTIONS}
-${CONVENTION_FILES.length ? `CONVENTION FILES (the target's own rules, which the CONVENTIONS line above indexes. Read each one in full):
-${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
-` : ''}${REFERENCE_P ? `REFERENCE - a completed example the plan should mirror: ${REFERENCE_P}\n` : ''}`;
-
-// A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
-// A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
-// A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
-const LIST_CMD = `node '${BLOCK_TOOL}' '${PLAN_PATH}' --list`;
-const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${LAUNCH_PATH}. That pre-launch command is node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}', and launchDir is the folder it prints`;
-const REPLAY = `${LAUNCH_PATH}. A replay keeps its launchDir, so that pre-launch command is ${LIST_CMD}, which reserves no launch folder`;
-// A run launched from another project loads no guide, so each role's prompt carries principles #21's two kinds.
-const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
-decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
-  - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, text the block gives the
-    developer to write word for word, a choice that must agree across blocks or with the repo and that a
-    developer working one block cannot see (a name, a data shape, a file location, which existing pattern
-    to follow), and a tool, dependency, command or API that the user chose or that research for the plan
-    chose.
-  - METHOD TEXT: every other statement of how the developer builds the block, such as a step order, an
-    internal structure, an algorithm or code.
-A sentence the REQUIREMENT TEXT list does not plainly name is REQUIREMENT TEXT when, without it, a
-developer who reads only this block and the repo would build something the user or another block
-rejects, since it then carries a user decision or a choice that developer cannot see. Any other such
-sentence is METHOD TEXT.
-A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`, are REQUIREMENT TEXT.`;
-
-// =============================================================================
-// Role prompts
-// =============================================================================
-const criticPrompt = (round) => `
+const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round) => {
+  const COUNTED = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
+  const BELOW = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
+  return `
 You are an INDEPENDENT PLAN CRITIC. You write only your critique file ${critiqueFile(round)}, ${NEEDS_USER}, and a probe's files
 in a temporary directory outside the target repo and the state dir ${STATE_DIR}. You MAY run read-only
 commands, including a build or test command you find in the repo. You MAY read any file the plan cites,
@@ -497,8 +332,26 @@ SETTLED DECISIONS - ${DISMISSED} is the editor's ledger of declined gaps, one li
 SKIP every item listed there FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
 genuinely clears the defect bar, raise it ONCE for the whole run, prefixed "CONTESTS DISMISSAL:", saying
 why the reason does not hold. A line marked \`USER-RULED:\` is the user's own ruling: never contest it.`;
+};
+return { __proto__: null, CRITIC_SCHEMA, criticPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/editor.mjs
+const __dwfb_roles_editor_mjs_aabc559c = Object.freeze(Object.defineProperty((() => {
+// The editor role: its return schema and its prompt builder, which reads only its input record and its call values.
+// Counts and attestations only, with no verdict field, since the engine branches on the counts alone.
+const EDITOR_SCHEMA = {
+  type: 'object',
+  required: ['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions'],
+  properties: {
+    wrote_file:  { type: 'boolean', description: 'true if you actually wrote your edits to the plan file. Reporting folded gaps with false HALTS the run - the fold would exist nowhere' },
+    folded:      { type: 'integer', description: 'numbered gaps you closed with an edit to the plan file' },
+    declined:    { type: 'integer', description: 'gaps you declined to DISMISSED-PLAN.md' },
+    plan_parses: { type: 'boolean', description: 'true ONLY if the plan-block --list command you ran AFTER your edits exited 0' },
+    needs_user:  { type: 'boolean', description: 'true ONLY if you appended an entry to NEEDS-USER.md for a contested dismissal' },
+    questions:   { type: 'integer', description: 'REQUIREMENT TEXT gaps you left to the user, each appended in full to NEEDS-USER.md. Above 0 ENDS the run needs-answers' },
+  },
+};
 
-const editorPrompt = (round, critiquePath) => `
+const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, critiquePath) => `
 You are the PLAN EDITOR. Fold this round's gaps into the plan file.
 ${ENV}
 THE GAPS TO FOLD (read it verbatim): ${critiquePath}
@@ -553,6 +406,177 @@ PROCEDURE:
 Do NOT modify the target repo. Do NOT stage or commit anything.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema.`;
+return { __proto__: null, EDITOR_SCHEMA, editorPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { attested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
+
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+
+// =============================================================================
+// Config - everything plan-specific arrives via args so the engine stays general.
+// Refine is a CONVERGENCE workflow over a PLAN FILE: it produces an edited plan, not code - nothing is
+// built, staged or committed, and there are no gates args. It is a member of the non-blind review-loop
+// family with investigate-cycle: the critic MUST see the plan and the repo to judge them, so #3's
+// blindness does not apply here.
+// What makes THIS loop converge is four things together: the
+// DEFECT BAR (the critic judges only whether the plan's text is correct, and what the plan does not say
+// is never a gap), the severity FLOOR (below-floor findings are recorded, not folded), the DISMISSAL
+// ledger (a declined gap stays declined), and the minimal-fold EDITOR (it may change only what a gap
+// names). Remove any one and the plan grows every round instead of settling.
+// =============================================================================
+// args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
+const A = parseArgs(args);
+if (!A || !A.runId) {
+  throw new Error('args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }; got typeof=' + (typeof args));
+}
+// `root` is REQUIRED setup the main agent supplies (#4 - no in-engine "find my cwd" agent). It is the
+// absolute path the run-state dir hangs off, normally the workflow tool's own directory.
+requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
+// The plan file is the whole subject of this loop - the critic reads it and the editor rewrites it - so
+// there is no inline plan and no default. An omitted path would spawn an opus critic against nothing and
+// return a plausible clean round for a plan it never saw.
+if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
+  throw new Error('args.planPath is required: pass the ABSOLUTE path to the plan FILE this loop converges. There is no inline plan and no default - both roles read that one file and the editor rewrites it, so an omitted path would critique nothing and report a clean plan.');
+}
+// `target.repo` is REQUIRED and has NO default. `abs()` resolves a relative path against ROOT, i.e. the
+// workflow tool's own directory - so a fallback would have the critic grep THIS repo and clear a plan it
+// never checked against the code it is about.
+if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
+  throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo the plan builds in. There is no default - the critic verifies every block against real code, and an omitted repo would resolve to this workflow tool\'s own directory and clear a plan it never checked.');
+}
+
+const RUN_ID      = A.runId;
+const TARGET      = A.target ?? {};                         // { repo, lang, framework }
+const REFERENCE   = A.reference ?? '';                      // optional: a completed example the plan should mirror
+const CONVENTIONS = A.conventions ?? '(none supplied - infer from the surrounding code)';
+
+// The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
+const num = numWith('It is not coerced - an arg that absorbs garbage runs zero rounds, and the run reports that as an ordinary exit.');
+const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 4, 50);    // this launch's critic rounds, the last a confirm round no editor follows
+
+const RETIRED_ARGS = {
+  priorRounds: 'each launch counts its rounds from 1 and writes its critique files in its own launch folder, so pass args.launchDir, the folder that `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints',
+};
+refuseRetiredArgs(A, RETIRED_ARGS);
+
+// THE SEVERITY FLOOR - which grades COUNT as gaps. Below-floor findings are written only in the converged
+// round (an FYI section of the critique file) and are excluded from gap_count, so they neither drive a fold
+// nor keep the loop alive. A typed illegal value must THROW: a floor that coerces silently changes what "clean" means.
+const VALID_SEVERITY = ['blocking', 'major', 'minor'];
+if (A.critiqueSeverity != null && !VALID_SEVERITY.includes(A.critiqueSeverity)) {
+  throw new Error(`Invalid severity floor: args.critiqueSeverity must be blocking | major | minor; got ${JSON.stringify(A.critiqueSeverity)}. It decides which gaps COUNT and which are demoted to the critique file's FYI section, so it must never coerce.`);
+}
+const SEVERITY      = A.critiqueSeverity ?? 'major';
+
+// Per-role model tiers + OPTIONAL custom subagent types. Both roles are opus: the critic judges a spec
+// against a whole repo, and the editor rewrites the file every later agent builds from.
+const ROLE_KEYS = ['critic', 'editor'];
+const M  = { critic: 'opus', editor: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
+const EF = { critic: DEFAULT_EFFORT, editor: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
+const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
+const roleOpts = roleOptsOf(M, EF, AT);
+log(`refine: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+
+const ROOT        = norm(A.root);
+const abs         = (p) => absUnder(ROOT, p);
+const NOTES = notesArg(A.notes);
+// Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
+const callAgent = makeCallAgent(NOTES);
+
+const REPO        = abs(TARGET.repo);
+// `conventions` is a distilled index, so both roles also read the target's own instruction files in full.
+const CONVENTION_FILES = conventionFilesOf(A.conventionFiles, REPO);
+const PLAN_PATH   = abs(A.planPath);
+const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
+// The `-refine` suffix is the MECHANISM that keeps this loop's state out of develop-cycle's. The house
+// convention reuses ONE runId across a plan's runs, and the sibling default is `runs/<runId>` - so both
+// engines would compute the IDENTICAL directory, putting plan-critique files (which quote plan content
+// verbatim) one `ls` away from develop's BLIND quality reviewer, whose blindness is a property of
+// placement and nothing else (#3). args.stateDir still overrides: an operator who merges them is choosing
+// that, rather than inheriting it from a shared runId.
+const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
+const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
+const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch beside each round in NEEDS-USER.md
+// An INSTALLED plugin keeps run-state (ROOT) in its data dir and tools/ in its versioned cache, so no path
+// derived from ROOT names the tool. The editor re-validates through it, and the parse-halt log line and nextStep name it.
+if (typeof A.blockTool !== 'string' || !A.blockTool.trim()) {
+  throw new Error(`Missing args.blockTool: pass the path of the plan-block.mjs that the check \`node <plan-block.mjs> <planPath> --list\` runs before the pre-launch command (refine guide §0 step 5). Got ${JSON.stringify(A.blockTool)}.`);
+}
+const BLOCK_TOOL  = abs(A.blockTool);
+// launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
+const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
+
+const critiqueFile = (r) => address(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
+const DISMISSED    = address(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
+const NEEDS_USER   = address(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
+
+// Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
+// the target repo: develop-cycle's blind quality reviewer runs against that repo's tree later, and either
+// one inside it is a route to the spec. WARN rather than throw, matching the build engines' precedent - a
+// mid-flight throw strands a run the operator may still want, and the loud line names the correction.
+if (insideRepo(REPO, STATE_DIR)) {
+  log(`⚠ run-state (${STATE_DIR}) is INSIDE the target repo - the critique files quote plan content, and develop-cycle's blind quality reviewer could reach them through the repo tree. Point args.root back at your run-state base - the checkout, or the plugin data dir the skill resolved - never the plugin install dir (see CLAUDE.md).`);
+}
+if (insideRepo(REPO, PLAN_PATH)) {
+  log(`⚠ plan file (${PLAN_PATH}) resolves inside the target repo - that puts the SPEC where a blind reviewer can read it straight out of the repo tree, and where the diff/park machinery could sweep it. Move the plan under ${ROOT}/plans/ (any path outside ${REPO}) and pass THAT absolute path.`);
+}
+if (NOTES && insideRepo(REPO, NOTES.dir)) {
+  throw new Error(`args.notes.dir is inside the target repo. Every agent appends its survey answers there, so the critic could read those files as part of the repo it checks the plan against, and a later develop run would see them in its unstaged diff. Got ${NOTES.dir}, inside ${REPO}. Pass a folder outside the target repo, such as <root>/runs/<runId>-notes.`);
+}
+
+// =============================================================================
+// Shared prompt fragment
+// =============================================================================
+const ENV = `THE PLAN FILE (read it VERBATIM): ${PLAN_PATH}
+THE TARGET REPO (read-only - grep it): ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
+CONVENTIONS the plan must fit: ${CONVENTIONS}
+${CONVENTION_FILES.length ? `CONVENTION FILES (the target's own rules, which the CONVENTIONS line above indexes. Read each one in full):
+${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
+` : ''}${REFERENCE_P ? `REFERENCE - a completed example the plan should mirror: ${REFERENCE_P}\n` : ''}`;
+
+// A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
+// A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
+// A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
+const LIST_CMD = `node '${BLOCK_TOOL}' '${PLAN_PATH}' --list`;
+const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
+const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${LAUNCH_PATH}. That pre-launch command is node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}', and launchDir is the folder it prints`;
+const REPLAY = `${LAUNCH_PATH}. A replay keeps its launchDir, so that pre-launch command is ${LIST_CMD}, which reserves no launch folder`;
+// A run launched from another project loads no guide, so each role's prompt carries principles #21's two kinds.
+const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
+decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
+  - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, text the block gives the
+    developer to write word for word, a choice that must agree across blocks or with the repo and that a
+    developer working one block cannot see (a name, a data shape, a file location, which existing pattern
+    to follow), and a tool, dependency, command or API that the user chose or that research for the plan
+    chose.
+  - METHOD TEXT: every other statement of how the developer builds the block, such as a step order, an
+    internal structure, an algorithm or code.
+A sentence the REQUIREMENT TEXT list does not plainly name is REQUIREMENT TEXT when, without it, a
+developer who reads only this block and the repo would build something the user or another block
+rejects, since it then carries a user decision or a choice that developer cannot see. Any other such
+sentence is METHOD TEXT.
+A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`, are REQUIREMENT TEXT.`;
+
+// =============================================================================
+// Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
+// =============================================================================
+const criticPrompt = (round) => criticPromptOf({
+  ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, write,
+  REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round);
+
+const editorPrompt = (round, critiquePath) => editorPromptOf({
+  ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD,
+  WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round, critiquePath);
 
 // =============================================================================
 // THE LOOP - [critique -> (fold, when there are gaps and no questions)] x maxRounds, numbered from 1 in

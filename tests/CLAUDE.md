@@ -101,9 +101,13 @@ a *missing* value. Check the null path separately, before the sentinel logic.
 assignments count, transitively; a receiver name with more than one binding in the file is a loud extractor
 error — rename the colliding local). Sites with no resolvable receiver (pipeline stages, `.then` chains, bare
 `return callAgent(`) fall back to the old file-wide name-level match and are LISTED in the test file, so
-degraded coverage is visible. NESTED item fields are still on you: they are excluded deliberately (measured —
-an all-depth rule was 33 false positives out of 36) because a container is routinely consumed wholesale, so a
-dead field one level down is invisible to the sweep.
+degraded coverage is visible. A reverse check beside the sweep fails a read of any of the three forms through
+a receiver when no schema handed at that receiver's sites declares the field. Both read a function-built
+schema over its argument variants: every combination of three arguments drawn from `undefined`, `true`,
+`false` and each text the function compares with `=== '<text>'`, with the fields unioned. NESTED item fields
+are still on you: they are excluded deliberately (measured — an all-depth rule was 33 false positives out of
+36) because a container is routinely consumed wholesale, so a dead field one level down is invisible to the
+sweep.
 
 **Write-confirmation asymmetry.** If one role's schema has `wrote_file` and its siblings don't, the ones
 without can report success having written nothing. Make the set consistent.
@@ -234,7 +238,12 @@ against (halt); an unreachable feature does not (flag).
   `notes.test.mjs` fails when an engine's exit-survey instruction differs from the test's copy, or when an
   engine calls `agent(` anywhere but inside its `callAgent`, so route every new call site through
   `callAgent` and change all seven instructions together. `relay-guard.test.mjs` fails when an engine's
-  `RELAYED_REQUEST` line differs from develop's, so change all seven together.
+  `RELAYED_REQUEST` line differs from develop's, so change all seven together. An engine built from source
+  takes `RELAYED_REQUEST` from `workflows/shared/relay-field.mjs`. The role input check of
+  `static.test.mjs` fails when a prompt builder of a role unit under `workflows/*/src/roles/`, an exported
+  function whose name ends in `Prompt`, takes no flat destructure as its first parameter, or when its
+  entry's object literal lacks a name the builder destructures. The check reads each entry from
+  `dwfb.config.mjs`.
 - **WHY comments.** A one or two line comment stating a constraint the code cannot show is the house
   style. A long one, a history note or a restated guide is a #13 finding, not a defect: it belongs to an
   enhance conciseness pass, never to debug.

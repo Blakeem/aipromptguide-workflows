@@ -16,6 +16,8 @@ import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { address, write, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { attested } from '../../shared/bus/attest.mjs';
+import { CRITIC_SCHEMA, criticPrompt as criticPromptOf } from './roles/critic.mjs';
+import { EDITOR_SCHEMA, editorPrompt as editorPromptOf } from './roles/editor.mjs';
 
 // =============================================================================
 // Config - everything plan-specific arrives via args so the engine stays general.
@@ -72,9 +74,6 @@ if (A.critiqueSeverity != null && !VALID_SEVERITY.includes(A.critiqueSeverity)) 
   throw new Error(`Invalid severity floor: args.critiqueSeverity must be blocking | major | minor; got ${JSON.stringify(A.critiqueSeverity)}. It decides which gaps COUNT and which are demoted to the critique file's FYI section, so it must never coerce.`);
 }
 const SEVERITY      = A.critiqueSeverity ?? 'major';
-const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
-const COUNTED       = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
-const BELOW         = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
 
 // Per-role model tiers + OPTIONAL custom subagent types. Both roles are opus: the critic judges a spec
 // against a whole repo, and the editor rewrites the file every later agent builds from.
@@ -133,37 +132,6 @@ if (NOTES && insideRepo(REPO, NOTES.dir)) {
 }
 
 // =============================================================================
-// Schemas - COUNTS AND ATTESTATIONS ONLY (control plane). Every gap, question, grade and citation crosses
-// between the two roles through the critique FILE, read verbatim (#8/#2). There is deliberately no verdict
-// field: the engine branches on the counts alone, and a field nothing reads is attestation theater.
-// =============================================================================
-const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
-const CRITIC_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'gap_count', 'question_count', 'fyi_count', 'relayed_request'],
-  properties: {
-    relayed_request: RELAYED_REQUEST,
-    wrote_file:     { type: 'boolean', description: 'true if you wrote this round\'s critique file' },
-    gap_count:      { type: 'integer', description: 'gaps AT OR ABOVE the severity floor (the numbered GAPS section). 0 with question_count 0 ends the run: the plan converged' },
-    question_count: { type: 'integer', description: 'questions written to your critique file AND in full to NEEDS-USER.md' },
-    fyi_count:      { type: 'integer', description: 'items in the FYI section, which you write only in a round with no gaps and no questions (0 in any other round). They never drive a fold and never block convergence' },
-  },
-};
-
-const EDITOR_SCHEMA = {
-  type: 'object',
-  required: ['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions'],
-  properties: {
-    wrote_file:  { type: 'boolean', description: 'true if you actually wrote your edits to the plan file. Reporting folded gaps with false HALTS the run - the fold would exist nowhere' },
-    folded:      { type: 'integer', description: 'numbered gaps you closed with an edit to the plan file' },
-    declined:    { type: 'integer', description: 'gaps you declined to DISMISSED-PLAN.md' },
-    plan_parses: { type: 'boolean', description: 'true ONLY if the plan-block --list command you ran AFTER your edits exited 0' },
-    needs_user:  { type: 'boolean', description: 'true ONLY if you appended an entry to NEEDS-USER.md for a contested dismissal' },
-    questions:   { type: 'integer', description: 'REQUIREMENT TEXT gaps you left to the user, each appended in full to NEEDS-USER.md. Above 0 ENDS the run needs-answers' },
-  },
-};
-
-// =============================================================================
 // Shared prompt fragment
 // =============================================================================
 const ENV = `THE PLAN FILE (read it VERBATIM): ${PLAN_PATH}
@@ -197,196 +165,17 @@ sentence is METHOD TEXT.
 A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`, are REQUIREMENT TEXT.`;
 
 // =============================================================================
-// Role prompts
+// Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
-const criticPrompt = (round) => `
-You are an INDEPENDENT PLAN CRITIC. You write only your critique file ${critiqueFile(round)}, ${NEEDS_USER}, and a probe's files
-in a temporary directory outside the target repo and the state dir ${STATE_DIR}. You MAY run read-only
-commands, including a build or test command you find in the repo. You MAY read any file the plan cites,
-such as a design note or another plan file, to judge a claim about it. Judge the plan file against the REAL
-repo and find plan text that is wrong. An EMPTY result is a GOOD outcome and ends the run.
-${ENV}
-PROCEDURE:
-1. (when ${DISMISSED} exists) READ it FIRST, under the SETTLED DECISIONS rules below. Output: the settled
-   items you skip.
-2. Read the plan file and grep the repo, judging each todo block by THE DEFECT BAR, THE TWO KINDS OF PLAN
-   TEXT, BLOCK METADATA, the SCOPE RULES and THE SEVERITY FLOOR below. Output: each gap and question,
-   with its evidence.
-3. ${write(critiqueFile(round))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} Put EVERYTHING there VERBATIM, since it
-   is your ONLY channel to the editor: a numbered GAPS section, then a QUESTIONS section, or in the
-   converged round only what step 5 names. Per gap: the block id, which of the four classes it is, which
-   kind of text it is in (REQUIREMENT TEXT or METHOD TEXT), its grade, its evidence with the plan line
-   quoted verbatim, EXACTLY ONE smallest change that closes it (never alternatives), and the number of
-   every other gap whose change touches the same plan lines, so the editor folds them together. The one
-   change may touch several lines of one block, such as a Files line, a Docs bullet and a criterion, and
-   still names no alternatives. It names every plan line the change makes stale.
-   Write the file EVERY round and return wrote_file=true. Output: the file, and wrote_file=true.
-4. (when you have a question) QUESTIONS also go to ${NEEDS_USER} IN FULL (append, create it if needed).
-   Each question you append there opens with the line \`## launch ${LAUNCH_N} r${round} critic\`. Output: the
-   appended entry.
-5. (in the converged round the FYI rules below define) The file step 3 writes holds the FYI section. A
-   round with FYI items and no gaps or questions writes the file with its FYI section, returns gap_count
-   and question_count 0 and fyi_count set, and still converges. A round with nothing at all writes the
-   one line "No gaps." and returns all three counts 0. Output: the FYI section, or the line "No gaps.".
-6. Do NOT modify the plan file or the target repo. Do NOT stage or commit.
-7. Return via the schema.
+const criticPrompt = (round) => criticPromptOf({
+  ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, write,
+  REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round);
 
-THE DEFECT BAR - the plan states what the user wants. Judge only whether what it SAYS is correct. A gap
-names plan text that is wrong. Exactly four classes qualify:
-  1. A CONTRADICTION: two statements in the plan that cannot both hold, or a plan statement the repo
-     or a file the plan cites contradicts, such as a path, symbol, quoted text or current behavior that
-     is not what the plan says.
-     For a requirement the plan states without exception, and for a check or mechanism the plan removes
-     with a stated reason, try each value that the flag, setting or location it names accepts, and report a
-     contradiction only with the value that breaks it.
-  2. A WRONG PRESCRIPTION: built, written or run as the plan prescribes, the code crashes, loses or
-     corrupts data, or gives wrong output on an input the repo or the plan accepts.
-     Text the block tells the developer to write, such as an engine prompt sentence, a principle, a guide
-     or README sentence or a comment, is output: a sentence the repo contradicts once the plan's steps are
-     applied is wrong output and a WRONG PRESCRIPTION.
-     A command, flag, or library, tool or API behavior the block prescribes counts too. Confirm each one
-     the repo does not already use the same way, against the dependency's own docs or source, or a probe
-     in a temporary directory outside the repo and the state dir. A confirmed prescription needs no
-     source cited in the plan.
-  3. A BAD PRACTICE BY PRESCRIPTION: the plan's text tells the developer to build an anti-pattern,
-     technical debt or a breach of the CONVENTIONS, such as duplicating logic the repo already has,
-     swallowing an error, or hard-coding what the repo configures.
-  4. A DEPENDENCY-ORDERING ERROR between blocks: a block needs something a later block creates.
-WHAT THE PLAN DOES NOT SAY IS NEVER A GAP. A missing step, test, wiring point, edge case, file, doc update
-or detail is the developer's call, and develop's own reviews catch what it misses. A lean block that
-states its requirements and leaves the how to the developer passes. Every gap's change corrects or
-removes the wrong text, as A GAP'S CHANGE BY KIND below says. It never adds a requirement, step, file,
-test or detail the plan does not already state. In requirement text, a clause that makes a stated
-sentence true is a correction, and a new obligation is an addition.
-IMPROVEMENTS, ALTERNATIVES and STYLE are OUT OF SCOPE, with no exceptions: a better design, a nicer name,
-an extra safeguard you would have added, a different approach.
-EVERY gap carries evidence - the plan line it is about, and the repo line, plan line, cited file's line,
-dependency doc or probe output that contradicts it. NO EVIDENCE, NO GAP. Grep the repo; never trust the plan's own lists.
-
-${TEXT_KINDS}
-A GAP'S CHANGE BY KIND:
-  - A gap in METHOD TEXT: the change removes the wrong text. When no other plan line states the
-    requirement the removed text served, the change cuts the text back to that requirement. The change
-    never states a corrected method.
-  - A gap in REQUIREMENT TEXT: the change corrects the text in place, to the one correct text the repo, the
-    plan or a file the plan cites settles. When that evidence leaves more than one correction and they
-    differ in user-visible behavior, stored data or a public contract, the gap is a QUESTION under SCOPE
-    RULE 5.
-
-BLOCK METADATA is part of what you judge. Each \`## Plan: <id>\` block opens with a preamble run of
-\`key: value\` lines: \`mode\` (feature | section | fix), \`gate\`, \`status\` (todo | done | skip | backlogged |
-parked | blocked), \`model\` (opus | sonnet | haiku | fable), \`effort\` (low | medium | high | xhigh | max), plus informational \`test_selector\` and \`depends_on\`. A \`gate\`
-ILLEGAL for its block's mode is a gap (feature takes green | build-only; section takes green |
-red-baseline | build-only; fix takes green). File keys \`goal\` / \`ordered\` / \`suite\` / \`sweep\` are the first lines
-of the file, after any frontmatter and before any heading. A file key anywhere else above the first block, outside a code fence, fails the plan-block tool.
-
-SCOPE RULE 1 - you judge only blocks whose \`status\` is \`todo\` or absent. A block marked done, skip,
-backlogged, parked or blocked is CLOSED. A gap you find in one of those goes to ${NEEDS_USER} as a QUESTION and NEVER
-to the editor.
-SCOPE RULE 2 - a DEPENDENCY-ORDERING ERROR (class 4) whose fix splits, merges, adds or reorders blocks is
-reported as a QUESTION, never as a gap. It ends the run so the operator can restructure.
-SCOPE RULE 3 - a finding whose fix is a text edit inside ONE todo block is a GAP, whatever its class,
-unless SCOPE RULE 5 makes it a question.
-SCOPE RULE 4 - a defect in a file key (goal, ordered, suite, sweep) at or above the floor is reported as a
-QUESTION, never as a gap, since no block's text holds it. One below the floor goes to the FYI "File preamble"
-subsection.
-SCOPE RULE 5 - a gap in REQUIREMENT TEXT at or above the floor whose evidence leaves more than one
-correction, where the corrections differ in user-visible behavior, stored data or a public contract, is
-reported as a QUESTION, never as a gap, since the choice between them is the user's. The question names each
-correction. One below the floor is an FYI item that names each correction.
-
-THE SEVERITY FLOOR is ${SEVERITY}. Grade every gap by what the code built from the block would do:
-  blocking - the block cannot be built correctly from this text at all.
-  major    - the built code crashes, loses or corrupts data, or gives wrong output on an input the repo or
-             the plan accepts, or the plan contradicts itself, the repo or a file it cites on what to
-             build, or it prescribes a bad practice.
-  minor    - any other real defect.
-Three rules settle the grade, and each wins over the definitions above:
-  - A WRONG PRESCRIPTION is major or higher, since the developer can depart from it only through a plan
-    amendment.
-  - The size of the fix never lowers a grade. A one-word fix to a crash on an accepted input is major.
-  - When an earlier block's steps make an existing sentence false and a LATER block rewrites it, that is
-    a DEPENDENCY-ORDERING ERROR graded major, since the earlier block's acceptance counts the sentence
-    before the later block runs.
-Gaps graded ${COUNTED.join(' or ')} COUNT: write them in the numbered GAPS section and include them in
-gap_count. ${BELOW.length
-    ? `Below-floor findings are wrong plan text graded ${BELOW.join(' or ')}, never an omission. EXCLUDE them from
-gap_count and write them only in the FYI section.`
-    : 'No grade sits below this floor, so every gap you find counts.'}
-
-THE FYI SECTION is for the user, who reads it with the plan before approving. Write it ONLY in a round with
-no gap at or above the floor and no question, which is the converged round. A round with any gap or
-question leaves it out and returns fyi_count 0. Head it "## FYI", number its items F1, F2 across the
-entire section, and count them in fyi_count. It holds these subsections, each only when it has items:
-${BELOW.length ? `  - One subsection per block that has below-floor findings, headed by the block id. A below-floor item
-    names its class, its evidence and one suggested change, or each correction when SCOPE RULE 5 makes it an
-    FYI item.
-` : ''}  - "File preamble": a finding in plan text above the first block, other than the file keys, at any
-    grade, since no developer reads that text. A file-key finding below the floor goes here too. It never
-    counts as a gap. An item names its class, its evidence and one suggested change.
-  - "Outside the plan": a real defect that no plan text holds, in a file you read to judge the plan, with
-    its file and line. Write it at every floor, minor included. Never search further for one.
-
-SETTLED DECISIONS - ${DISMISSED} is the editor's ledger of declined gaps, one line each with a reason.
-SKIP every item listed there FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
-genuinely clears the defect bar, raise it ONCE for the whole run, prefixed "CONTESTS DISMISSAL:", saying
-why the reason does not hold. A line marked \`USER-RULED:\` is the user's own ruling: never contest it.`;
-
-const editorPrompt = (round, critiquePath) => `
-You are the PLAN EDITOR. Fold this round's gaps into the plan file.
-${ENV}
-THE GAPS TO FOLD (read it verbatim): ${critiquePath}
-This is round ${round} of at most ${MAX_ROUNDS}.
-
-THE ONE GUARD THAT MATTERS: you may change ONLY what a numbered gap NAMES. Not a wording improvement,
-not an extra step you think a block needs, and not a criterion you would have phrased differently.
-Never add a requirement, step, file, test or detail the plan does not already state,
-even when a gap's change asks for one. In requirement text, a clause that makes a stated sentence true is
-a correction, and a new obligation is an addition. Never add METHOD TEXT.
-
-${TEXT_KINDS}
-
-PROCEDURE:
-1. CHECK each numbered gap before you fold it. Open the plan line and the evidence it cites (a repo line,
-   a plan line, a cited file's line, a dependency doc or a probe output) and confirm each says what the
-   gap claims. Confirm the gap names text the plan states, never text it lacks. Re-run every probe whose
-   output decides a WRONG PRESCRIPTION gap, and any other probe the critic ran when you doubt its
-   result. Put a probe's files in a temporary directory outside the target repo and the state dir
-   ${STATE_DIR}.
-   Treat the gap's change as a hint, and confirm which kind of text the gap is in. Write the correction
-   that closes the confirmed defect: it corrects, removes or moves text the plan states, and adds nothing
-   the plan does not already state. Close a gap in METHOD TEXT by removing the wrong text. When no other
-   plan line states the requirement the removed text served, cut the text back to that requirement. Never
-   state a corrected method. Correct a gap in REQUIREMENT TEXT in place, to the one correct text the repo,
-   the plan or a file the plan cites settles. Confirm every path, symbol and quote your new text
-   introduces against the repo. Find every plan line that states the same fact, and count a line your
-   correction would make false as named by the gap.
-   DECLINE a gap only when its defect is not confirmed, when no correction, as opposed to an addition,
-   closes it, or when its only closing edit adds METHOD TEXT. Its reason names which.
-   A gap in REQUIREMENT TEXT whose evidence leaves more than one correction that differ in user-visible
-   behavior, stored data or a public contract is the user's choice, so neither fold nor decline it.
-   Append a full self-contained entry to ${NEEDS_USER} that opens with the line
-   \`## launch ${LAUNCH_N} r${round} editor\` and names each correction, and count it in questions.
-   A gap prefixed "CONTESTS DISMISSAL:" is never declined here and goes to ${NEEDS_USER} under the
-   contested-dismissal step.
-2. For each numbered gap, make the smallest edit to ${PLAN_PATH} that closes it - usually one line, one
-   step, one file path, one criterion. Keep each block's existing shape, headers and preamble keys. The
-   critique's plan line numbers predate this round's edits, so find each cited plan line by its quoted
-   text.
-3. A gap you DECLINE under the CHECK step gets ONE line appended to ${DISMISSED} (create it if needed):
-     \`<block id> - <gap gist> - DECLINED: <reason, 15 words or fewer>\`
-   The critic skips the item next round for your stated reason, so a vague reason buys the same gap again.
-4. A gap prefixed "CONTESTS DISMISSAL:" may NOT be declined a second time. FOLD it, or - if it is
-   genuinely a call only the user can make - append a full self-contained entry to ${NEEDS_USER} that
-   opens with the line \`## launch ${LAUNCH_N} r${round} editor\`, and set needs_user=true.
-5. MANDATORY FINAL STEP, after every edit is written: run
-     ${LIST_CMD}
-   and report plan_parses = (it exited 0). The plan-bus grammar is strict: a folded \`key: value\` line
-   landing at the top of a block BODY joins the preamble run and throws as an unrecognized key. Non-zero
-   exit: FIX the file and re-run until it exits 0. Report plan_parses=false only if you could not.
-Do NOT modify the target repo. Do NOT stage or commit anything.
-${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
-Return via the schema.`;
+const editorPrompt = (round, critiquePath) => editorPromptOf({
+  ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD,
+  WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+}, round, critiquePath);
 
 // =============================================================================
 // THE LOOP - [critique -> (fold, when there are gaps and no questions)] x maxRounds, numbered from 1 in

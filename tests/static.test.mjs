@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ENGINES, REPO_ROOT, maskNonCode, section, ok, throwsWith } from './harness.mjs';
+import DWFB_CONFIG from '../dwfb.config.mjs';
 
 section('every engine parses under the harness contract');
 for (const rel of ENGINES) {
@@ -217,13 +218,32 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
     return -1;
   };
 
+  // A function-built schema declares some fields for one mode alone, such as develop's parkSchema, so a call
+  // with no argument misses them. Every combination of three arguments drawn from undefined, true, false and
+  // each text the function compares with `=== '<text>'` reaches each mode, and the fields are unioned.
+  const variantsOf = (fn) => {
+    const texts = [...new Set([...fn.toString().matchAll(/===\s*'([^'\\]*)'/g)].map((m) => m[1]))];
+    const values = [undefined, true, false, ...texts];
+    const properties = {};
+    let produced = false;
+    for (const a of values) for (const b of values) for (const c of values) {
+      let v;
+      try { v = fn(a, b, c); } catch { continue; }
+      if (!v || typeof v.properties !== 'object' || v.properties === null) continue;
+      produced = true;
+      Object.assign(properties, v.properties);
+    }
+    // null, never an empty schema, so a function no variant can build reaches the unreadable-schema error.
+    return produced ? { properties } : null;
+  };
+
   // Evaluate a schema expression with every free identifier bound to `unknown`. `with` + a has-trap that
   // declines real globals is what lets DECIDE_SCHEMA (`...(RANKED ? … : {})`, derived from args)
   // evaluate at all outside a run.
   const evalSchema = (expr, unknown) => {
     const scope = new Proxy({}, { has: (t, k) => typeof k === 'string' && !(k in globalThis), get: () => unknown });
     let v = new Function('__s', 'with (__s) { return (' + expr + '); }')(scope);
-    if (typeof v === 'function') v = v();     // develop-cycle.mjs builds developSchema(mode, closing, round1) and others from args
+    if (typeof v === 'function') v = variantsOf(v);     // develop-cycle.mjs builds developSchema(mode, closing, round1) and others from args
     return v;
   };
 
@@ -386,6 +406,33 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   const readAt = (src, scan, site, f) => (site.recvKind === 'none' ? consumed(scan, f)
     : consumedBy(scan, site.recv, f) || attestedBy(src, scan, site.recv, f));
 
+  // The reverse rule: each of the three read forms names a field that a schema handed at a site bound to that
+  // receiver declares. A receiver may take the returns of several sites, so their fields are unioned.
+  const undeclaredReadsOf = (src, s) => {
+    const lineAt = (at) => src.slice(0, at).split('\n').length;
+    const declaredBy = new Map();
+    for (const site of s.sites) for (const r of site.recv) {
+      if (!declaredBy.has(r)) declaredBy.set(r, new Set());
+      for (const k of site.keys) declaredBy.get(r).add(k);
+    }
+    const undeclared = [];
+    for (const [r, keys] of declaredBy) {
+      for (const hit of s.scan.matchAll(new RegExp(`(?<![\\w$.])${RX(r)}\\s*\\??\\s*\\.\\s*([A-Za-z_$][\\w$]*)`, 'g'))) {
+        if (!keys.has(hit[1])) undeclared.push(`${r}.${hit[1]} @${lineAt(hit.index)}`);
+      }
+      for (const hit of s.scan.matchAll(new RegExp(`\\{([^{}]*)\\}\\s*=\\s*${RX(r)}\\b(?!\\s*[.?\\[])`, 'g'))) {
+        for (const part of hit[1].split(',')) {
+          const name = part.trim().startsWith('...') ? '' : part.split(/[:=]/)[0].trim();
+          if (name && !keys.has(name)) undeclared.push(`{ ${name} } = ${r} @${lineAt(hit.index)}`);
+        }
+      }
+      for (const hit of src.matchAll(new RegExp(`\\battested\\(\\s*${RX(r)}\\s*,\\s*(['"])([^'"]*)\\1\\s*\\)`, 'g'))) {
+        if (s.scan.startsWith('attested', hit.index) && !keys.has(hit[2])) undeclared.push(`attested(${r}, '${hit[2]}') @${lineAt(hit.index)}`);
+      }
+    }
+    return undeclared;
+  };
+
   const suppressed = new Map(ALLOW.map((a) => [a, 0]));
   const fellBack = new Map(FALLBACK.map((f) => [f, 0]));
   for (const rel of ENGINES) {
@@ -416,6 +463,9 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
       `${rel} — every receiver-less site is declared in FALLBACK${undeclared.length ? ` — undeclared: ${undeclared.join(', ')}. Bind the return to a variable, or add the site to FALLBACK with a reason` : ''}`);
     ok(unread.length === 0,
       `${rel} — no attestation theater${unread.length ? ` — declared but never read THROUGH ITS OWN RECEIVER: ${unread.join(', ')}. Consume each (a guard, or surface it in the log line) or delete it from the schema AND the prompt text demanding it` : ''}`);
+    const undeclaredReads = undeclaredReadsOf(src, s);
+    ok(undeclaredReads.length === 0,
+      `${rel} — every read through a receiver names a top-level field of a schema handed at that receiver's sites${undeclaredReads.length ? ` — undeclared: ${undeclaredReads.join(', ')}. A read of a field no schema declares sees undefined on every return: fix the name, or declare the field` : ''}`);
   }
   // The function-built schema specifically. `baseline_dirty_files` is reachable ONLY through
   // developSchema(mode, closing, round1), so this is what fails if the extractor ever regresses to `*_SCHEMA` consts —
@@ -426,6 +476,11 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
     const site = s.sites.find((x) => x.name === 'developSchema');
     ok(!!site && site.keys.includes('baseline_dirty_files'),
       `the extractor reads FUNCTION-BUILT schemas too — develop-cycle.mjs's developSchema(mode, closing, round1) SITE contributed baseline_dirty_files${site ? '' : ' — no developSchema site was found at all'}`);
+  }
+  {
+    const s = readSchemas("const throwingSchema = (mode) => { throw new Error(mode); };\nconst r = await callAgent(p, roleOpts('x', { schema: throwingSchema(mode) }));\n");
+    ok(s.sites.length === 0 && s.errors.some((e) => e.includes('schema throwingSchema did not evaluate')),
+      `a function-built schema that throws on every argument variant is reported unreadable, not swept as empty${s.errors.length ? '' : ` — sites: ${s.sites.map((x) => x.name).join(', ')}`}`);
   }
   // Cannot-rot: a FALLBACK entry whose site is gone, or whose return is bound to a variable now, is a
   // permanent excuse for coverage nobody is missing anymore.
@@ -442,6 +497,83 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
     ok(suppressed.get(a) > 0, `allowlisted ${a.engine} ${a.schema}.${a.field} is still declared${suppressed.get(a) ? '' : ' — MATCHES NOTHING: delete the entry'}`);
     ok(!!site && !readAt(src, s.scan, site, a.field),
       `allowlisted ${a.engine} ${a.schema}.${a.field} is still unread through its own receiver — ${a.reason}`);
+  }
+}
+
+section('each role unit\'s prompt builder takes one flat input record, and its entry passes every name of it');
+// A role unit cannot read a name of its entry, so its builder's first parameter is the role's entire input.
+// A name the entry's literal lacks renders as undefined in the prompt, and no build step reports it.
+{
+  const IDENT = /^[A-Za-z_$][\w$]*$/;
+  /** The index just past the bracket that closes the one opening at `open`, in masked code, or -1. */
+  const closeOf = (masked, open) => {
+    let depth = 0;
+    for (let i = open; i < masked.length; i++) {
+      if ('([{'.includes(masked[i])) depth++;
+      else if (')]}'.includes(masked[i]) && --depth === 0) return i + 1;
+    }
+    return -1;
+  };
+  /** The comma-separated parts at depth 0 of a bracket body. */
+  const topLevelParts = (body) => {
+    const parts = [];
+    let depth = 0, from = 0;
+    for (let i = 0; i < body.length; i++) {
+      if ('([{'.includes(body[i])) depth++;
+      else if (')]}'.includes(body[i])) depth--;
+      else if (body[i] === ',' && depth === 0) { parts.push(body.slice(from, i)); from = i + 1; }
+    }
+    parts.push(body.slice(from));
+    return parts.map((p) => p.trim()).filter(Boolean);
+  };
+  /** Each prompt builder of a role unit (an exported function named `*Prompt`), with its destructured names or null when the first parameter is no flat destructure. */
+  const buildersOf = (masked) => [...masked.matchAll(/^export (?:const ([A-Za-z_$][\w$]*) = |function ([A-Za-z_$][\w$]*))\(/gm)].map((m) => {
+    const open = m.index + m[0].length - 1;
+    const first = topLevelParts(masked.slice(open + 1, closeOf(masked, open) - 1))[0] ?? '';
+    const flat = /^\{([^{}[\]()]*)\}$/.exec(first);
+    const names = flat ? topLevelParts(flat[1]) : [];
+    return { name: m[1] ?? m[2], names: flat && names.every((n) => IDENT.test(n)) ? names : null };
+  }).filter((b) => b.name.endsWith('Prompt'));
+  /** The entry dwfb.config.mjs names for the workflow whose entry folder holds `roleDir`, or null. */
+  const entryOf = (roleDir) => DWFB_CONFIG.workflows.find((w) => `${w.entry.slice(0, w.entry.lastIndexOf('/'))}/roles` === roleDir)?.entry ?? null;
+  /** The key list of the object literal each call of `local` passes as its first argument, or null for a call that passes none. */
+  const literalsPassedTo = (masked, local) => [...masked.matchAll(new RegExp(`(?<![\\w$.])${local.replace(/\$/g, '\\$')}\\s*\\(\\s*`, 'g'))].map((m) => {
+    const open = m.index + m[0].length;
+    if (masked[open] !== '{') return null;
+    return topLevelParts(masked.slice(open + 1, closeOf(masked, open) - 1))
+      .map((p) => /^([A-Za-z_$][\w$]*)\s*(?::|$)/.exec(p)?.[1]).filter(Boolean);
+  });
+  ok(JSON.stringify(literalsPassedTo(maskNonCode('f({ A, B: c(1), C: { d } }); f(x);'), 'f')) === JSON.stringify([['A', 'B', 'C'], null]),
+    'a literal key counts in its shorthand and its `key: value` form, and a call that passes no literal reads as null');
+
+  const roleDirs = readdirSync(join(REPO_ROOT, 'workflows'))
+    .map((w) => `workflows/${w}/src/roles`)
+    .filter((d) => { try { return statSync(join(REPO_ROOT, d)).isDirectory(); } catch { return false; } });
+  const roleFiles = roleDirs.flatMap((d) => readdirSync(join(REPO_ROOT, d)).filter((f) => f.endsWith('.mjs')).map((f) => `${d}/${f}`));
+  ok(roleFiles.length > 0, `the check finds role units under workflows/*/src/roles/ (${roleFiles.join(', ')})`);
+  for (const rel of roleFiles) {
+    const roleDir = rel.slice(0, rel.lastIndexOf('/'));
+    const entryRel = entryOf(roleDir);
+    ok(entryRel !== null, `${rel}: a workflow of dwfb.config.mjs has its entry in the folder that holds ${roleDir}`);
+    if (entryRel === null) continue;
+    const entryRaw = readFileSync(join(REPO_ROOT, entryRel), 'utf8');
+    const entry = maskNonCode(entryRaw);
+    const file = rel.slice(rel.lastIndexOf('/') + 1);
+    const imports = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*'\\./roles/${file.replace(/\./g, '\\.')}'`).exec(entryRaw)?.[1] ?? '';
+    const builders = buildersOf(maskNonCode(readFileSync(join(REPO_ROOT, rel), 'utf8')));
+    ok(builders.length > 0, `${rel} exports a prompt builder`);
+    for (const b of builders) {
+      ok(b.names !== null, `${rel} ${b.name}: the first parameter is a flat destructure of names`);
+      if (b.names === null) continue;
+      const local = imports.split(',').map((p) => p.trim().split(/\s+as\s+/)).find(([n]) => n === b.name)?.at(-1) ?? b.name;
+      const literals = literalsPassedTo(entry, local);
+      ok(literals.length > 0 && literals.every((keys) => keys !== null),
+        `${entryRel} passes ${b.name} (as ${local}) one object literal at each call${literals.length ? '' : ' — no call found'}`);
+      for (const keys of literals.filter((k) => k !== null)) {
+        const missing = b.names.filter((n) => !keys.includes(n));
+        ok(missing.length === 0, `${entryRel}'s literal for ${b.name} holds every name it destructures (${b.names.length})${missing.length ? ` — missing: ${missing.join(', ')}` : ''}`);
+      }
+    }
   }
 }
 
