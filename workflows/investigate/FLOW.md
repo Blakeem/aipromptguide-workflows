@@ -114,14 +114,14 @@ flowchart TD
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 105) |
 | throw: Missing args.launchDir | phase:"run" and args.launchDir is missing or blank | throw (line 120) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 136) |
-| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 162) |
-| throw: Invalid phase | phase is neither refine nor run | throw (line 168) |
-| throw: args.planPath is required | args carry no planPath | throw (line 212) |
-| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 222) |
-| throw: A user request was relayed into the context of the ... ahead of its task | phase:"refine" and the criteria critic reports a user request relayed into its context · the investigator reports a user request relayed into its context | throw (line 332) |
-| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 632) |
-| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 725) |
-| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 758) |
+| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 188) |
+| throw: Invalid phase | phase is neither refine nor run | throw (line 194) |
+| throw: args.planPath is required | args carry no planPath | throw (line 238) |
+| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 248) |
+| throw: A user request was relayed into the context of the ... ahead of its task | phase:"refine" and the criteria critic reports a user request relayed into its context · the investigator reports a user request relayed into its context | throw (line 358) |
+| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 654) |
+| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 747) |
+| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 780) |
 
 ## Coverage
 

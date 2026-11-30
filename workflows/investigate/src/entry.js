@@ -15,6 +15,8 @@ import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { RELAYED_REQUEST } from '../../shared/relay-field.mjs';
+import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { isAttested } from '../../shared/bus/attest.mjs';
 
 // =============================================================================
 // Config: everything investigation-specific arrives via args so the engine stays general.
@@ -63,10 +65,10 @@ const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // The search's memory stays in the stateDir across launches. Each run-phase launch writes its reviews and its
 // determination in its own launch folder, defined with the run phase below.
-const OPTIONS_DIR = `${STATE_DIR}/options`;                 // one file per option written (a disqualified one's file stays)
-const LEDGER      = `${STATE_DIR}/DISQUALIFIED.md`;         // append-only search memory (both roles write it)
-const SEARCHED    = `${STATE_DIR}/SEARCHED.md`;             // append-only avenue log: swept ground + what is next
-const NEEDS_USER  = `${STATE_DIR}/NEEDS-USER.md`;           // user-only escalations (may halt the run)
+const OPTIONS_DIR = formatAddress(STATE_DIR, 'options');                // one file per option written (a disqualified one's file stays)
+const LEDGER      = formatAddress(STATE_DIR, 'DISQUALIFIED.md');        // append-only search memory (both roles write it)
+const SEARCHED    = formatAddress(STATE_DIR, 'SEARCHED.md');            // append-only avenue log: swept ground + what is next
+const NEEDS_USER  = formatAddress(STATE_DIR, 'NEEDS-USER.md');          // user-only escalations (may halt the run)
 
 // Criteria: the FIXED pass/fail rubric, read verbatim (#2/#11) by the investigator AND the critic. The
 // single source of truth that makes qualification decidable. It lives in a file (planPath).
@@ -201,12 +203,8 @@ const haltIfRelayed = (role, relayed, relaunch) => {
 // overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
 const REPLACE_NOTE = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
 // A launch folder holds no earlier launch's file, so only a replay, or for the determination an earlier round
-// of the same launch, meets one there.
-const REVIEW_REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
+// of the same launch, meets one there. The review takes the replay note of the hand-off unit.
 const DETERMINATION_REPLACE_NOTE = 'The file exists before you write it only when an earlier round of this launch or an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
 
 // Both ledger writers share one line shape. The round tag lets a critic find the lines no critic has
 // checked yet, and the locator is what it checks each one against.
@@ -355,7 +353,7 @@ PROCEDURE:
    anything) Append a full entry to ${NEEDS_USER} that opens with the line \`## launch ${LAUNCH_N} r${round} investigator\`, and
    set needs_user=true. Output: the appended entry.
 Do NOT modify any repo, stage, or commit.
-${WROTE_NOTE} ${FILE_WRITE_NOTE}
+${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema, option_ids included.`;
 
 // NON-BLIND on purpose (#3 guards code-regression anchoring, not evidence checking): the critic must see
@@ -450,7 +448,7 @@ ${det
    determination_defects.`
     : `6. No determination was DUE this round, so do not judge the run on one. Ignore any ${DETERMINATION}
    on disk: it is not this round's output. Set determination_defects to 0.`}
-WRITE ${reviewFile(round)} (create ${LAUNCH_DIR}/ if needed). ${REVIEW_REPLACE_NOTE} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Per option, write which criteria hold and which
+${formatWriteStepWithFolder(reviewFile(round))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} Per option, write which criteria hold and which
 fail, with the evidence you checked. Then your rulings on the new ledger lines and FLAG lines, and your
 near-miss corrections. Then your verdict on any termination claim: the avenue still open WITH its
 citation, or that the claim holds.${det ? ` Then each correction you made to ${DETERMINATION} and each defect left in it.` : ''}
@@ -529,8 +527,8 @@ if (PHASE === 'refine') {
 // again writes that round's review beside, never over, the review an earlier launch wrote.
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch in each NEEDS-USER.md heading
-const DETERMINATION = `${LAUNCH_DIR}/DETERMINATION.md`;     // the cross-option comparison + coverage evidence
-const reviewFile  = (r) => `${LAUNCH_DIR}/acceptance-review-r${r}.md`;
+const DETERMINATION = formatAddress(LAUNCH_DIR, 'DETERMINATION.md');    // the cross-option comparison + coverage evidence
+const reviewFile  = (r) => formatAddress(LAUNCH_DIR, `acceptance-review-r${r}.md`);
 const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
 log(`investigate: searching for an answer that meets the criteria → ${OPTIONS_DIR}, records in ${LAUNCH_DIR} [maxRounds=${MAX_ROUNDS}${PRIOR_ROUNDS ? `, resuming after r${PRIOR_ROUNDS}` : ''}]`);
 
@@ -597,7 +595,7 @@ while (round < LAST_ROUND) {
   const claim = claimKind !== '';
   const det = claim || round >= LAST_ROUND;
   // The critic and the return would name these files, and on a same-runId re-run a stale file can sit there.
-  if (inv.wrote_files !== true && inv.needs_user !== true) {
+  if (!isAttested(inv, 'wrote_files') && inv.needs_user !== true) {
     haltKind = 'write-unattested';
     haltReason = `The investigator did not confirm writing its files in round ${round}: ${OPTIONS_DIR}/, ${LEDGER}, ${SEARCHED}${det ? ` and ${DETERMINATION}` : ''}.`;
     log(`  ✋ r${round}: investigator did NOT confirm writing its files → halting before the critic (check ${OPTIONS_DIR}/, ${LEDGER}, ${SEARCHED}${det ? `, ${DETERMINATION}` : ''})`);
@@ -621,7 +619,7 @@ while (round < LAST_ROUND) {
     }));
     if (!crit) throw new Error(`Acceptance critic returned nothing in round ${round} (agent skipped or died) — its options and any termination claim are therefore UNVERIFIED. Replay with the same args and runId, launchDir ${LAUNCH_DIR} included, plus the Workflow tool's resumeFromRunId, so the cached agents return and the critic of round ${round} runs again. To replay, ${REPLAY}.`);
     // The next investigator, and a contest's cited avenue, live only in that file.
-    if (crit.wrote_file !== true) {
+    if (!isAttested(crit, 'wrote_file')) {
       haltKind = 'write-unattested';
       haltReason = `The critic did not confirm writing ${reviewFile(round)} in round ${round}, so its verdict has no review file behind it.`;
       log(`  ✋ r${round}: critic did NOT confirm writing ${reviewFile(round)} → halting before its verdict is applied`);
