@@ -16,6 +16,8 @@ import { SCRUB_SCHEMA, scrubPrompt } from '../workflows/docs/src/roles/scrubber.
 import { CURATE_SCHEMA, curatePrompt } from '../workflows/docs/src/roles/curator.mjs';
 import { REVIEW_SCHEMA as DEFECTS_REVIEW_SCHEMA, reviewPrompt as defectsReviewPrompt } from '../workflows/audit/src/roles/defects-reviewer.mjs';
 import { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt } from '../workflows/audit/src/roles/defects-verifier.mjs';
+import { FIND_SCHEMA, findPrompt } from '../workflows/audit/src/roles/enhancements-finder.mjs';
+import { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt } from '../workflows/audit/src/roles/enhancements-verifier.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
@@ -431,18 +433,18 @@ const DEFECTS_ROLES = [
     ],
   },
 ];
-// A builder that reads a name its record lacks renders undefined, or throws on a missing function.
-const renderDefects = (role, omitted) => {
+// A builder that reads a name its record lacks renders undefined, or throws on a missing array or function.
+const renderAudit = (role, omitted) => {
   const record = Object.fromEntries(Object.entries(role.record).filter(([name]) => name !== omitted));
   try { return role.renders(record).join('\n'); } catch (error) { return `undefined (${error.message})`; }
 };
 
 section('audit defects role units: input records');
 for (const role of DEFECTS_ROLES) {
-  const full = renderDefects(role);
+  const full = renderAudit(role);
   ok(!full.includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
   for (const name of Object.keys(role.record)) {
-    ok(renderDefects(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
+    ok(renderAudit(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
   }
 }
 
@@ -511,4 +513,84 @@ section('audit defects role units: schemas');
   }), 'the routing matrix holds and requires its five fields');
   ok(DEFECTS_REVIEW_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the defects reviewer, a first agent, takes the shared relay field');
   ok(!('relayed_request' in REVIEW_VERIFY_SCHEMA.properties), 'the defects verifier, never a first agent, has no relay field');
+}
+
+// Each audit enhancements record holds only the names its entry wrapper passes. The finder renders a lens with criteria
+// and one without, and the verifier a unit of one member and one of two. Each function is a stand-in with the entry's
+// parameters.
+const AUDIT_PROPOSALS_DIR = formatAddress(AUDIT_STATE_DIR, 'proposals');
+const AUDIT_CANDIDATES_DIR = formatAddress(`${AUDIT_STATE_DIR}/launch-2`, 'candidates');
+const ENHANCE_SHARED = {
+  MIN_IMPACT_NAME: 'moderate', numberedSteps: DEFECTS_REVIEWER_INPUT.numberedSteps, PROPOSALS_DIR: AUDIT_PROPOSALS_DIR,
+  proposalFile: (lensId) => formatAddress(AUDIT_PROPOSALS_DIR, `${lensId}.md`),
+  candidatesFile: (lensId) => formatAddress(AUDIT_CANDIDATES_DIR, `${lensId}.md`),
+  ENHANCE_ENV: 'ENHANCE-ENV', REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
+};
+const FINDER_INPUT = {
+  ...ENHANCE_SHARED, CATEGORIES: ['efficiency', 'simplification'], CANDIDATES_DIR: AUDIT_CANDIDATES_DIR,
+  candidatePrefix: (lensId) => `pfx-${lensId}-`, LAUNCH_REPLACE_NOTE: 'LAUNCH-REPLACE-NOTE',
+};
+const ENHANCE_LENSES = [{ id: 'speed', focus: 'speed focus', criteria: 'SPEED-CRITERIA' }, { id: 'removal', focus: 'removal focus', criteria: '' }];
+const ENHANCE_UNITS = [
+  [{ lens: ENHANCE_LENSES[0], ids: ['pfx-speed-1', 'pfx-speed-2'] }],
+  [{ lens: ENHANCE_LENSES[0], ids: ['pfx-speed-1'] }, { lens: ENHANCE_LENSES[1], ids: ['pfx-removal-1', 'pfx-removal-2'] }],
+];
+const ENHANCE_ROLES = [
+  { name: 'enhancements finder', record: FINDER_INPUT, renders: (r) => ENHANCE_LENSES.map((lens) => findPrompt(r, lens)) },
+  { name: 'enhancements verifier', record: ENHANCE_SHARED, renders: (r) => ENHANCE_UNITS.map((unit) => enhanceVerifyPrompt(r, unit)) },
+];
+
+section('audit enhancements role units: input records');
+for (const role of ENHANCE_ROLES) {
+  const full = renderAudit(role);
+  ok(!full.includes('undefined'), `the ${role.name} prompt from its wrapper's record holds no undefined in any branch`);
+  for (const name of Object.keys(role.record)) {
+    ok(renderAudit(role, name) !== full, `the ${role.name} prompt reads ${name} of its record in some branch`);
+  }
+}
+
+section('enhancements-finder.mjs: findPrompt');
+{
+  const [criteria, plain] = ENHANCE_ROLES[0].renders(FINDER_INPUT);
+  ok(criteria.includes(`WRITE the file ${AUDIT_CANDIDATES_DIR}/speed.md (create\n${AUDIT_CANDIDATES_DIR}/ if needed). LAUNCH-REPLACE-NOTE The verifier`),
+    'the candidates step names the file, its folder and the launch note');
+  ok(!criteria.includes(`if needed). ${REPLACE_NOTE_RELAUNCH} The verifier`), 'the candidates step, which writes in the launch folder, sends no relaunch note');
+  ok(criteria.includes(`WRITE the file ${AUDIT_PROPOSALS_DIR}/speed.md\n(create ${AUDIT_PROPOSALS_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} Write EXACTLY this content`),
+    'the marker step names the proposal file, its folder and the relaunch note');
+  ok(criteria.includes(`write no marker.\n${WROTE_NOTE} ${FILE_WRITE_NOTE}\nA clean lens`) && plain.includes(`write no marker.\n${WROTE_NOTE} ${FILE_WRITE_NOTE}\nA clean lens`),
+    'the note line holds the two write notes');
+  ok(criteria.includes('Number the candidates pfx-speed-1, pfx-speed-2 and so on') && plain.includes('Number the candidates pfx-removal-1, pfx-removal-2'),
+    'the candidate ids carry the lens prefix');
+  ok(criteria.includes('YOUR LENS: speed focus\nWHAT TO WEIGH UNDER THIS LENS: SPEED-CRITERIA\nPROCEDURE:'), 'a lens with criteria shows its weigh line');
+  ok(plain.includes('YOUR LENS: removal focus\nPROCEDURE:') && !plain.includes('WHAT TO WEIGH'), 'a lens without criteria shows no weigh line');
+  ok(criteria.includes('- category: <one of efficiency | simplification>'), 'the category line lists the run categories');
+  ok(criteria.includes('\nENHANCE-ENV\n') && criteria.includes('above the moderate impact floor'), 'the fragment and the floor reach the prompt');
+}
+
+section('enhancements-verifier.mjs: enhanceVerifyPrompt');
+{
+  const [single, pair] = ENHANCE_ROLES[1].renders(ENHANCE_SHARED);
+  const lensEntry = (id, ids) => `  - LENS ${id}: ${id} focus\n      candidates file: ${AUDIT_CANDIDATES_DIR}/${id}.md   (read it in full: every candidate with its evidence)\n`
+    + `      candidate ids:   ${ids}\n      proposal file:   ${AUDIT_PROPOSALS_DIR}/${id}.md`;
+  ok(single.includes(`${lensEntry('speed', 'pfx-speed-1, pfx-speed-2')}\nJudge only`), 'a unit of one member lists its lens entry');
+  ok(pair.includes(`${lensEntry('speed', 'pfx-speed-1')}\n${lensEntry('removal', 'pfx-removal-1, pfx-removal-2')}\nJudge only`),
+    'a unit of two members lists one lens entry per member');
+  ok(single.includes(`(create ${AUDIT_PROPOSALS_DIR}/ if needed).\nIt holds that lens's candidates only. ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:`),
+    'the proposal step names the folder, the relaunch note and the two write notes');
+  ok(single.includes('\nENHANCE-ENV\n') && single.includes('"impact below the moderate floor -> REJECT (below floor)"'), 'the fragment and the floor reach the prompt');
+}
+
+section('audit enhancements role units: schemas');
+{
+  const findFields = ['candidate_ids', 'wrote_candidates', 'wrote_clean_marker', 'relayed_request'];
+  eq(JSON.stringify(schemaFields(FIND_SCHEMA)), JSON.stringify({ required: findFields, properties: findFields }),
+    'the enhancements finder schema holds and requires its four fields');
+  eq(JSON.stringify(schemaFields(ENHANCE_VERIFY_SCHEMA)), JSON.stringify({ required: ['verdicts', 'wrote_lenses'], properties: ['wrote_lenses', 'verdicts'] }),
+    'the enhancements verifier schema holds and requires its two fields');
+  eq(JSON.stringify(schemaFields(ENHANCE_VERIFY_SCHEMA.properties.verdicts.items)), JSON.stringify({
+    required: ['candidate_id', 'is_real', 'impact', 'size', 'decision'],
+    properties: ['candidate_id', 'is_real', 'impact', 'size', 'decision', 'is_defect', 'defect_split', 'too_risky', 'theme'],
+  }), 'an enhancements verdict requires five fields and holds four optional ones');
+  ok(FIND_SCHEMA.properties.relayed_request === RELAYED_REQUEST, 'the enhancements finder, a first agent, takes the shared relay field');
+  ok(!('relayed_request' in ENHANCE_VERIFY_SCHEMA.properties), 'the enhancements verifier, never a first agent, has no relay field');
 }
