@@ -17,7 +17,7 @@ export const RANKING = {
     },
   },
 };
-export const FLIP_GRADES = ['dominant', 'robust', 'fragile'];
+export const FLIP_GRADES = ['robust', 'fragile'];
 
 const NO_AGENT_CHECK = "such as one that needs a testbed the run lacks, a source no agent can open or the user's own hardware";
 
@@ -27,7 +27,7 @@ export const DECIDE_SCHEMA = {
   properties: {
     wrote_file:  { type: 'boolean', description: 'true if you wrote the decision file' },
     ranking:     RANKING,
-    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them' },
+    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: robust = the smallest change that puts rank 2 above rank 1 is larger than the uncertainty of the input it moves, or no single change does so, or one option ranks alone, fragile = that change is not larger, or the tie rule sets no order between rank 1 and rank 2' },
     user_checks: { type: 'integer', description: 'count of entries under `## Checks for the user` in the decision file (0 if none)' },
   },
 };

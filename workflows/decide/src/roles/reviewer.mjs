@@ -12,7 +12,7 @@ export const REVIEW_SCHEMA = {
     edits:      { type: 'integer', description: 'count of lines under `## Edits` in your review file (0 when it reads "None.")' },
     flags:      { type: 'integer', description: 'count of entries under `## Flags` in your review file (0 when it reads "None.")' },
     ranking:    { ...RANKING, description: 'the ranking of the decision file after your edits, best first, as an INDEX only' },
-    flip:       { type: 'string', enum: FLIP_GRADES, description: 'the grade under `## Flip check` in the decision file after your edits: dominant, robust or fragile, as the prompt defines them' },
+    flip:       { type: 'string', enum: FLIP_GRADES, description: 'the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them' },
   },
 };
 

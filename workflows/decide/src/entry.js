@@ -106,14 +106,12 @@ const CONTRIBUTION_DEFECT = 'A defect in a contribution is a con of every option
 const TIE_RULE = `sort the ranked options by total, best first. The options whose totals lie at most M below
    the highest total, where M is 5% of the sum of every criterion's weight, form a tie group, ranked
    simplest first. ${SIMPLEST} Form each next group the same way from the options left.`;
-const FLIP_RULE = `the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.`;
+const FLIP_RULE = `the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.`;
 
 const DEFAULT_PATH = `Normal use, an edit by another program or tool, and a failure such as an outage, a timeout or a
 locked file are all on the default path. Operator action means only a deliberate configuration change or

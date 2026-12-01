@@ -10,12 +10,12 @@ this file is stale.
 | investigate i | 1 | 1 | 8556 | every challenger contributes |
 | investigate i | 2 | 1 | 8608 | every challenger contributes |
 | investigate i | 3 | 1 | 8660 | every challenger contributes |
-| decide | 1 | 1 | 9209 | every challenger contributes |
-| review | 1 | 1 | 9081 | every challenger contributes |
-| decide | 2 | 1 | 9105 | a challenger contributes nothing |
-| review | 2 | 1 | 8977 | a challenger contributes nothing |
-| decide | 3 | 1 | 9053 | one investigator |
-| review | 3 | 1 | 8919 | one investigator |
+| decide | 1 | 1 | 8967 | every challenger contributes |
+| review | 1 | 1 | 8839 | every challenger contributes |
+| decide | 2 | 1 | 8863 | a challenger contributes nothing |
+| review | 2 | 1 | 8735 | a challenger contributes nothing |
+| decide | 3 | 1 | 8811 | one investigator |
+| review | 3 | 1 | 8677 | one investigator |
 
 ## investigate i1 · variant 1 · schema 1
 
@@ -505,14 +505,12 @@ PROCEDURE:
    simplest first. The simplest option has the fewest parts to run and maintain once it is in place (components, steps and rules), and the smaller build breaks a tie that remains. Form each next group the same way from the options left.
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
-4. FLIP CHECK: the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.
+4. FLIP CHECK: the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.
 WRITE E:/flow/runs/flow/launch-1/decision.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Ranking`: every option that passes every non-negotiable, best first, one line each with its rank,
@@ -591,11 +589,10 @@ Return via the schema.
     "flip": {
       "type": "string",
       "enum": [
-        "dominant",
         "robust",
         "fragile"
       ],
-      "description": "your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them"
+      "description": "your flip-check grade from the decision file: robust = the smallest change that puts rank 2 above rank 1 is larger than the uncertainty of the input it moves, or no single change does so, or one option ranks alone, fragile = that change is not larger, or the tie rule sets no order between rank 1 and rank 2"
     },
     "user_checks": {
       "type": "integer",
@@ -677,14 +674,12 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
    build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
-   and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.
+   and log it as an edit. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.
 WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
@@ -763,11 +758,10 @@ Return via the schema.
     "flip": {
       "type": "string",
       "enum": [
-        "dominant",
         "robust",
         "fragile"
       ],
-      "description": "the grade under `## Flip check` in the decision file after your edits: dominant, robust or fragile, as the prompt defines them"
+      "description": "the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them"
     }
   }
 }
@@ -834,14 +828,12 @@ PROCEDURE:
    simplest first. The simplest option has the fewest parts to run and maintain once it is in place (components, steps and rules), and the smaller build breaks a tie that remains. Form each next group the same way from the options left.
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
-4. FLIP CHECK: the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.
+4. FLIP CHECK: the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.
 WRITE E:/flow/runs/flow/launch-1/decision.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Ranking`: every option that passes every non-negotiable, best first, one line each with its rank,
@@ -920,11 +912,10 @@ Return via the schema.
     "flip": {
       "type": "string",
       "enum": [
-        "dominant",
         "robust",
         "fragile"
       ],
-      "description": "your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them"
+      "description": "your flip-check grade from the decision file: robust = the smallest change that puts rank 2 above rank 1 is larger than the uncertainty of the input it moves, or no single change does so, or one option ranks alone, fragile = that change is not larger, or the tie rule sets no order between rank 1 and rank 2"
     },
     "user_checks": {
       "type": "integer",
@@ -1004,14 +995,12 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
    build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
-   and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.
+   and log it as an edit. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.
 WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
@@ -1090,11 +1079,10 @@ Return via the schema.
     "flip": {
       "type": "string",
       "enum": [
-        "dominant",
         "robust",
         "fragile"
       ],
-      "description": "the grade under `## Flip check` in the decision file after your edits: dominant, robust or fragile, as the prompt defines them"
+      "description": "the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them"
     }
   }
 }
@@ -1160,14 +1148,12 @@ PROCEDURE:
    simplest first. The simplest option has the fewest parts to run and maintain once it is in place (components, steps and rules), and the smaller build breaks a tie that remains. Form each next group the same way from the options left.
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
-4. FLIP CHECK: the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.
+4. FLIP CHECK: the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.
 WRITE E:/flow/runs/flow/launch-1/decision.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Ranking`: every option that passes every non-negotiable, best first, one line each with its rank,
@@ -1246,11 +1232,10 @@ Return via the schema.
     "flip": {
       "type": "string",
       "enum": [
-        "dominant",
         "robust",
         "fragile"
       ],
-      "description": "your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them"
+      "description": "your flip-check grade from the decision file: robust = the smallest change that puts rank 2 above rank 1 is larger than the uncertainty of the input it moves, or no single change does so, or one option ranks alone, fragile = that change is not larger, or the tie rule sets no order between rank 1 and rank 2"
     },
     "user_checks": {
       "type": "integer",
@@ -1329,14 +1314,12 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
    build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
-   and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.
+   and log it as an edit. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.
 WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
@@ -1415,11 +1398,10 @@ Return via the schema.
     "flip": {
       "type": "string",
       "enum": [
-        "dominant",
         "robust",
         "fragile"
       ],
-      "description": "the grade under `## Flip check` in the decision file after your edits: dominant, robust or fragile, as the prompt defines them"
+      "description": "the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them"
     }
   }
 }

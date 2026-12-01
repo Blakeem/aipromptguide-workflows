@@ -324,9 +324,10 @@ section('the decider ranks under the tie rule and writes every section, and the 
   ok(rev.includes('Open the source behind every cell of the three top-ranked options, behind every non-negotiable judgment of every ranked option and behind the evidence of every `## Ruled out` entry.'), 'the reviewer opens the sources, the ruled-out evidence included');
   ok(rev.includes('or a ruled-out option whose failing non-negotiable a source disproves (score it in `## Matrix` and rank it).'), 'and ranks a ruled-out option a source clears');
   ok(rev.includes('When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or build size of either one, or the tie group either one lies in, redo `## Flip check`'), 'and redoes the flip check after an edit that moves the top pair or what its tie-breakers grade on');
-  // DOMINANT once ignored the simplicity order of a tie group, and a swap inside one tie group had no defined result.
-  const flipRule = 'the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone, say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest change to one cell, one weight, or one option\'s part count or build size that puts rank 2 above rank 1 under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE and name the check that would separate them.';
+  // The rule once gave a top grade that weighed no swap, so a ranking one uncertain cell reverses reached the user with nothing to check.
+  const flipRule = 'the smallest single change to one cell, one weight, or one option\'s part count or build size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE and name the check that would separate them. When one option ranks alone or no single change puts rank 2 above rank 1, no swap exists, so say so and grade it ROBUST.';
   ok(dec.includes(`FLIP CHECK: ${flipRule}`) && rev.includes(`The FLIP CHECK is ${flipRule}`), 'the decider and the reviewer state the same flip rule');
+  ok(!/\bdominant\b/i.test(dec) && !/\bdominant\b/i.test(rev), 'neither prompt grades a pair DOMINANT');
   // The engine counts the checks for the user from the decider alone, so a reviewer that wrote one there would go uncounted.
   ok(!rev.includes('## Checks for the user'), 'the reviewer prompt never sends an entry to the checks for the user');
   ok(rev.includes(`Check that the order follows the TIE RULE: ${tieRule}`), 'and checks the same tie rule');
@@ -422,6 +423,8 @@ section('the hand-back presents the ranking, a fragile flip check and the checks
   eq(fragile.out.userChecks, 2, 'userChecks returns the count');
   const odd = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: -1 }, review: { ...REVIEW, flip: 'shaky' } });
   ok(odd.out.flip === '' && odd.out.userChecks === 0, 'a grade off the enum and a negative count read as none');
+  const retired = await run({ ...CLEAN, review: { ...REVIEW, flip: 'dominant' } });
+  eq(retired.out.flip, '', 'the retired grade dominant reads as no grade');
 }
 
 section('models, efforts and agentTypes take investigate, decide and review');

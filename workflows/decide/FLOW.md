@@ -100,10 +100,10 @@ flowchart TD
 | throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 164) |
 | throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 497) |
 | throw: args.planPath is required | args carry no planPath | throw (line 545) |
-| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 669) |
-| throw: Challenger returned nothing | a challenger dies | throw (line 681) |
-| throw: Decider returned nothing | the decider dies | throw (line 702) |
-| throw: Reviewer returned nothing | the final reviewer dies | throw (line 716) |
+| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 667) |
+| throw: Challenger returned nothing | a challenger dies | throw (line 679) |
+| throw: Decider returned nothing | the decider dies | throw (line 700) |
+| throw: Reviewer returned nothing | the final reviewer dies | throw (line 714) |
 
 ## Coverage
 

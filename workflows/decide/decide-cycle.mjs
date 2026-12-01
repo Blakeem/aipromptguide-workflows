@@ -331,7 +331,7 @@ const RANKING = {
     },
   },
 };
-const FLIP_GRADES = ['dominant', 'robust', 'fragile'];
+const FLIP_GRADES = ['robust', 'fragile'];
 
 const NO_AGENT_CHECK = "such as one that needs a testbed the run lacks, a source no agent can open or the user's own hardware";
 
@@ -341,7 +341,7 @@ const DECIDE_SCHEMA = {
   properties: {
     wrote_file:  { type: 'boolean', description: 'true if you wrote the decision file' },
     ranking:     RANKING,
-    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them' },
+    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: robust = the smallest change that puts rank 2 above rank 1 is larger than the uncertainty of the input it moves, or no single change does so, or one option ranks alone, fragile = that change is not larger, or the tie rule sets no order between rank 1 and rank 2' },
     user_checks: { type: 'integer', description: 'count of entries under `## Checks for the user` in the decision file (0 if none)' },
   },
 };
@@ -413,7 +413,7 @@ const REVIEW_SCHEMA = {
     edits:      { type: 'integer', description: 'count of lines under `## Edits` in your review file (0 when it reads "None.")' },
     flags:      { type: 'integer', description: 'count of entries under `## Flags` in your review file (0 when it reads "None.")' },
     ranking:    { ...RANKING, description: 'the ranking of the decision file after your edits, best first, as an INDEX only' },
-    flip:       { type: 'string', enum: FLIP_GRADES, description: 'the grade under `## Flip check` in the decision file after your edits: dominant, robust or fragile, as the prompt defines them' },
+    flip:       { type: 'string', enum: FLIP_GRADES, description: 'the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them' },
   },
 };
 
@@ -568,14 +568,12 @@ const CONTRIBUTION_DEFECT = 'A defect in a contribution is a con of every option
 const TIE_RULE = `sort the ranked options by total, best first. The options whose totals lie at most M below
    the highest total, where M is 5% of the sum of every criterion's weight, form a tie group, ranked
    simplest first. ${SIMPLEST} Form each next group the same way from the options left.`;
-const FLIP_RULE = `the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
-   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
-   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
-   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
-   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
-   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
-   no order between them, so grade it FRAGILE and name the check that would separate them.`;
+const FLIP_RULE = `the smallest single change to one cell, one weight, or one option's part count or build
+   size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
+   the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
+   group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
+   and name the check that would separate them. When one option ranks alone or no single change puts rank 2
+   above rank 1, no swap exists, so say so and grade it ROBUST.`;
 
 const DEFAULT_PATH = `Normal use, an edit by another program or tool, and a failure such as an outage, a timeout or a
 locked file are all on the default path. Operator action means only a deliberate configuration change or

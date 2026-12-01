@@ -235,12 +235,11 @@ treats the defective part as working or builds on it.
   the option without that contribution under `## Checks for the user`, with the check that would rank it. It
   writes `decision.md`: `## Ranking` (every option that passes every must, best first, each with its total and
   its `combines with` and `excludes` ranks), `## Options`, `## Matrix`, `## Flip check` (the smallest change
-  to one cell or weight that swaps rank 1 and rank 2, or inside one tie group the smallest change to one cell,
-  one weight, or one option's part count or build size that puts rank 2 above rank 1 under the tie rule,
-  graded **dominant** only when the two lie in different tie groups and rank 1 is at least as good on every
-  criterion, better on one and the simpler, else **robust** or **fragile**, and **fragile** with the check
-  that would separate them when the two share a tie group and both tie-breakers, since the tie rule then sets
-  no order),
+  to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1 under the
+  tie rule, graded **robust** when that change is larger than the uncertainty of the input it moves, else
+  **fragile**, and **fragile** with the check that would separate them when the two share a tie group and
+  both tie-breakers, since the tie rule then sets no order, and **robust** when one option ranks alone or no
+  single change puts rank 2 above rank 1, since no swap exists),
   `## Ruled out` (each option that fails a must, with the evidence and the one observation that would reverse
   it, #16), `## Changes to investigation facts` and `## Checks for the user` (each question no agent can
   settle, with the check and the result that would change the ranking, each option the decider sends there,
@@ -381,8 +380,8 @@ dwfb builds into `decide-cycle.mjs`). Pass `args` inline.
 - `launch-<n>/review.md`: the final reviewer's `## Defects`, `## Edits` and `## Flags`.
 
 The return carries `runId`, `status`, `halted`, `haltReason`, `chosen` (rank 1's title), `ranking` (the
-reviewer's index when it attested its file, else the decider's), `flip` (`dominant`, `robust` or `fragile`,
-from the same agent as `ranking`, or empty when that agent returned none of the three), `investigators`
+reviewer's index when it attested its file, else the decider's), `flip` (`robust` or `fragile`,
+from the same agent as `ranking`, or empty when that agent returned neither), `investigators`
 (`{ ran, stop }`, where `stop` is `dry`, `cap`, or empty when the run halted inside the chain), `agents`
 (the agents started per phase), `userChecks`, `defects`, `edits`, `flags`, `stateDir`, `decisionFile`,
 `reviewFile`, `investigationFiles`, `failed` (always an empty array, since no agent is auxiliary) and
