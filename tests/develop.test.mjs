@@ -3888,6 +3888,7 @@ section('a write attestation counts only the literal true, so the text "true" re
 
   const parked = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: { ...PARK_OK, entry_written: TEXT_TRUE } }, ONE_BLOCK);
   eq(parked.out.parked[0]?.entryWritten, false, 'a park\'s unconfirmed entry is recorded as not written');
+  eq(syncOf(parked.out), 'block-a=blocked', 'a park\'s unconfirmed entry leaves its block blocked, not backlogged');
 }
 
 section('an acceptance pass with gap_count above 0 is flagged as contradicting itself');
