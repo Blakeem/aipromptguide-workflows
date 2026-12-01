@@ -292,24 +292,20 @@ against (halt); an unreachable feature does not (flag).
   because it never did the thing, such as the absence of a folder the old code never made, is proven against
   a mutant of the new code that removes the behavior under test. A test's setup creates each folder it
   writes into, since the old code may not create it and a throw there hides every assertion after it.
-- **The red-run recipe.** Export the code under test at its old version into a NEW, empty scratch folder
-  outside the repo. `checkout-index` never overwrites a file that exists, so a reused folder holds stale
-  code and the run passes silently. Export the staged version with
-  `git -C <repo> checkout-index -a --prefix=<scratch>/`. It is the old code when the index holds earlier
-  accepted work and your change is unstaged. Export the committed version with
-  `git -C <repo> archive HEAD | tar -x -C <scratch>` only when your own change is staged. In a later round of
-  one develop block, export the tree the round's prompt passes to the risk tool as `--base` with
-  `git -C <repo> archive <tree id> | tar -x -C <scratch>`. That tree is the earlier round's snapshot, or the
-  index tree when that round returned none, which lacks the earlier rounds' work. A test of code that an
-  earlier round of the same block added passes on a snapshot export that holds that code, so prove it
-  against a mutant of the export's copy of that code. Copy the new test files over the export and run
-  `DWFB=<repo>/node_modules/dynamic-workflow-bundler node <scratch>/tests/run.mjs <filter>`, where `<repo>`
-  is the checkout or work tree in which `npm ci` ran. An export holds no node_modules, and a filtered run
-  also runs the build check, which then runs the dwfb that DWFB names. For a mutant of the new code, also
-  copy the changed code files over the export and apply the mutant to those copies. Build a mutant of a file
-  under `workflows/<engine>/src/` or `workflows/shared/` before the test run with
-  `node <repo>/node_modules/dynamic-workflow-bundler/bin/dwfb.js build`, run from the export's root. Never
-  swap files in the working tree for a red run.
+- **The red-run recipe.** Run a red run with `node tools/red-run.mjs`. It exports one tree into a new
+  temporary folder and runs the export's suite there, so a red run never swaps files in the working tree.
+  Its usage text holds its flags. A red run is one of two kinds. The old code against the new tests is a
+  run with no mutant, with the old code's tree as `--tree` and the new test files as `--copy`. A mutant of
+  the new code is a run on `--tree working` with a `--mutants` file. The old code is the index
+  (`--tree index`) when the index holds earlier accepted work and your change is unstaged, and `HEAD` only
+  when your own change is staged. In a later round of one develop block it is the tree id the round's
+  prompt passes to the risk tool as `--base`. That tree is the earlier round's snapshot, or the index tree
+  when that round returned none, which lacks the earlier rounds' work. A test of code that an earlier round
+  of the same block added passes on a snapshot that holds that code, so prove it with a mutant of that
+  code. Each run ends in one of four verdicts. `red` is the proof. `GREEN` means the suite passed.
+  `UNEXPECTED` means no failure line holds the `--expect` text. `BROKEN` means the export or a `--copy`
+  path failed, the mutant did not apply, the build failed or rewrote the mutated file, or the suite could
+  not start or failed with no `FAILED —` line, such as for a filter that matches no test file.
 - **Edit engine template text with the Edit tool or a script file written by the Write tool**, never
   through a Bash command, as `FILE_WRITE_NOTE` in develop-cycle.mjs tells agents. The text of an engine
   built from source is edited in its source, never in the built script. Agents that edited files
