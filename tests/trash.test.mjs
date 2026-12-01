@@ -206,6 +206,15 @@ section('Windows backend: a refusal carries its measured cause, with the longest
     ok(long instanceof TrashError && long.state === 'refused' && long.causeId === 'long-path' && /a path of 286 characters/.test(long.message),
       `a long tree is refused with the long path cause and its length (got ${long ? `${long.causeId}: ${long.message}` : 'no refusal'})`);
     eq(readOr(join(dir, 'sub', 'marker.txt')), 'h', 'the item is still in place with its contents');
+    eq(pre.reservedPath, null, 'a tree with no entry named nul records no reserved path');
+    const reservedEntry = join(dir, 'sub', 'NUL');
+    // Windows opens the device for a plain path ending in NUL, and only the \\?\ form names a file.
+    writeFileSync(process.platform === 'win32' ? `\\\\?\\${reservedEntry}` : reservedEntry, 'n');
+    const reservedPre = preflight(dir, fixtureCtx(fx));
+    eq(reservedPre.reservedPath, reservedEntry, 'the preflight records the entry named NUL, case folded');
+    const reserved = thrown(() => trashWindows(reservedPre, ctx, helperRun({ PerformHr: '0x80270021', DeleteHr: '0x80270021' })));
+    ok(reserved instanceof TrashError && reserved.causeId === 'reserved-name' && reserved.message.includes(`the tree holds ${reservedEntry}, a name Windows reserves for a device`),
+      `a tree holding NUL is refused with the reserved name cause (got ${reserved ? `${reserved.causeId}: ${reserved.message}` : 'no refusal'})`);
   } finally { rmSync(fx.root, { recursive: true, force: true }); }
 }
 
@@ -561,6 +570,13 @@ section('Windows classification: trashed, refused and unknown from fabricated he
   eq(String(denied.causeId), 'denied', '...and carries the denied cause');
   const deniedItem = classifyWindows({ ...base, longestPath: 300, outcome: { ...shellFailed, PerformHr: '0x80004005', DeleteHr: '0x80270021' }, after: intact });
   eq(String(deniedItem.causeId), 'denied', `the access-denied HRESULT on the item alone carries the denied cause, ahead of a long path (got ${deniedItem.reason})`);
+  const reservedPath = 'C:\\w\\tree\\sub\\nul';
+  const reservedFile = classifyWindows({ ...base, reservedPath, outcome: { ...shellFailed, PerformHr: '0x80270021', DeleteHr: '0x80270021' }, after: intact });
+  eq(reservedFile.reason, `not recycled because the tree holds ${reservedPath}, a name Windows reserves for a device (operation 0x80270021, item 0x80270021)`,
+    'the access-denied HRESULT of a file named nul names the reserved name ahead of the denied cause');
+  eq(String(reservedFile.causeId), 'reserved-name', '...and carries the reserved name cause');
+  const reservedFolder = classifyWindows({ ...base, reservedPath, outcome: { ...shellFailed, PerformHr: '0x80070001', DeleteHr: null }, after: intact });
+  ok(reservedFolder.causeId === 'reserved-name' && reservedFolder.reason.includes('(operation 0x80070001)'), `the 0x80070001 of a folder named nul carries the reserved name cause (got ${reservedFolder.reason})`);
   const helperSource = readFileSync(join(REPO_ROOT, 'tools/trash-windows.ps1'), 'utf8');
   ok(helperSource.includes('Veto = "a second item or a per-item fallback"') && helperSource.includes('Veto = "no recycling possible (the shell would delete permanently)"'),
     'trash-windows.ps1 writes both veto texts the long path cause matches');

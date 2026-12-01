@@ -675,7 +675,7 @@ const devFrame = (mode) => (p, round, parts) =>
 const DEVELOPER_INPUT = {
   MAX_ROUNDS: 3, CHANGE_POLICY: 'focused', PROACTIVE: true, COMMIT: true, REPO: 'E:/repo', STEP0_TREE: 'STEP0-TREE',
   dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`), amendedFile: (id) => formatAddress(DEV_STATE_DIR, `AMENDED-${id}.md`),
-  RETIRED_LINES: 'RETIRED-LINES', CLOSING_ROUND: 4, CODE_ZONES: (mode) => `CODE-ZONES ${mode}`,
+  RETIRED_LINES: 'RETIRED-LINES', RETIRED_AMENDMENTS: 'RETIRED-AMENDMENTS', CLOSING_ROUND: 4, CODE_ZONES: (mode) => `CODE-ZONES ${mode}`,
   POLICY_STANCE: { focused: 'STANCE-FOCUSED', proactive: 'STANCE-PROACTIVE' }, ZONE_ROUTING: (mode) => `ZONE-ROUTING ${mode}`,
   REVIEW_CLAIMS: 'REVIEW-CLAIMS', DEVELOP_FRAME: { feature: devFrame('feature'), section: devFrame('section'), fix: devFrame('fix') },
   fixOpening: (p) => `FIX-OPENING ${p.id}`, RISK_GAP_NOTE: 'RISK-GAP-NOTE', closingRework: (id, reviewPath) => `CLOSING-REWORK ${id} ${reviewPath}`,
@@ -684,11 +684,11 @@ const DEVELOPER_INPUT = {
 };
 const DEVELOPER_REVIEW = formatAddress(DEV_LAUNCH_DIR, 'quality-review-blk-r2.md');
 const DEVELOPER_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [1, 2, DEVELOPER_INPUT.CLOSING_ROUND].flatMap((round) =>
-  [DEVELOPER_REVIEW, null].flatMap((reviewPath) => [false, true].flatMap((dismissedNone) => [true, false].flatMap((PROACTIVE) =>
-    [true, false].map((COMMIT) => ({
+  [DEVELOPER_REVIEW, null].flatMap((reviewPath) => [false, true].flatMap((dismissedNone) => [false, true].flatMap((amendedNone) =>
+    [true, false].flatMap((PROACTIVE) => [true, false].map((COMMIT) => ({
       p: { id: `blk-${mode}`, mode }, round, reviewPath, values: { PROACTIVE, COMMIT },
-      site: { lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, base: 'BASE-TREE' },
-    })))))));
+      site: { lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, amendedNone, base: 'BASE-TREE' },
+    }))))))));
 // A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
 const withBranch = (record, values) => ({ ...record, ...Object.fromEntries(Object.entries(values).filter(([name]) => name in record)) });
 // Each frame record holds the names its entry wrapper passes. Every frame renders a rework set and empty and the gates
@@ -865,13 +865,12 @@ section('quality-reviewer.mjs: qualityPrompt');
   const renders = DEVELOP_ROLES[0].renders(QUALITY_INPUT);
   const [committedFull, stagedBare] = [renders[0], renders[7]];
   const reviewFile = `${DEV_QUALITY_DIR}/quality-review-blk-a-r2.md`;
-  ok(renders.every((text) => text.includes(`WRITE your findings to ${reviewFile} (create ${DEV_QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE}\nGroup them`)),
-    'the write step names the review file, its folder, the launch note and the wrote note in every branch');
+  ok(renders.every((text) => text.includes(`WRITE your findings to ${reviewFile} (create ${DEV_QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} ${FILE_WRITE_NOTE}\nGroup them`)),
+    'the write step names the review file, its folder, the launch note, the wrote note and the file write note in every branch');
   ok(committedFull.includes(`read only ${DEV_GATE_DIR}/DISMISSED-blk-a.md there. At`) && committedFull.includes('\nSETTLED blk-a true false false\n')
     && stagedBare.includes('read no file there. At') && stagedBare.includes('\nSETTLED blk-a true false true\n'),
     'the DISMISSED file is read only when it exists, and the settled line knows when it is absent');
-  ok(committedFull.includes('is STAGED, and only its unstaged half') && committedFull.includes('HEAD is the ACCEPTED baseline, each accepted block one commit')
-    && stagedBare.includes('is STAGED: the staged half of an `AM` or `MM` file is baseline, and only')
+  ok(committedFull.includes('HEAD is the ACCEPTED baseline, each accepted block one commit')
     && stagedBare.includes('`git -C E:/repo diff --staged` is the ACCEPTED baseline'), 'COMMIT picks the baseline the scope names');
   ok(committedFull.includes('  build: BUILD-CMD\n  test:  TEST-CMD\n') && stagedBare.includes('  build: (none)\n  test:  (none)\n'), 'an absent gate reads (none)');
   ok(committedFull.includes(`outside ${DEV_GATE_DIR}/ and ${DEV_QUALITY_DIR}/.`) && committedFull.includes(`\nROUND-NOTE 2 ${DEV_QUALITY_DIR}\nTARGET REPO: E:/repo\n`)
@@ -927,6 +926,8 @@ section('developer.mjs: developPrompt');
   ok(each((c) => c.round > 1, (text, c) => text.includes(`PULLED-LATER ${c.p.id} e-2:STALE false`) === c.values.PROACTIVE
     && (c.site.dismissedNone ? text.includes(`${DEVELOPER_INPUT.dismissedFile(c.p.id)} does not exist`) : text.includes('RETIRED-LINES'))),
     'a later round carries the pulled note under PROACTIVE and the ledger note for a DISMISSED file present and absent');
+  ok(each(() => true, (text, c) => text.includes(`READ ${DEVELOPER_INPUT.amendedFile(c.p.id)} too, if it exists. RETIRED-AMENDMENTS Treat each amendment in force`) === (c.round > 1 && !c.site.amendedNone)),
+    'a later round reads its AMENDED file with the retire rule unless the engine knows the file is absent, and round 1 leaves it to its re-check');
   ok(each((c) => c.round === DEVELOPER_INPUT.CLOSING_ROUND, (text, c) => text.includes('Round 3 ended without a passed acceptance')
     && text.includes(`rework=CLOSING-REWORK ${c.p.id} ${c.reviewPath}`)), 'the closing round opens as the closing pass and takes the closing rework');
   ok(each((c) => c.round === 2, (text, c) => (c.reviewPath

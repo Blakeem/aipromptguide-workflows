@@ -233,7 +233,11 @@ ${claimedFixed.map((id) => `     - ${id}`).join('\n') || '     (none claimed fix
    runs before any acceptance, judges the entire restored work.` : ''}
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue ${backlogRoute(p, 'whose entry lists the harm')} It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
    ${backlogDedup('harm')}

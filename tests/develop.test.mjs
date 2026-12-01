@@ -16,7 +16,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO_ROOT, runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
-import { pinWriteNotes } from './role-map-pin.mjs';
+import { pinWriteNotes, pinFileWriteNote } from './role-map-pin.mjs';
 import { fnv1a } from '../workflows/shared/slug.mjs';
 
 const ENGINE = 'workflows/develop/develop-cycle.mjs';
@@ -118,7 +118,7 @@ const CLOSING_BAR = {
 // The bullet fixes a regression at any tier under both policies, and escalates only one that only a change in other code closes.
 // The bullet also names where a prescribed construction's regression goes, in each mode's own word for the prescriber.
 const PRESCRIBER = { feature: "the block's text", section: "the block's text", fix: "an entry's **Fix:** line" };
-const REGRESSION_BULLET = (mode, id) => `• A REGRESSION that a review of this block names, a blind review included, or that the acceptance review counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7) with the default you took when only a change in other code closes it. A named regression you refute is dropped under rule 1 with the file:line that refutes it, as for any refuted review finding. A regression that a construction ${PRESCRIBER[mode]} prescribes causes is fixed under 6a, with an amendment that cites the regression as its defect evidence. When that fix would change a choice that ${PRESCRIBER[mode]} says the user made, it goes to rule 7's branch that cannot proceed, so the block parks with the user's question in ${STATE}/question-${id}.md.`;
+const REGRESSION_BULLET = (mode, id) => `• A REGRESSION that a review of this block names, a blind review included, or that the acceptance review counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7) with the default you took when only a change in other code closes it. When the regression is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place. A named regression you refute is dropped under rule 1 with the file:line that refutes it, as for any refuted review finding. A regression that a construction ${PRESCRIBER[mode]} prescribes causes is fixed under 6a, with an amendment that cites the regression as its defect evidence. When that fix would change a choice that ${PRESCRIBER[mode]} says the user made, it goes to rule 7's branch that cannot proceed, so the block parks with the user's question in ${STATE}/question-${id}.md.`;
 const REGRESSION_DEF = "A regression here is a behavior of the accepted baseline that the acceptance check below counts as regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.";
 const OWNED_CODE = 'in code no other block of the plan owns';
 // The engine's one zone map, which every developer and acceptance prompt renders.
@@ -819,8 +819,10 @@ section('fix acceptance records a harm with a separate cause in its block\'s bac
   ok(acc.includes(DEDUP('harm')) && !acc.includes('read every *.md'),
     'and to grep the folder for the file path and the name at the harm, and read each matching entry, so a harm two blocks or two runs see is recorded once, unless its entries say it was fixed');
   ok(acc.includes('a cause that shares no code path with the root cause you re-derived')
-    && acc.includes('A sibling path, caller or branch with the identical defect is always a residual path, and when unsure, treat it as one.'),
+    && acc.includes('A sibling path, caller or branch with the identical defect is a residual path, apart from the two cases below, and when unsure, treat it as one.'),
     'the boundary keeps a sibling path with the same defect a residual path');
+  ok(acc.includes("An identical defect on a sibling path that another block of the plan owns, or that this block's text excludes, is no residual path. When another block owns it, write nothing, since that block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule that follows."),
+    'a sibling another block owns gets no entry, as the developer\'s RECORD rule says, and any other sibling the block\'s text excludes is a new issue');
   ok(acc.includes('It sets no fix_check false, and it never excuses a regression or an unsatisfied gate.'),
     'a new issue never outranks a regression or the gate');
   ok(acc.includes('EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS.'), 'only the review file\'s defects count');
@@ -1601,6 +1603,7 @@ section('a park builds its commit with plumbing through a temporary index, and c
   const MESSAGE = 'E:/r/runs/t/scratch/park-block-a.msg';
   const BRANCH = UNFINISHED('block-a');
   const staged = flat((await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK }, { ...ONE_BLOCK, maxRounds: 1 })).prompt('park:block-a'));
+  ok(staged.includes('so start the name of each scratch file you name yourself with `park-block-a-`.'), 'the park agent gets the park scratch prefix of its block');
   const steps = [
     `\`cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "${INDEX}"\``,
     `\`GIT_INDEX_FILE="${INDEX}" git -C E:/repo write-tree\`, which prints the staged index's tree (an intent-to-add entry takes no part in it). Then \`git -C E:/repo commit-tree <that tree> -p HEAD -m "accepted baseline"\` prints BASE.`,
@@ -2365,6 +2368,7 @@ section('the sweep runs on the pre-done + this-run union, with skips excluded');
   const { labels, prompt } = await run({ ...GREEN_RUN, 'final-sweep': SWEEP_OK }, MIX);
   eq(labels.filter((l) => l === 'final-sweep').length, 1, 'exactly one sweep, after the last block');
   ok(/COMPLETED BLOCKS: block-todo/.test(prompt('final-sweep')), 'it names the blocks this run staged');
+  ok(flat(prompt('final-sweep')).includes('so start the name of each scratch file you name yourself with `sweep-`.'), 'the sweep gets the sweep scratch prefix');
   ok(prompt('final-sweep').replace(/\s+/g, ' ').includes('for this role "the files this block touches" means the files the goal or the plan names, every file in the staged diff, and every file a step-1 grep hits'),
     'the sweep redefines ENV\'s readable files as the goal, the plan, the staged diff and the step-1 grep hits');
 
@@ -2758,7 +2762,7 @@ const removedDefectExcuse = (tag, zones) => `Acceptance does not count as regres
 const RULE_2 = '2. A pre-existing finding, at any tier, that the ZONE ROUTING above does not fix → DROP + LOG.';
 const RULE_3 = '3. Stops the build/tests/verification → FIX it where the ZONE ROUTING above places the fix, or ESCALATE it (7) where that routing says to.';
 const RULE_8 = "8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it) against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not clearly ahead, or a different block's work → DROP + LOG.";
-const SIBLINGS_STEP = "SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes. DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies, in the SPEC reason form below.";
+const SIBLINGS_STEP = "SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes. DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies, in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION MATRIX routes.";
 
 section('MATRIX case 6 is SPLIT in every mode: 6a fixes a VERIFIED plan defect, 6b keeps the drop');
 // The plan-defect wedge: a finding that indicts the plan's own prescription routed to a DROP, the
@@ -2920,6 +2924,9 @@ section('every scratch file an agent writes goes under scratch/, never into the 
       ok(text.includes(`Write every scratch file, such as a plan block or a test log, under ${STATE}/scratch/, never under ${STATE}/gate/ or ${LAUNCH_DIR}/gate/.`),
         `${mode}: the ${role} prompt sends every scratch file to scratch/ and none to either gate/ folder`);
     }
+    const PREFIX_RULE = 'so start the name of each scratch file you name yourself with';
+    ok(flat(r.prompt(`develop ${id} r1`)).includes(`${PREFIX_RULE} \`${id}-r1-dev-\`.`) && flat(r.prompt(`acceptance ${id} r1`)).includes(`${PREFIX_RULE} \`${id}-r1-acc-\`.`),
+      `${mode}: the round-1 developer and acceptance of one block get scratch prefixes that name their role`);
     ok(!r.prompt(`quality ${id}`).includes('/scratch/'), `${mode}: the blind prompt names no scratch dir`);
   }
 }
@@ -3393,7 +3400,7 @@ section('every reviewer reads the diff by --stat, then file by file, and never r
   for (const [name, text] of prompts) {
     const stat = text.indexOf('1. `git -C E:/repo diff --stat`.');
     const perFile = text.indexOf('2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.');
-    const untracked = text.indexOf('3. `git -C E:/repo status --porcelain`, then READ every untracked file');
+    const untracked = text.indexOf('3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists');
     ok(text !== '' && stat > -1 && stat < perFile && perFile < untracked, `${name}: the numbered reading order is --stat, per-file diff, untracked files`);
     ok(!/`git -C E:\/repo diff`/.test(text), `${name}: no unconditional full git diff`);
   }
@@ -3409,7 +3416,7 @@ section('every reviewer reads the diff by --stat, then file by file, and never r
   }
 }
 
-section('the blind reviewer is told the gate commands and which porcelain entries are this cycle\'s work');
+section('the blind reviewer is told the gate commands and where this cycle\'s new files show');
 {
   const { prompt } = await run({ develop: DEV_OK, quality: firstRound(FLAGGED, CLEAN), acceptance: ACC_PASS }, ONE_BLOCK);
   const r1 = prompt('quality block-a r1');
@@ -3423,8 +3430,10 @@ section('the blind reviewer is told the gate commands and which porcelain entrie
     'any other command that writes nothing and a probe script outside the repo and the folder holding gate/ are allowed');
   ok(r1.indexOf('test:  t\n') < r1.indexOf('Any other command that writes nothing'), 'the allowance follows the gate command list, so it excludes the gate commands');
   ok(/anything that breaks the\s+build or tests/.test(r1), 'a build or test break stays a defect class');
-  ok(/READ every untracked file \(`\?\?`\)/.test(r1) && !/`\?\?`\/`A`/.test(r1), 'new files are the untracked ?? entries, not a staged A');
-  ok(/staged half of an `AM` or `MM` file is baseline/.test(r1), 'an AM/MM file\'s staged half is baseline');
+  ok(flat(r1).includes('then READ each file it lists, since `git diff` OMITS untracked files.') && !/status --porcelain/.test(r1),
+    'new untracked files come from ls-files, and the reviewer reads no porcelain status column');
+  ok(flat(r1).includes('A new file the diff --stat lists is an intent-to-add file, which its per-file diff shows in full, so read it there once.'),
+    'an intent-to-add file is read once, in its per-file diff');
   ok(/diff --stat/.test(r1), 'a large diff starts from --stat');
   const absentLedger = 'It exists only once the developer has declined something, so a missing file or folder means nothing is settled yet. Do not search for it elsewhere.';
   ok(r2 !== '' && flat(r1).includes(absentLedger) && flat(r2).includes(absentLedger), 'every round explains an absent ledger');
@@ -4639,8 +4648,8 @@ section('every prompt and halt names the accepted baseline in its mode\'s own te
     'stage mode: the developer is told the index holds them');
   ok(flat(c.prompt('quality block-a r1')).includes('HEAD is the ACCEPTED baseline, each accepted block one commit — context only')
     && flat(s.prompt('quality block-a r1')).includes('`git -C E:/repo diff --staged` is the ACCEPTED baseline — context only'), 'the blind reviewer is told where the baseline lives in each mode');
-  ok(flat(c.prompt('quality block-a r1')).includes('A first-column `A` or `M` is STAGED, and only its unstaged half')
-    && !flat(c.prompt('quality block-a r1')).includes('file is baseline'), 'commit mode never tells the blind reviewer that staged content is baseline');
+  ok(!flat(c.prompt('quality block-a r1')).includes('file is baseline') && !flat(s.prompt('quality block-a r1')).includes('first-column'),
+    'the blind reviewer reads no first status column, so neither mode tells it that staged content is baseline');
   const acc = flat(c.prompt('acceptance block-a r2'));
   ok(acc.includes('HEAD = accepted baseline, each accepted block one commit (compare against it for regressions).')
     && acc.includes('A regression is any behavior the accepted baseline (HEAD, which holds each accepted block as its own commit) gave'),
@@ -4694,6 +4703,8 @@ section('every develop prompt that writes a round file says to Read a file an ea
   const LAUNCH_REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
   pinWriteNotes(rows.map(([where, text, inLaunch, , wrotes]) => [`${where} (launch folder)`, text, inLaunch, wrotes]), LAUNCH_REPLACE_NOTE);
   pinWriteNotes(rows.map(([where, text, , inState, wrotes]) => [`${where} (stateDir)`, text, inState, wrotes]));
+  // ENV carries the note to every other develop role, and the blind reviewer renders no ENV.
+  pinFileWriteNote([['the blind quality file', flat(feat.prompt('quality block-a r1')), 1, 1]], false);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -5443,6 +5454,8 @@ else false, before you write to either file.`;
   const devR1 = fresh.r.prompt('develop block-a r1');
   ok(devR1.includes(EARLIER) && devR1.indexOf(EARLIER) < devR1.indexOf('If ' + STATE + '/gate/DISMISSED-block-a.md exists, READ it first'), 'the round-1 developer is told how to answer earlier_files in STEP 0, before the ledger note');
   ok(devR1.split('report earlier_files=true').length === 2, 'the earlier_files answer is stated once');
+  ok(/add -N <file>` \(intent-to-add.*it does not stage content\)\. To remove or rename a file this block created, run `git -C \S+ rm -f <file>` or `git -C \S+ mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no accepted block\./.test(flat(devR1)),
+    'the developer is told how to remove or rename a file it created with add -N, beside the add -N rule');
 
   const DISMISSED_READ = `If ${STATE}/gate/DISMISSED-block-a.md exists, READ it first`;
   const DISMISSED_GONE = `${STATE}/gate/DISMISSED-block-a.md does not exist, so you have declined nothing in THIS block yet.`;
@@ -5451,6 +5464,14 @@ else false, before you write to either file.`;
   ok(flat(absentRun.prompt('develop block-a r1')).includes(DISMISSED_READ) && flat(absentRun.prompt('develop block-a r2')).includes(DISMISSED_GONE)
     && !flat(absentRun.prompt('develop block-a r2')).includes(DISMISSED_READ),
     'a later developer is told the DISMISSED file does not exist, and round 1 keeps the read step');
+  const AMENDED_READ = `READ ${STATE}/AMENDED-block-a.md too, if it exists.`;
+  const AMENDMENT_RULE = "Treat each amendment in force as this block's text for the clause it quotes";
+  ok(!flat(absentRun.prompt('develop block-a r2')).includes(AMENDMENT_RULE), 'a later developer whose AMENDED file the engine knows is absent gets no amendment read');
+  const amendedRun = await twoRounds({ ...NONE, plan_amendments: 1 });
+  const amendedR2 = flat(amendedRun.prompt('develop block-a r2'));
+  ok(amendedR2.includes(AMENDED_READ) && amendedR2.includes('An amendment whose heading starts with') && amendedR2.includes(AMENDMENT_RULE)
+    && !flat(amendedRun.prompt('develop block-a r1')).includes(AMENDMENT_RULE),
+    'a later developer after an amending round reads the AMENDED file under the retire rule, and round 1 leaves it to its re-check');
   for (const [label, develop] of [['an earlier launch left a file', { ...NONE, earlier_files: true }], ['round 1 appended to DISMISSED', { ...NONE, dismissed_count: 1 }], ['round 1 returned no earlier_files', { ...NONE, earlier_files: undefined }]]) {
     const kept2 = await twoRounds(develop);
     ok(flat(kept2.prompt('develop block-a r2')).includes(DISMISSED_READ) && !flat(kept2.prompt('develop block-a r2')).includes(DISMISSED_GONE),

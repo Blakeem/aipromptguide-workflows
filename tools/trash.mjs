@@ -8,8 +8,9 @@
 // unknown: the tool cannot confirm where the item is. It may be partly or wholly in the trash, and part of it may
 // remain at its path. The export throws a TrashError whose `state` is refused or unknown. A Windows refusal whose
 // report matches a measured cause, a path too long for the volume's Recycle Bin, a process that holds the folder or
-// a denied delete, names it in its reason and carries it as `causeId`, a value of REFUSAL_CAUSES. CLI exit: 0 every
-// path trashed, 2 any refused and none unknown, 3 any unknown, 1 a usage error before any path is touched.
+// a denied delete, or whose tree holds an entry named nul, names it in its reason and carries it as `causeId`, a
+// value of REFUSAL_CAUSES. CLI exit: 0 every path trashed, 2 any refused and none unknown, 3 any unknown, 1 a usage
+// error before any path is touched.
 //
 // Backends: on Windows it runs trash-windows.ps1 (IFileOperation with a veto sink), on macOS it runs NSFileManager
 // through osascript, and on Linux and WSL it implements freedesktop.org Trash 1.0 here. None copies across devices
@@ -57,6 +58,9 @@ const NO_RECYCLING_VETO = 'no recycling possible (the shell would delete permane
 // COPYENGINE_E_ACCESS_DENIED_SRC and which the folder's permissions also give, so that code names both readings.
 const HELD_HRESULTS = new Set(['0x80270027', '0x80270028']);
 const DENIED_HRESULTS = new Set(['0x80270021']);
+// Measured on the same build: a file named nul gave 0x80270021 and a folder named nul gave 0x80070001, while folders
+// named con, aux, prn, com1, lpt1, conin$, nul.txt and aux.js went to the trash, so nul is the one name checked.
+const RESERVED_NAME = 'nul';
 
 const OSASCRIPT = '/usr/bin/osascript';
 const NS_FEATURE_UNSUPPORTED = 3328;
@@ -88,7 +92,7 @@ const MAX_NAME_BYTES = 255;
 const O_NOFOLLOW = constants.O_NOFOLLOW ?? 0;   // undefined on Windows
 
 /** The measured causes of a refusal that a caller can name a clearing action for, as a TrashError's `causeId`. */
-export const REFUSAL_CAUSES = Object.freeze({ longPath: 'long-path', held: 'held', denied: 'denied' });
+export const REFUSAL_CAUSES = Object.freeze({ longPath: 'long-path', held: 'held', denied: 'denied', reservedName: 'reserved-name' });
 
 export class TrashError extends Error {
   constructor(state, target, reason, causeId = null) {
@@ -265,16 +269,18 @@ export function preflight(rawPath, ctx, realpath = realpathSync.native) {
   // Output
   return {
     target, parentReal, name: path.basename(target), ino: stat.ino, dev: parentDev, homeReal, entries: tree.count, longestPath: tree.longestPath,
+    reservedPath: tree.reservedPath,
   };
 }
 
-/** `{ count, holdsTrash, longestPath }`: the entries of the tree at `root`, itself included, whether one below it has a
- *  trash name, and the character count of its longest path. A directory entry reports a link as a link, so the walk
- *  never follows one. */
+/** `{ count, holdsTrash, longestPath, reservedPath }`: the entries of the tree at `root`, itself included, whether one
+ *  below it has a trash name, the character count of its longest path, and the path of the first entry below it named
+ *  nul in any case, or null. A directory entry reports a link as a link, so the walk never follows one. */
 function surveyTree(root, foldCase) {
   let count = 1;
   let holdsTrash = false;
   let longestPath = root.length;
+  let reservedPath = null;
   const pending = lstatSync(root).isDirectory() ? [root] : [];
   while (pending.length > 0) {
     const dir = pending.pop();
@@ -283,10 +289,11 @@ function surveyTree(root, foldCase) {
       count += 1;
       holdsTrash ||= isTrashName(entry.name, foldCase);
       longestPath = Math.max(longestPath, entryPath.length);
+      if (reservedPath === null && entry.name.toLowerCase() === RESERVED_NAME) reservedPath = entryPath;
       if (entry.isDirectory()) pending.push(entryPath);
     }
   }
-  return { count, holdsTrash, longestPath };
+  return { count, holdsTrash, longestPath, reservedPath };
 }
 
 /** Refuses before a helper runs, since the preflight's walk of a large tree takes time, and an item that replaced the
@@ -370,12 +377,14 @@ function windowsUnconfirmed({ target, preIno, countBefore, location, after }) {
   return 'the item left its path and its Recycle Bin entry matches it, but the helper did not report success';
 }
 
-/** `{ causeId, words }` for a refusal whose helper report matches a measured cause, or null. A long path names a
+/** `{ causeId, words }` for a refusal whose helper report matches a measured cause, or null. An entry named nul names
+ *  its cause first, since its refusal reports 0x80270021, the denied HRESULT, or 0x80070001. A long path names a
  *  cause only beside a veto, since a volume with 8.3 short names trashes the same tree. */
-function windowsRefusalCause(outcome, longestPath) {
+function windowsRefusalCause(outcome, longestPath, reservedPath) {
   const tooLong = `the tree holds a path of ${longestPath} characters, too long for this volume's Recycle Bin, which takes paths under ${WINDOWS_MAX_PATH} characters`;
   const hasHr = (codes) => codes.has(outcome.PerformHr) || codes.has(outcome.DeleteHr);
   if (!outcome) return null;
+  if (reservedPath) return { causeId: REFUSAL_CAUSES.reservedName, words: `the tree holds ${reservedPath}, a name Windows reserves for a device` };
   if (hasHr(HELD_HRESULTS)) return { causeId: REFUSAL_CAUSES.held, words: 'a process holds the folder or a file in it' };
   if (hasHr(DENIED_HRESULTS)) {
     return { causeId: REFUSAL_CAUSES.denied, words: 'a process holds a file in it open without delete sharing, or permissions deny the delete' };
@@ -388,8 +397,8 @@ function windowsRefusalCause(outcome, longestPath) {
 
 /** Pure. `outcome` is the helper's JSON or null, and `after` is the disk state windowsAfterState reads, where
  *  `targetIno` and `targetErrno` are probe() of the original path. `longestPath` is the preflight's character count
- *  of the longest path in the tree. */
-export function classifyWindows({ target, preIno, countBefore, longestPath = 0, outcome, failure, after }) {
+ *  of the longest path in the tree, and `reservedPath` the preflight's first entry named nul, or null. */
+export function classifyWindows({ target, preIno, countBefore, longestPath = 0, reservedPath = null, outcome, failure, after }) {
   const location = recycledPathOf(outcome);
   const cause = windowsCause(outcome, failure);
   const confirmed = outcome?.Success === true && location !== null && after.targetErrno === 'ENOENT' && after.locationExists
@@ -399,7 +408,7 @@ export function classifyWindows({ target, preIno, countBefore, longestPath = 0, 
   if (confirmed) return { state: 'trashed', location, verified: true };
   // Only the preflight item, whole at its path, proves nothing moved. A writer can refill the path with the same count.
   if (after.targetIno === preIno && after.targetCount === countBefore) {
-    refusal = windowsRefusalCause(outcome, longestPath);
+    refusal = windowsRefusalCause(outcome, longestPath, reservedPath);
     if (!refusal) return { state: 'refused', reason: `not recycled (${cause})`, causeId: null };
     return { state: 'refused', reason: `not recycled because ${refusal.words} (${cause})`, causeId: refusal.causeId };
   }
@@ -432,7 +441,8 @@ export function trashWindows(pre, ctx, runHelper = runPowerShell) {
   const outcome = parseLastJsonLine(run.stdout);
   const after = windowsAfterState(pre.target, recycledPathOf(outcome));
   const verdict = classifyWindows({
-    target: pre.target, preIno: pre.ino, countBefore: pre.entries, longestPath: pre.longestPath, outcome, failure: run.failure, after,
+    target: pre.target, preIno: pre.ino, countBefore: pre.entries, longestPath: pre.longestPath, reservedPath: pre.reservedPath, outcome,
+    failure: run.failure, after,
   });
   return settle(pre.target, verdict);
 }

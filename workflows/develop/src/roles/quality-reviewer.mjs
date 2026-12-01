@@ -1,6 +1,6 @@
 // The quality reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file (#8).
-import { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
+import { FILE_WRITE_NOTE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 export const QUALITY_SCHEMA = {
   type: 'object',
@@ -36,9 +36,6 @@ ${SETTLED(p.id, true, false, absent.dismissed)}
 
 SCOPE — review ONLY this cycle's UNSTAGED work:
   ${DIFF_READ_ORDER}
-  A \` A\` entry (intent-to-add) is a new file \`git diff\` already shows in full. A first-column \`A\` or
-  \`M\` is STAGED${COMMIT ? ', and' : ': the staged half of an \`AM\` or \`MM\` file is baseline, and'} only its unstaged half
-  (\`git -C ${REPO} diff -- <file>\`) is this cycle's work.
   ${COMMIT ? 'HEAD is the ACCEPTED baseline, each accepted block one commit' : `\`git -C ${REPO} diff --staged\` is the ACCEPTED baseline`} — context only.
 
 ${SEVERITY_SCALE}
@@ -63,7 +60,7 @@ cited by line. Those four checks and the nit list bound your review of such a hu
 A prompt template or other text an agent or a program acts on is behavior, not string text. Review it
 with the full checklist, and grade a contradiction in it by what an agent that follows it would do.
 
-WRITE your findings to ${qualityFile(p.id, round)} (create ${QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE}
+WRITE your findings to ${qualityFile(p.id, round)} (create ${QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and ${FIX_DIRECTION}. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you

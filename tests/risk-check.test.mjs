@@ -85,6 +85,8 @@ section('a complete file passes and prints the low-risk line from its answers');
   const noHit = check(repo, tree, fileOf(tree, [...ALL_HITS, '', 'search: a phrase no file holds', 'scope: .']));
   eq(noHit.code, 0, 'a search that finds no hit passes with no hit line');
   ok(FORMAT.includes('A search that finds no hit holds\n      its search: and scope: lines and no hit line.'), 'the format says a search with no hit takes no hit line');
+  eq(parseRiskFile(fileOf(tree, ['search:   runtime:  \t', 'scope: .'])).searches[0]?.literal, 'runtime:', 'a search text loses the spaces and tabs at both ends');
+  ok(FORMAT.includes('The tool trims spaces and tabs at both ends of <text>'), 'the format says a search text is trimmed');
   const none = check(repo, tree, `Snapshot: ${tree}\n\nNo changes.\n`);
   eq(none.lines.join('\n'), `ok: ${none.path}\nlow risk: yes`, 'a round that changed nothing passes as low risk');
   const absolute = check(repo, tree, fileOf(tree, ALL_HITS.map((l) => l.replace('- src/a.mjs:1', `- ${repo.replace(/\\/g, '/')}/src/a.mjs:1`))));

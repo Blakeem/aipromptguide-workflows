@@ -87,7 +87,8 @@ path clears when a deep ignored folder, such as a dependency folder, moves out o
 `--dir` to `open` or `init` keeps later worktrees short. A folder that a process holds, such as the
 working directory of a test runner or a dev server, clears when that process ends. A delete denied by
 a file held open without delete sharing, or by the folder's permissions, clears when the process that
-holds the file ends or the right to delete is restored. Clear the cause, then run the same command
+holds the file ends or the right to delete is restored. A tree that holds an entry named `nul` clears
+when that entry is renamed through its `\\?\` path. Clear the cause, then run the same command
 again. Removing the folder another way deletes it permanently and is the user's decision. After it,
 run `git worktree prune`, then the same command again.
 A worktree still registered after the prune is exit 40, and its folder has already left its path.

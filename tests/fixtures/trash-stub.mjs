@@ -1,10 +1,11 @@
 // Preloaded into a wt child with `node --import`, so tools/wt.mjs imports this module in place of
 // tools/trash.mjs. It acts out trash outcomes the real backends give only under a race, on a volume with no 8.3
-// short names, under a process that holds the folder or under permissions that deny the delete.
+// short names, under a process that holds the folder, under permissions that deny the delete or on a tree that holds
+// an entry named nul.
 import { execFileSync } from 'node:child_process';
 import { renameSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { basename } from 'node:path';
+import { basename, join } from 'node:path';
 import { TrashError, classifyWindows, trash as realTrash } from '../../tools/trash.mjs';
 
 // The local `trash` below shadows the star export of the same name.
@@ -18,9 +19,10 @@ registerHooks({
 });
 
 /** Throws the Windows backend's refusal of a fabricated helper report on an item left whole at its path. */
-function refuseAsWindows(path, outcome, longestPath) {
+function refuseAsWindows(path, outcome, longestPath, reservedPath = null) {
   const verdict = classifyWindows({
-    target: path, preIno: 1, countBefore: 1, longestPath, outcome: { Success: false, Target: path, ...outcome }, after: { targetIno: 1, targetCount: 1 },
+    target: path, preIno: 1, countBefore: 1, longestPath, reservedPath, outcome: { Success: false, Target: path, ...outcome },
+    after: { targetIno: 1, targetCount: 1 },
   });
   throw new TrashError(verdict.state, path, verdict.reason, verdict.causeId);
 }
@@ -34,7 +36,8 @@ const OUTCOMES = {
     throw new TrashError('unknown', path, 'the stub moved the folder aside and reports unknown');
   },
   // The Windows backend's refusal of each measured cause, which a test can reach only on a volume with no 8.3 short
-  // names, under a process that holds the folder or under permissions that deny the delete.
+  // names, under a process that holds the folder, under permissions that deny the delete or on a Windows tree that
+  // holds an entry named nul.
   longPath: (path) => refuseAsWindows(path, { Veto: 'a second item or a per-item fallback' }, 286),
   // The long path refusal of a worktree that another process locks first, so the `git worktree move` after it fails.
   longPathLocked(path) {
@@ -43,6 +46,7 @@ const OUTCOMES = {
   },
   held: (path) => refuseAsWindows(path, { PerformHr: '0x80270027', DeleteHr: '0x80270027' }, 0),
   denied: (path) => refuseAsWindows(path, { PerformHr: '0x80270021', DeleteHr: '0x80270021' }, 0),
+  reservedName: (path) => refuseAsWindows(path, { PerformHr: '0x80070001', DeleteHr: null }, 0, join(path, 'nul')),
   // A success report for a folder that never moved, which `git worktree prune` keeps registered.
   unmoved: (path) => ({ state: 'trashed', target: path, location: `${path}.nowhere`, verified: true }),
   // The long path refusal of the first path a wt child trashes, then the unmoved success report for every later one.

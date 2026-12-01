@@ -166,6 +166,23 @@ await withFixture(({ root, repo }) => {
   scratchTrashed(root, dir, 'the close run again');
 });
 
+section('a scratch folder that holds an entry named nul names a rename of that entry through its long path form');
+await withFixture(({ root, repo }) => {
+  const gate = gateCmd(root, 'green', GATE_GREEN);
+  const worktree = opened(repo, 'reserved');
+  commitFile(worktree, 'r.txt', 'reserved\n');
+  const dir = stateDir(root, 'reserved');
+  const argv = ['close', '--repo', repo, '--name', 'reserved', '--into', 'main', '--gate', gate, '--state-dir', dir];
+
+  const refused = wtStubbed(TRASH_STUB, argv, { AIPG_TRASH_STUB: 'reservedName', AIPG_TRASH_STUB_ONLY: 'scratch' });
+  const clearing = "To clear the cause, rename that entry through its \\\\?\\ path, such as with PowerShell's Rename-Item -LiteralPath '\\\\?\\<path>' -NewName '<name>_', then run this command again.";
+  const lastLine = refused.stderr.trim().split('\n').pop();
+  eq(refused.code, 40, `a scratch trash refused for an entry named nul exits 40 (${firstLine(refused.stderr)})`);
+  ok(/the trash refused the scratch folder at .*a name Windows reserves for a device/.test(refused.stderr) && lastLine.endsWith(clearing),
+    `...naming the entry, the rename that clears it and the rerun: ${lastLine}`);
+  scratchKept(root, dir, 'a scratch trash refused for an entry named nul');
+});
+
 section('a scratch folder too long for the Recycle Bin names a move and trash for a folder that is no worktree');
 await withFixture(({ root, repo }) => {
   batchOf(root, repo, ['alpha']);

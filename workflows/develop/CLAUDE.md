@@ -740,7 +740,10 @@ The roles:
   the change alters no other behavior. The developer never dismisses a regression it confirms. It fixes
   the regression, with an amendment when prescribed text causes it. It escalates the regression when
   that fix would change a choice the text says the user made, so the block parks with the user's
-  question. It also escalates with a default when only a change in other code closes it (§4). A
+  question. It also escalates with a default when only a change in other code closes it (§4), as for a
+  comment or doc sentence the diff made false in code the block's text excludes, which it escalates
+  with an ESCALATED line beside any earlier SKIPPED line for that place, and with a backlog entry when
+  no other block of the plan owns that code. A
   regression a review names is another agent's claim too, so the developer fixes it once it confirms it
   against the code, and drops one it refutes as a false positive, with the file:line that refutes it. A
   regression its own self-review finds it always fixes or escalates. The review file holds no notes
@@ -751,7 +754,9 @@ The roles:
   block's acceptance reads the block to find them, since the engine never parses a block. A FAILED
   report is no gap by itself, since that entry syncs `needs-attention` and goes back to the user. In fix
   mode, a harm an entry lists whose cause shares no code path with the re-derived root cause is a new
-  issue, never a gap. A sibling path with the identical defect stays a residual path.
+  issue, never a gap. A sibling path with the identical defect stays a residual path, apart from one in
+  code another block owns, which gets no entry, and one in other code the block's text excludes, which
+  is a new issue.
   The verifier appends a new issue to its source block's backlog file (§10), and the entry's `**What:**`
   names the source issue id. The return counts every writer's entries in `backlogEntries` and names each
   file in `backlogFiles`. Work a block's file (§10) once that block is `done`, `skip` or `backlogged`, since
@@ -1108,8 +1113,9 @@ the same launch left it. The state dir itself holds what carries across launches
 run's question for one block, which park copies into its entry) · `DECISIONS.md` · each set-aside patch ·
 `scratch/` (the agents' plan block copies, test logs and park's temporary index file, never in either
 `gate/`. Every block of the run writes there, so each agent starts the name of a scratch file it names itself
-with its block id and round, park starts it with `park-` and the block id, and the final sweep starts with
-`sweep-`. It lasts as long as the run
+with the prefix its prompt gives, which names its role: `<block id>-r<round>-dev-` for a developer,
+`<block id>-r<round>-acc-` for acceptance, `park-<block id>-` for park and `sweep-` for the final sweep.
+It lasts as long as the run
 worktree, since the close that lands or drops the run moves it to the trash, §2 step 6). The blind
 reviewer's prompt names no run-state path outside the two `gate/` folders.
 An audit of kind defects and the develop runs that fix its issue files share one state dir (§4, "Relaunch

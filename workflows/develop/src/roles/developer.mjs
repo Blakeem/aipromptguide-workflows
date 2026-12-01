@@ -88,7 +88,7 @@ export const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, clos
 });
 
 // `lastFix` and `lastPulled` are the `[id, status]` pairs the developer last reported, which a later round starts from.
-export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, base = null } = {}) => {
+export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null } = {}) => {
   const closing = round === CLOSING_ROUND;
   // Identical in every frame — only the task lines in DEVELOP_FRAME switch on mode.
   // Commit mode also counts staged files, since acceptance's commit would carry them unreviewed.
@@ -128,11 +128,17 @@ tree: re-run the gate (below) and fix what fails. Build ON it, do NOT revert it.
   const rework = closing ? closingRework(p.id, reviewPath) : reviewRework;
   // Every round, round 1 included: the ledger persists across resumes. Round 1's re-check is its own step in `opening`.
   // Only a later round can know the file is absent, since round 1 reports earlier_files (see fileTracker).
-  const ledgerNote = round > 1 && dismissedNone ? `${dismissedFile(p.id)} does not exist, so you have declined nothing in THIS block yet.` : `If ${dismissedFile(p.id)} exists, READ it first: your ledger of declined findings for THIS
+  const dismissedNote = round > 1 && dismissedNone ? `${dismissedFile(p.id)} does not exist, so you have declined nothing in THIS block yet.` : `If ${dismissedFile(p.id)} exists, READ it first: your ledger of declined findings for THIS
 block. ${round === 1 ? 'Skip each line there that the LEDGER RE-CHECK calls retired.' : RETIRED_LINES}`;
+  // The plan text still holds each clause an earlier round amended as defective, so a later round reads the amendments.
+  const amendedNote = round > 1 && !amendedNone ? `\nREAD ${amendedFile(p.id)} too, if it exists. ${RETIRED_AMENDMENTS} Treat each amendment in force
+as this block's text for the clause it quotes, unless a review of this block shows that its defect does not reproduce.` : '';
+  const ledgerNote = `${dismissedNote}${amendedNote}`;
   const staging = `LEAVE EVERYTHING UNSTAGED — do NOT \`git add\` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run \`git -C ${REPO} add -N <file>\` (intent-to-add, so reviewers' \`git diff\` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run \`git -C ${REPO} rm -f <file>\`
+   or \`git -C ${REPO} mv <file> <new path>\`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. ${COMMIT
     ? `HEAD already holds the blocks this run accepted before this one, each as its own
    commit. Leave HEAD and the index as they are: never commit, reset or revert. You may still edit any file`

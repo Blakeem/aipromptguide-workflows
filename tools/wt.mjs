@@ -1285,6 +1285,7 @@ const TRASH_CLEARING = {
   [REFUSAL_CAUSES.longPath]: (_, path) => `A shorter --dir given to open or init keeps later worktrees short. To clear the cause, move the deepest ignored folder in ${shellQuote(path)}, such as a dependency folder, to a shorter path and trash it there with node ${shellQuote(TRASH_SCRIPT)} <shorter path>`,
   [REFUSAL_CAUSES.held]: () => 'The holder may be a process whose working directory is inside the folder, such as a test runner or a dev server. To clear the cause, end the holding process',
   [REFUSAL_CAUSES.denied]: () => 'To clear the cause, end the process that holds the file open, or restore the right to delete the folder and its files',
+  [REFUSAL_CAUSES.reservedName]: () => "To clear the cause, rename that entry through its \\\\?\\ path, such as with PowerShell's Rename-Item -LiteralPath '\\\\?\\<path>' -NewName '<name>_'",
 };
 const CLEAR_NAMED_CAUSE = () => 'To clear the cause, act on the reason the trash names';
 /** TRASH_CLEARING for a scratch folder, which no git command moves. */

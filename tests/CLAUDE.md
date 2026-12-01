@@ -141,8 +141,9 @@ develop's park carries one for its backlog entry, and its commit is attested by 
 Two replace sites add a guard after `REPLACE_NOTE_RELAUNCH`: the investigator's options files and docs'
 gatherer capture files. Each engine's test counts both notes in each such prompt through `pinWriteNotes`, so
 a new write site needs a row there.
-In every engine but develop, `WROTE_NOTE` is followed by `FILE_WRITE_NOTE`, which tells the agent to
-write file content, and any script that edits a file, with the Write or Edit tool.
+In every engine but develop, and at develop's blind quality site, `WROTE_NOTE` is followed by
+`FILE_WRITE_NOTE`, which tells the agent to write file content, and any script that edits a file, with
+the Write or Edit tool. Develop's other roles get the note through `ENV`.
 In each engine whose agents edit a file they did not write, it also tells the agent to Read a file
 before its first Edit, a sentence refine, decide, investigate, docs and develop send as `READ_FIRST_NOTE` from
 `workflows/shared/bus/file-transport.mjs`. Audit's and brainstorm's agents only write their own files, so

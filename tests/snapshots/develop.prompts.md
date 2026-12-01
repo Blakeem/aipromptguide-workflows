@@ -6,101 +6,101 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 35768 | every block accepts first time |
-| quality | 1 | 1 | 8916 | every block accepts first time |
-| acceptance | 1 | 1 | 14530 | every block accepts first time |
-| develop | 2 | 1 | 36193 | every block accepts first time |
-| acceptance | 2 | 2 | 14718 | every block accepts first time |
-| final-sweep | 1 | 1 | 5618 | every block accepts first time |
-| develop | 3 | 2 | 39361 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 16031 | a feature block accepts under the proactive policy |
-| final-sweep | 2 | 1 | 5609 | a feature block accepts under the proactive policy |
-| develop | 4 | 3 | 34210 | quality flags the first round |
-| acceptance | 4 | 1 | 14538 | quality flags the first round |
-| develop | 5 | 3 | 34580 | quality flags the first round |
-| acceptance | 5 | 2 | 14726 | quality flags the first round |
-| develop | 6 | 3 | 34206 | acceptance finds gaps, then passes |
-| acceptance | 6 | 1 | 14536 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 34576 | acceptance finds gaps, then passes |
-| acceptance | 7 | 2 | 14724 | acceptance finds gaps, then passes |
-| acceptance | 8 | 1 | 19903 | a later round is judged low risk |
-| acceptance | 9 | 2 | 20091 | a later round is judged low risk |
-| quality | 2 | 1 | 9863 | the developer declines a finding |
-| acceptance | 10 | 1 | 16398 | the developer declines a finding |
-| develop | 8 | 3 | 32829 | the gate never goes green |
-| develop-closing | 1 | 1 | 34451 | the gate never goes green |
-| quality | 3 | 1 | 8976 | the gate never goes green |
-| acceptance | 11 | 4 | 17809 | the gate never goes green |
-| park | 1 | 1 | 11004 | the gate never goes green |
-| develop | 9 | 3 | 33254 | the gate never goes green |
-| develop-closing | 2 | 1 | 34821 | the gate never goes green |
-| acceptance | 12 | 5 | 17997 | the gate never goes green |
-| acceptance | 13 | 1 | 14600 | a parked block, and the run carries on |
-| acceptance | 14 | 1 | 14664 | a parked block, and the run carries on |
-| acceptance | 15 | 1 | 14728 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 35663 | a parked block, and the run carries on |
-| acceptance | 16 | 4 | 23436 | a parked block, and the run carries on |
-| develop | 10 | 1 | 35750 | an ordered run stops at a parked block |
-| acceptance | 17 | 1 | 14524 | an ordered run stops at a parked block |
-| develop | 11 | 3 | 34188 | an ordered run stops at a parked block |
-| acceptance | 18 | 1 | 14530 | an ordered run stops at a parked block |
-| acceptance | 19 | 1 | 14594 | an ordered run stops at a parked block |
-| acceptance | 20 | 1 | 14658 | an ordered run stops at a parked block |
-| acceptance | 21 | 1 | 14722 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 35645 | an ordered run stops at a parked block |
-| acceptance | 22 | 4 | 23430 | an ordered run stops at a parked block |
-| park | 2 | 1 | 11016 | an ordered run stops at a parked block |
-| develop | 12 | 4 | 45321 | a fix block closes its issues |
-| acceptance | 23 | 6 | 23049 | a fix block closes its issues |
-| final-sweep | 3 | 1 | 5609 | a fix block closes its issues |
-| develop | 13 | 5 | 48813 | a fix block closes its issues under the proactive policy |
-| acceptance | 24 | 7 | 24574 | a fix block closes its issues under the proactive policy |
-| develop | 14 | 4 | 38958 | a fix block that continues no park closes its issues |
-| acceptance | 25 | 6 | 20105 | a fix block that continues no park closes its issues |
-| develop | 15 | 5 | 45476 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 26 | 7 | 23649 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 27 | 7 | 20389 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 28 | 7 | 24588 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 16 | 6 | 39049 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 29 | 7 | 24396 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 17 | 4 | 45710 | a pass of two fix blocks closes its issues |
-| acceptance | 30 | 6 | 23334 | a pass of two fix blocks closes its issues |
-| final-sweep | 4 | 1 | 5639 | a pass of two fix blocks closes its issues |
-| acceptance | 31 | 6 | 23048 | every issue is already fixed |
-| develop | 18 | 4 | 45303 | an ordered run stops on a fix block that closes nothing |
-| park | 3 | 1 | 11328 | passed with a regression, not staged |
-| park | 4 | 1 | 10765 | acceptance stages a rejected block |
-| park | 5 | 1 | 11172 | the quality reviewer fails a block without its file |
-| park | 6 | 1 | 11172 | acceptance fails a block without its file |
-| park | 7 | 1 | 11101 | the developer staged its own work |
-| park | 8 | 1 | 11171 | the index changed outside acceptance |
-| park | 9 | 1 | 11468 | developer never got its block |
-| park | 10 | 1 | 10739 | acceptance never got its block |
-| park | 11 | 1 | 11341 | the developer dies |
-| park | 12 | 1 | 10721 | the quality reviewer dies |
-| park | 13 | 1 | 11099 | the acceptance verifier dies |
-| park | 14 | 1 | 10863 | developer escalates |
-| park | 15 | 1 | 10853 | developer escalates in an ordered run |
-| acceptance | 32 | 6 | 25502 | log line cap before the sweep |
-| acceptance | 33 | 4 | 23180 | a closing acceptance lands the block |
-| develop-closing | 5 | 1 | 36033 | a closing acceptance lands the block |
-| acceptance | 34 | 5 | 23368 | a closing acceptance lands the block |
-| acceptance | 35 | 4 | 17881 | a closing pass gets a blind review |
-| acceptance | 36 | 5 | 18069 | a closing pass gets a blind review |
-| acceptance | 37 | 4 | 23473 | a closing acceptance finds a blocking gap |
-| park | 16 | 1 | 11154 | a closing acceptance finds a blocking gap |
-| acceptance | 38 | 5 | 23661 | a closing acceptance finds a blocking gap |
-| park | 17 | 1 | 11154 | a closing acceptance finds a blocking gap |
-| develop | 19 | 7 | 35939 | every block commits first time |
-| quality | 4 | 1 | 8869 | every block commits first time |
-| acceptance | 39 | 8 | 16163 | every block commits first time |
-| develop | 20 | 7 | 36364 | every block commits first time |
-| acceptance | 40 | 9 | 16351 | every block commits first time |
-| final-sweep | 5 | 1 | 5930 | every block commits first time |
-| develop | 21 | 8 | 45523 | a fix block commits |
-| acceptance | 41 | 10 | 24899 | a fix block commits |
-| final-sweep | 6 | 1 | 5837 | a fix block commits |
-| park | 18 | 1 | 10771 | acceptance commits a rejected block |
+| develop | 1 | 1 | 36278 | every block accepts first time |
+| quality | 1 | 1 | 8974 | every block accepts first time |
+| acceptance | 1 | 1 | 14542 | every block accepts first time |
+| develop | 2 | 1 | 36703 | every block accepts first time |
+| acceptance | 2 | 2 | 14730 | every block accepts first time |
+| final-sweep | 1 | 1 | 5471 | every block accepts first time |
+| develop | 3 | 2 | 39871 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 16043 | a feature block accepts under the proactive policy |
+| final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
+| develop | 4 | 3 | 34720 | quality flags the first round |
+| acceptance | 4 | 1 | 14550 | quality flags the first round |
+| develop | 5 | 3 | 35090 | quality flags the first round |
+| acceptance | 5 | 2 | 14738 | quality flags the first round |
+| develop | 6 | 3 | 34716 | acceptance finds gaps, then passes |
+| acceptance | 6 | 1 | 14548 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 35086 | acceptance finds gaps, then passes |
+| acceptance | 7 | 2 | 14736 | acceptance finds gaps, then passes |
+| acceptance | 8 | 1 | 19915 | a later round is judged low risk |
+| acceptance | 9 | 2 | 20103 | a later round is judged low risk |
+| quality | 2 | 1 | 9921 | the developer declines a finding |
+| acceptance | 10 | 1 | 16410 | the developer declines a finding |
+| develop | 8 | 3 | 33339 | the gate never goes green |
+| develop-closing | 1 | 1 | 34961 | the gate never goes green |
+| quality | 3 | 1 | 9034 | the gate never goes green |
+| acceptance | 11 | 4 | 17821 | the gate never goes green |
+| park | 1 | 1 | 10864 | the gate never goes green |
+| develop | 9 | 3 | 33764 | the gate never goes green |
+| develop-closing | 2 | 1 | 35331 | the gate never goes green |
+| acceptance | 12 | 5 | 18009 | the gate never goes green |
+| acceptance | 13 | 1 | 14612 | a parked block, and the run carries on |
+| acceptance | 14 | 1 | 14676 | a parked block, and the run carries on |
+| acceptance | 15 | 1 | 14740 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 36173 | a parked block, and the run carries on |
+| acceptance | 16 | 4 | 23448 | a parked block, and the run carries on |
+| develop | 10 | 1 | 36260 | an ordered run stops at a parked block |
+| acceptance | 17 | 1 | 14536 | an ordered run stops at a parked block |
+| develop | 11 | 3 | 34698 | an ordered run stops at a parked block |
+| acceptance | 18 | 1 | 14542 | an ordered run stops at a parked block |
+| acceptance | 19 | 1 | 14606 | an ordered run stops at a parked block |
+| acceptance | 20 | 1 | 14670 | an ordered run stops at a parked block |
+| acceptance | 21 | 1 | 14734 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 36155 | an ordered run stops at a parked block |
+| acceptance | 22 | 4 | 23442 | an ordered run stops at a parked block |
+| park | 2 | 1 | 10876 | an ordered run stops at a parked block |
+| develop | 12 | 4 | 45831 | a fix block closes its issues |
+| acceptance | 23 | 6 | 23399 | a fix block closes its issues |
+| final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
+| develop | 13 | 5 | 49323 | a fix block closes its issues under the proactive policy |
+| acceptance | 24 | 7 | 24924 | a fix block closes its issues under the proactive policy |
+| develop | 14 | 4 | 39468 | a fix block that continues no park closes its issues |
+| acceptance | 25 | 6 | 20455 | a fix block that continues no park closes its issues |
+| develop | 15 | 5 | 45986 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 26 | 7 | 23999 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 27 | 7 | 20739 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 28 | 7 | 24938 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 16 | 6 | 39559 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 29 | 7 | 24746 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 17 | 4 | 46227 | a pass of two fix blocks closes its issues |
+| acceptance | 30 | 6 | 23691 | a pass of two fix blocks closes its issues |
+| final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
+| acceptance | 31 | 6 | 23398 | every issue is already fixed |
+| develop | 18 | 4 | 45813 | an ordered run stops on a fix block that closes nothing |
+| park | 3 | 1 | 11188 | passed with a regression, not staged |
+| park | 4 | 1 | 10625 | acceptance stages a rejected block |
+| park | 5 | 1 | 11032 | the quality reviewer fails a block without its file |
+| park | 6 | 1 | 11032 | acceptance fails a block without its file |
+| park | 7 | 1 | 10961 | the developer staged its own work |
+| park | 8 | 1 | 11031 | the index changed outside acceptance |
+| park | 9 | 1 | 11328 | developer never got its block |
+| park | 10 | 1 | 10599 | acceptance never got its block |
+| park | 11 | 1 | 11201 | the developer dies |
+| park | 12 | 1 | 10581 | the quality reviewer dies |
+| park | 13 | 1 | 10959 | the acceptance verifier dies |
+| park | 14 | 1 | 10723 | developer escalates |
+| park | 15 | 1 | 10713 | developer escalates in an ordered run |
+| acceptance | 32 | 6 | 25852 | log line cap before the sweep |
+| acceptance | 33 | 4 | 23192 | a closing acceptance lands the block |
+| develop-closing | 5 | 1 | 36543 | a closing acceptance lands the block |
+| acceptance | 34 | 5 | 23380 | a closing acceptance lands the block |
+| acceptance | 35 | 4 | 17893 | a closing pass gets a blind review |
+| acceptance | 36 | 5 | 18081 | a closing pass gets a blind review |
+| acceptance | 37 | 4 | 23485 | a closing acceptance finds a blocking gap |
+| park | 16 | 1 | 11014 | a closing acceptance finds a blocking gap |
+| acceptance | 38 | 5 | 23673 | a closing acceptance finds a blocking gap |
+| park | 17 | 1 | 11014 | a closing acceptance finds a blocking gap |
+| develop | 19 | 7 | 36449 | every block commits first time |
+| quality | 4 | 1 | 8980 | every block commits first time |
+| acceptance | 39 | 8 | 16175 | every block commits first time |
+| develop | 20 | 7 | 36874 | every block commits first time |
+| acceptance | 40 | 9 | 16363 | every block commits first time |
+| final-sweep | 5 | 1 | 5783 | every block commits first time |
+| develop | 21 | 8 | 46033 | a fix block commits |
+| acceptance | 41 | 10 | 25249 | a fix block commits |
+| final-sweep | 6 | 1 | 5690 | a fix block commits |
+| park | 18 | 1 | 10631 | acceptance commits a rejected block |
 
 ## develop · variant 1 · schema 1
 
@@ -123,7 +123,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -205,7 +205,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -299,7 +300,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -336,7 +339,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -567,10 +573,9 @@ SCOPE — review ONLY this cycle's UNSTAGED work:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
-  A ` A` entry (intent-to-add) is a new file `git diff` already shows in full. A first-column `A` or
-  `M` is STAGED: the staged half of an `AM` or `MM` file is baseline, and only its unstaged half
-  (`git -C E:/repo diff -- <file>`) is this cycle's work.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   `git -C E:/repo diff --staged` is the ACCEPTED baseline — context only.
 
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
@@ -639,7 +644,7 @@ cited by line. Those four checks and the nit list bound your review of such a hu
 A prompt template or other text an agent or a program acts on is behavior, not string text. Review it
 with the full checklist, and grade a contradiction in it by what an agent that follows it would do.
 
-WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.
+WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
@@ -697,7 +702,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -749,7 +754,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -903,7 +910,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b
 GATE EXPECTATION: green — this block's selector tests must RUN and PASS (test_outcome="passed").
@@ -989,7 +996,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -1083,7 +1091,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -1120,7 +1130,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -1342,7 +1355,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -1394,7 +1407,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -1548,7 +1563,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `sweep-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 COMPLETED BLOCKS: block-a, block-b
 Before step 1, READ E:/flow/runs/flow/DECISIONS.md and every E:/flow/runs/flow/AMENDED-<id>.md (list E:/flow/runs/flow/ to find them), each
@@ -1628,7 +1643,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -1736,7 +1751,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -1830,7 +1846,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -1867,7 +1885,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -2120,7 +2141,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -2188,7 +2209,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -2361,7 +2384,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `sweep-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 COMPLETED BLOCKS: block-a
 Before step 1, READ E:/flow/runs/flow/DECISIONS.md and every E:/flow/runs/flow/AMENDED-<id>.md (list E:/flow/runs/flow/ to find them), each
@@ -2440,7 +2463,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -2495,7 +2518,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -2589,7 +2613,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -2626,7 +2652,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -2833,7 +2862,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -2885,7 +2914,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -3039,7 +3070,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b
 GATE EXPECTATION: green — this block's selector tests must RUN and PASS (test_outcome="passed").
@@ -3098,7 +3129,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -3192,7 +3224,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -3229,7 +3263,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -3436,7 +3473,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -3488,7 +3525,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -3644,7 +3683,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -3699,7 +3738,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -3793,7 +3833,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -3830,7 +3872,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -4037,7 +4082,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -4089,7 +4134,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -4243,7 +4290,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b
 GATE EXPECTATION: green — this block's selector tests must RUN and PASS (test_outcome="passed").
@@ -4302,7 +4349,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -4396,7 +4444,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -4433,7 +4483,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -4640,7 +4693,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -4692,7 +4745,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -4848,7 +4903,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -4900,7 +4955,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -5086,7 +5143,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -5138,7 +5195,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -5344,10 +5403,9 @@ SCOPE — review ONLY this cycle's UNSTAGED work:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
-  A ` A` entry (intent-to-add) is a new file `git diff` already shows in full. A first-column `A` or
-  `M` is STAGED: the staged half of an `AM` or `MM` file is baseline, and only its unstaged half
-  (`git -C E:/repo diff -- <file>`) is this cycle's work.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   `git -C E:/repo diff --staged` is the ACCEPTED baseline — context only.
 
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
@@ -5416,7 +5474,7 @@ cited by line. Those four checks and the nit list bound your review of such a hu
 A prompt template or other text an agent or a program acts on is behavior, not string text. Review it
 with the full checklist, and grade a contradiction in it by what an agent that follows it would do.
 
-WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.
+WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
@@ -5474,7 +5532,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -5543,7 +5601,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -5699,7 +5759,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -5754,7 +5814,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -5848,7 +5909,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -5885,7 +5948,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -6092,7 +6158,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r6-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is the closing pass, numbered round 6 in its file names, after round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -6160,7 +6226,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -6254,7 +6321,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -6292,7 +6361,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -6516,10 +6588,9 @@ SCOPE — review ONLY this cycle's UNSTAGED work:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
-  A ` A` entry (intent-to-add) is a new file `git diff` already shows in full. A first-column `A` or
-  `M` is STAGED: the staged half of an `AM` or `MM` file is baseline, and only its unstaged half
-  (`git -C E:/repo diff -- <file>`) is this cycle's work.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   `git -C E:/repo diff --staged` is the ACCEPTED baseline — context only.
 
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
@@ -6588,7 +6659,7 @@ cited by line. Those four checks and the nit list bound your review of such a hu
 A prompt template or other text an agent or a program acts on is behavior, not string text. Review it
 with the full checklist, and grade a contradiction in it by what an agent that follows it would do.
 
-WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r6.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.
+WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r6.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
@@ -6647,7 +6718,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r6-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is the closing pass, numbered round 6 in its file names, after round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -6706,7 +6777,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -6877,7 +6950,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -7006,7 +7079,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b
 GATE EXPECTATION: green — this block's selector tests must RUN and PASS (test_outcome="passed").
@@ -7065,7 +7138,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -7159,7 +7233,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -7196,7 +7272,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -7403,7 +7482,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r6-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b
 GATE EXPECTATION: green — this block's selector tests must RUN and PASS (test_outcome="passed").
@@ -7475,7 +7554,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -7569,7 +7649,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -7607,7 +7689,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -7823,7 +7908,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r6-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is the closing pass, numbered round 6 in its file names, after round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -7882,7 +7967,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -8059,7 +8146,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r3-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 3 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -8111,7 +8198,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -8266,7 +8355,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r4-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 4 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -8318,7 +8407,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -8474,7 +8565,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r5-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -8526,7 +8617,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -8683,7 +8776,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r6-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is the closing pass, numbered round 6 in its file names, after round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -8752,7 +8845,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -8846,7 +8940,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -8884,7 +8980,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -9100,7 +9199,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r6-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is the closing pass, numbered round 6 in its file names, after round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -9159,7 +9258,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -9370,7 +9471,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -9452,7 +9553,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -9546,7 +9648,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -9583,7 +9687,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -9805,7 +9912,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -9857,7 +9964,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -10011,7 +10120,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -10066,7 +10175,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -10160,7 +10270,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -10197,7 +10309,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -10404,7 +10519,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -10456,7 +10571,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -10610,7 +10727,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r3-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 3 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -10662,7 +10779,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -10817,7 +10936,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r4-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 4 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -10869,7 +10988,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -11025,7 +11146,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r5-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -11077,7 +11198,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -11234,7 +11357,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r6-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is the closing pass, numbered round 6 in its file names, after round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -11303,7 +11426,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -11397,7 +11521,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -11435,7 +11561,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -11651,7 +11780,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r6-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is the closing pass, numbered round 6 in its file names, after round 5 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -11710,7 +11839,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -11917,7 +12048,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -12048,7 +12179,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -12194,7 +12325,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -12288,7 +12420,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -12325,7 +12459,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -12585,7 +12722,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -12648,7 +12785,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -12674,7 +12813,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -12879,7 +13022,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `sweep-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 COMPLETED BLOCKS: block-c
 Before step 1, READ E:/flow/runs/flow/DECISIONS.md and every E:/flow/runs/flow/AMENDED-<id>.md (list E:/flow/runs/flow/ to find them), each
@@ -12960,7 +13103,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -13133,7 +13276,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -13227,7 +13371,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -13264,7 +13410,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -13555,7 +13704,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -13634,7 +13783,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -13660,7 +13811,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -13890,7 +14045,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -13987,7 +14142,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -14081,7 +14237,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -14118,7 +14276,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -14378,7 +14539,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -14433,7 +14594,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -14448,7 +14611,11 @@ PROCEDURE:
    its residual path goes in your review file at step 7. Return one fix_check per claimed issue.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -14653,7 +14820,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -14793,7 +14960,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -14887,7 +15055,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -14924,7 +15094,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -15215,7 +15388,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -15294,7 +15467,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -15315,7 +15490,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -15540,7 +15719,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -15597,7 +15776,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -15612,7 +15793,11 @@ PROCEDURE:
    its residual path goes in your review file at step 7. Return one fix_check per claimed issue.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -15837,7 +16022,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -15916,7 +16101,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -15942,7 +16129,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -16172,7 +16363,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -16256,7 +16447,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -16350,7 +16542,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -16387,7 +16581,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -16653,7 +16850,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -16732,7 +16929,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -16758,7 +16957,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -16989,7 +17192,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-plus-1-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c-plus-1
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -17135,7 +17338,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -17229,7 +17433,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -17266,7 +17472,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -17530,7 +17739,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-plus-1-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c-plus-1   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -17593,7 +17802,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -17620,7 +17831,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue only to the file of the block whose entry lists the harm:
      - i-1 → E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md (block "block-c")
      - i-2 → E:/flow/backlog/repo-0a1b2c3d/flow-block-d-1bea48c5.md (block "block-d")
@@ -17828,7 +18043,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `sweep-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 COMPLETED BLOCKS: block-c-plus-1
 Before step 1, READ E:/flow/runs/flow/DECISIONS.md and every E:/flow/runs/flow/AMENDED-<id>.md (list E:/flow/runs/flow/ to find them), each
@@ -17908,7 +18123,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -17971,7 +18186,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -17997,7 +18214,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -18206,7 +18427,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -18352,7 +18573,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -18446,7 +18668,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -18483,7 +18707,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -18738,7 +18965,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -18863,7 +19090,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -18988,7 +19215,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19113,7 +19340,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19238,7 +19465,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19363,7 +19590,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19488,7 +19715,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19617,7 +19844,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19742,7 +19969,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19871,7 +20098,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -19996,7 +20223,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -20121,7 +20348,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -20250,7 +20477,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -20384,7 +20611,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -20447,7 +20674,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -20473,7 +20702,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -20879,7 +21112,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is the closing pass, numbered round 2 in its file names, after round 1 of at most 1. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -20938,7 +21171,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -21145,7 +21380,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b
 GATE EXPECTATION: green — this block's selector tests must RUN and PASS (test_outcome="passed").
@@ -21218,7 +21453,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -21312,7 +21548,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. The staged index already holds the blocks this run accepted before this one.
    Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -21350,7 +21588,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -21566,7 +21807,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is the closing pass, numbered round 2 in its file names, after round 1 of at most 1. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -21625,7 +21866,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -21835,7 +22078,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is the closing pass, numbered round 2 in its file names, after round 1 of at most 1. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -21894,7 +22137,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -22071,7 +22316,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is the closing pass, numbered round 2 in its file names, after round 1 of at most 1. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -22130,7 +22375,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -22309,7 +22556,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is the closing pass, numbered round 2 in its file names, after round 1 of at most 1. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -22372,7 +22619,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -22575,7 +22824,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -22705,7 +22954,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r2-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is the closing pass, numbered round 2 in its file names, after round 1 of at most 1. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -22768,7 +23017,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
@@ -22973,7 +23224,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-b-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command
@@ -23102,7 +23353,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -23185,7 +23436,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -23279,7 +23531,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. HEAD already holds the blocks this run accepted before this one, each as its own
    commit. Leave HEAD and the index as they are: never commit, reset or revert. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -23316,7 +23570,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -23552,10 +23809,9 @@ SCOPE — review ONLY this cycle's UNSTAGED work:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
-  A ` A` entry (intent-to-add) is a new file `git diff` already shows in full. A first-column `A` or
-  `M` is STAGED, and only its unstaged half
-  (`git -C E:/repo diff -- <file>`) is this cycle's work.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   HEAD is the ACCEPTED baseline, each accepted block one commit — context only.
 
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
@@ -23624,7 +23880,7 @@ cited by line. Those four checks and the nit list bound your review of such a hu
 A prompt template or other text an agent or a program acts on is behavior, not string text. Review it
 with the full checklist, and grade a contradiction in it by what an agent that follows it would do.
 
-WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.
+WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/gate/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
@@ -23682,7 +23938,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-a   (mode: feature, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -23734,7 +23990,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   HEAD = accepted baseline, each accepted block one commit (compare against it for regressions).
 
@@ -23925,7 +24183,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b
 GATE EXPECTATION: green — this block's selector tests must RUN and PASS (test_outcome="passed").
@@ -24012,7 +24270,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -24106,7 +24365,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. HEAD already holds the blocks this run accepted before this one, each as its own
    commit. Leave HEAD and the index as they are: never commit, reset or revert. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -24143,7 +24404,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -24370,7 +24634,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-b-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-b   (mode: section, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -24422,7 +24686,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   HEAD = accepted baseline, each accepted block one commit (compare against it for regressions).
 
@@ -24613,7 +24879,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `sweep-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 COMPLETED BLOCKS: block-a, block-b
 Before step 1, READ E:/flow/runs/flow/DECISIONS.md and every E:/flow/runs/flow/AMENDED-<id>.md (list E:/flow/runs/flow/ to find them), each
@@ -24697,7 +24963,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-dev-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c
 GATE EXPECTATION: green — build passes and this block's verification RUNS and PASSES (test_outcome="passed").
@@ -24844,7 +25110,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
    this round changed, and the code you read in this round, such as the callers and consumers the REACH
@@ -24938,7 +25205,9 @@ Each answer cites its evidence, such as a file:line or a count of the branches o
 or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 8. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. HEAD already holds the blocks this run accepted before this one, each as its own
    commit. Leave HEAD and the index as they are: never commit, reset or revert. You may still edit any file
    this block needs, including one an earlier block changed.
@@ -24975,7 +25244,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -25240,7 +25512,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-c-r1-acc-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 BLOCK: block-c   (mode: fix, gate: green)
 This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
@@ -25303,7 +25575,9 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   Read the diff in this order, and never run the entire `git diff` at once:
   1. `git -C E:/repo diff --stat`.
   2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
-  3. `git -C E:/repo status --porcelain`, then READ every untracked file (`??`), since `git diff` OMITS those.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
   Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
   HEAD = accepted baseline, each accepted block one commit (compare against it for regressions).
 
@@ -25329,7 +25603,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    runs before any acceptance, judges the entire restored work.
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
@@ -25572,7 +25850,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `sweep-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 COMPLETED BLOCKS: block-c
 Before step 1, READ E:/flow/runs/flow/DECISIONS.md and every E:/flow/runs/flow/AMENDED-<id>.md (list E:/flow/runs/flow/ to find them), each
@@ -25649,7 +25927,7 @@ GATES (the commands that define "it works"):
   test:  npm test
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as `<block id>-r<round>-<name>`, with `park-<block id>-` when you park a block, or with `sweep-` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `park-block-a-`.
 Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 STAGING CONTRACT:
   • staged index + HEAD  = ACCEPTED blocks (the baseline). Treat as known-good; do NOT touch. No command

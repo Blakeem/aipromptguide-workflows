@@ -68,7 +68,8 @@ export const FORMAT = `A risk file holds, in this order:
   - <path> (<n> hits) updated|unaffected: <reason>
       after the change sections, one block per search, every block under the one ${SWEEP_HEADING} heading.
       <text> is one literal string, matched case-sensitively as written and as a '...', "..." or \`...\`
-      source string escapes it. The scope names repo paths, \`.\` for the entire repo. Each hit the search
+      source string escapes it. The tool trims spaces and tabs at both ends of <text>, so a search never holds
+      a leading or trailing space. The scope names repo paths, \`.\` for the entire repo. Each hit the search
       finds takes one line, marked updated or unaffected with its reason. A search that finds no hit holds
       its search: and scope: lines and no hit line. The <n> hits form covers every hit in one generated
       file the gate checks. A \`word: <name>\` line may take the place of the search: line. Its <name> holds

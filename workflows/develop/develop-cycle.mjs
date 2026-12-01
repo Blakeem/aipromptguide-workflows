@@ -584,7 +584,7 @@ function statusLines(edits, STATUS_LOG, STATUS_LINE_MAX) {
 }
 return { __proto__: null, LANDED_STATUS, SHA_PATTERN, closingEntriesNote, fileTracker, fixTracker, issueSyncStatus, judgePlanAcceptance, landedNote, landedRecovery, landingChecks, landingOf, landingText, pulledTracker, reachedBuild, statusLines, trimmedText }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/quality-reviewer.mjs
-const __dwfb_roles_quality_reviewer_mjs_dabcd6d9 = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+const __dwfb_roles_quality_reviewer_mjs_dabcd6d9 = Object.freeze(Object.defineProperty((() => { const { FILE_WRITE_NOTE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The quality reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file (#8).
 ;
@@ -623,9 +623,6 @@ ${SETTLED(p.id, true, false, absent.dismissed)}
 
 SCOPE — review ONLY this cycle's UNSTAGED work:
   ${DIFF_READ_ORDER}
-  A \` A\` entry (intent-to-add) is a new file \`git diff\` already shows in full. A first-column \`A\` or
-  \`M\` is STAGED${COMMIT ? ', and' : ': the staged half of an \`AM\` or \`MM\` file is baseline, and'} only its unstaged half
-  (\`git -C ${REPO} diff -- <file>\`) is this cycle's work.
   ${COMMIT ? 'HEAD is the ACCEPTED baseline, each accepted block one commit' : `\`git -C ${REPO} diff --staged\` is the ACCEPTED baseline`} — context only.
 
 ${SEVERITY_SCALE}
@@ -650,7 +647,7 @@ cited by line. Those four checks and the nit list bound your review of such a hu
 A prompt template or other text an agent or a program acts on is behavior, not string text. Review it
 with the full checklist, and grade a contradiction in it by what an agent that follows it would do.
 
-WRITE your findings to ${qualityFile(p.id, round)} (create ${QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE}
+WRITE your findings to ${qualityFile(p.id, round)} (create ${QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} ${FILE_WRITE_NOTE}
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and ${FIX_DIRECTION}. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
@@ -986,7 +983,7 @@ const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, closing, ro
 });
 
 // `lastFix` and `lastPulled` are the `[id, status]` pairs the developer last reported, which a later round starts from.
-const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, base = null } = {}) => {
+const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null } = {}) => {
   const closing = round === CLOSING_ROUND;
   // Identical in every frame — only the task lines in DEVELOP_FRAME switch on mode.
   // Commit mode also counts staged files, since acceptance's commit would carry them unreviewed.
@@ -1026,11 +1023,17 @@ tree: re-run the gate (below) and fix what fails. Build ON it, do NOT revert it.
   const rework = closing ? closingRework(p.id, reviewPath) : reviewRework;
   // Every round, round 1 included: the ledger persists across resumes. Round 1's re-check is its own step in `opening`.
   // Only a later round can know the file is absent, since round 1 reports earlier_files (see fileTracker).
-  const ledgerNote = round > 1 && dismissedNone ? `${dismissedFile(p.id)} does not exist, so you have declined nothing in THIS block yet.` : `If ${dismissedFile(p.id)} exists, READ it first: your ledger of declined findings for THIS
+  const dismissedNote = round > 1 && dismissedNone ? `${dismissedFile(p.id)} does not exist, so you have declined nothing in THIS block yet.` : `If ${dismissedFile(p.id)} exists, READ it first: your ledger of declined findings for THIS
 block. ${round === 1 ? 'Skip each line there that the LEDGER RE-CHECK calls retired.' : RETIRED_LINES}`;
+  // The plan text still holds each clause an earlier round amended as defective, so a later round reads the amendments.
+  const amendedNote = round > 1 && !amendedNone ? `\nREAD ${amendedFile(p.id)} too, if it exists. ${RETIRED_AMENDMENTS} Treat each amendment in force
+as this block's text for the clause it quotes, unless a review of this block shows that its defect does not reproduce.` : '';
+  const ledgerNote = `${dismissedNote}${amendedNote}`;
   const staging = `LEAVE EVERYTHING UNSTAGED — do NOT \`git add\` content and do NOT commit. EXCEPTION: for any file
    you CREATE, run \`git -C ${REPO} add -N <file>\` (intent-to-add, so reviewers' \`git diff\` sees it;
-   it does not stage content). Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   it does not stage content). To remove or rename a file this block created, run \`git -C ${REPO} rm -f <file>\`
+   or \`git -C ${REPO} mv <file> <new path>\`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. ${COMMIT
     ? `HEAD already holds the blocks this run accepted before this one, each as its own
    commit. Leave HEAD and the index as they are: never commit, reset or revert. You may still edit any file`
@@ -1403,7 +1406,11 @@ ${claimedFixed.map((id) => `     - ${id}`).join('\n') || '     (none claimed fix
    runs before any acceptance, judges the entire restored work.` : ''}
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
+   branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
+   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   this block's text excludes, is no residual path. When another block owns it, write nothing, since that
+   block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
+   that follows. Append a
    new issue ${backlogRoute(p, 'whose entry lists the harm')} It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
    ${backlogDedup('harm')}
@@ -1993,15 +2000,17 @@ const acceptanceSchema = (mode, closing) => acceptanceSchemaOf({
 // Each launch passes the launch folder its args command reserves.
 const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is node '${toolPath('plan-edit.mjs')}' args with --reserve '${STATE_DIR}' beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
 const FRESH_ARGS = `fresh \`plan-edit.mjs args\` with \`--reserve '${STATE_DIR}'\``;
-const ENV = `${GOAL ? `GOAL (this run's ONE goal, split into the plan file's blocks): ${GOAL}\n` : ''}TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
+// Each role's wrapper passes its own scratch prefix, so two roles of one round never name a file alike.
+const env = (scratchPrefix) => `${GOAL ? `GOAL (this run's ONE goal, split into the plan file's blocks): ${GOAL}\n` : ''}TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
 ${REFERENCE_P ? `REFERENCE (a COMPLETED example to mirror for the canonical pattern): ${REFERENCE_P}\n` : ''}CONVENTIONS (match these): ${CONVENTIONS}
 ${CONVENTION_FILES_BLOCK}GATES (the commands that define "it works"):
   build: ${GATES.build ?? '(none)'}
   test:  ${GATES.test ?? '(none)'}${GATES.testSetup ? `\n  test setup: ${GATES.testSetup}` : ''}
 BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
 need. Prefer targeted grep over broad reads. Do not restate large files back.
-Write every scratch file, such as a plan block or a test log, under ${STATE_DIR}/scratch/, never under ${GATE_DIRS}. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with your block id and round, such as \`<block id>-r<round>-<name>\`, with \`park-<block id>-\` when you park a block, or with \`sweep-\` when you are the final sweep.
+Write every scratch file, such as a plan block or a test log, under ${STATE_DIR}/scratch/, never under ${GATE_DIRS}. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with \`${scratchPrefix}\`.
 ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}`;
+const roundScratch = (p, round, role) => `${slug(p.id)}-r${round}-${role}-`;
 
 // A file key, not a mode: suite:scoped allows the mid-run red a test-first migration expects.
 const SUITE_LINE = SUITE === 'green'
@@ -2031,7 +2040,9 @@ const ACC_BASELINE_LINE = COMMIT
 const DIFF_READ_ORDER = `Read the diff in this order, and never run the entire \`git diff\` at once:
   1. \`git -C ${REPO} diff --stat\`.
   2. \`git -C ${REPO} diff -- <file>\` for each file it lists, one file per command.
-  3. \`git -C ${REPO} status --porcelain\`, then READ every untracked file (\`??\`), since \`git diff\` OMITS those.`;
+  3. \`git -C ${REPO} ls-files --others --exclude-standard\`, then READ each file it lists, since \`git diff\`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.`;
 // A rewrapped guide shows every line as changed, and the word diff shows it holds no changed word. The blind
 // reviewer carries its own word-diff sentence.
 const PROSE_HUNK_READ = `Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with \`git -C ${REPO} diff --word-diff=porcelain\` and the arguments of the \`git diff\` command that showed it. A rewrap with no changed word needs no further read.`;
@@ -2205,7 +2216,10 @@ const MATRIX = (p, round) => {
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
-    with the default you took when only a change in other code closes it. A named regression you refute is
+    with the default you took when only a change in other code closes it. When the regression is
+    ${DOC_REGRESSION}, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies ${OWNED_CODE}, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A named regression you refute is
     dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction ${prescribingText(mode)} prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
@@ -2465,7 +2479,8 @@ const SIBLING_STEP = `SIBLINGS: when you FIX a finding in any phase or make a fi
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below.`;
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.`;
 // The developer applies the blind reviewer's scale, reach step and checklist first, so a finding it routes costs
 // no review round. Its scope stops at its own round's code, since each earlier round had its own self-review.
 const SELF_REVIEW = (mode) => `SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -2492,13 +2507,15 @@ ${CHECKLIST}`;
 // A role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const featureDevelop = (p, round, site) => featureDevelopPrompt({
-  GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE,
-  MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW,
+  GATES, PROACTIVE, blockRef, ENV: env(roundScratch(p, round, 'dev')), SUITE_LINE, roundGateRun, ROUND_NOTE,
+  POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP,
+  SIBLING_STEP, SELF_REVIEW,
 }, p, round, site);
 
 const sectionDevelop = (p, round, site) => sectionDevelopPrompt({
-  GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE,
-  MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW,
+  GATES, PROACTIVE, blockRef, ENV: env(roundScratch(p, round, 'dev')), SUITE_LINE, roundGateRun, ROUND_NOTE,
+  POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP,
+  SIBLING_STEP, SELF_REVIEW,
 }, p, round, site);
 
 // A pulled entry's own run syncs it, or its park entry carries its work, so the block built from its file never builds it.
@@ -2516,9 +2533,9 @@ const pulledLine = (ids) => `Pulled: ${ids}, whose work this entry's branch hold
 // The statuses a developer last reported, as `[id, status]` pairs, one indented line each.
 const reportedLines = (pairs, none) => pairs.map(([id, status]) => `     - ${id}: ${status}`).join('\n') || `     (${none})`;
 const fixDevelop = (p, round, site) => fixDevelopPrompt({
-  GATES, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, SCOPE_LINE, MATRIX, SUGGESTION_CHECK,
-  PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW, PULLED_ENTRY_RULE,
-  CLOSED_ENTRY_RULE, TRIAGE_RULE, reportedLines,
+  GATES, blockRef, ENV: env(roundScratch(p, round, 'dev')), SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE,
+  SCOPE_LINE, MATRIX, SUGGESTION_CHECK, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP,
+  SELF_REVIEW, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, reportedLines,
 }, p, round, site);
 
 const DEVELOP_FRAME = { feature: featureDevelop, section: sectionDevelop, fix: fixDevelop };
@@ -2688,8 +2705,8 @@ Report each listed status again unless this round's work changes it.`);
 
 const developPrompt = (p, round, reviewPath, site) => developPromptOf({
   MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES,
-  CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE,
-  closingRework, pullStep, ledgerRecheckStep, pulledLaterNote,
+  RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME,
+  fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote,
 }, p, round, reviewPath, site);
 
 const qualityPrompt = (p, round, absent) => qualityPromptOf({
@@ -2919,21 +2936,21 @@ change since the block's last blind review or last clean risk audit low risk, wh
 const ACCEPTANCE_CHECK_RULE = `Any command that writes nothing in the repo, such as a tool's check mode, is allowed.`;
 
 const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
-  PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun,
-  ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE,
-  backlogRoute, backlogDedup, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule,
-  REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues,
-  originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck,
-  closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance,
-  PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
+  PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED,
+  ENV: env(roundScratch(p, round, 'acc')), roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER,
+  PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, backlogDedup, backlogEntryTool, DECISION_RULE,
+  RISK_GAPS, FIX_DIRECTION, regressionRule, REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE,
+  LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES,
+  amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE,
+  NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
 const planAcceptance = (p, round, site) => planAcceptancePrompt({
-  GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE,
-  ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION,
-  regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet,
-  ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT,
-  commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
+  GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV: env(roundScratch(p, round, 'acc')),
+  roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE,
+  TOOLS_LINE, FIX_DIRECTION, regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES,
+  amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE,
+  NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
 const ACCEPTANCE_FRAME = { feature: planAcceptance, section: planAcceptance, fix: fixAcceptance };
@@ -2994,9 +3011,10 @@ const originOf = (p) => (p.blocks ? p.blocks.map((b) => `${b.planPath}#${b.id}`)
 const unreportedPulled = (known) => (known.length ? `is not one of ${known.join(', ')}` : 'no report or verdict of the run names');
 const parkPrompt = (p, site) => parkPromptOf({
   PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile,
-  pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew,
-  entryIntro, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason,
-  parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled,
+  pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK,
+  ENV: env(`park-${slug(p.id)}-`), GATE_RUN, entryNew, entryIntro, entryFill, DECISION_RULE, pulledLine,
+  BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf,
+  unreportedPulled,
 }, p, site);
 
 // Commit mode stages nothing, so the spot check reads each commit this launch made, which only the engine can list.
@@ -3009,8 +3027,8 @@ ${commits.map((c) => `     ${c.id}: \`git -C ${REPO} show --stat ${c.sha}\``).jo
    block's acceptance?`);
 
 const sweepPrompt = (doneIds, commits) => sweepPromptOf({
-  COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN,
-  FIX_DIRECTION, spotCheckStep,
+  COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS,
+  ENV: env('sweep-'), GATE_RUN, FIX_DIRECTION, spotCheckStep,
 }, doneIds, commits);
 
 // =============================================================================
@@ -3246,7 +3264,7 @@ for (const p of pending) {
   const pulled = pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine });
   const files = fileTracker();
   const absentFiles = () => ({ ...files.absent(), pulled: pulled.none() });
-  const lastReports = (round) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, base: roundBase(round, riskSnapshots, indexTree) });
+  const lastReports = (round) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree) });
   for (const b of p.blocks ?? [p]) startedBacklogFiles.add(backlogFile(b.id));
   // The round-1 fix terminal this block ended on: 'no-changes' or 'restore-failed' ('' = none). Neither
   // parks: the tree is clean, so park would have nothing to save.
