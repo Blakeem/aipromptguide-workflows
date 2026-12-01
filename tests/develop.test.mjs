@@ -573,7 +573,9 @@ section('every developer round records a snapshot of its tree in its risk file, 
     const main = `${tmp}/main`;
     mkdirSync(main);
     git(['-C', main, 'init', '-q', '.']);
-    for (const [key, value] of [['user.email', 't@t'], ['user.name', 't'], ['core.autocrlf', 'false']]) git(['-C', main, 'config', key, value]);
+    // A user-level signing requirement or hooks path would run outside the fixture and may fail its commit.
+    const pins = [['user.email', 't@t'], ['user.name', 't'], ['core.autocrlf', 'false'], ['commit.gpgsign', 'false'], ['core.hooksPath', `${main}/.git/hooks`]];
+    for (const [key, value] of pins) git(['-C', main, 'config', key, value]);
     writeFileSync(`${main}/a.txt`, 'base\n');
     git(['-C', main, 'add', 'a.txt']);
     git(['-C', main, 'commit', '-q', '-m', 'init']);

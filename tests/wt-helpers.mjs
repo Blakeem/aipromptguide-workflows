@@ -109,34 +109,28 @@ export const hookOf = (linkedWorktree) => git(linkedWorktree, ['rev-parse', '--g
 function makeFixture() {
   const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'aipg-wt-')));
   const repo = join(root, 'r');
-  mkdirSync(repo);
 
-  git(repo, ['init', '-q', '-b', 'main']);
-  // Pinned so the fixture is reproducible on any box: autocrlf would change committed bytes, and an
-  // unset identity or a signing requirement makes every commit here fail.
+  otherRepo(repo);
+  // Pinned so the fixture's committed bytes are the same on any box.
   git(repo, ['config', 'core.autocrlf', 'false']);
-  git(repo, ['config', 'user.name', 'AIPG Test']);
-  git(repo, ['config', 'user.email', 'test@example.invalid']);
-  git(repo, ['config', 'commit.gpgsign', 'false']);
-  // A core.hooksPath inherited from the developer's own config would send this fixture's hook OUTSIDE
-  // the fixture (--git-path honours it, M27) — i.e. the test would write into their hooks dir. Pin it
-  // inside the fixture when one is set; leave it alone otherwise, so the default path is what is tested.
-  if (git(repo, ['config', '--get', 'core.hooksPath']).code === 0) {
-    git(repo, ['config', 'core.hooksPath', join(repo, '.git', 'hooks')]);
-  }
   writeFileSync(join(repo, 'a.txt'), 'one\n');
   git(repo, ['add', '-A']);
   git(repo, ['commit', '-qm', 'base']);
   return { root, repo };
 }
 
-/** A repository at `dir` that is not the fixture's, with the identity pinned so its commits work on any box. */
+/** A repository at `dir`, the fixture's or another, with identity and signing pinned so its commits work on any box. */
 export function otherRepo(dir) {
   mkdirSync(dir, { recursive: true });
   git(dir, ['init', '-q', '-b', 'main']);
   git(dir, ['config', 'user.name', 'AIPG Test']);
   git(dir, ['config', 'user.email', 'test@example.invalid']);
   git(dir, ['config', 'commit.gpgsign', 'false']);
+  // An inherited core.hooksPath would run the developer's hooks here and send a hook a test writes
+  // outside the repository (--git-path honours it, M27). Unset, it stays unset, so the default is tested.
+  if (git(dir, ['config', '--get', 'core.hooksPath']).code === 0) {
+    git(dir, ['config', 'core.hooksPath', join(dir, '.git', 'hooks')]);
+  }
 }
 
 export async function withFixture(fn) {

@@ -86,8 +86,6 @@ await withFixture(({ root }) => {
   const failing = '#!/bin/sh\necho "post-checkout: npm install failed" >&2\nexit 1\n';
   const landArgs = ['land', '--repo', odd, '--batch', 'b1', '--key', 'alpha', '--gate', 'true'];
   otherRepo(odd);
-  // Pinned inside the fixture, so the hook below never lands in a core.hooksPath inherited from the developer's own config.
-  git(odd, ['config', 'core.hooksPath', join(odd, '.git', 'hooks')]);
   writeFileSync(join(odd, 'a.txt'), 'one\n');
   eq(git(odd, ['add', '-A']).code, 0, 'stage a file in the odd-named repo');
   eq(git(odd, ['commit', '-qm', 'base']).code, 0, '...and commit it');
