@@ -210,6 +210,11 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **A risk file takes one count line for a file whose hits share one reason.** The format that
+  `tools/risk-check.mjs` prints allowed `- <path> (<n> hits) unaffected: <reason>` only for a generated
+  file. It now also allows it for a file whose every hit is unaffected for one reason, such as its own
+  constant of the same name. The tool checks the count as before. One risk file held 831 such lines where
+  63 would do.
 - **`tools/gen-prompts.mjs` reports the prompt lines a snapshot lost.** A write run and a `--check` run
   print how many prompt lines the snapshot of the last commit holds and the current one lacks.
   `--removed-since <rev>` lists them against any commit. An edit of a scenario table can remove a prompt
