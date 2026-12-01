@@ -194,6 +194,11 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   that an earlier run closed and the developer reported SKIPPED.
 - **Docs: an unchecked recapture keeps its Coverage notes entry.** When the source of a recapture cannot
   be reached, the curator keeps the entry and checks it again in a later round or run.
+- **Docs: a gap-fill capture may come from a linked page.** When the source a gap names does not hold what
+  is missing, the gatherer captures it from a page of the same doc set that the source links to, and names
+  that page in the file's source header.
+- **Docs: the hand-back says what its gap count leaves out.** The count holds the gaps a new gather could
+  fix. Coverage notes may also hold a file whose source could not be reached for its check.
 - **`tools/red-run.mjs` runs a red run.** A red run proves that a test fails on the code it guards. The
   tool exports a tree, applies a mutant, builds the engines, runs the suite and prints one of four
   verdicts. `tests/CLAUDE.md` section 6 says how to use it.
