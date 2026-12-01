@@ -241,8 +241,8 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   };
 
   // Evaluate a schema expression with every free identifier bound to `unknown`. `with` + a has-trap that
-  // declines real globals is what lets DECIDE_SCHEMA (`...(RANKED ? … : {})`, derived from args)
-  // evaluate at all outside a run.
+  // declines real globals is what lets a schema that reads a module name, such as DECIDE_SCHEMA with
+  // `ranking: RANKING`, evaluate at all outside a run.
   const evalSchema = (expr, unknown) => {
     const scope = new Proxy({}, { has: (t, k) => typeof k === 'string' && !(k in globalThis), get: () => unknown });
     let v = new Function('__s', 'with (__s) { return (' + expr + '); }')(scope);
@@ -344,8 +344,8 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
       } else { out.errors.push(`${line}: unreadable schema expression`); continue; }
       if (b <= a) { out.errors.push(`${line}: schema ${name} never closes`); continue; }
       const expr = src.slice(a, b);
-      // Both truth values of every unknown, UNIONED: a property spread in conditionally
-      // (`...(RANKED ? { shortlist } : {})`) exists on exactly one branch, and taking only the falsy pass
+      // Both truth values of every unknown, UNIONED: a property spread in conditionally (acceptanceSchema's
+      // `...(PROACTIVE ? { pulled_checks } : {})`) exists on exactly one branch, and taking only the falsy pass
       // would silently drop it from the sweep — a hole precisely where a field is easiest to forget.
       const keys = new Set();
       let evaluated = false;
