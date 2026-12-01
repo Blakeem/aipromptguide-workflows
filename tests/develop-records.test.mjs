@@ -1,0 +1,148 @@
+// develop's record keeping under workflows/develop/src/records.mjs reads its parameters alone, so plain Node
+// imports it here and calls each function with no engine around it.
+import {
+  issueSyncStatus, fixTracker, reachedBuild, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText,
+  landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines,
+} from '../workflows/develop/src/records.mjs';
+import { section, ok, eq } from './harness.mjs';
+
+const same = (actual, expected, msg) => eq(JSON.stringify(actual), JSON.stringify(expected), msg);
+
+section('records.mjs: issueSyncStatus');
+{
+  const rows = [
+    ['FIXED', false, true, 'fixed'], ['FIXED', false, false, 'needs-attention'], ['FIXED', true, true, 'fixed'],
+    ['STALE', true, true, 'fixed'], ['STALE', true, false, 'needs-attention'], ['STALE', false, true, 'stale'], ['STALE', false, false, 'needs-attention'],
+    ['FAILED', false, true, 'needs-attention'], ['FAILED', true, false, 'needs-attention'], ['SKIPPED', false, true, ''], ['SKIPPED', true, false, ''],
+  ];
+  for (const [status, claimed, landed, value] of rows) eq(issueSyncStatus(status, claimed, landed), value, `${status}, claimedFixed=${claimed}, landed=${landed}`);
+}
+
+section('records.mjs: fixTracker');
+{
+  const fix = fixTracker({ id: 'blk', planPath: 'P.md' }, () => {});
+  fix.record({ results: [{ issue_id: 'a-1', status: 'FIXED' }, { issue_id: 'a-2', status: 'STALE' }, { issue_id: 'a-3', status: 'SKIPPED' }] });
+  fix.record({ results: [{ issue_id: 'a-1', status: 'STALE' }] });
+  same(fix.claimed(), ['a-1'], 'an id once claimed FIXED stays claimed when a later round reports it STALE');
+  same(fix.stale(), ['a-2'], 'a STALE report of an id never claimed FIXED is a stale claim');
+  same(fix.judge({ fix_checks: [{ issue_id: 'a-1', actually_fixed: true }] }), {
+    reachable: null, thin: true, open: false, evidence: '1 check(s) for 1 claimed fix(es) and 1 stale claim(s)',
+    contraDetail: 'unclosed=0', score: '1 fix check(s)', reachNote: '',
+  }, 'one check for one claimed fix and one stale claim is thin');
+  same(fix.edits(true), [{ planPath: 'P.md', id: 'a-1', value: 'fixed' }, { planPath: 'P.md', id: 'a-2', value: 'stale' }], 'a landed block syncs fixed and stale, and a SKIPPED entry gets no edit');
+  fix.judge({ fix_checks: [{ issue_id: 'a-1', actually_fixed: false }] });
+  same(fix.edits(true), [{ planPath: 'P.md', id: 'a-1', value: 'needs-attention' }, { planPath: 'P.md', id: 'a-2', value: 'stale' }], 'an entry whose latest fix check is open never syncs fixed');
+  const logged = [];
+  const pass = fixTracker({ id: 'pass', blocks: [{ planPath: 'A.md', issues: ['a-1'] }] }, (line) => logged.push(line));
+  pass.record({ results: [{ issue_id: 'z-9', status: 'FIXED' }] });
+  same(pass.edits(true), [], 'an id no member block lists gets no edit');
+  ok(logged.length === 1 && logged[0].includes('issue z-9 was reported FIXED but belongs to no block in this pass'), `and the tracker logs it through the logLine it was given (got ${JSON.stringify(logged)})`);
+}
+
+section('records.mjs: reachedBuild and fileTracker');
+{
+  eq(reachedBuild({}), true, 'an empty return reached its build');
+  eq(reachedBuild(null), false, 'a dead return did not');
+  eq(reachedBuild({ plan_obtained: false }), false, 'a return that halted on its plan did not');
+  eq(reachedBuild({ needs_user: true }), false, 'an escalated return did not');
+  const files = fileTracker();
+  files.record(1, { earlier_files: false, dismissed_count: 0, plan_amendments: 0 });
+  same(files.absent(), { dismissed: true, amended: true }, 'a round 1 that found neither file and wrote none leaves both absent');
+  files.record(2, { dismissed_count: 1, plan_amendments: 0 });
+  same(files.absent(), { dismissed: false, amended: true }, 'a later append ends the absence of that file alone');
+  const dead = fileTracker();
+  dead.record(1, null);
+  same(dead.absent(), { dismissed: false, amended: false }, 'a dead round 1 leaves both unknown');
+}
+
+section('records.mjs: pulledTracker');
+{
+  const logged = [];
+  const config = {
+    PLAN_FILES: ['E:/b/own.md'], PULLED_ID: /^[a-z0-9]+(?:-[a-z0-9]+)*-\d+$/, PULLED_STATUSES: ['FIXED', 'STALE', 'FAILED'],
+    pulledEntryBlock: (id) => id.replace(/-\d+$/, ''), pulledEntryFile: (id) => `E:/b/${id.replace(/-\d+$/, '')}.md`,
+    pulledMark: (blockId) => `run#${blockId}`, logLine: (line) => logged.push(line),
+  };
+  const pulled = pulledTracker({ id: 'blk' }, config);
+  pulled.record({ pulled_results: [{ issue_id: 'other-1', status: 'FIXED' }, { issue_id: 'own-1', status: 'FIXED' }, { issue_id: 'other-2', status: 'SKIPPED' }] });
+  same(pulled.ids(), ['other-1'], 'an entry of a file this run builds and a status outside the pulled statuses are ignored');
+  same(logged, [
+    '  ⚠ blk: pulled result {"issue_id":"own-1","status":"FIXED"} names no backlog entry or status → ignored',
+    '  ⚠ blk: pulled result {"issue_id":"other-2","status":"SKIPPED"} names no backlog entry or status → ignored',
+  ], 'and each ignored result is logged');
+  same(pulled.judge({ pulled_checks: [{ issue_id: 'other-1', actually_fixed: true }] }), [], 'a confirmed claim is not refuted');
+  same(pulled.edits(true, false), [
+    { planPath: 'E:/b/other.md', id: 'other-1', key: 'status', value: 'fixed', expectPulled: 'run#blk' },
+    { planPath: 'E:/b/other.md', id: 'other-1', key: 'pulled', value: null, expectPulled: 'run#blk' },
+    { planPath: 'E:/b/other.md', id: 'other', key: 'status', value: 'done', expectNoOpen: true },
+  ], 'a confirmed fix of a landed block syncs fixed, removes its pulled line and closes its file once no entry is open');
+  same(pulled.edits(true, true), [], 'a park branch that holds the fix keeps the entry as it is');
+  same(pulled.judge({ pulled_checks: [{ issue_id: 'other-1', actually_fixed: false }] }), ['other-1'], 'a refuted claim is returned');
+  same(pulled.edits(true, false), [
+    { planPath: 'E:/b/other.md', id: 'other-1', key: 'status', value: 'needs-attention', expectPulled: 'run#blk' },
+    { planPath: 'E:/b/other.md', id: 'other-1', key: 'pulled', value: null, expectPulled: 'run#blk' },
+  ], 'and it syncs needs-attention and leaves its file open');
+}
+
+section('records.mjs: judgePlanAcceptance');
+{
+  same(judgePlanAcceptance({ reachable: true, evidence_recorded: true }), {
+    reachable: true, thin: false, open: false, evidence: 'evidence_recorded=true', contraDetail: 'reachable=true', score: '', reachNote: 'reachable=true, ',
+  }, 'a reachable verdict with its evidence recorded is neither thin nor open');
+  same(judgePlanAcceptance(null), {
+    reachable: false, thin: true, open: true, evidence: 'evidence_recorded=undefined', contraDetail: 'reachable=undefined', score: '', reachNote: 'reachable=undefined, ',
+  }, 'a dead verdict is thin and open');
+}
+
+section('records.mjs: landingOf, the landing notes and landedRecovery');
+{
+  const sha = 'a'.repeat(40);
+  eq(SHA_PATTERN.test(sha), true, 'a commit id may have 40 hex digits');
+  eq(SHA_PATTERN.test('b'.repeat(64)), true, 'a commit id may have 64 hex digits');
+  eq(SHA_PATTERN.test('a'.repeat(41)), false, 'a commit id never has 41 hex digits');
+  eq(trimmedText('  x '), 'x', 'trimmedText trims a string');
+  eq(trimmedText(7), '', 'trimmedText gives the empty text for another value');
+  same(landingOf({ committed: true, commit_sha: sha, commit_subject: 't', pass: true }),
+    { committed: true, sha, subject: 't', claimed: true, state: 'committed' }, 'committed=true beside a commit id is committed');
+  same(landingOf({ committed: false, commit_sha: sha }),
+    { committed: false, sha: '', subject: '', claimed: false, state: 'refused' }, 'committed=false is refused, whatever the sha');
+  same(landingOf({ committed: true, commit_sha: 'HEAD', commit_subject: 't', pass: true }),
+    { committed: true, sha: '', subject: 't', claimed: true, state: 'unverified' }, 'committed=true beside no commit id is unverified');
+  same(landingOf({ committed: true, commit_sha: '', commit_subject: '', pass: true, tree_matches: true }),
+    { committed: true, sha: '', subject: '', claimed: false, state: 'no-op' }, 'the no-op shape is a no-op');
+  same(Object.keys(LANDED_STATUS), ['refused', 'committed', 'unverified', 'no-op'], 'each landing state has a ledger status');
+  eq(landedNote(null), 'STAGED', 'stage mode');
+  eq(landedNote({ state: 'committed', sha }), `COMMITTED ${sha}`, 'a commit names its sha');
+  eq(closingEntriesNote(1), 'the closing acceptance left 1 backlog entry', 'one entry');
+  eq(closingEntriesNote(2), 'the closing acceptance left 2 backlog entries', 'two entries');
+  eq(closingEntriesNote(-1), 'the closing acceptance gave no usable count of the backlog entries it left', 'no usable count');
+  same(landedRecovery({ sha }, 'E:/repo', 'VIEW'), { landed: `COMMITTED as ${sha}`, view: `git -C E:/repo show --stat ${sha}`, reject: `revert it with \`git -C E:/repo revert ${sha}\`` }, 'a verified commit is shown and reverted by its sha');
+  same(landedRecovery({ claimed: true }, 'E:/repo', 'VIEW'), { landed: 'COMMITTED with no verified sha', view: 'git -C E:/repo log -1 --stat', reject: 'revert each commit it made with `git -C E:/repo revert <sha>`' }, 'a claimed commit with no verified sha is found from HEAD');
+  same(landedRecovery(null, 'E:/repo', 'VIEW'), { landed: 'STAGED', view: 'VIEW', reject: 'unstage and set its files aside' }, 'staged work is shown by the view the caller passes');
+}
+
+section('records.mjs: landingChecks and landingText');
+{
+  const sha = 'a'.repeat(40);
+  const paths = { REPO: 'E:/repo', acceptanceFile: (id, r) => `ACC-${id}-r${r}`, commitFile: (id) => `COMMIT-${id}` };
+  const p = { id: 'blk', title: 'the title' };
+  const names = (acc) => landingChecks(p, 2, acc, landingOf(acc), paths).map((c) => c.name);
+  same(names({ committed: true, commit_sha: sha, commit_subject: 'the title', pass: true, tree_matches: true, tree_clean: true }), [], 'a commit that landed as asked fails no check');
+  same(names({ committed: false }), ['not committed'], 'a refused commit');
+  same(names({ committed: true, commit_sha: 'HEAD', commit_subject: 'the title', pass: true, tree_clean: true }), ['unverified sha'], 'no commit id');
+  same(names({ committed: true, commit_sha: sha, commit_subject: 'other', pass: true, tree_matches: false, tree_clean: false }), ['wrong subject', 'tree changed', 'tree dirty'], 'the three checks of a verified commit, in order');
+  eq(landingText([]), '', 'no failed check gives no text');
+  eq(landingText([{ name: 'a', text: 'A.' }, { name: 'b', text: 'B.' }]), ' Its commit failed 2 landing check(s): (1) a: A. (2) b: B.', 'the failed checks are numbered in order');
+}
+
+section('records.mjs: statusLines');
+{
+  const head = 'status-sync ';
+  const edit = { planPath: 'P.md', id: 'a-1', key: 'status', value: 'fixed' };
+  const oneLine = `${head}${JSON.stringify([edit])}`;
+  const twoLength = `${head}${JSON.stringify([edit, edit])}`.length;
+  same(statusLines([], head, 100), [], 'no edit gives no line');
+  same(statusLines([edit, edit], head, twoLength), [`${head}${JSON.stringify([edit, edit])}`], 'two edits share one line when the bound is their exact length');
+  same(statusLines([edit, edit], head, twoLength - 1), [oneLine, oneLine], 'one character less splits them');
+  same(statusLines([edit], head, 1), [oneLine], 'an edit longer than the bound still gets its own line');
+}
