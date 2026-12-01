@@ -2,12 +2,14 @@
 // prompt edit shows in the diff under every role, mode and round it reaches. Regenerate with
 // `node tools/gen-prompts.mjs` after changing any prompt text. Each role's largest prompt also stays within
 // its budget in tests/prompt-budgets.json.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { git, hasGit, otherRepo, runCli } from './wt-helpers.mjs';
 import { loadSpecs } from '../tools/gen-flows.mjs';
 import { BUDGET_PATH, budgetProblems, collectCalls, readBudgets, renderSnapshot, roleSizes, snapshotPath } from '../tools/gen-prompts.mjs';
+import * as genPrompts from '../tools/gen-prompts.mjs';
 
 section('a prompt repeated per block is one variant once its per-block hash is masked');
 {
@@ -87,4 +89,99 @@ section('an engine that throws a SyntaxError before its first call, or that no s
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+section('removedPromptLines lists each line the prompt blocks of the old snapshot hold and those of the new one lack');
+{
+  // Each entry is a prompt, or a { prompt, schema } call. Each call gets its own item letter, so no two share a variant.
+  const snap = (...entries) => renderSnapshot({ name: 'cmp' }, entries.map((e, i) => ({ scenario: 's', label: `role ${'abcdefgh'[i]}`, role: 'role',
+    schema: 'null', ...(typeof e === 'string' ? { prompt: e } : e) })));
+  const removed = (oldText, newText) => JSON.stringify(genPrompts.removedPromptLines?.(oldText, newText) ?? null);
+  eq(removed(snap('KEEP\nGONE'), snap('KEEP')), JSON.stringify(['GONE']), 'a line only the old text holds is removed');
+  eq(removed(snap('SHARED\nfirst', 'second'), snap('first', 'second\nSHARED')), '[]', 'a line both texts hold in different variants is not removed');
+  eq(removed(snap({ prompt: 'p', schema: '"ONLY IN SCHEMA"' }), snap('p')), '[]', 'a line only a schema block of the old text holds is not removed');
+  eq(removed(snap('AA', 'BBB'), snap('X', 'AA', 'BBB')), '[]', 'a heading or table row whose variant number shifted is not removed');
+  eq(removed(snap('keep\n~~~~\nINNER'), snap('keep\n~~~~')), JSON.stringify(['INNER']), 'a ~~~~ line inside a prompt does not end its longer fence');
+  eq(removed(snap('TRAIL   \nx'), snap('TRAIL\nx')), '[]', 'a line that differs only in trailing white space is not removed');
+  eq(removed(snap('FIRST\nTWICE\nSECOND', 'TWICE'), snap('other')), JSON.stringify(['FIRST', 'TWICE', 'SECOND']), 'a line the old text holds twice is listed once, in the old text\'s order');
+  eq(removed(snap('a\n\nb'), snap('a\nb')), '[]', 'an empty line is not a prompt line');
+  const same = snap('one\ntwo', 'three');
+  eq(removed(same, same), '[]', 'one text on both sides removes no line');
+}
+
+section('readSnapshotAt reads a snapshot at a commit, and tells no snapshot there apart from a commit or folder git cannot read');
+if (!hasGit) {
+  console.log('  ! SKIPPED — git is not on PATH, and these checks drive a real repo');
+} else {
+  const root = mkdtempSync(join(tmpdir(), 'aipg-prompts-git-'));
+  const read = (repo, rev, name) => genPrompts.readSnapshotAt?.(repo, rev, name) ?? null;
+  const ceiling = process.env.GIT_CEILING_DIRECTORIES;
+  try {
+    const repo = join(root, 'r');
+    otherRepo(repo);
+    git(repo, ['config', 'core.autocrlf', 'false']);
+    mkdirSync(join(repo, 'tests', 'snapshots'), { recursive: true });
+    writeFileSync(join(repo, 'tests', 'snapshots', 'one.prompts.md'), 'committed\n');
+    git(repo, ['add', '-A']);
+    git(repo, ['commit', '-qm', 'base']);
+    eq(JSON.stringify(read(repo, 'HEAD', 'one')), JSON.stringify({ kind: 'text', text: 'committed\n' }), 'a snapshot the commit holds is read as text');
+    eq(JSON.stringify(read(repo, 'HEAD', 'two')), JSON.stringify({ kind: 'missing' }), 'a spec with no snapshot at the commit reads as missing');
+    const badRev = read(repo, 'no-such-rev', 'one');
+    ok(badRev?.kind === 'error' && String(badRev.reason).includes('no-such-rev'), `a commit git cannot read is an error naming it, got: ${JSON.stringify(badRev)}`);
+    mkdirSync(join(root, 'plain'));
+    // readSnapshotAt passes git the inherited environment, and the ceiling keeps git from finding a repo above the temp folder.
+    process.env.GIT_CEILING_DIRECTORIES = root;
+    const plain = read(join(root, 'plain'), 'HEAD', 'one');
+    ok(plain?.kind === 'error', `a folder that is no git work tree is an error, got: ${JSON.stringify(plain)}`);
+  } finally {
+    if (ceiling === undefined) delete process.env.GIT_CEILING_DIRECTORIES;
+    else process.env.GIT_CEILING_DIRECTORIES = ceiling;
+    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+section('--removed-since with no value, a value that is a flag, or beside --check or --dump is a usage error');
+{
+  const tool = join(REPO_ROOT, 'tools', 'gen-prompts.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'aipg-prompts-usage-'));
+  const dumpTo = join(dir, 'dump.json');
+  try {
+    const cases = [['--removed-since'], ['--removed-since', '--check'], ['--removed-since', 'HEAD', '--check'], ['brainstorm', '--removed-since', 'HEAD', '--dump', dumpTo]];
+    for (const args of cases) {
+      const r = runCli(process.execPath, [tool, ...args]);
+      ok(r.code === 1 && r.stderr.includes('usage: node tools/gen-prompts.mjs') && r.stderr.includes('--removed-since <rev>'),
+        `${args.join(' ')} exits 1 with the usage line that names --removed-since <rev>, got ${r.code}: ${r.stderr.trim()}`);
+    }
+    ok(!existsSync(dumpTo), '--removed-since beside --dump writes no dump file');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const oneVariantSnapshot = (prompt) => renderSnapshot({ name: 'cmp' }, [{ scenario: 's', label: 'role', role: 'role', schema: 'null', prompt }]);
+
+section('a write run or a --check run prints the removed line count since HEAD only when HEAD holds a snapshot that lost a line');
+{
+  // The second argument is the prompt the new snapshot renders.
+  const headLine = (committed, prompt) => genPrompts.removedSinceHeadLine?.(committed, oneVariantSnapshot(prompt));
+  eq(headLine({ kind: 'text', text: oneVariantSnapshot('KEEP\nGONE\nALSO GONE') }, 'KEEP'),
+    '  removed since HEAD: 2 prompt line(s), which --removed-since HEAD lists', 'a HEAD snapshot that lost two lines gives the count line');
+  eq(headLine({ kind: 'text', text: oneVariantSnapshot('KEEP') }, 'KEEP\nNEW'), null, 'a HEAD snapshot that lost no line gives no line');
+  eq(headLine({ kind: 'missing' }, 'KEEP'), null, 'no snapshot at HEAD gives no line');
+  eq(headLine({ kind: 'error', reason: 'not a git repository' }, 'KEEP'), null, 'a folder git cannot read gives no line');
+}
+
+section('--removed-since prints each snapshot\'s count and lines, names a snapshot missing at the commit, and exits 1 on a commit git cannot read');
+{
+  const rel = 'tests/snapshots/x.prompts.md';
+  const report = (old, newText) => JSON.stringify(genPrompts.removedSinceReport?.(rel, 'abc123', old, newText) ?? null);
+  eq(report({ kind: 'text', text: oneVariantSnapshot('KEEP\nGONE') }, oneVariantSnapshot('KEEP')),
+    JSON.stringify([`${rel}: 1 prompt line(s) removed since abc123`, '  GONE']), 'a snapshot that lost a line gives its count and the line, indented');
+  eq(report({ kind: 'text', text: oneVariantSnapshot('KEEP') }, oneVariantSnapshot('KEEP')),
+    JSON.stringify([`${rel}: 0 prompt line(s) removed since abc123`]), 'a snapshot that lost no line gives a count of 0 and no line');
+  eq(report({ kind: 'missing' }, null), JSON.stringify([`${rel}: no snapshot at abc123`]), 'a snapshot missing at the commit is named');
+  // Git fails on the commit before any spec renders, inside a git work tree or outside one, so this run stays cheap.
+  const r = runCli(process.execPath, [join(REPO_ROOT, 'tools', 'gen-prompts.mjs'), 'brainstorm', '--removed-since', 'no-such-rev']);
+  ok(r.code === 1 && r.stderr.includes('no-such-rev') && r.stdout === '',
+    `a commit git cannot read exits 1 with a reason naming it on stderr and nothing on stdout, got ${r.code}: ${r.stderr.trim()} | ${r.stdout.trim()}`);
 }

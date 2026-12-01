@@ -461,17 +461,23 @@ run's agent works in the `target.repo` its prompt names, which stands in for the
    assertion when one ran.
 5. Guard each new agent return for `null` (§3), and make each new exit path park or change nothing (§4).
    Output: the case that exercises each.
-6. (when prompt text changed) Build each engine built from source first, with
+6. (when prompt text or a scenario table changed) Build each engine built from source first, with
    `npx --no dwfb build` run in the repo root, once `npm ci` has installed dwfb there. The flag `--no`
    keeps npx from fetching and running a registry package named `dwfb` when none is installed.
    `package.json` pins the dwfb version that builds the committed engines. Then run
    `node tools/gen-prompts.mjs` and read its snapshot diff for variants the
-   change was not meant to reach. Then read each changed prompt in `tests/snapshots/<engine>.prompts.md` as
+   change was not meant to reach. After an edit of a scenario table, account for each prompt line its
+   `removed since HEAD` line counts, which `node tools/gen-prompts.mjs --removed-since HEAD` lists. A table
+   edit is meant to remove none unless it retires a scenario. A line that holds a number, a hash or an item
+   id also counts when the edit changed the first call of its variant, since the snapshot shows that call.
+   Then read each changed prompt in `tests/snapshots/<engine>.prompts.md` as
    the agent that receives it reads it, since a constant's new sentence sits beside text the edit did not
-   show. It prints each role's largest prompt size beside its budget in `tests/prompt-budgets.json`, and the
-   suite fails on a size over its budget. Raise a budget to the printed size only once the growth earns its
+   show. `node tools/gen-prompts.mjs` prints each role's largest prompt size beside its budget in
+   `tests/prompt-budgets.json`, and the suite fails on a size over its budget. Raise a budget to the
+   printed size only once the growth earns its
    cost. Lower a budget to the printed size when its prompt shrank, since the suite never fails on a size
-   under its budget. Output: the variants the change reached, and each budget changed.
+   under its budget. Output: the variants the change reached, each removed prompt line with the reason it
+   went, and each budget changed.
 7. (when an engine changed) Build each engine built from source first, with
    `npx --no dwfb build` run in the repo root. `package.json` pins the dwfb version that builds the
    committed engines. Then run `node tools/gen-flows.mjs`, adding a scenario in

@@ -4,23 +4,34 @@
 // copy of every distinct prompt variant: same role, schema and text once the item id, every 8-hex-digit hash
 // and every number are masked, so a variant repeated per block or per round appears once. An edit meant for
 // one mode or round that also changes another then shows in the git diff under the variant it leaked into.
-// The suite fails while a snapshot is stale, the way it does for FLOW.md. Each run also prints the character count
-// of each role's largest prompt beside its budget in tests/prompt-budgets.json, and the suite fails while a count
-// exceeds its budget, so each growth of a prompt past its budget is a reviewed edit to that file.
+// The suite fails while a snapshot is stale, the way it does for FLOW.md. A write run and a --check run also print the
+// character count of each role's largest prompt beside its budget in tests/prompt-budgets.json, and the suite fails
+// while a count exceeds its budget, so each growth of a prompt past its budget is a reviewed edit to that file.
+// A removed prompt line is a line that a prompt block of a commit's snapshot holds and no prompt block of the
+// rendered snapshot holds. The comparison is by line, so a variant whose every line another variant still holds
+// removes none. A snapshot shows the first call of each variant, so a line holding a number, a hash or an item id
+// also counts when a table edit changes that first call. A write run and a --check run print the count since HEAD
+// when it is above 0.
 //
-//   node tools/gen-prompts.mjs [<name>...]           # write tests/snapshots/<name>.prompts.md
-//   node tools/gen-prompts.mjs [<name>...] --check   # write nothing; exit 1 naming stale snapshots
-//   node tools/gen-prompts.mjs <name> --dump <file>  # every distinct (prompt, schema) as JSON, to diff a refactor
+//   node tools/gen-prompts.mjs [<name>...]                        # write tests/snapshots/<name>.prompts.md
+//   node tools/gen-prompts.mjs [<name>...] --check                # write nothing; exit 1 naming stale snapshots
+//   node tools/gen-prompts.mjs [<name>...] --removed-since <rev>  # write nothing; list each removed prompt line
+//   node tools/gen-prompts.mjs <name> --dump <file>               # every distinct (prompt, schema) as JSON, to diff a refactor
 //
 // Ordinary Node, not an engine: real imports, `node --check` applies.
 
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { REPO_ROOT, readRoles, runTrace } from '../tests/harness.mjs';
 import { loadSpecs } from './gen-flows.mjs';
 
-export const snapshotPath = (name) => join(REPO_ROOT, 'tests', 'snapshots', `${name}.prompts.md`);
+const snapshotRel = (name) => `tests/snapshots/${name}.prompts.md`;
+export const snapshotPath = (name) => join(REPO_ROOT, snapshotRel(name));
+// The develop snapshot alone is megabytes, past spawnSync's 1 MiB default.
+const GIT_MAX_BUFFER = 256 * 1024 * 1024;
+const USAGE = 'usage: node tools/gen-prompts.mjs [<name>...] [--check] | [<name>...] --removed-since <rev> | <name> --dump <file>';
 // Hand-edited, unlike the generated snapshots, so it sits outside tests/snapshots/.
 export const BUDGET_PATH = join(REPO_ROOT, 'tests', 'prompt-budgets.json');
 
@@ -132,19 +143,96 @@ export function renderSnapshot(spec, calls) {
   return out.join('\n');
 }
 
+/** The lines inside the prompt blocks of a snapshot text, with trailing white space cut and empty lines left out. */
+function promptLines(text) {
+  const lines = [];
+  let closing = null;
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    if (closing === null) {
+      closing = /^(~{4,})text$/.exec(line)?.[1] ?? null;
+      continue;
+    }
+    if (line === closing) closing = null;
+    else if (line !== '') lines.push(line);
+  }
+  return lines;
+}
+
+/** Each prompt line the old snapshot text holds and the new one lacks, once, in the old text's order. */
+export function removedPromptLines(oldText, newText) {
+  const kept = new Set(promptLines(newText));
+  return [...new Set(promptLines(oldText))].filter((line) => !kept.has(line));
+}
+
+/**
+ * The snapshot of spec `name` at commit `rev` of the git folder `repo`: `{ kind: 'text', text }`, `{ kind: 'missing' }`
+ * when that commit holds none, or `{ kind: 'error', reason }` when git cannot read the commit or the folder.
+ */
+export function readSnapshotAt(repo, rev, name) {
+  const git = (args) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: GIT_MAX_BUFFER });
+  const cause = (r) => r.error?.message ?? (r.stderr.trim().split('\n')[0] || `exit ${r.status}`);
+  const commit = git(['rev-parse', '--verify', '--end-of-options', `${rev}^{commit}`]);
+  if (commit.error || commit.status !== 0) return { kind: 'error', reason: `git cannot read the commit ${rev} in ${repo}: ${cause(commit)}` };
+  // The ./ form resolves the path from `repo`, which may sit below the top of its work tree.
+  const object = git(['rev-parse', '--verify', '--quiet', `${commit.stdout.trim()}:./${snapshotRel(name)}`]);
+  if (object.error) return { kind: 'error', reason: `git cannot run in ${repo}: ${cause(object)}` };
+  if (object.status !== 0) return { kind: 'missing' };
+  const blob = git(['cat-file', 'blob', object.stdout.trim()]);
+  if (blob.error || blob.status !== 0) return { kind: 'error', reason: `git cannot read ${snapshotRel(name)} at ${rev} in ${repo}: ${cause(blob)}` };
+  return { kind: 'text', text: blob.stdout };
+}
+
+/**
+ * The line a write run or a --check run prints below a snapshot's status line, from the `readSnapshotAt` result for
+ * HEAD and the rendered snapshot, or null when it prints none.
+ */
+export function removedSinceHeadLine(committed, text) {
+  // A git failure stays silent, since a write run or a --check run also works in a folder with no .git, such as an export.
+  if (committed.kind !== 'text') return null;
+  const count = removedPromptLines(committed.text, text).length;
+  return count > 0 ? `  removed since HEAD: ${count} prompt line(s), which --removed-since HEAD lists` : null;
+}
+
+/** The lines `--removed-since <rev>` prints for one snapshot, from a `readSnapshotAt` result of kind text or missing. */
+export function removedSinceReport(rel, rev, old, newText) {
+  if (old.kind === 'missing') return [`${rel}: no snapshot at ${rev}`];
+  const removed = removedPromptLines(old.text, newText);
+  return [`${rel}: ${removed.length} prompt line(s) removed since ${rev}`, ...removed.map((line) => `  ${line}`)];
+}
+
+/** For `--removed-since`: each spec's removed prompt lines since `rev`, printed. Writes nothing. Returns the exit code. */
+async function printRemovedSince(specs, rev) {
+  for (const spec of specs) {
+    const old = readSnapshotAt(REPO_ROOT, rev, spec.name);
+    if (old.kind === 'error') {
+      console.error(old.reason);
+      return 1;
+    }
+    const newText = old.kind === 'text' ? renderSnapshot(spec, await collectCalls(spec)) : null;
+    for (const line of removedSinceReport(snapshotRel(spec.name), rev, old, newText)) console.log(line);
+  }
+  return 0;
+}
+
 async function main(argv) {
   // Input
   const at = argv.indexOf('--dump');
   const dumpTo = at === -1 ? null : argv[at + 1];
-  const rest = at === -1 ? argv : argv.filter((_, i) => i !== at && i !== at + 1);
+  const sinceAt = argv.indexOf('--removed-since');
+  const since = sinceAt === -1 ? null : argv[sinceAt + 1];
+  const rest = argv.filter((_, i) => ![at, sinceAt].some((flag) => flag !== -1 && (i === flag || i === flag + 1)));
   const check = rest.includes('--check');
   const names = rest.filter((a) => !a.startsWith('--'));
   const unknown = rest.filter((a) => a.startsWith('--') && a !== '--check');
-  if (unknown.length || (at !== -1 && (!dumpTo || names.length !== 1))) {
-    console.error('usage: node tools/gen-prompts.mjs [<name>...] [--check] | <name> --dump <file>');
+  const badDump = at !== -1 && (!dumpTo || names.length !== 1);
+  const badSince = sinceAt !== -1 && (!since || since.startsWith('--') || check || at !== -1);
+  if (unknown.length || badDump || badSince) {
+    console.error(USAGE);
     return 1;
   }
   const specs = await loadSpecs(names);
+  if (since !== null) return printRemovedSince(specs, since);
   const budgets = dumpTo ? null : readBudgets();
 
   // Process
@@ -162,7 +250,7 @@ async function main(argv) {
     const path = snapshotPath(spec.name);
     let current = null;
     try { current = readFileSync(path, 'utf8'); } catch { current = null; }
-    const rel = path.slice(REPO_ROOT.length + 1).replace(/\\/g, '/');
+    const rel = snapshotRel(spec.name);
     if (check) {
       if (current !== text) stale.push(rel);
       console.log(`${current === text ? 'fresh' : 'STALE'}    ${rel}`);
@@ -173,6 +261,8 @@ async function main(argv) {
       writeFileSync(path, text);
       console.log(`wrote    ${rel}`);
     }
+    const removedLine = removedSinceHeadLine(readSnapshotAt(REPO_ROOT, 'HEAD', spec.name), text);
+    if (removedLine) console.log(removedLine);
     const sizes = roleSizes(calls);
     for (const [role, chars] of sizes) console.log(`  ${role}: ${chars} chars, budget ${budgets?.[spec.name]?.[role] ?? 'none'}`);
     for (const problem of budgetProblems(spec.name, sizes, budgets)) console.log(`  BUDGET ${problem}`);
