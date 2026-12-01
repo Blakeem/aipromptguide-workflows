@@ -864,8 +864,84 @@ const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_TERM, S
 // `closingRecorded` is the closing pass's recorded_entries, null when its list was unusable.
 const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
   ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
-return { __proto__: null, acceptancePrompt, acceptanceSchema }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+
+const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE }, p, round, { earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
+  const isSection = p.mode === 'section';
+  const reachStep = isSection
+    ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
+   converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
+   half-converted block is not done.`
+    : `REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
+   routed/bound/flagged and reachable from real entry points (grep to prove it).`;
+  const gateStep = isSection
+    ? `Run this block's gate and record the real outcome (build: ${GATES.build ?? '(none)'} ; tests scoped
+   to this block, by its \`test_selector:\` line when it has one, else the test gate:
+   ${GATES.test ?? '(none)'}). For gate=green the selector tests must PASS; for
+   gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
+   stageable "done"); for gate=build-only just build green. ${ACC_SUITE_LINE} If a configured MCP/tool is
+   unavailable here, say so in the file (do not fake it) and return pass=false.`
+    : `Run the FULL gates (GATES above) once and record the real outcome.
+   Re-run the verification method the block names to confirm the feature behaves as specified. When the
+   block names none, that method is the gate and the tests the block adds or changes.
+   ${ACC_SUITE_LINE} If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
+   and return pass=false.`;
+  return `
+You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
+${reviewStatus(round)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
+${ENV}
+BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
+${ROUND_NOTE(round)}
+${TOOLS_LINE}
+
+${SETTLED(p.id, false, false, absent.dismissed)}${absent.dismissed ? '' : `
+OVERRIDE: ${dismissedFile(p.id)} entries are the developer's judgment calls. A dismissed item that
+ACTUALLY breaks one of this block's acceptance criteria, leaves it unreachable, or causes a regression
+OVERRIDES the dismissal: fail acceptance for it and record it in your review file.
+${LEDGER_LINES}`}
+
+${amendmentsSection(p.id, { overridden: 'plan clauses', judged: 'criterion', unexcused: 'that criterion stays UNMET' }, absent.amended)}
+${pulledAcceptance(p, round, pulledReported, absent.pulled)}
+EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
+satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
+${regressionRule(p.id, p.mode, absent.dismissed, absent.pulled)}
+Drop any other concern silently. ${round === CLOSING_ROUND
+    ? `Your file holds no notes or observations.\n${closingBar(p.mode, absent.dismissed)}${recordedEntriesCheck(closingRecorded)}`
+    : 'Your file holds no notes, observations or non-blocking section.'}
+
+SCOPE — this cycle's work is the UNSTAGED diff plus new files:
+  ${DIFF_READ_ORDER}
+  ${PROSE_HUNK_READ}
+  ${ACC_BASELINE_LINE}
+
+PROCEDURE:
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
+   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
+   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
+   locator in your review file. A criterion asserted without one is not met.
+2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed)}
+3. ${reachStep}
+4. ${REGRESSION_STEP}
+5. ${gateStep}
+   ${roundGateRun('acceptance', p.id, round)}
+6. ${riskAuditStep(p.id, riskRounds, round, riskSnapshots, indexTree)}
+7. WRITE ${acceptanceFile(p.id, round)} (create ${LAUNCH_DIR}/ if needed) BEFORE step 8${STEP8_GAP_NOTE(round, absent.pulled)}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the
+   numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
+   regression result, the gate output, the risk-audit result, and each gap (title + file:line + ${FIX_DIRECTION}) —
+   or "All criteria met; every earlier finding closed or declined; reachable; no regression; risk audit
+   clean."
+8. DECIDE. ${indexCheck(indexTree)}
+   • ${passBullet(p, round, `All criteria met, reachable, gate satisfied, every earlier finding closed or declined, risk audit
+     clean, no regression → \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE};
+     return pass=true, staged=true.`, absent.pulled)}
+   • LEGITIMATE NO-OP: if this block genuinely requires NO code change because the accepted baseline
+     already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
+     (nothing to add). Say so in your file.${NO_OP_GAPS(round)}${NO_OP_COMMIT}
+   • ${failBullet(round)}${commitStep(p, round)}
+Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
+Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
+};
+return { __proto__: null, acceptancePrompt, acceptanceSchema, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -2447,81 +2523,14 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 
-const planAcceptance = (p, round, { earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
-  const isSection = p.mode === 'section';
-  const reachStep = isSection
-    ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
-   converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
-   half-converted block is not done.`
-    : `REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
-   routed/bound/flagged and reachable from real entry points (grep to prove it).`;
-  const gateStep = isSection
-    ? `Run this block's gate and record the real outcome (build: ${GATES.build ?? '(none)'} ; tests scoped
-   to this block, by its \`test_selector:\` line when it has one, else the test gate:
-   ${GATES.test ?? '(none)'}). For gate=green the selector tests must PASS; for
-   gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
-   stageable "done"); for gate=build-only just build green. ${ACC_SUITE_LINE} If a configured MCP/tool is
-   unavailable here, say so in the file (do not fake it) and return pass=false.`
-    : `Run the FULL gates (GATES above) once and record the real outcome.
-   Re-run the verification method the block names to confirm the feature behaves as specified. When the
-   block names none, that method is the gate and the tests the block adds or changes.
-   ${ACC_SUITE_LINE} If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
-   and return pass=false.`;
-  return `
-You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-${reviewStatus(round)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
-${ENV}
-BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
-${ROUND_NOTE(round)}
-${TOOLS_LINE}
-
-${SETTLED(p.id, false, false, absent.dismissed)}${absent.dismissed ? '' : `
-OVERRIDE: ${dismissedFile(p.id)} entries are the developer's judgment calls. A dismissed item that
-ACTUALLY breaks one of this block's acceptance criteria, leaves it unreachable, or causes a regression
-OVERRIDES the dismissal: fail acceptance for it and record it in your review file.
-${LEDGER_LINES}`}
-
-${amendmentsSection(p.id, { overridden: 'plan clauses', judged: 'criterion', unexcused: 'that criterion stays UNMET' }, absent.amended)}
-${pulledAcceptance(p, round, pulledReported, absent.pulled)}
-EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
-satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
-${regressionRule(p.id, p.mode, absent.dismissed, absent.pulled)}
-Drop any other concern silently. ${round === CLOSING_ROUND
-    ? `Your file holds no notes or observations.\n${closingBar(p.mode, absent.dismissed)}${recordedEntriesCheck(closingRecorded)}`
-    : 'Your file holds no notes, observations or non-blocking section.'}
-
-SCOPE — this cycle's work is the UNSTAGED diff plus new files:
-  ${DIFF_READ_ORDER}
-  ${PROSE_HUNK_READ}
-  ${ACC_BASELINE_LINE}
-
-PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
-2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed)}
-3. ${reachStep}
-4. ${REGRESSION_STEP}
-5. ${gateStep}
-   ${roundGateRun('acceptance', p.id, round)}
-6. ${riskAuditStep(p.id, riskRounds, round, riskSnapshots, indexTree)}
-7. WRITE ${acceptanceFile(p.id, round)} (create ${LAUNCH_DIR}/ if needed) BEFORE step 8${STEP8_GAP_NOTE(round, absent.pulled)}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the
-   numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
-   regression result, the gate output, the risk-audit result, and each gap (title + file:line + ${FIX_DIRECTION}) —
-   or "All criteria met; every earlier finding closed or declined; reachable; no regression; risk audit
-   clean."
-8. DECIDE. ${indexCheck(indexTree)}
-   • ${passBullet(p, round, `All criteria met, reachable, gate satisfied, every earlier finding closed or declined, risk audit
-     clean, no regression → \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE};
-     return pass=true, staged=true.`, absent.pulled)}
-   • LEGITIMATE NO-OP: if this block genuinely requires NO code change because the accepted baseline
-     already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
-     (nothing to add). Say so in your file.${NO_OP_GAPS(round)}${NO_OP_COMMIT}
-   • ${failBullet(round)}${commitStep(p, round)}
-Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
-Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
-};
+const planAcceptance = (p, round, site) => planAcceptancePrompt({
+  GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE,
+  ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION,
+  regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet,
+  ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT,
+  commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT,
+  WROTE_NOTE,
+}, p, round, site);
 
 const ACCEPTANCE_FRAME = { feature: planAcceptance, section: planAcceptance, fix: fixAcceptance };
 

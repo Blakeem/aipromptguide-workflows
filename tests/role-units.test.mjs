@@ -23,7 +23,7 @@ import { QUALITY_SCHEMA, qualityPrompt } from '../workflows/develop/src/roles/qu
 import { SWEEP_SCHEMA, sweepPrompt } from '../workflows/develop/src/roles/sweep-agent.mjs';
 import { parkSchema, parkPrompt } from '../workflows/develop/src/roles/park-agent.mjs';
 import { developSchema, developPrompt, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } from '../workflows/develop/src/roles/developer.mjs';
-import { acceptanceSchema, acceptancePrompt } from '../workflows/develop/src/roles/acceptance-verifier.mjs';
+import { acceptanceSchema, acceptancePrompt, planAcceptancePrompt } from '../workflows/develop/src/roles/acceptance-verifier.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
@@ -758,6 +758,46 @@ const ACCEPTANCE_ROLE = {
   name: 'acceptance verifier', record: ACCEPTANCE_INPUT,
   renders: (r) => ACCEPTANCE_CASES.map((c) => acceptancePrompt(r, c.p, c.round, c.site)),
 };
+// The plan acceptance record holds the names its entry wrapper passes. The frame renders each mode, a later round and the
+// closing round, a DISMISSED file present and absent, and the gates with a test and without one. `absent.pulled` differs
+// from `absent.dismissed` in every case, so a frame that hands a function the wrong one renders another text.
+const PLAN_ACCEPTANCE_INPUT = {
+  GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, REPO: 'E:/repo', LAUNCH_DIR: DEV_LAUNCH_DIR, blockRef: (p) => `BLOCK-REF ${p.id}`,
+  acceptanceFile: (id, r) => formatAddress(DEV_LAUNCH_DIR, `acceptance-review-${id}-r${r}.md`),
+  dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`),
+  SETTLED: (id, canContest, originLedgers = false, dismissedAbsent = false) => `SETTLED ${id} ${canContest} ${originLedgers} ${dismissedAbsent}`,
+  ENV: 'ENV-TEXT', roundGateRun: (role, id, round) => `ROUND-GATE-RUN ${role} ${id} r${round}`, ACC_SUITE_LINE: 'ACC-SUITE-LINE',
+  ACC_BASELINE_LINE: 'ACC-BASELINE-LINE', DIFF_READ_ORDER: 'DIFF-READ-ORDER', PROSE_HUNK_READ: 'PROSE-HUNK-READ', CLOSING_ROUND: 4,
+  ROUND_NOTE: (round, dir = DEV_LAUNCH_DIR) => `ROUND-NOTE ${round} ${dir}`, TOOLS_LINE: 'TOOLS-LINE', FIX_DIRECTION: 'FIX-DIRECTION',
+  regressionRule: (id, mode, dismissedAbsent, pulledNone) => `REGRESSION-RULE ${id} ${mode} ${dismissedAbsent} ${pulledNone}`,
+  REGRESSION_STEP: 'REGRESSION-STEP',
+  earlierFindingsStep: (p, earlierReviews, dismissedAbsent) => `EARLIER-FINDINGS ${p.id} ${earlierReviews.join(' ')} ${dismissedAbsent}`,
+  riskAuditStep: (id, riskRounds, round, riskSnapshots, indexTree) =>
+    `RISK-AUDIT ${id} ${riskRounds.join(',')} r${round} ${JSON.stringify(riskSnapshots)} ${indexTree}`,
+  LEDGER_LINES: 'LEDGER-LINES',
+  amendmentsSection: (id, { overridden, judged, unexcused, origin = false }, amendedAbsent = false) =>
+    `AMENDMENTS ${id} ${overridden}/${judged}/${unexcused}/${origin} ${amendedAbsent}`,
+  failBullet: (round) => `FAIL-BULLET r${round}`, ADD_NOTE: ' ADD-NOTE', indexCheck: (indexTree) => `INDEX-CHECK ${indexTree}`,
+  closingBar: (mode, dismissedAbsent) => `CLOSING-BAR ${mode} ${dismissedAbsent}`,
+  recordedEntriesCheck: (recorded) => ` RECORDED-CHECK ${JSON.stringify(recorded)}`,
+  passBullet: (p, round, own, pulledNone) => `PASS-BULLET ${p.id} r${round} ${pulledNone} ${own}`,
+  STEP8_GAP_NOTE: (round, pulledNone) => ` STEP8-GAP r${round} ${pulledNone}`, NO_OP_GAPS: (round) => ` NO-OP-GAPS r${round}`,
+  NO_OP_COMMIT: ' NO-OP-COMMIT', commitStep: (p, round) => `\nCOMMIT-STEP ${p.id} r${round}`,
+  pulledAcceptance: (p, round, reported, none = false) => `PULLED-ACCEPTANCE ${p.id} r${round} ${reported.join(' ')} ${none}`,
+  PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round) => `REVIEW-STATUS r${round}`,
+  ACCEPTANCE_CHECK_RULE: 'ACCEPTANCE-CHECK-RULE', REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE', WROTE_NOTE,
+};
+const PLAN_ACCEPTANCE_CASES = ['feature', 'section'].flatMap((mode) => [2, PLAN_ACCEPTANCE_INPUT.CLOSING_ROUND].flatMap((round) => [
+  { dismissed: false, amended: false, pulled: true },
+  { dismissed: true, amended: true, pulled: false },
+].flatMap((absent) => [PLAN_ACCEPTANCE_INPUT.GATES, { build: 'BUILD-CMD' }].map((GATES) => ({
+  p: { id: `blk-${mode}`, mode, gate: 'green' }, round, values: { GATES },
+  site: { earlierReviews: ['REVIEW-1'], riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
+})))));
+const PLAN_ACCEPTANCE_ROLE = {
+  name: 'plan acceptance frame', record: PLAN_ACCEPTANCE_INPUT,
+  renders: (r) => PLAN_ACCEPTANCE_CASES.map((c) => planAcceptancePrompt(withBranch(r, c.values), c.p, c.round, c.site)),
+};
 const DEVELOP_ROLES = [
   {
     name: 'quality reviewer', record: QUALITY_INPUT,
@@ -777,6 +817,7 @@ const DEVELOP_ROLES = [
     renders: (r) => DEVELOPER_CASES.map((c) => developPrompt(withBranch(r, c.values), c.p, c.round, c.reviewPath, c.site)),
   },
   ACCEPTANCE_ROLE,
+  PLAN_ACCEPTANCE_ROLE,
   ...DEV_FRAMES,
 ];
 
@@ -926,6 +967,23 @@ section('acceptance-verifier.mjs: acceptancePrompt');
     'each call hands its frame the twelve call values in their order, a default for each one the site leaves out');
   ok(ACCEPTANCE_CASES.every((c, i) => !c.site?.absent === renders[i].endsWith(`"absent":${JSON.stringify(ACCEPTANCE_INPUT.NOTHING_ABSENT)}}`)),
     'a call with no absent hands its frame NOTHING_ABSENT of its record, and a call with one hands that one');
+}
+
+section('acceptance-verifier.mjs: planAcceptancePrompt');
+{
+  const renders = PLAN_ACCEPTANCE_ROLE.renders(PLAN_ACCEPTANCE_INPUT);
+  const each = (has) => PLAN_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
+  ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. LAUNCH-REPLACE-NOTE ${WROTE_NOTE} It holds the\n`)),
+    'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
+  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed}\n`)),
+    'the earlier-findings step gets the block, the earlier reviews and whether the DISMISSED file is absent');
+  ok(each((text, c) => text.includes(`\n6. RISK-AUDIT ${c.p.id} 1,2 r${c.round} {"1":"SNAP-1"} INDEX-TREE\n`)),
+    'the risk audit step gets the block id, the risk rounds, the round, the snapshots and the index tree');
+  ok(each((text, c) => {
+    const isSection = c.p.mode === 'section';
+    return text.includes('half-converted block is not done') === isSection && text.includes('Run the FULL gates (GATES above)') === !isSection
+      && text.includes('TEST-CMD') === (isSection && Boolean(c.values.GATES.test)) && text.includes('(none)') === (isSection && !c.values.GATES.test);
+  }), 'a section block takes the section reachability step and the scoped gate step, which names the test gate or (none), and a feature block the full gates');
 }
 
 section('develop role units: schemas');
