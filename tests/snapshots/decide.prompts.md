@@ -11,11 +11,11 @@ this file is stale.
 | investigate i | 2 | 1 | 8608 | every challenger contributes |
 | investigate i | 3 | 1 | 8660 | every challenger contributes |
 | decide | 1 | 1 | 9209 | every challenger contributes |
-| review | 1 | 1 | 9000 | every challenger contributes |
+| review | 1 | 1 | 9081 | every challenger contributes |
 | decide | 2 | 1 | 9105 | a challenger contributes nothing |
-| review | 2 | 1 | 8896 | a challenger contributes nothing |
+| review | 2 | 1 | 8977 | a challenger contributes nothing |
 | decide | 3 | 1 | 9053 | one investigator |
-| review | 3 | 1 | 8838 | one investigator |
+| review | 3 | 1 | 8919 | one investigator |
 
 ## investigate i1 · variant 1 · schema 1
 
@@ -675,8 +675,9 @@ PROCEDURE:
    `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
-   `## Flip check` in E:/flow/runs/flow/launch-1/decision.md and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
+5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+   build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
+   and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
    it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
    on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
    larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
@@ -1001,8 +1002,9 @@ PROCEDURE:
    `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
-   `## Flip check` in E:/flow/runs/flow/launch-1/decision.md and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
+5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+   build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
+   and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
    it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
    on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
    larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
@@ -1325,8 +1327,9 @@ PROCEDURE:
    `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
-   `## Flip check` in E:/flow/runs/flow/launch-1/decision.md and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
+5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+   build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
+   and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
    it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
    on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
    larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,

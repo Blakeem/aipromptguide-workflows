@@ -4104,7 +4104,7 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
   };
   const best = 'with the change that has the best long-term result: correct, simple, maintainable and consistent with the repo. Leave a change that another block of the plan owns to that block.';
   const takenRules = 'An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block\'s developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block\'s branch or is not built yet.';
-  const closedRule = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported.';
+  const closedRule = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.';
   const triageRule = 'An entry\'s **Triage:** line, when it has one, holds the user\'s decision on that entry. It settles each choice the entry\'s **Fix:** line leaves open, and it wins where the two differ.';
   const fixScope = `Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. ${triageRule} Change nothing on behalf of an entry that is not ACTIONABLE, in any zone. ${takenRules} ${closedRule} ${scopeLine.fix}`;
   const buildLine = {
@@ -4162,7 +4162,9 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
           `${where}: the developer leaves a held parked-with entry untouched`);
         ok(dev.includes(closedRule) && acc.includes(closedRule) && dev.includes('For EACH ACTIONABLE entry that is not closed, read the CURRENT code'),
           `${where}: the developer and acceptance both skip an entry whose status reads fixed or stale`);
-        ok(acc.includes(takenRules) && acc.includes('or that it carries a "- pulled:" line or a line that starts with "**Parked with:**": an'),
+        ok(acc.includes('or that its `- status:` reads fixed or stale: an ACTIONABLE entry reported SKIPPED is an issue left open'),
+          `${where}: fix acceptance step 3 counts no SKIPPED result for a closed entry as a gap`);
+        ok(acc.includes(takenRules) && acc.includes('or that it carries a "- pulled:" line or a line that starts with "**Parked with:**", or that its'),
           `${where}: fix acceptance counts a parked-with entry as not ACTIONABLE, and confirms it was reported SKIPPED`);
         ok(acc.includes(triageRule), `${where}: fix acceptance reads an entry's Triage line as the user's decision`);
       }

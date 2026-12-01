@@ -751,7 +751,8 @@ The roles:
   regression its own self-review finds it always fixes or escalates. The review file holds no notes
   section. In fix mode, an ACTIONABLE entry the developer did not report is an open gap, as one it
   reported SKIPPED is, in every round and in the closing bar. An entry whose `- status:` is `fixed` or
-  `stale` is no gap unreported, since an earlier run closed it and a report would rewrite its status. For
+  `stale` is no gap unreported, since an earlier run closed it and a report would rewrite its status. A
+  SKIPPED report of such an entry is no gap either. For
   a pass, the engine renders the ids of the members' entries the developer did not report. A single fix
   block's acceptance reads the block to find them, since the engine never parses a block. A FAILED
   report is no gap by itself, since that entry syncs `needs-attention` and goes back to the user. In fix
@@ -1224,8 +1225,8 @@ dwfb builds into `develop-cycle.mjs`).
   changed anything, which the first acceptance of a launch confirms, §5) and `earlier_files` (true
   when the block's `DISMISSED-<id>.md` or `AMENDED-<id>.md` existed before it wrote. Only `false`
   there, with no round, round 1 included, appending to a file, lets the blind review, acceptance and
-  park (and, for DISMISSED, each later developer round) say that file does not exist in place of a read
-  step, and an absent DISMISSED file
+  park say that file does not exist in place of a read step. Each later developer round does the same
+  for DISMISSED and leaves out its AMENDED read step, and an absent DISMISSED file
   also drops every acceptance rule that judges its lines. Any other value keeps every read step and
   rule. Under `proactive`, a round-1 `pulled_results` of `[]` does the same for
   `PULLED-<id>.md`. Neither counts from a round 1 that reported `plan_obtained=false` or

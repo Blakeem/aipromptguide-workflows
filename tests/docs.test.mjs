@@ -136,6 +136,8 @@ section('a gap travels as an id\'d Coverage-notes entry, and the gap-fill gather
   ok(prompt('curate:r2').includes('### [gap-r2-<n>]'), 'and a later round numbers its new gaps under its own round');
   ok(prompt('curate:r2').replace(/\s+/g, ' ').includes('A gap that a newer capture fills is closed: drop its entry from Coverage notes.'),
     'a filled gap drops its Coverage-notes entry, so the next curator reads no closed gap as open');
+  ok(prompt('curate:r2').replace(/\s+/g, ' ').includes('A recapture whose source the RECAPTURE CHECK could not reach is not yet filled: keep its entry under its id with that note, and do not return it, since a new gather cannot settle the check.'),
+    'an unchecked recapture keeps its entry and is not returned, so a later round checks it again');
   const g = prompt('gather:r2');
   ok(g.includes('YOUR GAPS: each one is an entry under its id in the Coverage notes of E:/r/runs/t/docs/INDEX.md.'), 'the gap-fill gatherer reads the entries in the index');
   ok(g.includes('  - gap-r1-1 (web): write its captures into E:/r/runs/t/docs/gap-r1-1/\n  - gap-r1-2 (repo): write its captures into E:/r/runs/t/docs/gap-r1-2/\nHOW TO CAPTURE'),

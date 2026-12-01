@@ -1060,7 +1060,7 @@ const sectionDevelop = (p, round, site) => sectionDevelopPrompt({
 const PULLED_ENTRY_RULE = 'An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block\'s developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block\'s branch or is not built yet.';
 // A lone fix block's file lists every entry, closed ones included. Only a pass carries an `issues` filter, and a
 // closed entry reported STALE would sync over its `fixed` status.
-const CLOSED_ENTRY_RULE = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported.';
+const CLOSED_ENTRY_RULE = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.';
 // The backlog triage records the user's decision as a line after the entry's **Fix:** line (guide §10 step 3).
 const TRIAGE_RULE = 'An entry\'s **Triage:** line, when it has one, holds the user\'s decision on that entry. It settles each choice the entry\'s **Fix:** line leaves open, and it wins where the two differ.';
 // A fix frame states the rule for every entry, so a pulled-entry text in a fix prompt leaves it out.

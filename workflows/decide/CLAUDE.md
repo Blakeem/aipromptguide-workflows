@@ -272,7 +272,8 @@ treats the defective part as working or builds on it.
   arithmetic proves, which includes moving a ranked option that fails a must to `## Ruled out` and ranking a
   ruled-out option whose failing must a source disproves. It changes no judgment it cannot prove wrong. An
   edit that moves a ranked option updates every `combines with` and `excludes` rank naming it. When an edit
-  changes rank 1 or rank 2, or a cell, weight or total either one rests on, it redoes `## Flip check`. It
+  changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or build size of
+  either one, or the tie group either one lies in, it redoes `## Flip check`. It
   writes `review.md`: `## Defects` (each defect it showed, with the option id, its failure and the fix it
   would take when one is within reach), `## Edits` (one line per edit: the section, the text before and after,
   and the evidence) and `## Flags` (each score or order it would judge differently with no proven error, each

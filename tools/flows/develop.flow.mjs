@@ -230,6 +230,18 @@ export default {
       respond: GREEN_RUN,
     },
     {
+      // Puts the feature-block acceptance prompt that judges a pulled entry under the triage rule in the prompt
+      // snapshot, since the scenario above pulls nothing. Adds no node or edge.
+      name: 'a proactive feature block accepts with a pulled entry',
+      when: 'changePolicy is proactive and a feature block fixes a pulled entry and accepts',
+      args: { ...base, changePolicy: 'proactive', plans: [BLOCKS[0]] },
+      respond: {
+        ...GREEN_RUN,
+        develop: { ...DEV_OK, pulled_results: [{ issue_id: `${PULLED_FILE_ID}-1`, status: 'FIXED' }] },
+        acceptance: { ...ACC_PASS, pulled_checks: [{ issue_id: `${PULLED_FILE_ID}-1`, actually_fixed: true }] },
+      },
+    },
+    {
       // A sweep that RAN AND DIED. `out.status` is still `done (all blocks staged)` — only the sweep entry in
       // `failed` says the goal-coverage check is missing — so this path exists in the map on this scenario alone.
       name: 'the final sweep dies',
@@ -271,6 +283,14 @@ export default {
       when: 'acceptance finds gaps',
       args: base,
       respond: { ...GREEN_RUN, acceptance: firstRound(ACC_FAIL, ACC_PASS) },
+    },
+    {
+      // Puts the round-2 developer prompt that reads the AMENDED file in the prompt snapshot, since DEV_OK
+      // leaves that file absent. Adds no node or edge.
+      name: 'a later round reads the amendments',
+      when: 'the round-1 developer appends an amendment and acceptance finds gaps, then passes',
+      args: { ...base, plans: [BLOCKS[0]] },
+      respond: { ...GREEN_RUN, develop: firstRound({ ...DEV_OK, plan_amendments: 1 }, DEV_OK), acceptance: firstRound(ACC_FAIL, ACC_PASS) },
     },
     {
       // The develop -> acceptance edge: a later round whose developer judged every change low risk skips the
@@ -371,7 +391,8 @@ export default {
       respond: {
         develop: devFix([{ issue_id: 'i-1', status: 'FIXED' }], { pulled_results: [{ issue_id: `${PULLED_FILE_ID}-1`, status: 'FIXED' }] }),
         quality: CLEAN,
-        acceptance: firstRound({ ...ACC_FIX, pass: false, staged: false, gap_count: 1, pulled_checks: [{ issue_id: `${PULLED_FILE_ID}-1`, actually_fixed: false }] },
+        // A round-1 acceptance with no tree id makes the round-2 acceptance render the no-tree INDEX CHECK.
+        acceptance: firstRound({ ...ACC_FIX, pass: false, staged: false, gap_count: 1, index_tree: '', pulled_checks: [{ issue_id: `${PULLED_FILE_ID}-1`, actually_fixed: false }] },
           { ...ACC_FIX, pulled_checks: [{ issue_id: `${PULLED_FILE_ID}-1`, actually_fixed: true }] }),
         'final-sweep': SWEEP_OK,
       },
@@ -607,6 +628,13 @@ export default {
       when: 'the last round fails and the closing acceptance finds no blocking gap',
       args: { ...base, maxRounds: 1 },
       respond: { ...GREEN_RUN, acceptance: firstRound(ACC_FAIL, { ...ACC_PASS, backlog_entries: 1, backlog_blocks: ['block-a'] }) },
+    },
+    {
+      // Puts the closing developer prompt that reads the AMENDED file in the prompt snapshot. Adds no node or edge.
+      name: 'a closing pass reads the amendments',
+      when: 'the last round appends an amendment and fails, and the closing acceptance finds no blocking gap',
+      args: { ...base, maxRounds: 1, plans: [BLOCKS[0]] },
+      respond: { ...GREEN_RUN, develop: { ...DEV_OK, plan_amendments: 1 }, acceptance: firstRound(ACC_FAIL, ACC_PASS) },
     },
     {
       // The develop-closing -> quality -> acceptance path: a change it judged not low risk gets one blind

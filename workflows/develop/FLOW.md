@@ -151,7 +151,7 @@ flowchart TD
   a1 --> t23
   a1 --> t26
   a2 -.->|"the block gate is never green · +1 more (×2)"| a3
-  a2 -.->|"a block parks and ordered is false · +6 more (×2)"| a4
+  a2 -.->|"a block parks and ordered is false · +7 more (×2)"| a4
   a3 -.->|"the blind review finds defects · +1 more (×2)"| a1
   a3 --> a4
   a3 --> a5
@@ -205,7 +205,7 @@ flowchart TD
 
 | Edge | From | To | Taken when |
 |---|---|---|---|
-| E1 | acceptance | develop | acceptance finds gaps · a block parks and ordered is false · a block parks and ordered is true · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · park could not clear the tree · park reports saved=false beside a commit id · the build is red after parking |
+| E1 | acceptance | develop | acceptance finds gaps · the round-1 developer appends an amendment and acceptance finds gaps, then passes · a block parks and ordered is false · a block parks and ordered is true · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · park could not clear the tree · park reports saved=false beside a commit id · the build is red after parking |
 
 The thick unlabelled edge of each pair above is the next-item advance (the unit boundary).
 
@@ -213,7 +213,7 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 
 | Terminal | Reached when | Source |
 |---|---|---|
-| done (all blocks staged) | every block accepts and the sweep runs · changePolicy is proactive and a feature block accepts · the whole-goal sweep dies · sweep:none on a fully accepted run · the blind review finds defects · acceptance finds gaps · the developer judges every change since the last blind review low risk · the developer appends a line to its DISMISSED ledger and the block accepts · a fix block fixes an issue and accepts · changePolicy is proactive and a fix block fixes an issue and accepts · a fix block whose row carries continues false fixes an issue and accepts · changePolicy is proactive and a fix block whose row carries continues false fixes an issue and a pulled entry and accepts · changePolicy is proactive, a fix block whose row carries continues false reports pulled_results [] in round 1, fixes an issue and accepts · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · a packed pass of two fix blocks fixes its issues and accepts · every issue in a fix block is stale · the last round fails and the closing acceptance finds no blocking gap · the closing pass judges a change not low risk and the closing acceptance finds no blocking gap | derived |
+| done (all blocks staged) | every block accepts and the sweep runs · changePolicy is proactive and a feature block accepts · changePolicy is proactive and a feature block fixes a pulled entry and accepts · the whole-goal sweep dies · sweep:none on a fully accepted run · the blind review finds defects · acceptance finds gaps · the round-1 developer appends an amendment and acceptance finds gaps, then passes · the developer judges every change since the last blind review low risk · the developer appends a line to its DISMISSED ledger and the block accepts · a fix block fixes an issue and accepts · changePolicy is proactive and a fix block fixes an issue and accepts · a fix block whose row carries continues false fixes an issue and accepts · changePolicy is proactive and a fix block whose row carries continues false fixes an issue and a pulled entry and accepts · changePolicy is proactive, a fix block whose row carries continues false reports pulled_results [] in round 1, fixes an issue and accepts · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · a packed pass of two fix blocks fixes its issues and accepts · every issue in a fix block is stale · the last round fails and the closing acceptance finds no blocking gap · the last round appends an amendment and fails, and the closing acceptance finds no blocking gap · the closing pass judges a change not low risk and the closing acceptance finds no blocking gap | derived |
 | partial slice complete (every selected block staged) | runOnly builds a subset of the blocks | derived |
 | nothing to run (no todo blocks) | no block still has status todo | derived |
 | run complete (N block(s) parked) | the block gate is never green · a block parks and ordered is false · the developer hits a user-only blocker in an unordered run · the closing acceptance finds a blocking gap | derived |
@@ -289,6 +289,6 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 
 ## Coverage
 
-104 scenarios · 6/6 roles · 47/48 throw sites · 19/19 halt statuses · 73 terminal states.
+107 scenarios · 6/6 roles · 47/48 throw sites · 19/19 halt statuses · 73 terminal states.
 
 Uncovered throw (line 146): Missing args.launchDir (allowed: launchDirOf's missing-arg branch, in workflows/shared/launch-dir.mjs, which every launch-folder engine imports; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag)

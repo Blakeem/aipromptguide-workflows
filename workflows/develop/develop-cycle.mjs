@@ -1426,8 +1426,8 @@ ${claimedStale.map((id) => `     - ${id}`).join('\n') || '     (none reported st
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
 ${reportedSkipped.map((id) => `     - ${id}`).join('\n') || '     (none reported skipped)'}
-   Confirm each one's \`- decision:\` is genuinely not ACTIONABLE, or that it carries a "- pulled:" line or a line that starts with "**Parked with:**": an
-   ACTIONABLE entry reported SKIPPED is an issue left open, and it fails acceptance.
+   Confirm each one's \`- decision:\` is genuinely not ACTIONABLE, or that it carries a "- pulled:" line or a line that starts with "**Parked with:**", or that its
+   \`- status:\` reads fixed or stale: an ACTIONABLE entry reported SKIPPED is an issue left open, and it fails acceptance.
    The developer reports these issues FAILED, each a fix it reverted or could not make:
 ${reportedFailed.map((id) => `     - ${id}`).join('\n') || '     (none reported failed)'}
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
@@ -2523,7 +2523,7 @@ const sectionDevelop = (p, round, site) => sectionDevelopPrompt({
 const PULLED_ENTRY_RULE = 'An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block\'s developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block\'s branch or is not built yet.';
 // A lone fix block's file lists every entry, closed ones included. Only a pass carries an `issues` filter, and a
 // closed entry reported STALE would sync over its `fixed` status.
-const CLOSED_ENTRY_RULE = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported.';
+const CLOSED_ENTRY_RULE = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.';
 // The backlog triage records the user's decision as a line after the entry's **Fix:** line (guide §10 step 3).
 const TRIAGE_RULE = 'An entry\'s **Triage:** line, when it has one, holds the user\'s decision on that entry. It settles each choice the entry\'s **Fix:** line leaves open, and it wins where the two differ.';
 // A fix frame states the rule for every entry, so a pulled-entry text in a fix prompt leaves it out.

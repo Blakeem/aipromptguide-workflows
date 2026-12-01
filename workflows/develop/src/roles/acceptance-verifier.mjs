@@ -253,8 +253,8 @@ ${claimedStale.map((id) => `     - ${id}`).join('\n') || '     (none reported st
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
 ${reportedSkipped.map((id) => `     - ${id}`).join('\n') || '     (none reported skipped)'}
-   Confirm each one's \`- decision:\` is genuinely not ACTIONABLE, or that it carries a "- pulled:" line or a line that starts with "**Parked with:**": an
-   ACTIONABLE entry reported SKIPPED is an issue left open, and it fails acceptance.
+   Confirm each one's \`- decision:\` is genuinely not ACTIONABLE, or that it carries a "- pulled:" line or a line that starts with "**Parked with:**", or that its
+   \`- status:\` reads fixed or stale: an ACTIONABLE entry reported SKIPPED is an issue left open, and it fails acceptance.
    The developer reports these issues FAILED, each a fix it reverted or could not make:
 ${reportedFailed.map((id) => `     - ${id}`).join('\n') || '     (none reported failed)'}
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE

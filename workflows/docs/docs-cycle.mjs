@@ -347,8 +347,10 @@ ${gapEntry(round)}
    ${INDEX_FILE} on disk when your turn began uses under gap-r${round}- (from 1 when none does).${FIDELITY_N > 0 ? ` A gap the
    FIDELITY SPOT-CHECK adds continues that sequence.` : ''} Keep the id of a gap carried from an earlier round.
    A gap that no newer capture fills stays open: keep its entry under its id and return it again. A gap
-   that a newer capture fills is closed: drop its entry from Coverage notes. List each path the SAFETY
-   CATCH names under Coverage notes, and return foreign_content=true with foreign_paths.
+   that a newer capture fills is closed: drop its entry from Coverage notes. A recapture whose source the
+   RECAPTURE CHECK could not reach is not yet filled: keep its entry under its id with that note, and do
+   not return it, since a new gather cannot settle the check. List each path the SAFETY CATCH names under
+   Coverage notes, and return foreign_content=true with foreign_paths.
 ${FIDELITY_N > 0 ? `6. FIDELITY SPOT-CHECK: LAST, after the index is written. Test on a sample that the files are the
    source's OWN WORDS. ${round > 1 ? `This round,
    pick ONLY from the files this round's gap-fill gatherer captured: the files under the directories named

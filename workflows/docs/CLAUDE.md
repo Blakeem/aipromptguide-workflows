@@ -230,7 +230,9 @@ code, so every role defaults to a fast tier (override via `models`).
   capture recaptures, it compares one substantive passage of the new capture against the source in the
   new capture's own header, and counts the check in `fidelity`. A match deletes the superseded file. A
   failed recapture is deleted, the superseded file stays, and the gap is returned again. An unreachable
-  source keeps both files. The check runs in every round, `fidelitySample: 0` included.
+  source keeps both files and the gap's Coverage-notes entry, and the curator does not return the gap.
+  The curator checks that entry again in any later round or later run into the same folder. The check
+  runs in every round, `fidelitySample: 0` included.
 - **The curator is the checker.** Cross-source inconsistencies (version mismatches, contradictions) and
   coverage gaps are found by the one agent that reads everything — no separate verifier re-reading the
   same files (#4).

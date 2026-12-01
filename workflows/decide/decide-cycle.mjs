@@ -449,8 +449,9 @@ PROCEDURE:
    \`## Matrix\` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every \`combines with\` and \`excludes\` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
-   \`## Flip check\` in ${DECISION_FILE} and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
+5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+   build size of either one, or the tie group either one lies in, redo \`## Flip check\` in ${DECISION_FILE}
+   and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
 ${formatWriteStep(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 It holds these sections, in this order:
 - \`## Defects\`: each defect step 1 showed, with the option id, its failure and the fix it would take

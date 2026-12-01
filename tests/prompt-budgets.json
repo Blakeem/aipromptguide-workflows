@@ -14,20 +14,20 @@
     "investigate i1": 5600,
     "investigate i": 8660,
     "decide": 9209,
-    "review": 9000
+    "review": 9081
   },
   "develop": {
-    "develop": 49323,
+    "develop": 49369,
     "quality": 9921,
-    "acceptance": 25780,
+    "acceptance": 25872,
     "final-sweep": 5783,
-    "develop-closing": 36556,
+    "develop-closing": 36577,
     "park": 11349
   },
   "docs": {
     "gather": 3045,
     "scrub": 1416,
-    "curate": 7072
+    "curate": 7268
   },
   "investigate": {
     "criteria-critic": 1961,
