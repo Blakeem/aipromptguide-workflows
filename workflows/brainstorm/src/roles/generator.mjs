@@ -1,6 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
+import { REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The generator role: its return schema and its prompt builder, which reads only its input record and its lens.
+// The generator role: its return schema and its prompt builder, which reads only its input record, its lens and the hand-off unit's exports.
 // The entry path, the one-line summary and the relay answer. The variation itself lives in the file (#8).
 export const GENERATE_SCHEMA = {
   type: 'object',
@@ -13,7 +14,7 @@ export const GENERATE_SCHEMA = {
 };
 
 // Divergent and fully committed: one generator writes one folder and reviews nothing.
-export const generatePrompt = ({ KIND, BRIEF_REF, REFERENCES, REPO, TARGET, CONSTRAINTS, FORMAT, lensDir, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
+export const generatePrompt = ({ KIND, BRIEF_REF, REFERENCES, REPO, TARGET, CONSTRAINTS, FORMAT, lensDir }, lens) => `
 You are a CREATIVE GENERATOR producing ONE complete ${KIND} through a SINGLE lens. This is DIVERGENT
 ideation: commit FULLY to your lens. Do NOT hedge, compare to other approaches, or water it down toward a
 safe compromise. Other generators take other lenses in parallel and the user will compare and combine,

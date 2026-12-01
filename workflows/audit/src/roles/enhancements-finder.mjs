@@ -1,6 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
+import { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The enhancements finder role: its return schema and its prompt builder, which reads only its input record and its call value.
+// The enhancements finder role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
 // The relay answer, the candidate ids, the candidates file attestation and the clean marker attestation. The candidates live in the candidates file (#8).
 export const FIND_SCHEMA = {
   type: 'object',
@@ -13,7 +14,7 @@ export const FIND_SCHEMA = {
   },
 };
 
-export const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
+export const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV }, lens) => `
 You are an ENHANCEMENT FINDER examining an EXISTING, WORKING system through ONE lens. This is a
 FIND-ONLY pass: you propose, a verifier confirms, and a HUMAN decides. Do NOT modify any file in the
 target repo (the ONLY file you may write is the candidates file or the clean-lens marker described below,

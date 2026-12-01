@@ -270,10 +270,11 @@ Do NOT write any file. Do NOT modify any repo, stage, or commit.
 Return via the schema.`;
 return { __proto__: null, CRITERIA_SCHEMA, criteriaPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/investigator.mjs
-const __dwfb_roles_investigator_mjs_4a4be99d = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+const __dwfb_roles_investigator_mjs_4a4be99d = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+;
 ;
 
-// The investigator role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The investigator role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Two attestations, option ids, counts, one claim, one confidence and one flag. Every finding crosses to the critic through the files (#8).
 
 // Each enum is stated ONCE: the schema advertises it and the harness normalizes against it, so the two
@@ -297,7 +298,7 @@ const INVESTIGATE_SCHEMA = {
   },
 };
 
-const investigatePrompt = ({ ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE_RELAUNCH, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, reviewPath) => `
+const investigatePrompt = ({ ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, DETERMINATION_REPLACE_NOTE }, round, reviewPath) => `
 You are the INVESTIGATOR (round ${round} of at most ${LAST_ROUND}). Find an answer that ALREADY EXISTS and
 meets every criterion. You are SEARCHING, not designing: prefer what is documented, shipped and citable
 over anything you could invent.
@@ -423,9 +424,11 @@ ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema, option_ids included.`;
 return { __proto__: null, CLAIMS, CONFIDENCE, INVESTIGATE_SCHEMA, investigatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/acceptance-critic.mjs
-const __dwfb_roles_acceptance_critic_mjs_5155190a = Object.freeze(Object.defineProperty((() => {
-// The acceptance critic role: its return schema and its prompt builder, which reads only its input record and its call values.
+const __dwfb_roles_acceptance_critic_mjs_5155190a = Object.freeze(Object.defineProperty((() => { const { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The acceptance critic role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // An attestation, option ids, verdict flags and counts. Each ruling crosses to the next investigator through the review file (#8).
+;
+
 const CRITIQUE_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'upheld', 'verified_ids', 'disqualified', 'contests_claim', 'agree', 'needs_user', 'determination_defects', 'reopened'],
@@ -444,7 +447,7 @@ const CRITIQUE_SCHEMA = {
 
 // NON-BLIND on purpose (#3 guards code-regression anchoring, not evidence checking): the critic must see
 // the option and the criteria to verify either. Its job is to break them, not to confirm the investigator.
-const critiquePrompt = ({ ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile, ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, ids, claimKind, det, since) => `
+const critiquePrompt = ({ ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile, ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET }, round, ids, claimKind, det, since) => `
 You are the ACCEPTANCE CRITIC, adversarial and non-blind. Try to BREAK this round's result: an option that
 misses a criterion, a citation that does not say what it is cited for, ${claimKind === 'coverage'
     ? 'and above all a claim that the search is finished when an avenue is still open'
@@ -546,7 +549,7 @@ does not state.
 Return via the schema. Its verified_ids lists the id of EVERY file in ${OPTIONS_DIR}/ whose first line reads
 \`verdict: upheld\` once your own writes are done, earlier rounds and earlier runs included.`;
 return { __proto__: null, CRITIQUE_SCHEMA, critiquePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITERIA_SCHEMA, criteriaPrompt: criteriaPromptOf } = __dwfb_roles_criteria_critic_mjs_4672d943; const { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt: investigatePromptOf } = __dwfb_roles_investigator_mjs_4a4be99d; const { CRITIQUE_SCHEMA, critiquePrompt: critiquePromptOf } = __dwfb_roles_acceptance_critic_mjs_5155190a;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITERIA_SCHEMA, criteriaPrompt: criteriaPromptOf } = __dwfb_roles_criteria_critic_mjs_4672d943; const { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt: investigatePromptOf } = __dwfb_roles_investigator_mjs_4a4be99d; const { CRITIQUE_SCHEMA, critiquePrompt: critiquePromptOf } = __dwfb_roles_acceptance_critic_mjs_5155190a;
 
 ;
 ;
@@ -682,12 +685,12 @@ names the sources checked that leave it unsettled and the source that would sett
 // =============================================================================
 const investigatePrompt = (round, reviewPath) => investigatePromptOf({
   ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION,
-  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE_RELAUNCH, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, DETERMINATION_REPLACE_NOTE,
 }, round, reviewPath);
 
 const critiquePrompt = (round, ids, claimKind, det, since) => critiquePromptOf({
   ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile,
-  ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET,
 }, round, ids, claimKind, det, since);
 
 const criteriaPrompt = () => criteriaPromptOf({ ENV });

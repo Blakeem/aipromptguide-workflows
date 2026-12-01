@@ -1,7 +1,7 @@
 // Each role unit under workflows/refine/src/roles/, workflows/decide/src/roles/, workflows/investigate/src/roles/,
 // workflows/brainstorm/src/roles/, workflows/docs/src/roles/, workflows/audit/src/roles/ and
-// workflows/develop/src/roles/ builds its prompt from its input record alone, so plain Node imports it here and
-// renders each prompt with no engine around it.
+// workflows/develop/src/roles/ builds its prompt from its input record and the exports of the hand-off unit it
+// imports, so plain Node imports it here and renders each prompt with no engine around it.
 import { CRITIC_SCHEMA, criticPrompt } from '../workflows/refine/src/roles/critic.mjs';
 import { EDITOR_SCHEMA, editorPrompt } from '../workflows/refine/src/roles/editor.mjs';
 import { OPEN_SCHEMA, openPrompt } from '../workflows/decide/src/roles/opening-investigator.mjs';
@@ -26,8 +26,7 @@ import { developSchema, developPrompt, featureDevelopPrompt, sectionDevelopPromp
 import { acceptanceSchema, acceptancePrompt, planAcceptancePrompt, fixAcceptancePrompt } from '../workflows/develop/src/roles/acceptance-verifier.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
-  formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
-  READ_FIRST_NOTE,
+  formatAddress, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 } from '../workflows/shared/bus/file-transport.mjs';
 import { section, ok, eq } from './harness.mjs';
 
@@ -35,11 +34,10 @@ const STATE_DIR = 'E:/state/runs/r-refine';
 const SHARED = {
   ENV: 'ENV-TEXT\n', TEXT_KINDS: 'TEXT-KINDS', STATE_DIR, LAUNCH_N: 2,
   NEEDS_USER: formatAddress(STATE_DIR, 'NEEDS-USER.md'), DISMISSED: formatAddress(STATE_DIR, 'DISMISSED-PLAN.md'),
-  WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 };
 const CRITIC_INPUT = {
   ...SHARED, SEVERITY: 'major', VALID_SEVERITY: ['blocking', 'major', 'minor'],
-  critiqueFile: (r) => formatAddress(`${STATE_DIR}/launch-2`, `plan-critique-${r}.md`), formatWriteStepWithFolder, REPLACE_NOTE_REPLAY,
+  critiqueFile: (r) => formatAddress(`${STATE_DIR}/launch-2`, `plan-critique-${r}.md`),
 };
 const EDITOR_INPUT = { ...SHARED, MAX_ROUNDS: 4, PLAN_PATH: 'E:/state/plans/p/plan.md', LIST_CMD: "node 'E:/t/plan-block.mjs' 'E:/state/plans/p/plan.md' --list" };
 
@@ -91,17 +89,16 @@ section('editor.mjs: EDITOR_SCHEMA');
 const LAUNCH_DIR = 'E:/state/runs/r-decide/launch-1';
 const invFile = (k) => formatAddress(`${LAUNCH_DIR}/investigations`, `i${k}.md`);
 const list = (paths) => paths.map((p) => `  - ${p}`).join('\n');
-const NOTES = { REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE };
 const NOTE_TAIL = `${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}`;
 const RULES = { CONTRIBUTION_DEFECT: 'CONTRIBUTION-DEFECT', TIE_RULE: 'TIE-RULE', FLIP_RULE: 'FLIP-RULE' };
 const DECISION_FILE = formatAddress(LAUNCH_DIR, 'decision.md');
 const REVIEW_FILE = formatAddress(LAUNCH_DIR, 'review.md');
-const OPEN_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', invFile, formatWriteStepWithFolder, ...NOTES };
-const CHALLENGE_INPUT = { ENV: 'ENV-TEXT', list, invFile, formatWriteStep, ...NOTES };
-const DECIDE_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', list, ...RULES, DECISION_FILE, formatWriteStep, ...NOTES };
+const OPEN_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', invFile };
+const CHALLENGE_INPUT = { ENV: 'ENV-TEXT', list, invFile };
+const DECIDE_INPUT = { ENV: 'ENV-TEXT', REPO: 'E:/repo', list, ...RULES, DECISION_FILE };
 const REVIEW_INPUT = {
   ENV: 'ENV-TEXT', TESTBED: 'a testbed', list, ...RULES, DECISION_FILE, REVIEW_FILE,
-  SCRIPTS_DIR: formatAddress(LAUNCH_DIR, 'scripts'), formatWriteStep, ...NOTES,
+  SCRIPTS_DIR: formatAddress(LAUNCH_DIR, 'scripts'),
 };
 const TWO_FILES = [invFile(1), invFile(2)];
 const schemaFields = (schema) => ({ required: schema.required, properties: Object.keys(schema.properties) });
@@ -177,15 +174,14 @@ const searchRecord = (priorRounds) => ({
   SEARCHED: formatAddress(INV_STATE_DIR, 'SEARCHED.md'), NEEDS_USER: formatAddress(INV_STATE_DIR, 'NEEDS-USER.md'),
   DETERMINATION: formatAddress(INV_LAUNCH_DIR, 'DETERMINATION.md'), LAUNCH_N: 2,
   ledgerLine: (round, writer) => `r${round} ${writer} LEDGER-LINE`, NEAR_MISS_RULE: 'NEAR-MISS-RULE', NEAR_MISSES_SET: 'NEAR-MISSES-SET',
-  WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 });
 const investigatorRecord = (priorRounds) => ({
   ...searchRecord(priorRounds), LAST_ROUND: priorRounds + 3, STATE_DIR: INV_STATE_DIR,
-  REPLACE_NOTE_RELAUNCH: 'OPTION-REPLACE-NOTE', DETERMINATION_REPLACE_NOTE: 'DETERMINATION-REPLACE-NOTE',
+  DETERMINATION_REPLACE_NOTE: 'DETERMINATION-REPLACE-NOTE',
 });
 const acceptanceCriticRecord = (priorRounds) => ({
   ...searchRecord(priorRounds), reviewFile: (r) => formatAddress(INV_LAUNCH_DIR, `acceptance-review-r${r}.md`),
-  newLines: (round, since) => `NEW-LINES ${since}-${round}`, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY,
+  newLines: (round, since) => `NEW-LINES ${since}-${round}`,
 });
 // The run's first round, a later round and its last round, each with and without a review path.
 const investigatorRenders = (record, priorRounds) => [1, 2, 3].flatMap((k) =>
@@ -225,7 +221,7 @@ section('investigator.mjs: investigatePrompt');
   const text = investigatePrompt(investigatorRecord(0), 1, '');
   ok(text.includes(`\n${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}\nReturn via the schema, option_ids included.`),
     'the last note line holds the three write notes');
-  ok(text.includes('OPTION-REPLACE-NOTE'), 'the prompt sends the option replace note of its record');
+  ok(text.includes(REPLACE_NOTE_RELAUNCH), 'the prompt sends the relaunch note of the hand-off unit for the option files');
   ok(text.includes('DETERMINATION-REPLACE-NOTE'), 'the prompt sends the determination replace note of its record');
   ok(investigatePrompt(investigatorRecord(3), 4, '').includes('This search resumes after round 3'),
     'a resumed first round names the prior rounds');
@@ -256,7 +252,6 @@ const LENS = { id: 'bold', focus: 'bold editorial' };
 const GENERATOR_INPUT = {
   KIND: 'web design', BRIEF_REF: 'BRIEF-REF', REFERENCES: ['E:/refs/a.md'], REPO: 'E:/repo', TARGET: { lang: 'js' },
   CONSTRAINTS: 'CONSTRAINTS-TEXT', FORMAT: 'one HTML file', lensDir: (id) => formatAddress(VAR_DIR, id),
-  REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE,
 };
 // A builder that reads a name its record lacks renders undefined, or throws on a missing array, object or function.
 const renderGenerator = (omitted) => {
@@ -297,13 +292,12 @@ section('generator.mjs: GENERATE_SCHEMA');
 const DOCS_OUT = 'E:/state/runs/r-docs/docs';
 const DOCS_INDEX = formatAddress(DOCS_OUT, 'INDEX.md');
 const KIND_GUIDE = { web: 'WEB-GUIDE', repo: 'REPO-GUIDE', files: 'FILES-GUIDE' };
-const DOCS_NOTES = { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE };
-const GATHERER_INPUT = { ENV: 'ENV-TEXT', TESTBED_ENV: '\nTESTBED-TEXT', KIND_GUIDE, OUT_DIR: DOCS_OUT, ...DOCS_NOTES };
+const GATHERER_INPUT = { ENV: 'ENV-TEXT', TESTBED_ENV: '\nTESTBED-TEXT', KIND_GUIDE, OUT_DIR: DOCS_OUT };
 const GAP_GATHERER_INPUT = { ...GATHERER_INPUT, INDEX_FILE: DOCS_INDEX, SCRUB_RULES: 'SCRUB-RULES' };
 const SCRUBBER_INPUT = {
-  OUT_DIR: DOCS_OUT, VERBATIM_RULE: 'VERBATIM-RULE', WRITE_BOUNDARY: 'WRITE-BOUNDARY', SCRUB_RULES: 'SCRUB-RULES', FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  OUT_DIR: DOCS_OUT, VERBATIM_RULE: 'VERBATIM-RULE', WRITE_BOUNDARY: 'WRITE-BOUNDARY', SCRUB_RULES: 'SCRUB-RULES',
 };
-const CURATOR_INPUT = { ENV: 'ENV-TEXT', TESTBED_ENV: '\nTESTBED-TEXT', OUT_DIR: DOCS_OUT, INDEX_FILE: DOCS_INDEX, FIDELITY_N: 3, ...DOCS_NOTES };
+const CURATOR_INPUT = { ENV: 'ENV-TEXT', TESTBED_ENV: '\nTESTBED-TEXT', OUT_DIR: DOCS_OUT, INDEX_FILE: DOCS_INDEX, FIDELITY_N: 3 };
 const DOCS_SOURCES = [{ id: 'api', kind: 'web', focus: 'the API reference' }, { id: 'repo-docs', kind: 'repo', focus: 'the repo docs' }];
 const DOCS_GAPS = [{ id: 'gap-r1-1', kind: 'web', gapId: 'gap-r1-1' }, { id: 'gap-r1-2', kind: 'files', gapId: 'gap-r1-2' }];
 const NEW_DIRS = [`${DOCS_OUT}/gap-r1-1/ (gap gap-r1-1)`];
@@ -407,10 +401,10 @@ const AUDIT_LENSES = { u1: [auditLens('lens1', { isSet: false })], u2: [auditLen
 const DEFECTS_SHARED = {
   REVIEW_SEV_NAME: 'medium', SEVERITY_SCALE: 'SEVERITY-SCALE', ISSUES_DIR: AUDIT_ISSUES_DIR,
   issueFile: (unitId) => formatAddress(AUDIT_ISSUES_DIR, `${unitId}.md`), findingId: (unit, n, tag = '') => `${unitSlug(unit.id)}-${tag}${n}`,
-  REVIEW_ENV: 'REVIEW-ENV', POLICY_LINE: 'POLICY-LINE', REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
+  REVIEW_ENV: 'REVIEW-ENV', POLICY_LINE: 'POLICY-LINE',
 };
 const DEFECTS_REVIEWER_INPUT = {
-  ...DEFECTS_SHARED, REVIEWS_DIR: AUDIT_REVIEWS_DIR, FIX_DIRECTION: 'FIX-DIRECTION', REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE',
+  ...DEFECTS_SHARED, REVIEWS_DIR: AUDIT_REVIEWS_DIR, FIX_DIRECTION: 'FIX-DIRECTION',
   numberedSteps: (steps) => steps.filter(Boolean).map((s, i) => `${i + 1}. ${s}`).join('\n'),
 };
 const DEFECTS_VERIFIER_INPUT = {
@@ -458,7 +452,7 @@ for (const role of DEFECTS_ROLES) {
 section('defects-reviewer.mjs: reviewPrompt');
 {
   const [clean, later] = DEFECTS_ROLES[0].renders(DEFECTS_REVIEWER_INPUT);
-  ok(clean.includes(`WRITE ${AUDIT_REVIEWS_DIR}/u1.md (create ${AUDIT_REVIEWS_DIR}/ if\nneeded). LAUNCH-REPLACE-NOTE Number your findings slug-u1-1, slug-u1-2 and on`),
+  ok(clean.includes(`WRITE ${AUDIT_REVIEWS_DIR}/u1.md (create ${AUDIT_REVIEWS_DIR}/ if\nneeded). ${REPLACE_NOTE_ATTEMPT} Number your findings slug-u1-1, slug-u1-2 and on`),
     'the review file step names the file, its folder, the launch note and the first two ids');
   ok(later.includes('Number your findings slug-u2-b1, slug-u2-b2 and on'), 'a lens tag sits in the finding ids');
   ok(!clean.includes(`if\nneeded). ${REPLACE_NOTE_RELAUNCH}`), 'the review file step, which writes in the launch folder, sends no relaunch note');
@@ -531,11 +525,11 @@ const ENHANCE_SHARED = {
   MIN_IMPACT_NAME: 'moderate', numberedSteps: DEFECTS_REVIEWER_INPUT.numberedSteps, PROPOSALS_DIR: AUDIT_PROPOSALS_DIR,
   proposalFile: (lensId) => formatAddress(AUDIT_PROPOSALS_DIR, `${lensId}.md`),
   candidatesFile: (lensId) => formatAddress(AUDIT_CANDIDATES_DIR, `${lensId}.md`),
-  ENHANCE_ENV: 'ENHANCE-ENV', REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
+  ENHANCE_ENV: 'ENHANCE-ENV',
 };
 const FINDER_INPUT = {
   ...ENHANCE_SHARED, CATEGORIES: ['efficiency', 'simplification'], CANDIDATES_DIR: AUDIT_CANDIDATES_DIR,
-  candidatePrefix: (lensId) => `pfx-${lensId}-`, REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE',
+  candidatePrefix: (lensId) => `pfx-${lensId}-`,
 };
 const ENHANCE_LENSES = [{ id: 'speed', focus: 'speed focus', criteria: 'SPEED-CRITERIA' }, { id: 'removal', focus: 'removal focus', criteria: '' }];
 const ENHANCE_UNITS = [
@@ -559,7 +553,7 @@ for (const role of ENHANCE_ROLES) {
 section('enhancements-finder.mjs: findPrompt');
 {
   const [criteria, plain] = ENHANCE_ROLES[0].renders(FINDER_INPUT);
-  ok(criteria.includes(`WRITE the file ${AUDIT_CANDIDATES_DIR}/speed.md (create\n${AUDIT_CANDIDATES_DIR}/ if needed). LAUNCH-REPLACE-NOTE The verifier`),
+  ok(criteria.includes(`WRITE the file ${AUDIT_CANDIDATES_DIR}/speed.md (create\n${AUDIT_CANDIDATES_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} The verifier`),
     'the candidates step names the file, its folder and the launch note');
   ok(!criteria.includes(`if needed). ${REPLACE_NOTE_RELAUNCH} The verifier`), 'the candidates step, which writes in the launch folder, sends no relaunch note');
   ok(criteria.includes(`WRITE the file ${AUDIT_PROPOSALS_DIR}/speed.md\n(create ${AUDIT_PROPOSALS_DIR}/ if needed). ${REPLACE_NOTE_RELAUNCH} Write EXACTLY this content`),
@@ -621,13 +615,12 @@ const QUALITY_INPUT = {
   SETTLED: (id, canContest, originLedgers = false, dismissedAbsent = false) => `SETTLED ${id} ${canContest} ${originLedgers} ${dismissedAbsent}`,
   DIFF_READ_ORDER: 'DIFF-READ-ORDER', ROUND_NOTE: (round, dir) => `ROUND-NOTE ${round} ${dir}`, TOOLS_LINE: 'TOOLS-LINE',
   SEVERITY_SCALE: 'SEVERITY-SCALE', FIX_DIRECTION: 'FIX-DIRECTION', REACH: 'REACH-STEP', CHECKLIST: 'CHECKLIST-TEXT',
-  REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE', WROTE_NOTE,
 };
 const SWEEP_INPUT = {
   COMMIT: true, STATE_DIR: DEV_STATE_DIR, LAUNCH_DIR: DEV_LAUNCH_DIR, PLAN_FILES: ['E:/state/plans/a/plan.md', 'E:/state/plans/b/plan.md'],
   DECISIONS: formatAddress(DEV_STATE_DIR, 'DECISIONS.md'), SWEEP_FILE: DEV_SWEEP_FILE, RETIRED_LINES: 'RETIRED-LINES',
   RETIRED_AMENDMENTS: 'RETIRED-AMENDMENTS', ENV: 'ENV-TEXT', GATE_RUN: (name) => `GATE-RUN ${name}`, FIX_DIRECTION: 'FIX-DIRECTION',
-  spotCheckStep: (commits) => `SPOT-CHECK ${commits.map((c) => c.sha).join(' ')}`, REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE', WROTE_NOTE,
+  spotCheckStep: (commits) => `SPOT-CHECK ${commits.map((c) => c.sha).join(' ')}`,
 };
 const DEV_BACKLOG_DIR = 'E:/state/backlog/proj';
 const PARK_INPUT = {
@@ -645,7 +638,7 @@ const PARK_INPUT = {
   parkWhat: (p, { escalated, userOnly, kind, haltText, closingRecorded, lastReviewPath }) =>
     `PARK-WHAT ${p.id} ${escalated} ${userOnly} ${kind} ${haltText} ${closingRecorded.join(' ')} ${lastReviewPath}`,
   parkBuildable: (p) => p.gate !== 'red-baseline', unbuildableWhy: (p) => `UNBUILDABLE ${p.gate}`, originOf: (p) => `ORIGIN ${p.id}`,
-  unreportedPulled: (known) => `UNREPORTED ${known.join(' ')}`, REPLACE_NOTE_RELAUNCH, WROTE_NOTE,
+  unreportedPulled: (known) => `UNREPORTED ${known.join(' ')}`,
 };
 // A feature block, a pass of a red-baseline block, a fix block that continues parked work and one that does not.
 const PARK_BLOCKS = [
@@ -785,7 +778,7 @@ const PLAN_ACCEPTANCE_INPUT = {
   NO_OP_COMMIT: ' NO-OP-COMMIT', commitStep: (p, round) => `\nCOMMIT-STEP ${p.id} r${round}`,
   pulledAcceptance: (p, round, reported, none = false) => `PULLED-ACCEPTANCE ${p.id} r${round} ${reported.join(' ')} ${none}`,
   PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round) => `REVIEW-STATUS r${round}`,
-  ACCEPTANCE_CHECK_RULE: 'ACCEPTANCE-CHECK-RULE', REPLACE_NOTE_ATTEMPT: 'LAUNCH-REPLACE-NOTE', WROTE_NOTE,
+  ACCEPTANCE_CHECK_RULE: 'ACCEPTANCE-CHECK-RULE',
 };
 const PLAN_ACCEPTANCE_CASES = ['feature', 'section'].flatMap((mode) => [2, PLAN_ACCEPTANCE_INPUT.CLOSING_ROUND].flatMap((round) => [
   { dismissed: false, amended: false, pulled: true },
@@ -872,7 +865,7 @@ section('quality-reviewer.mjs: qualityPrompt');
   const renders = DEVELOP_ROLES[0].renders(QUALITY_INPUT);
   const [committedFull, stagedBare] = [renders[0], renders[7]];
   const reviewFile = `${DEV_QUALITY_DIR}/quality-review-blk-a-r2.md`;
-  ok(renders.every((text) => text.includes(`WRITE your findings to ${reviewFile} (create ${DEV_QUALITY_DIR}/ if needed). LAUNCH-REPLACE-NOTE ${WROTE_NOTE}\nGroup them`)),
+  ok(renders.every((text) => text.includes(`WRITE your findings to ${reviewFile} (create ${DEV_QUALITY_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE}\nGroup them`)),
     'the write step names the review file, its folder, the launch note and the wrote note in every branch');
   ok(committedFull.includes(`read only ${DEV_GATE_DIR}/DISMISSED-blk-a.md there. At`) && committedFull.includes('\nSETTLED blk-a true false false\n')
     && stagedBare.includes('read no file there. At') && stagedBare.includes('\nSETTLED blk-a true false true\n'),
@@ -890,7 +883,7 @@ section('quality-reviewer.mjs: qualityPrompt');
 section('sweep-agent.mjs: sweepPrompt');
 {
   const [committed, staged] = DEVELOP_ROLES[1].renders(SWEEP_INPUT);
-  ok([committed, staged].every((text) => text.includes(`4. WRITE ${DEV_SWEEP_FILE} (create ${DEV_LAUNCH_DIR}/ if needed). LAUNCH-REPLACE-NOTE ${WROTE_NOTE} It holds`)),
+  ok([committed, staged].every((text) => text.includes(`4. WRITE ${DEV_SWEEP_FILE} (create ${DEV_LAUNCH_DIR}/ if needed). ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds`)),
     'step 4 names the sweep file, the launch folder, the launch note and the wrote note in every branch');
   ok(committed.includes('its work is COMMITTED. Verify') && committed.includes("every file in this launch's commits")
     && staged.includes('its work is STAGED. Verify') && staged.includes('every file in the staged diff'), 'COMMIT picks committed or staged work');
@@ -1010,7 +1003,7 @@ section('acceptance-verifier.mjs: planAcceptancePrompt');
 {
   const renders = PLAN_ACCEPTANCE_ROLE.renders(PLAN_ACCEPTANCE_INPUT);
   const each = (has) => PLAN_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
-  ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. LAUNCH-REPLACE-NOTE ${WROTE_NOTE} It holds the\n`)),
+  ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the\n`)),
     'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
   ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed}\n`)),
     'the earlier-findings step gets the block, the earlier reviews and whether the DISMISSED file is absent');
@@ -1027,7 +1020,7 @@ section('acceptance-verifier.mjs: fixAcceptancePrompt');
 {
   const renders = FIX_ACCEPTANCE_ROLE.renders(FIX_ACCEPTANCE_INPUT);
   const each = (has) => FIX_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
-  ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. LAUNCH-REPLACE-NOTE ${WROTE_NOTE} It holds the\n`)),
+  ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the\n`)),
     'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
   const listed = (ids, none) => ids.map((id) => `     - ${id}`).join('\n') || `     (${none})`;
   const lists = [

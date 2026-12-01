@@ -15,7 +15,7 @@ import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
-import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { CRITERIA_SCHEMA, criteriaPrompt as criteriaPromptOf } from './roles/criteria-critic.mjs';
 import { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt as investigatePromptOf } from './roles/investigator.mjs';
@@ -143,12 +143,12 @@ names the sources checked that leave it unsettled and the source that would sett
 // =============================================================================
 const investigatePrompt = (round, reviewPath) => investigatePromptOf({
   ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION,
-  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE_RELAUNCH, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, DETERMINATION_REPLACE_NOTE,
 }, round, reviewPath);
 
 const critiquePrompt = (round, ids, claimKind, det, since) => critiquePromptOf({
   ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile,
-  ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET,
 }, round, ids, claimKind, det, since);
 
 const criteriaPrompt = () => criteriaPromptOf({ ENV });

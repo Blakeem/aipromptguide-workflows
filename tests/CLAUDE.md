@@ -244,9 +244,10 @@ against (halt); an unreachable feature does not (flag).
   `RELAYED_REQUEST` line differs from that of `workflows/shared/relay-field.mjs`, which every engine
   imports for the schema of its first agent. The role input check of
   `static.test.mjs` fails when a prompt builder of a role unit under `workflows/*/src/roles/`, an exported
-  function whose name ends in `Prompt`, takes no flat destructure as its first parameter, or when an
+  function whose name ends in `Prompt`, takes no flat destructure as its first parameter, when an
   entry's object literal lacks a name that an exported function of a role unit destructures in its first
-  parameter, a schema builder included. The check reads each entry from `dwfb.config.mjs`.
+  parameter, a schema builder included, or when such a function takes an export of
+  `workflows/shared/bus/file-transport.mjs` in its record. The check reads each entry from `dwfb.config.mjs`.
 - **WHY comments.** A one or two line comment stating a constraint the code cannot show is the house
   style. A long one, a history note or a restated guide is a #13 finding, not a defect: it belongs to an
   enhance conciseness pass, never to debug.

@@ -560,6 +560,10 @@ section('each role unit\'s prompt builder takes one flat input record, and its e
     .filter((d) => { try { return statSync(join(REPO_ROOT, d)).isDirectory(); } catch { return false; } });
   const roleFiles = roleDirs.flatMap((d) => readdirSync(join(REPO_ROOT, d)).filter((f) => f.endsWith('.mjs')).map((f) => `${d}/${f}`));
   ok(roleFiles.length > 0, `the check finds role units under workflows/*/src/roles/ (${roleFiles.join(', ')})`);
+  // A hand-off export has one text for every engine, so a role unit imports it and no record passes it.
+  const handOffSource = readFileSync(join(REPO_ROOT, 'workflows/shared/bus/file-transport.mjs'), 'utf8');
+  const HAND_OFF_EXPORTS = [...handOffSource.matchAll(/^export (?:const|function) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
+  ok(HAND_OFF_EXPORTS.length > 0, `the check finds the exports of the hand-off unit (${HAND_OFF_EXPORTS.join(', ')})`);
   for (const rel of roleFiles) {
     const roleDir = rel.slice(0, rel.lastIndexOf('/'));
     const entryRel = entryOf(roleDir);
@@ -575,6 +579,8 @@ section('each role unit\'s prompt builder takes one flat input record, and its e
     for (const b of exported.filter((fn) => isPromptBuilder(fn) || fn.takesRecord)) {
       ok(b.names !== null, `${rel} ${b.name}: the first parameter is a flat destructure of names`);
       if (b.names === null) continue;
+      const passed = b.names.filter((n) => HAND_OFF_EXPORTS.includes(n));
+      ok(passed.length === 0, `${rel} ${b.name} takes no export of the hand-off unit in its record${passed.length ? ` — in the record: ${passed.join(', ')}` : ''}`);
       const local = imports.split(',').map((p) => p.trim().split(/\s+as\s+/)).find(([n]) => n === b.name)?.at(-1) ?? b.name;
       const literals = literalsPassedTo(entry, local);
       ok(literals.length > 0 && literals.every((keys) => keys !== null),

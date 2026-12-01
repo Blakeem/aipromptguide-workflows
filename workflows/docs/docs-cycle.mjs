@@ -186,10 +186,11 @@ const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProper
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/gatherer.mjs
-const __dwfb_roles_gatherer_mjs_cf27b39b = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+const __dwfb_roles_gatherer_mjs_cf27b39b = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+;
 ;
 
-// The gatherer role: its return schema and its two prompt builders, the round-1 form per source and the gap-fill form, each of which reads only its input record and its call value.
+// The gatherer role: its return schema and its two prompt builders, the round-1 form per source and the gap-fill form, each of which reads only its input record, its call value and the hand-off unit's exports.
 // The relay answer, the count of files written, the optional count of skipped pages and the optional gap ids with no entry. The docs themselves are the files (#8).
 const GATHER_SCHEMA = {
   type: 'object',
@@ -202,7 +203,7 @@ const GATHER_SCHEMA = {
   },
 };
 
-const gatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, src) => `
+const gatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR }, src) => `
 You are a DOC GATHERER building a local documentation set for a coding LLM. Cover YOUR source
 thoroughly; other gatherers cover the others.
 ${ENV}${TESTBED_ENV}
@@ -219,7 +220,7 @@ PROCEDURE:
 Return files_written + skipped via the schema.`;
 
 // One agent fills every gap of a round. Each gap's directive lives in its Coverage-notes entry, read by path.
-const gapGatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE, SCRUB_RULES, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, gaps) => `
+const gapGatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE, SCRUB_RULES }, gaps) => `
 You are the GAP-FILL DOC GATHERER for a documentation set built for a coding LLM. The curator found the
 gaps below. Fill every one of them.
 ${ENV}${TESTBED_ENV}
@@ -242,9 +243,11 @@ ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return files_written + skipped via the schema, summed over every gap, and missing_entries.`;
 return { __proto__: null, GATHER_SCHEMA, gapGatherPrompt, gatherPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/scrubber.mjs
-const __dwfb_roles_scrubber_mjs_82e0ef4a = Object.freeze(Object.defineProperty((() => {
-// The scrubber role: its return schema and its prompt builder, which reads only its input record and its source.
+const __dwfb_roles_scrubber_mjs_82e0ef4a = Object.freeze(Object.defineProperty((() => { const { FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The scrubber role: its return schema and its prompt builder, which reads only its input record, its source and the hand-off unit's exports.
 // The count of files cleaned in place.
+;
+
 const SCRUB_SCHEMA = {
   type: 'object',
   required: ['files_cleaned'],
@@ -253,7 +256,7 @@ const SCRUB_SCHEMA = {
   },
 };
 
-const scrubPrompt = ({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES, FILE_WRITE_NOTE, READ_FIRST_NOTE }, src) => `
+const scrubPrompt = ({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES }, src) => `
 You are a DOC SCRUBBER cleaning freshly captured docs for a coding LLM. Edit every .md file in
 ${OUT_DIR}/${src.id}/ IN PLACE. ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 ${VERBATIM_RULE}
@@ -262,9 +265,11 @@ ${SCRUB_RULES}
 Return files_cleaned via the schema.`;
 return { __proto__: null, SCRUB_SCHEMA, scrubPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/curator.mjs
-const __dwfb_roles_curator_mjs_8ab24f47 = Object.freeze(Object.defineProperty((() => {
-// The curator role: its return schema and its prompt builder, which reads only its input record, its call values and this module's names.
+const __dwfb_roles_curator_mjs_8ab24f47 = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The curator role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
 // The index attestation, the counts of files, deletions, inconsistencies, fidelity checks and fidelity failures, the foreign content flag with its paths, and the gaps. A gap is a kind and the id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read (#8).
+;
+
 const CURATE_SCHEMA = {
   type: 'object',
   required: ['wrote_index', 'files', 'inconsistencies', 'gaps', 'fidelity_checked', 'foreign_content'],
@@ -300,7 +305,7 @@ const gapEntry = (round) => `### [gap-r${round}-<n>] <short title>
 - source: <the URL, repo path or local doc to capture from>
 - reason: <what the brief needs that no file covers, or why the file fails: wrong version, failed spot-check>`;
 
-const curatePrompt = ({ ENV, TESTBED_ENV, OUT_DIR, INDEX_FILE, FIDELITY_N, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, newDirs) => `
+const curatePrompt = ({ ENV, TESTBED_ENV, OUT_DIR, INDEX_FILE, FIDELITY_N }, round, newDirs) => `
 You are the CURATOR of the documentation set at ${OUT_DIR}. Read every file, then make the folder the
 best working set for a coding LLM on this brief.
 ${ENV}${TESTBED_ENV}
@@ -363,14 +368,13 @@ ${FIDELITY_N > 0 ? `6. FIDELITY SPOT-CHECK: LAST, after the index is written. Te
 fidelity_failures, foreign_content (+ foreign_paths), and gaps as { kind, id } (ONLY what a fresh gather
 could fix, each with its entry in Coverage notes).`;
 return { __proto__: null, CURATE_SCHEMA, curatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
 
 ;
 ;
 ;
 ;
 ;
-// A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
 ;
 ;
 ;
@@ -434,7 +438,8 @@ const slug        = (s) => cutSlug(s, 50);
 
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
-const OUT_DIR     = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
+// A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
+const OUT_DIR    = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
 const INDEX_FILE  = formatAddress(OUT_DIR, 'INDEX.md');
 
 // The brief: what the docs are FOR — the single source of truth (#11) that decides relevance, read
@@ -504,19 +509,16 @@ the curator judges relevance.`;
 
 const gatherPrompt = (src) => gatherPromptOf({
   ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR,
-  REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, src);
 
-const scrubPrompt = (src) => scrubPromptOf({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES, FILE_WRITE_NOTE, READ_FIRST_NOTE }, src);
+const scrubPrompt = (src) => scrubPromptOf({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES }, src);
 
 const gapGatherPrompt = (gaps) => gapGatherPromptOf({
-  ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE,
-  SCRUB_RULES, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE, SCRUB_RULES,
 }, gaps);
 
 const curatePrompt = (round, newDirs) => curatePromptOf({
   ENV, TESTBED_ENV, OUT_DIR, INDEX_FILE, FIDELITY_N,
-  REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, round, newDirs);
 
 // =============================================================================

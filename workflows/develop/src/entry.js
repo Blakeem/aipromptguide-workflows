@@ -18,8 +18,7 @@ import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } from '../../shared/launch-text.mjs';
-// A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
-import { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { fnv1a, hashedSlug } from '../../shared/slug.mjs';
 import { changePolicyOf } from '../../shared/change-policy.mjs';
@@ -411,6 +410,7 @@ const commitFile     = (id) => formatAddress(LAUNCH_DIR, `commit-${slug(id)}.txt
 const pulledFile     = (id) => formatAddress(LAUNCH_DIR, `PULLED-${slug(id)}.md`);
 // Park's copy of the repo's index, so building the branch's commit never writes the index that holds the accepted baseline.
 const parkIndexFile  = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.index`;
+// A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
 const parkMessageFile = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.msg`;  // the branch commit's message, so no shell quoting touches the title
 const SWEEP_FILE     = formatAddress(LAUNCH_DIR, 'SWEEP.md');   // final whole-goal completeness sweep
 // A closed inventory is what lets a fix loop converge, so an entry found mid-run goes to the backlog and never joins the running inventory.
@@ -1234,8 +1234,7 @@ const developPrompt = (p, round, reviewPath, site) => developPromptOf({
 
 const qualityPrompt = (p, round, absent) => qualityPromptOf({
   CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED,
-  DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST, REPLACE_NOTE_ATTEMPT,
-  WROTE_NOTE,
+  DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST,
 }, p, round, absent);
 
 // Read after step 1, so the verifier's own first judgment stays unanchored (#5).
@@ -1466,7 +1465,7 @@ const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
   REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues,
   originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck,
   closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance,
-  PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE,
+  PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
 const planAcceptance = (p, round, site) => planAcceptancePrompt({
@@ -1474,8 +1473,7 @@ const planAcceptance = (p, round, site) => planAcceptancePrompt({
   ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION,
   regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet,
   ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT,
-  commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT,
-  WROTE_NOTE,
+  commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
 const ACCEPTANCE_FRAME = { feature: planAcceptance, section: planAcceptance, fix: fixAcceptance };
@@ -1538,7 +1536,7 @@ const parkPrompt = (p, site) => parkPromptOf({
   PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile,
   pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew,
   entryIntro, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason,
-  parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled, REPLACE_NOTE_RELAUNCH, WROTE_NOTE,
+  parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled,
 }, p, site);
 
 // Commit mode stages nothing, so the spot check reads each commit this launch made, which only the engine can list.
@@ -1552,7 +1550,7 @@ ${commits.map((c) => `     ${c.id}: \`git -C ${REPO} show --stat ${c.sha}\``).jo
 
 const sweepPrompt = (doneIds, commits) => sweepPromptOf({
   COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN,
-  FIX_DIRECTION, spotCheckStep, REPLACE_NOTE_ATTEMPT, WROTE_NOTE,
+  FIX_DIRECTION, spotCheckStep,
 }, doneIds, commits);
 
 // =============================================================================

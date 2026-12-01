@@ -16,8 +16,7 @@ import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
-// A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
-import { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { hashedSlug, cutSlug } from '../../shared/slug.mjs';
 import { changePolicyOf } from '../../shared/change-policy.mjs';
@@ -151,6 +150,7 @@ const callAgent = makeCallAgent(NOTES);
 // would audit the tool. kind defects requires target.repo above. kind enhancements requires it only when
 // a scope path is relative (checked below), since an all-absolute scope needs no repo.
 const REPO      = TARGET.repo ? abs(TARGET.repo) : '';
+// A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
 const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch writes its review and candidates files here. The issue and proposal files are the user's triage
 // documents, so they stay in the stateDir, and the reserve command keeps a copy of each in the launch folder.
@@ -340,12 +340,12 @@ const TEMPLATE_FIX_LINE = PROACTIVE ? `a precise instruction for the fixer that 
 // =============================================================================
 const reviewPrompt = (unit, L, site) => reviewPromptOf({
   REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV,
-  POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
+  POLICY_LINE, FIX_DIRECTION,
 }, unit, L, site);
 
 const reviewVerifyPrompt = (unit, sources, lensDied) => reviewVerifyPromptOf({
   REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV,
-  POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
+  POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE,
 }, unit, sources, lensDied);
 
 // =============================================================================
@@ -380,12 +380,11 @@ BE TOKEN-ECONOMICAL: don't restate large files back.`;
 // =============================================================================
 const findPrompt = (lens) => findPromptOf({
   MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix,
-  ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
+  ENHANCE_ENV,
 }, lens);
 
 const enhanceVerifyPrompt = (unit) => enhanceVerifyPromptOf({
-  MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, WROTE_NOTE,
-  FILE_WRITE_NOTE,
+  MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV,
 }, unit);
 
 // =============================================================================

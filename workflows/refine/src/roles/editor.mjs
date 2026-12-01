@@ -1,5 +1,7 @@
-// The editor role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The editor role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Counts and attestations only, with no verdict field, since the engine branches on the counts alone.
+import { WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
+
 export const EDITOR_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions'],
@@ -13,7 +15,7 @@ export const EDITOR_SCHEMA = {
   },
 };
 
-export const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, critiquePath) => `
+export const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD }, round, critiquePath) => `
 You are the PLAN EDITOR. Fold this round's gaps into the plan file.
 ${ENV}
 THE GAPS TO FOLD (read it verbatim): ${critiquePath}

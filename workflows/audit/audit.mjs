@@ -250,10 +250,11 @@ const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProper
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/defects-reviewer.mjs
-const __dwfb_roles_defects_reviewer_mjs_dc848dc8 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+const __dwfb_roles_defects_reviewer_mjs_dc848dc8 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+;
 ;
 
-// The defects reviewer role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file (#8).
 const REVIEW_SCHEMA = {
   type: 'object',
@@ -267,7 +268,7 @@ const REVIEW_SCHEMA = {
 };
 
 // `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
-const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
+const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
 You are the REVIEWER ${L.mandate}. This is a
 FIND-ONLY pass: you report defects, and later phases verify and fix them. Do NOT modify any file in
 the target repo. The only files you may write are your review file${cleanEligible
@@ -340,9 +341,11 @@ If you report ANY ${REVIEW_SEV_NAME}+ finding, write NO marker and set wrote_cle
 Zero findings (a clean unit) is a normal, good outcome.`;
 return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/defects-verifier.mjs
-const __dwfb_roles_defects_verifier_mjs_13c50d2f = Object.freeze(Object.defineProperty((() => {
-// The defects verifier role: its return schema and its prompt builder, which reads only its input record and its call values.
+const __dwfb_roles_defects_verifier_mjs_13c50d2f = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file (#8).
+;
+
 const REVIEW_VERIFY_SCHEMA = {
   type: 'object',
   required: ['verdicts', 'wrote_file'],
@@ -384,7 +387,7 @@ const REVIEW_VERIFY_SCHEMA = {
 // tools/plan-block.mjs and tools/plan-edit.mjs args writes statuses back into.
 // `lensDied` stamps `hash: incomplete`, which gen-units reads as `changed`, so resume re-runs the dead lens.
 // `sources` lists the review files that hold findings, each { lens, path, tag, count }.
-const reviewVerifyPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE }, unit, sources, lensDied) => {
+const reviewVerifyPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE }, unit, sources, lensDied) => {
   const lenses = lensesOf(unit);
   const multi = lenses.length > 1;
   const lensLine = !lenses[0].isSet ? '' : `- lens: ${multi ? '<the lens id, without brackets, of the review file that holds the kept candidate>' : lenses[0].id}\n`;
@@ -506,10 +509,11 @@ rejection, in the inventory and in the clean marker alike:
 When you reject none, write no \`## Rejected\` heading.`; };
 return { __proto__: null, REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/enhancements-finder.mjs
-const __dwfb_roles_enhancements_finder_mjs_38e6c7f3 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+const __dwfb_roles_enhancements_finder_mjs_38e6c7f3 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+;
 ;
 
-// The enhancements finder role: its return schema and its prompt builder, which reads only its input record and its call value.
+// The enhancements finder role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
 // The relay answer, the candidate ids, the candidates file attestation and the clean marker attestation. The candidates live in the candidates file (#8).
 const FIND_SCHEMA = {
   type: 'object',
@@ -522,7 +526,7 @@ const FIND_SCHEMA = {
   },
 };
 
-const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
+const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV }, lens) => `
 You are an ENHANCEMENT FINDER examining an EXISTING, WORKING system through ONE lens. This is a
 FIND-ONLY pass: you propose, a verifier confirms, and a HUMAN decides. Do NOT modify any file in the
 target repo (the ONLY file you may write is the candidates file or the clean-lens marker described below,
@@ -595,9 +599,11 @@ ${WROTE_NOTE} ${FILE_WRITE_NOTE}
 A clean lens is a normal, good outcome.`;
 return { __proto__: null, FIND_SCHEMA, findPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/enhancements-verifier.mjs
-const __dwfb_roles_enhancements_verifier_mjs_17a3ff3b = Object.freeze(Object.defineProperty((() => {
-// The enhancements verifier role: its return schema and its prompt builder, which reads only its input record and its call value.
+const __dwfb_roles_enhancements_verifier_mjs_17a3ff3b = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The enhancements verifier role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
 // The ids of the lenses whose proposal file it wrote, and the verdicts, each with the candidate id, the real flag, the impact, the size and the decision, and optionally the defect flag, the defect split flag, the too risky flag and the theme. The proposals live in the proposal files (#8).
+;
+
 const ENHANCE_VERIFY_SCHEMA = {
   type: 'object',
   required: ['verdicts', 'wrote_lenses'],
@@ -625,7 +631,7 @@ const ENHANCE_VERIFY_SCHEMA = {
 };
 
 // `unit` is the member list of one packed verify unit, each member { lens, ids }.
-const enhanceVerifyPrompt = ({ MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE }, unit) => `
+const enhanceVerifyPrompt = ({ MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV }, unit) => `
 You are the ENHANCEMENT VERIFIER, read-only on SOURCE: you write exactly one proposal file per lens
 below and nothing else.
 ${ENHANCE_ENV}
@@ -734,7 +740,7 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
 ;
 ;
@@ -743,7 +749,6 @@ const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { role
 ;
 ;
 ;
-// A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
 ;
 ;
 ;
@@ -878,6 +883,7 @@ const callAgent = makeCallAgent(NOTES);
 // would audit the tool. kind defects requires target.repo above. kind enhancements requires it only when
 // a scope path is relative (checked below), since an all-absolute scope needs no repo.
 const REPO      = TARGET.repo ? abs(TARGET.repo) : '';
+// A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
 const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // Each launch writes its review and candidates files here. The issue and proposal files are the user's triage
 // documents, so they stay in the stateDir, and the reserve command keeps a copy of each in the launch folder.
@@ -1067,12 +1073,12 @@ const TEMPLATE_FIX_LINE = PROACTIVE ? `a precise instruction for the fixer that 
 // =============================================================================
 const reviewPrompt = (unit, L, site) => reviewPromptOf({
   REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV,
-  POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
+  POLICY_LINE, FIX_DIRECTION,
 }, unit, L, site);
 
 const reviewVerifyPrompt = (unit, sources, lensDied) => reviewVerifyPromptOf({
   REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV,
-  POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE,
+  POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE,
 }, unit, sources, lensDied);
 
 // =============================================================================
@@ -1107,12 +1113,11 @@ BE TOKEN-ECONOMICAL: don't restate large files back.`;
 // =============================================================================
 const findPrompt = (lens) => findPromptOf({
   MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix,
-  ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
+  ENHANCE_ENV,
 }, lens);
 
 const enhanceVerifyPrompt = (unit) => enhanceVerifyPromptOf({
-  MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, WROTE_NOTE,
-  FILE_WRITE_NOTE,
+  MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV,
 }, unit);
 
 // =============================================================================

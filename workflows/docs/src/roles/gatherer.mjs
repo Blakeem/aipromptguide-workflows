@@ -1,6 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
+import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The gatherer role: its return schema and its two prompt builders, the round-1 form per source and the gap-fill form, each of which reads only its input record and its call value.
+// The gatherer role: its return schema and its two prompt builders, the round-1 form per source and the gap-fill form, each of which reads only its input record, its call value and the hand-off unit's exports.
 // The relay answer, the count of files written, the optional count of skipped pages and the optional gap ids with no entry. The docs themselves are the files (#8).
 export const GATHER_SCHEMA = {
   type: 'object',
@@ -13,7 +14,7 @@ export const GATHER_SCHEMA = {
   },
 };
 
-export const gatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, src) => `
+export const gatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR }, src) => `
 You are a DOC GATHERER building a local documentation set for a coding LLM. Cover YOUR source
 thoroughly; other gatherers cover the others.
 ${ENV}${TESTBED_ENV}
@@ -30,7 +31,7 @@ PROCEDURE:
 Return files_written + skipped via the schema.`;
 
 // One agent fills every gap of a round. Each gap's directive lives in its Coverage-notes entry, read by path.
-export const gapGatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE, SCRUB_RULES, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, gaps) => `
+export const gapGatherPrompt = ({ ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE, SCRUB_RULES }, gaps) => `
 You are the GAP-FILL DOC GATHERER for a documentation set built for a coding LLM. The curator found the
 gaps below. Fill every one of them.
 ${ENV}${TESTBED_ENV}

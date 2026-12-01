@@ -19,7 +19,7 @@ import { OPEN_SCHEMA, openPrompt as openPromptOf } from './roles/opening-investi
 import { CHALLENGE_SCHEMA, challengePrompt as challengePromptOf } from './roles/challenger.mjs';
 import { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt as decidePromptOf } from './roles/decider.mjs';
 import { REVIEW_SCHEMA, reviewPrompt as reviewPromptOf } from './roles/reviewer.mjs';
-import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 
 // =============================================================================
@@ -150,21 +150,19 @@ const list = (paths) => paths.map((p) => `  - ${p}`).join('\n');
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const openPrompt = () => openPromptOf({
-  ENV, REPO, invFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, REPO, invFile,
 });
 
 const challengePrompt = (k) => challengePromptOf({
-  ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, list, invFile,
 }, k);
 
 const decidePrompt = (files) => decidePromptOf({
-  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep,
-  REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE,
 }, files);
 
 const reviewPrompt = (files) => reviewPromptOf({
   ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR,
-  formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, files);
 
 // =============================================================================

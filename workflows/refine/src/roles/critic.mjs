@@ -1,6 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
+import { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The critic role: its return schema and its prompt builder, which reads only its input record, its call values and this module's names.
+// The critic role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
 // Counts and attestations only. Every gap, question, grade and citation crosses to the editor through the critique file (#8/#2).
 export const CRITIC_SCHEMA = {
   type: 'object',
@@ -16,7 +17,7 @@ export const CRITIC_SCHEMA = {
 
 const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
 
-export const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round) => {
+export const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile }, round) => {
   const COUNTED = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
   const BELOW = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
   return `

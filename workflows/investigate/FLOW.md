@@ -115,13 +115,13 @@ flowchart TD
 | throw: Missing args.launchDir | phase:"run" and args.launchDir is missing or blank | throw (line 131) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 147) |
 | throw: A user request was relayed into the context of the ... ahead of its task | phase:"refine" and the criteria critic reports a user request relayed into its context · the investigator reports a user request relayed into its context | throw (line 164) |
-| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 570) |
-| throw: Invalid phase | phase is neither refine nor run | throw (line 576) |
-| throw: args.planPath is required | args carry no planPath | throw (line 617) |
-| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 627) |
-| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 707) |
-| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 800) |
-| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 833) |
+| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 573) |
+| throw: Invalid phase | phase is neither refine nor run | throw (line 579) |
+| throw: args.planPath is required | args carry no planPath | throw (line 620) |
+| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 630) |
+| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 710) |
+| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 803) |
+| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 836) |
 
 ## Coverage
 

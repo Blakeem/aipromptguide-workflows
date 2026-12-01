@@ -1,5 +1,7 @@
-// The sweep agent role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The sweep agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds wrote_file, complete, gap_count and suite_result. The gaps live in the sweep file (#8).
+import { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
+
 export const SWEEP_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'complete', 'gap_count', 'suite_result'],
@@ -11,7 +13,7 @@ export const SWEEP_SCHEMA = {
   },
 };
 
-export const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep, REPLACE_NOTE_ATTEMPT, WROTE_NOTE }, doneIds, commits) => `
+export const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep }, doneIds, commits) => `
 You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is ${COMMIT ? 'COMMITTED' : 'STAGED'}. Verify, against the
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to

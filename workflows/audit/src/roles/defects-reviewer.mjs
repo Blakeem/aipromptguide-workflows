@@ -1,6 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
+import { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The defects reviewer role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file (#8).
 export const REVIEW_SCHEMA = {
   type: 'object',
@@ -14,7 +15,7 @@ export const REVIEW_SCHEMA = {
 };
 
 // `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
-export const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
+export const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
 You are the REVIEWER ${L.mandate}. This is a
 FIND-ONLY pass: you report defects, and later phases verify and fix them. Do NOT modify any file in
 the target repo. The only files you may write are your review file${cleanEligible

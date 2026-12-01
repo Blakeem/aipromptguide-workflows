@@ -247,9 +247,11 @@ const SEVERITY_GRADES = `SEVERITY - grade by impact, never by the size of the fi
   low      - a real defect with no effect on any input the code accepts today.`;
 return { __proto__: null, SEVERITY_GRADES }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/quality-reviewer.mjs
-const __dwfb_roles_quality_reviewer_mjs_dabcd6d9 = Object.freeze(Object.defineProperty((() => {
-// The quality reviewer role: its return schema and its prompt builder, which reads only its input record and its call values.
+const __dwfb_roles_quality_reviewer_mjs_dabcd6d9 = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The quality reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file (#8).
+;
+
 const QUALITY_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'clean', 'issue_count'],
@@ -262,7 +264,7 @@ const QUALITY_SCHEMA = {
 };
 
 // BLIND: no plan, spec, goal or criteria, so one frame serves every mode.
-const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST, REPLACE_NOTE_ATTEMPT, WROTE_NOTE }, p, round, absent) => `
+const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
 You are a CODE CRITIC. You have NO information about what this code is for or should do, and no plan,
 spec or goal. Judge the code PURELY ON ITS OWN MERITS.
 Never open a plan file, an issue inventory, or any run-state path outside ${GATE_DIR}/ and ${QUALITY_DIR}/.
@@ -319,9 +321,11 @@ found no finding and contested no dismissal), issue_count (every finding you wro
 contested_dismissals via the schema. Do NOT modify source, stage, or commit.`;
 return { __proto__: null, QUALITY_SCHEMA, qualityPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/sweep-agent.mjs
-const __dwfb_roles_sweep_agent_mjs_75e91d5d = Object.freeze(Object.defineProperty((() => {
-// The sweep agent role: its return schema and its prompt builder, which reads only its input record and its call values.
+const __dwfb_roles_sweep_agent_mjs_75e91d5d = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The sweep agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds wrote_file, complete, gap_count and suite_result. The gaps live in the sweep file (#8).
+;
+
 const SWEEP_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'complete', 'gap_count', 'suite_result'],
@@ -333,7 +337,7 @@ const SWEEP_SCHEMA = {
   },
 };
 
-const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep, REPLACE_NOTE_ATTEMPT, WROTE_NOTE }, doneIds, commits) => `
+const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep }, doneIds, commits) => `
 You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is ${COMMIT ? 'COMMITTED' : 'STAGED'}. Verify, against the
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
@@ -365,9 +369,10 @@ with wrote_file=true ONLY if you wrote ${SWEEP_FILE}, and gap_count = the number
 (0 when none). Each gap's detail goes only in ${SWEEP_FILE}.`;
 return { __proto__: null, SWEEP_SCHEMA, sweepPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/park-agent.mjs
-const __dwfb_roles_park_agent_mjs_a44a3b9d = Object.freeze(Object.defineProperty((() => {
-// The park agent role: its return schema and its prompt builder, which reads only its input record and its call values.
+const __dwfb_roles_park_agent_mjs_a44a3b9d = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The park agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds saved, cleared, gates_green, commit_sha and entry_written, for a fix block superseded_entries, and the optional notes. The parked work lives on its branch and in its backlog entry (#8).
+;
 
 // Park saves then clears, so every exit leaves a clean tree and the round-1 clean-baseline check holds
 // unconditionally, resume included.
@@ -390,7 +395,7 @@ const parkSchema = (mode) => ({
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.
-const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryIntro, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled, REPLACE_NOTE_RELAUNCH, WROTE_NOTE }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
+const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryIntro, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
   const branch = unfinishedBranch(p.id);
   const index = parkIndexFile(p.id);
   const message = parkMessageFile(p.id);
@@ -825,13 +830,14 @@ ${reportedLines(lastFix, 'no entry reported yet')}
 Return ONLY the decision fields via the schema (no prose report).`;
 return { __proto__: null, developPrompt, developSchema, featureDevelopPrompt, fixDevelopPrompt, sectionDevelopPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/acceptance-verifier.mjs
-const __dwfb_roles_acceptance_verifier_mjs_fbd609e3 = Object.freeze(Object.defineProperty((() => {
-// The acceptance verifier role: its return schema and its prompt text, each built only from an input record and call values.
+const __dwfb_roles_acceptance_verifier_mjs_fbd609e3 = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The acceptance verifier role: its return schema and its prompt text, each built only from an input record, call values and the hand-off unit's exports.
 // Return fields, each for the modes, rounds and policies its schema names: `index_matched`, `index_tree`,
 // `pulled_checks`, `committed`, `commit_sha`, `commit_subject`, `tree_matches`, `tree_clean`, `plan_obtained`,
 // `wrote_file`, `pass`, `staged`, `earlier_reviews_read`, `risk_misclassified`, `fix_checks`, `branches_kept`,
 // `backlog_entries`, `backlog_blocks`, `reachable`, `evidence_recorded`, `regression`, `gap_count` and `suite_result`.
 // The reasons of the verdict live in the review file (#8).
+;
 
 // `closing` marks the closing acceptance, whose pass bar is no blocking gap and which writes each gap it leaves to the backlog.
 const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_TERM, SWEEP_GAP }, mode, closing) => {
@@ -930,7 +936,7 @@ const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_TERM, S
 const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
   ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
 
-const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE }, p, round, { earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
+const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
   const isSection = p.mode === 'section';
   const reachStep = isSection
     ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
@@ -1008,7 +1014,7 @@ Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTAN
 
 // The root cause is re-derived from current code, not checked against the entry's **Fix:** line, because
 // the entry may have under-scoped the defect.
-const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, backlogDedup, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
+const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, backlogDedup, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
 ${reviewStatus(round)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
@@ -1122,7 +1128,7 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -1131,7 +1137,6 @@ const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; con
 ;
 ;
 ;
-// A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
 ;
 ;
 ;
@@ -1524,6 +1529,7 @@ const commitFile     = (id) => formatAddress(LAUNCH_DIR, `commit-${slug(id)}.txt
 const pulledFile     = (id) => formatAddress(LAUNCH_DIR, `PULLED-${slug(id)}.md`);
 // Park's copy of the repo's index, so building the branch's commit never writes the index that holds the accepted baseline.
 const parkIndexFile  = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.index`;
+// A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
 const parkMessageFile = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.msg`;  // the branch commit's message, so no shell quoting touches the title
 const SWEEP_FILE     = formatAddress(LAUNCH_DIR, 'SWEEP.md');   // final whole-goal completeness sweep
 // A closed inventory is what lets a fix loop converge, so an entry found mid-run goes to the backlog and never joins the running inventory.
@@ -2347,8 +2353,7 @@ const developPrompt = (p, round, reviewPath, site) => developPromptOf({
 
 const qualityPrompt = (p, round, absent) => qualityPromptOf({
   CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED,
-  DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST, REPLACE_NOTE_ATTEMPT,
-  WROTE_NOTE,
+  DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST,
 }, p, round, absent);
 
 // Read after step 1, so the verifier's own first judgment stays unanchored (#5).
@@ -2579,7 +2584,7 @@ const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
   REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues,
   originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck,
   closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance,
-  PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE,
+  PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
 const planAcceptance = (p, round, site) => planAcceptancePrompt({
@@ -2587,8 +2592,7 @@ const planAcceptance = (p, round, site) => planAcceptancePrompt({
   ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION,
   regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet,
   ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT,
-  commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT,
-  WROTE_NOTE,
+  commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
 const ACCEPTANCE_FRAME = { feature: planAcceptance, section: planAcceptance, fix: fixAcceptance };
@@ -2651,7 +2655,7 @@ const parkPrompt = (p, site) => parkPromptOf({
   PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile,
   pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew,
   entryIntro, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason,
-  parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled, REPLACE_NOTE_RELAUNCH, WROTE_NOTE,
+  parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled,
 }, p, site);
 
 // Commit mode stages nothing, so the spot check reads each commit this launch made, which only the engine can list.
@@ -2665,7 +2669,7 @@ ${commits.map((c) => `     ${c.id}: \`git -C ${REPO} show --stat ${c.sha}\``).jo
 
 const sweepPrompt = (doneIds, commits) => sweepPromptOf({
   COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN,
-  FIX_DIRECTION, spotCheckStep, REPLACE_NOTE_ATTEMPT, WROTE_NOTE,
+  FIX_DIRECTION, spotCheckStep,
 }, doneIds, commits);
 
 // =============================================================================

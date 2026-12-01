@@ -1,5 +1,7 @@
-// The enhancements verifier role: its return schema and its prompt builder, which reads only its input record and its call value.
+// The enhancements verifier role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
 // The ids of the lenses whose proposal file it wrote, and the verdicts, each with the candidate id, the real flag, the impact, the size and the decision, and optionally the defect flag, the defect split flag, the too risky flag and the theme. The proposals live in the proposal files (#8).
+import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
+
 export const ENHANCE_VERIFY_SCHEMA = {
   type: 'object',
   required: ['verdicts', 'wrote_lenses'],
@@ -27,7 +29,7 @@ export const ENHANCE_VERIFY_SCHEMA = {
 };
 
 // `unit` is the member list of one packed verify unit, each member { lens, ids }.
-export const enhanceVerifyPrompt = ({ MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE }, unit) => `
+export const enhanceVerifyPrompt = ({ MIN_IMPACT_NAME, numberedSteps, PROPOSALS_DIR, proposalFile, candidatesFile, ENHANCE_ENV }, unit) => `
 You are the ENHANCEMENT VERIFIER, read-only on SOURCE: you write exactly one proposal file per lens
 below and nothing else.
 ${ENHANCE_ENV}

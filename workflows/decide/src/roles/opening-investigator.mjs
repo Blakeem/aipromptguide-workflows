@@ -1,6 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
+import { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The opening investigator role: its return schema and its prompt builder, which reads only its input record.
+// The opening investigator role: its return schema and its prompt builder, which reads only its input record and the hand-off unit's exports.
 // Attestations only. The options cross to the chain through the investigation file (#8).
 export const OPEN_SCHEMA = {
   type: 'object',
@@ -11,7 +12,7 @@ export const OPEN_SCHEMA = {
   },
 };
 
-export const openPrompt = ({ ENV, REPO, invFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }) => `
+export const openPrompt = ({ ENV, REPO, invFile }) => `
 You are the OPENING INVESTIGATOR of a decision. Find the best answer: every option worth weighing, with
 the evidence for and against each.
 ${ENV}

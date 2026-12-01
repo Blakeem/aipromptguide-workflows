@@ -14,8 +14,7 @@ import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
-// A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
-import { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { cutSlug } from '../../shared/slug.mjs';
 import { GATHER_SCHEMA, gatherPrompt as gatherPromptOf, gapGatherPrompt as gapGatherPromptOf } from './roles/gatherer.mjs';
@@ -78,7 +77,8 @@ const slug        = (s) => cutSlug(s, 50);
 
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
-const OUT_DIR     = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
+// A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
+const OUT_DIR    = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
 const INDEX_FILE  = formatAddress(OUT_DIR, 'INDEX.md');
 
 // The brief: what the docs are FOR — the single source of truth (#11) that decides relevance, read
@@ -148,19 +148,16 @@ the curator judges relevance.`;
 
 const gatherPrompt = (src) => gatherPromptOf({
   ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR,
-  REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, src);
 
-const scrubPrompt = (src) => scrubPromptOf({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES, FILE_WRITE_NOTE, READ_FIRST_NOTE }, src);
+const scrubPrompt = (src) => scrubPromptOf({ OUT_DIR, VERBATIM_RULE, WRITE_BOUNDARY, SCRUB_RULES }, src);
 
 const gapGatherPrompt = (gaps) => gapGatherPromptOf({
-  ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE,
-  SCRUB_RULES, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, TESTBED_ENV, KIND_GUIDE, OUT_DIR, INDEX_FILE, SCRUB_RULES,
 }, gaps);
 
 const curatePrompt = (round, newDirs) => curatePromptOf({
   ENV, TESTBED_ENV, OUT_DIR, INDEX_FILE, FIDELITY_N,
-  REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, round, newDirs);
 
 // =============================================================================

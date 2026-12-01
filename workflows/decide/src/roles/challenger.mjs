@@ -1,5 +1,6 @@
-// The challenger role: its return schema and its prompt builder, which reads only its input record, its call value and this module's names.
+// The challenger role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
 // An attestation and one flag. The contributions cross to the chain through the investigation file (#8).
+import { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // A challenger's contributions are what the next agent must beat, so the rule is stated where it is applied.
 const contributionRule = (latest) => `CONTRIBUTION: one of five kinds:
@@ -31,7 +32,7 @@ export const CHALLENGE_SCHEMA = {
   },
 };
 
-export const challengePrompt = ({ ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, k) => `
+export const challengePrompt = ({ ENV, list, invFile }, k) => `
 You are CHALLENGER ${k} of an investigator chain on a decision. Each investigator reads every earlier
 file of the chain and must beat or improve what it holds.
 ${ENV}

@@ -1,6 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
+import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The investigator role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The investigator role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Two attestations, option ids, counts, one claim, one confidence and one flag. Every finding crosses to the critic through the files (#8).
 
 // Each enum is stated ONCE: the schema advertises it and the harness normalizes against it, so the two
@@ -24,7 +25,7 @@ export const INVESTIGATE_SCHEMA = {
   },
 };
 
-export const investigatePrompt = ({ ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, REPLACE_NOTE_RELAUNCH, DETERMINATION_REPLACE_NOTE, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, reviewPath) => `
+export const investigatePrompt = ({ ENV, LAST_ROUND, PRIOR_ROUNDS, resumedRound, STATE_DIR, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, DETERMINATION_REPLACE_NOTE }, round, reviewPath) => `
 You are the INVESTIGATOR (round ${round} of at most ${LAST_ROUND}). Find an answer that ALREADY EXISTS and
 meets every criterion. You are SEARCHING, not designing: prefer what is documented, shipped and citable
 over anything you could invent.

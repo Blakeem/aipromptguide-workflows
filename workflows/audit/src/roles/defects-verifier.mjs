@@ -1,5 +1,7 @@
-// The defects verifier role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file (#8).
+import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
+
 export const REVIEW_VERIFY_SCHEMA = {
   type: 'object',
   required: ['verdicts', 'wrote_file'],
@@ -41,7 +43,7 @@ export const REVIEW_VERIFY_SCHEMA = {
 // tools/plan-block.mjs and tools/plan-edit.mjs args writes statuses back into.
 // `lensDied` stamps `hash: incomplete`, which gen-units reads as `changed`, so resume re-runs the dead lens.
 // `sources` lists the review files that hold findings, each { lens, path, tag, count }.
-export const reviewVerifyPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE }, unit, sources, lensDied) => {
+export const reviewVerifyPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, STATE_DIR, ISSUES_DIR, lensesOf, unitSlug, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_CHECK, ROUTED_FIX_LINE, TEMPLATE_FIX_LINE }, unit, sources, lensDied) => {
   const lenses = lensesOf(unit);
   const multi = lenses.length > 1;
   const lensLine = !lenses[0].isSet ? '' : `- lens: ${multi ? '<the lens id, without brackets, of the review file that holds the kept candidate>' : lenses[0].id}\n`;

@@ -1,5 +1,7 @@
-// The quality reviewer role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The quality reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file (#8).
+import { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
+
 export const QUALITY_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'clean', 'issue_count'],
@@ -12,7 +14,7 @@ export const QUALITY_SCHEMA = {
 };
 
 // BLIND: no plan, spec, goal or criteria, so one frame serves every mode.
-export const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST, REPLACE_NOTE_ATTEMPT, WROTE_NOTE }, p, round, absent) => `
+export const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
 You are a CODE CRITIC. You have NO information about what this code is for or should do, and no plan,
 spec or goal. Judge the code PURELY ON ITS OWN MERITS.
 Never open a plan file, an issue inventory, or any run-state path outside ${GATE_DIR}/ and ${QUALITY_DIR}/.

@@ -169,11 +169,35 @@ const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProper
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each built script's line to this one.
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
-// roles/opening-investigator.mjs
-const __dwfb_roles_opening_investigator_mjs_0c883f16 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+// ../../shared/bus/file-transport.mjs
+const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
+// The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
+// Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
+// A function is named `format` plus the noun of the text it gives, and `WithFolder` marks the step that also names the folder to create.
+const formatAddress = (base, name) => `${base}/${name}`;
+const formatWriteStepWithFolder = (file) => {
+  const cut = file.lastIndexOf('/');
+  return cut < 0 ? `WRITE ${file}.` : `WRITE ${file} (create ${file.slice(0, cut)}/ if needed).`;
+};
+const formatWriteStep = (file) => `WRITE ${file}.`;
+// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
+// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
+const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
+
 ;
 
-// The opening investigator role: its return schema and its prompt builder, which reads only its input record.
+;
+const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
+// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
+const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
+const READ_FIRST_NOTE = 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
+return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress, formatWriteStep, formatWriteStepWithFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
+// roles/opening-investigator.mjs
+const __dwfb_roles_opening_investigator_mjs_0c883f16 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+;
+;
+
+// The opening investigator role: its return schema and its prompt builder, which reads only its input record and the hand-off unit's exports.
 // Attestations only. The options cross to the chain through the investigation file (#8).
 const OPEN_SCHEMA = {
   type: 'object',
@@ -184,7 +208,7 @@ const OPEN_SCHEMA = {
   },
 };
 
-const openPrompt = ({ ENV, REPO, invFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }) => `
+const openPrompt = ({ ENV, REPO, invFile }) => `
 You are the OPENING INVESTIGATOR of a decision. Find the best answer: every option worth weighing, with
 the evidence for and against each.
 ${ENV}
@@ -210,9 +234,10 @@ Do NOT modify any repo, stage, or commit.
 Return via the schema.`;
 return { __proto__: null, OPEN_SCHEMA, openPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/challenger.mjs
-const __dwfb_roles_challenger_mjs_b44a50af = Object.freeze(Object.defineProperty((() => {
-// The challenger role: its return schema and its prompt builder, which reads only its input record, its call value and this module's names.
+const __dwfb_roles_challenger_mjs_b44a50af = Object.freeze(Object.defineProperty((() => { const { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The challenger role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
 // An attestation and one flag. The contributions cross to the chain through the investigation file (#8).
+;
 
 // A challenger's contributions are what the next agent must beat, so the rule is stated where it is applied.
 const contributionRule = (latest) => `CONTRIBUTION: one of five kinds:
@@ -244,7 +269,7 @@ const CHALLENGE_SCHEMA = {
   },
 };
 
-const challengePrompt = ({ ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, k) => `
+const challengePrompt = ({ ENV, list, invFile }, k) => `
 You are CHALLENGER ${k} of an investigator chain on a decision. Each investigator reads every earlier
 file of the chain and must beat or improve what it holds.
 ${ENV}
@@ -284,9 +309,10 @@ Do NOT modify any repo, stage, or commit.
 Return via the schema.`;
 return { __proto__: null, CHALLENGE_SCHEMA, challengePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/decider.mjs
-const __dwfb_roles_decider_mjs_feb459f4 = Object.freeze(Object.defineProperty((() => {
-// The decider role: its return schema and its prompt builder, which reads only its input record, its call value and this module's names.
+const __dwfb_roles_decider_mjs_feb459f4 = Object.freeze(Object.defineProperty((() => { const { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The decider role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
 // The ranking index, the flip grade and one count. The matrix crosses to the reviewer through decision.md (#8).
+;
 
 // The final reviewer's schema reads the ranking index and the flip grades too, and the entry reads the flip grades.
 const RANKING = {
@@ -318,7 +344,7 @@ const DECIDE_SCHEMA = {
   },
 };
 
-const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE }, files) => `
 You are the DECIDER. Rank every option the investigation files hold in one weighted decision matrix. You
 rank only those options: the investigation chain builds every option and every combination.
 ${ENV}
@@ -370,10 +396,11 @@ Do NOT modify any repo, stage, or commit.
 Return via the schema.`;
 return { __proto__: null, DECIDE_SCHEMA, FLIP_GRADES, RANKING, decidePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/reviewer.mjs
-const __dwfb_roles_reviewer_mjs_b0988435 = Object.freeze(Object.defineProperty((() => { const { RANKING, FLIP_GRADES } = __dwfb_roles_decider_mjs_feb459f4;
+const __dwfb_roles_reviewer_mjs_b0988435 = Object.freeze(Object.defineProperty((() => { const { RANKING, FLIP_GRADES } = __dwfb_roles_decider_mjs_feb459f4; const { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+;
 ;
 
-// The final reviewer role: its return schema and its prompt builder, which reads only its input record and its call value.
+// The final reviewer role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
 // Counts, and the ranking and the flip grade as its edits leave them. Each defect crosses to the user through review.md (#8).
 const REVIEW_SCHEMA = {
   type: 'object',
@@ -389,7 +416,7 @@ const REVIEW_SCHEMA = {
 };
 
 // The last investigation file reaches the ranking with no later investigator reading it, so the reviewer hunts there too.
-const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR }, files) => `
 You are the FINAL REVIEWER. Hunt defects in the top options first, then verify the decision file against
 its sources and correct each error you can prove.
 ${ENV}
@@ -434,35 +461,12 @@ It holds these sections, in this order:
 Do NOT modify any repo, stage, or commit.
 Return via the schema.`;
 return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/bus/file-transport.mjs
-const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
-// The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
-// Each wording is its own export, since dwfb keeps every key of an object literal an engine imports.
-// A function is named `format` plus the noun of the text it gives, and `WithFolder` marks the step that also names the folder to create.
-const formatAddress = (base, name) => `${base}/${name}`;
-const formatWriteStepWithFolder = (file) => {
-  const cut = file.lastIndexOf('/');
-  return cut < 0 ? `WRITE ${file}.` : `WRITE ${file} (create ${file.slice(0, cut)}/ if needed).`;
-};
-const formatWriteStep = (file) => `WRITE ${file}.`;
-// A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
-// overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
-const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
-
-;
-
-;
-const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
-// Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
-const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
-const READ_FIRST_NOTE = 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
-return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress, formatWriteStep, formatWriteStepWithFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/attest.mjs
 const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
 ;
 ;
@@ -605,21 +609,19 @@ const list = (paths) => paths.map((p) => `  - ${p}`).join('\n');
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const openPrompt = () => openPromptOf({
-  ENV, REPO, invFile, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, REPO, invFile,
 });
 
 const challengePrompt = (k) => challengePromptOf({
-  ENV, list, invFile, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, list, invFile,
 }, k);
 
 const decidePrompt = (files) => decidePromptOf({
-  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep,
-  REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE,
 }, files);
 
 const reviewPrompt = (files) => reviewPromptOf({
   ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR,
-  formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 }, files);
 
 // =============================================================================

@@ -1,5 +1,6 @@
-// The decider role: its return schema and its prompt builder, which reads only its input record, its call value and this module's names.
+// The decider role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
 // The ranking index, the flip grade and one count. The matrix crosses to the reviewer through decision.md (#8).
+import { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The final reviewer's schema reads the ranking index and the flip grades too, and the entry reads the flip grades.
 export const RANKING = {
@@ -31,7 +32,7 @@ export const DECIDE_SCHEMA = {
   },
 };
 
-export const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, files) => `
+export const decidePrompt = ({ ENV, REPO, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE }, files) => `
 You are the DECIDER. Rank every option the investigation files hold in one weighted decision matrix. You
 rank only those options: the investigation chain builds every option and every combination.
 ${ENV}

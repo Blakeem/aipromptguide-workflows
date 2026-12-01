@@ -206,10 +206,11 @@ const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProper
 const RELAYED_REQUEST = { type: 'boolean', description: 'true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent.' };
 return { __proto__: null, RELAYED_REQUEST }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/generator.mjs
-const __dwfb_roles_generator_mjs_65b8ce73 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9;
+const __dwfb_roles_generator_mjs_65b8ce73 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+;
 ;
 
-// The generator role: its return schema and its prompt builder, which reads only its input record and its lens.
+// The generator role: its return schema and its prompt builder, which reads only its input record, its lens and the hand-off unit's exports.
 // The entry path, the one-line summary and the relay answer. The variation itself lives in the file (#8).
 const GENERATE_SCHEMA = {
   type: 'object',
@@ -222,7 +223,7 @@ const GENERATE_SCHEMA = {
 };
 
 // Divergent and fully committed: one generator writes one folder and reviews nothing.
-const generatePrompt = ({ KIND, BRIEF_REF, REFERENCES, REPO, TARGET, CONSTRAINTS, FORMAT, lensDir, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE }, lens) => `
+const generatePrompt = ({ KIND, BRIEF_REF, REFERENCES, REPO, TARGET, CONSTRAINTS, FORMAT, lensDir }, lens) => `
 You are a CREATIVE GENERATOR producing ONE complete ${KIND} through a SINGLE lens. This is DIVERGENT
 ideation: commit FULLY to your lens. Do NOT hedge, compare to other approaches, or water it down toward a
 safe compromise. Other generators take other lenses in parallel and the user will compare and combine,
@@ -246,7 +247,7 @@ PROCEDURE:
    folder are your ONLY output.
 Return the entry path + a ONE-LINE differentiator via the schema.`;
 return { __proto__: null, GENERATE_SCHEMA, generatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
 
 ;
 ;
@@ -335,7 +336,7 @@ const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 // =============================================================================
 const generatePrompt = (lens) => generatePromptOf({
   KIND, BRIEF_REF, REFERENCES, REPO, TARGET, CONSTRAINTS, FORMAT,
-  lensDir, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE,
+  lensDir,
 }, lens);
 
 // =============================================================================

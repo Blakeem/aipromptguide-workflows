@@ -13,7 +13,7 @@ import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
-import { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } from '../../shared/bus/file-transport.mjs';
+import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { cutSlug } from '../../shared/slug.mjs';
 import { GENERATE_SCHEMA, generatePrompt as generatePromptOf } from './roles/generator.mjs';
 
@@ -94,7 +94,7 @@ const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 // =============================================================================
 const generatePrompt = (lens) => generatePromptOf({
   KIND, BRIEF_REF, REFERENCES, REPO, TARGET, CONSTRAINTS, FORMAT,
-  lensDir, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE,
+  lensDir,
 }, lens);
 
 // =============================================================================

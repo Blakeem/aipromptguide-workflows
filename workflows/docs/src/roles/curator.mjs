@@ -1,5 +1,7 @@
-// The curator role: its return schema and its prompt builder, which reads only its input record, its call values and this module's names.
+// The curator role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
 // The index attestation, the counts of files, deletions, inconsistencies, fidelity checks and fidelity failures, the foreign content flag with its paths, and the gaps. A gap is a kind and the id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read (#8).
+import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
+
 export const CURATE_SCHEMA = {
   type: 'object',
   required: ['wrote_index', 'files', 'inconsistencies', 'gaps', 'fidelity_checked', 'foreign_content'],
@@ -35,7 +37,7 @@ const gapEntry = (round) => `### [gap-r${round}-<n>] <short title>
 - source: <the URL, repo path or local doc to capture from>
 - reason: <what the brief needs that no file covers, or why the file fails: wrong version, failed spot-check>`;
 
-export const curatePrompt = ({ ENV, TESTBED_ENV, OUT_DIR, INDEX_FILE, FIDELITY_N, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, newDirs) => `
+export const curatePrompt = ({ ENV, TESTBED_ENV, OUT_DIR, INDEX_FILE, FIDELITY_N }, round, newDirs) => `
 You are the CURATOR of the documentation set at ${OUT_DIR}. Read every file, then make the folder the
 best working set for a coding LLM on this brief.
 ${ENV}${TESTBED_ENV}

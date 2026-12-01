@@ -1,5 +1,7 @@
-// The acceptance critic role: its return schema and its prompt builder, which reads only its input record and its call values.
+// The acceptance critic role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // An attestation, option ids, verdict flags and counts. Each ruling crosses to the next investigator through the review file (#8).
+import { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
+
 export const CRITIQUE_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'upheld', 'verified_ids', 'disqualified', 'contests_claim', 'agree', 'needs_user', 'determination_defects', 'reopened'],
@@ -18,7 +20,7 @@ export const CRITIQUE_SCHEMA = {
 
 // NON-BLIND on purpose (#3 guards code-regression anchoring, not evidence checking): the critic must see
 // the option and the criteria to verify either. Its job is to break them, not to confirm the investigator.
-export const critiquePrompt = ({ ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile, ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE }, round, ids, claimKind, det, since) => `
+export const critiquePrompt = ({ ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile, ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET }, round, ids, claimKind, det, since) => `
 You are the ACCEPTANCE CRITIC, adversarial and non-blind. Try to BREAK this round's result: an option that
 misses a criterion, a citation that does not say what it is cited for, ${claimKind === 'coverage'
     ? 'and above all a claim that the search is finished when an avenue is still open'
