@@ -210,6 +210,13 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **Develop: the sweep text is shorter and states its goal.** The developer and acceptance now read one
+  goal for the sweep, that no line outside the round still says something the round made false. The
+  rules that came from a missed stale copy stay. The prompt no longer repeats what `tools/risk-check.mjs`
+  prints, such as its search forms and its rule for an `uncovered:` line. A round that adds a member to
+  any set that other text lists now searches for an existing member, where the rule named only a return
+  schema. A search holds only the part that every copy holds, since copies also differ in where a line
+  wraps. The developer prompt is 1,060 characters shorter.
 - **Audit: a fix in several files is no longer deferred for its file count.** The defects verifier called
   a fix cross-cutting when it "touches shared contracts / many files", and deferred it. It now asks whether
   the fix changes a contract that another file reads or writes, such as a function signature, a return
