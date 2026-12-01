@@ -16,6 +16,7 @@ import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 // A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
 import { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
+import { cutSlug } from '../../shared/slug.mjs';
 import { GATHER_SCHEMA, gatherPrompt as gatherPromptOf, gapGatherPrompt as gapGatherPromptOf } from './roles/gatherer.mjs';
 import { SCRUB_SCHEMA, scrubPrompt as scrubPromptOf } from './roles/scrubber.mjs';
 import { CURATE_SCHEMA, curatePrompt as curatePromptOf } from './roles/curator.mjs';
@@ -75,7 +76,7 @@ const abs         = (p) => absUnder(ROOT, p);
 const NOTES = notesArg(A.notes);
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
 const callAgent = makeCallAgent(NOTES);
-const slug        = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+const slug        = (s) => cutSlug(s, 50);
 
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);

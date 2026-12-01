@@ -230,8 +230,7 @@ against (halt); an unreachable feature does not (flag).
   from the modules under `workflows/shared/`, so that code has one copy, and a fix of it changes the
   module. An engine whose write notes are converted takes them from
   `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.)
-  Code that two engines hold in a parallel form outside those modules, such as the first six lines of
-  `SEVERITY_SCALE` in develop and audit, is deliberate until a module takes it.
+  Code that two engines hold in a parallel form outside those modules is deliberate until a module takes it.
   `develop.test.mjs` fails when develop's `WRITER_TITLE` or its own copy differs from
   `tools/plan-edit.mjs`'s, so change all three together. `launch-dir-copies.test.mjs`
   fails when an engine's `launchDirOf` differs from refine's, which is the text of

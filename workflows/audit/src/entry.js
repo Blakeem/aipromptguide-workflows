@@ -18,6 +18,9 @@ import { launchDirOf } from '../../shared/launch-dir.mjs';
 // A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
 import { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
+import { hashedSlug, cutSlug } from '../../shared/slug.mjs';
+import { changePolicyOf } from '../../shared/change-policy.mjs';
+import { SEVERITY_GRADES } from '../../shared/severity.mjs';
 import { REVIEW_SCHEMA, reviewPrompt as reviewPromptOf } from './roles/defects-reviewer.mjs';
 import { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt as reviewVerifyPromptOf } from './roles/defects-verifier.mjs';
 import { FIND_SCHEMA, findPrompt as findPromptOf } from './roles/enhancements-finder.mjs';
@@ -94,20 +97,9 @@ const REVIEW_SEV_NAME = A.reviewSeverity ?? 'medium';
 const REVIEW_SEV  = sevRank(REVIEW_SEV_NAME);
 if (REVIEW_SEV === undefined) throw new Error(`reviewSeverity "${REVIEW_SEV_NAME}" is not one of low|medium|high|critical`);
 // A typo that coerced would silently widen or narrow the scope of every Fix line the fixer later builds.
-const VALID_CHANGE_POLICY = new Set(['focused', 'proactive']);
-const CHANGE_POLICY = A.changePolicy ?? 'focused';
-if (!VALID_CHANGE_POLICY.has(CHANGE_POLICY)) {
-  const renamed = CHANGE_POLICY === 'strict' ? ' The policy strict is now named focused, so pass "focused" instead.' : '';
-  throw new Error(`Invalid args.changePolicy: it must be one of focused, proactive; got ${JSON.stringify(A.changePolicy)}.${renamed} It is not coerced, since it decides how far each Fix line reaches.`);
-}
-const PROACTIVE = CHANGE_POLICY === 'proactive';
+const { CHANGE_POLICY, PROACTIVE } = changePolicyOf(A.changePolicy, 'it decides how far each Fix line reaches.');
 // The reviewer and the verifier both grade on this one written scale, so the floor cuts where both expect it.
-const SEVERITY_SCALE = `SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
-  critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
-  high     - crashes or gives wrong output on an input the code accepts.
-  medium   - a real defect with a bounded impact, such as a leak, a wrong error path, or a misleading
-             result the caller can detect.
-  low      - a real defect with no effect on any input the code accepts today.`;
+const SEVERITY_SCALE = SEVERITY_GRADES;
 
 // -- kind enhancements: what better means and the impact floor ----------------------------------
 const GOALS       = A.goals ?? '';                         // what "better" MEANS for this system (the north star every lens serves)
@@ -261,12 +253,7 @@ const lensesOf = (unit) => {
 
 // A long slug keeps a hash of its full form: gen-units chunk ids sharing a 60-char prefix would otherwise
 // mint one plan id and one finding-id prefix for two issue files.
-const fnv1a = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
-const unitSlug = (s) => {
-  const full = String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (full.length <= 60) return full;
-  return `${full.slice(0, 51).replace(/-$/, '')}-${fnv1a(full)}`;
-};
+const unitSlug = hashedSlug;
 
 // The issue-file path scheme runs/<runId>/issues/<fileSafe(unit)>.md is the user's triage surface and
 // the planPath each develop fix-mode entry is handed, so a moved scheme points the fixer at missing files.
@@ -299,7 +286,7 @@ const VERIFY_UNIT_CANDIDATES = 12;
 
 // Cut, never hashed as unitSlug is, so a saved run keeps its proposals/<lens>.md paths, and two lenses that
 // share a 60-character prefix throw the collision error below.
-const lensSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+const lensSlug = (s) => cutSlug(s, 60);
 // NOT issues/<unit>.md — that path is develop's fix-mode input and nothing here may be auto-applied.
 const proposalFile = (lensId) => formatAddress(PROPOSALS_DIR, `${fileSafe(lensId)}.md`);
 const candidatesFile = (lensId) => formatAddress(CANDIDATES_DIR, `${fileSafe(lensId)}.md`);

@@ -179,6 +179,45 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/slug.mjs
+const __dwfb_shared_slug_mjs_5d72b87c = Object.freeze(Object.defineProperty((() => {
+// A slug names run-state files, plan ids and saved folders, so two engines that slug one id must apply one rule.
+const fnv1a = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+const slugBase = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// A long slug keeps a hash of its full form, so two ids that share a 60-character prefix keep two slugs.
+const hashedSlug = (s) => {
+  const full = slugBase(s);
+  if (full.length <= 60) return full;
+  return `${full.slice(0, 51).replace(/-$/, '')}-${fnv1a(full)}`;
+};
+// A cut slug keeps the folder and file names of saved runs, and leaves the caller to report two ids that share
+// the first `max` characters.
+const cutSlug = (s, max) => slugBase(s).slice(0, max);
+return { __proto__: null, cutSlug, fnv1a, hashedSlug }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/change-policy.mjs
+const __dwfb_shared_change_policy_mjs_cd8e1aa3 = Object.freeze(Object.defineProperty((() => {
+const VALID_CHANGE_POLICY = new Set(['focused', 'proactive']);
+// `consequence` ends the message with what the policy decides in the calling engine. Static lead clause:
+// gen-flows labels the throw node from it.
+const changePolicyOf = (value, consequence) => {
+  const CHANGE_POLICY = value ?? 'focused';
+  if (!VALID_CHANGE_POLICY.has(CHANGE_POLICY)) {
+    const renamed = CHANGE_POLICY === 'strict' ? ' The policy strict is now named focused, so pass "focused" instead.' : '';
+    throw new Error(`Invalid args.changePolicy: it must be one of focused, proactive; got ${JSON.stringify(value)}.${renamed} It is not coerced, since ${consequence}`);
+  }
+  return { CHANGE_POLICY, PROACTIVE: CHANGE_POLICY === 'proactive' };
+};
+return { __proto__: null, changePolicyOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/severity.mjs
+const __dwfb_shared_severity_mjs_e34d935b = Object.freeze(Object.defineProperty((() => {
+// audit grades each issue on these lines and develop's fix mode reads the grade, so both engines take one text.
+const SEVERITY_GRADES = `SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
+  critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
+  high     - crashes or gives wrong output on an input the code accepts.
+  medium   - a real defect with a bounded impact, such as a leak, a wrong error path, or a misleading
+             result the caller can detect.
+  low      - a real defect with no effect on any input the code accepts today.`;
+return { __proto__: null, SEVERITY_GRADES }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/relay-field.mjs
 const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each built script's line to this one.
@@ -669,7 +708,7 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
 ;
 ;
@@ -678,6 +717,9 @@ const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALI
 ;
 ;
 // A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
+;
+;
+;
 ;
 ;
 ;
@@ -756,20 +798,9 @@ const REVIEW_SEV_NAME = A.reviewSeverity ?? 'medium';
 const REVIEW_SEV  = sevRank(REVIEW_SEV_NAME);
 if (REVIEW_SEV === undefined) throw new Error(`reviewSeverity "${REVIEW_SEV_NAME}" is not one of low|medium|high|critical`);
 // A typo that coerced would silently widen or narrow the scope of every Fix line the fixer later builds.
-const VALID_CHANGE_POLICY = new Set(['focused', 'proactive']);
-const CHANGE_POLICY = A.changePolicy ?? 'focused';
-if (!VALID_CHANGE_POLICY.has(CHANGE_POLICY)) {
-  const renamed = CHANGE_POLICY === 'strict' ? ' The policy strict is now named focused, so pass "focused" instead.' : '';
-  throw new Error(`Invalid args.changePolicy: it must be one of focused, proactive; got ${JSON.stringify(A.changePolicy)}.${renamed} It is not coerced, since it decides how far each Fix line reaches.`);
-}
-const PROACTIVE = CHANGE_POLICY === 'proactive';
+const { CHANGE_POLICY, PROACTIVE } = changePolicyOf(A.changePolicy, 'it decides how far each Fix line reaches.');
 // The reviewer and the verifier both grade on this one written scale, so the floor cuts where both expect it.
-const SEVERITY_SCALE = `SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
-  critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
-  high     - crashes or gives wrong output on an input the code accepts.
-  medium   - a real defect with a bounded impact, such as a leak, a wrong error path, or a misleading
-             result the caller can detect.
-  low      - a real defect with no effect on any input the code accepts today.`;
+const SEVERITY_SCALE = SEVERITY_GRADES;
 
 // -- kind enhancements: what better means and the impact floor ----------------------------------
 const GOALS       = A.goals ?? '';                         // what "better" MEANS for this system (the north star every lens serves)
@@ -923,12 +954,7 @@ const lensesOf = (unit) => {
 
 // A long slug keeps a hash of its full form: gen-units chunk ids sharing a 60-char prefix would otherwise
 // mint one plan id and one finding-id prefix for two issue files.
-const fnv1a = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
-const unitSlug = (s) => {
-  const full = String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (full.length <= 60) return full;
-  return `${full.slice(0, 51).replace(/-$/, '')}-${fnv1a(full)}`;
-};
+const unitSlug = hashedSlug;
 
 // The issue-file path scheme runs/<runId>/issues/<fileSafe(unit)>.md is the user's triage surface and
 // the planPath each develop fix-mode entry is handed, so a moved scheme points the fixer at missing files.
@@ -961,7 +987,7 @@ const VERIFY_UNIT_CANDIDATES = 12;
 
 // Cut, never hashed as unitSlug is, so a saved run keeps its proposals/<lens>.md paths, and two lenses that
 // share a 60-character prefix throw the collision error below.
-const lensSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+const lensSlug = (s) => cutSlug(s, 60);
 // NOT issues/<unit>.md — that path is develop's fix-mode input and nothing here may be auto-applied.
 const proposalFile = (lensId) => formatAddress(PROPOSALS_DIR, `${fileSafe(lensId)}.md`);
 const candidatesFile = (lensId) => formatAddress(CANDIDATES_DIR, `${fileSafe(lensId)}.md`);

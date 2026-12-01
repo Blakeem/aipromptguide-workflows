@@ -20,6 +20,9 @@ import { launchDirOf } from '../../shared/launch-dir.mjs';
 // A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
 import { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
+import { fnv1a, hashedSlug } from '../../shared/slug.mjs';
+import { changePolicyOf } from '../../shared/change-policy.mjs';
+import { SEVERITY_GRADES } from '../../shared/severity.mjs';
 import { QUALITY_SCHEMA, qualityPrompt as qualityPromptOf } from './roles/quality-reviewer.mjs';
 import { SWEEP_SCHEMA, sweepPrompt as sweepPromptOf } from './roles/sweep-agent.mjs';
 import { parkSchema, parkPrompt as parkPromptOf } from './roles/park-agent.mjs';
@@ -57,13 +60,7 @@ const num = numWith('It is not coerced — a bound that absorbs garbage parks ev
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // develop rounds per block, before the closing pass
 const MIN_PLAN_BUDGET = num(A.minPlanBudget, 'minPlanBudget', 0, 150_000); // token floor to start another block
 // A typo that coerced would silently widen or narrow every developer's diff.
-const VALID_CHANGE_POLICY = new Set(['focused', 'proactive']);
-const CHANGE_POLICY = A.changePolicy ?? 'focused';
-if (!VALID_CHANGE_POLICY.has(CHANGE_POLICY)) {
-  const renamed = CHANGE_POLICY === 'strict' ? ' The policy strict is now named focused, so pass "focused" instead.' : '';
-  throw new Error(`Invalid args.changePolicy: it must be one of focused, proactive; got ${JSON.stringify(A.changePolicy)}.${renamed} It is not coerced, since it sets the developer's build aim and whether it fixes a pre-existing defect it notices in connected code.`);
-}
-const PROACTIVE = CHANGE_POLICY === 'proactive';
+const { CHANGE_POLICY, PROACTIVE } = changePolicyOf(A.changePolicy, "it sets the developer's build aim and whether it fixes a pre-existing defect it notices in connected code.");
 // The string "false" is truthy, so a coerced value could commit every accepted block the operator meant to stage.
 if (A.commit !== undefined && typeof A.commit !== 'boolean') {
   throw new Error(`Invalid commit arg: args.commit must be true or false; got ${JSON.stringify(A.commit)}. It decides whether acceptance commits each accepted block, so it is not coerced. Omit it, or pass false, to stage each accepted block.`);
@@ -136,12 +133,7 @@ const isAbsolute  = (p) => /^([a-zA-Z]:)?\//.test(p);
 const abs         = (p) => absUnder(ROOT, p);
 // A long slug keeps a hash of its full form: two block ids sharing a 60-char prefix would otherwise share
 // every run-state file, the DISMISSED ledger, the backlog file and the unfinished branch included.
-const fnv1a       = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
-const slug        = (s) => {
-  const full = String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (full.length <= 60) return full;
-  return `${full.slice(0, 51).replace(/-$/, '')}-${fnv1a(full)}`;
-};
+const slug        = hashedSlug;
 const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
 const REPO        = abs(TARGET.repo);                      // absolute path to the target git repo (required)
 // `conventions` is a distilled index, so each agent also reads the project's own instruction files in full.
@@ -838,13 +830,8 @@ Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.`;
 };
 
-// The first six lines copy audit.mjs's SEVERITY_SCALE, so a grade means the same in both engines.
-const SEVERITY_SCALE = `SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
-  critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
-  high     - crashes or gives wrong output on an input the code accepts.
-  medium   - a real defect with a bounded impact, such as a leak, a wrong error path, or a misleading
-             result the caller can detect.
-  low      - a real defect with no effect on any input the code accepts today.
+// The grades are audit's, so a grade means the same in both engines.
+const SEVERITY_SCALE = `${SEVERITY_GRADES}
   nit      - not wrong and no effect on behavior, but it hurts clarity or maintainability.
 A comment, docstring, string or doc that is wrong, or that misleads a reader, is a defect graded low or
 higher by what the misled reader would do. It is never a nit.

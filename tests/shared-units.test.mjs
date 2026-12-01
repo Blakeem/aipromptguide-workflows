@@ -6,6 +6,9 @@ import { norm, absUnder, pathKey, insideRepo } from '../workflows/shared/paths.m
 import { notesArg, makeCallAgent } from '../workflows/shared/exit-survey.mjs';
 import { launchDirOf } from '../workflows/shared/launch-dir.mjs';
 import { conventionFilesOf } from '../workflows/shared/convention-files.mjs';
+import { fnv1a, hashedSlug, cutSlug } from '../workflows/shared/slug.mjs';
+import { changePolicyOf } from '../workflows/shared/change-policy.mjs';
+import { SEVERITY_GRADES } from '../workflows/shared/severity.mjs';
 import { section, ok, eq } from './harness.mjs';
 
 /** The message a call throws, or null when it returns. */
@@ -191,4 +194,43 @@ section('convention-files.mjs: conventionFilesOf');
       `Invalid args.conventionFiles: it must be an array of file paths, each absolute or relative to target.repo; got ${JSON.stringify(value)}.`,
       `${JSON.stringify(value)} throws`);
   }
+}
+
+section('slug.mjs');
+{
+  eq(fnv1a('abc'), '1a47e90b', 'fnv1a gives the 32-bit FNV-1a hash as eight hex digits');
+  eq(fnv1a('t'), 'f10c3da3', 'fnv1a reads a hash with the sign bit set as unsigned');
+  eq(fnv1a('k120'), '0493fd3b', 'fnv1a keeps the leading zero of a short hash');
+  eq(hashedSlug('Block A / part 2'), 'block-a-part-2', 'hashedSlug lowers the case and turns each run of other characters into one dash');
+  const sixty = 'a'.repeat(60);
+  eq(hashedSlug(sixty), sixty, 'a slug of 60 characters stays as it is');
+  const long = `${'a'.repeat(50)}-${'b'.repeat(10)}`;
+  eq(hashedSlug(long), `${'a'.repeat(50)}-${fnv1a(long)}`, 'a slug of 61 characters keeps its first 51 without the closing dash, then the hash of its full form');
+  ok(hashedSlug(`${sixty}x`) !== hashedSlug(`${sixty}y`), 'two ids that share a 60-character prefix keep two slugs');
+  eq(cutSlug('Speed & Size!', 50), 'speed-size', 'cutSlug applies the same base rule');
+  eq(cutSlug('a'.repeat(70), 50).length, 50, 'cutSlug cuts at 50');
+  eq(cutSlug('a'.repeat(70), 60).length, 60, 'cutSlug cuts at 60');
+  eq(cutSlug(`${sixty}x`, 60), cutSlug(`${sixty}y`, 60), 'two ids that share the first 60 characters give one slug at 60');
+}
+
+section('change-policy.mjs: changePolicyOf');
+{
+  same(changePolicyOf(undefined, 'x.'), { CHANGE_POLICY: 'focused', PROACTIVE: false }, 'an absent policy is focused');
+  same(changePolicyOf('focused', 'x.'), { CHANGE_POLICY: 'focused', PROACTIVE: false }, 'focused');
+  same(changePolicyOf('proactive', 'x.'), { CHANGE_POLICY: 'proactive', PROACTIVE: true }, 'proactive');
+  eq(messageOf(() => changePolicyOf('wide', 'it decides something.')),
+    'Invalid args.changePolicy: it must be one of focused, proactive; got "wide". It is not coerced, since it decides something.',
+    'another value throws, and the message ends with the caller\'s consequence');
+  eq(messageOf(() => changePolicyOf('strict', 'it decides something.')),
+    'Invalid args.changePolicy: it must be one of focused, proactive; got "strict". The policy strict is now named focused, so pass "focused" instead. It is not coerced, since it decides something.',
+    'the retired name strict throws and names its successor');
+}
+
+section('severity.mjs: SEVERITY_GRADES');
+{
+  const lines = SEVERITY_GRADES.split('\n');
+  eq(lines.length, 6, 'the grades are six lines');
+  eq(lines[0], 'SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.', 'the first line states the rule');
+  eq(lines.slice(1).map((l) => l.trim().split(' ')[0]).join(','), 'critical,high,medium,result,low', 'then critical, high, medium over two lines, and low');
+  ok(!SEVERITY_GRADES.includes('nit'), 'the grades hold no nit line, which develop\'s own scale adds');
 }

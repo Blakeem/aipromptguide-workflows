@@ -139,6 +139,21 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/slug.mjs
+const __dwfb_shared_slug_mjs_5d72b87c = Object.freeze(Object.defineProperty((() => {
+
+;
+const slugBase = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+
+
+
+
+;
+// A cut slug keeps the folder and file names of saved runs, and leaves the caller to report two ids that share
+// the first `max` characters.
+const cutSlug = (s, max) => slugBase(s).slice(0, max);
+return { __proto__: null, cutSlug }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/relay-field.mjs
 const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each built script's line to this one.
@@ -322,13 +337,14 @@ ${FIDELITY_N > 0 ? `6. FIDELITY SPOT-CHECK: LAST, after the index is written. Te
 fidelity_failures, foreign_content (+ foreign_paths), and gaps as { kind, id } (ONLY what a fresh gather
 could fix, each with its entry in Coverage notes).`;
 return { __proto__: null, CURATE_SCHEMA, curatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
 
 ;
 ;
 ;
 ;
 // A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
+;
 ;
 ;
 ;
@@ -390,7 +406,7 @@ const abs         = (p) => absUnder(ROOT, p);
 const NOTES = notesArg(A.notes);
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
 const callAgent = makeCallAgent(NOTES);
-const slug        = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+const slug        = (s) => cutSlug(s, 50);
 
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);

@@ -181,6 +181,45 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/slug.mjs
+const __dwfb_shared_slug_mjs_5d72b87c = Object.freeze(Object.defineProperty((() => {
+// A slug names run-state files, plan ids and saved folders, so two engines that slug one id must apply one rule.
+const fnv1a = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+const slugBase = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// A long slug keeps a hash of its full form, so two ids that share a 60-character prefix keep two slugs.
+const hashedSlug = (s) => {
+  const full = slugBase(s);
+  if (full.length <= 60) return full;
+  return `${full.slice(0, 51).replace(/-$/, '')}-${fnv1a(full)}`;
+};
+
+
+;
+return { __proto__: null, fnv1a, hashedSlug }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/change-policy.mjs
+const __dwfb_shared_change_policy_mjs_cd8e1aa3 = Object.freeze(Object.defineProperty((() => {
+const VALID_CHANGE_POLICY = new Set(['focused', 'proactive']);
+// `consequence` ends the message with what the policy decides in the calling engine. Static lead clause:
+// gen-flows labels the throw node from it.
+const changePolicyOf = (value, consequence) => {
+  const CHANGE_POLICY = value ?? 'focused';
+  if (!VALID_CHANGE_POLICY.has(CHANGE_POLICY)) {
+    const renamed = CHANGE_POLICY === 'strict' ? ' The policy strict is now named focused, so pass "focused" instead.' : '';
+    throw new Error(`Invalid args.changePolicy: it must be one of focused, proactive; got ${JSON.stringify(value)}.${renamed} It is not coerced, since ${consequence}`);
+  }
+  return { CHANGE_POLICY, PROACTIVE: CHANGE_POLICY === 'proactive' };
+};
+return { __proto__: null, changePolicyOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/severity.mjs
+const __dwfb_shared_severity_mjs_e34d935b = Object.freeze(Object.defineProperty((() => {
+// audit grades each issue on these lines and develop's fix mode reads the grade, so both engines take one text.
+const SEVERITY_GRADES = `SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
+  critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
+  high     - crashes or gives wrong output on an input the code accepts.
+  medium   - a real defect with a bounded impact, such as a leak, a wrong error path, or a misleading
+             result the caller can detect.
+  low      - a real defect with no effect on any input the code accepts today.`;
+return { __proto__: null, SEVERITY_GRADES }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/quality-reviewer.mjs
 const __dwfb_roles_quality_reviewer_mjs_dabcd6d9 = Object.freeze(Object.defineProperty((() => {
 // The quality reviewer role: its return schema and its prompt builder, which reads only its input record and its call values.
@@ -1057,7 +1096,7 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -1066,6 +1105,9 @@ const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; con
 ;
 ;
 // A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
+;
+;
+;
 ;
 ;
 ;
@@ -1105,13 +1147,7 @@ const num = numWith('It is not coerced — a bound that absorbs garbage parks ev
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // develop rounds per block, before the closing pass
 const MIN_PLAN_BUDGET = num(A.minPlanBudget, 'minPlanBudget', 0, 150_000); // token floor to start another block
 // A typo that coerced would silently widen or narrow every developer's diff.
-const VALID_CHANGE_POLICY = new Set(['focused', 'proactive']);
-const CHANGE_POLICY = A.changePolicy ?? 'focused';
-if (!VALID_CHANGE_POLICY.has(CHANGE_POLICY)) {
-  const renamed = CHANGE_POLICY === 'strict' ? ' The policy strict is now named focused, so pass "focused" instead.' : '';
-  throw new Error(`Invalid args.changePolicy: it must be one of focused, proactive; got ${JSON.stringify(A.changePolicy)}.${renamed} It is not coerced, since it sets the developer's build aim and whether it fixes a pre-existing defect it notices in connected code.`);
-}
-const PROACTIVE = CHANGE_POLICY === 'proactive';
+const { CHANGE_POLICY, PROACTIVE } = changePolicyOf(A.changePolicy, "it sets the developer's build aim and whether it fixes a pre-existing defect it notices in connected code.");
 // The string "false" is truthy, so a coerced value could commit every accepted block the operator meant to stage.
 if (A.commit !== undefined && typeof A.commit !== 'boolean') {
   throw new Error(`Invalid commit arg: args.commit must be true or false; got ${JSON.stringify(A.commit)}. It decides whether acceptance commits each accepted block, so it is not coerced. Omit it, or pass false, to stage each accepted block.`);
@@ -1184,12 +1220,7 @@ const isAbsolute  = (p) => /^([a-zA-Z]:)?\//.test(p);
 const abs         = (p) => absUnder(ROOT, p);
 // A long slug keeps a hash of its full form: two block ids sharing a 60-char prefix would otherwise share
 // every run-state file, the DISMISSED ledger, the backlog file and the unfinished branch included.
-const fnv1a       = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
-const slug        = (s) => {
-  const full = String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (full.length <= 60) return full;
-  return `${full.slice(0, 51).replace(/-$/, '')}-${fnv1a(full)}`;
-};
+const slug        = hashedSlug;
 const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
 const REPO        = abs(TARGET.repo);                      // absolute path to the target git repo (required)
 // `conventions` is a distilled index, so each agent also reads the project's own instruction files in full.
@@ -1886,13 +1917,8 @@ Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.`;
 };
 
-// The first six lines copy audit.mjs's SEVERITY_SCALE, so a grade means the same in both engines.
-const SEVERITY_SCALE = `SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
-  critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
-  high     - crashes or gives wrong output on an input the code accepts.
-  medium   - a real defect with a bounded impact, such as a leak, a wrong error path, or a misleading
-             result the caller can detect.
-  low      - a real defect with no effect on any input the code accepts today.
+// The grades are audit's, so a grade means the same in both engines.
+const SEVERITY_SCALE = `${SEVERITY_GRADES}
   nit      - not wrong and no effect on behavior, but it hurts clarity or maintainability.
 A comment, docstring, string or doc that is wrong, or that misleads a reader, is a defect graded low or
 higher by what the misled reader would do. It is never a nit.

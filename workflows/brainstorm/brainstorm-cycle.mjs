@@ -159,6 +159,21 @@ const WROTE_NOTE = 'A write the tool rejected has not written the file, so repor
 const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
 ;
 return { __proto__: null, FILE_WRITE_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/slug.mjs
+const __dwfb_shared_slug_mjs_5d72b87c = Object.freeze(Object.defineProperty((() => {
+
+;
+const slugBase = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+
+
+
+
+;
+// A cut slug keeps the folder and file names of saved runs, and leaves the caller to report two ids that share
+// the first `max` characters.
+const cutSlug = (s, max) => slugBase(s).slice(0, max);
+return { __proto__: null, cutSlug }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/relay-field.mjs
 const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each built script's line to this one.
@@ -205,8 +220,9 @@ PROCEDURE:
    folder are your ONLY output.
 Return the entry path + a ONE-LINE differentiator via the schema.`;
 return { __proto__: null, GENERATE_SCHEMA, generatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
 
+;
 ;
 ;
 ;
@@ -249,7 +265,7 @@ const abs         = (p) => absUnder(ROOT, p);
 const NOTES = notesArg(A.notes);
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
 const callAgent = makeCallAgent(NOTES);
-const slug        = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+const slug        = (s) => cutSlug(s, 50);
 
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);

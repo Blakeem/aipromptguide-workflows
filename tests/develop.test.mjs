@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO_ROOT, runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
 import { pinWriteNotes } from './role-map-pin.mjs';
+import { fnv1a } from '../workflows/shared/slug.mjs';
 
 const ENGINE = 'workflows/develop/develop-cycle.mjs';
 
@@ -30,12 +31,12 @@ const BLOCKS = [onBus({ id: 'block-a', mode: 'feature', gate: 'build-only' }),
   onBus({ id: 'block-b', mode: 'section', gate: 'build-only' })];
 // The folder `project-settings.mjs backlog` prints, outside the target repo, as every launch passes.
 const BACKLOG = 'E:/r/backlog/repo-0a1b2c3d';
-// A copy of the engine's hash, so a change to the backlog file names that later runs share fails here. A file's
-// id ends in the hash of its raw [runId, block id] pair, which holds for a runId and block id that are slugs.
+// A copy of the engine's backlog file id on the engine's own hash, so a change to the backlog file names that
+// later runs share fails here. A file's id ends in the hash of its raw [runId, block id] pair, which holds for a
+// runId and block id that are slugs.
 // A block built from its own backlog file loses the layer its header title's writer run and block rebuild, then
 // each layer of the run slug and a hash that a park added. Without such a title the outer layer strips on its
 // shape alone, so a file of a run whose slug extends the run slug loses it too. Each runId here is its own slug.
-const fnv1a = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
 const writerTitle = (blockId, runId) => `backlog from block ${blockId} of run ${runId}`;
 const WRITER_TITLE = /^backlog from block ([a-z0-9]+(?:-[a-z0-9]+)*) of run (.+)$/;
 const backlogFileId = (id, runId = 't', fromBacklog = false, title = '') => {
@@ -3784,22 +3785,6 @@ section('every blind review reports each finding at every tier under both polici
       && msg.includes(`Got reviewSeverity ${JSON.stringify(value)}.`),
       `reviewSeverity ${JSON.stringify(value)} throws as retired: ${msg.slice(0, 70)}`);
   }
-}
-
-section('develop\'s SEVERITY_SCALE opens with debug\'s six lines');
-// Neither engine is an importable module, so both are read as text.
-{
-  const scaleOf = (path) => {
-    const src = readFileSync(join(REPO_ROOT, path), 'utf8');
-    const open = 'const SEVERITY_SCALE = `';
-    const at = src.indexOf(open);
-    return at < 0 ? [] : src.slice(at + open.length, src.indexOf('`', at + open.length)).split('\n');
-  };
-  const develop = scaleOf(ENGINE);
-  const debug = scaleOf('workflows/audit/audit.mjs');
-  eq(debug.length, 6, 'debug\'s scale is six lines');
-  eq(develop.slice(0, 6).join('\n'), debug.join('\n'), 'develop\'s first six lines match debug\'s byte for byte');
-  ok(develop[6]?.startsWith('  nit      - '), 'then the nit line');
 }
 
 section('a quality review routes on its finding count, whatever the tier');
