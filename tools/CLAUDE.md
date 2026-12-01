@@ -292,15 +292,18 @@ word fall outside. A reader is a line of the `--snapshot` tree that holds the na
 covers a name when its text is the name and its rerun finds each reader, or its scope leaves the reader's file
 out through an exclude pathspec and a 0-hit line records it. Each changed name with a reader and
 no covering search prints as `uncovered: <name> is held outside the round's hunks by <path>:<line> and <n>
-other line(s), ...` before the low-risk line. An `uncovered:` line is no problem, so it changes neither the
+other line(s), ...` before the low-risk line. After the last of them the tool prints one `note:` line, held in
+`UNCOVERED_NOTE`, which repeats the prompts' rule that a name the round removed or renamed takes a search with
+scope `.` and one the round only stopped using takes none. Neither line is a problem, so neither changes the
 exit code nor the `ok:` line, and the prompts say how an agent judges it. A `## Sweep` heading with no search
 block is a problem, except with `--base` when the round's diff holds no removed name with a reader. The tool
 checks only the names its diff finds, so a changed message or a name changed in place still needs the
 developer's own search. A usage error, a `--snapshot` or
 `--base` the repo holds no tree for, a `--repo` outside git and a failed git call exit 2 on stderr and write
 nothing. A test compares `RISK_KEYS` with the question names develop's `RISK_QUESTIONS`
-renders, and `SNAPSHOT_LINE`, `SWEEP_HEADING` and `NO_CHANGES` with develop's own copies. The prompts keep the
-content rules, such as which names a sweep searches and what makes an answer yes.
+renders, and `SNAPSHOT_LINE`, `SWEEP_HEADING` and `NO_CHANGES` with develop's own copies. It also checks
+that `UNCOVERED_NOTE` and develop's `UNCOVERED_RULE` hold the same two clauses. The prompts keep the content
+rules, such as which names a sweep searches and what makes an answer yes.
 
 ## gen-flows.mjs
 

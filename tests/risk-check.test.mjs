@@ -10,6 +10,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
 import { FORMAT, NO_CHANGES, RISK_KEYS, SNAPSHOT_LINE, SWEEP_HEADING, changedNames, codeNames, parseRiskFile, repoPath, run, searchForms, skeleton } from '../tools/risk-check.mjs';
+import * as riskCheck from '../tools/risk-check.mjs';
+
+const UNCOVERED_NOTE = riskCheck.UNCOVERED_NOTE ?? '<no UNCOVERED_NOTE export>';
 
 const UID = typeof process.getuid === 'function' ? process.getuid() : null;
 const dirs = [];
@@ -255,18 +258,28 @@ section('with --base, each changed name a line outside the hunks holds and no se
     'the old name of a function renamed at its definition only is uncovered, with its first reader and the count of the others');
   ok(!renamed.lines.some((l) => /newHelperName|ADDED_ONLY|MOVED_NAME/.test(l) && l.startsWith('uncovered:')), 'a new name, a name added and used only on added lines, and a moved name print no uncovered line');
   ok(!renamed.lines.some((l) => /\brun\b|parser|input/.test(l) && l.startsWith('uncovered:')), 'a one-word name and an English word in a changed prose line print no uncovered line');
-  eq(renamed.lines.join('\n'), `ok: ${renamed.path}\n${uncovered[0]}\nlow risk: yes`, 'an uncovered line is no problem: the file still prints ok, and the low-risk line stays last');
+  eq(renamed.lines.join('\n'), `ok: ${renamed.path}\n${uncovered[0]}\n${UNCOVERED_NOTE}\nlow risk: yes`, 'an uncovered line is no problem: the file still prints ok, the note follows the uncovered lines, and the low-risk line stays last');
   eq(renamed.code, 0, 'and the exit code is the one the other checks give');
   const swept = withBase(`${text}search: oldHelperName\nscope: .\n- src/use.mjs:1 updated: the import\n- src/use.mjs:2 updated: the call\n`);
   eq(swept.lines.join('\n'), `ok: ${swept.path}\nlow risk: yes`, `a search for the old name with scope . and every hit listed removes the uncovered line: ${swept.lines.join(' | ')}`);
+  ok(!swept.lines.some((l) => l.startsWith('note:')), `a run with no uncovered line prints no note: ${swept.lines.join(' | ')}`);
   const unlisted = withBase(`${text}search: oldHelperName\nscope: .\n`);
   ok(unlisted.code === 1 && unlisted.lines.filter((l) => l.startsWith('left out:')).length === 2 && !unlisted.lines.some((l) => l.startsWith('uncovered:')),
     `that search with its hits not yet listed prints each hit as left out instead: ${unlisted.lines.join(' | ')}`);
   const partial = withBase(`${text}search: oldHelperName\nscope: src/lib.mjs\n`);
   ok(partial.lines.some((l) => l.startsWith('uncovered: oldHelperName')), 'a search whose scope misses a reader does not cover the name');
   const failing = withBase(text.replace('- src/lib.mjs:1 updated', '- src/lib.mjs:9 updated'));
-  ok(failing.code === 1 && failing.lines.at(-2) === uncovered[0] && failing.lines.at(-1) === 'low risk: yes',
-    `beside a problem the uncovered line still prints, and the exit code stays the problem's: ${failing.lines.join(' | ')}`);
+  ok(failing.code === 1 && failing.lines.at(-3) === uncovered[0] && failing.lines.at(-2) === UNCOVERED_NOTE && failing.lines.at(-1) === 'low risk: yes',
+    `beside a problem the uncovered line and its note still print, and the exit code stays the problem's: ${failing.lines.join(' | ')}`);
+  const pair = fixtureRepo({ 'src/names.mjs': 'export const FIRST_NAME = 1;\nexport const SECOND_NAME = 2;\n', 'src/use.mjs': 'log(FIRST_NAME, SECOND_NAME);\n' });
+  const pairTree = writeTree(pair.repo, { 'src/names.mjs': 'export const firstRenamed = 1;\nexport const secondRenamed = 2;\n' });
+  const pairPath = join(tmpDir(), 'risk-y-r2.md');
+  writeFileSync(pairPath, [`Snapshot: ${pairTree}`, '', '## src/names.mjs:1', ...answers(), '', '## Sweep', 'search: firstRenamed', 'scope: src', '- src/names.mjs:1 updated: the renamed constant', ''].join('\n'));
+  const twoNames = run([pairPath, '--repo', pair.repo, '--snapshot', pairTree, '--base', pair.tree]);
+  const pairUncovered = twoNames.lines.filter((l) => l.startsWith('uncovered:'));
+  eq(twoNames.lines.join('\n'), [`ok: ${pairPath}`, ...pairUncovered, UNCOVERED_NOTE, 'low risk: yes'].join('\n'),
+    'two uncovered lines take one note, after the last of them');
+  eq(pairUncovered.length, 2, `the fixture with two removed names prints two uncovered lines: ${twoNames.lines.join(' | ')}`);
   const plain = check(repo, tree, text);
   eq(plain.lines.join('\n'), `ok: ${plain.path}\nlow risk: yes`, 'without --base no uncovered line prints');
   eq(withBase(`Snapshot: ${tree}\n\nNo changes.\n`).lines.join('\n').includes('uncovered:'), false, 'a file with no change section reads no diff');
@@ -439,6 +452,10 @@ section("the risk file constants agree with develop's copies");
   eq(engineConst('SNAPSHOT_LINE'), SNAPSHOT_LINE, 'the engine names the first line as the tool parses it');
   eq(engineConst('SWEEP_HEADING'), SWEEP_HEADING, 'the engine names the sweep heading as the tool parses it');
   ok(engine.includes(`reads "${NO_CHANGES}"`), 'the engine names the no-change line as the tool parses it');
+  const uncoveredRule = engine.slice(engine.indexOf('const UNCOVERED_RULE'), engine.indexOf('`;', engine.indexOf('const UNCOVERED_RULE')));
+  for (const clause of ['the round removed or renamed needs a search for it with scope', 'the round only stopped using needs none']) {
+    ok(uncoveredRule.includes(clause) && UNCOVERED_NOTE.includes(clause), `the tool's note and the engine's UNCOVERED_RULE both hold "${clause}"`);
+  }
 }
 
 for (const d of dirs) rmSync(d, { recursive: true, force: true });

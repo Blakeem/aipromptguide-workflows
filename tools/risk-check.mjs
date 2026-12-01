@@ -6,11 +6,11 @@
 // A missing file exits 1 with the format and a skeleton printed, and the tool writes no file. A written one is
 // checked: its format, its Snapshot line against --snapshot, and each sweep search, rerun in the repo's working
 // tree in its plain and source-escaped forms. With --base, a file with no format error and a change section also
-// gets an `uncovered:` line for each changed name that no search covers, and a `## Sweep` heading with no search
-// passes when no changed name has a reader outside the round's hunks. Exit 0 prints `ok: <file>`, 1 lists each
-// problem and, after a format or Snapshot error, the format, and 2 is a usage or git error. Both 0 and 1 end
-// `low risk: yes|no` once every answer parses. tools/CLAUDE.md holds the contract. FORMAT below holds the file
-// format.
+// gets an `uncovered:` line for each changed name that no search covers, with one `note:` line after the last
+// of them, and a `## Sweep` heading with no search passes when no changed name has a reader outside the round's
+// hunks. Exit 0 prints `ok: <file>`, 1 lists each problem and, after a format or Snapshot error, the format, and
+// 2 is a usage or git error. Both 0 and 1 end `low risk: yes|no` once every answer parses. tools/CLAUDE.md holds
+// the contract. FORMAT below holds the file format.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -23,6 +23,8 @@ export const SWEEP_HEADING = '## Sweep';
 export const NO_CHANGES = 'No changes.';
 // The names of the four RISK QUESTIONS develop-cycle.mjs renders. A test compares the two copies.
 export const RISK_KEYS = ['Systems', 'Paths', 'Critical code', 'Assumptions'];
+// Restates the second sentence of UNCOVERED_RULE in workflows/develop/src/entry.js. A test compares the two copies.
+export const UNCOVERED_NOTE = 'note: an uncovered: line for a name the round removed or renamed needs a search for it with scope ., and one for a name the round only stopped using needs none.';
 
 const TREE_RE = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const SNAPSHOT_RE = /^Snapshot:[ \t]*(\S*)[ \t]*$/;
@@ -89,9 +91,10 @@ const USAGE = `usage: node tools/risk-check.mjs <risk file> --repo <repo> --snap
   With --base, the round's diff runs from --base to --snapshot, and each name shaped like a code name, such as
   PLUGIN_ROOT or installedSiblings, that its removed lines hold and its added lines do not, that a line of the
   --snapshot tree holds and that no search with that text finds, or leaves out through an exclude pathspec
-  of its scope and records on a 0-hit line, at each such line prints as an "uncovered:" line. An "uncovered:"
-  line is no problem and changes no exit code. Also with --base, a "## Sweep" heading with no search passes
-  when the round's diff holds no such name with a reader. The tool sees no other changed name.
+  of its scope and records on a 0-hit line, at each such line prints as an "uncovered:" line. One "note:" line
+  after the last of them says which of them needs a search. Neither line is a problem or changes the exit
+  code. Also with --base, a "## Sweep" heading with no search passes when the round's diff holds no such name
+  with a reader. The tool sees no other changed name.
 
 ${FORMAT}`;
 
@@ -396,12 +399,13 @@ export function checkText(text, { file, snapshot, found, scopeMatches, top, roun
   const uncovered = readers ? uncoveredLines(readers, parsed.searches, foundOnce, recorded) : [];
 
   // Output
+  const uncoveredReport = uncovered.length ? [...uncovered, UNCOVERED_NOTE] : [];
   // A file with a format error or another attempt's snapshot is rewritten, and only the run on a missing file showed the format.
   const formatHelp = errors.length ? ['', FORMAT] : [];
   const riskLine = parsed.lowRisk === null ? [] : [`low risk: ${parsed.lowRisk ? 'yes' : 'no'}`];
   return problemCount
-    ? { lines: [`${problemCount} problem(s):`, ...problemLines, ...uncovered, ...formatHelp, ...riskLine], code: EXIT.problems }
-    : { lines: [`ok: ${file}`, ...uncovered, ...riskLine], code: EXIT.ok };
+    ? { lines: [`${problemCount} problem(s):`, ...problemLines, ...uncoveredReport, ...formatHelp, ...riskLine], code: EXIT.problems }
+    : { lines: [`ok: ${file}`, ...uncoveredReport, ...riskLine], code: EXIT.ok };
 }
 
 // =============================================================================
