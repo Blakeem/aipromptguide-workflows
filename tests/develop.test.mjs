@@ -451,10 +451,12 @@ section('acceptance audits the risk file of each round since the block\'s last b
   // The sweep: the developer records it in CLASSIFY and acceptance's risk audit checks the latest audited round's.
   const d1 = flat(r.prompt('develop block-a r1'));
   const q1 = flat(r.prompt('quality block-a r1'));
-  ok(d1.includes("again until it prints ok. Add a sweep search for each function, constant, field, message or rule phrase this round changed, when a line outside the round's hunks holds it, so a name the round only adds needs none. The risk tool prints an `uncovered:` line for each name shaped like a code name,")
-    && d1.includes("Such a name that the round removed or renamed needs a search for it with scope `.`, and one the round only stopped using needs none. The tool finds no other changed name, such as a name whose line the round changed in place, a changed message or rule phrase and a one-word name, so each of those needs a search the tool does not ask for. Search a changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding the name, value or phrase alone, without neighbouring text that may differ between copies, such as a citation, a section number or punctuation. A search for one code name may take the tool's `word:` form, which leaves out the longer names that hold it. A scope, `.` included, may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source, and the risk file then names that command as the tool's format shows. A changed field, return value, file format or output that other code or prompts read needs a search that finds those readers.")
+  const searchRule = 'by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps';
+  ok(d1.includes(`again until it prints ok. The sweep's goal is that no line outside this round's hunks, in code, a test, a doc, a comment or a prompt, still says something the round made false. Add a sweep search for each name, value, message, rule phrase or field this round changed, when a line outside the round's hunks holds it, so a name the round only adds needs none. The tool's \`uncovered:\` lines name only some of them. A changed field, return value, file format or output that other code or prompts read needs a search that finds those readers. Search a changed or removed rule phrase, message or name ${searchRule}. When the round adds a member to a set that other text lists, such as a field of an agent's return schema, an enum value or a rule, also search for an existing member of the set, which finds each text that lists it. The format the tool prints holds the forms that keep a sweep short: a \`word:\` search, a count line for a file, an exclude for a generated file and a heading with no search. Return review_needed=false`)
     && !d1.includes('marked `updated` or `unaffected`') && !d1.includes('"No changes."'),
-    'CLASSIFY has the developer add a sweep search for each changed name a line outside its hunks holds, says how the tool lists dropped names, offers the whole-word form and a proved exclusion, and leaves the file format to the risk tool');
+    'CLASSIFY states the goal of the sweep, has the developer search each changed thing a line outside its hunks holds and an existing member of a set it adds to, and leaves the file format and its short forms to the risk tool');
+  ok(!d1.includes('The tool finds no other changed name') && !d1.includes("may take the tool's `word:` form"),
+    'CLASSIFY leaves out what the risk tool prints and the forms its format holds');
   // The risk tool holds the risk file format and reruns each search, so neither prompt restates the format or reruns a search by hand.
   ok(d1.includes(`Then run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r1.md' --repo 'E:/repo' --snapshot <that tree id> --base <the tree id STEP 0 printed>\`. This risk tool holds the file's format.`)
     && d1.includes('Then run the command again until it prints ok.')
@@ -462,7 +464,8 @@ section('acceptance audits the risk file of each round since the block\'s last b
   'CLASSIFY runs the risk tool on its own file until it prints ok, and returns review_needed from its last line');
   ok(a3.includes(`SWEEP CHECK. When E:/r/runs/t/launch-2/risk-block-a-r3.md, the file of the latest round named above, exists, run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r3.md' --repo 'E:/repo' --snapshot ${DEV_OK.risk_snapshot} --base ${DEV_OK.risk_snapshot}\`.`)
     && a3.includes('Each line it prints that starts `error:` is a gap.')
-    && a3.includes("needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. The risk tool prints an `uncovered:` line")
+    && a3.includes("Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name, value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line")
+    && !a3.includes('The risk tool prints an `uncovered:` line')
     && a3.includes('An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap.')
     && !a3.includes('Run the search each line names again.')
     && a3.includes('A changed name or phrase with no line, and a hit marked `unaffected` that disagrees with the change, are each a gap.')
@@ -473,7 +476,6 @@ section('acceptance audits the risk file of each round since the block\'s last b
   'a missing sweep line or an unaffected hit that disagrees is a gap in the latest audited round, and a reviewed round has no sweep to audit');
   ok(d1.includes("that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong"),
     'the developer is told the acceptance check on the sweep');
-  const searchRule = 'by its old wording, and by its new wording too when other text must repeat it, each search holding the name, value or phrase alone, without neighbouring text that may differ between copies, such as a citation, a section number or punctuation';
   ok(d1.includes(`that a search of each changed or removed rule phrase, message or name ${searchRule} finds no hit the sweep leaves out that the change left wrong, and that the tree it stages`),
     'the developer is told acceptance also searches a changed rule by its old wording, alone');
   ok(a3.includes(`Also search each changed or removed rule phrase, message or name ${searchRule}, whatever its line names.`),
@@ -481,18 +483,15 @@ section('acceptance audits the risk file of each round since the block\'s last b
   ok(flat(a3).includes('Read against the change each hit marked `unaffected`, each hit the tool prints as `left out:` and each hit that search finds that the line leaves out.'),
     'the acceptance sweep check reads a left-out hit of the risk tool and of the old-wording search against the change');
   const engineText = readFileSync(join(REPO_ROOT, ENGINE), 'utf8');
-  ok(engineText.includes('(a changed or removed one by its old wording, and by its new wording too when other text must repeat it, each search holding the name, value or phrase alone, without neighbouring text such as a citation, a section number or punctuation)'),
+  ok(engineText.includes(`(a changed or removed one ${searchRule})`),
     'the Develop meta states the same search wording as the developer prompt');
-  ok(engineText.includes("own search of a changed or removed name or phrase by its old wording, and by its new wording too when other text must repeat it, each search holding the name, value or phrase alone, finds no hit the change left wrong")
+  ok(engineText.includes("own search of a changed or removed name or phrase by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, finds no hit the change left wrong")
     && !engineText.includes('Sweep section lists each changed name or phrase, searches'),
     'the Acceptance meta credits the old-wording search to acceptance, never to the Sweep section');
-  // A changed return schema is searched for the prose that lists the agent's return fields, which a search for the changed names misses.
-  const SCHEMA_PROSE = `each sentence in the repo's prose that lists that agent's return fields, such as "returns", "only" and "nothing else"`;
-  ok(d1.includes(`A change that adds, removes or renames a field of an agent's return schema also needs a search that finds ${SCHEMA_PROSE}.`),
-    'CLASSIFY has the developer list each sentence that lists the return fields of an agent whose schema changed');
-  ok(a3.includes(`A round whose hunks add, remove or rename a field of an agent's return schema needs a line that lists ${SCHEMA_PROSE}, and a sentence a rerun of that search finds and the line leaves out is judged as any left-out hit is.`)
+  // A list of a set's members holds no changed name when a round adds a member, so only a search for an existing member finds it.
+  ok(a3.includes("A round whose hunks add a member to a set that other text lists, such as a field of an agent's return schema, needs a search for an existing member of the set, and a text a rerun of that search finds and the line leaves out is judged as any left-out hit is.")
     && !a1.includes('return schema'),
-  'the sweep check of acceptance flags a missing line for the prose that lists the return fields of an agent whose schema changed');
+  'the sweep check of acceptance flags a missing search for an existing member of a set the round adds to');
   const REACH_SENTENCE = 'When a fact must be stated in more than one place, keep it in as few places as possible, at most one copy for users and one for agents, and update every copy in the same change.';
   ok(d1.includes(REACH_SENTENCE) && q1.includes(REACH_SENTENCE), 'the REACH step of the developer and the blind reviewer states a fact in as few places as possible');
   const COPY_RULE = "A tool's own usage text, header comment and messages, and the text that documents that tool, count toward neither limit. A review reports a copy beyond those, a copy the diff leaves out of date, or two copies of one fact that disagree, as a finding.";

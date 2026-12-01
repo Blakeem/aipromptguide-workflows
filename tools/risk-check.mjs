@@ -24,7 +24,8 @@ export const SWEEP_HEADING = '## Sweep';
 export const NO_CHANGES = 'No changes.';
 // The names of the four RISK QUESTIONS develop-cycle.mjs renders. A test compares the two copies.
 export const RISK_KEYS = ['Systems', 'Paths', 'Critical code', 'Assumptions'];
-// Restates the second sentence of UNCOVERED_RULE in workflows/develop/src/entry.js. A test compares the two copies.
+// The Develop phase detail in workflows/develop/src/entry.js repeats this rule, and the `uncovered:` sentence of its
+// sweepCheck judges the same two kinds of name. A test compares the three.
 export const UNCOVERED_NOTE = 'note: an uncovered: line for a name the round removed or renamed needs a search for it with scope ., and one for a name the round only stopped using needs none.';
 export const INVISIBLE_NOTE = 'note: an invisible: line names a character that an added line holds and no diff shows. Keep it only when the change means that character, and write its escape otherwise.';
 

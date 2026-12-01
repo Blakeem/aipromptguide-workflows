@@ -540,9 +540,13 @@ section("the risk file constants agree with develop's copies");
   eq(engineConst('SNAPSHOT_LINE'), SNAPSHOT_LINE, 'the engine names the first line as the tool parses it');
   eq(engineConst('SWEEP_HEADING'), SWEEP_HEADING, 'the engine names the sweep heading as the tool parses it');
   ok(engine.includes(`reads "${NO_CHANGES}"`), 'the engine names the no-change line as the tool parses it');
-  const uncoveredRule = engine.slice(engine.indexOf('const UNCOVERED_RULE'), engine.indexOf('`;', engine.indexOf('const UNCOVERED_RULE')));
-  for (const clause of ['the round removed or renamed needs a search for it with scope', 'the round only stopped using needs none']) {
-    ok(uncoveredRule.includes(clause) && UNCOVERED_NOTE.includes(clause), `the tool's note and the engine's UNCOVERED_RULE both hold "${clause}"`);
+  const uncoveredSentence = engine.match(/An \\`uncovered:\\` line for a name [^.]*\./)?.[0] ?? '';
+  for (const clause of ['removed or renamed', 'only stopped using']) {
+    ok(uncoveredSentence.includes(clause) && UNCOVERED_NOTE.includes(clause), `the tool's note and the uncovered: sentence of the engine's sweepCheck both hold "${clause}"`);
+  }
+  const phaseScopeRule = engine.match(/A removed or renamed one needs [^.]*\.[^.]*\./)?.[0] ?? '';
+  for (const clause of ['with scope .', 'only stopped using needs none']) {
+    ok(phaseScopeRule.includes(clause) && UNCOVERED_NOTE.includes(clause), `the tool's note and the engine's Develop phase detail both hold "${clause}"`);
   }
 }
 

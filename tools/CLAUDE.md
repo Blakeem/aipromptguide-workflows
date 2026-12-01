@@ -295,7 +295,7 @@ covers a name when its text is the name and its rerun finds each reader, or its 
 out through an exclude pathspec and a 0-hit line records it. Each changed name with a reader and
 no covering search prints as `uncovered: <name> is held outside the round's hunks by <path>:<line> and <n>
 other line(s), ...` before the low-risk line. After the last of them the tool prints one `note:` line, held in
-`UNCOVERED_NOTE`, which repeats the prompts' rule that a name the round removed or renamed takes a search with
+`UNCOVERED_NOTE`, which holds the rule that a name the round removed or renamed takes a search with
 scope `.` and one the round only stopped using takes none. Neither line is a problem, so neither changes the
 exit code nor the `ok:` line, and the prompts say how an agent judges it. Under the same condition the tool
 reads each added line of the diff, which it runs with `-c core.quotePath=false` and `--dst-prefix=b/`. An
@@ -313,8 +313,9 @@ developer's own search. A usage error, a `--snapshot` or
 `--base` the repo holds no tree for, a `--repo` outside git and a failed git call exit 2 on stderr and write
 nothing. A test compares `RISK_KEYS` with the question names develop's `RISK_QUESTIONS`
 renders, and `SNAPSHOT_LINE`, `SWEEP_HEADING` and `NO_CHANGES` with develop's own copies. It also checks
-that `UNCOVERED_NOTE` and develop's `UNCOVERED_RULE` hold the same two clauses. The prompts keep the content
-rules, such as which names a sweep searches and what makes an answer yes.
+that `UNCOVERED_NOTE` and the `uncovered:` sentence of develop's `sweepCheck` hold the same two clauses, and
+that the note and develop's Develop phase detail give a removed or renamed name the same scope `.`. The
+prompts keep the content rules, such as which names a sweep searches and what makes an answer yes.
 
 ## gen-flows.mjs
 

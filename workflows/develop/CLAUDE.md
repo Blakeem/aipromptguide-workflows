@@ -868,35 +868,26 @@ it until it prints `ok`. The tool holds the risk file's format (`tools/CLAUDE.md
 the line `Snapshot: <tree id>`. The tree id is a snapshot of the round's working tree, which the developer
 makes with `git add -A` and `git write-tree` on a temporary index file under `scratch/`, seeded with a copy of
 the real index, and deletes that file once it prints the tree id. The real index, which holds the accepted
-baseline, is never written. After its answers the risk file holds a `## Sweep` section with one search for
-each function, constant, field, message or rule phrase the round changed that a line outside the round's
-hunks holds, and each hit marked `updated` or `unaffected` with a few words of reason. A name the round only
-adds needs no search, since acceptance reads every hit inside the hunks. A round with no changed name that a
-line outside its hunks holds leaves the `## Sweep` heading with no search under it. With `--base` the tool
-rejects an empty sweep only when the round's removed lines hold a name shaped like a code name that its
-added lines do not and that such a line holds. Every other changed name with such a line still takes a
-search the tool does not ask for. The tool reruns each search and
-names each hit the file leaves out. The developer passes the tool `--base`, the tree the round's diff starts
-from: the tree id STEP 0 printed in round 1, and in a later round the `risk_snapshot` the round before it
-returned, or the index's tree id the engine last recorded when that round returned none. The engine leaves
-`--base` out when it holds neither. With it, the tool prints the `uncovered:` lines and the `invisible:`
-lines with their notes, whose selection rules `tools/CLAUDE.md` holds. A name the round removed or
-renamed takes a search for it with
-scope `.`, and a name the round only stopped using takes none. The tool finds no other changed name, such as
-a name whose line the round changed in place, a changed message or rule phrase and a one-word name, so each
-of those takes a search the tool does not ask for. A changed or removed rule phrase, message or name is
-searched by its old wording, and by its new wording too when other text must repeat it, since a copy that
-still holds the old wording matches no search of the new one. Each such search holds the name, value or
-phrase alone, without neighbouring text that may differ between copies, such as a citation, a section number
-or punctuation, since a copy with other neighbouring text matches no search that holds it. A search for one
-code name may take the tool's `word:` form, which matches only the whole word, so the longer names that hold
-it are no hits. A scope may hold an exclude pathspec that leaves out a generated file a command of the gates
-or the conventions proves matches its source, and the risk file then names that command as the tool's format
-shows. A changed field,
-return value, file format or output that other code or prompts read needs a search that finds those readers. A
-change that adds, removes or renames a field of an agent's return schema also needs a search that finds each
-sentence in the repo's prose that lists that agent's return fields, such as "returns", "only" and "nothing
-else". A round that changed nothing writes no section. The blind review runs in a
+baseline, is never written. After its answers the risk file holds a `## Sweep` section. The sweep's goal is
+that no line outside the round's hunks, in code, a test, a doc, a comment or a prompt, still says something
+the round made false. The section holds one search for each name, value, message, rule phrase or field the
+round changed that a line outside the round's hunks holds, and each hit marked `updated` or `unaffected` with
+a few words of reason. A name the round only adds needs no search, since acceptance reads every hit inside
+the hunks. A changed field, return value, file format or output that other code or prompts read needs a
+search that finds those readers. The tool reruns each search and names each hit the file
+leaves out. The developer passes the tool `--base`, the tree the round's diff starts from: the tree id STEP 0
+printed in round 1, and in a later round the `risk_snapshot` the round before it returned, or the index's
+tree id the engine last recorded when that round returned none. The engine leaves `--base` out when it holds
+neither. With it, the tool prints the `uncovered:` lines and the `invisible:` lines with their notes, whose
+selection rules `tools/CLAUDE.md` holds. The `uncovered:` lines name only some of the changed names. A
+changed or removed rule phrase, message or name is searched by its old wording, and by its new wording too
+when other text must repeat it, since a copy that still holds the old wording matches no search of the new
+one. Each such search holds only the part that every copy holds, since copies differ in the text around it
+and in where a line wraps. When the round adds a member to a set that other text lists, such as a field of an
+agent's return schema, an enum value or a rule, the developer also searches for an existing member of the
+set, which finds each text that lists it. The format the tool prints holds the forms that keep a sweep
+short: a `word:` search, a count line for a file, an exclude for a generated file and a heading with no
+search. A round that changed nothing writes no section. The blind review runs in a
 block's first round with a satisfied gate in a launch, a fix block that restored a parked block's branch
 included. A later round
 gets one when a round since the block's last blind review returned `review_needed` true or no boolean, or an
@@ -922,12 +913,12 @@ name the round removed or renamed, and one for a name the round only stopped usi
 exclude pathspec is no gap once the risk file names the command that proves the file it leaves out matches
 its source and that command passes, and an exclusion of any other file is a gap. A `## Sweep`
 heading with no search under it is no gap only when the tool prints no error for it and no name or phrase
-the round's hunks change has a line outside them that holds it. Each changed
-name or phrase in that round's hunks that a line outside them holds needs a line, and each hit marked
-`unaffected` must still agree with the change.
+the round's hunks change has a line outside them that holds it. By the sweep's goal above, each changed name,
+value, message, rule phrase or field in that round's hunks that a line outside them holds needs a line, and
+each hit marked `unaffected` must still agree with the change.
 Acceptance also searches each changed or removed rule phrase, message or name by the developer's search rule
-above, whatever its line names. A round whose hunks add, remove or rename a field of an agent's return schema
-also needs a line that lists each sentence that lists that agent's return fields. A missing file, a missing
+above, whatever its line names, and, for a member that round's hunks add to a set, an existing member.
+A missing file, a missing
 snapshot line in an audited round's file or in its base file, a change the file does not judge low risk, an
 answer the hunks contradict, a changed name or phrase with no sweep line, an `unaffected` hit that disagrees
 with the change, and a hit that the tool's rerun of the line's search or the old-wording search above finds,
