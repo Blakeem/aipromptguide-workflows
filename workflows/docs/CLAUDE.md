@@ -7,9 +7,9 @@ place, then a **curator** organizes and splits the set, deletes what the brief d
 `INDEX.md`, checks **cross-source consistency + coverage**, and finally **spot-checks a bounded sample**
 of files against their cited sources; gaps it finds (missing coverage *or* files needing recapture)
 drive a bounded gap-fill round, whose one gatherer fills every gap and scrubs its own captures. Built to
-`../../principles/WORKFLOW-PRINCIPLES.md` — a *provision* workflow honoring the core (#1–4, #6, #8, #11–20).
-It is deliberately **happy-path**: no review loop or blind reviewer (Scope: the user judges); the gap loop is
-the only feedback. There is **no claim-verifier agent by design**:
+`../../principles/WORKFLOW-PRINCIPLES.md` — a *provision* workflow honoring the core (#1–4, #6, #8, #11–20,
+#22). It is deliberately **happy-path**: no review loop or blind reviewer (Scope: the user judges); the gap
+loop is the only feedback. There is **no claim-verifier agent by design**:
 a verifier exists to catch the gap between a gatherer's *paraphrase* and its source, and verbatim capture
 leaves no such gap. What remains checkable — coverage, cross-source consistency, and the one sample that
 tests the verbatim promise — needs the whole set at once, so it lives in the curator (#4). Nothing is

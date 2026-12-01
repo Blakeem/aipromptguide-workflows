@@ -430,11 +430,41 @@ sentence gives the next critic more to prove. So refine corrects plan text by ki
   behavior, stored data or a public contract, a gap at or above refine's severity floor is a question for
   the user and ends the run `needs-answers`.
 
+### 22. State the goal, and leave the case to the agent
+A prompt gives its agent four things: the goal of its role, its tools and how to use them, who reads its
+output and what they do with it, and the steps that must happen (#20). The agent judges each case from
+those (#17). The aim is a short prompt that keeps the agent on its goal, and a workflow that does not grow
+a rule for each case a run turns up.
+
+A goal is the tool that narrows a prompt. One goal sentence stands in for the case rules it implies, so
+it is written to replace them, and those rules are cut with it. A goal that only adds length is bloat too.
+
+A rule written for one case costs context in every run and makes the cases it does not name look
+permitted. So a gap that a run shows is closed by the first of these that works:
+1. Remove or reword the text that misled the agent.
+2. State the goal that covers the case, or name the reader the output serves, and cut the rules that
+   sentence now implies.
+3. Put the check in a tool, a schema or a placement (#3).
+4. Add a case rule.
+
+A case rule earns its place in two ways. It states a fact the agent cannot work out, such as a path, a
+format or a decision of the user. Or it raises the quality of the work, on evidence: a run or a review
+shows that agents miss the case with the goal stated, and the miss costs wrong work, lost work or an extra
+round. Naming a specific thing can improve what an agent produces, and such a rule stays. The change that
+adds or keeps it cites that evidence (#14).
+
+Quality outranks length. No text is cut when the cut would let work go missing, waste work or cost a run a
+round it did not need. The test for a sentence is whether the agent, given its goal, its tools and its
+reader, does the right thing without it. If it does, cut the sentence (#13).
+
+This is a direction for each change, not an order to rewrite. A change that touches a prompt leaves it
+shorter or the same size, or says why the added text is worth its cost.
+
 ---
 
 ## Scope
 
-Principles #1 to #4, #6, #8, and #11 to #20 are core, and every workflow honors them. #21 applies to the
+Principles #1 to #4, #6, #8, #11 to #20 and #22 are core, and every workflow honors them. #21 applies to the
 workflows that build from a plan file or converge one, which are develop and refine. The rest are build-loop
 rules and apply only where they fit.
 
@@ -630,3 +660,6 @@ Use these as yes/no checks when reviewing any workflow.
 - [ ] Does every plan block hold requirement text and leave routine method to the developer, with each
       prescribed method other than a fix entry's `**Fix:**` line carrying its source or probe? Does plan
       review close a gap in method text by removing text, never by stating a corrected method? (#21)
+- [ ] Does each prompt state its role's goal, its tools and the reader of its output, with no rule left that
+      the goal implies? Is each rule for one case a fact the agent cannot work out, or a rule whose change
+      cites the evidence of the miss it prevents? (#22)
