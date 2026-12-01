@@ -210,6 +210,12 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **Principle 22: state the goal, and leave the case to the agent.** A prompt gives its agent the goal of
+  its role, its tools, the reader of its output and the steps that must happen. A gap that a run shows is
+  closed first by removing or rewording text, then by a goal sentence that replaces the rules it implies,
+  then by a tool check. A rule for one case stays when it states a fact the agent cannot work out, or when
+  a run or a review shows that agents miss the case with the goal stated. The aim is shorter prompts with
+  no loss of quality.
 - **`tools/risk-check.mjs` names an added character that no diff shows.** With `--base` the tool prints
   one `invisible:` line for each file whose added lines hold a control or format character, with the line
   number and the code points, then one `note:` line that says what to do. A typed escape can reach a file
