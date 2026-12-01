@@ -1,7 +1,7 @@
 // tools/red-run.mjs: the red-run recipe of tests/CLAUDE.md section 6 as one command. Each run exports one tree of
 // the repo into a new temporary folder, copies named paths of the working tree over the export, applies at most one
-// mutant, builds the engines when a copied path or the mutant's file lies under workflows/, runs the export's suite
-// and judges the run.
+// mutant, builds the engines when a copied path or the mutant's file lies under workflows/ or is dwfb.config.mjs,
+// runs the export's suite and judges the run.
 //
 //   node tools/red-run.mjs --tree <index|working|rev> --log <file> [--mutants <json file>] [--only <n,...>]
 //                          [--copy <path,...>] [--filter <name>] [--expect <text>] [--keep] [--repo <folder>]
@@ -25,6 +25,7 @@ const DWFB_FOLDER = 'node_modules/dynamic-workflow-bundler';
 const DWFB_BIN = 'bin/dwfb.js';
 const SUITE = 'tests/run.mjs';
 const BUILD_ROOT = 'workflows';
+const BUILD_CONFIG = 'dwfb.config.mjs';
 // The summary line and the failure lines tests/run.mjs prints for a failed run.
 const FAILED_PREFIX = 'FAILED — ';
 const FAILURE_PREFIX = '  ✗ ';
@@ -57,9 +58,10 @@ const USAGE = `usage: node tools/red-run.mjs --tree <index|working|rev> --log <f
 const firstLine = (s) => String(s).split('\n')[0].trim();
 const lastLine = (s) => String(s).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).at(-1) ?? '';
 // A file system that folds case, as on Windows, reaches workflows/ through Workflows/ too, so that path builds.
-const underBuildRoot = (path) => {
+// dwfb reads the build config at the export's root, so a changed config builds too.
+const isBuildInput = (path) => {
   const folded = path.toLowerCase();
-  return folded === BUILD_ROOT || folded.startsWith(`${BUILD_ROOT}/`);
+  return folded === BUILD_ROOT || folded.startsWith(`${BUILD_ROOT}/`) || folded === BUILD_CONFIG;
 };
 
 function git(top, args, env = {}) {
@@ -207,7 +209,7 @@ function prepareExport(ctx, mutant, folder, result) {
   }
   const mutation = mutant ? applyMutant(folder, mutant) : null;
   if (mutation?.failure) return mutation.failure;
-  const needsBuild = [...ctx.copies, ...(mutant ? [mutant.file] : [])].some(underBuildRoot);
+  const needsBuild = [...ctx.copies, ...(mutant ? [mutant.file] : [])].some(isBuildInput);
   if (!needsBuild) return null;
   const build = spawnSync(process.execPath, [join(ctx.dwfb, DWFB_BIN), 'build'], { cwd: folder, encoding: 'utf8', env: ctx.env, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: MAX_BUFFER });
   result.buildOutput = `${build.stdout ?? ''}${build.stderr ?? ''}`;

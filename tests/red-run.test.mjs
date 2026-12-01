@@ -234,7 +234,7 @@ section('--copy brings a file and a folder of the working tree over the export')
   ok(absent.code === 2 && absent.text.includes('extra/none.txt, which the working tree'), `a path the working tree lacks is a usage error (${absent.text})`);
 }
 
-section('the build step runs only for a path under workflows/, and a failed or rewriting build is BROKEN');
+section('the build step runs only for a path under workflows/ or the root dwfb.config.mjs, and a failed or rewriting build is BROKEN');
 {
   const repo = fixtureRepo();
   const plain = redRun(repo, ['--tree', 'HEAD'], { mutants: [MISSED] });
@@ -260,6 +260,11 @@ section('the build step runs only for a path under workflows/, and a failed or r
   writeFiles(repo, { 'workflows/x/src/a.mjs': ENGINE_SOURCE, 'Workflows/case.txt': 'case one\n' });
   const folded = redRun(repo, ['--tree', 'working'], { mutants: [{ file: 'Workflows/case.txt', from: 'one', to: 'two' }] });
   ok(logRuns(folded.logText).get(1)?.includes('built=yes'), `a path under Workflows/ builds as one under workflows/ (${folded.lines[0]})`);
+  writeFiles(repo, { 'dwfb.config.mjs': 'export default {};\n', 'src/dwfb.config.mjs': 'export default {};\n' });
+  const config = redRun(repo, ['--tree', 'HEAD', '--copy', 'dwfb.config.mjs']);
+  ok(config.logText?.includes('built 1 engine') && config.logText?.includes('built=yes'), `a copied root dwfb.config.mjs builds (${config.lines[0]})`);
+  const nested = redRun(repo, ['--tree', 'HEAD', '--copy', 'src/dwfb.config.mjs']);
+  ok(nested.logText?.includes('built=missing') && !nested.logText?.includes('built 1 engine'), `a dwfb.config.mjs below the root does not build (${nested.lines[0]})`);
 }
 
 section('the suite gets the dwfb folder in DWFB, and the caller\'s DWFB wins unless it is none');
