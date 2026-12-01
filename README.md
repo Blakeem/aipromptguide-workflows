@@ -166,6 +166,36 @@ cd aipg && git pull        # refreshes every workflow's CLAUDE.md + engine
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-01
+
+- **Develop: a later round reads the block's amendments.** A developer of round 2 or later now reads its
+  block's amendment file and treats each amendment as the block's text. Before, it could rebuild a defect
+  that an earlier round had amended.
+- **Develop: a doc regression in excluded code has one route.** A comment that a change made false in code
+  the block excludes is now escalated. Before, two rules gave two routes, and acceptance failed one of
+  them.
+- **Develop: a sibling defect outside the block no longer fails a fix entry.** Fix acceptance records an
+  identical defect in code the block excludes as a new backlog entry. It writes nothing when another block
+  owns that code.
+- **Develop: a block can remove a file it created.** The developer prompt names `git rm -f` and `git mv`
+  for such a file. Before, a removed file left an index entry that stopped `wt.mjs close`.
+- **Develop: each role has its own scratch file prefix.** The developer and the acceptance verifier of one
+  round can no longer pick the same file name.
+- **Develop: reviewers read a new file once.** The diff reading order lists untracked files with
+  `git ls-files`, so it no longer depends on a status column that some shells drop.
+- **Decide: the flip check covers a tie group.** A ranking is DOMINANT only when rank 1 and rank 2 lie in
+  different tie groups and rank 1 is the simpler option. A pair that the tie rule cannot order is FRAGILE.
+- **Decide: an option that states a rule is tested on its cases.** The defect test applies the rule to
+  each case it covers today and to one case of each kind it would cover later.
+- **`tools/red-run.mjs` runs a red run.** A red run proves that a test fails on the code it guards. The
+  tool exports a tree, applies a mutant, builds the engines, runs the suite and prints one of four
+  verdicts. `tests/CLAUDE.md` section 6 says how to use it.
+- **The trash tool names a reserved name.** On Windows, a folder that holds an entry named `nul` cannot go
+  to the Recycle Bin. `trash.mjs` now names that cause and how to clear it.
+- **The risk tool states that it trims a search text.** A sweep search never holds a leading or trailing
+  space.
+- **Twelve prompt and guide texts lost an ambiguity.** No rule changed.
+
 ### 2026-11-30
 
 - **Every engine is built from source files.** `refine-cycle.mjs`, `decide-cycle.mjs`,
