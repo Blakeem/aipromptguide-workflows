@@ -24,7 +24,7 @@ import { QUALITY_SCHEMA, qualityPrompt as qualityPromptOf } from './roles/qualit
 import { SWEEP_SCHEMA, sweepPrompt as sweepPromptOf } from './roles/sweep-agent.mjs';
 import { parkSchema, parkPrompt as parkPromptOf } from './roles/park-agent.mjs';
 import { developSchema as developSchemaOf, developPrompt as developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } from './roles/developer.mjs';
-import { acceptanceSchema as acceptanceSchemaOf, acceptancePrompt as acceptancePromptOf, planAcceptancePrompt } from './roles/acceptance-verifier.mjs';
+import { acceptanceSchema as acceptanceSchemaOf, acceptancePrompt as acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } from './roles/acceptance-verifier.mjs';
 
 // =============================================================================
 // Config. Developer and acceptance read each block verbatim from its plan file (#2). Only the thin
@@ -1475,121 +1475,15 @@ low risk, which your RISK AUDIT checks.`
 change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks.`);
 const ACCEPTANCE_CHECK_RULE = `Any command that writes nothing in the repo, such as a tool's check mode, is allowed.`;
 
-// The root cause is re-derived from current code, not checked against the entry's **Fix:** line, because
-// the entry may have under-scoped the defect.
-const fixAcceptance = (p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
-You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-${reviewStatus(round)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
-instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
-${ENV}
-BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
-${ROUND_NOTE(round)}
-${TOOLS_LINE}
-
-${SETTLED(p.id, false, originMayApply(p, absent.pulled), absent.dismissed)}${absent.dismissed ? '' : `
-OVERRIDE: ${dismissedFile(p.id)} entries are the developer's judgment calls. A dismissed item that
-actually leaves a claimed fix incomplete or causes a regression OVERRIDES the dismissal: fail
-acceptance for it and record it in your review file. ${LEDGER_LINES}`}
-
-${amendmentsSection(p.id, { overridden: '**Fix:** instructions', judged: 'issue', unexcused: 'that issue stays actually_fixed=false', origin: originMayApply(p, absent.pulled) }, absent.amended)}
-${pulledAcceptance(p, round, pulledReported, absent.pulled)}
-EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a residual path
-(actually_fixed=false), an unconfirmed STALE claim, an ACTIONABLE entry reported SKIPPED or left unreported, a touched entry that is not ACTIONABLE,
-a non-empty diff with no FIXED claim${PROACTIVE ? ' of an entry or a pulled entry' : ''}, a gate not satisfied, an earlier finding that is neither closed
-nor declined, a failed risk audit, or a regression.
-${regressionRule(p.id, 'fix', absent.dismissed, absent.pulled)}
-Drop any other concern silently, except a new issue (step 1). ${round === CLOSING_ROUND
-    ? `Your file holds no notes or observations.\n${closingBar('fix', absent.dismissed)}${recordedEntriesCheck(closingRecorded)}`
-    : 'Your file holds no notes, observations or\nnon-blocking section.'}
-
-SCOPE — this cycle's work is the UNSTAGED diff plus new files:
-  ${DIFF_READ_ORDER}
-  ${PROSE_HUNK_READ}
-  ${ACC_BASELINE_LINE}
-
-PROCEDURE:
-1. ROOT-CAUSE COMPLETENESS. The developer claims these issues FIXED:
-${claimedFixed.map((id) => `     - ${id}`).join('\n') || '     (none claimed fixed)'}
-   For EACH, read its full entry in its block, then INDEPENDENTLY re-derive the defect's root cause from
-   the CURRENT code, since the entry itself may have under-scoped the bug. A fix counts as landed ONLY if it closes that root cause
-   COMPLETELY. If the same mechanism still has a live residual path the diff left open (a sibling code
-   path, an already-started async chain that still writes the bad state, an untouched branch or caller
-   with the identical defect), that is actually_fixed=false — EVEN IF the described edit was made — and
-   its residual path goes in your review file at step 7. Return one fix_check per claimed issue.${originMayApply(p, absent.pulled) ? `
-   An entry with an "- origin:" line holds a parked block's unfinished work.${ownContinues(p) ? ` When it also carries a
-   "- branch:" line, the developer restored that branch's work into the unstaged diff in round 1, unless
-   the accepted baseline already held it, and its fix is that entire branch work and every change made on
-   it: read every hunk of that range, by \`git -C ${REPO} diff --stat <branch>^1 <branch>\` first, then
-   \`git -C ${REPO} diff <branch>^1 <branch> -- <file>\` for each file it lists, one file per command, in the unstaged diff or the accepted
-   baseline.` : ''} The gaps its **What:** lists are another agent's claims, which the developer confirmed or
-   refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists${absent.dismissed ? '' : `, or a line in force in ${dismissedFile(p.id)}
-   declines that gap under the OVERRIDE and ledger-line rules above,`} and meets ${ORIGIN_CRITERIA}.
-   ${RISK_GAPS} that its **What:** lists counts as closed, since this block's first blind review, which
-   runs before any acceptance, judges the entire restored work.` : ''}
-   A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
-   root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
-   branch with the identical defect is always a residual path, and when unsure, treat it as one. Append a
-   new issue ${backlogRoute(p, 'whose entry lists the harm')} It sets no
-   fix_check false, and it never excuses a regression or an unsatisfied gate.
-   ${backlogDedup('harm')}
-   ${backlogEntryTool(p, 'harm', '   ')}
-   Its **What:** names the source issue id. ${DECISION_RULE}
-   The developer reports these issues STALE (already absent from the current code):
-${claimedStale.map((id) => `     - ${id}`).join('\n') || '     (none reported stale)'}
-   For EACH, read its full entry and confirm against the CURRENT code that the defect is truly absent.
-   Return a fix_check for it too. A STALE
-   claim you cannot confirm is actually_fixed=false and fails acceptance exactly like an unclosed FIXED claim.
-2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed)}
-3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose \`- decision:\` is not
-   ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
-   entry is the user's call. The developer reports these issues SKIPPED:
-${reportedSkipped.map((id) => `     - ${id}`).join('\n') || '     (none reported skipped)'}
-   Confirm each one's \`- decision:\` is genuinely not ACTIONABLE, or that it carries a "- pulled:" line or a line that starts with "**Parked with:**": an
-   ACTIONABLE entry reported SKIPPED is an issue left open, and it fails acceptance.
-   The developer reports these issues FAILED, each a fix it reverted or could not make:
-${reportedFailed.map((id) => `     - ${id}`).join('\n') || '     (none reported failed)'}
-   A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
-   entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
-   left open, and it fails acceptance. ${unreportedIssues === null
-    ? 'Read every entry of the block to find each one.'
-    : `The developer reported none of these entries of the pass:
-${unreportedIssues.map((id) => `     - ${id}`).join('\n') || '     (none: it reported every entry)'}`}
-4. ${REGRESSION_STEP}
-5. Run the FULL gates (GATES above) once and record the real outcome. ${roundGateRun('acceptance', p.id, round)}
-   ${ACC_SUITE_LINE} If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
-   and return pass=false.
-6. ${riskAuditStep(p.id, riskRounds, round, riskSnapshots, indexTree)}
-7. WRITE ${acceptanceFile(p.id, round)} (create ${LAUNCH_DIR}/ if needed) BEFORE step 8${STEP8_GAP_NOTE(round, absent.pulled)}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the
-   per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
-   result, the triage-held result, the regression result, the gate output, the risk-audit result, and
-   each gap with ${FIX_DIRECTION} — or "All fixes close their root cause; every earlier finding closed or declined; triage
-   held; no regression; risk audit clean."
-8. DECIDE. ${indexCheck(indexTree)}
-   • ${passBullet(p, round, `Every claimed fix complete, every STALE claim confirmed, every ACTIONABLE entry reported, no non-ACTIONABLE entry touched, every
-     earlier finding closed or declined, gate green, risk audit clean, no regression →
-     \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return
-     pass=true, staged=true.`, absent.pulled)}
-   • LEGITIMATE NO-OP: if every entry was genuinely STALE or non-ACTIONABLE and the diff is empty, that is
-     a valid pass — return pass=true AND staged=true (nothing to add). Say so in your file.${NO_OP_GAPS(round)}${NO_OP_COMMIT}
-   • NO FIXED CLAIM, NON-EMPTY DIFF: when the FIXED list in step 1 is empty${PROACTIVE ? ' and no pulled entry is reported FIXED' : ''}, no claimed fix accounts for
-     a change, so the unstaged diff MUST be empty. Any change there fails acceptance: name the files in your
-     file and return pass=false.
-   • ${failBullet(round)}${commitStep(p, round)}
-${!ownContinues(p)
-    ? `${COMMIT ? '10' : '9'}. LANDED BRANCHES: round 1 restored no branch, since no entry of this block continues a parked block's work, so no branch landed. Delete no branch and return branches_kept=[].`
-    : COMMIT
-    ? `10. DELETE LANDED BRANCHES, only on a pass that returns regression=false, committed=true, commit_subject equal to the block's title, tree_matches=true and tree_clean=true:
-   for ${LANDED_BRANCHES}, run \`git -C ${REPO} branch -D <branch>\`, since the landed block holds that
-   work. Every other branch, and every branch on any other verdict, stays, since the operator may reject
-   the work and rebuild it from the branch. Return branches_kept = each branch this step ran
-   \`git branch -D\` on that \`git -C ${REPO} rev-parse --verify --quiet refs/heads/<branch>\` still resolves after it, or [].`
-    : `9. LIST LANDED BRANCHES, only on a pass that returns regression=false, once step 8 has staged the block:
-   return branches_kept = ${LANDED_BRANCHES}, or []. Delete no branch: the user reviews the staged work
-   before committing it, so each branch stays until that commit, and a landing the user rejects can be
-   rebuilt from it. Every other verdict returns branches_kept=[].`}
-Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
-Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
+const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
+  PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun,
+  ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE,
+  backlogRoute, backlogDedup, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule,
+  REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues,
+  originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck,
+  closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance,
+  PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE,
+}, p, round, site);
 
 const planAcceptance = (p, round, site) => planAcceptancePrompt({
   GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE,

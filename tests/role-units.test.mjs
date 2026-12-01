@@ -23,7 +23,7 @@ import { QUALITY_SCHEMA, qualityPrompt } from '../workflows/develop/src/roles/qu
 import { SWEEP_SCHEMA, sweepPrompt } from '../workflows/develop/src/roles/sweep-agent.mjs';
 import { parkSchema, parkPrompt } from '../workflows/develop/src/roles/park-agent.mjs';
 import { developSchema, developPrompt, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } from '../workflows/develop/src/roles/developer.mjs';
-import { acceptanceSchema, acceptancePrompt, planAcceptancePrompt } from '../workflows/develop/src/roles/acceptance-verifier.mjs';
+import { acceptanceSchema, acceptancePrompt, planAcceptancePrompt, fixAcceptancePrompt } from '../workflows/develop/src/roles/acceptance-verifier.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
   formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE,
@@ -798,6 +798,42 @@ const PLAN_ACCEPTANCE_ROLE = {
   name: 'plan acceptance frame', record: PLAN_ACCEPTANCE_INPUT,
   renders: (r) => PLAN_ACCEPTANCE_CASES.map((c) => planAcceptancePrompt(withBranch(r, c.values), c.p, c.round, c.site)),
 };
+// The fix acceptance record holds the names its entry wrapper passes. The frame renders PROACTIVE and COMMIT on and off,
+// a later round and the closing round, a DISMISSED file present and absent, a block that continues parked work, one whose
+// origin text a pull may bring and one with neither, and an unreported list and the four reported lists empty and set.
+// `absent.pulled` differs from `absent.dismissed` in every case,
+// so a frame that hands a function the wrong one renders another text.
+const FIX_ACCEPTANCE_INPUT = {
+  ...Object.fromEntries(Object.entries(PLAN_ACCEPTANCE_INPUT).filter(([name]) => name !== 'GATES')),
+  PROACTIVE: true, COMMIT: true,
+  backlogRoute: (p, owner, { indent = '   ' } = {}) => `BACKLOG-ROUTE ${p.id} ${owner} [${indent}]`,
+  backlogDedup: (item) => `BACKLOG-DEDUP ${item}`, backlogEntryTool: (p, item, indent) => `BACKLOG-ENTRY-TOOL ${p.id} ${item} [${indent}]`,
+  DECISION_RULE: 'DECISION-RULE', RISK_GAPS: 'RISK-GAPS', PULLED_ENTRY_RULE: 'PULLED-ENTRY-RULE', CLOSED_ENTRY_RULE: 'CLOSED-ENTRY-RULE',
+  TRIAGE_RULE: 'TRIAGE-RULE', LANDED_BRANCHES: 'LANDED-BRANCHES', ORIGIN_CRITERIA: 'ORIGIN-CRITERIA', ownContinues: (p) => p.continues === true,
+  originMayApply: (p, pulledNone) => p.continues === true || (p.pulls === true && !pulledNone),
+};
+const FIX_ACCEPTANCE_BLOCKS = [
+  { id: 'blk-cont', mode: 'fix', gate: 'green', continues: true },
+  { id: 'blk-pull', mode: 'fix', gate: 'green', continues: false, pulls: true },
+  { id: 'blk-own', mode: 'fix', gate: 'green', continues: false },
+];
+const FIX_ACCEPTANCE_LISTS = [
+  { claimedFixed: ['e-1'], claimedStale: ['e-2'], reportedSkipped: ['e-3'], reportedFailed: ['e-4'], unreportedIssues: ['e-5'] },
+  { claimedFixed: [], claimedStale: [], reportedSkipped: [], reportedFailed: [], unreportedIssues: [] },
+  { claimedFixed: ['e-1'], claimedStale: [], reportedSkipped: ['e-3'], reportedFailed: [], unreportedIssues: null },
+];
+const FIX_ACCEPTANCE_CASES = [true, false].flatMap((PROACTIVE) => [true, false].flatMap((COMMIT) =>
+  [2, FIX_ACCEPTANCE_INPUT.CLOSING_ROUND].flatMap((round) => [
+    { dismissed: false, amended: false, pulled: true },
+    { dismissed: true, amended: true, pulled: false },
+  ].flatMap((absent) => FIX_ACCEPTANCE_BLOCKS.flatMap((p) => FIX_ACCEPTANCE_LISTS.map((lists) => ({
+    p, round, values: { PROACTIVE, COMMIT },
+    site: { ...lists, earlierReviews: ['REVIEW-1'], riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
+  })))))));
+const FIX_ACCEPTANCE_ROLE = {
+  name: 'fix acceptance frame', record: FIX_ACCEPTANCE_INPUT,
+  renders: (r) => FIX_ACCEPTANCE_CASES.map((c) => fixAcceptancePrompt(withBranch(r, c.values), c.p, c.round, c.site)),
+};
 const DEVELOP_ROLES = [
   {
     name: 'quality reviewer', record: QUALITY_INPUT,
@@ -818,6 +854,7 @@ const DEVELOP_ROLES = [
   },
   ACCEPTANCE_ROLE,
   PLAN_ACCEPTANCE_ROLE,
+  FIX_ACCEPTANCE_ROLE,
   ...DEV_FRAMES,
 ];
 
@@ -984,6 +1021,38 @@ section('acceptance-verifier.mjs: planAcceptancePrompt');
     return text.includes('half-converted block is not done') === isSection && text.includes('Run the FULL gates (GATES above)') === !isSection
       && text.includes('TEST-CMD') === (isSection && Boolean(c.values.GATES.test)) && text.includes('(none)') === (isSection && !c.values.GATES.test);
   }), 'a section block takes the section reachability step and the scoped gate step, which names the test gate or (none), and a feature block the full gates');
+}
+
+section('acceptance-verifier.mjs: fixAcceptancePrompt');
+{
+  const renders = FIX_ACCEPTANCE_ROLE.renders(FIX_ACCEPTANCE_INPUT);
+  const each = (has) => FIX_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
+  ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. LAUNCH-REPLACE-NOTE ${WROTE_NOTE} It holds the\n`)),
+    'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
+  const listed = (ids, none) => ids.map((id) => `     - ${id}`).join('\n') || `     (${none})`;
+  const lists = [
+    ['claimedFixed', 'none claimed fixed', 'The developer claims these issues FIXED:\n', '\n   For EACH, read its full entry in its block'],
+    ['claimedStale', 'none reported stale', 'The developer reports these issues STALE (already absent from the current code):\n', '\n   For EACH, read its full entry and confirm'],
+    ['reportedSkipped', 'none reported skipped', 'The developer reports these issues SKIPPED:\n', "\n   Confirm each one's"],
+    ['reportedFailed', 'none reported failed', 'The developer reports these issues FAILED, each a fix it reverted or could not make:\n', '\n   A FAILED entry'],
+  ];
+  for (const [name, none, head, tail] of lists) {
+    ok(each((text, c) => text.includes(`${head}${listed(c.site[name], none)}${tail}`)), `the ${name} list renders its ids, or "(${none})" when it is empty`);
+  }
+  ok(each((text, c) => text.includes(c.site.unreportedIssues === null
+    ? 'left open, and it fails acceptance. Read every entry of the block to find each one.\n'
+    : `The developer reported none of these entries of the pass:\n${listed(c.site.unreportedIssues, 'none: it reported every entry')}\n4. `)),
+  'an unreported list of null asks for every entry, and a list renders its ids or says the developer reported every entry');
+  ok(each((text, c) => {
+    const [number, other] = c.values.COMMIT ? ['10', '9'] : ['9', '10'];
+    const kind = { true: c.values.COMMIT ? 'DELETE ' : 'LIST ', false: '' }[c.p.continues];
+    return text.includes(`\n${number}. ${kind}LANDED BRANCHES`) && !text.includes(`\n${other}. `);
+  }), 'the LANDED BRANCHES step is 10 in commit mode and 9 outside it, and deletes or lists branches only for a block that continues parked work');
+  ok(each((text, c) => text.includes('An entry with an "- origin:" line holds') === (c.p.continues || (c.p.pulls === true && !c.site.absent.pulled))
+    && text.includes('the developer restored that branch') === c.p.continues), 'the origin text follows originMayApply and the branch text follows ownContinues');
+  ok(each((text, c) => text.includes('OVERRIDE: ') === !c.site.absent.dismissed && text.includes(' of an entry or a pulled entry') === c.values.PROACTIVE
+    && text.includes('CLOSING-BAR fix') === (c.round === FIX_ACCEPTANCE_INPUT.CLOSING_ROUND)),
+  'the override follows the DISMISSED file, the pulled-entry wording follows PROACTIVE and the closing bar follows the closing round');
 }
 
 section('develop role units: schemas');
