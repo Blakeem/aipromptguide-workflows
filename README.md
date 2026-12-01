@@ -187,6 +187,13 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   different tie groups and rank 1 is the simpler option. A pair that the tie rule cannot order is FRAGILE.
 - **Decide: an option that states a rule is tested on its cases.** The defect test applies the rule to
   each case it covers today and to one case of each kind it would cover later.
+- **Decide: the final reviewer redoes the flip check after more kinds of edit.** It now also redoes the
+  check when an edit changes the part count or build size of rank 1 or rank 2, or the tie group either one
+  lies in. Before, a stale grade could reach the user.
+- **Develop: a SKIPPED result for a closed entry is no gap.** Fix acceptance had two rules for an entry
+  that an earlier run closed and the developer reported SKIPPED.
+- **Docs: an unchecked recapture keeps its Coverage notes entry.** When the source of a recapture cannot
+  be reached, the curator keeps the entry and checks it again in a later round or run.
 - **`tools/red-run.mjs` runs a red run.** A red run proves that a test fails on the code it guards. The
   tool exports a tree, applies a mutant, builds the engines, runs the suite and prints one of four
   verdicts. `tests/CLAUDE.md` section 6 says how to use it.
