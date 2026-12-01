@@ -431,6 +431,21 @@ section('the verifier treats a suggested fix as a hint and checks the Fix line i
   }
 }
 
+section('the verifier scores blast_radius by the contracts a fix changes, not by its file count');
+// A fix that repeated one small change in six files was deferred as cross-cutting under the file-count wording.
+{
+  const { prompt } = await run({}, {
+    'review': found(1),
+    'verify': { wrote_file: true, verdicts: [keep('u1-1')] },
+  });
+  const v = prompt('verify');
+  ok(v.includes('  blast_radius : local (the fix changes no contract that another file reads or writes) | cross-cutting (it changes one, such as a function signature, a return shape or a file format)'),
+    'blast_radius is defined by a contract another file reads or writes');
+  ok(v.includes('A doc-only edit changes no contract, whatever its file count.'), 'a doc-only edit is local');
+  ok(!v.includes('many files'), 'the file-count trigger is gone');
+  ok(!v.includes('this unit)'), 'the unit a fix lies in is no part of its size or blast radius');
+}
+
 section('the verifier confirms a behavior a **Fix:** line prescribes, and its one other write is a temporary probe');
 // develop's fixer builds the **Fix:** line as written, so an unconfirmed flag or API behavior reaches code as fact.
 {

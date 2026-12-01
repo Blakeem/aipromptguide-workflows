@@ -7,10 +7,10 @@ this file is stale.
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
 | review | 1 | 1 | 5775 | a clean unit beside one with findings |
-| verify | 1 | 1 | 9284 | a clean unit beside one with findings |
+| verify | 1 | 1 | 9444 | a clean unit beside one with findings |
 | review | 2 | 1 | 5260 | two lenses per unit |
 | review | 3 | 1 | 5543 | two lenses per unit |
-| verify | 2 | 1 | 9775 | two lenses per unit |
+| verify | 2 | 1 | 9935 | two lenses per unit |
 
 ## review · variant 1 · schema 1
 
@@ -206,8 +206,9 @@ Candidates that merely share a file and category are NOT duplicates.
 
 DECISION MATRIX — score each real finding on:
   clarity      : clear (one obvious correct fix) | ambiguous (multiple valid fixes / unclear intent)
-  size         : trivial (one-liner) | small (localized, <~30 lines) | medium (<~150 lines, this unit) | large
-  blast_radius : local (this unit) | cross-cutting (touches shared contracts / many files)
+  size         : trivial (one-liner) | small (localized, <~30 lines) | medium (<~150 lines) | large
+  blast_radius : local (the fix changes no contract that another file reads or writes) | cross-cutting (it changes one, such as a function signature, a return shape or a file format)
+                 A doc-only edit changes no contract, whatever its file count.
   scope        : in-scope (a real defect in current behavior) | scope-creep (nice-to-have / new feature)
   architectural: true if it questions a design/structural decision
 
@@ -672,8 +673,9 @@ Candidates that merely share a file and category are NOT duplicates.
 
 DECISION MATRIX — score each real finding on:
   clarity      : clear (one obvious correct fix) | ambiguous (multiple valid fixes / unclear intent)
-  size         : trivial (one-liner) | small (localized, <~30 lines) | medium (<~150 lines, this unit) | large
-  blast_radius : local (this unit) | cross-cutting (touches shared contracts / many files)
+  size         : trivial (one-liner) | small (localized, <~30 lines) | medium (<~150 lines) | large
+  blast_radius : local (the fix changes no contract that another file reads or writes) | cross-cutting (it changes one, such as a function signature, a return shape or a file format)
+                 A doc-only edit changes no contract, whatever its file count.
   scope        : in-scope (a real defect in current behavior) | scope-creep (nice-to-have / new feature)
   architectural: true if it questions a design/structural decision
 
