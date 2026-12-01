@@ -80,8 +80,9 @@ const withLaunch = (args) => (args?.launchDir !== LAUNCH_DIR ? args
   : { ...args, launchDir: `${args.stateDir ?? `${args.root}/runs/${args.runId}`}/launch-2` });
 const run = (respond, args = baseArgs, budget) => runEngine(ENGINE, { args: withLaunch(args), respond, budget });
 
-// Mirrors tools/flows/develop.flow.mjs, so "a healthy return" has one definition per engine. Only earlier_files
-// differs: true here keeps every read step, false there traces the absent-file wording.
+// Mirrors tools/flows/develop.flow.mjs less plan_obtained, relayed_request, risk_misclassified, pulled_results
+// and pulled_checks, which only the table carries. earlier_files differs too: true here keeps every read
+// step, false there traces the absent-file wording.
 const DEV_OK   = { baseline_dirty_files: 0, build_passed: true, test_outcome: 'passed', tests_run_count: 5, full_suite_outcome: 'passed', unstaged_confirmed: true, needs_user: false, plan_amendments: 0, dismissed_count: 0, backlog_entries: 0, backlog_blocks: [], review_needed: true, risk_snapshot: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', baseline_index_tree: 'c0ffee0000000000000000000000000000000001', earlier_files: true };
 const CLEAN    = { wrote_file: true, clean: true, issue_count: 0, contested_dismissals: 0 };
 const FLAGGED  = { wrote_file: true, clean: false, issue_count: 2, contested_dismissals: 0 };

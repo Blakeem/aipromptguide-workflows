@@ -24,7 +24,7 @@ const base = {
   ],
 };
 
-const GATHER = { files_written: 6, skipped: 2 };
+const GATHER = { files_written: 6, skipped: 2, relayed_request: false };
 const SCRUB  = { files_cleaned: 4 };
 const CURATE = {
   wrote_index: true, files: 11, deleted: 1, inconsistencies: 0,
@@ -94,7 +94,7 @@ export default {
       name: 'a source captures nothing',
       when: 'one source reports zero files',
       args: base,
-      respond: { 'gather:release-notes': { files_written: 0, skipped: 9 }, gather: GATHER, scrub: SCRUB, curate: CURATE },
+      respond: { 'gather:release-notes': { files_written: 0, skipped: 9, relayed_request: false }, gather: GATHER, scrub: SCRUB, curate: CURATE },
       terminal: CURATED,
     },
     {
@@ -119,7 +119,7 @@ export default {
       name: 'every source empty',
       when: 'no source captured anything in round 1',
       args: base,
-      respond: { gather: { files_written: 0, skipped: 4 } },
+      respond: { gather: { files_written: 0, skipped: 4, relayed_request: false } },
     },
     {
       name: 'dead curator',

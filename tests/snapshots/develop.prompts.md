@@ -13,7 +13,7 @@ this file is stale.
 | acceptance | 2 | 2 | 14658 | every block accepts first time |
 | final-sweep | 1 | 1 | 5471 | every block accepts first time |
 | develop | 3 | 2 | 39871 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 15971 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 14547 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
 | develop | 4 | 3 | 34720 | quality flags the first round |
 | acceptance | 4 | 1 | 14478 | quality flags the first round |
@@ -54,7 +54,7 @@ this file is stale.
 | acceptance | 23 | 6 | 23327 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
 | develop | 13 | 5 | 49323 | a fix block closes its issues under the proactive policy |
-| acceptance | 24 | 7 | 24852 | a fix block closes its issues under the proactive policy |
+| acceptance | 24 | 7 | 23611 | a fix block closes its issues under the proactive policy |
 | develop | 14 | 4 | 39468 | a fix block that continues no park closes its issues |
 | acceptance | 25 | 6 | 20383 | a fix block that continues no park closes its issues |
 | develop | 15 | 5 | 45986 | a proactive fix block that continues no park closes its issues and a pulled entry |
@@ -62,7 +62,7 @@ this file is stale.
 | acceptance | 27 | 7 | 20667 | a proactive fix block that continues no park and pulled nothing closes its issues |
 | acceptance | 28 | 7 | 24866 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 16 | 6 | 39559 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 29 | 7 | 24674 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 29 | 7 | 24872 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 17 | 4 | 46227 | a pass of two fix blocks closes its issues |
 | acceptance | 30 | 6 | 23619 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
@@ -2161,18 +2161,7 @@ accepts the overwrite, then replace its entire content.
 
 AMENDMENTS: E:/flow/runs/flow/AMENDED-block-a.md does not exist, so no amendment excuses a criterion.
 
-PULLED ENTRIES. READ E:/flow/runs/flow/launch-1/PULLED-block-a.md if it exists. Each line is the id of a ready backlog entry this
-block's round-1 developer took beside its block and built in the same unstaged diff. The developer last
-reported:
-     (no pulled entry)
-Before you write your review file, judge each id the file lists as a fix block's acceptance judges an
-issue. Read its entry in E:/flow/backlog/repo-0a1b2c3d/<the id without its last "-<n>">.md. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. A FIXED claim holds only when
-the diff closes the entry's root cause completely, on every sibling path, and its change causes no
-regression. A STALE claim holds only when you confirm the defect is absent from the current code. Return
-one pulled_check per listed id, with actually_fixed=true only when its claim holds. An entry reported
-FAILED, or listed and never reported, gets actually_fixed=false. Write each verdict in your review file.
-A pulled entry whose claim fails, or whose FAILED change the diff still holds, is a gap. A FAILED entry
-whose change the diff no longer holds is no gap, since its entry goes back to the backlog.
+PULLED ENTRIES. E:/flow/runs/flow/launch-1/PULLED-block-a.md lists no entry, since the block's developer took none. Return an empty pulled_checks.
 
 EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
 satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
@@ -2195,9 +2184,6 @@ so it is a regression. Not a regression:
     that a "PROACTIVE block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code or in connected code.
-  - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-a.md lists. It is not a
-    regression only when you confirm from the code that the baseline behavior it removes was that
-    entry's defect and that the change alters no other behavior.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -13728,18 +13714,7 @@ that the developers of the parked block whose work that entry continues OVERRODE
 Reproduce its defect yourself against the file:line it cites and the text it quotes before it excuses a criterion of a block that entry's "- origin:" line names. A
 criterion that no amendment you confirmed excuses must hold as its block's text states it.
 
-PULLED ENTRIES. READ E:/flow/runs/flow/launch-1/PULLED-block-c.md if it exists. Each line is the id of a ready backlog entry this
-block's round-1 developer took beside its block and built in the same unstaged diff. The developer last
-reported:
-     (no pulled entry)
-Before you write your review file, judge each id the file lists as a fix block's acceptance judges an
-issue. Read its entry in E:/flow/backlog/repo-0a1b2c3d/<the id without its last "-<n>">.md. A FIXED claim holds only when
-the diff closes the entry's root cause completely, on every sibling path, and its change causes no
-regression. A STALE claim holds only when you confirm the defect is absent from the current code. Return
-one pulled_check per listed id, with actually_fixed=true only when its claim holds. An entry reported
-FAILED, or listed and never reported, gets actually_fixed=false. Write each verdict in your review file.
-A pulled entry whose claim fails, or whose FAILED change the diff still holds, is a gap. A FAILED entry
-whose change the diff no longer holds is no gap, since its entry goes back to the backlog.
+PULLED ENTRIES. E:/flow/runs/flow/launch-1/PULLED-block-c.md lists no entry, since the block's developer took none. Return an empty pulled_checks.
 
 EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a residual path
 (actually_fixed=false), an unconfirmed STALE claim, an ACTIONABLE entry reported SKIPPED or left unreported, a touched entry that is not ACTIONABLE,
@@ -13764,9 +13739,6 @@ so it is a regression. Not a regression:
     that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
-  - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-c.md lists. It is not a
-    regression only when you confirm from the code that the baseline behavior it removes was that
-    entry's defect and that the change alters no other behavior.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -17016,8 +16988,9 @@ prints a block), and, for a feature or section block, the reachability of its wo
    result, the triage-held result, the regression result, the gate output, the risk-audit result, and
    each gap with a fix direction you checked against the code it would change — or "All fixes close their root cause; every earlier finding closed or declined; triage
    held; no regression; risk audit clean."
-8. DECIDE. INDEX CHECK, before any `git add`: run `git -C E:/repo write-tree`. This run recorded no tree id for the index, so this check has nothing to compare: say so in your file and
-   return index_matched=true. Return index_tree as the tree id `git -C E:/repo write-tree` prints once you
+8. DECIDE. INDEX CHECK, before any `git add`: run `git -C E:/repo write-tree`. It must print c0ffee0000000000000000000000000000000001, the tree id this run last recorded for the index. When it
+   prints another id, the index holds work no acceptance staged, which no reviewer read: stage nothing,
+   write both ids in your file, and return index_matched=false and pass=false. Otherwise return index_matched=true. Return index_tree as the tree id `git -C E:/repo write-tree` prints once you
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • Every claimed fix complete, every STALE claim confirmed, every ACTIONABLE entry reported, no non-ACTIONABLE entry touched, every
      earlier finding closed or declined, gate green, risk audit clean, no regression →

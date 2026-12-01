@@ -1,4 +1,4 @@
-// Test runner. `node tests/run.mjs [filter] [--jobs <n>]` — exit 0 green, 1 red. DWFB=none skips the dwfb check.
+// Test runner. `node tests/run.mjs [filter] [--jobs <n>]` — exit 0 green, 1 red. DWFB=none skips the dwfb checks.
 // A filtered run includes build-check.test.mjs, since engine tests run the built script, never its source.
 // This IS the project's build+test gate: point args.gates.build/test at it when running a workflow
 // against this repo.

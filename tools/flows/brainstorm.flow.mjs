@@ -15,7 +15,7 @@ const base = {
   lenses: ['minimalist', 'bold editorial', 'playful'],
 };
 
-const GEN = { entry: 'index.md', summary: 'one line' };
+const GEN = { entry: 'index.md', summary: 'one line', relayed_request: false };
 
 export default {
   engine: 'workflows/brainstorm/brainstorm-cycle.mjs',

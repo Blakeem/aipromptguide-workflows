@@ -29,8 +29,8 @@ const LENSES = [
 ];
 
 // A reviewer returns counts only: its findings travel to the verifier in its review file.
-const FOUND = { finding_count: 1, wrote_file: true, wrote_clean_marker: false };
-const CLEAN = { finding_count: 0, wrote_file: false, wrote_clean_marker: true };
+const FOUND = { finding_count: 1, wrote_file: true, wrote_clean_marker: false, relayed_request: false };
+const CLEAN = { finding_count: 0, wrote_file: false, wrote_clean_marker: true, relayed_request: false };
 
 // Verdicts are keyed back to the ids the ENGINE minted (`<unitSlug(unit)>-<suffix>`), derived from the label
 // rather than hard-coded: an unknown id is dropped by the engine's own guard, so hard-coding one would
@@ -81,7 +81,7 @@ export default {
       name: 'a reviewer whose findings are on no confirmed file',
       when: 'a reviewer reports findings but did not confirm writing its review file',
       args: { ...base, units: [unit('u1')] },
-      respond: { review: { finding_count: 1, wrote_file: false, wrote_clean_marker: false } },
+      respond: { review: { finding_count: 1, wrote_file: false, wrote_clean_marker: false, relayed_request: false } },
       terminal: 'no inventory (the findings are on no confirmed file: unit reported in failed, re-review it)',
     },
     {

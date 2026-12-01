@@ -52,11 +52,14 @@ const base = {
 // Agent returns carrying every attestation the engine reads. `review_needed` gates a later round's blind
 // review, and `unstaged_confirmed` is a HALT here rather than a warning — hence its own scenario below.
 // `earlier_files: false` with both counts 0 makes the traced prompts show the absent-file wording.
-const DEV_OK   = { baseline_dirty_files: 0, build_passed: true, test_outcome: 'passed', tests_run_count: 5, full_suite_outcome: 'passed', unstaged_confirmed: true, needs_user: false, plan_amendments: 0, dismissed_count: 0, backlog_entries: 0, backlog_blocks: [], review_needed: true, risk_snapshot: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', baseline_index_tree: 'c0ffee0000000000000000000000000000000001', earlier_files: false };
+// The runtime rejects a return that lacks a key its schema requires, and no schema forbids an extra key, so a
+// key that only one mode, round or policy requires can sit on a constant that other scenarios spread too.
+const INDEX_TREE = 'c0ffee0000000000000000000000000000000001';
+const DEV_OK   = { plan_obtained: true, relayed_request: false, pulled_results: [], baseline_dirty_files: 0, build_passed: true, test_outcome: 'passed', tests_run_count: 5, full_suite_outcome: 'passed', unstaged_confirmed: true, needs_user: false, plan_amendments: 0, dismissed_count: 0, backlog_entries: 0, backlog_blocks: [], review_needed: true, risk_snapshot: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', baseline_index_tree: INDEX_TREE, earlier_files: false };
 const CLEAN    = { wrote_file: true, clean: true, issue_count: 0, contested_dismissals: 0 };
 const FLAGGED  = { wrote_file: true, clean: false, issue_count: 2, contested_dismissals: 0 };
-const ACC_PASS = { wrote_file: true, pass: true, staged: true, index_matched: true, index_tree: 'c0ffee0000000000000000000000000000000001', earlier_reviews_read: 0, reachable: true, regression: false, evidence_recorded: true, gap_count: 0, backlog_entries: 0, backlog_blocks: [] };
-const ACC_FAIL = { wrote_file: true, pass: false, staged: false, index_matched: true, index_tree: 'c0ffee0000000000000000000000000000000001', earlier_reviews_read: 0, reachable: false, regression: false, evidence_recorded: true, gap_count: 2, backlog_entries: 0, backlog_blocks: [] };
+const ACC_PASS = { plan_obtained: true, wrote_file: true, pass: true, staged: true, index_matched: true, index_tree: INDEX_TREE, earlier_reviews_read: 0, risk_misclassified: false, reachable: true, regression: false, evidence_recorded: true, gap_count: 0, backlog_entries: 0, backlog_blocks: [], pulled_checks: [] };
+const ACC_FAIL = { plan_obtained: true, wrote_file: true, pass: false, staged: false, index_matched: true, index_tree: INDEX_TREE, earlier_reviews_read: 0, risk_misclassified: false, reachable: false, regression: false, evidence_recorded: true, gap_count: 2, backlog_entries: 0, backlog_blocks: [], pulled_checks: [] };
 const PARK_OK  = { saved: true, cleared: true, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true };
 const SWEEP_OK = { wrote_file: true, complete: true, gap_count: 0, suite_result: 'green' };
 // A closing pass that made only low-risk fixes and recorded nothing.
@@ -64,13 +67,13 @@ const CLOSING_OK = { ...DEV_OK, review_needed: false, recorded_entries: [] };
 
 // The fix frame's returns. Whether a round changed anything is DERIVED from results here, so the status
 // values below decide whether the round-1 no-changes terminal fires.
-const devFix = (results, extra) => ({ ...DEV_OK, results, ...extra });
+const devFix = (results, extra) => ({ ...DEV_OK, restore_failed: '', restored_branches: 0, results, ...extra });
 const FIX_DONE   = devFix([{ issue_id: 'i-1', status: 'FIXED' }]);
 const FIX_STALE  = devFix([{ issue_id: 'i-1', status: 'STALE' }]);
 const FIX_SKIP   = devFix([{ issue_id: 'i-1', status: 'SKIPPED' }]);
 // develop ignores a pulled id outside the backlog id shape or in a plan file the run builds, so this file is neither.
 const PULLED_FILE_ID = 'old-run-blk-0a1b2c3d';
-const ACC_FIX    = { wrote_file: true, pass: true, staged: true, earlier_reviews_read: 0, regression: false, fix_checks: [{ issue_id: 'i-1', actually_fixed: true }], backlog_entries: 0, backlog_blocks: [], gap_count: 0, suite_result: 'green' };
+const ACC_FIX    = { plan_obtained: true, wrote_file: true, pass: true, staged: true, index_matched: true, index_tree: INDEX_TREE, earlier_reviews_read: 0, risk_misclassified: false, regression: false, fix_checks: [{ issue_id: 'i-1', actually_fixed: true }], backlog_entries: 0, backlog_blocks: [], branches_kept: [], gap_count: 0, suite_result: 'green', pulled_checks: [] };
 
 // The clean full run every "what changes" scenario is a one-key edit of. Its closing pass returns a usable
 // list, so a scenario that parks keeps the unusable-list line out of its park entry.
@@ -655,7 +658,7 @@ export default {
       name: 'acceptance commits a rejected block',
       when: 'acceptance fails a block but reports a commit',
       args: COMMIT_BASE,
-      respond: { ...COMMIT_RUN, acceptance: { ...ACC_FAIL, committed: true, commit_sha: SHAS['block-a'], commit_subject: 'block-a', tree_clean: true }, park: PARK_OK },
+      respond: { ...COMMIT_RUN, acceptance: { ...ACC_FAIL, committed: true, commit_sha: SHAS['block-a'], commit_subject: 'block-a', tree_matches: true, tree_clean: true }, park: PARK_OK },
     },
     // A run launched inside a user turn relays that message to every agent, and the first agent says so.
     {

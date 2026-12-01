@@ -20,7 +20,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { readFileSync } from 'node:fs';
-import { isAbsolute } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
@@ -36,6 +36,21 @@ export const ENGINES = [
   'workflows/brainstorm/brainstorm-cycle.mjs',
   'workflows/investigate/investigate-cycle.mjs',
 ];
+
+export const DWFB_PACKAGE = 'dynamic-workflow-bundler';
+
+/** The dwfb folder a test reads: the one DWFB names when it is set, else the package installed in the repo. DWFB=none skips. */
+export function dwfbRouteOf(env, repoRoot) {
+  const installed = join(repoRoot, 'node_modules', DWFB_PACKAGE);
+  return { skip: env === 'none', installed, folder: env ? resolve(env) : installed };
+}
+
+/** Each way to provide the dwfb a test needs, for the DWFB value `env`. */
+export function dwfbRoutesOf(env, installed, pinned) {
+  return env
+    ? `Set DWFB to a dwfb checkout, or to the node_modules/${DWFB_PACKAGE} folder of a checkout where npm ci ran, which an export with no node_modules needs. Or unset DWFB to run the dwfb that npm ci installs in the repo root, or set DWFB=none to skip the check`
+    : `Run npm ci in the repo root, which installs dwfb ${pinned} into ${installed}. Or set DWFB to a dwfb checkout, or to the node_modules/${DWFB_PACKAGE} folder of a checkout where npm ci ran, which an export with no node_modules needs. Or set DWFB=none to skip the check`;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Reporting — module-level so a test file just calls section()/ok() and run.mjs reads the tally.

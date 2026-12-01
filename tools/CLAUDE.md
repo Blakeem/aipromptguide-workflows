@@ -347,6 +347,8 @@ constants in `gen-flows.mjs` before shortening label text — room is free, drop
   `meta.phases` agreement, and map freshness.
 - `tests/returns.test.mjs` — every returning scenario's `out` against the Shared return fields in
   `principles/WORKFLOW-PRINCIPLES.md` Mechanics.
+- `tests/scenario-returns.test.mjs` — every scripted return against the schema of its agent call, through
+  dwfb's `simulate`.
 
 Full working notes, including what the coverage gate structurally *cannot* see, are in
 [`../tests/CLAUDE.md`](../tests/CLAUDE.md) §7.

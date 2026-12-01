@@ -20,8 +20,9 @@ const ENGINE = 'workflows/refine/refine-cycle.mjs';
 const baseArgs = { runId: 't', root: 'E:/r', target: { repo: 'E:/repo' }, planPath: 'E:/plans/bus.md', blockTool: 'E:/r/tools/plan-block.mjs', launchDir: 'E:/r/runs/t-refine/launch-1' };
 const run = (respond, args = baseArgs, budget) => runEngine(ENGINE, { args, respond, budget });
 
-// The same healthy returns as tools/flows/refine.flow.mjs, with the editor's `declined` pinned to 0 so
-// the ledger-sum case below is the only place that varies it.
+// The healthy returns of tools/flows/refine.flow.mjs less fyi_count, relayed_request and the editor's
+// needs_user and questions, with the editor's `declined` pinned to 0 so the ledger-sum case below is the
+// only place that varies it.
 const CLEAN     = { wrote_file: true, gap_count: 0, question_count: 0 };
 const GAPS      = { wrote_file: true, gap_count: 2, question_count: 0 };
 const QUESTIONS = { wrote_file: true, gap_count: 0, question_count: 1 };

@@ -63,7 +63,8 @@ const REVIEW_ARGS = { runId: 't', root: 'E:/r', target: { repo: 'E:/repo' }, con
 const ENHANCE_ARGS = { kind: 'enhancements', runId: 't', root: 'E:/r', target: { repo: 'E:/repo' }, launchDir: 'E:/r/runs/t/launch-1',
   scope: ['workflows/'], lenses: ['efficiency', 'simplification'] };
 // docs does NOT reach a terminal on empty returns (measured 2026-08-01: it throws "Every source reported
-// zero doc files"), so its row scripts the returns its per-engine table already uses.
+// zero doc files"), so its row scripts the returns its per-engine table already uses, less the gatherer's
+// relayed_request.
 const GATHER  = { files_written: 6, skipped: 2 };
 const SCRUB   = { files_cleaned: 4 };
 const CURATE  = { wrote_index: true, files: 11, deleted: 1, inconsistencies: 0, fidelity_checked: 3,

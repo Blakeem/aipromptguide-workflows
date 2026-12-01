@@ -283,6 +283,11 @@ against (halt); an unreachable feature does not (flag).
   contradictory returns and bad args are what rot silently — and are where every real defect has been.
 - **`respond: { 'label': null }` simulates a dead agent** — one character, and it covers §3's number-one
   defect shape.
+- **A flow table's return passes the schema of its call.** The runtime rejects an agent return that breaks
+  the schema of its call, and the harness checks no schema. `scenario-returns.test.mjs` runs each scenario
+  of each table under `tools/flows/` through dwfb's `simulate`, which stops at such a return, and fails that
+  scenario. It needs dwfb as the build check does, and `DWFB=none` skips it. A test file's own returns go
+  through the harness alone, so they need not pass a schema.
 - **Verify a regression test fails against the old code** before trusting it. Run it against the old
   code with the recipe below and watch it go red. A green test that would never have caught the bug is
   worse than none. The rule covers assertions on new or changed behavior. An assertion that guards kept

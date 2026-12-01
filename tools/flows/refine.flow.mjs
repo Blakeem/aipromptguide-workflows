@@ -24,16 +24,16 @@ const TARGET = { repo: 'E:/repo', lang: 'JavaScript', framework: 'none' };
 // draw the identical map and prove nothing.
 const base = { runId: 'flow', root: 'E:/flow', target: TARGET, planPath: 'plans/bus.md', blockTool: 'E:/flow/tools/plan-block.mjs', conventionFiles: ['CLAUDE.md'], launchDir: 'E:/flow/runs/flow-refine/launch-1' };
 
-// Critic returns. Counts plus one attestation are the WHOLE control plane: every gap, grade and citation
-// crosses to the editor through the critique file, which the harness never sees.
+// Critic returns. Counts, one attestation and the relay flag are the ENTIRE control plane: every gap, grade
+// and citation crosses to the editor through the critique file, which the harness never sees.
 // A clean round writes "No gaps.", so every healthy critic return confirms a file.
-const CLEAN     = { wrote_file: true, gap_count: 0, question_count: 0 };
-const GAPS      = { wrote_file: true, gap_count: 2, question_count: 0 };
-const QUESTIONS = { wrote_file: true, gap_count: 0, question_count: 1 };
+const CLEAN     = { wrote_file: true, gap_count: 0, question_count: 0, fyi_count: 0, relayed_request: false };
+const GAPS      = { wrote_file: true, gap_count: 2, question_count: 0, fyi_count: 0, relayed_request: false };
+const QUESTIONS = { wrote_file: true, gap_count: 0, question_count: 1, fyi_count: 0, relayed_request: false };
 // A round with no file confirmed has no record, whatever its counts.
-const UNWRITTEN = { wrote_file: false, gap_count: 2, question_count: 0 };
+const UNWRITTEN = { wrote_file: false, gap_count: 2, question_count: 0, fyi_count: 0, relayed_request: false };
 
-const FOLD_OK = { wrote_file: true, folded: 2, declined: 1, plan_parses: true };
+const FOLD_OK = { wrote_file: true, folded: 2, declined: 1, plan_parses: true, needs_user: false, questions: 0 };
 
 const firstRound = (a, b) => (label) => (/r1$/.test(label) ? a : b);
 

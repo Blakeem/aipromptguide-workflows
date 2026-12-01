@@ -29,7 +29,7 @@ const base = {
 const LONG_LENS = 'operator effort across every engine guide and every skill entry point today';
 
 // The finder writes its candidates to a file and returns only their ids, minted as `<lens>-<n>`.
-const FOUND = (label) => ({ candidate_ids: [`${label.replace(/^find:/, '')}-1`], wrote_candidates: true, wrote_clean_marker: false });
+const FOUND = (label) => ({ candidate_ids: [`${label.replace(/^find:/, '')}-1`], wrote_candidates: true, wrote_clean_marker: false, relayed_request: false });
 
 // One verifier carries every lens its label names (`verify:<lens>+<lens>`), so the verdict ids are read
 // back off the label: a stray id is dropped by the engine's own guard, so hard-coding one would quietly
@@ -74,28 +74,28 @@ export default {
       name: 'a clean lens',
       when: 'the finder returns no candidate and attests its marker',
       args: { ...base, lenses: ['efficiency'] },
-      respond: { find: { candidate_ids: [], wrote_candidates: false, wrote_clean_marker: true } },
+      respond: { find: { candidate_ids: [], wrote_candidates: false, wrote_clean_marker: true, relayed_request: false } },
       terminal: 'clean lens (the finder wrote the marker, verify skipped)',
     },
     {
       name: 'candidates file not attested',
       when: 'the finder returns candidate ids and does not attest its candidates file',
       args: { ...base, lenses: ['efficiency'] },
-      respond: { find: { candidate_ids: ['efficiency-1'], wrote_candidates: false, wrote_clean_marker: false } },
+      respond: { find: { candidate_ids: ['efficiency-1'], wrote_candidates: false, wrote_clean_marker: false, relayed_request: false } },
       terminal: 'lens NOT audited (candidates file not attested, lens in failed at stage find)',
     },
     {
       name: 'only unroutable ids',
       when: 'every candidate id the finder returns does not read <lens>-<n>',
       args: { ...base, lenses: ['efficiency'] },
-      respond: { find: { candidate_ids: ['eff-1'], wrote_candidates: true, wrote_clean_marker: false } },
+      respond: { find: { candidate_ids: ['eff-1'], wrote_candidates: true, wrote_clean_marker: false, relayed_request: false } },
       terminal: 'lens NOT audited (no routable candidate id, lens in failed at stage find)',
     },
     {
       name: 'no candidate, no marker',
       when: 'the finder returns no candidate and does not attest its marker',
       args: { ...base, lenses: ['efficiency'] },
-      respond: { find: { candidate_ids: [], wrote_candidates: false, wrote_clean_marker: false } },
+      respond: { find: { candidate_ids: [], wrote_candidates: false, wrote_clean_marker: false, relayed_request: false } },
       terminal: 'lens NOT audited (no marker attested, lens in failed at stage find)',
     },
     {

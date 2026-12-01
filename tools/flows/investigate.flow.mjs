@@ -17,8 +17,8 @@ const base = {
 
 // An EMPTY round: nothing found, nothing ruled out, nothing claimed. It STALLS the run, so only the
 // stalled scenarios script it.
-const INV = { wrote_files: true, disqualified_added: 0, rediscovered: 0, next_avenue_confidence: 'medium', claim: 'none', needs_user: false, option_ids: [] };
-const CRIT = { wrote_file: true, upheld: [], verified_ids: [], disqualified: [], contests_claim: false, agree: false, needs_user: false, reopened: 0 };
+const INV = { relayed_request: false, wrote_files: true, disqualified_added: 0, flagged: 0, rediscovered: 0, next_avenue_confidence: 'medium', claim: 'none', needs_user: false, option_ids: [] };
+const CRIT = { wrote_file: true, upheld: [], verified_ids: [], disqualified: [], contests_claim: false, agree: false, needs_user: false, determination_defects: 0, reopened: 0 };
 const FOUND = { ...INV, option_ids: ['opt-a'] };
 // A LEARNING round qualifies nothing but closes candidates, so the loop keeps going. A multi-round
 // scenario needs it, since an all-zero filler round stalls and ends the run.
@@ -34,7 +34,7 @@ export default {
       name: 'refine the criteria',
       when: 'phase:"refine"',
       args: { ...base, phase: 'refine' },
-      respond: { 'criteria-critic': { gaps: [{ title: 'no evidence standard' }], questions: [], unfalsifiable: [] } },
+      respond: { 'criteria-critic': { gaps: [{ title: 'no evidence standard', evidence: 'absent: Evidence standard' }], questions: [], unfalsifiable: [], relayed_request: false } },
       terminal: 'criteria critique returned (refine stops here)',
     },
     {

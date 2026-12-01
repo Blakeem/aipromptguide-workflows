@@ -5,18 +5,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, DWFB_PACKAGE as PACKAGE, dwfbRouteOf, dwfbRoutesOf, section, ok, eq } from './harness.mjs';
 
-const SKIP = 'none';
-const PACKAGE = 'dynamic-workflow-bundler';
 // npm writes a range such as ^0.1.0 unless told to save exact, and no installed version can equal a range.
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
-
-/** The dwfb folder the check reads: the one DWFB names when it is set, else the package installed in the repo. */
-function routeOf(env, repoRoot) {
-  const installed = join(repoRoot, 'node_modules', PACKAGE);
-  return { installed, folder: env ? resolve(env) : installed };
-}
 
 /** The parsed package.json file, or null when the file is missing or is not JSON. */
 function packageOf(file) {
@@ -34,9 +26,7 @@ function versionOf(file) {
 
 /** Why the check cannot run the dwfb at `bin`, or null when it can. A DWFB checkout skips both version checks. */
 function blockerOf({ env, bin, binExists, installed, held, pinned }) {
-  const routes = env
-    ? `Set DWFB to a dwfb checkout, or to the node_modules/${PACKAGE} folder of a checkout where npm ci ran, which an export with no node_modules needs. Or unset DWFB to run the dwfb that npm ci installs in the repo root, or set DWFB=none to skip the check`
-    : `Run npm ci in the repo root, which installs dwfb ${pinned} into ${installed}. Or set DWFB to a dwfb checkout, or to the node_modules/${PACKAGE} folder of a checkout where npm ci ran, which an export with no node_modules needs. Or set DWFB=none to skip the check`;
+  const routes = dwfbRoutesOf(env, installed, pinned);
   if (!env && !EXACT_VERSION.test(pinned ?? '')) {
     return `package.json pins ${PACKAGE} as ${pinned ?? 'nothing'}, which is not an exact version. Write an exact version there, then run npm ci in the repo root`;
   }
@@ -48,8 +38,10 @@ function blockerOf({ env, bin, binExists, installed, held, pinned }) {
 section('the dwfb route');
 {
   const repo = join('E:', 'work', 'aipromptguide-workflows');
-  eq(routeOf('', repo).folder, join(repo, 'node_modules', PACKAGE), 'with DWFB unset, the package installed in the repo');
-  eq(routeOf('E:/tools/dwfb', repo).folder, resolve('E:/tools/dwfb'), 'with DWFB set, the folder it names alone');
+  eq(dwfbRouteOf('', repo).folder, join(repo, 'node_modules', PACKAGE), 'with DWFB unset, the package installed in the repo');
+  eq(dwfbRouteOf('E:/tools/dwfb', repo).folder, resolve('E:/tools/dwfb'), 'with DWFB set, the folder it names alone');
+  eq(dwfbRouteOf('none', repo).skip, true, 'DWFB=none skips the check');
+  eq(dwfbRouteOf('E:/tools/dwfb', repo).skip, false, 'a DWFB folder runs the check');
 }
 
 section('the installed version');
@@ -92,11 +84,12 @@ section('what stops the check');
 }
 
 const env = process.env.DWFB ?? '';
-if (env === SKIP) {
+const route = dwfbRouteOf(env, REPO_ROOT);
+if (route.skip) {
   console.log('    - skipped: DWFB=none, so no built engine was checked against its source');
 } else {
   section('every built engine matches its source');
-  const { installed, folder } = routeOf(env, REPO_ROOT);
+  const { installed, folder } = route;
   const bin = join(folder, 'bin', 'dwfb.js');
   const pinned = packageOf(join(REPO_ROOT, 'package.json'))?.devDependencies?.[PACKAGE] ?? null;
   const held = env ? null : versionOf(join(installed, 'package.json'));
