@@ -195,6 +195,10 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **The risk tool states that it trims a search text.** A sweep search never holds a leading or trailing
   space.
 - **Twelve prompt and guide texts lost an ambiguity.** No rule changed.
+- **Scenario tables script only returns the runtime can deliver.** Every agent return in `tools/flows/` now
+  passes the schema of its call. `tests/scenario-returns.test.mjs` runs each scenario through `simulate` of
+  the bundler and fails when a table breaks that. Three acceptance prompts of the develop snapshot changed,
+  and no flow map did.
 
 ### 2026-11-30
 
