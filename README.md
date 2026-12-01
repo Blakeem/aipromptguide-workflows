@@ -183,8 +183,15 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   round can no longer pick the same file name.
 - **Develop: reviewers read a new file once.** The diff reading order lists untracked files with
   `git ls-files`, so it no longer depends on a status column that some shells drop.
-- **Decide: the flip check covers a tie group.** A ranking is DOMINANT only when rank 1 and rank 2 lie in
-  different tie groups and rank 1 is the simpler option. A pair that the tie rule cannot order is FRAGILE.
+- **Decide: the flip check has two grades and one rule.** The check names the smallest single change, to
+  one cell, one weight, or one option's part count or build size, that puts rank 2 above rank 1 under the
+  tie rule. It is ROBUST when that change is larger than the uncertainty of the input it moves, or when no
+  single change swaps the pair, and FRAGILE otherwise. The grade DOMINANT is retired, and `flip` returns
+  `robust` or `fragile`. Before, a ranking that one uncertain cell reversed could be graded DOMINANT, and
+  the user saw no flip check for it. A pair that the tie rule cannot order is FRAGILE.
+- **Refine: the ledger records a part of a gap the editor left out.** When the editor folds a gap and
+  leaves out a part of the suggested change as an addition, it writes one `PART-DROPPED:` line to
+  `DISMISSED-PLAN.md`. The approver reads it in the ledger audit and may add the part to the plan.
 - **Decide: an option that states a rule is tested on its cases.** The defect test applies the rule to
   each case it covers today and to one case of each kind it would cover later.
 - **Decide: the final reviewer redoes the flip check after more kinds of edit.** It now also redoes the
