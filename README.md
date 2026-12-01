@@ -206,6 +206,10 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   that page in the file's source header.
 - **Docs: the hand-back says what its gap count leaves out.** The count holds the gaps a new gather could
   fix. Coverage notes may also hold a file whose source could not be reached for its check.
+- **`tools/risk-check.mjs` says which `uncovered:` line needs a search.** After its `uncovered:` lines the
+  tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
+  only stopped using needs none. The develop prompts already held this rule, and developers still added
+  searches for the second kind.
 - **`tools/gen-prompts.mjs` reports the prompt lines a snapshot lost.** A write run and a `--check` run
   print how many prompt lines the snapshot of the last commit holds and the current one lacks.
   `--removed-since <rev>` lists them against any commit. An edit of a scenario table can remove a prompt
