@@ -210,6 +210,11 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **`tools/risk-check.mjs` names an added character that no diff shows.** With `--base` the tool prints
+  one `invisible:` line for each file whose added lines hold a control or format character, with the line
+  number and the code points, then one `note:` line that says what to do. A typed escape can reach a file
+  as the raw character, and a plain `git diff` shows nothing there. A tab, a CRLF line ending and a byte
+  order mark at the start of a file print no line.
 - **Develop guide: `conventions` also names facts the blind reviewer cannot see.** The blind reviewer
   reads the diff and the conventions, and no plan. The guide now says to name in `conventions` each fact
   about the project that the code does not show, such as a fixture file of measured results or the

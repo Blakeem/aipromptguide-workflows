@@ -345,7 +345,7 @@ export function changedNames(patch) {
  */
 function invisiblePoints(text, lineNo) {
   const chars = [...text.replace(/\r$/, '')];
-  const shown = chars.filter((ch, i) => ch !== '\t' &&!(ch === BYTE_ORDER_MARK && i === 0 && lineNo === 1) && INVISIBLE_RE.test(ch));
+  const shown = chars.filter((ch, i) => ch !== '\t' && !(ch === BYTE_ORDER_MARK && i === 0 && lineNo === 1) && INVISIBLE_RE.test(ch));
   return [...new Set(shown)].map((ch) => `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
 }
 
