@@ -436,22 +436,24 @@ output and what they do with it, and the steps that must happen (#20). The agent
 those (#17). The aim is a short prompt that keeps the agent on its goal, and a workflow that does not grow
 a rule for each case a run turns up.
 
-A goal is the tool that narrows a prompt. One goal sentence stands in for the case rules it implies, so
-it is written to replace them, and those rules are cut with it. A goal that only adds length is bloat too.
+A goal sentence narrows a prompt. It stands in for the case rules it implies, so it is written to replace
+them, and those rules are cut with it. A goal that only adds length is bloat too.
 
 A rule written for one case costs context in every run and makes the cases it does not name look
-permitted. So a gap that a run shows is closed by the first of these that works:
+permitted. A required step that an agent missed follows #20. Any other gap that a run shows is closed by
+the first of these that works:
 1. Remove or reword the text that misled the agent.
 2. State the goal that covers the case, or name the reader the output serves, and cut the rules that
    sentence now implies.
-3. Put the check in a tool, a schema or a placement (#3).
+3. Put the check in the engine, a tool, a schema or a placement (#3). This fits a systemic gap, one that
+   recurs across runs or whose miss costs a run, and not a single case.
 4. Add a case rule.
 
 A case rule earns its place in two ways. It states a fact the agent cannot work out, such as a path, a
 format or a decision of the user. Or it raises the quality of the work, on evidence: a run or a review
 shows that agents miss the case with the goal stated, and the miss costs wrong work, lost work or an extra
-round. Naming a specific thing can improve what an agent produces, and such a rule stays. The change that
-adds or keeps it cites that evidence (#14).
+round. Naming a specific thing can improve what an agent produces, and such a rule stays. A change that
+adds a case rule, or keeps one that a review challenges, cites that evidence (#14).
 
 Quality outranks length. No text is cut when the cut would let work go missing, waste work or cost a run a
 round it did not need. The test for a sentence is whether the agent, given its goal, its tools and its
@@ -661,5 +663,5 @@ Use these as yes/no checks when reviewing any workflow.
       prescribed method other than a fix entry's `**Fix:**` line carrying its source or probe? Does plan
       review close a gap in method text by removing text, never by stating a corrected method? (#21)
 - [ ] Does each prompt state its role's goal, its tools and the reader of its output, with no rule left that
-      the goal implies? Is each rule for one case a fact the agent cannot work out, or a rule whose change
-      cites the evidence of the miss it prevents? (#22)
+      the goal implies? Is each rule for one case that the change under review adds a fact the agent
+      cannot work out, or a rule with cited evidence of the miss it prevents? (#22)
