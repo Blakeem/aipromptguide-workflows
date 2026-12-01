@@ -13,6 +13,10 @@ import { FORMAT, NO_CHANGES, RISK_KEYS, SNAPSHOT_LINE, SWEEP_HEADING, changedNam
 import * as riskCheck from '../tools/risk-check.mjs';
 
 const UNCOVERED_NOTE = riskCheck.UNCOVERED_NOTE ?? '<no UNCOVERED_NOTE export>';
+const INVISIBLE_NOTE = riskCheck.INVISIBLE_NOTE ?? '<no INVISIBLE_NOTE export>';
+const invisibleLines = riskCheck.invisibleLines ?? (() => ['<no invisibleLines export>']);
+// Built from code points, so this file holds none of the characters the tool reports.
+const cp = (n) => String.fromCodePoint(n);
 
 const UID = typeof process.getuid === 'function' ? process.getuid() : null;
 const dirs = [];
@@ -439,6 +443,77 @@ section('a scope may leave out a generated file through an exclude pathspec that
   ok(narrow.lines.some((l) => l.startsWith("uncovered: OLD_NAME is held outside the round's hunks by gen/snap.md:1")),
     `a reader outside the scope's other pathspecs stays uncovered, whatever the scope excludes: ${narrow.lines.join(' | ')}`);
   ok(withScope('src', [USE]).lines.some((l) => l.startsWith('uncovered: OLD_NAME')), 'a scope that names no exclude leaves the generated reader uncovered');
+}
+
+section('invisibleLines names each file whose added lines hold a character no diff shows');
+{
+  const filePatch = (path, lines, header = `+++ b/${path}`) => [`diff --git a/${path} b/${path}`, `--- a/${path}`, header, ...lines].join('\n');
+  const newFile = (path, lines, header = `+++ b/${path}`) => [`diff --git a/${path} b/${path}`, 'new file mode 100644', '--- /dev/null', header, ...lines].join('\n');
+  const linesOf = (patch) => JSON.stringify(invisibleLines(patch));
+  eq(linesOf(filePatch('plain.txt', ['@@ -2 +2 @@', '-two x', `+two ${cp(0x2028)}x`, '@@ -3,0 +4 @@', `+four${cp(0x200b)}`])),
+    JSON.stringify(['invisible: plain.txt:2 holds U+2028, and 1 other added line(s) of the file hold such a character']),
+    'the first such added line of a file is named by its new line number, and the file\'s other such lines are counted');
+  eq(linesOf(filePatch('x.txt', ['@@ -1 +1 @@', '-a', `+a${cp(0x200b)}b${cp(0x2028)}c${cp(0x200b)}`])), JSON.stringify(['invisible: x.txt:1 holds U+200B, U+2028']),
+    'the distinct characters of the line print in order of first appearance');
+  eq(linesOf(filePatch('x.txt', ['@@ -3 +5,2 @@', '-a', '+b', `+c${cp(0x200d)}`])), JSON.stringify(['invisible: x.txt:6 holds U+200D']),
+    'the line number counts the hunk\'s added lines from its new start');
+  eq(linesOf(newFile('crlf.txt', ['@@ -0,0 +1,2 @@', `+one${cp(0x0d)}`, `+two${cp(0x0d)}`])), '[]', 'a CR that ends an added line is no invisible character');
+  eq(linesOf(filePatch('x.txt', ['@@ -1 +1 @@', '-a', `+a${cp(0x09)}b`])), '[]', 'a tab is no invisible character');
+  eq(linesOf(filePatch('x.txt', ['@@ -1 +1 @@', '-a', `+a${cp(0x0d)}b`])), JSON.stringify(['invisible: x.txt:1 holds U+000D']), 'a CR inside an added line is one');
+  eq(linesOf(newFile('with space.txt', ['@@ -0,0 +1,2 @@', `+${cp(0xfeff)}bom line`, `+mid${cp(0xfeff)}line`], `+++ b/with space.txt${cp(0x09)}`)),
+    JSON.stringify(['invisible: with space.txt:2 holds U+FEFF']), 'a byte order mark that opens line 1 is none, one inside a line is one, and the header\'s ending tab is no part of the path');
+  eq(linesOf(newFile('x.txt', ['@@ -0,0 +1 @@', `+a${cp(0xfeff)}b`])), JSON.stringify(['invisible: x.txt:1 holds U+FEFF']), 'a byte order mark inside line 1 is one');
+  eq(linesOf(filePatch('x.txt', ['@@ -1,0 +2 @@', `+${cp(0xfeff)}b`])), JSON.stringify(['invisible: x.txt:2 holds U+FEFF']), 'a byte order mark that opens a line other than line 1 is one');
+  eq(linesOf(newFile('caf.txt', ['@@ -0,0 +1 @@', `+a${cp(0x2028)}`], '+++ "b/caf\\303\\251.txt"')), JSON.stringify(['invisible: caf\\303\\251.txt:1 holds U+2028']),
+    'a quoted header path keeps git\'s escapes and loses its quotes');
+  eq(linesOf(filePatch('x.txt', ['@@ -1 +0,0 @@', `-a${cp(0x2028)}`])), '[]', 'a removed line is no added line');
+  eq(linesOf([filePatch('first.txt', ['@@ -1 +1 @@', '-a', `+a${cp(0x2029)}`]), filePatch('second.txt', ['@@ -1 +1 @@', '-a', `+a${cp(0x00ad)}`])].join('\n')),
+    JSON.stringify(['invisible: first.txt:1 holds U+2029', 'invisible: second.txt:1 holds U+00AD']), 'each file takes its own line, in patch order');
+  eq(linesOf(filePatch('real.txt', ['@@ -0,0 +1,2 @@', '+++ b/other.txt', `+a${cp(0x2028)}`])), JSON.stringify(['invisible: real.txt:2 holds U+2028']),
+    'an added line whose text reads like a header sets no path');
+  eq(linesOf(filePatch('x.txt', ['@@ -1 +1 @@', '-a', `+a${cp(0xe0001)}`])), JSON.stringify(['invisible: x.txt:1 holds U+E0001']), 'a format character above U+FFFF prints its entire number');
+  eq(INVISIBLE_NOTE.replace(/\s+/g, ' '), 'note: an invisible: line names a character that an added line holds and no diff shows. Keep it only when the change means that character, and write its escape otherwise.',
+    'the note holds the rule an agent follows');
+}
+
+section('with --base, the invisible lines and their note print after the uncovered lines and change no exit code');
+{
+  const { repo, tree: base } = fixtureRepo({ 'src/lib.mjs': 'export const OLD_NAME = 1;\n', 'src/use.mjs': 'OLD_NAME;\n' });
+  const riskOf = (tree, sweep = [], extra = ['--base', base]) => {
+    const path = join(tmpDir(), 'risk-x-r4.md');
+    writeFileSync(path, [`Snapshot: ${tree}`, '', '## src/lib.mjs:1', ...answers(), '', '## Sweep', ...sweep, ''].join('\n'));
+    return { path, ...run([path, '--repo', repo, '--snapshot', tree, ...extra]) };
+  };
+  const INVISIBLE = 'invisible: src/lib.mjs:2 holds U+2028';
+  const added = writeTree(repo, { 'src/lib.mjs': `export const OLD_NAME = 1;\nconst text = 'a${cp(0x2028)}b';\n` });
+  const alone = riskOf(added);
+  eq(alone.lines.join('\n'), [`ok: ${alone.path}`, INVISIBLE, INVISIBLE_NOTE, 'low risk: yes'].join('\n'),
+    `a round that adds the character and changes no name prints the line and its note before the low-risk line: ${alone.lines.join(' | ')}`);
+  eq(alone.code, 0, 'and exits 0');
+  eq(riskOf(added, [], []).lines.some((l) => l.startsWith('invisible:')), false, 'without --base no invisible line prints');
+  const renamed = writeTree(repo, { 'src/lib.mjs': `export const NEW_NAME = 1;\nconst text = 'a${cp(0x2028)}b';\n` });
+  const RENAMED = ['search: NEW_NAME', 'scope: src', '- src/lib.mjs:1 updated: the renamed constant'];
+  const both = riskOf(renamed, RENAMED);
+  const uncovered = "uncovered: OLD_NAME is held outside the round's hunks by src/use.mjs:1, and no search for it finds each of them";
+  eq(both.lines.join('\n'), [`ok: ${both.path}`, uncovered, UNCOVERED_NOTE, INVISIBLE, INVISIBLE_NOTE, 'low risk: yes'].join('\n'),
+    `the invisible line and its note follow the uncovered line and its note: ${both.lines.join(' | ')}`);
+  const wrongHit = RENAMED.map((l) => l.replace('lib.mjs:1', 'lib.mjs:9'));
+  const failing = riskOf(renamed, wrongHit);
+  const failingPlain = riskOf(renamed, wrongHit, []);
+  ok(failing.code === 1 && failing.lines[0] === failingPlain.lines[0] && /^\d+ problem\(s\):$/.test(failing.lines[0]) && failing.lines.at(-3) === INVISIBLE && failing.lines.at(-2) === INVISIBLE_NOTE,
+    `beside a problem the lines still print, and the problem count and exit code stay those of the run without --base: ${failing.lines.join(' | ')}`);
+  const clean = riskOf(writeTree(repo, { 'src/lib.mjs': 'export const OLD_NAME = 1;\nconst text = 2;\n' }));
+  eq(clean.lines.join('\n'), `ok: ${clean.path}\nlow risk: yes`, `a round that adds no such character prints neither line: ${clean.lines.join(' | ')}`);
+
+  const named = fixtureRepo({ 'a.txt': 'a\n' });
+  // The repo's own config would quote the path and drop the b/ prefix, which the tool's diff call overrides.
+  git(named.repo, ['config', 'core.quotePath', 'true']);
+  git(named.repo, ['config', 'diff.noprefix', 'true']);
+  const accented = writeTree(named.repo, { [`caf${cp(0xe9)}.txt`]: `x${cp(0x2028)}\n` });
+  const path = join(tmpDir(), 'risk-x-r4.md');
+  writeFileSync(path, [`Snapshot: ${accented}`, '', '## a.txt:1', ...answers(), '', '## Sweep', ''].join('\n'));
+  const unquoted = run([path, '--repo', named.repo, '--snapshot', accented, '--base', named.tree]);
+  ok(unquoted.lines.includes(`invisible: caf${cp(0xe9)}.txt:1 holds U+2028`), `a path with a non-ASCII character prints unquoted, whatever the repo's quotePath and noprefix: ${unquoted.lines.join(' | ')}`);
 }
 
 section('helpers');

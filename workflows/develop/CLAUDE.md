@@ -879,8 +879,9 @@ search the tool does not ask for. The tool reruns each search and
 names each hit the file leaves out. The developer passes the tool `--base`, the tree the round's diff starts
 from: the tree id STEP 0 printed in round 1, and in a later round the `risk_snapshot` the round before it
 returned, or the index's tree id the engine last recorded when that round returned none. The engine leaves
-`--base` out when it holds neither. With it, the tool prints the `uncovered:` lines whose selection rule
-`tools/CLAUDE.md` holds. A name the round removed or renamed takes a search for it with
+`--base` out when it holds neither. With it, the tool prints the `uncovered:` lines and the `invisible:`
+lines with their notes, whose selection rules `tools/CLAUDE.md` holds. A name the round removed or
+renamed takes a search for it with
 scope `.`, and a name the round only stopped using takes none. The tool finds no other changed name, such as
 a name whose line the round changed in place, a changed message or rule phrase and a one-word name, so each
 of those takes a search the tool does not ask for. A changed or removed rule phrase, message or name is

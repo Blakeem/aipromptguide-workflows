@@ -8,9 +8,10 @@
 // tree in its plain and source-escaped forms. With --base, a file with no format error and a change section also
 // gets an `uncovered:` line for each changed name that no search covers, with one `note:` line after the last
 // of them, and a `## Sweep` heading with no search passes when no changed name has a reader outside the round's
-// hunks. Exit 0 prints `ok: <file>`, 1 lists each problem and, after a format or Snapshot error, the format, and
-// 2 is a usage or git error. Both 0 and 1 end `low risk: yes|no` once every answer parses. tools/CLAUDE.md holds
-// the contract. FORMAT below holds the file format.
+// hunks. That file also gets an `invisible:` line for each file whose added lines hold a character no diff shows,
+// with one `note:` line after the last of them. Exit 0 prints `ok: <file>`, 1 lists each problem and, after a
+// format or Snapshot error, the format, and 2 is a usage or git error. Both 0 and 1 end `low risk: yes|no` once
+// every answer parses. tools/CLAUDE.md holds the contract. FORMAT below holds the file format.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -25,6 +26,7 @@ export const NO_CHANGES = 'No changes.';
 export const RISK_KEYS = ['Systems', 'Paths', 'Critical code', 'Assumptions'];
 // Restates the second sentence of UNCOVERED_RULE in workflows/develop/src/entry.js. A test compares the two copies.
 export const UNCOVERED_NOTE = 'note: an uncovered: line for a name the round removed or renamed needs a search for it with scope ., and one for a name the round only stopped using needs none.';
+export const INVISIBLE_NOTE = 'note: an invisible: line names a character that an added line holds and no diff shows. Keep it only when the change means that character, and write its escape otherwise.';
 
 const TREE_RE = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const SNAPSHOT_RE = /^Snapshot:[ \t]*(\S*)[ \t]*$/;
@@ -54,7 +56,13 @@ const MAX_BUFFER = 256 * 1024 * 1024;
 const NAME_TOKEN_RE = /(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*/g;
 // A one-word name such as `run` and an English word match neither, so prose and common names stay out.
 const CODE_NAME_RE = /[A-Za-z0-9]_[A-Za-z0-9]|[a-z][A-Z]/;
-const HUNK_RE = /^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@/;
+const HUNK_RE = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
+// The diff runs with --dst-prefix=b/, and git quotes a path that holds a quote, a backslash or a control character.
+const ADDED_HEADER_RE = /^\+\+\+ (?:"b\/(.*)"|b\/(.*))$/;
+// Unicode's control, format, line separator and paragraph separator categories, which a diff shows as nothing.
+const INVISIBLE_RE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+// Built from a code point, so this source holds none of the characters the tool reports.
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfeff);
 
 export const FORMAT = `A risk file holds, in this order:
   ${SNAPSHOT_LINE} <tree id>
@@ -96,7 +104,10 @@ const USAGE = `usage: node tools/risk-check.mjs <risk file> --repo <repo> --snap
   of its scope and records on a 0-hit line, at each such line prints as an "uncovered:" line. One "note:" line
   after the last of them says which of them needs a search. Neither line is a problem or changes the exit
   code. Also with --base, a "## Sweep" heading with no search passes when the round's diff holds no such name
-  with a reader. The tool sees no other changed name.
+  with a reader. The tool sees no other changed name. Also with --base, each file whose added lines hold a
+  character of Unicode category Cc, Cf, Zl or Zp, which no diff shows, prints as an "invisible:" line, with
+  one "note:" line after the last of them, and neither line is a problem. A tab, a CR that ends a line and a
+  byte order mark that opens line 1 count as no such character.
 
 ${FORMAT}`;
 
@@ -329,6 +340,53 @@ export function changedNames(patch) {
 }
 
 /**
+ * The distinct invisible characters of an added line's text as `U+` numbers, in order of first appearance. A tab, a
+ * CR that ends the line and a byte order mark that opens line 1 of the file are left out.
+ */
+function invisiblePoints(text, lineNo) {
+  const chars = [...text.replace(/\r$/, '')];
+  const shown = chars.filter((ch, i) => ch !== '\t' &&!(ch === BYTE_ORDER_MARK && i === 0 && lineNo === 1) && INVISIBLE_RE.test(ch));
+  return [...new Set(shown)].map((ch) => `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
+}
+
+/**
+ * An `invisible:` line for each file of a `git diff -U0` patch whose added lines hold an invisible character, in
+ * patch order. It names the first such line by its number in the new file, and counts the others.
+ */
+export function invisibleLines(patch) {
+  // Input
+  const found = [];
+  let path = null;
+  let file = null;
+  let inHunk = false;
+  let lineNo = 0;
+
+  // Process
+  for (const raw of String(patch).split('\n')) {
+    const hunk = raw.match(HUNK_RE);
+    if (raw.startsWith('diff ')) {
+      inHunk = false;
+      path = null;
+      file = null;
+    } else if (hunk) {
+      inHunk = true;
+      lineNo = Number(hunk[1]);
+    } else if (!inHunk) {
+      const header = raw.replace(/\t$/, '').match(ADDED_HEADER_RE);
+      if (header) path = header[1] ?? header[2];
+    } else if (raw.startsWith('+') && path !== null) {
+      const points = invisiblePoints(raw.slice(1), lineNo);
+      if (points.length && file) file.others += 1;
+      else if (points.length) found.push(file = { path, line: lineNo, points, others: 0 });
+      lineNo += 1;
+    }
+  }
+
+  // Output
+  return found.map((f) => `invisible: ${f.path}:${f.line} holds ${f.points.join(', ')}${f.others ? `, and ${f.others} other added line(s) of the file hold such a character` : ''}`);
+}
+
+/**
  * Each name's readers among `rows`, the `{ path, line, text }` lines of the snapshot tree, as a Map in name order.
  * A changed name is held by no added line, so every row that holds it lies outside the round's hunks.
  */
@@ -361,11 +419,12 @@ function uncoveredLines(readers, searches, found, recorded) {
 }
 
 /**
- * The report lines and exit code for a written file. `roundReaders()`, given only with --base, returns each
- * changed name's readers, and runs only for a file with no format error and a change section. `excluded(search)`
- * returns the set of paths the exclude pathspecs of the search's scope leave out.
+ * The report lines and exit code for a written file. `readRound()`, given only with --base, returns `readers`, each
+ * changed name's readers, and `invisible`, the round's `invisible:` lines, and runs only for a file with no format
+ * error and a change section. `excluded(search)` returns the set of paths the exclude pathspecs of the search's
+ * scope leave out.
  */
-export function checkText(text, { file, snapshot, found, scopeMatches, top, roundReaders = null, excluded = () => new Set() }) {
+export function checkText(text, { file, snapshot, found, scopeMatches, top, readRound = null, excluded = () => new Set() }) {
   // Input
   const parsed = parseRiskFile(text);
   const foundBySearch = new Map();
@@ -384,8 +443,9 @@ export function checkText(text, { file, snapshot, found, scopeMatches, top, roun
   if (parsed.snapshot && parsed.snapshot !== snapshot) {
     errors.unshift(`line 1 holds the snapshot ${parsed.snapshot}, not ${snapshot}. A file an interrupted attempt of this launch left, or one written before the round's last change, is replaced in full`);
   }
-  const checksNames = roundReaders !== null && !parsed.errors.length && parsed.changes.length > 0;
-  const readers = checksNames ? roundReaders() : null;
+  const checksNames = readRound !== null && !parsed.errors.length && parsed.changes.length > 0;
+  const round = checksNames ? readRound() : null;
+  const readers = round?.readers ?? null;
   // A sweep with no search is right only when the round changed no name that a line outside its hunks holds.
   if (parsed.emptySweepLine && readers?.size !== 0) {
     errors.push(`the \`${SWEEP_HEADING}\` section on line ${parsed.emptySweepLine} holds no \`search:\` or \`word:\` line. A sweep with no search passes only with --base, when no changed name of the round has a reader outside its hunks`);
@@ -402,12 +462,13 @@ export function checkText(text, { file, snapshot, found, scopeMatches, top, roun
 
   // Output
   const uncoveredReport = uncovered.length ? [...uncovered, UNCOVERED_NOTE] : [];
+  const invisibleReport = round?.invisible.length ? [...round.invisible, INVISIBLE_NOTE] : [];
   // A file with a format error or another attempt's snapshot is rewritten, and only the run on a missing file showed the format.
   const formatHelp = errors.length ? ['', FORMAT] : [];
   const riskLine = parsed.lowRisk === null ? [] : [`low risk: ${parsed.lowRisk ? 'yes' : 'no'}`];
   return problemCount
-    ? { lines: [`${problemCount} problem(s):`, ...problemLines, ...uncoveredReport, ...formatHelp, ...riskLine], code: EXIT.problems }
-    : { lines: [`ok: ${file}`, ...uncoveredReport, ...riskLine], code: EXIT.ok };
+    ? { lines: [`${problemCount} problem(s):`, ...problemLines, ...uncoveredReport, ...invisibleReport, ...formatHelp, ...riskLine], code: EXIT.problems }
+    : { lines: [`ok: ${file}`, ...uncoveredReport, ...invisibleReport, ...riskLine], code: EXIT.ok };
 }
 
 // =============================================================================
@@ -438,11 +499,17 @@ function grepHits(top, search) {
   });
 }
 
-/** Each changed name of the round's diff from `base` to `snapshot`, mapped to the lines of the snapshot tree that hold it. */
-function roundReaders(top, base, snapshot) {
-  const diff = git(top, ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', base, snapshot]);
+/** The round's diff from `base` to `snapshot`, read once: each changed name's readers and the `invisible:` lines. */
+function readRound(top, base, snapshot) {
+  // quotePath=false prints a non-ASCII path as written, and --dst-prefix holds the `+++ b/` form whatever the git config sets.
+  const diff = git(top, ['-c', 'core.quotePath=false', 'diff', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--dst-prefix=b/', base, snapshot]);
   if (diff.code !== 0) throw new Error(`git diff failed from --base ${base} to --snapshot ${snapshot}: ${firstLine(diff.stderr) || `exit ${diff.code}`}`);
-  const names = changedNames(diff.stdout);
+  return { readers: roundReaders(top, diff.stdout, snapshot), invisible: invisibleLines(diff.stdout) };
+}
+
+/** Each changed name of the round's patch, mapped to the lines of the snapshot tree that hold it. */
+function roundReaders(top, patch, snapshot) {
+  const names = changedNames(patch);
   if (!names.length) return new Map();
   // The names go in on stdin, since a large diff's names would overrun the command line.
   const grep = git(top, ['grep', '-n', '-I', '-z', '-F', '-f', '-', snapshot], `${names.join('\n')}\n`);
@@ -515,7 +582,7 @@ export function run(argv) {
     }
     return checkText(readFileSync(file, 'utf8'), {
       file, snapshot, top, found: (search) => grepHits(top, search), scopeMatches: (pathspec) => scopeMatches(top, pathspec),
-      roundReaders: base === null ? null : () => roundReaders(top, base, snapshot),
+      readRound: base === null ? null : () => readRound(top, base, snapshot),
       excluded: (search) => excludedPaths(top, search.scope),
     });
   } catch (err) {
