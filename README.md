@@ -210,6 +210,10 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **Audit: a fix in several files is no longer deferred for its file count.** The defects verifier called
+  a fix cross-cutting when it "touches shared contracts / many files", and deferred it. It now asks whether
+  the fix changes a contract that another file reads or writes, such as a function signature, a return
+  shape or a file format. A fix that repeats one small change in several files stays buildable.
 - **Principle 22: state the goal, and leave the case to the agent.** A prompt gives its agent the goal of
   its role, its tools, the reader of its output and the steps that must happen. A gap that a run shows is
   closed first by removing or rewording text, then by a goal sentence that replaces the rules it implies,
