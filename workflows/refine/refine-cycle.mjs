@@ -364,7 +364,8 @@ ${BELOW.length ? `  - One subsection per block that has below-floor findings, he
   - "Outside the plan": a real defect that no plan text holds, in a file you read to judge the plan, with
     its file and line. Write it at every floor, minor included. Never search further for one.
 
-SETTLED DECISIONS - ${DISMISSED} is the editor's ledger of declined gaps, one line each with a reason.
+SETTLED DECISIONS - ${DISMISSED} is the editor's ledger, one line each with a reason: a declined gap, or a
+part of a folded gap's change that the editor left out, marked \`PART-DROPPED:\`.
 SKIP every item listed there FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
 genuinely clears the defect bar, raise it ONCE for the whole run, prefixed "CONTESTS DISMISSAL:", saying
 why the reason does not hold. A line marked \`USER-RULED:\` is the user's own ruling: never contest it.`;
@@ -433,6 +434,10 @@ PROCEDURE:
 3. A gap you DECLINE under the CHECK step gets ONE line appended to ${DISMISSED} (create it if needed):
      \`<block id> - <gap gist> - DECLINED: <reason, 15 words or fewer>\`
    The critic skips the item next round for your stated reason, so a vague reason buys the same gap again.
+   When you fold a gap and leave out a part of its change because that part adds something the plan does
+   not state, append ONE line for that part too:
+     \`<block id> - <the part left out> - PART-DROPPED: <reason, 15 words or fewer>\`
+   Count that gap in folded and not in declined.
 4. A gap prefixed "CONTESTS DISMISSAL:" may NOT be declined a second time. FOLD it, or - if it is
    genuinely a call only the user can make - append a full self-contained entry to ${NEEDS_USER} that
    opens with the line \`## launch ${LAUNCH_N} r${round} editor\`, and set needs_user=true.
@@ -551,7 +556,7 @@ const BLOCK_TOOL  = abs(A.blockTool);
 const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
 
 const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
-const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, one line each, kept across launches
+const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps and left-out parts, one line each, kept across launches
 const NEEDS_USER   = formatAddress(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
 
 // Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
@@ -776,7 +781,7 @@ const foldingRelaunch = MAX_ROUNDS > 1 ? 'a relaunch folds it' : 'a relaunch wit
 // An editor runs only after a critic with no questions, so its questions live only in NEEDS-USER.md.
 const critiqueQuestions = questionsBy === 'critic' ? `the QUESTIONS section of ${lastCritique} and ` : '';
 const NEXT_STEP = {
-  'converged': `Audit ${DISMISSED} before trusting the converge, since each declined gap is a judgment call.`
+  'converged': `Audit ${DISMISSED} before trusting the converge, since each declined gap and each part of a folded gap the editor left out is a judgment call.`
     + (belowFloor > 0 ? ` Show the user the FYI section of ${lastCritique} with the plan, since no editor folded its ${belowFloor} item(s). The user can add an item to a block before approving.` : '')
     + ` Then build the plan through the develop guide's §0, which takes the user's approval of ${PLAN_PATH} at its step 12, once its steps 10 and 11 give the approval summary's values: continue at develop §0 step 9 when develop §0 step 8 started this refine run, or else work develop §0 from its step 1.`,
   'rounds': `The confirm round's critic found ${openGaps} gap(s), and no editor folded them, so they are open in ${PLAN_PATH}. Show the user ${lastCritique} and relaunch only on the user's ruling. The user rules each gap one of three ways: ${foldingRelaunch}, a "<block id> - <gap gist> - USER-RULED: <reason>" line appended to ${DISMISSED} declines it, or the user edits the plan. ${relaunch}`,

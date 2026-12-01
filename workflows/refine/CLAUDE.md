@@ -72,8 +72,9 @@ condition in parentheses runs only under it.
     has ruled on every gap, raising `maxRounds` from 1 when `nextStep` names it. Stop this pass of the list
     there, and work it again from step 7 once that run ends (§2 step 2, §2 step 3, §4, §5, the return's
     `nextStep`). Output: the relaunch's Workflow run id.
-17. (when the plan converged) Audit `DISMISSED-PLAN.md`, since each declined gap is a judgment call (§1,
-    the return's `nextStep`). Output: each declined gap checked.
+17. (when the plan converged) Audit `DISMISSED-PLAN.md`, since each declined gap and each part of a folded
+    gap the editor left out is a judgment call (§1, the return's `nextStep`). Output: each declined gap and
+    each left-out part checked.
 18. (when the plan converged and `belowFloor` is above 0) Show the user the FYI section of `lastCritique`
     with the plan, since no editor folded its items (§1, §3, the return's `nextStep`). Output: the FYI
     section shown.
@@ -119,9 +120,10 @@ Four things together — remove any one and the plan grows every round instead o
   Below-floor findings never block convergence and no editor folds them. The critic writes them in the
   FYI section of the converged round only, beside the defects outside the plan, and the user reads
   that section with the plan. `belowFloor` returns the section's item count.
-- **The dismissal ledger** (`DISMISSED-PLAN.md`). A declined gap stays declined. The critic skips
-  settled items and may contest one once. It never contests a line marked `USER-RULED:`, which records
-  the user's own ruling.
+- **The dismissal ledger** (`DISMISSED-PLAN.md`). A declined gap stays declined. The ledger also holds one
+  `PART-DROPPED:` line for each part of a folded gap's change that the editor left out as an addition, and
+  the approver may add such a part to the plan before approving. The critic skips settled items and may
+  contest one once. It never contests a line marked `USER-RULED:`, which records the user's own ruling.
 - **The minimal-fold editor.** It confirms each gap's defect against the plan and the repo first, and
   treats the critic's change as a hint. It writes the correction that closes the confirmed defect by its
   kind of text, and declines a gap only when the defect is not confirmed, when no correction, as opposed
@@ -145,8 +147,8 @@ Four things together — remove any one and the plan grows every round instead o
      `todo`), a defect in a file key (`goal`, `ordered`, `suite`, `sweep`) at or above the floor, or a
      gap in requirement text at or above the floor whose corrections differ in user-visible behavior,
      stored data or a public contract (§1).
-   - `dismissal-contested` — the critic contested a declined gap, and the editor escalated it to
-     `NEEDS-USER.md`.
+   - `dismissal-contested` — the critic contested a declined gap or a `PART-DROPPED:` line, and the
+     editor escalated it to `NEEDS-USER.md`.
    - `rounds-exhausted` — the confirm round, the last of `maxRounds` critic rounds, found gaps. No
      editor follows that round, so its gaps are open in the plan, and the plan is not converged. The
      operator shows them to the user and relaunches once the user has ruled on every gap.

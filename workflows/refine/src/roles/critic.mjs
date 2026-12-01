@@ -151,7 +151,8 @@ ${BELOW.length ? `  - One subsection per block that has below-floor findings, he
   - "Outside the plan": a real defect that no plan text holds, in a file you read to judge the plan, with
     its file and line. Write it at every floor, minor included. Never search further for one.
 
-SETTLED DECISIONS - ${DISMISSED} is the editor's ledger of declined gaps, one line each with a reason.
+SETTLED DECISIONS - ${DISMISSED} is the editor's ledger, one line each with a reason: a declined gap, or a
+part of a folded gap's change that the editor left out, marked \`PART-DROPPED:\`.
 SKIP every item listed there FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
 genuinely clears the defect bar, raise it ONCE for the whole run, prefixed "CONTESTS DISMISSAL:", saying
 why the reason does not hold. A line marked \`USER-RULED:\` is the user's own ruling: never contest it.`;

@@ -76,7 +76,7 @@ section('a clean first round converges, and is the one path that spawns no edito
   eq(out.openGaps, 0, 'with no open gaps');
   eq(out.lastCritique, 'E:/r/runs/t-refine/launch-1/plan-critique-1.md', 'and the clean round\'s critique file is named, since every round writes one');
   handBack(out, false, [
-    `Audit ${STATE}/DISMISSED-PLAN.md before trusting the converge, since each declined gap is a judgment call.`,
+    `Audit ${STATE}/DISMISSED-PLAN.md before trusting the converge, since each declined gap and each part of a folded gap the editor left out is a judgment call.`,
     DEVELOP_CLAUSE,
   ], 'converged');
   // The refine guide's checklist audits the ledger before develop's §0 takes the approval.
@@ -358,10 +358,17 @@ section('the editor checks every gap against the plan and the repo before it fol
       `${r}: the CHECK step no longer declines a gap for a change it can correct`);
     ok(p.slice(at[1], at[2]).includes('The critique\'s plan line numbers predate this round\'s edits, so find each cited plan line by its quoted text.'),
       `${r}: the fold step finds each cited plan line by its quoted text`);
+    ok(p.slice(at[2], at[3]).includes('so a vague reason buys the same gap again. When you fold a gap and leave out a part of its change because that part adds something the plan does not state, append ONE line for that part too: `<block id> - <the part left out> - PART-DROPPED: <reason, 15 words or fewer>`'),
+      `${r}: the ledger step records a part of a folded gap's change that the editor left out`);
+    ok(p.slice(at[2], at[3]).includes('Count that gap in folded and not in declined.'),
+      `${r}: a gap with a left-out part counts as folded`);
   }
   for (const [n, c] of byLabel('plan-critic').entries()) {
-    ok(c.prompt.replace(/\s+/g, ' ').includes('its evidence with the plan line quoted verbatim'),
+    const flat = c.prompt.replace(/\s+/g, ' ');
+    ok(flat.includes('its evidence with the plan line quoted verbatim'),
       `critic round ${n + 1}: each gap quotes its plan line, so the editor can find it after earlier folds`);
+    ok(flat.includes(`SETTLED DECISIONS - ${STATE}/DISMISSED-PLAN.md is the editor's ledger, one line each with a reason: a declined gap, or a part of a folded gap's change that the editor left out, marked \`PART-DROPPED:\`. SKIP every item listed there FOR THE STATED REASON.`),
+      `critic round ${n + 1}: the ledger holds declined gaps and left-out parts, and the critic skips both`);
   }
 }
 

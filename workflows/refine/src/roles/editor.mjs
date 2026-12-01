@@ -59,6 +59,10 @@ PROCEDURE:
 3. A gap you DECLINE under the CHECK step gets ONE line appended to ${DISMISSED} (create it if needed):
      \`<block id> - <gap gist> - DECLINED: <reason, 15 words or fewer>\`
    The critic skips the item next round for your stated reason, so a vague reason buys the same gap again.
+   When you fold a gap and leave out a part of its change because that part adds something the plan does
+   not state, append ONE line for that part too:
+     \`<block id> - <the part left out> - PART-DROPPED: <reason, 15 words or fewer>\`
+   Count that gap in folded and not in declined.
 4. A gap prefixed "CONTESTS DISMISSAL:" may NOT be declined a second time. FOLD it, or - if it is
    genuinely a call only the user can make - append a full self-contained entry to ${NEEDS_USER} that
    opens with the line \`## launch ${LAUNCH_N} r${round} editor\`, and set needs_user=true.

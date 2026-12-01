@@ -6,8 +6,8 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| plan-critic | 1 | 1 | 13298 | a clean first round |
-| plan-editor | 1 | 1 | 6194 | gaps folded, then a clean round |
+| plan-critic | 1 | 1 | 13382 | a clean first round |
+| plan-editor | 1 | 1 | 6481 | gaps folded, then a clean round |
 
 ## plan-critic · variant 1 · schema 1
 
@@ -161,7 +161,8 @@ entire section, and count them in fyi_count. It holds these subsections, each on
   - "Outside the plan": a real defect that no plan text holds, in a file you read to judge the plan, with
     its file and line. Write it at every floor, minor included. Never search further for one.
 
-SETTLED DECISIONS - E:/flow/runs/flow-refine/DISMISSED-PLAN.md is the editor's ledger of declined gaps, one line each with a reason.
+SETTLED DECISIONS - E:/flow/runs/flow-refine/DISMISSED-PLAN.md is the editor's ledger, one line each with a reason: a declined gap, or a
+part of a folded gap's change that the editor left out, marked `PART-DROPPED:`.
 SKIP every item listed there FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
 genuinely clears the defect bar, raise it ONCE for the whole run, prefixed "CONTESTS DISMISSAL:", saying
 why the reason does not hold. A line marked `USER-RULED:` is the user's own ruling: never contest it.
@@ -269,6 +270,10 @@ PROCEDURE:
 3. A gap you DECLINE under the CHECK step gets ONE line appended to E:/flow/runs/flow-refine/DISMISSED-PLAN.md (create it if needed):
      `<block id> - <gap gist> - DECLINED: <reason, 15 words or fewer>`
    The critic skips the item next round for your stated reason, so a vague reason buys the same gap again.
+   When you fold a gap and leave out a part of its change because that part adds something the plan does
+   not state, append ONE line for that part too:
+     `<block id> - <the part left out> - PART-DROPPED: <reason, 15 words or fewer>`
+   Count that gap in folded and not in declined.
 4. A gap prefixed "CONTESTS DISMISSAL:" may NOT be declined a second time. FOLD it, or - if it is
    genuinely a call only the user can make - append a full self-contained entry to E:/flow/runs/flow-refine/NEEDS-USER.md that
    opens with the line `## launch 1 r1 editor`, and set needs_user=true.

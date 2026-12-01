@@ -50,10 +50,10 @@ A plan review that keeps adding detail never ends. Four rules make this one fini
   of earlier runs, so the newest entries are at its end. Each entry opens with its launch, its round and
   the agent that wrote it, such as `## launch 3 r2 critic`, and `nextStep` names the launch and round of
   the new entries.
-- `dismissal-contested` means the critic contested a gap the editor had declined, and the editor passed
-  it to you. Read the newest entries at the end of `NEEDS-USER.md`. Fold the gap into the plan, or add
-  your ruling to `DISMISSED-PLAN.md` as a `USER-RULED:` line, which no later critic contests. Then run
-  refine again.
+- `dismissal-contested` means the critic contested a gap the editor had declined, or a part it left
+  out, and the editor passed it to you. Read the newest entries at the end of `NEEDS-USER.md`. Fold the
+  gap into the plan, or add your ruling to `DISMISSED-PLAN.md` as a `USER-RULED:` line, which no later
+  critic contests. Then run refine again.
 - `rounds-exhausted` means the confirm round still found gaps. They are open in the plan, and the last
   critique file lists them. Rule on each gap: leave it for the next run to fold, add a `USER-RULED:` line
   to `DISMISSED-PLAN.md` to decline it, or edit the plan yourself. Then run refine again.
@@ -65,6 +65,8 @@ A plan review that keeps adding detail never ends. Four rules make this one fini
 - **Plain pointer:** tell Claude to use the refine workflow in `aipg/workflows/refine/` on the plan.
 
 Read `DISMISSED-PLAN.md` before you approve a converged plan, since each declined gap is a judgment call.
+The file also holds a `PART-DROPPED:` line for each part of a gap's change that the editor left out when
+it folded the gap. You can add such a part to the plan before you approve.
 
 Ask for an [exit survey](../../README.md#exit-survey) to have each agent of the run report on the workflow.
 
