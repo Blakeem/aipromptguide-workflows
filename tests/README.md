@@ -2,13 +2,14 @@
 
 ```bash
 node tests/run.mjs              # everything, several files at once
-node tests/run.mjs migrate      # just files matching "migrate"
+node tests/run.mjs develop      # files matching "develop", plus build-check.test.mjs
 node tests/run.mjs --jobs 1     # one file at a time
 ```
 
 Exit 0 green, 1 red. The suite needs no config or network. Its one dependency is dwfb, which
 `build-check.test.mjs` runs to check each built engine against its source. Run `npm ci` once in the repo root
-to install the version that `package.json` pins. `DWFB` names a dwfb checkout to run in its place, and
+to install the version that `package.json` pins. `DWFB` names a dwfb checkout, or the
+`node_modules/dynamic-workflow-bundler` folder of a checkout where `npm ci` ran, to run in its place, and
 `DWFB=none` skips the dwfb check.
 
 The runner runs each test file in its own child process, at most `--jobs` at once. The default is the CPU count,

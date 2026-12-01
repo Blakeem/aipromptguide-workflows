@@ -196,6 +196,27 @@ try {
     const two = runner(dir, 'alp', 'bet');
     eq(two.code, 1, 'a second filter exits 1');
   }
+
+  section('a filtered run also runs build-check.test.mjs once, when the folder holds it');
+  {
+    const BUILD_CHECK_HEAD = '\nbuild-check.test.mjs\n';
+    const heads = (out) => out.split(BUILD_CHECK_HEAD).length - 1;
+    const dir = suite({ 'alpha.test.mjs': "ok(true, 'alpha');", 'beta.test.mjs': "ok(true, 'beta');", 'build-check.test.mjs': "ok(true, 'built');" });
+    const filtered = runner(dir, 'alp');
+    eq(filtered.code, 0, 'a filtered run exits 0');
+    eq(heads(filtered.out), 1, 'a filter that misses the build check still runs it, once');
+    ok(filtered.out.includes('\nalpha.test.mjs\n') && !filtered.out.includes('\nbeta.test.mjs\n') && filtered.out.includes('across 2 file(s)'), 'beside the matched file alone');
+    const itself = runner(dir, 'build-check');
+    eq(heads(itself.out), 1, 'a filter that selects the build check runs it once');
+    ok(itself.out.includes('across 1 file(s)'), '...and nothing else');
+    const none = runner(dir, 'zzz');
+    eq(none.code, 1, 'a filter that matches nothing exits 1 though the folder holds the build check');
+    eq(heads(none.out), 0, '...and runs no file');
+
+    const without = runner(suite({ 'alpha.test.mjs': "ok(true, 'alpha');" }), 'alp');
+    eq(without.code, 0, 'a folder with no build check runs the matched file');
+    ok(without.out.includes('across 1 file(s)') && heads(without.out) === 0, '...alone');
+  }
 } finally {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

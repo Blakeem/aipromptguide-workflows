@@ -1,4 +1,5 @@
 // Test runner. `node tests/run.mjs [filter] [--jobs <n>]` — exit 0 green, 1 red. DWFB=none skips the dwfb check.
+// A filtered run includes build-check.test.mjs, since engine tests run the built script, never its source.
 // This IS the project's build+test gate: point args.gates.build/test at it when running a workflow
 // against this repo.
 //
@@ -19,6 +20,7 @@ const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SELF = fileURLToPath(import.meta.url);
 const CHILD_FLAG = '--run-file';   // internal: the parent forks this file with it, one per test file
 const USAGE = 'usage: node tests/run.mjs [filter] [--jobs <n>]';
+const BUILD_CHECK = 'build-check.test.mjs';
 
 function fail(message) {
   console.error(`${message}\n${USAGE}`);
@@ -137,15 +139,16 @@ const { filter, jobs: requestedJobs, childFile } = parseArgs(process.argv.slice(
 if (childFile) {
   await runOneFile(childFile);
 } else {
-  const files = readdirSync(HERE)
-    .filter((f) => f.endsWith('.test.mjs'))
-    .filter((f) => !filter || f.includes(filter))
-    .sort();
+  const testFiles = readdirSync(HERE).filter((f) => f.endsWith('.test.mjs'));
+  const matched = testFiles.filter((f) => !filter || f.includes(filter));
 
-  if (!files.length) {
+  if (!matched.length) {
     console.error(filter ? `no test file matches "${filter}"` : 'no *.test.mjs files found in tests/');
     process.exit(1);
   }
+
+  const addBuildCheck = Boolean(filter) && testFiles.includes(BUILD_CHECK) && !matched.includes(BUILD_CHECK);
+  const files = (addBuildCheck ? [...matched, BUILD_CHECK] : matched).sort();
 
   const outcomes = await runAll(files, Math.min(requestedJobs ?? availableParallelism(), files.length));
   const passed = outcomes.reduce((n, o) => n + o.passed, 0);

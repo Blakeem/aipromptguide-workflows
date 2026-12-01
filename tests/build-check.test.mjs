@@ -35,8 +35,8 @@ function versionOf(file) {
 /** Why the check cannot run the dwfb at `bin`, or null when it can. A DWFB checkout skips both version checks. */
 function blockerOf({ env, bin, binExists, installed, held, pinned }) {
   const routes = env
-    ? 'Set DWFB to a dwfb checkout, unset DWFB to run the dwfb that npm ci installs in the repo root, or set DWFB=none to skip the check'
-    : `Run npm ci in the repo root, which installs dwfb ${pinned} into ${installed}. Or set DWFB to a dwfb checkout, or set DWFB=none to skip the check`;
+    ? `Set DWFB to a dwfb checkout, or to the node_modules/${PACKAGE} folder of a checkout where npm ci ran, which an export with no node_modules needs. Or unset DWFB to run the dwfb that npm ci installs in the repo root, or set DWFB=none to skip the check`
+    : `Run npm ci in the repo root, which installs dwfb ${pinned} into ${installed}. Or set DWFB to a dwfb checkout, or to the node_modules/${PACKAGE} folder of a checkout where npm ci ran, which an export with no node_modules needs. Or set DWFB=none to skip the check`;
   if (!env && !EXACT_VERSION.test(pinned ?? '')) {
     return `package.json pins ${PACKAGE} as ${pinned ?? 'nothing'}, which is not an exact version. Write an exact version there, then run npm ci in the repo root`;
   }
@@ -77,7 +77,7 @@ section('what stops the check');
   const missing = blockerOf({ ...fit, binExists: false }) ?? '';
   eq(blockerOf(fit), null, 'an installed dwfb of the pinned version runs');
   ok(missing.startsWith(`no dwfb at ${bin}.`), `a missing install names the path it looked at: ${missing}`);
-  ok(['npm ci', 'DWFB to', 'DWFB=none'].every((route) => missing.includes(route)), `a missing install names each route: ${missing}`);
+  ok(['npm ci', 'DWFB to', `node_modules/${PACKAGE} folder of a checkout`, 'DWFB=none'].every((route) => missing.includes(route)), `a missing install names each route: ${missing}`);
   const stale = blockerOf({ ...fit, held: '0.0.9' }) ?? '';
   ok(stale.includes('holds dwfb 0.0.9, and package.json pins 0.1.0') && stale.includes('npm ci'), `another installed version names both versions and npm ci: ${stale}`);
   const range = blockerOf({ ...fit, pinned: '^0.1.0' }) ?? '';
@@ -88,6 +88,7 @@ section('what stops the check');
   const emptyCheckout = blockerOf({ ...fit, env: 'E:/tools/dwfb', binExists: false }) ?? '';
   ok(emptyCheckout.startsWith(`no dwfb at ${bin}.`), `a DWFB folder with no dwfb fails: ${emptyCheckout}`);
   ok(emptyCheckout.includes('unset DWFB') && !emptyCheckout.includes('Run npm ci'), `a DWFB folder with no dwfb names unsetting DWFB, not npm ci alone: ${emptyCheckout}`);
+  ok(emptyCheckout.includes(`node_modules/${PACKAGE} folder of a checkout`), `a DWFB folder with no dwfb names the installed package an export needs: ${emptyCheckout}`);
 }
 
 const env = process.env.DWFB ?? '';

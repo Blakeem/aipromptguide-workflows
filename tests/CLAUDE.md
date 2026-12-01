@@ -266,8 +266,8 @@ against (halt); an unreachable feature does not (flag).
   `CLAUDE.md` and `README.md`, `tools/CLAUDE.md`, `tests/CLAUDE.md`, `workflows/*/CLAUDE.md`,
   `workflows/*/README.md` and `principles/*.md`. It exempts table rows, fenced code blocks and a line with
   one token that no wrap fits under the width, such as a URL. It does not check `docs/`,
-  `tests/README.md` or `skills/`. `node tests/run.mjs static` runs that test file without the rest of the
-  suite, so a guide edit runs it before the full suite.
+  `tests/README.md` or `skills/`. `node tests/run.mjs static` runs that test file and the build check
+  without the rest of the suite, so a guide edit runs it before the full suite.
 - **Each workflow guide opens with its checklist.** `static.test.mjs` fails when a `workflows/*/CLAUDE.md`
   does not open with `## 0. Checklist`, lacks a numbered `### Before` or `### After` list, numbers its §0
   steps with a gap or a repeat, or cites in §0 a `§N` its own headings lack. A `§N` cites another guide
@@ -302,8 +302,13 @@ against (halt); an unreachable feature does not (flag).
   index tree when that round returned none, which lacks the earlier rounds' work. A test of code that an
   earlier round of the same block added passes on a snapshot export that holds that code, so prove it
   against a mutant of the export's copy of that code. Copy the new test files over the export and run
-  `node <scratch>/tests/run.mjs <filter>`. For a mutant of the new code, also copy the changed code files
-  over the export and apply the mutant to those copies. Never swap files in the working tree for a red run.
+  `DWFB=<repo>/node_modules/dynamic-workflow-bundler node <scratch>/tests/run.mjs <filter>`, where `<repo>`
+  is the checkout or work tree in which `npm ci` ran. An export holds no node_modules, and a filtered run
+  also runs the build check, which then runs the dwfb that DWFB names. For a mutant of the new code, also
+  copy the changed code files over the export and apply the mutant to those copies. Build a mutant of a file
+  under `workflows/<engine>/src/` or `workflows/shared/` before the test run with
+  `node <repo>/node_modules/dynamic-workflow-bundler/bin/dwfb.js build`, run from the export's root. Never
+  swap files in the working tree for a red run.
 - **Edit engine template text with the Edit tool or a script file written by the Write tool**, never
   through a Bash command, as `FILE_WRITE_NOTE` in develop-cycle.mjs tells agents. The text of an engine
   built from source is edited in its source, never in the built script. Agents that edited files
