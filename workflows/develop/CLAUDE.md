@@ -1181,9 +1181,11 @@ dwfb builds into `develop-cycle.mjs`).
   added entry's severity, or its category when it has no severity line, its title and its decision
   to the user. In commit mode it names each committed block with its sha. It says nothing is staged
   when the run did not halt, and otherwise points at `git diff --cached --stat`).
-- **Optional:** `conventions` · `conventionFiles` (an array of the project's CLAUDE.md paths, each
-  absolute or relative to `target.repo`, which every agent reads in full. A value that is not an array
-  of non-empty strings **throws**) · `reference` · `gates.testSetup` ·
+- **Optional:** `conventions` (the project's house rules, and each fact about the project that the blind
+  reviewer cannot read from the code, such as a fixture file whose rows are measured outcomes or the platforms
+  the project targets, since that reviewer reads no plan) · `conventionFiles` (an array of the project's
+  CLAUDE.md paths, each absolute or relative to `target.repo`, which every agent reads in full. A value that
+  is not an array of non-empty strings **throws**) · `reference` · `gates.testSetup` ·
   `target.lang`/`framework` · `maxRounds` (1–50, default 5, **throws** on garbage) · `changePolicy`
   (`focused|proactive`, default `focused`, any other value **throws**. §4 defines it and says how to
   choose it)
