@@ -10,7 +10,7 @@ export const meta = {
 };
 
 import { parseArgs, requireRoot, numWith } from '../../shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../../shared/role-maps.mjs';
+import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 // A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
@@ -65,11 +65,8 @@ const FIDELITY_N  = num(A.fidelitySample, 'fidelitySample', 0, 3);     // files 
 // Per-role model tiers + OPTIONAL custom subagent types. Docs work is simple next to code — every role
 // defaults to a fast tier: gather + curate copy/organize/judge (sonnet); scrub strips junk (haiku).
 const ROLE_KEYS = ['gather', 'scrub', 'curate'];
-const M  = { gather: 'sonnet', scrub: 'haiku', curate: 'sonnet', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { gather: DEFAULT_EFFORT, scrub: DEFAULT_EFFORT, curate: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`docs: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { gather: 'sonnet', scrub: 'haiku', curate: 'sonnet' });
+log(`docs: roles ${formatRoles(ROLE_KEYS, M, EF)}`);
 
 const ROOT        = norm(A.root);
 const abs         = (p) => absUnder(ROOT, p);

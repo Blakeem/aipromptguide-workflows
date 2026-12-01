@@ -80,11 +80,22 @@ const agentTypeMap = (value, keys) => {
   return Object.fromEntries(entries);
 };
 const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
-return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// A role with no default model gets no default effort either, since it follows another role.
+const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
+  const defaultEfforts = Object.fromEntries(Object.keys(defaultModels).map((role) => [role, DEFAULT_EFFORT]));
+  const M = { ...defaultModels, ...roleMap(roleKeys, 'models', A.models, VALID_MODELS) };
+  const EF = { ...defaultEfforts, ...roleMap(roleKeys, 'efforts', A.efforts, VALID_EFFORTS) };
+  const AT = agentTypeMap(A.agentTypes, typedKeys);
+  return { M, EF, AT, roleOpts: roleOptsOf(M, EF, AT) };
+};
+const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/paths.mjs
 const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
 const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
 // Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
 // A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
 const pathKey = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
@@ -93,16 +104,16 @@ const insideRepo = (repo, p) => {
   const root = pathKey(repo);
   return path === root || path.startsWith(`${root}/`);
 };
-return { __proto__: null, absUnder, insideRepo, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
-const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
 
 // args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
 const notesArg = (value) => {
   if (value === undefined) return null;
   const valid = value !== null && typeof value === 'object' && !Array.isArray(value)
-    && [value.dir, value.survey].every((p) => typeof p === 'string' && /^([a-zA-Z]:)?\//.test(norm(p.trim())));
+    && [value.dir, value.survey].every((p) => typeof p === 'string' && isAbsolutePath(norm(p.trim())));
   if (!valid) {
     throw new Error(`Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`);
   }
@@ -114,7 +125,7 @@ const makeCallAgent = (notes) => (prompt, opts) => agent(notes
   : prompt, opts);
 return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/convention-files.mjs
-const __dwfb_shared_convention_files_mjs_e31222a6 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+const __dwfb_shared_convention_files_mjs_e31222a6 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
 
 // Static lead clause: gen-flows labels the throw node from it.
@@ -123,7 +134,7 @@ const conventionFilesOf = (value, repo) => {
   if (!Array.isArray(value) || !value.every((p) => typeof p === 'string' && p.trim())) {
     throw new Error(`Invalid args.conventionFiles: it must be an array of file paths, each absolute or relative to target.repo; got ${JSON.stringify(value)}.`);
   }
-  return value.map((p) => { const n = norm(p.trim()); return /^([a-zA-Z]:)?\//.test(n) ? n : `${repo}/${n}`; });
+  return value.map((p) => { const n = norm(p.trim()); return isAbsolutePath(n) ? n : `${repo}/${n}`; });
 };
 return { __proto__: null, conventionFilesOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-dir.mjs
@@ -1096,7 +1107,7 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -1180,11 +1191,8 @@ const ROLE_KEYS = ['develop', 'park', 'quality', 'acceptance', 'sweep'];
 // park has no default: it follows its block's developer.
 // The blind critic is opus because the fast tier surfaced one deep defect per round on large diffs. Sweep is
 // opus too: the runtime relays the launching user message to every agent, and a sonnet agent may follow it over its task.
-const M  = { develop: 'opus', quality: 'opus', acceptance: 'opus', sweep: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { develop: DEFAULT_EFFORT, quality: DEFAULT_EFFORT, acceptance: DEFAULT_EFFORT, sweep: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
 // The park agent takes agentTypes.develop, so a park key would be dropped.
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS.filter((role) => role !== 'park'));
-const roleOpts = roleOptsOf(M, EF, AT);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { develop: 'opus', quality: 'opus', acceptance: 'opus', sweep: 'opus' }, ROLE_KEYS.filter((role) => role !== 'park'));
 
 // Every engine line goes through logLine: a bare log() escapes the budget and can push status lines past the cap.
 const STATUS_LOG = 'status-sync ';
@@ -1216,7 +1224,6 @@ const statusRoom = () => LOG_CAP - Math.max(logCount, LOG_BUDGET) - (logBudgetNo
 
 // Absolute, so every agent and git -C call is cwd-independent.
 const ROOT        = norm(A.root);
-const isAbsolute  = (p) => /^([a-zA-Z]:)?\//.test(p);
 const abs         = (p) => absUnder(ROOT, p);
 // A long slug keeps a hash of its full form: two block ids sharing a 60-char prefix would otherwise share
 // every run-state file, the DISMISSED ledger, the backlog file and the unfinished branch included.
@@ -1245,7 +1252,7 @@ const toolPath    = (name) => BLOCK_TOOL.replace(/[^/]*$/, name);
 // project-settings tool names rather than one this engine derives.
 const backlogCommand = (root) => `node '${toolPath('project-settings.mjs')}' backlog --root '${root}' --repo '${REPO}'`;
 const BACKLOG_DIR = typeof A.backlogDir === 'string' ? norm(A.backlogDir) : '';
-if (!isAbsolute(BACKLOG_DIR)) {
+if (!isAbsolutePath(BACKLOG_DIR)) {
   throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer, fix acceptance and closing acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
 }
 if (insideRepo(REPO, BACKLOG_DIR)) {
@@ -2720,7 +2727,7 @@ if (!pending.length) {
 }
 
 logLine(`develop: ${pending.length}/${ALL_PLANS.length} block(s) to build${runOnly ? ` (runOnly: ${runOnly.join(', ')})` : ''}, round files in ${LAUNCH_DIR} [maxRounds=${MAX_ROUNDS}, ordered=${ORDERED}, suite=${SUITE}, changePolicy=${CHANGE_POLICY}, commit=${COMMIT}]`);
-logLine(`develop: roles ${ROLE_KEYS.map((r) => `${r}=${M[r] ?? '(developer)'}/${EF[r] ?? '(developer)'}`).join(', ')}`);
+logLine(`develop: roles ${formatRoles(ROLE_KEYS, M, EF, '(developer)')}`);
 
 const ledger = [];               // in-memory, returned to the orchestrator (NOT a written file — #6)
 // Also logged per block as one or more STATUS_LOG lines: run logs survive a failed or stopped run, and

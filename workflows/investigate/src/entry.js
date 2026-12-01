@@ -10,7 +10,7 @@ export const meta = {
 };
 
 import { parseArgs, requireRoot, numWith } from '../../shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../../shared/role-maps.mjs';
+import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
@@ -51,11 +51,8 @@ const MIN_ROUND_BUDGET = num(A.minRoundBudget, 'minRoundBudget', 0, 100_000);
 // hard part, the critic must re-verify citations against their sources, and there are few agents per
 // run — this is not a fan-out where a fast tier pays.
 const ROLE_KEYS = ['criteria', 'investigate', 'critique'];
-const M  = { criteria: 'opus', investigate: 'opus', critique: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { criteria: DEFAULT_EFFORT, investigate: DEFAULT_EFFORT, critique: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`investigate: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { criteria: 'opus', investigate: 'opus', critique: 'opus' });
+log(`investigate: roles ${formatRoles(ROLE_KEYS, M, EF)}`);
 
 const ROOT        = norm(A.root);
 const abs         = (p) => absUnder(ROOT, p);

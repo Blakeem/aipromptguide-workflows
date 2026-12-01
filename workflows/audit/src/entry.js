@@ -10,8 +10,8 @@ export const meta = {
 };
 
 import { parseArgs, requireRoot } from '../../shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../../shared/role-maps.mjs';
-import { norm, absUnder, insideRepo } from '../../shared/paths.mjs';
+import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
+import { norm, absUnder, isAbsolutePath, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
@@ -136,16 +136,12 @@ const CATEGORIES = Array.isArray(A.categories) && A.categories.length ? A.catego
 // missed finding never reaches verify. kind enhancements' finder needs breadth and judgment across the
 // whole scope, and its verifier is the quality gate that kills the noise.
 const ROLE_KEYS = KIND === 'defects' ? ['review', 'verify'] : ['find', 'verify'];
-const M  = { ...Object.fromEntries(ROLE_KEYS.map((role) => [role, 'opus'])), ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { ...Object.fromEntries(ROLE_KEYS.map((role) => [role, DEFAULT_EFFORT])), ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`${KIND === 'defects' ? 'review' : 'enhance'}: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, Object.fromEntries(ROLE_KEYS.map((role) => [role, 'opus'])));
+log(`${KIND === 'defects' ? 'review' : 'enhance'}: roles ${formatRoles(ROLE_KEYS, M, EF)}`);
 
 // ROOT is the ABSOLUTE base run-state hangs off (supplied by the main agent), so every agent +
 // `git -C` call is cwd-independent. Run-state lands in `<ROOT>/runs/<runId>` unless args.stateDir overrides.
 const ROOT      = norm(A.root);
-const isAbsPath = (p) => /^([a-zA-Z]:)?\//.test(norm(p));
 const abs       = (p) => absUnder(ROOT, p);
 const NOTES = notesArg(A.notes);
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
@@ -172,13 +168,13 @@ if (KIND === 'enhancements' && !SCOPE.length) {
 }
 // A relative scope path is meaningless without a repo to resolve it against — and guessing would send
 // every finder to read the wrong tree and return a confidently wrong proposal list.
-const RELATIVE_SCOPE = SCOPE.filter((p) => !isAbsPath(p));
+const RELATIVE_SCOPE = SCOPE.filter((p) => !isAbsolutePath(norm(p)));
 if (RELATIVE_SCOPE.length && !REPO) {
   throw new Error(`args.target.repo is required when any args.scope path is relative (${RELATIVE_SCOPE.join(', ')}): pass the ABSOLUTE path to the system under audit — the directory holding its .git — since relative scope paths resolve against it. There is no default: args.root is THIS tool's directory, so defaulting would audit the tool. Give every scope path as an absolute path instead if the audit target is not one repo.`);
 }
 // With no repo, conventionFilesOf would resolve a relative entry to a root-level path such as /CLAUDE.md.
 const RELATIVE_CONVENTION_FILES = (Array.isArray(A.conventionFiles) ? A.conventionFiles : [])
-  .filter((p) => typeof p === 'string' && p.trim() && !isAbsPath(p.trim()));
+  .filter((p) => typeof p === 'string' && p.trim() && !isAbsolutePath(norm(p.trim())));
 if (RELATIVE_CONVENTION_FILES.length && !REPO) {
   throw new Error(`args.target.repo is required when any args.conventionFiles entry is relative (${RELATIVE_CONVENTION_FILES.join(', ')}): pass each entry as an absolute path, or set target.repo so a relative entry resolves against it.`);
 }

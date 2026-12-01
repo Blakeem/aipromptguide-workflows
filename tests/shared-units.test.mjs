@@ -1,8 +1,8 @@
 // The shared modules under workflows/shared/ take every engine value as a parameter, so plain Node imports
 // them here and runs each export with no engine around it.
 import { parseArgs, requireRoot, numWith, refuseRetiredArgs } from '../workflows/shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../workflows/shared/role-maps.mjs';
-import { norm, absUnder, pathKey, insideRepo } from '../workflows/shared/paths.mjs';
+import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf, roleSettingsOf, formatRoles } from '../workflows/shared/role-maps.mjs';
+import { norm, absUnder, isAbsolutePath, pathKey, insideRepo } from '../workflows/shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../workflows/shared/exit-survey.mjs';
 import { launchDirOf } from '../workflows/shared/launch-dir.mjs';
 import { conventionFilesOf } from '../workflows/shared/convention-files.mjs';
@@ -117,6 +117,40 @@ section('role-maps.mjs: roleOptsOf');
   same(roleOptsOf({ editor: 'sonnet' }, { editor: 'low' }, {})('editor'), { model: 'sonnet', effort: 'low' }, 'a role with no agent type and no extra');
 }
 
+section('role-maps.mjs: roleSettingsOf and formatRoles');
+{
+  const keys = ['develop', 'park', 'quality'];
+  const defaults = { develop: 'opus', quality: 'sonnet' };
+  const typed = ['develop', 'quality'];
+  const plain = roleSettingsOf({}, keys, defaults);
+  same(plain.M, { develop: 'opus', quality: 'sonnet' }, 'empty args keep the default models');
+  same(plain.EF, { develop: DEFAULT_EFFORT, quality: DEFAULT_EFFORT }, 'only a role with a default model gets the default effort');
+  same(plain.AT, {}, 'empty args map no agent type');
+  same(plain.roleOpts('quality', { label: 'q' }), { model: 'sonnet', effort: DEFAULT_EFFORT, label: 'q' }, 'roleOpts reads the default maps');
+  const set = roleSettingsOf({ models: { park: 'haiku', develop: 'sonnet' }, efforts: { park: 'low', quality: 'max' }, agentTypes: { develop: 'builder' } }, keys, defaults, typed);
+  same(set.M, { develop: 'sonnet', quality: 'sonnet', park: 'haiku' }, 'args.models overrides a default and adds a role');
+  same(set.EF, { develop: DEFAULT_EFFORT, quality: 'max', park: 'low' }, 'args.efforts overrides a default and adds a role');
+  same(set.AT, { develop: 'builder' }, 'args.agentTypes maps a typed role');
+  same(set.roleOpts('develop'), { model: 'sonnet', effort: DEFAULT_EFFORT, agentType: 'builder' }, 'roleOpts reads the three maps');
+  eq(messageOf(() => roleSettingsOf({ agentTypes: { park: 'x' } }, keys, defaults, typed)),
+    'Invalid agentTypes arg: args.agentTypes must map a role key (develop | quality) to a subagent type name; got {"park":"x"}.',
+    'an agent type for a role outside the typed keys throws with the typed keys');
+  eq(messageOf(() => roleSettingsOf({ agentTypes: { park: 'x' } }, keys, defaults)), null, 'with no typed keys, every role key may name an agent type');
+  eq(messageOf(() => roleSettingsOf({ models: { other: 'opus' } }, keys, defaults)),
+    'Unknown role key in a role map: args.models names "other", and the role keys are develop | park | quality.', 'a model for an unknown role throws');
+  const reads = [];
+  const recorder = Object.defineProperties({}, Object.fromEntries(['agentTypes', 'efforts', 'models']
+    .map((name) => [name, { get: () => { reads.push(name); return undefined; } }])));
+  roleSettingsOf(recorder, keys, defaults);
+  same(reads, ['models', 'efforts', 'agentTypes'], 'the args are read in the order models, efforts, agentTypes');
+  eq(formatRoles(['critic', 'editor'], { critic: 'opus', editor: 'sonnet' }, { critic: 'high', editor: 'low' }, '(developer)'),
+    'critic=opus/high, editor=sonnet/low', 'every role has a value');
+  eq(formatRoles(keys, plain.M, plain.EF, '(developer)'), `develop=opus/${DEFAULT_EFFORT}, park=(developer)/(developer), quality=sonnet/${DEFAULT_EFFORT}`,
+    'a role with no value renders missing');
+  eq(formatRoles(keys, plain.M, plain.EF), `develop=opus/${DEFAULT_EFFORT}, park=undefined/undefined, quality=sonnet/${DEFAULT_EFFORT}`,
+    'a role with no value and no missing renders undefined');
+}
+
 section('paths.mjs');
 {
   eq(norm('E:\\state\\runs\\'), 'E:/state/runs', 'norm turns backslashes to slashes and drops a trailing slash');
@@ -134,6 +168,12 @@ section('paths.mjs');
   ok(!insideRepo('E:/repo', 'E:/repo-state/x'), 'a sibling that shares the prefix is outside');
   ok(!insideRepo('/home/repo', '/home/Repo/x'), 'a POSIX path in another case is outside');
   ok(insideRepo('//host/share/repo', '//HOST/share/repo/x'), 'a UNC path in another case is inside');
+}
+
+section('paths.mjs: isAbsolutePath');
+{
+  for (const p of ['/a', 'E:/a', 'e:/']) ok(isAbsolutePath(p), `${p} is absolute`);
+  for (const p of ['a/b', './a', 'E:a', 'E:\\a', '']) ok(!isAbsolutePath(p), `${JSON.stringify(p)} is not absolute`);
 }
 
 section('exit-survey.mjs: notesArg');

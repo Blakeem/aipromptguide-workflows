@@ -111,17 +111,17 @@ flowchart TD
 | throw: Unknown role key in a role map | models carries a key outside criteria \| investigate \| critique | throw (line 61) |
 | throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
 | throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside criteria \| investigate \| critique, or maps one to a blank name | throw (line 76) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 105) |
-| throw: Missing args.launchDir | phase:"run" and args.launchDir is missing or blank | throw (line 120) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 136) |
-| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 543) |
-| throw: Invalid phase | phase is neither refine nor run | throw (line 549) |
-| throw: args.planPath is required | args carry no planPath | throw (line 593) |
-| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 603) |
-| throw: A user request was relayed into the context of the ... ahead of its task | phase:"refine" and the criteria critic reports a user request relayed into its context · the investigator reports a user request relayed into its context | throw (line 626) |
-| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 684) |
-| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 777) |
-| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 810) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
+| throw: Missing args.launchDir | phase:"run" and args.launchDir is missing or blank | throw (line 131) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 147) |
+| throw: args must include at least { runId, root, planPath } | args carry no runId | throw (line 554) |
+| throw: Invalid phase | phase is neither refine nor run | throw (line 560) |
+| throw: args.planPath is required | args carry no planPath | throw (line 601) |
+| throw: args.priorRounds is required for phase:"run" | phase:"run" without priorRounds | throw (line 611) |
+| throw: A user request was relayed into the context of the ... ahead of its task | phase:"refine" and the criteria critic reports a user request relayed into its context · the investigator reports a user request relayed into its context | throw (line 634) |
+| throw: Criteria critic returned nothing | the criteria critic dies | throw (line 692) |
+| throw: Investigator returned nothing in round ... | the investigator dies · the investigator dies mid-search | throw (line 785) |
+| throw: Acceptance critic returned nothing in round ... | the critic dies with options unverified | throw (line 818) |
 
 ## Coverage
 

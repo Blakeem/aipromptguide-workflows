@@ -8,7 +8,7 @@ export const meta = {
 };
 
 import { parseArgs, requireRoot } from '../../shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../../shared/role-maps.mjs';
+import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
@@ -39,11 +39,8 @@ const KIND        = A.kind ?? 'variation';                 // noun for the thing
 
 // Per-role model tier + OPTIONAL custom subagent type. Default: no agentType (standard subagent).
 const ROLE_KEYS = ['generate'];
-const M  = { generate: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { generate: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`brainstorm: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { generate: 'opus' });
+log(`brainstorm: roles ${formatRoles(ROLE_KEYS, M, EF)}`);
 
 const ROOT        = norm(A.root);
 const abs         = (p) => absUnder(ROOT, p);

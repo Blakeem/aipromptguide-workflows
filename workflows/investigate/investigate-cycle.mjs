@@ -78,11 +78,22 @@ const agentTypeMap = (value, keys) => {
   return Object.fromEntries(entries);
 };
 const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
-return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// A role with no default model gets no default effort either, since it follows another role.
+const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
+  const defaultEfforts = Object.fromEntries(Object.keys(defaultModels).map((role) => [role, DEFAULT_EFFORT]));
+  const M = { ...defaultModels, ...roleMap(roleKeys, 'models', A.models, VALID_MODELS) };
+  const EF = { ...defaultEfforts, ...roleMap(roleKeys, 'efforts', A.efforts, VALID_EFFORTS) };
+  const AT = agentTypeMap(A.agentTypes, typedKeys);
+  return { M, EF, AT, roleOpts: roleOptsOf(M, EF, AT) };
+};
+const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/paths.mjs
 const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
 const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
 
 
 ;
@@ -91,16 +102,16 @@ const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:
 
 
 ;
-return { __proto__: null, absUnder, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, absUnder, isAbsolutePath, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
-const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
 
 // args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
 const notesArg = (value) => {
   if (value === undefined) return null;
   const valid = value !== null && typeof value === 'object' && !Array.isArray(value)
-    && [value.dir, value.survey].every((p) => typeof p === 'string' && /^([a-zA-Z]:)?\//.test(norm(p.trim())));
+    && [value.dir, value.survey].every((p) => typeof p === 'string' && isAbsolutePath(norm(p.trim())));
   if (!valid) {
     throw new Error(`Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`);
   }
@@ -520,7 +531,7 @@ does not state.
 Return via the schema. Its verified_ids lists the id of EVERY file in ${OPTIONS_DIR}/ whose first line reads
 \`verdict: upheld\` once your own writes are done, earlier rounds and earlier runs included.`;
 return { __proto__: null, CRITIQUE_SCHEMA, critiquePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITERIA_SCHEMA, criteriaPrompt: criteriaPromptOf } = __dwfb_roles_criteria_critic_mjs_4672d943; const { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt: investigatePromptOf } = __dwfb_roles_investigator_mjs_4a4be99d; const { CRITIQUE_SCHEMA, critiquePrompt: critiquePromptOf } = __dwfb_roles_acceptance_critic_mjs_5155190a;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITERIA_SCHEMA, criteriaPrompt: criteriaPromptOf } = __dwfb_roles_criteria_critic_mjs_4672d943; const { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt: investigatePromptOf } = __dwfb_roles_investigator_mjs_4a4be99d; const { CRITIQUE_SCHEMA, critiquePrompt: critiquePromptOf } = __dwfb_roles_acceptance_critic_mjs_5155190a;
 
 ;
 ;
@@ -564,11 +575,8 @@ const MIN_ROUND_BUDGET = num(A.minRoundBudget, 'minRoundBudget', 0, 100_000);
 // hard part, the critic must re-verify citations against their sources, and there are few agents per
 // run — this is not a fan-out where a fast tier pays.
 const ROLE_KEYS = ['criteria', 'investigate', 'critique'];
-const M  = { criteria: 'opus', investigate: 'opus', critique: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { criteria: DEFAULT_EFFORT, investigate: DEFAULT_EFFORT, critique: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`investigate: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { criteria: 'opus', investigate: 'opus', critique: 'opus' });
+log(`investigate: roles ${formatRoles(ROLE_KEYS, M, EF)}`);
 
 const ROOT        = norm(A.root);
 const abs         = (p) => absUnder(ROOT, p);

@@ -12,8 +12,8 @@ export const meta = {
 };
 
 import { parseArgs, requireRoot, numWith } from '../../shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../../shared/role-maps.mjs';
-import { norm, absUnder, pathKey, insideRepo } from '../../shared/paths.mjs';
+import { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
+import { norm, absUnder, isAbsolutePath, pathKey, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
@@ -93,11 +93,8 @@ const ROLE_KEYS = ['develop', 'park', 'quality', 'acceptance', 'sweep'];
 // park has no default: it follows its block's developer.
 // The blind critic is opus because the fast tier surfaced one deep defect per round on large diffs. Sweep is
 // opus too: the runtime relays the launching user message to every agent, and a sonnet agent may follow it over its task.
-const M  = { develop: 'opus', quality: 'opus', acceptance: 'opus', sweep: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { develop: DEFAULT_EFFORT, quality: DEFAULT_EFFORT, acceptance: DEFAULT_EFFORT, sweep: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
 // The park agent takes agentTypes.develop, so a park key would be dropped.
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS.filter((role) => role !== 'park'));
-const roleOpts = roleOptsOf(M, EF, AT);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { develop: 'opus', quality: 'opus', acceptance: 'opus', sweep: 'opus' }, ROLE_KEYS.filter((role) => role !== 'park'));
 
 // Every engine line goes through logLine: a bare log() escapes the budget and can push status lines past the cap.
 const STATUS_LOG = 'status-sync ';
@@ -129,7 +126,6 @@ const statusRoom = () => LOG_CAP - Math.max(logCount, LOG_BUDGET) - (logBudgetNo
 
 // Absolute, so every agent and git -C call is cwd-independent.
 const ROOT        = norm(A.root);
-const isAbsolute  = (p) => /^([a-zA-Z]:)?\//.test(p);
 const abs         = (p) => absUnder(ROOT, p);
 // A long slug keeps a hash of its full form: two block ids sharing a 60-char prefix would otherwise share
 // every run-state file, the DISMISSED ledger, the backlog file and the unfinished branch included.
@@ -158,7 +154,7 @@ const toolPath    = (name) => BLOCK_TOOL.replace(/[^/]*$/, name);
 // project-settings tool names rather than one this engine derives.
 const backlogCommand = (root) => `node '${toolPath('project-settings.mjs')}' backlog --root '${root}' --repo '${REPO}'`;
 const BACKLOG_DIR = typeof A.backlogDir === 'string' ? norm(A.backlogDir) : '';
-if (!isAbsolute(BACKLOG_DIR)) {
+if (!isAbsolutePath(BACKLOG_DIR)) {
   throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer, fix acceptance and closing acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
 }
 if (insideRepo(REPO, BACKLOG_DIR)) {
@@ -1633,7 +1629,7 @@ if (!pending.length) {
 }
 
 logLine(`develop: ${pending.length}/${ALL_PLANS.length} block(s) to build${runOnly ? ` (runOnly: ${runOnly.join(', ')})` : ''}, round files in ${LAUNCH_DIR} [maxRounds=${MAX_ROUNDS}, ordered=${ORDERED}, suite=${SUITE}, changePolicy=${CHANGE_POLICY}, commit=${COMMIT}]`);
-logLine(`develop: roles ${ROLE_KEYS.map((r) => `${r}=${M[r] ?? '(developer)'}/${EF[r] ?? '(developer)'}`).join(', ')}`);
+logLine(`develop: roles ${formatRoles(ROLE_KEYS, M, EF, '(developer)')}`);
 
 const ledger = [];               // in-memory, returned to the orchestrator (NOT a written file — #6)
 // Also logged per block as one or more STATUS_LOG lines: run logs survive a failed or stopped run, and

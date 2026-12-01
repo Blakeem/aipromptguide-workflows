@@ -74,14 +74,14 @@ flowchart TD
 | throw: Unknown role key in a role map | models carries a key outside gather \| scrub \| curate | throw (line 61) |
 | throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
 | throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside gather \| scrub \| curate, or maps one to a blank name | throw (line 76) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 105) |
-| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 383) |
-| throw: Provide the brief | neither brief nor planPath | throw (line 422) |
-| throw: args.sources is required | args.sources is empty | throw (line 435) |
-| throw: source ids collide after slugging | two sources slug to one directory | throw (line 439) |
-| throw: A user request was relayed into the context of the gatherer for ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 530) |
-| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 578) |
-| throw: Curator returned nothing in round ... | the curator dies | throw (line 609) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
+| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 394) |
+| throw: Provide the brief | neither brief nor planPath | throw (line 430) |
+| throw: args.sources is required | args.sources is empty | throw (line 443) |
+| throw: source ids collide after slugging | two sources slug to one directory | throw (line 447) |
+| throw: A user request was relayed into the context of the gatherer for ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 538) |
+| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 586) |
+| throw: Curator returned nothing in round ... | the curator dies | throw (line 617) |
 
 ## Coverage
 

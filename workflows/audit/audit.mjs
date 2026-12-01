@@ -78,11 +78,22 @@ const agentTypeMap = (value, keys) => {
   return Object.fromEntries(entries);
 };
 const roleOptsOf = (M, EF, AT) => (role, extra) => ({ model: M[role], effort: EF[role], ...(AT[role] ? { agentType: AT[role] } : {}), ...extra });
-return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, roleMap, roleOptsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// A role with no default model gets no default effort either, since it follows another role.
+const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
+  const defaultEfforts = Object.fromEntries(Object.keys(defaultModels).map((role) => [role, DEFAULT_EFFORT]));
+  const M = { ...defaultModels, ...roleMap(roleKeys, 'models', A.models, VALID_MODELS) };
+  const EF = { ...defaultEfforts, ...roleMap(roleKeys, 'efforts', A.efforts, VALID_EFFORTS) };
+  const AT = agentTypeMap(A.agentTypes, typedKeys);
+  return { M, EF, AT, roleOpts: roleOptsOf(M, EF, AT) };
+};
+const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
+return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/paths.mjs
 const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
 const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-const absUnder = (root, p) => { const n = norm(p); return (root && !/^([a-zA-Z]:)?\//.test(n)) ? `${root}/${n}` : n; };
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
 // Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
 // A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
 const pathKey = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
@@ -91,16 +102,16 @@ const insideRepo = (repo, p) => {
   const root = pathKey(repo);
   return path === root || path.startsWith(`${root}/`);
 };
-return { __proto__: null, absUnder, insideRepo, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
-const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
 
 // args.notes = { dir, survey } makes every agent answer the exit survey in its own file under dir.
 const notesArg = (value) => {
   if (value === undefined) return null;
   const valid = value !== null && typeof value === 'object' && !Array.isArray(value)
-    && [value.dir, value.survey].every((p) => typeof p === 'string' && /^([a-zA-Z]:)?\//.test(norm(p.trim())));
+    && [value.dir, value.survey].every((p) => typeof p === 'string' && isAbsolutePath(norm(p.trim())));
   if (!valid) {
     throw new Error(`Invalid notes arg: args.notes must be { dir, survey }, the absolute paths of the answers folder and of the EXIT-SURVEY.md file; got ${JSON.stringify(value)}. Omit it to run with no survey.`);
   }
@@ -112,7 +123,7 @@ const makeCallAgent = (notes) => (prompt, opts) => agent(notes
   : prompt, opts);
 return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/convention-files.mjs
-const __dwfb_shared_convention_files_mjs_e31222a6 = Object.freeze(Object.defineProperty((() => { const { norm } = __dwfb_shared_paths_mjs_7178bf99;
+const __dwfb_shared_convention_files_mjs_e31222a6 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
 
 // Static lead clause: gen-flows labels the throw node from it.
@@ -121,7 +132,7 @@ const conventionFilesOf = (value, repo) => {
   if (!Array.isArray(value) || !value.every((p) => typeof p === 'string' && p.trim())) {
     throw new Error(`Invalid args.conventionFiles: it must be an array of file paths, each absolute or relative to target.repo; got ${JSON.stringify(value)}.`);
   }
-  return value.map((p) => { const n = norm(p.trim()); return /^([a-zA-Z]:)?\//.test(n) ? n : `${repo}/${n}`; });
+  return value.map((p) => { const n = norm(p.trim()); return isAbsolutePath(n) ? n : `${repo}/${n}`; });
 };
 return { __proto__: null, conventionFilesOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-dir.mjs
@@ -708,7 +719,7 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
 ;
 ;
@@ -837,16 +848,12 @@ const CATEGORIES = Array.isArray(A.categories) && A.categories.length ? A.catego
 // missed finding never reaches verify. kind enhancements' finder needs breadth and judgment across the
 // whole scope, and its verifier is the quality gate that kills the noise.
 const ROLE_KEYS = KIND === 'defects' ? ['review', 'verify'] : ['find', 'verify'];
-const M  = { ...Object.fromEntries(ROLE_KEYS.map((role) => [role, 'opus'])), ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { ...Object.fromEntries(ROLE_KEYS.map((role) => [role, DEFAULT_EFFORT])), ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`${KIND === 'defects' ? 'review' : 'enhance'}: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, Object.fromEntries(ROLE_KEYS.map((role) => [role, 'opus'])));
+log(`${KIND === 'defects' ? 'review' : 'enhance'}: roles ${formatRoles(ROLE_KEYS, M, EF)}`);
 
 // ROOT is the ABSOLUTE base run-state hangs off (supplied by the main agent), so every agent +
 // `git -C` call is cwd-independent. Run-state lands in `<ROOT>/runs/<runId>` unless args.stateDir overrides.
 const ROOT      = norm(A.root);
-const isAbsPath = (p) => /^([a-zA-Z]:)?\//.test(norm(p));
 const abs       = (p) => absUnder(ROOT, p);
 const NOTES = notesArg(A.notes);
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
@@ -873,13 +880,13 @@ if (KIND === 'enhancements' && !SCOPE.length) {
 }
 // A relative scope path is meaningless without a repo to resolve it against — and guessing would send
 // every finder to read the wrong tree and return a confidently wrong proposal list.
-const RELATIVE_SCOPE = SCOPE.filter((p) => !isAbsPath(p));
+const RELATIVE_SCOPE = SCOPE.filter((p) => !isAbsolutePath(norm(p)));
 if (RELATIVE_SCOPE.length && !REPO) {
   throw new Error(`args.target.repo is required when any args.scope path is relative (${RELATIVE_SCOPE.join(', ')}): pass the ABSOLUTE path to the system under audit — the directory holding its .git — since relative scope paths resolve against it. There is no default: args.root is THIS tool's directory, so defaulting would audit the tool. Give every scope path as an absolute path instead if the audit target is not one repo.`);
 }
 // With no repo, conventionFilesOf would resolve a relative entry to a root-level path such as /CLAUDE.md.
 const RELATIVE_CONVENTION_FILES = (Array.isArray(A.conventionFiles) ? A.conventionFiles : [])
-  .filter((p) => typeof p === 'string' && p.trim() && !isAbsPath(p.trim()));
+  .filter((p) => typeof p === 'string' && p.trim() && !isAbsolutePath(norm(p.trim())));
 if (RELATIVE_CONVENTION_FILES.length && !REPO) {
   throw new Error(`args.target.repo is required when any args.conventionFiles entry is relative (${RELATIVE_CONVENTION_FILES.join(', ')}): pass each entry as an absolute path, or set target.repo so a relative entry resolves against it.`);
 }

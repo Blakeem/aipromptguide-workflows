@@ -9,7 +9,7 @@ export const meta = {
 };
 
 import { parseArgs, requireRoot, numWith, refuseRetiredArgs } from '../../shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../../shared/role-maps.mjs';
+import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
@@ -78,11 +78,8 @@ const SEVERITY      = A.critiqueSeverity ?? 'major';
 // Per-role model tiers + OPTIONAL custom subagent types. Both roles are opus: the critic judges a spec
 // against a whole repo, and the editor rewrites the file every later agent builds from.
 const ROLE_KEYS = ['critic', 'editor'];
-const M  = { critic: 'opus', editor: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { critic: DEFAULT_EFFORT, editor: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
-log(`refine: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}`);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { critic: 'opus', editor: 'opus' });
+log(`refine: roles ${formatRoles(ROLE_KEYS, M, EF)}`);
 
 const ROOT        = norm(A.root);
 const abs         = (p) => absUnder(ROOT, p);

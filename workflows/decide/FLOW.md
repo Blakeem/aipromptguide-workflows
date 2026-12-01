@@ -94,16 +94,16 @@ flowchart TD
 | throw: Unknown role key in a role map | models carries a key outside investigate \| decide \| review, such as the retired research or check | throw (line 61) |
 | throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
 | throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside investigate \| decide \| review, or maps one to a blank name | throw (line 76) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 105) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 120) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 136) |
-| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 463) |
-| throw: args.planPath is required | args carry no planPath | throw (line 514) |
-| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 634) |
-| throw: A user request was relayed into the context of the opening investigator ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 637) |
-| throw: Challenger returned nothing | a challenger dies | throw (line 646) |
-| throw: Decider returned nothing | the decider dies | throw (line 667) |
-| throw: Reviewer returned nothing | the final reviewer dies | throw (line 681) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 131) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 147) |
+| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 474) |
+| throw: args.planPath is required | args carry no planPath | throw (line 522) |
+| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 642) |
+| throw: A user request was relayed into the context of the opening investigator ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 645) |
+| throw: Challenger returned nothing | a challenger dies | throw (line 654) |
+| throw: Decider returned nothing | the decider dies | throw (line 675) |
+| throw: Reviewer returned nothing | the final reviewer dies | throw (line 689) |
 
 ## Coverage
 

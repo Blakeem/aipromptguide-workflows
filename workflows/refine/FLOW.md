@@ -101,17 +101,17 @@ flowchart TD
 | throw: Unknown role key in a role map | models carries a key outside critic \| editor | throw (line 60) |
 | throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 63) |
 | throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside critic \| editor, or maps one to a blank name | throw (line 75) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 104) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 121) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 132) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 148) |
-| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 444) |
-| throw: args.planPath is required | args.planPath is missing | throw (line 453) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 459) |
-| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 481) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 517) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 538) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 619) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 115) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 132) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 143) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 159) |
+| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 455) |
+| throw: args.planPath is required | args.planPath is missing | throw (line 464) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 470) |
+| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 492) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 525) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 546) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 627) |
 
 ## Coverage
 

@@ -63,14 +63,14 @@ flowchart TD
 | throw: Unknown role key in a role map | models carries a key outside generate | throw (line 59) |
 | throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 62) |
 | throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside generate, or maps one to a blank name | throw (line 74) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 103) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 118) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 134) |
-| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 245) |
-| throw: Provide the problem framing | neither brief nor planPath | throw (line 282) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 297) |
-| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 301) |
-| throw: A user request was relayed into the context of the generator for ... ahead of its task | a generator reports a user request relayed into its context | throw (line 332) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 114) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 129) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 145) |
+| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 256) |
+| throw: Provide the problem framing | neither brief nor planPath | throw (line 290) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 305) |
+| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 309) |
+| throw: A user request was relayed into the context of the generator for ... ahead of its task | a generator reports a user request relayed into its context | throw (line 340) |
 
 ## Coverage
 

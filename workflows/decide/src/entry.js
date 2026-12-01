@@ -10,7 +10,7 @@ export const meta = {
 };
 
 import { parseArgs, requireRoot, numWith, refuseRetiredArgs } from '../../shared/args.mjs';
-import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf } from '../../shared/role-maps.mjs';
+import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
@@ -56,12 +56,9 @@ const MAX_INVESTIGATORS = num(A.maxInvestigators, 'maxInvestigators', 1, 4, 10);
 
 // Per-role model tiers + OPTIONAL custom subagent types. Every role reads and judges the rubric, so every role is opus.
 const ROLE_KEYS = ['investigate', 'decide', 'review'];
-const M  = { investigate: 'opus', decide: 'opus', review: 'opus', ...roleMap(ROLE_KEYS, 'models', A.models, VALID_MODELS) };
-const EF = { investigate: DEFAULT_EFFORT, decide: DEFAULT_EFFORT, review: DEFAULT_EFFORT, ...roleMap(ROLE_KEYS, 'efforts', A.efforts, VALID_EFFORTS) };
-const AT = agentTypeMap(A.agentTypes, ROLE_KEYS);
-const roleOpts = roleOptsOf(M, EF, AT);
+const { M, EF, roleOpts } = roleSettingsOf(A, ROLE_KEYS, { investigate: 'opus', decide: 'opus', review: 'opus' });
 const MAX_AGENTS = MAX_INVESTIGATORS + 2;
-log(`decide: roles ${ROLE_KEYS.map((r) => `${r}=${M[r]}/${EF[r]}`).join(', ')}, at most ${MAX_AGENTS} agents (${MAX_INVESTIGATORS} investigator(s), the decider and the reviewer)`);
+log(`decide: roles ${formatRoles(ROLE_KEYS, M, EF)}, at most ${MAX_AGENTS} agents (${MAX_INVESTIGATORS} investigator(s), the decider and the reviewer)`);
 
 const ROOT        = norm(A.root);
 const abs         = (p) => absUnder(ROOT, p);
