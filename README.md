@@ -210,6 +210,10 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **Develop guide: `conventions` also names facts the blind reviewer cannot see.** The blind reviewer
+  reads the diff and the conventions, and no plan. The guide now says to name in `conventions` each fact
+  about the project that the code does not show, such as a fixture file of measured results or the
+  platforms the project targets.
 - **A risk file takes one count line for a file whose hits share one reason.** The format that
   `tools/risk-check.mjs` prints allowed `- <path> (<n> hits) unaffected: <reason>` only for a generated
   file. It now also allows it for a file whose every hit is unaffected for one reason, such as its own
