@@ -508,9 +508,9 @@ section('every TOP-LEVEL schema field an engine declares is CONSUMED by that sam
   }
 }
 
-section('each role unit\'s prompt builder takes one flat input record, and its entry passes every name of it');
-// A role unit cannot read a name of its entry, so its builder's first parameter is the role's entire input.
-// A name the entry's literal lacks renders as undefined in the prompt, and no build step reports it.
+section('each role unit\'s prompt builder takes one flat input record, and its entry passes every name of each record');
+// A role unit cannot read a name of its entry, so a role function's first parameter is its entire input.
+// A name the entry's literal lacks renders as undefined in the prompt or schema, and no build step reports it.
 {
   const IDENT = /^[A-Za-z_$][\w$]*$/;
   /** The index just past the bracket that closes the one opening at `open`, in masked code, or -1. */
@@ -534,14 +534,15 @@ section('each role unit\'s prompt builder takes one flat input record, and its e
     parts.push(body.slice(from));
     return parts.map((p) => p.trim()).filter(Boolean);
   };
-  /** Each prompt builder of a role unit (an exported function named `*Prompt`), with its destructured names or null when the first parameter is no flat destructure. */
-  const buildersOf = (masked) => [...masked.matchAll(/^export (?:const ([A-Za-z_$][\w$]*) = |function ([A-Za-z_$][\w$]*))\(/gm)].map((m) => {
+  /** Each exported function of a role unit, whether its first parameter is a destructure, and its names or null when that parameter is no flat destructure. */
+  const exportedFunctionsOf = (masked) => [...masked.matchAll(/^export (?:const ([A-Za-z_$][\w$]*) = |function ([A-Za-z_$][\w$]*))\(/gm)].map((m) => {
     const open = m.index + m[0].length - 1;
     const first = topLevelParts(masked.slice(open + 1, closeOf(masked, open) - 1))[0] ?? '';
     const flat = /^\{([^{}[\]()]*)\}$/.exec(first);
     const names = flat ? topLevelParts(flat[1]) : [];
-    return { name: m[1] ?? m[2], names: flat && names.every((n) => IDENT.test(n)) ? names : null };
-  }).filter((b) => b.name.endsWith('Prompt'));
+    return { name: m[1] ?? m[2], takesRecord: first.startsWith('{'), names: flat && names.every((n) => IDENT.test(n)) ? names : null };
+  });
+  const isPromptBuilder = (fn) => fn.name.endsWith('Prompt');
   /** The entry dwfb.config.mjs names for the workflow whose entry folder holds `roleDir`, or null. */
   const entryOf = (roleDir) => DWFB_CONFIG.workflows.find((w) => `${w.entry.slice(0, w.entry.lastIndexOf('/'))}/roles` === roleDir)?.entry ?? null;
   /** The key list of the object literal each call of `local` passes as its first argument, or null for a call that passes none. */
@@ -568,9 +569,10 @@ section('each role unit\'s prompt builder takes one flat input record, and its e
     const entry = maskNonCode(entryRaw);
     const file = rel.slice(rel.lastIndexOf('/') + 1);
     const imports = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*'\\./roles/${file.replace(/\./g, '\\.')}'`).exec(entryRaw)?.[1] ?? '';
-    const builders = buildersOf(maskNonCode(readFileSync(join(REPO_ROOT, rel), 'utf8')));
-    ok(builders.length > 0, `${rel} exports a prompt builder`);
-    for (const b of builders) {
+    const exported = exportedFunctionsOf(maskNonCode(readFileSync(join(REPO_ROOT, rel), 'utf8')));
+    ok(exported.some(isPromptBuilder), `${rel} exports a prompt builder`);
+    // A function of another name, such as a schema builder, is checked when it takes a record. One that takes none has no literal to check.
+    for (const b of exported.filter((fn) => isPromptBuilder(fn) || fn.takesRecord)) {
       ok(b.names !== null, `${rel} ${b.name}: the first parameter is a flat destructure of names`);
       if (b.names === null) continue;
       const local = imports.split(',').map((p) => p.trim().split(/\s+as\s+/)).find(([n]) => n === b.name)?.at(-1) ?? b.name;
