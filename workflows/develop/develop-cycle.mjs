@@ -2287,7 +2287,7 @@ Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.`;
 };
 
-// The grades are audit's, so a grade means the same in both engines.
+// audit grades each issue on the same SEVERITY_GRADES text, so a grade means the same in both engines.
 const SEVERITY_SCALE = `${SEVERITY_GRADES}
   nit      - not wrong and no effect on behavior, but it hurts clarity or maintainability.
 A comment, docstring, string or doc that is wrong, or that misleads a reader, is a defect graded low or

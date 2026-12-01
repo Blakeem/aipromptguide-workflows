@@ -534,7 +534,7 @@ section('each role unit\'s prompt builder takes one flat input record, and its e
     parts.push(body.slice(from));
     return parts.map((p) => p.trim()).filter(Boolean);
   };
-  /** Each exported function of a role unit, whether its first parameter is a destructure, and its names or null when that parameter is no flat destructure. */
+  /** Each exported function of a role unit, whether its first parameter is an object destructure, and its names or null when that parameter is no flat destructure. */
   const exportedFunctionsOf = (masked) => [...masked.matchAll(/^export (?:const ([A-Za-z_$][\w$]*) = |function ([A-Za-z_$][\w$]*))\(/gm)].map((m) => {
     const open = m.index + m[0].length - 1;
     const first = topLevelParts(masked.slice(open + 1, closeOf(masked, open) - 1))[0] ?? '';

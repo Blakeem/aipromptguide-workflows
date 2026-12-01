@@ -82,6 +82,10 @@ section('records.mjs: pulledTracker');
     { planPath: 'E:/b/other.md', id: 'other-1', key: 'status', value: 'needs-attention', expectPulled: 'run#blk' },
     { planPath: 'E:/b/other.md', id: 'other-1', key: 'pulled', value: null, expectPulled: 'run#blk' },
   ], 'and it syncs needs-attention and leaves its file open');
+  same(pulled.ledger(), [{ issue_id: 'other-1', status: 'FIXED', confirmed: false }], 'the ledger marks a refuted claim unconfirmed');
+  logged.length = 0;
+  pulled.judge({ pulled_checks: [] });
+  same(logged, ['  ⚠ blk: acceptance returned no pulled_check for other-1 → each stays unconfirmed'], 'a verdict that checks no reported id logs each one');
 }
 
 section('records.mjs: judgePlanAcceptance');
@@ -100,6 +104,7 @@ section('records.mjs: landingOf, the landing notes and landedRecovery');
   eq(SHA_PATTERN.test(sha), true, 'a commit id may have 40 hex digits');
   eq(SHA_PATTERN.test('b'.repeat(64)), true, 'a commit id may have 64 hex digits');
   eq(SHA_PATTERN.test('a'.repeat(41)), false, 'a commit id never has 41 hex digits');
+  eq(SHA_PATTERN.test('A'.repeat(40)), true, 'a commit id may have uppercase hex digits');
   eq(trimmedText('  x '), 'x', 'trimmedText trims a string');
   eq(trimmedText(7), '', 'trimmedText gives the empty text for another value');
   same(landingOf({ committed: true, commit_sha: sha, commit_subject: 't', pass: true }),
@@ -113,6 +118,11 @@ section('records.mjs: landingOf, the landing notes and landedRecovery');
   same(Object.keys(LANDED_STATUS), ['refused', 'committed', 'unverified', 'no-op'], 'each landing state has a ledger status');
   eq(landedNote(null), 'STAGED', 'stage mode');
   eq(landedNote({ state: 'committed', sha }), `COMMITTED ${sha}`, 'a commit names its sha');
+  eq(landedNote({ state: 'refused' }), 'STAGED, its commit NOT made', 'a refused commit');
+  eq(landedNote({ state: 'unverified' }), 'COMMIT UNVERIFIED', 'an unverified commit');
+  eq(landedNote({ state: 'no-op' }), 'NO-OP, no commit', 'a no-op');
+  eq(closingEntriesNote(0), 'the closing acceptance left 0 backlog entries', 'no entry');
+  eq(closingEntriesNote(1.5), 'the closing acceptance gave no usable count of the backlog entries it left', 'a fraction is no usable count');
   eq(closingEntriesNote(1), 'the closing acceptance left 1 backlog entry', 'one entry');
   eq(closingEntriesNote(2), 'the closing acceptance left 2 backlog entries', 'two entries');
   eq(closingEntriesNote(-1), 'the closing acceptance gave no usable count of the backlog entries it left', 'no usable count');
@@ -129,6 +139,9 @@ section('records.mjs: landingChecks and landingText');
   const names = (acc) => landingChecks(p, 2, acc, landingOf(acc), paths).map((c) => c.name);
   same(names({ committed: true, commit_sha: sha, commit_subject: 'the title', pass: true, tree_matches: true, tree_clean: true }), [], 'a commit that landed as asked fails no check');
   same(names({ committed: false }), ['not committed'], 'a refused commit');
+  eq(landingChecks(p, 2, { committed: false }, landingOf({ committed: false }), paths)[0].text,
+    "committed=false. A commit hook or commit signing may have refused the commit. The block's work is STAGED and not committed, and the hook output is in ACC-blk-r2. To keep the work, fix the cause, then run `git -C E:/repo commit -F COMMIT-blk`, whose one line is the block's title.",
+    'a refused commit names its hook output and the command that commits the staged work');
   same(names({ committed: true, commit_sha: 'HEAD', commit_subject: 'the title', pass: true, tree_clean: true }), ['unverified sha'], 'no commit id');
   same(names({ committed: true, commit_sha: sha, commit_subject: 'other', pass: true, tree_matches: false, tree_clean: false }), ['wrong subject', 'tree changed', 'tree dirty'], 'the three checks of a verified commit, in order');
   eq(landingText([]), '', 'no failed check gives no text');
