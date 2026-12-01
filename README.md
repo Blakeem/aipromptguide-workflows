@@ -176,6 +176,8 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   committed, so a run needs no install, and every prompt keeps its text.
 - **A change to an engine goes in the source.** Edit a file under `src/` or `workflows/shared/`, then run
   `npx --no dwfb build` in the repo root.
+- **The engines share more modules.** The slug rules, the change policy check, the severity grades, the
+  role settings and the launch text are now modules in `workflows/shared/`. No prompt or message changed.
 - **The test suite needs one install.** Run `npm ci` in the repo root before `node tests/run.mjs`. It
   installs the pinned bundler, and the suite fails without it, since a test checks that each built script
   matches its source. `DWFB=none` skips that test.
