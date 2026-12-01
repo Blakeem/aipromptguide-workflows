@@ -21,11 +21,11 @@ flowchart TD
   x7[/"throw: Invalid notes arg"/]
   x8[/"throw: Missing args.launchDir"/]
   x9[/"throw: Invalid args.launchDir"/]
-  x10[/"throw: args must include at least { runId, root, launchDir, lenses, brief#124;planPath }"/]
-  x11[/"throw: Provide the problem framing"/]
-  x12[/"throw: args.lenses is required"/]
-  x13[/"throw: lens ids collide after slugging"/]
-  x14[/"throw: A user request was relayed into the context of the generator for ... ahead of its task"/]
+  x10[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x11[/"throw: args must include at least { runId, root, launchDir, lenses, brief#124;planPath }"/]
+  x12[/"throw: Provide the problem framing"/]
+  x13[/"throw: args.lenses is required"/]
+  x14[/"throw: lens ids collide after slugging"/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -36,13 +36,13 @@ flowchart TD
   S0 --> x7
   S0 --> x8
   S0 --> x9
-  S0 --> x10
   S0 --> x11
   S0 --> x12
   S0 --> x13
+  S0 --> x14
   a1 --> t1
   a1 --> t2
-  a1 --> x14
+  a1 --> x10
 ```
 
 ## Phases
@@ -66,11 +66,11 @@ flowchart TD
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 114) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 129) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 145) |
-| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 256) |
-| throw: Provide the problem framing | neither brief nor planPath | throw (line 290) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 305) |
-| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 309) |
-| throw: A user request was relayed into the context of the generator for ... ahead of its task | a generator reports a user request relayed into its context | throw (line 340) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a generator reports a user request relayed into its context | throw (line 162) |
+| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 272) |
+| throw: Provide the problem framing | neither brief nor planPath | throw (line 306) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 321) |
+| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 325) |
 
 ## Coverage
 

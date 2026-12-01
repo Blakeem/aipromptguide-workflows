@@ -30,10 +30,10 @@ flowchart TD
   x9[/"throw: Invalid notes arg"/]
   x10[/"throw: Missing args.launchDir"/]
   x11[/"throw: Invalid args.launchDir"/]
-  x12[/"throw: args must include at least { runId, root, planPath, launchDir }"/]
-  x13[/"throw: args.planPath is required"/]
-  x14[/"throw: Opening investigator returned nothing"/]
-  x15[/"throw: A user request was relayed into the context of the opening investigator ahead of its task"/]
+  x12[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x13[/"throw: args must include at least { runId, root, planPath, launchDir }"/]
+  x14[/"throw: args.planPath is required"/]
+  x15[/"throw: Opening investigator returned nothing"/]
   x16[/"throw: Challenger returned nothing"/]
   x17[/"throw: Decider returned nothing"/]
   x18[/"throw: Reviewer returned nothing"/]
@@ -49,12 +49,12 @@ flowchart TD
   S0 --> x9
   S0 --> x10
   S0 --> x11
-  S0 --> x12
   S0 --> x13
+  S0 --> x14
   a1 --> a2
   a1 --> a3
   a1 --> t4
-  a1 --> x14
+  a1 --> x12
   a1 --> x15
   a2 ==>|"next item"| a2
   a2 --> a3
@@ -97,13 +97,13 @@ flowchart TD
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 131) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 147) |
-| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 474) |
-| throw: args.planPath is required | args carry no planPath | throw (line 522) |
-| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 642) |
-| throw: A user request was relayed into the context of the opening investigator ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 645) |
-| throw: Challenger returned nothing | a challenger dies | throw (line 654) |
-| throw: Decider returned nothing | the decider dies | throw (line 675) |
-| throw: Reviewer returned nothing | the final reviewer dies | throw (line 689) |
+| throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 164) |
+| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 490) |
+| throw: args.planPath is required | args carry no planPath | throw (line 538) |
+| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 657) |
+| throw: Challenger returned nothing | a challenger dies | throw (line 669) |
+| throw: Decider returned nothing | the decider dies | throw (line 690) |
+| throw: Reviewer returned nothing | the final reviewer dies | throw (line 704) |
 
 ## Coverage
 

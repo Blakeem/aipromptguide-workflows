@@ -14,6 +14,7 @@ import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { CRITERIA_SCHEMA, criteriaPrompt as criteriaPromptOf } from './roles/criteria-critic.mjs';
@@ -99,15 +100,14 @@ const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] 
   .filter(Boolean);
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
-const LAUNCH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 // A new run-phase launch reserves its launch folder and keeps the option files as they were before it.
-const RUN_LAUNCH = `${LAUNCH}. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep options, and launchDir is the folder it prints`;
+const RUN_LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}' --keep options`);
 // A replay keeps its launch's folder, so its pre-launch command is the refine phase's, which reserves none.
-const REPLAY = `${LAUNCH}. A replay keeps its launchDir, so that pre-launch command is ${REPO ? `git -C '${REPO}' status --short` : 'node --version'}, which reserves no launch folder`;
+const REPLAY = formatReplayStep(REPO ? `git -C '${REPO}' status --short` : 'node --version');
 // A run launched inside a user turn relays that message to every agent, so the first agent of the launch stops it.
 const haltIfRelayed = (role, relayed, relaunch) => {
   if (relayed === true) {
-    throw new Error(`A user request was relayed into the context of the ${role} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${relaunch}.`);
+    refuseRelayedRequest(role, `Relaunch ${NOTIFICATION_TURN_RULE}: ${relaunch}.`);
   }
 };
 
@@ -165,8 +165,8 @@ if (PHASE === 'refine') {
   const critique = await callAgent(criteriaPrompt(), roleOpts('criteria', {
     schema: CRITERIA_SCHEMA, phase: 'Refine', label: 'criteria-critic',
   }));
-  if (!critique) throw new Error(`Criteria critic returned nothing (agent skipped or died) — that is NOT a clean bill of health for the criteria. Re-invoke with the same args (same runId); pass the Workflow tool's resumeFromRunId to replay completed agents from cache. To re-invoke, ${LAUNCH}.`);
-  haltIfRelayed('criteria critic', critique.relayed_request, LAUNCH);
+  if (!critique) throw new Error(`Criteria critic returned nothing (agent skipped or died) — that is NOT a clean bill of health for the criteria. Re-invoke with the same args (same runId); pass the Workflow tool's resumeFromRunId to replay completed agents from cache. To re-invoke, ${LAUNCH_STEP}.`);
+  haltIfRelayed('criteria critic', critique.relayed_request, LAUNCH_STEP);
   const gaps = Array.isArray(critique.gaps) ? critique.gaps : [];
   const questions = Array.isArray(critique.questions) ? critique.questions : [];
   const unfalsifiable = Array.isArray(critique.unfalsifiable) ? critique.unfalsifiable : [];
@@ -203,7 +203,7 @@ const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch in each NEEDS-USER.md heading
 const DETERMINATION = formatAddress(LAUNCH_DIR, 'DETERMINATION.md');    // the cross-option comparison + coverage evidence
 const reviewFile  = (r) => formatAddress(LAUNCH_DIR, `acceptance-review-r${r}.md`);
-const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
+const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 log(`investigate: searching for an answer that meets the criteria → ${OPTIONS_DIR}, records in ${LAUNCH_DIR} [maxRounds=${MAX_ROUNDS}${PRIOR_ROUNDS ? `, resuming after r${PRIOR_ROUNDS}` : ''}]`);
 
 let round = PRIOR_ROUNDS;

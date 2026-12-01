@@ -27,15 +27,15 @@ flowchart TD
   x8[/"throw: Invalid args.conventionFiles"/]
   x9[/"throw: Missing args.launchDir"/]
   x10[/"throw: Invalid args.launchDir"/]
-  x11[/"throw: Wrong kind for ..."/]
-  x12[/"throw: args must include at least { runId, root, target, launchDir, ... }"/]
-  x13[/"throw: args.minImpact must be one of ..."/]
-  x14[/"throw: args.scope is required"/]
-  x15[/"throw: args.target.repo is required when any args.scope path is relative"/]
-  x16[/"throw: args.target.repo is required when any args.conventionFiles entry is relative"/]
-  x17[/"throw: args.lenses is required"/]
-  x18[/"throw: lens ids collide after slugging"/]
-  x19[/"throw: A user request was relayed into the context of the finder for ... ahead of its task"/]
+  x11[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x12[/"throw: Wrong kind for ..."/]
+  x13[/"throw: args must include at least { runId, root, target, launchDir, ... }"/]
+  x14[/"throw: args.minImpact must be one of ..."/]
+  x15[/"throw: args.scope is required"/]
+  x16[/"throw: args.target.repo is required when any args.scope path is relative"/]
+  x17[/"throw: args.target.repo is required when any args.conventionFiles entry is relative"/]
+  x18[/"throw: args.lenses is required"/]
+  x19[/"throw: lens ids collide after slugging"/]
   S0 --> a2
   S0 --> x1
   S0 --> x2
@@ -47,7 +47,6 @@ flowchart TD
   S0 --> x8
   S0 --> x9
   S0 --> x10
-  S0 --> x11
   S0 --> x12
   S0 --> x13
   S0 --> x14
@@ -55,6 +54,7 @@ flowchart TD
   S0 --> x16
   S0 --> x17
   S0 --> x18
+  S0 --> x19
   a1 --> t1
   a2 --> a1
   a2 --> t2
@@ -62,7 +62,7 @@ flowchart TD
   a2 --> t4
   a2 --> t5
   a2 --> t6
-  a2 --> x19
+  a2 --> x11
 ```
 
 ## Phases
@@ -92,30 +92,29 @@ flowchart TD
 | throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 133) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 144) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 160) |
-| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 779) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 783) |
-| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 825) |
-| throw: args.scope is required | args.scope is empty | throw (line 879) |
-| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 885) |
-| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 891) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 1014) |
-| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1018) |
-| throw: A user request was relayed into the context of the finder for ... ahead of its task | a finder reports a user request relayed into its context, so no verifier runs | throw (line 1361) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a finder reports a user request relayed into its context, so no verifier runs | throw (line 177) |
+| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 795) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 799) |
+| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 841) |
+| throw: args.scope is required | args.scope is empty | throw (line 896) |
+| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 902) |
+| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 908) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 1031) |
+| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1035) |
 
 ## Coverage
 
-28 scenarios · 2/3 roles · 19/28 throw sites · 0/0 halt statuses · 25 terminal states.
+28 scenarios · 2/3 roles · 19/27 throw sites · 0/0 halt statuses · 25 terminal states.
 
 audit.mjs also runs the defects kind, drawn in FLOW-defects.md, so the roles and throw sites only that kind reaches are listed uncovered here. The suite checks coverage over both maps.
 
 Uncovered roles: review.
 
-Uncovered throw (line 217): Invalid args.changePolicy
-Uncovered throw (line 769): Invalid args.kind
-Uncovered throw (line 794): args.target.repo is required
-Uncovered throw (line 810): reviewSeverity "..." is not one of low\|medium\|high\|critical
-Uncovered throw (line 907): args.notes.dir is inside the target repo
-Uncovered throw (line 1110): review requires a non-empty args.units array
-Uncovered throw (line 1120): Issue file collision
-Uncovered throw (line 1121): Plan id collision
-Uncovered throw (line 1249): A user request was relayed into the context of the reviewer for ... ahead of its task
+Uncovered throw (line 232): Invalid args.changePolicy
+Uncovered throw (line 785): Invalid args.kind
+Uncovered throw (line 810): args.target.repo is required
+Uncovered throw (line 826): reviewSeverity "..." is not one of low\|medium\|high\|critical
+Uncovered throw (line 924): args.notes.dir is inside the target repo
+Uncovered throw (line 1127): review requires a non-empty args.units array
+Uncovered throw (line 1137): Issue file collision
+Uncovered throw (line 1138): Plan id collision

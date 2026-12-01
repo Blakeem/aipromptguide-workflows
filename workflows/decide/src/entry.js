@@ -14,6 +14,7 @@ import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { OPEN_SCHEMA, openPrompt as openPromptOf } from './roles/opening-investigator.mjs';
 import { CHALLENGE_SCHEMA, challengePrompt as challengePromptOf } from './roles/challenger.mjs';
 import { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt as decidePromptOf } from './roles/decider.mjs';
@@ -85,11 +86,10 @@ const PLAN_PATH   = abs(A.planPath);
 const REQ_REF     = `the requirements at ${PLAN_PATH} (read them verbatim: the fixed rubric)`;
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
-const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
-const LAUNCH = `${LAUNCH_PATH}. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}', and launchDir is the folder it prints`;
-const REPLAY = `${LAUNCH_PATH}. A replay keeps its launchDir, so that pre-launch command is ${REPO ? `git -C '${REPO}' status --short` : 'node --version'}, which reserves no launch folder`;
-const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}'`);
+const REPLAY = formatReplayStep(REPO ? `git -C '${REPO}' status --short` : 'node --version');
+const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 
 // =============================================================================
 // Shared prompt fragments
@@ -202,7 +202,7 @@ run: {
   if (!opened) throw new Error(`Opening investigator returned nothing (investigate i1: agent skipped or died). ${RESUME}`);
   // A run launched inside a user turn relays that message to every agent, so the first agent stops it before any later one.
   if (opened.relayed_request === true) {
-    throw new Error(`A user request was relayed into the context of the opening investigator ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}.`);
+    refuseRelayedRequest('opening investigator', `Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, ${NOTIFICATION_TURN_RULE}: ${LAUNCH}.`);
   }
   if (!isAttested(opened, 'wrote_file')) { unattested('opening investigator', invFile(1)); break run; }
   investigationFiles.push(invFile(1));

@@ -162,6 +162,21 @@ const launchDirOf = (value, stateDir) => {
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-text.mjs
+const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
+// A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
+// notification turn"), so every engine takes one text of the launch step and of the relay cause.
+const LAUNCH_STEP = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
+const formatReserveStep = (command) => `${LAUNCH_STEP}. That pre-launch command is ${command}, and launchDir is the folder it prints`;
+;
+const formatNewLaunchDir = (launchDir) => `a newly reserved launchDir in place of ${launchDir}`;
+const RELAY_CAUSE = 'The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent';
+const NOTIFICATION_TURN_RULE = 'from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says';
+// Static lead clause: gen-flows labels the throw node from it, and every caller in an engine shares that one node.
+const refuseRelayedRequest = (who, relaunch) => {
+  throw new Error(`A user request was relayed into the context of the ${who} ahead of its task. ${RELAY_CAUSE}. ${relaunch}`);
+};
+return { __proto__: null, LAUNCH_STEP, NOTIFICATION_TURN_RULE, RELAY_CAUSE, formatNewLaunchDir, formatReserveStep, refuseRelayedRequest }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/file-transport.mjs
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
@@ -719,8 +734,9 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
+;
 ;
 ;
 ;
@@ -868,8 +884,9 @@ const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder, which keeps a copy of the triage documents as they were before it.
-const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}, and launchDir is the folder it prints`;
-const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}`);
+const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
+const RELAY_RELAUNCH = `Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`;
 const fileSafe = (id) => String(id).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
 
 // -- kind enhancements: the scope, and convention files that need a repo -------------------------
@@ -1246,7 +1263,7 @@ const auditDefects = async () => {
   );
 
   if (relayedWhere.length) {
-    throw new Error(`A user request was relayed into the context of the reviewer for ${relayedWhere.join(', ')} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`);
+    refuseRelayedRequest(`reviewer for ${relayedWhere.join(', ')}`, RELAY_RELAUNCH);
   }
   const processed = results.filter(Boolean);
   const all = processed.flatMap((r) => r.kept);
@@ -1358,7 +1375,7 @@ const auditEnhancements = async () => {
   };
   const toVerify = (await parallel(LENSES.map((lens) => () => findLens(lens)))).filter(Boolean);
   if (relayedLensIds.length) {
-    throw new Error(`A user request was relayed into the context of the finder for ${relayedLensIds.join(', ')} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`);
+    refuseRelayedRequest(`finder for ${relayedLensIds.join(', ')}`, RELAY_RELAUNCH);
   }
 
   // -- Pack: next-fit in lens order, as gen-units packs the defects kind's small units --------------

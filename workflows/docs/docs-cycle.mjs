@@ -122,6 +122,21 @@ const makeCallAgent = (notes) => (prompt, opts) => agent(notes
   ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
   : prompt, opts);
 return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-text.mjs
+const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
+// A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
+// notification turn"), so every engine takes one text of the launch step and of the relay cause.
+const LAUNCH_STEP = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
+;
+;
+;
+const RELAY_CAUSE = 'The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent';
+const NOTIFICATION_TURN_RULE = 'from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says';
+// Static lead clause: gen-flows labels the throw node from it, and every caller in an engine shares that one node.
+const refuseRelayedRequest = (who, relaunch) => {
+  throw new Error(`A user request was relayed into the context of the ${who} ahead of its task. ${RELAY_CAUSE}. ${relaunch}`);
+};
+return { __proto__: null, LAUNCH_STEP, NOTIFICATION_TURN_RULE, RELAY_CAUSE, refuseRelayedRequest }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/file-transport.mjs
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
@@ -348,8 +363,9 @@ ${FIDELITY_N > 0 ? `6. FIDELITY SPOT-CHECK: LAST, after the index is written. Te
 fidelity_failures, foreign_content (+ foreign_paths), and gaps as { kind, id } (ONLY what a fresh gather
 could fix, each with its entry in Coverage notes).`;
 return { __proto__: null, CURATE_SCHEMA, curatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
 
+;
 ;
 ;
 ;
@@ -461,8 +477,6 @@ const KIND_GUIDE = {
 // Shared fragments, then the role inputs - a role unit reads no name of the entry, so each wrapper builds its
 // role's input record at each call.
 // =============================================================================
-// A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
-const LAUNCH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 // Named fragments so the scrubber, which judges no relevance, can take the rules without the brief.
 const BRIEF_LINE = `PROJECT BRIEF (what the docs are FOR, so it decides relevance): ${B_REF}`;
 const VERBATIM_RULE = `VERBATIM RULE: doc content is COPIED, SPLIT, and DELETED — never rewritten, paraphrased, or summarized.
@@ -535,7 +549,7 @@ const relayedSourceIds = [];
 // A run launched inside a user turn relays that message to every agent, so the first gatherers stop it before the curator.
 const haltIfRelayed = () => {
   if (relayedSourceIds.length) {
-    throw new Error(`A user request was relayed into the context of the gatherer for ${relayedSourceIds.join(', ')} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}.`);
+    refuseRelayedRequest(`gatherer for ${relayedSourceIds.join(', ')}`, `Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH_STEP}.`);
   }
 };
 
@@ -583,7 +597,7 @@ while (rounds < MAX_ROUNDS) {
     const empty = results.filter((d) => d.g && (d.g.files_written ?? 0) === 0).length;
     const died  = toGather.length - results.filter((d) => d.g).length;
     if (empty === toGather.length) {
-      throw new Error(`Every source reported zero doc files — nothing to curate. Check the sources/brief (and web access for web sources) and re-run. To relaunch, ${LAUNCH}.`);
+      throw new Error(`Every source reported zero doc files — nothing to curate. Check the sources/brief (and web access for web sources) and re-run. To relaunch, ${LAUNCH_STEP}.`);
     }
     if (empty) log(`  ⚠ ${empty} source(s) reported no files this round`);
     if (died) log(`  ⚠ ${died} gatherer(s) died before returning — anything they wrote is on disk and still gets curated (and scrubbed first for a web source)`);
@@ -614,7 +628,7 @@ while (rounds < MAX_ROUNDS) {
   const c = await callAgent(curatePrompt(rounds, newDirs), roleOpts('curate', {
     schema: CURATE_SCHEMA, phase: 'Curate', label: `curate:r${rounds}`,
   }));
-  if (!c) throw new Error(`Curator returned nothing in round ${rounds} (agent skipped or died). Re-invoke with the same args (same runId); pass the Workflow tool's resumeFromRunId to replay completed agents from cache. To re-invoke, ${LAUNCH}.`);
+  if (!c) throw new Error(`Curator returned nothing in round ${rounds} (agent skipped or died). Re-invoke with the same args (same runId); pass the Workflow tool's resumeFromRunId to replay completed agents from cache. To re-invoke, ${LAUNCH_STEP}.`);
   curate = c;
   const returnedCount = Array.isArray(curate.gaps) ? curate.gaps.length : 0;
   const gaps = gapsOf(curate.gaps);
@@ -667,7 +681,7 @@ const degradedWarning = failed.length
   ].filter(Boolean).join('. ')}. `
   : '';
 const foreignWarning = foreignFound
-  ? `WARN THE USER FIRST: ${OUT_DIR} held ${foreignPaths.length || 'some'} file(s)/folder(s) that are neither a source-headed capture for this set (this or an earlier run) nor a curator-written file (${foreignPaths.join(', ') || 'paths not reported'}). They were left alone, but outDir must be a fresh directory dedicated to one doc set — move that content out or pick a different outDir before re-running. To relaunch, ${LAUNCH}. `
+  ? `WARN THE USER FIRST: ${OUT_DIR} held ${foreignPaths.length || 'some'} file(s)/folder(s) that are neither a source-headed capture for this set (this or an earlier run) nor a curator-written file (${foreignPaths.join(', ') || 'paths not reported'}). They were left alone, but outDir must be a fresh directory dedicated to one doc set — move that content out or pick a different outDir before re-running. To relaunch, ${LAUNCH_STEP}. `
   : '';
 const fileCount = curate?.files ?? 0;
 const inconsistencyCount = curate?.inconsistencies ?? 0;
@@ -687,5 +701,5 @@ return {
   unresolvedGaps,
   failed,
   stateDir: STATE_DIR,
-  nextStep: `${degradedWarning}${isAttested(curate, 'wrote_index') ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, each failure returned as a recapture gap) — a low or zero check count means the verbatim promise went untested, not that it held. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
+  nextStep: `${degradedWarning}${isAttested(curate, 'wrote_index') ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, each failure returned as a recapture gap) — a low or zero check count means the verbatim promise went untested, not that it held. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH_STEP}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
 };

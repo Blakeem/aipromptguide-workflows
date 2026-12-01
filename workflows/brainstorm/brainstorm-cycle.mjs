@@ -147,6 +147,21 @@ const launchDirOf = (value, stateDir) => {
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-text.mjs
+const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
+// A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
+// notification turn"), so every engine takes one text of the launch step and of the relay cause.
+const LAUNCH_STEP = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
+const formatReserveStep = (command) => `${LAUNCH_STEP}. That pre-launch command is ${command}, and launchDir is the folder it prints`;
+;
+const formatNewLaunchDir = (launchDir) => `a newly reserved launchDir in place of ${launchDir}`;
+const RELAY_CAUSE = 'The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent';
+const NOTIFICATION_TURN_RULE = 'from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says';
+// Static lead clause: gen-flows labels the throw node from it, and every caller in an engine shares that one node.
+const refuseRelayedRequest = (who, relaunch) => {
+  throw new Error(`A user request was relayed into the context of the ${who} ahead of its task. ${RELAY_CAUSE}. ${relaunch}`);
+};
+return { __proto__: null, LAUNCH_STEP, NOTIFICATION_TURN_RULE, RELAY_CAUSE, formatNewLaunchDir, formatReserveStep, refuseRelayedRequest }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/file-transport.mjs
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
@@ -231,8 +246,9 @@ PROCEDURE:
    folder are your ONLY output.
 Return the entry path + a ONE-LINE differentiator via the schema.`;
 return { __proto__: null, GENERATE_SCHEMA, generatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
+const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
 
+;
 ;
 ;
 ;
@@ -311,8 +327,8 @@ if (dupes.length) {
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder.
-const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}', and launchDir is the folder it prints`;
-const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}'`);
+const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 
 // =============================================================================
 // Role input - a role unit reads no name of the entry, so the wrapper builds the generator's input record at each call.
@@ -337,7 +353,7 @@ const results = await parallel(LENSES.map((lens) => () =>
 // A run launched inside a user turn relays that message to every generator, so no variation is trustworthy.
 const relayedLensIds = results.filter((v) => v?.relayed).map((v) => v.lens);
 if (relayedLensIds.length) {
-  throw new Error(`A user request was relayed into the context of the generator for ${relayedLensIds.join(', ')} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}.`);
+  refuseRelayedRequest(`generator for ${relayedLensIds.join(', ')}`, `Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, ${NOTIFICATION_TURN_RULE}: ${LAUNCH}.`);
 }
 
 const variations = results.filter(Boolean).filter((v) => v.entry);

@@ -12,6 +12,7 @@ import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { formatAddress, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } from '../../shared/bus/file-transport.mjs';
 import { cutSlug } from '../../shared/slug.mjs';
 import { GENERATE_SCHEMA, generatePrompt as generatePromptOf } from './roles/generator.mjs';
@@ -85,8 +86,8 @@ if (dupes.length) {
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder.
-const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}', and launchDir is the folder it prints`;
-const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}'`);
+const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 
 // =============================================================================
 // Role input - a role unit reads no name of the entry, so the wrapper builds the generator's input record at each call.
@@ -111,7 +112,7 @@ const results = await parallel(LENSES.map((lens) => () =>
 // A run launched inside a user turn relays that message to every generator, so no variation is trustworthy.
 const relayedLensIds = results.filter((v) => v?.relayed).map((v) => v.lens);
 if (relayedLensIds.length) {
-  throw new Error(`A user request was relayed into the context of the generator for ${relayedLensIds.join(', ')} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}.`);
+  refuseRelayedRequest(`generator for ${relayedLensIds.join(', ')}`, `Relaunch with the same args and runId and ${NEW_LAUNCH_DIR}, ${NOTIFICATION_TURN_RULE}: ${LAUNCH}.`);
 }
 
 const variations = results.filter(Boolean).filter((v) => v.entry);

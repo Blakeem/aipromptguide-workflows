@@ -161,6 +161,21 @@ const launchDirOf = (value, stateDir) => {
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/launch-text.mjs
+const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
+// A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
+// notification turn"), so every engine takes one text of the launch step and of the relay cause.
+const LAUNCH_STEP = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
+const formatReserveStep = (command) => `${LAUNCH_STEP}. That pre-launch command is ${command}, and launchDir is the folder it prints`;
+const formatReplayStep = (command) => `${LAUNCH_STEP}. A replay keeps its launchDir, so that pre-launch command is ${command}, which reserves no launch folder`;
+;
+const RELAY_CAUSE = 'The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent';
+const NOTIFICATION_TURN_RULE = 'from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says';
+
+
+
+;
+return { __proto__: null, LAUNCH_STEP, NOTIFICATION_TURN_RULE, RELAY_CAUSE, formatReplayStep, formatReserveStep }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/bus/file-transport.mjs
 const __dwfb_shared_bus_file_transport_mjs_e1d916a9 = Object.freeze(Object.defineProperty((() => {
 // The hand-off unit of the file bus: where a message sits, and the sentences that tell an agent how to write one.
@@ -424,8 +439,9 @@ Do NOT modify the target repo. Do NOT stage or commit anything.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema.`;
 return { __proto__: null, EDITOR_SCHEMA, editorPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
 
+;
 ;
 ;
 ;
@@ -560,9 +576,8 @@ ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
 // A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
 const LIST_CMD = `node '${BLOCK_TOOL}' '${PLAN_PATH}' --list`;
-const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${LAUNCH_PATH}. That pre-launch command is node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}', and launchDir is the folder it prints`;
-const REPLAY = `${LAUNCH_PATH}. A replay keeps its launchDir, so that pre-launch command is ${LIST_CMD}, which reserves no launch folder`;
+const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
+const REPLAY = formatReplayStep(LIST_CMD);
 // A run launched from another project loads no guide, so each role's prompt carries principles #21's two kinds.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
@@ -628,7 +643,7 @@ while (round < MAX_ROUNDS) {
   // A run launched inside a user turn relays that message to every agent, so the critic stops it before any editor.
   if (crit.relayed_request === true) {
     haltKind = 'relayed-request';
-    haltReason = `The critic's context held a user request that the harness relayed ahead of its task in round ${round}. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent, so no round of this launch is trustworthy. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says.`;
+    haltReason = `The critic's context held a user request that the harness relayed ahead of its task in round ${round}. ${RELAY_CAUSE}, so no round of this launch is trustworthy. Relaunch ${NOTIFICATION_TURN_RULE}.`;
     log(`  ✋ r${round}: the critic's context held a relayed user request - the run was launched inside a user turn; halting before any editor`);
     break;
   }

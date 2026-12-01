@@ -14,6 +14,7 @@ import { norm, absUnder, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } from '../../shared/launch-text.mjs';
 import { formatAddress, formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { CRITIC_SCHEMA, criticPrompt as criticPromptOf } from './roles/critic.mjs';
@@ -142,9 +143,8 @@ ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
 // A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
 const LIST_CMD = `node '${BLOCK_TOOL}' '${PLAN_PATH}' --list`;
-const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${LAUNCH_PATH}. That pre-launch command is node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}', and launchDir is the folder it prints`;
-const REPLAY = `${LAUNCH_PATH}. A replay keeps its launchDir, so that pre-launch command is ${LIST_CMD}, which reserves no launch folder`;
+const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
+const REPLAY = formatReplayStep(LIST_CMD);
 // A run launched from another project loads no guide, so each role's prompt carries principles #21's two kinds.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
@@ -210,7 +210,7 @@ while (round < MAX_ROUNDS) {
   // A run launched inside a user turn relays that message to every agent, so the critic stops it before any editor.
   if (crit.relayed_request === true) {
     haltKind = 'relayed-request';
-    haltReason = `The critic's context held a user request that the harness relayed ahead of its task in round ${round}. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent, so no round of this launch is trustworthy. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says.`;
+    haltReason = `The critic's context held a user request that the harness relayed ahead of its task in round ${round}. ${RELAY_CAUSE}, so no round of this launch is trustworthy. Relaunch ${NOTIFICATION_TURN_RULE}.`;
     log(`  ✋ r${round}: the critic's context held a relayed user request - the run was launched inside a user turn; halting before any editor`);
     break;
   }

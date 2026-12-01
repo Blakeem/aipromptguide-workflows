@@ -15,6 +15,7 @@ import { norm, absUnder, isAbsolutePath, insideRepo } from '../../shared/paths.m
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 // A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
 import { formatAddress, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
@@ -156,8 +157,9 @@ const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder, which keeps a copy of the triage documents as they were before it.
-const LAUNCH = `start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}, and launchDir is the folder it prints`;
-const NEW_LAUNCH_DIR = `a newly reserved launchDir in place of ${LAUNCH_DIR}`;
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}`);
+const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
+const RELAY_RELAUNCH = `Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`;
 const fileSafe = (id) => String(id).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
 
 // -- kind enhancements: the scope, and convention files that need a repo -------------------------
@@ -534,7 +536,7 @@ const auditDefects = async () => {
   );
 
   if (relayedWhere.length) {
-    throw new Error(`A user request was relayed into the context of the reviewer for ${relayedWhere.join(', ')} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`);
+    refuseRelayedRequest(`reviewer for ${relayedWhere.join(', ')}`, RELAY_RELAUNCH);
   }
   const processed = results.filter(Boolean);
   const all = processed.flatMap((r) => r.kept);
@@ -646,7 +648,7 @@ const auditEnhancements = async () => {
   };
   const toVerify = (await parallel(LENSES.map((lens) => () => findLens(lens)))).filter(Boolean);
   if (relayedLensIds.length) {
-    throw new Error(`A user request was relayed into the context of the finder for ${relayedLensIds.join(', ')} ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`);
+    refuseRelayedRequest(`finder for ${relayedLensIds.join(', ')}`, RELAY_RELAUNCH);
   }
 
   // -- Pack: next-fit in lens order, as gen-units packs the defects kind's small units --------------

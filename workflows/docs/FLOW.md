@@ -22,11 +22,11 @@ flowchart TD
   x6[/"throw: Illegal role value in a role map"/]
   x7[/"throw: Invalid agentTypes arg"/]
   x8[/"throw: Invalid notes arg"/]
-  x9[/"throw: args must include at least { runId, root, sources, brief#124;planPath }"/]
-  x10[/"throw: Provide the brief"/]
-  x11[/"throw: args.sources is required"/]
-  x12[/"throw: source ids collide after slugging"/]
-  x13[/"throw: A user request was relayed into the context of the gatherer for ... ahead of its task"/]
+  x9[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x10[/"throw: args must include at least { runId, root, sources, brief#124;planPath }"/]
+  x11[/"throw: Provide the brief"/]
+  x12[/"throw: args.sources is required"/]
+  x13[/"throw: source ids collide after slugging"/]
   x14[/"throw: Every source reported zero doc files"/]
   x15[/"throw: Curator returned nothing in round ..."/]
   S0 --> a1
@@ -38,13 +38,13 @@ flowchart TD
   S0 --> x6
   S0 --> x7
   S0 --> x8
-  S0 --> x9
   S0 --> x10
   S0 --> x11
   S0 --> x12
+  S0 --> x13
   a1 --> a2
   a1 --> a3
-  a1 --> x13
+  a1 --> x9
   a1 --> x14
   a2 --> a3
   a3 -.->|"the curator returns a gap the next round fills · +3 more (×2)"| a1
@@ -75,13 +75,13 @@ flowchart TD
 | throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
 | throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside gather \| scrub \| curate, or maps one to a blank name | throw (line 76) |
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
-| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 394) |
-| throw: Provide the brief | neither brief nor planPath | throw (line 430) |
-| throw: args.sources is required | args.sources is empty | throw (line 443) |
-| throw: source ids collide after slugging | two sources slug to one directory | throw (line 447) |
-| throw: A user request was relayed into the context of the gatherer for ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 538) |
-| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 586) |
-| throw: Curator returned nothing in round ... | the curator dies | throw (line 617) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 137) |
+| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 410) |
+| throw: Provide the brief | neither brief nor planPath | throw (line 446) |
+| throw: args.sources is required | args.sources is empty | throw (line 459) |
+| throw: source ids collide after slugging | two sources slug to one directory | throw (line 463) |
+| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 600) |
+| throw: Curator returned nothing in round ... | the curator dies | throw (line 631) |
 
 ## Coverage
 

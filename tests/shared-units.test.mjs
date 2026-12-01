@@ -9,6 +9,7 @@ import { conventionFilesOf } from '../workflows/shared/convention-files.mjs';
 import { fnv1a, hashedSlug, cutSlug } from '../workflows/shared/slug.mjs';
 import { changePolicyOf } from '../workflows/shared/change-policy.mjs';
 import { SEVERITY_GRADES } from '../workflows/shared/severity.mjs';
+import { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, RELAY_CAUSE, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../workflows/shared/launch-text.mjs';
 import { section, ok, eq } from './harness.mjs';
 
 /** The message a call throws, or null when it returns. */
@@ -273,4 +274,18 @@ section('severity.mjs: SEVERITY_GRADES');
   eq(lines[0], 'SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.', 'the first line states the rule');
   eq(lines.slice(1).map((l) => l.trim().split(' ')[0]).join(','), 'critical,high,medium,result,low', 'then critical, high, medium over two lines, and low');
   ok(!SEVERITY_GRADES.includes('nit'), 'the grades hold no nit line, which develop\'s own scale adds');
+}
+
+// Each expected text is a literal, so a change of the module's text fails here.
+section('launch-text.mjs');
+{
+  eq(LAUNCH_STEP, 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts', 'the launch step');
+  eq(formatReserveStep('CMD'), 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. That pre-launch command is CMD, and launchDir is the folder it prints', 'the reserve step names its command');
+  eq(formatReplayStep('CMD'), 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts. A replay keeps its launchDir, so that pre-launch command is CMD, which reserves no launch folder', 'the replay step names its command');
+  eq(formatNewLaunchDir('E:/s/launch-2'), 'a newly reserved launchDir in place of E:/s/launch-2', 'the new launch folder phrase');
+  eq(RELAY_CAUSE, 'The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent', 'the relay cause');
+  eq(NOTIFICATION_TURN_RULE, 'from a notification turn, as the root CLAUDE.md rule "Launch from a notification turn" says', 'the notification turn rule');
+  eq(messageOf(() => refuseRelayedRequest('critic for u1', 'Relaunch.')),
+    'A user request was relayed into the context of the critic for u1 ahead of its task. The Workflow runtime does this when the run is launched inside a user turn, and it relays the message to every agent. Relaunch.',
+    'the refusal names who held the request, the cause and the caller\'s relaunch sentence');
 }
