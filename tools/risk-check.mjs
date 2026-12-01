@@ -73,8 +73,10 @@ export const FORMAT = `A risk file holds, in this order:
       source string escapes it. The tool trims spaces and tabs at both ends of <text>, so a search never holds
       a leading or trailing space. The scope names repo paths, \`.\` for the entire repo. Each hit the search
       finds takes one line, marked updated or unaffected with its reason. A search that finds no hit holds
-      its search: and scope: lines and no hit line. The <n> hits form covers every hit in one generated
-      file the gate checks. A \`word: <name>\` line may take the place of the search: line. Its <name> holds
+      its search: and scope: lines and no hit line. The <n> hits form covers every hit in one file. It fits
+      a generated file the gate checks, and a file whose every hit is unaffected for the one reason the line
+      gives, such as its own constant of the same name. Any other file takes one line per hit. A
+      \`word: <name>\` line may take the place of the search: line. Its <name> holds
       only letters, digits and _, and it matches only as a whole word, so a longer name that holds it is no
       hit. A scope may hold an exclude pathspec, such as \`:!<path>\`, that leaves out a generated file a
       command of the gates or the conventions proves matches its source. Each file it leaves out takes, for

@@ -132,6 +132,19 @@ section('each sweep line that the search contradicts is an error');
   ok(errorsOf(ALL_HITS.map((l) => l.replace('scope: src gen', 'scope: src nowhere'))).some((l) => l.includes('the scope "nowhere" names no file')), 'a scope that names no file');
 }
 
+section('the <n> hits form covers every hit of a source file whose hits share one reason');
+{
+  const { repo, tree } = fixtureRepo({ ...FILES, 'src/other.mjs': "const RULE = 'the old rule';\nuse('the old rule');\nlog('the old rule');\n" });
+  const withCount = (n) => check(repo, tree, fileOf(tree, [...ALL_HITS, `- src/other.mjs (${n} hits) unaffected: its own constant of the same name`]));
+  const counted = withCount(3);
+  eq(counted.lines.join('\n'), `ok: ${counted.path}\nlow risk: yes`, `a count line for a file that is not generated passes with the right count: ${counted.lines.join(' | ')}`);
+  const miscounted = withCount(2);
+  ok(miscounted.code === 1 && miscounted.lines.some((l) => l.startsWith('error:') && l.includes('counts 2 hit(s) in src/other.mjs, and the search finds 3 there')),
+    `and fails with a wrong count: ${miscounted.lines.join(' | ')}`);
+  ok(FORMAT.replace(/\s+/g, ' ').includes('The <n> hits form covers every hit in one file. It fits a generated file the gate checks, and a file whose every hit is unaffected for the one reason the line gives, such as its own constant of the same name. Any other file takes one line per hit.'),
+    'the format says the count line fits a generated file and a file whose hits share one unaffected reason');
+}
+
 section('each format error is named by its line');
 {
   const { repo, tree } = fixtureRepo(FILES);

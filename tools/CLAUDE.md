@@ -266,8 +266,10 @@ per change, each holding one `- <question>: <answer>` line for each of `RISK_KEY
 `Critical code`, `Assumptions`), where an answer is `no`, `no: <note>` or `yes: <evidence>`. Last comes a
 `## Sweep` section of search blocks. A block is `search: <text>`, `scope: <pathspec> ...` and one hit line
 per hit, `- <path>:<line> updated|unaffected: <reason>`, or `- <path> (<n> hits) updated|unaffected:
-<reason>` for every hit in one generated file. A `word: <name>` line may take the place of the `search:`
-line, where `<name>` holds only letters, digits and `_`. A scope may hold a git exclude pathspec, such as
+<reason>` for every hit in one file. That form fits a generated file the gate checks, and a file whose
+every hit is unaffected for the one reason the line gives, such as its own constant of the same name. A
+`word: <name>` line may take the place of the `search:` line, where `<name>` holds only letters, digits
+and `_`. A scope may hold a git exclude pathspec, such as
 `:!<path>`, for a generated file, and each file it leaves out takes, for itself or a folder holding it,
 `- <path> (0 hits) unaffected: <reason>`, whose reason names the command that proves the file matches its
 source. A round that changed nothing holds only the Snapshot line and `No changes.`. The tool reruns each
