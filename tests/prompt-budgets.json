@@ -11,10 +11,10 @@
     "generate": 2182
   },
   "decide": {
-    "investigate i1": 5344,
-    "investigate i": 8130,
-    "decide": 8450,
-    "review": 8265
+    "investigate i1": 5600,
+    "investigate i": 8660,
+    "decide": 9209,
+    "review": 9000
   },
   "develop": {
     "develop": 48813,

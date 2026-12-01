@@ -6,16 +6,16 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| investigate i1 | 1 | 1 | 5344 | every challenger contributes |
-| investigate i | 1 | 1 | 8026 | every challenger contributes |
-| investigate i | 2 | 1 | 8078 | every challenger contributes |
-| investigate i | 3 | 1 | 8130 | every challenger contributes |
-| decide | 1 | 1 | 8450 | every challenger contributes |
-| review | 1 | 1 | 8265 | every challenger contributes |
-| decide | 2 | 1 | 8346 | a challenger contributes nothing |
-| review | 2 | 1 | 8161 | a challenger contributes nothing |
-| decide | 3 | 1 | 8294 | one investigator |
-| review | 3 | 1 | 8103 | one investigator |
+| investigate i1 | 1 | 1 | 5600 | every challenger contributes |
+| investigate i | 1 | 1 | 8556 | every challenger contributes |
+| investigate i | 2 | 1 | 8608 | every challenger contributes |
+| investigate i | 3 | 1 | 8660 | every challenger contributes |
+| decide | 1 | 1 | 9209 | every challenger contributes |
+| review | 1 | 1 | 9000 | every challenger contributes |
+| decide | 2 | 1 | 9105 | a challenger contributes nothing |
+| review | 2 | 1 | 8896 | a challenger contributes nothing |
+| decide | 3 | 1 | 9053 | one investigator |
+| review | 3 | 1 | 8838 | one investigator |
 
 ## investigate i1 · variant 1 · schema 1
 
@@ -49,7 +49,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 
@@ -126,7 +129,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 EARLIER INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -139,10 +145,11 @@ CONTRIBUTION: one of five kinds:
   unlikely to justify its cost)
 - a CORRECTION of an error in an earlier file
 - a DEFECT in an option under the DEFECT RULE, with its fix when you have one
-A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides,
-to what would be built or done. It must make the option better on at least one weighted criterion or on a
-plain measure the rubric does not name, such as simpler, more efficient, faster, or more robust where
-robustness is needed, and it cites its evidence. A DEFECT counts with or without a fix, since it records a
+A NEW OPTION, FEATURE ADDED or FEATURE REMOVED is a change, inside the scope the rubric decides, to what
+would be built or done. It must make the option better on at least one weighted criterion or on a plain
+measure the rubric does not name, such as simpler, more efficient, faster, or more robust where robustness
+is needed, and it cites its evidence. A CORRECTION fixes a false statement of an earlier file, a score
+included, and names that statement and its evidence. A DEFECT counts with or without a fix, since it records a
 failure that no later agent may build on. No size threshold applies, since several small contributions can
 lift an option over another. A FEATURE ADDED, FEATURE REMOVED or CORRECTION contribution targets one of the
 three leading options (every option when fewer stand) under `## Standing` in E:/flow/runs/flow/launch-1/investigations/i1.md, unless it names the shortcoming that holds a lower option down and gives evidence that the
@@ -175,7 +182,8 @@ It holds these sections, in this order:
 Set contributed=false only when `## Contributions` reads `None.` and `## Searched` holds at least one
 replacement attempt against the leader's assumptions, and an improvement attempt and a defect check for
 each of the three leading options (every option when fewer stand) under `## Standing` in E:/flow/runs/flow/launch-1/investigations/i1.md. A defect check on a design of software or a process names each of the five hostile inputs with its
-result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
+result. A defect check on an option that states a rule or a pattern also names each case the rule covers
+today and one case of each kind it would cover later, with its result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
 today's design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the
 contribution rule.
 contributed=false ends the chain, and the decider runs next.
@@ -235,7 +243,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 EARLIER INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -249,10 +260,11 @@ CONTRIBUTION: one of five kinds:
   unlikely to justify its cost)
 - a CORRECTION of an error in an earlier file
 - a DEFECT in an option under the DEFECT RULE, with its fix when you have one
-A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides,
-to what would be built or done. It must make the option better on at least one weighted criterion or on a
-plain measure the rubric does not name, such as simpler, more efficient, faster, or more robust where
-robustness is needed, and it cites its evidence. A DEFECT counts with or without a fix, since it records a
+A NEW OPTION, FEATURE ADDED or FEATURE REMOVED is a change, inside the scope the rubric decides, to what
+would be built or done. It must make the option better on at least one weighted criterion or on a plain
+measure the rubric does not name, such as simpler, more efficient, faster, or more robust where robustness
+is needed, and it cites its evidence. A CORRECTION fixes a false statement of an earlier file, a score
+included, and names that statement and its evidence. A DEFECT counts with or without a fix, since it records a
 failure that no later agent may build on. No size threshold applies, since several small contributions can
 lift an option over another. A FEATURE ADDED, FEATURE REMOVED or CORRECTION contribution targets one of the
 three leading options (every option when fewer stand) under `## Standing` in E:/flow/runs/flow/launch-1/investigations/i2.md, unless it names the shortcoming that holds a lower option down and gives evidence that the
@@ -285,7 +297,8 @@ It holds these sections, in this order:
 Set contributed=false only when `## Contributions` reads `None.` and `## Searched` holds at least one
 replacement attempt against the leader's assumptions, and an improvement attempt and a defect check for
 each of the three leading options (every option when fewer stand) under `## Standing` in E:/flow/runs/flow/launch-1/investigations/i2.md. A defect check on a design of software or a process names each of the five hostile inputs with its
-result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
+result. A defect check on an option that states a rule or a pattern also names each case the rule covers
+today and one case of each kind it would cover later, with its result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
 today's design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the
 contribution rule.
 contributed=false ends the chain, and the decider runs next.
@@ -345,7 +358,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 EARLIER INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -360,10 +376,11 @@ CONTRIBUTION: one of five kinds:
   unlikely to justify its cost)
 - a CORRECTION of an error in an earlier file
 - a DEFECT in an option under the DEFECT RULE, with its fix when you have one
-A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides,
-to what would be built or done. It must make the option better on at least one weighted criterion or on a
-plain measure the rubric does not name, such as simpler, more efficient, faster, or more robust where
-robustness is needed, and it cites its evidence. A DEFECT counts with or without a fix, since it records a
+A NEW OPTION, FEATURE ADDED or FEATURE REMOVED is a change, inside the scope the rubric decides, to what
+would be built or done. It must make the option better on at least one weighted criterion or on a plain
+measure the rubric does not name, such as simpler, more efficient, faster, or more robust where robustness
+is needed, and it cites its evidence. A CORRECTION fixes a false statement of an earlier file, a score
+included, and names that statement and its evidence. A DEFECT counts with or without a fix, since it records a
 failure that no later agent may build on. No size threshold applies, since several small contributions can
 lift an option over another. A FEATURE ADDED, FEATURE REMOVED or CORRECTION contribution targets one of the
 three leading options (every option when fewer stand) under `## Standing` in E:/flow/runs/flow/launch-1/investigations/i3.md, unless it names the shortcoming that holds a lower option down and gives evidence that the
@@ -396,7 +413,8 @@ It holds these sections, in this order:
 Set contributed=false only when `## Contributions` reads `None.` and `## Searched` holds at least one
 replacement attempt against the leader's assumptions, and an improvement attempt and a defect check for
 each of the three leading options (every option when fewer stand) under `## Standing` in E:/flow/runs/flow/launch-1/investigations/i3.md. A defect check on a design of software or a process names each of the five hostile inputs with its
-result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
+result. A defect check on an option that states a rule or a pattern also names each case the rule covers
+today and one case of each kind it would cover later, with its result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
 today's design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the
 contribution rule.
 contributed=false ends the chain, and the decider runs next.
@@ -456,7 +474,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -485,9 +506,13 @@ PROCEDURE:
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
 4. FLIP CHECK: the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 is at least as good as rank 2 on every criterion, ROBUST when the smallest swap
-   is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks
-   alone, say so and grade it DOMINANT.
+   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
+   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
+   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
+   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
+   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
+   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
+   no order between them, so grade it FRAGILE and name the check that would separate them.
 WRITE E:/flow/runs/flow/launch-1/decision.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Ranking`: every option that passes every non-negotiable, best first, one line each with its rank,
@@ -496,7 +521,7 @@ It holds these sections, in this order:
 - `## Options`: per ranked option, what would be built or done, its pros, its cons and the contributions
   it carries, by id.
 - `## Matrix`: the matrix table, every option scored.
-- `## Flip check`: the swap and the grade.
+- `## Flip check`: the swap, the grade and any check step 4 names.
 - `## Ruled out`: each option that fails a non-negotiable, with the non-negotiable, the evidence that
   rules it out (a cited locator, or a complete search of a named scope that found no support) and the
   one observation that would reverse that.
@@ -570,7 +595,7 @@ Return via the schema.
         "robust",
         "fragile"
       ],
-      "description": "your flip-check grade from the decision file: dominant = rank 1 is at least as good as rank 2 on every criterion, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not"
+      "description": "your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them"
     },
     "user_checks": {
       "type": "integer",
@@ -612,7 +637,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -649,9 +677,13 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
    `## Flip check` in E:/flow/runs/flow/launch-1/decision.md and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 is at least as good as rank 2 on every criterion, ROBUST when the smallest swap
-   is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks
-   alone, say so and grade it DOMINANT.
+   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
+   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
+   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
+   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
+   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
+   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
+   no order between them, so grade it FRAGILE and name the check that would separate them.
 WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
@@ -772,7 +804,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -799,9 +834,13 @@ PROCEDURE:
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
 4. FLIP CHECK: the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 is at least as good as rank 2 on every criterion, ROBUST when the smallest swap
-   is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks
-   alone, say so and grade it DOMINANT.
+   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
+   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
+   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
+   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
+   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
+   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
+   no order between them, so grade it FRAGILE and name the check that would separate them.
 WRITE E:/flow/runs/flow/launch-1/decision.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Ranking`: every option that passes every non-negotiable, best first, one line each with its rank,
@@ -810,7 +849,7 @@ It holds these sections, in this order:
 - `## Options`: per ranked option, what would be built or done, its pros, its cons and the contributions
   it carries, by id.
 - `## Matrix`: the matrix table, every option scored.
-- `## Flip check`: the swap and the grade.
+- `## Flip check`: the swap, the grade and any check step 4 names.
 - `## Ruled out`: each option that fails a non-negotiable, with the non-negotiable, the evidence that
   rules it out (a cited locator, or a complete search of a named scope that found no support) and the
   one observation that would reverse that.
@@ -884,7 +923,7 @@ Return via the schema.
         "robust",
         "fragile"
       ],
-      "description": "your flip-check grade from the decision file: dominant = rank 1 is at least as good as rank 2 on every criterion, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not"
+      "description": "your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them"
     },
     "user_checks": {
       "type": "integer",
@@ -926,7 +965,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -961,9 +1003,13 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
    `## Flip check` in E:/flow/runs/flow/launch-1/decision.md and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 is at least as good as rank 2 on every criterion, ROBUST when the smallest swap
-   is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks
-   alone, say so and grade it DOMINANT.
+   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
+   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
+   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
+   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
+   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
+   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
+   no order between them, so grade it FRAGILE and name the check that would separate them.
 WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
@@ -1084,7 +1130,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -1110,9 +1159,13 @@ PROCEDURE:
    The file says where a tie group puts a simpler option above a higher total. When the do-nothing
    option ranks first, the answer is not to act.
 4. FLIP CHECK: the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 is at least as good as rank 2 on every criterion, ROBUST when the smallest swap
-   is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks
-   alone, say so and grade it DOMINANT.
+   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
+   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
+   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
+   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
+   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
+   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
+   no order between them, so grade it FRAGILE and name the check that would separate them.
 WRITE E:/flow/runs/flow/launch-1/decision.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Ranking`: every option that passes every non-negotiable, best first, one line each with its rank,
@@ -1121,7 +1174,7 @@ It holds these sections, in this order:
 - `## Options`: per ranked option, what would be built or done, its pros, its cons and the contributions
   it carries, by id.
 - `## Matrix`: the matrix table, every option scored.
-- `## Flip check`: the swap and the grade.
+- `## Flip check`: the swap, the grade and any check step 4 names.
 - `## Ruled out`: each option that fails a non-negotiable, with the non-negotiable, the evidence that
   rules it out (a cited locator, or a complete search of a named scope that found no support) and the
   one observation that would reverse that.
@@ -1195,7 +1248,7 @@ Return via the schema.
         "robust",
         "fragile"
       ],
-      "description": "your flip-check grade from the decision file: dominant = rank 1 is at least as good as rank 2 on every criterion, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not"
+      "description": "your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them"
     },
     "user_checks": {
       "type": "integer",
@@ -1237,7 +1290,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. A recorded
+of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change (a legacy row, a migration, a value an older version stored), and an edit by another program that no scan has seen yet. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.
 INVESTIGATION FILES (read each VERBATIM, in this order):
@@ -1271,9 +1327,13 @@ PROCEDURE:
    moved option.
 5. When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo
    `## Flip check` in E:/flow/runs/flow/launch-1/decision.md and log it as an edit. The FLIP CHECK is the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 is at least as good as rank 2 on every criterion, ROBUST when the smallest swap
-   is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks
-   alone, say so and grade it DOMINANT.
+   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
+   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
+   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
+   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
+   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
+   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
+   no order between them, so grade it FRAGILE and name the check that would separate them.
 WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
 It holds these sections, in this order:
 - `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take

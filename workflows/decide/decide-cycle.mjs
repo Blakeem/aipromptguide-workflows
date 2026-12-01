@@ -248,10 +248,11 @@ const contributionRule = (latest) => `CONTRIBUTION: one of five kinds:
   unlikely to justify its cost)
 - a CORRECTION of an error in an earlier file
 - a DEFECT in an option under the DEFECT RULE, with its fix when you have one
-A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides,
-to what would be built or done. It must make the option better on at least one weighted criterion or on a
-plain measure the rubric does not name, such as simpler, more efficient, faster, or more robust where
-robustness is needed, and it cites its evidence. A DEFECT counts with or without a fix, since it records a
+A NEW OPTION, FEATURE ADDED or FEATURE REMOVED is a change, inside the scope the rubric decides, to what
+would be built or done. It must make the option better on at least one weighted criterion or on a plain
+measure the rubric does not name, such as simpler, more efficient, faster, or more robust where robustness
+is needed, and it cites its evidence. A CORRECTION fixes a false statement of an earlier file, a score
+included, and names that statement and its evidence. A DEFECT counts with or without a fix, since it records a
 failure that no later agent may build on. No size threshold applies, since several small contributions can
 lift an option over another. A FEATURE ADDED, FEATURE REMOVED or CORRECTION contribution targets one of the
 three leading options (every option when fewer stand) under \`## Standing\` in ${latest}, unless it names the shortcoming that holds a lower option down and gives evidence that the
@@ -301,7 +302,8 @@ It holds these sections, in this order:
 Set contributed=false only when \`## Contributions\` reads \`None.\` and \`## Searched\` holds at least one
 replacement attempt against the leader's assumptions, and an improvement attempt and a defect check for
 each of the three leading options (every option when fewer stand) under \`## Standing\` in ${invFile(k - 1)}. A defect check on a design of software or a process names each of the five hostile inputs with its
-result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
+result. A defect check on an option that states a rule or a pattern also names each case the rule covers
+today and one case of each kind it would cover later, with its result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
 today's design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the
 contribution rule.
 contributed=false ends the chain, and the decider runs next.
@@ -339,7 +341,7 @@ const DECIDE_SCHEMA = {
   properties: {
     wrote_file:  { type: 'boolean', description: 'true if you wrote the decision file' },
     ranking:     RANKING,
-    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 is at least as good as rank 2 on every criterion, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not' },
+    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them' },
     user_checks: { type: 'integer', description: 'count of entries under `## Checks for the user` in the decision file (0 if none)' },
   },
 };
@@ -377,7 +379,7 @@ It holds these sections, in this order:
 - \`## Options\`: per ranked option, what would be built or done, its pros, its cons and the contributions
   it carries, by id.
 - \`## Matrix\`: the matrix table, every option scored.
-- \`## Flip check\`: the swap and the grade.
+- \`## Flip check\`: the swap, the grade and any check step 4 names.
 - \`## Ruled out\`: each option that fails a non-negotiable, with the non-negotiable, the evidence that
   rules it out (a cited locator, or a complete search of a named scope that found no support) and the
   one observation that would reverse that.
@@ -566,9 +568,13 @@ const TIE_RULE = `sort the ranked options by total, best first. The options whos
    the highest total, where M is 5% of the sum of every criterion's weight, form a tie group, ranked
    simplest first. ${SIMPLEST} Form each next group the same way from the options left.`;
 const FLIP_RULE = `the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade
-   it DOMINANT when rank 1 is at least as good as rank 2 on every criterion, ROBUST when the smallest swap
-   is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks
-   alone, say so and grade it DOMINANT.`;
+   it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2
+   on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is
+   larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone,
+   say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest
+   change to one cell, one weight, or one option's part count or build size that puts rank 2 above rank 1
+   under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets
+   no order between them, so grade it FRAGILE and name the check that would separate them.`;
 
 const DEFAULT_PATH = `Normal use, an edit by another program or tool, and a failure such as an outage, a timeout or a
 locked file are all on the default path. Operator action means only a deliberate configuration change or
@@ -599,7 +605,10 @@ DEFECT RULE: a defect is a concrete failure of an option as stated: the input or
 step that fails and the wrong result, with its source or a trace through the option's text. Record each
 defect you find in an option you read, verify or build on at the moment you find it, where your procedure
 says. An investigator also fixes the defect when a fix is within its reach. For an option that is a design
-of software or a process, the defect test is each of five hostile inputs: ${HOSTILE_INPUTS}. A recorded
+of software or a process, the defect test is each of five hostile inputs: ${HOSTILE_INPUTS}. For an option
+that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it
+covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or
+not at all is a defect. A recorded
 defect holds until a file fixes it, the file that records it included, so never treat the defective part
 as working or build on it.`;
 
@@ -728,7 +737,7 @@ log(`decide: ${status}, ${agents.investigate + agents.decide + agents.review} of
 
 const reviewNote = `the edits under \`## Edits\` and every flag under \`## Flags\` in ${REVIEW_FILE}`;
 const flipNote = flip === 'fragile'
-  ? `The flip check is graded FRAGILE. Present \`## Flip check\` in ${DECISION_FILE}, since rank 1 turns on the input it names, and let the user settle it. `
+  ? `The flip check is graded FRAGILE. Present \`## Flip check\` in ${DECISION_FILE}, since rank 1 turns on the input it names, or the tie rule sets no order between rank 1 and rank 2 and it names the check that would separate them, and let the user settle it. `
   : '';
 const checksNote = userChecks
   ? `Present the ${userChecks} check(s) under \`## Checks for the user\` in ${DECISION_FILE}: each names the check to run and what its result would change. `

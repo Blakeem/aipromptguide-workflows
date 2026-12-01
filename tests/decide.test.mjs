@@ -236,6 +236,8 @@ section('the shared rubric text holds the scoring rules and the three rules the 
     'DEFECT RULE: a defect is a concrete failure of an option as stated: the input or path that triggers it, the step that fails and the wrong result, with its source or a trace through the option\'s text.',
     'Record each defect you find in an option you read, verify or build on at the moment you find it, where your procedure says. An investigator also fixes the defect when a fix is within its reach.',
     'For an option that is a design of software or a process, the defect test is each of five hostile inputs: a failure, a concurrent edit, a human-set value, state saved before the change',
+    // A stated naming rule broke on one of its own cases, and only a later agent found it.
+    'For an option that states a rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it covers today and to one case of each kind it would cover later, and a case the rule names wrongly, twice or not at all is a defect.',
     // A fix inside a DEFECT contribution lives in the file that records the defect, so that file's fix must count.
     'A recorded defect holds until a file fixes it, the file that records it included, so never treat the defective part as working or build on it.',
     'A breach reachable only through operator action is a con, never a must failure.',
@@ -264,7 +266,9 @@ section('the challenger carries the contribution rule and the early-stop proof')
     '- a FEATURE REMOVED from an option for a stated reason',
     '- a CORRECTION of an error in an earlier file',
     '- a DEFECT in an option under the DEFECT RULE, with its fix when you have one',
-    'A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides, to what would be built or done. It must make the option better on at least one weighted criterion or on a plain measure the rubric does not name',
+    'A NEW OPTION, FEATURE ADDED or FEATURE REMOVED is a change, inside the scope the rubric decides, to what would be built or done. It must make the option better on at least one weighted criterion or on a plain measure the rubric does not name',
+    // A corrected score changes nothing built, so a CORRECTION has its own definition.
+    'and it cites its evidence. A CORRECTION fixes a false statement of an earlier file, a score included, and names that statement and its evidence.',
     'A DEFECT counts with or without a fix, since it records a failure that no later agent may build on.',
     'No size threshold applies, since several small contributions can lift an option over another.',
     'unless it names the shortcoming that holds a lower option down and gives evidence that the contribution resolves it. A contribution that other options can carry unchanged names each of them under `also fits`, by option id, and counts in each option it names. A DEFECT targets the option it is found in, at any standing.',
@@ -275,7 +279,7 @@ section('the challenger carries the contribution rule and the early-stop proof')
     'or, for a new option, the next free option id, the option ids under `also fits`, if any, what changes',
     '`## Standing`: every option of the run in order after your contributions, with each recorded defect no file fixes yet weighed against its option',
     'Set contributed=false only when `## Contributions` reads `None.` and `## Searched` holds at least one replacement attempt against the leader\'s assumptions, and an improvement attempt and a defect check for each of the three leading options (every option when fewer stand) under `## Standing`',
-    'A defect check on a design of software or a process names each of the five hostile inputs with its result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in today\'s design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the contribution rule.',
+    'A defect check on a design of software or a process names each of the five hostile inputs with its result. A defect check on an option that states a rule or a pattern also names each case the rule covers today and one case of each kind it would cover later, with its result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in today\'s design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the contribution rule.',
   ]) ok(i2.includes(piece), `the challenger prompt holds: ${piece.slice(0, 70)}`);
   ok(/^3\. /m.test(i2Raw) && !/^4\. /m.test(i2Raw), 'the challenger procedure keeps three numbered steps, the defect record inside them');
   const i1 = flat((await run(CLEAN)).prompt('investigate i1'));
@@ -311,7 +315,8 @@ section('the decider ranks under the tie rule and writes every section, and the 
   const brokenContribution = 'A defect in a contribution is a con of every option that carries it and bears on the cells of each. A defect that breaks a non-negotiable in a contribution an option carries rules out the option as stated.';
   ok(dec.includes(`${brokenContribution} The option without that contribution goes under \`## Checks for the user\`, with the check that would rank it.`),
     'the decider weighs a defective contribution in every option that carries it, and sends an option without its must-breaking contribution to the checks for the user');
-  ok(dec.includes('each option step 1 sends here and each untested combination of step 1'), 'and the checks section lists those options');
+  ok(dec.includes('each option step 1 sends here and each untested combination of step 1, or `None.`'), 'and the checks section lists those options');
+  ok(dec.includes('- `## Flip check`: the swap, the grade and any check step 4 names.'), 'and the flip check section holds the check that separates an unordered pair');
   ok(dec.includes('Each entry under the rubric\'s `## Given options` that no investigation file gives an option id goes under `## Checks for the user` as a given option no agent weighed, with the check that would weigh it.'),
     'a given option no file names is a check for the user');
   ok(dec.includes('the one observation that would reverse that.'), 'a ruled-out option names what would reverse it');
@@ -319,8 +324,11 @@ section('the decider ranks under the tie rule and writes every section, and the 
   ok(rev.includes('Open the source behind every cell of the three top-ranked options, behind every non-negotiable judgment of every ranked option and behind the evidence of every `## Ruled out` entry.'), 'the reviewer opens the sources, the ruled-out evidence included');
   ok(rev.includes('or a ruled-out option whose failing non-negotiable a source disproves (score it in `## Matrix` and rank it).'), 'and ranks a ruled-out option a source clears');
   ok(rev.includes('When an edit changes rank 1 or rank 2, or a cell, weight or total either one rests on, redo `## Flip check`'), 'and redoes the flip check after an edit that moves the top pair');
-  const flipRule = 'the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade it DOMINANT when rank 1 is at least as good as rank 2 on every criterion';
+  // DOMINANT once ignored the simplicity order of a tie group, and a swap inside one tie group had no defined result.
+  const flipRule = 'the smallest single change to one cell or one weight that swaps rank 1 and rank 2. Grade it DOMINANT when rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, ROBUST when the smallest swap is larger than the uncertainty of the input it moves, FRAGILE when it is not. When one option ranks alone, say so and grade it DOMINANT. When rank 1 and rank 2 lie in one tie group, the swap is the smallest change to one cell, one weight, or one option\'s part count or build size that puts rank 2 above rank 1 under the TIE RULE. When they lie in one tie group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE and name the check that would separate them.';
   ok(dec.includes(`FLIP CHECK: ${flipRule}`) && rev.includes(`The FLIP CHECK is ${flipRule}`), 'the decider and the reviewer state the same flip rule');
+  // The engine counts the checks for the user from the decider alone, so a reviewer that wrote one there would go uncounted.
+  ok(!rev.includes('## Checks for the user'), 'the reviewer prompt never sends an entry to the checks for the user');
   ok(rev.includes(`Check that the order follows the TIE RULE: ${tieRule}`), 'and checks the same tie rule');
   ok(rev.includes('An edit that moves an option to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a moved option.'),
     'and renumbers the cross references an edit moves');
@@ -408,6 +416,7 @@ section('the hand-back presents the ranking, a fragile flip check and the checks
   eq(out.flip, 'robust', 'flip returns the grade');
   const fragile = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: 2 }, review: { ...REVIEW, flip: 'fragile' } });
   ok(flat(fragile.out.nextStep).includes(`The flip check is graded FRAGILE. Present \`## Flip check\` in ${L}/decision.md`), 'a fragile grade adds the flip note');
+  ok(flat(fragile.out.nextStep).includes('or the tie rule sets no order between rank 1 and rank 2 and it names the check that would separate them'), 'and the flip note covers an unordered tie');
   ok(flat(fragile.out.nextStep).includes('Present the 2 check(s) under `## Checks for the user`'), 'and checks for the user add their note');
   ok(flat(fragile.out.nextStep).includes('each names the check to run and what its result would change.'), 'and the note covers every kind of check');
   eq(fragile.out.userChecks, 2, 'userChecks returns the count');

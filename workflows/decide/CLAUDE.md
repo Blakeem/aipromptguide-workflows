@@ -65,7 +65,8 @@ condition in parentheses runs only under it.
 18. Present each edit under `## Edits` and every flag under `## Flags` in `review.md` (§5, the return's
     `nextStep`). Output: each edit and flag presented.
 19. (when `flip` is `fragile`) Present `## Flip check` in `decision.md` and let the user settle the input
-    rank 1 turns on (§5, the return's `nextStep`). Output: the user's answer.
+    rank 1 turns on, or run the check it names when the tie rule sets no order between rank 1 and rank 2 (§5,
+    the return's `nextStep`). Output: the user's answer.
 20. (when `userChecks` is above 0) Present each check under `## Checks for the user` in `decision.md`, with
     what its result would change (§5, §7, the return's `nextStep`). Output: each check presented.
 21. Name the return's `decisionFile` and `investigationFiles`, never a listing of the folder (§7). Output:
@@ -200,9 +201,11 @@ that triggers it, the step that fails and the wrong result, with its source or a
 text. Every agent records each defect it finds in an option it reads, verifies or builds on, at the moment
 it finds it, and an investigator also fixes it when a fix is within its reach. For a design of software or a
 process the defect test is five hostile inputs: a failure, a concurrent edit, a human-set value, state saved
-before the change, and an edit by another program that no scan has seen yet. A recorded defect holds until a
-file fixes it, the file that records it included, so no agent treats the defective part as working or builds
-on it.
+before the change, and an edit by another program that no scan has seen yet. For an option that states a
+rule or a pattern, such as a naming rule, the defect test also applies the rule to each case it covers today
+and to one case of each kind it would cover later, and a case the rule names wrongly, twice or not at all is
+a defect. A recorded defect holds until a file fixes it, the file that records it included, so no agent
+treats the defective part as working or builds on it.
 
 - **Opening investigator** (`investigate i1`) searches the web, and the codebase when `target.repo` is
   passed, for the options and writes `investigations/i1.md`: `## Options` (each under a run-wide id O1, O2
@@ -232,7 +235,12 @@ on it.
   the option without that contribution under `## Checks for the user`, with the check that would rank it. It
   writes `decision.md`: `## Ranking` (every option that passes every must, best first, each with its total and
   its `combines with` and `excludes` ranks), `## Options`, `## Matrix`, `## Flip check` (the smallest change
-  to one cell or weight that swaps rank 1 and rank 2, graded **dominant**, **robust** or **fragile**),
+  to one cell or weight that swaps rank 1 and rank 2, or inside one tie group the smallest change to one cell,
+  one weight, or one option's part count or build size that puts rank 2 above rank 1 under the tie rule,
+  graded **dominant** only when the two lie in different tie groups and rank 1 is at least as good on every
+  criterion, better on one and the simpler, else **robust** or **fragile**, and **fragile** with the check
+  that would separate them when the two share a tie group and both tie-breakers, since the tie rule then sets
+  no order),
   `## Ruled out` (each option that fails a must, with the evidence and the one observation that would reverse
   it, #16), `## Changes to investigation facts` and `## Checks for the user` (each question no agent can
   settle, with the check and the result that would change the ranking, each option the decider sends there,
@@ -278,11 +286,12 @@ on it.
   included, each part named by its option id), a feature added to an option, a feature removed for a stated
   reason (overkill, or an edge case too unlikely to justify its cost), a correction of an error in an
   earlier file, or a defect under the defect rule (§5), with its fix when the challenger has one. Each of
-  the first four is a change, inside the rubric's scope, to what would be built or done. It makes the option
+  the first three is a change, inside the rubric's scope, to what would be built or done. It makes the option
   better on at least one weighted criterion or on a plain measure the rubric does not name, such as simpler,
-  faster or more robust where robustness is needed, and it cites its evidence. A defect counts with or
-  without a fix, since it records a failure no later agent may build on, so a challenger that finds one
-  earns the next challenger. No size threshold applies. A feature added, a feature removed or a correction
+  faster or more robust where robustness is needed, and it cites its evidence. A correction fixes a false
+  statement of an earlier file, a score included, and names that statement and its evidence. A defect counts
+  with or without a fix, since it records a failure no later agent may build on, so a challenger that finds
+  one earns the next challenger. No size threshold applies. A feature added, a feature removed or a correction
   targets one of the three leading options of the latest standing (every option when fewer stand), unless it
   names the shortcoming that holds a lower option down and gives evidence that the contribution resolves it.
   A contribution that other options can carry unchanged names each of them under `also fits`, by option id,
@@ -292,12 +301,13 @@ on it.
   and a `## Searched` section that holds a replacement attempt against the leader's assumptions, and an
   improvement attempt and a defect check for each of the three leading options (every option when fewer
   stand), each with the reason it adds nothing. A defect check on a design of software or a process names each
-  of the five hostile inputs with its result. A defect check on the do-nothing option names no hostile inputs,
-  and reports each defect in today's design the challenger comes across as a DEFECT contribution. The engine
-  stops the chain at the first challenger that returns `contributed` false (`dry`), or after
-  `maxInvestigators` agents (`cap`), and the decider runs either way. Only an explicit false stops it. Expect
-  most runs to stop at `cap`, since a DEFECT on any option counts without a fix, and `dry` saves the rest of
-  the chain on a decision with little left to find.
+  of the five hostile inputs with its result. A defect check on an option that states a rule or a pattern also
+  names each case the rule covers today and one case of each kind it would cover later, with its result. A
+  defect check on the do-nothing option names no hostile inputs, and reports each defect in today's design
+  the challenger comes across as a DEFECT contribution. The engine stops the chain at the first challenger
+  that returns `contributed` false (`dry`), or after `maxInvestigators` agents (`cap`), and the decider runs
+  either way. Only an explicit false stops it. Expect most runs to stop at `cap`, since a DEFECT on any option
+  counts without a fix, and `dry` saves the rest of the chain on a decision with little left to find.
 - **Every agent is on the critical path**, since the next agent reads its file. An agent that returns nothing
   throws. An agent whose `wrote_file` is not true halts the run on
   `BLOCKED (an agent did not confirm writing its file)` before any later agent, with `haltReason` naming the

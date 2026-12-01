@@ -27,7 +27,7 @@ export const DECIDE_SCHEMA = {
   properties: {
     wrote_file:  { type: 'boolean', description: 'true if you wrote the decision file' },
     ranking:     RANKING,
-    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 is at least as good as rank 2 on every criterion, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not' },
+    flip:        { type: 'string', enum: FLIP_GRADES, description: 'your flip-check grade from the decision file: dominant = rank 1 and rank 2 lie in different tie groups and rank 1 is at least as good as rank 2 on every criterion, better on at least one and the simpler of the two, robust = the smallest swap is larger than the uncertainty of the input it moves, fragile = it is not, or the tie rule sets no order between them' },
     user_checks: { type: 'integer', description: 'count of entries under `## Checks for the user` in the decision file (0 if none)' },
   },
 };
@@ -65,7 +65,7 @@ It holds these sections, in this order:
 - \`## Options\`: per ranked option, what would be built or done, its pros, its cons and the contributions
   it carries, by id.
 - \`## Matrix\`: the matrix table, every option scored.
-- \`## Flip check\`: the swap and the grade.
+- \`## Flip check\`: the swap, the grade and any check step 4 names.
 - \`## Ruled out\`: each option that fails a non-negotiable, with the non-negotiable, the evidence that
   rules it out (a cited locator, or a complete search of a named scope that found no support) and the
   one observation that would reverse that.

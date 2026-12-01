@@ -11,10 +11,11 @@ const contributionRule = (latest) => `CONTRIBUTION: one of five kinds:
   unlikely to justify its cost)
 - a CORRECTION of an error in an earlier file
 - a DEFECT in an option under the DEFECT RULE, with its fix when you have one
-A NEW OPTION, FEATURE ADDED, FEATURE REMOVED or CORRECTION is a change, inside the scope the rubric decides,
-to what would be built or done. It must make the option better on at least one weighted criterion or on a
-plain measure the rubric does not name, such as simpler, more efficient, faster, or more robust where
-robustness is needed, and it cites its evidence. A DEFECT counts with or without a fix, since it records a
+A NEW OPTION, FEATURE ADDED or FEATURE REMOVED is a change, inside the scope the rubric decides, to what
+would be built or done. It must make the option better on at least one weighted criterion or on a plain
+measure the rubric does not name, such as simpler, more efficient, faster, or more robust where robustness
+is needed, and it cites its evidence. A CORRECTION fixes a false statement of an earlier file, a score
+included, and names that statement and its evidence. A DEFECT counts with or without a fix, since it records a
 failure that no later agent may build on. No size threshold applies, since several small contributions can
 lift an option over another. A FEATURE ADDED, FEATURE REMOVED or CORRECTION contribution targets one of the
 three leading options (every option when fewer stand) under \`## Standing\` in ${latest}, unless it names the shortcoming that holds a lower option down and gives evidence that the
@@ -64,7 +65,8 @@ It holds these sections, in this order:
 Set contributed=false only when \`## Contributions\` reads \`None.\` and \`## Searched\` holds at least one
 replacement attempt against the leader's assumptions, and an improvement attempt and a defect check for
 each of the three leading options (every option when fewer stand) under \`## Standing\` in ${invFile(k - 1)}. A defect check on a design of software or a process names each of the five hostile inputs with its
-result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
+result. A defect check on an option that states a rule or a pattern also names each case the rule covers
+today and one case of each kind it would cover later, with its result. A defect check on the do-nothing option names no hostile inputs, and reports each defect in
 today's design that you come across as a DEFECT contribution. Each attempt and check gives the reason it adds nothing under the
 contribution rule.
 contributed=false ends the chain, and the decider runs next.
