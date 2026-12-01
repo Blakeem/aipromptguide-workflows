@@ -113,7 +113,9 @@ Four things together — remove any one and the plan grows every round instead o
   output on an input the repo or the plan accepts is major, and so is a contradiction about what to
   build or a prescribed bad practice. The size of the fix never lowers a grade. When an earlier block
   makes an existing sentence false and a later block rewrites it, that is a dependency-ordering error
-  graded major, since develop's acceptance counts the sentence against the earlier block.
+  graded major, since develop's acceptance counts the sentence against the earlier block. A contradiction
+  is on what to build only when a developer who builds from the text would build other code. A wrong
+  count, line or location in a repo-state, baseline or evidence section that no build step reads is minor.
   Below-floor findings never block convergence and no editor folds them. The critic writes them in the
   FYI section of the converged round only, beside the defects outside the plan, and the user reads
   that section with the plan. `belowFloor` returns the section's item count.

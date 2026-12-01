@@ -125,7 +125,7 @@ export const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, accept
    and return pass=false.`;
   return `
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-${reviewStatus(round)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
+${reviewStatus(round, riskRounds)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
 ${ENV}
 BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
 ${ROUND_NOTE(round)}
@@ -183,7 +183,7 @@ Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTAN
 // the entry may have under-scoped the defect.
 export const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, backlogDedup, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-${reviewStatus(round)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
+${reviewStatus(round, riskRounds)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
 ${ENV}
 BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})

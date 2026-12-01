@@ -262,7 +262,9 @@ reason the code shows.
      that two runs would share, two runs of that project do not run at the same time. The platform's
      shell runs the command in the worktree. Save it with
      `node <project-settings.mjs> set --root <root> --repo <the user's checkout> --provision "<cmd>"`,
-     or `--provision none` when the gates need nothing.
+     or `--provision none` when the gates need nothing. When a gate command installs the dependencies
+     itself, the provision command installs them too, since round 1 reads and probes the worktree before
+     its first gate run.
    - With no `--dir`, `open` makes the run worktree in the project folder outside the checkout,
      `<root>/<project>/`, where `<root>` is `$AIPG_WT_ROOT` when set, else `aipg-wt` at the root of
      the main worktree's real path on Windows and `aipg-wt` in the home folder elsewhere

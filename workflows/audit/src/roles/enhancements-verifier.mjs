@@ -129,11 +129,11 @@ has a block:)
 **Evidence:** <the trigger and what you confirmed: the triggering input, the probe command and its output, or the cited document>
 
 ## Rejected
-(one line each: \`<title>: <why, with the file:line it rests on>\`)
+(one line each: \`<title>: <why, with the file:line it rests on>\`. Write this section only when it has a line.)
 -----
 If NOTHING survived, write the frontmatter + heading + "No enhancements found above the
 ${MIN_IMPACT_NAME} impact floor." followed by the Defects to route section when it has a block, then the
-Rejected section.
+Rejected section when it has a line.
 A question only the user can answer stays in that candidate's NEEDS_USER block in its lens's file. Its
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;

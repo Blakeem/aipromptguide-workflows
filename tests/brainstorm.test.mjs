@@ -60,6 +60,8 @@ section('the generator lists every file in its folder in its entry file, so a fi
     'the generator lists its own folder in its entry file');
   ok(p.includes('An interrupted attempt of this launch, which a replay meets, may have left files there, so mark each file you did not write in this attempt "(interrupted attempt, not part of this variation)".'),
     'and marks each file an interrupted attempt left');
+  ok(p.includes('This section is the engine\'s, so no size or line limit of the brief or of the CONSTRAINTS counts it.'),
+    'and no size limit of the brief counts that section');
   ok(!p.includes('earlier run'), 'and names no earlier run, since a launch folder holds none');
 }
 

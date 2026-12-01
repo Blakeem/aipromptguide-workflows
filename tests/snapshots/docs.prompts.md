@@ -9,9 +9,9 @@ this file is stale.
 | gather | 1 | 1 | 2098 | two sources, one round |
 | gather | 2 | 1 | 2098 | two sources, one round |
 | scrub | 1 | 1 | 1416 | two sources, one round |
-| curate | 1 | 1 | 6350 | two sources, one round |
+| curate | 1 | 1 | 6433 | two sources, one round |
 | gather | 3 | 1 | 3045 | gap-fill round |
-| curate | 2 | 1 | 6989 | gap-fill round |
+| curate | 2 | 1 | 7072 | gap-fill round |
 | gather | 4 | 1 | 2086 | a repo source skips the scrubber |
 
 ## gather · variant 1 · schema 1
@@ -232,8 +232,9 @@ JOBS (in order):
    Number this round's new gaps in sequence, the first one past the highest <n> any entry of the
    E:/flow/runs/flow/docs/INDEX.md on disk when your turn began uses under gap-r1- (from 1 when none does). A gap the
    FIDELITY SPOT-CHECK adds continues that sequence. Keep the id of a gap carried from an earlier round.
-   A gap that no newer capture fills stays open: keep its entry under its id and return it again. List each
-   path the SAFETY CATCH names under Coverage notes, and return foreign_content=true with foreign_paths.
+   A gap that no newer capture fills stays open: keep its entry under its id and return it again. A gap
+   that a newer capture fills is closed: drop its entry from Coverage notes. List each path the SAFETY
+   CATCH names under Coverage notes, and return foreign_content=true with foreign_paths.
 6. FIDELITY SPOT-CHECK: LAST, after the index is written. Test on a sample that the files are the
    source's OWN WORDS. Pick up to 3 captured file(s), preferring first any file that reads as
    paraphrase/summary or lacks a source header, then files captured from a repo/local path (an exact,
@@ -459,8 +460,9 @@ JOBS (in order):
    Number this round's new gaps in sequence, the first one past the highest <n> any entry of the
    E:/flow/runs/flow/docs/INDEX.md on disk when your turn began uses under gap-r2- (from 1 when none does). A gap the
    FIDELITY SPOT-CHECK adds continues that sequence. Keep the id of a gap carried from an earlier round.
-   A gap that no newer capture fills stays open: keep its entry under its id and return it again. List each
-   path the SAFETY CATCH names under Coverage notes, and return foreign_content=true with foreign_paths.
+   A gap that no newer capture fills stays open: keep its entry under its id and return it again. A gap
+   that a newer capture fills is closed: drop its entry from Coverage notes. List each path the SAFETY
+   CATCH names under Coverage notes, and return foreign_content=true with foreign_paths.
 6. FIDELITY SPOT-CHECK: LAST, after the index is written. Test on a sample that the files are the
    source's OWN WORDS. This round,
    pick ONLY from the files this round's gap-fill gatherer captured: the files under the directories named

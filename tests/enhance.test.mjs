@@ -395,7 +395,9 @@ section('the triage doc template holds no em dash in its Rejected format or its 
   });
   const verifyText = prompt('verify');
   const noteLine = verifyText.split('\n').find((l) => l.startsWith('note: ')) || '';
-  ok(/\(one line each: `<title>: <why, with the file:line it rests on>`\)/.test(verifyText), 'the Rejected format reads <title>: <why, with the file:line it rests on>');
+  ok(/\(one line each: `<title>: <why, with the file:line it rests on>`\. Write this section only when it has a line\.\)/.test(verifyText), 'the Rejected format reads <title>: <why, with the file:line it rests on>');
+  ok(verifyText.replace(/\s+/g, ' ').includes('then the Rejected section when it has a line.'),
+    'an empty Rejected section is left out, in the nothing-survived case too');
   ok(noteLine.length > 0 && !/[—;]/.test(noteLine), `the note line holds no em dash and no semicolon (got "${noteLine}")`);
 }
 

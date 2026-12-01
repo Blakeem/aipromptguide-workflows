@@ -134,6 +134,8 @@ section('a gap travels as an id\'d Coverage-notes entry, and the gap-fill gather
   ok(r1.includes('### [gap-r1-<n>] <short title>\n- kind: <web | repo | files>\n- file: <the captured file to recapture, or none for missing coverage>\n- source: <the URL, repo path or local doc to capture from>\n- reason: <'),
     'the curator writes each gap as an entry naming the file, the source and the reason');
   ok(prompt('curate:r2').includes('### [gap-r2-<n>]'), 'and a later round numbers its new gaps under its own round');
+  ok(prompt('curate:r2').replace(/\s+/g, ' ').includes('A gap that a newer capture fills is closed: drop its entry from Coverage notes.'),
+    'a filled gap drops its Coverage-notes entry, so the next curator reads no closed gap as open');
   const g = prompt('gather:r2');
   ok(g.includes('YOUR GAPS: each one is an entry under its id in the Coverage notes of E:/r/runs/t/docs/INDEX.md.'), 'the gap-fill gatherer reads the entries in the index');
   ok(g.includes('  - gap-r1-1 (web): write its captures into E:/r/runs/t/docs/gap-r1-1/\n  - gap-r1-2 (repo): write its captures into E:/r/runs/t/docs/gap-r1-2/\nHOW TO CAPTURE'),

@@ -110,7 +110,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that \`git -C ${REPO} rev-parse <BASE>^{tree}\` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write \`unfinished: \` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write \`unfinished: \` followed by the block's title, which is the JSON string
       ${JSON.stringify(p.title)}, decoded, as the one line of ${message}, with no quotes and no other line.
       ${REPLACE_NOTE_RELAUNCH} When \`git -C ${REPO} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run

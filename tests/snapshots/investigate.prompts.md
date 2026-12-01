@@ -6,21 +6,21 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| criteria-critic | 1 | 1 | 1900 | refine the criteria |
-| investigate | 1 | 1 | 8601 | exhaustion agreed |
-| critique | 1 | 1 | 7996 | exhaustion agreed |
-| critique | 2 | 1 | 8009 | no solution verified |
-| investigate | 2 | 1 | 9718 | exhaustion contested |
-| investigate | 3 | 1 | 10083 | exhaustion contested |
-| critique | 3 | 1 | 8304 | saturation agreed |
-| critique | 4 | 1 | 6096 | stalled |
-| investigate | 4 | 1 | 10462 | resumed quiet first round |
-| critique | 5 | 1 | 6336 | resumed quiet first round |
-| investigate | 5 | 1 | 9487 | quiet rounds |
-| investigate | 6 | 1 | 9852 | quiet rounds |
-| critique | 6 | 1 | 7428 | quiet rounds |
-| critique | 7 | 1 | 8236 | resumed search |
-| critique | 8 | 1 | 6083 | investigator escalates |
+| criteria-critic | 1 | 1 | 1961 | refine the criteria |
+| investigate | 1 | 1 | 8616 | exhaustion agreed |
+| critique | 1 | 1 | 8011 | exhaustion agreed |
+| critique | 2 | 1 | 8024 | no solution verified |
+| investigate | 2 | 1 | 9733 | exhaustion contested |
+| investigate | 3 | 1 | 10098 | exhaustion contested |
+| critique | 3 | 1 | 8319 | saturation agreed |
+| critique | 4 | 1 | 6111 | stalled |
+| investigate | 4 | 1 | 10477 | resumed quiet first round |
+| critique | 5 | 1 | 6351 | resumed quiet first round |
+| investigate | 5 | 1 | 9502 | quiet rounds |
+| investigate | 6 | 1 | 9867 | quiet rounds |
+| critique | 6 | 1 | 7443 | quiet rounds |
+| critique | 7 | 1 | 8251 | resumed search |
+| critique | 8 | 1 | 6098 | investigator escalates |
 
 ## criteria-critic · variant 1 · schema 1
 
@@ -36,7 +36,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 
 PROCEDURE — three failure modes, and only these:
 1. GAPS: a constraint the question plainly implies but no criterion states, a missing EVIDENCE STANDARD
@@ -153,7 +153,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 SEARCH MEMORY — the three files step 2 reads:
   • E:/flow/runs/flow/DISQUALIFIED.md — every candidate already disqualified, and why. Do NOT re-propose one unless a critique
     re-opens it: FLAG a line you can contradict with a citation instead (step 7). Do NOT re-walk an
@@ -185,7 +185,7 @@ PROCEDURE:
    `r1 inv — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`
    A FAILS line's locator is the exact passage, section, line or command output that shows the failure.
    An UNPROVEN line's locator follows the UNPROVEN rule above. The critic checks the line against it.
-   A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and put the
+   Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and put the
    shortfall in NUMBERS wherever the criterion has any.
    FLAGS: a line already in the ledger that you can contradict with a citation (a passage showing the
    candidate meets the criterion the line names) gets a FLAG, never a re-proposal. APPEND:
@@ -320,7 +320,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   - E:/flow/runs/flow/options/opt-a.md
 Then every other file in E:/flow/runs/flow/options/ that is UNVERIFIED: its first line is not a verdict line, or its
@@ -336,7 +336,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r1 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
@@ -468,7 +468,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   (the investigator named no new option this round)
 Then every other file in E:/flow/runs/flow/options/ that is UNVERIFIED: its first line is not a verdict line, or its
@@ -484,7 +484,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r1 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
@@ -616,7 +616,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 SEARCH MEMORY — the three files step 2 reads:
   • E:/flow/runs/flow/DISQUALIFIED.md — every candidate already disqualified, and why. Do NOT re-propose one unless a critique
     re-opens it: FLAG a line you can contradict with a citation instead (step 7). Do NOT re-walk an
@@ -650,7 +650,7 @@ PROCEDURE:
    `r2 inv — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`
    A FAILS line's locator is the exact passage, section, line or command output that shows the failure.
    An UNPROVEN line's locator follows the UNPROVEN rule above. The critic checks the line against it.
-   A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and put the
+   Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and put the
    shortfall in NUMBERS wherever the criterion has any.
    FLAGS: a line already in the ledger that you can contradict with a citation (a passage showing the
    candidate meets the criterion the line names) gets a FLAG, never a re-proposal. APPEND:
@@ -793,7 +793,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 SEARCH MEMORY — the three files step 2 reads:
   • E:/flow/runs/flow/DISQUALIFIED.md — every candidate already disqualified, and why. Do NOT re-propose one unless a critique
     re-opens it: FLAG a line you can contradict with a citation instead (step 7). Do NOT re-walk an
@@ -827,7 +827,7 @@ PROCEDURE:
    `r5 inv — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`
    A FAILS line's locator is the exact passage, section, line or command output that shows the failure.
    An UNPROVEN line's locator follows the UNPROVEN rule above. The critic checks the line against it.
-   A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and put the
+   Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and put the
    shortfall in NUMBERS wherever the criterion has any.
    FLAGS: a line already in the ledger that you can contradict with a citation (a passage showing the
    candidate meets the criterion the line names) gets a FLAG, never a re-proposal. APPEND:
@@ -973,7 +973,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   - E:/flow/runs/flow/options/opt-a.md
 Then every other file in E:/flow/runs/flow/options/ that is UNVERIFIED: its first line is not a verdict line, or its
@@ -989,7 +989,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r1 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
@@ -1124,7 +1124,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   (the investigator named no new option this round)
 Then every other file in E:/flow/runs/flow/options/ that is UNVERIFIED: its first line is not a verdict line, or its
@@ -1140,7 +1140,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r1 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
@@ -1254,7 +1254,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 SEARCH MEMORY — the three files step 2 reads:
   • E:/flow/runs/flow/DISQUALIFIED.md — every candidate already disqualified, and why. Do NOT re-propose one unless a critique
     re-opens it: FLAG a line you can contradict with a citation instead (step 7). Do NOT re-walk an
@@ -1295,7 +1295,7 @@ PROCEDURE:
    `r3 inv — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`
    A FAILS line's locator is the exact passage, section, line or command output that shows the failure.
    An UNPROVEN line's locator follows the UNPROVEN rule above. The critic checks the line against it.
-   A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and put the
+   Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and put the
    shortfall in NUMBERS wherever the criterion has any.
    FLAGS: a line already in the ledger that you can contradict with a citation (a passage showing the
    candidate meets the criterion the line names) gets a FLAG, never a re-proposal, unless the resumed-search
@@ -1439,7 +1439,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   (the investigator named no new option this round)
 Then EVERY other file in E:/flow/runs/flow/options/, whatever verdict line it carries: judge each against the
@@ -1454,7 +1454,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r3 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
@@ -1571,7 +1571,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 SEARCH MEMORY — the three files step 2 reads:
   • E:/flow/runs/flow/DISQUALIFIED.md — every candidate already disqualified, and why. Do NOT re-propose one unless a critique
     re-opens it: FLAG a line you can contradict with a citation instead (step 7). Do NOT re-walk an
@@ -1603,7 +1603,7 @@ PROCEDURE:
    `r3 inv — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`
    A FAILS line's locator is the exact passage, section, line or command output that shows the failure.
    An UNPROVEN line's locator follows the UNPROVEN rule above. The critic checks the line against it.
-   A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and put the
+   Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and put the
    shortfall in NUMBERS wherever the criterion has any.
    FLAGS: a line already in the ledger that you can contradict with a citation (a passage showing the
    candidate meets the criterion the line names) gets a FLAG, never a re-proposal. APPEND:
@@ -1746,7 +1746,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 SEARCH MEMORY — the three files step 2 reads:
   • E:/flow/runs/flow/DISQUALIFIED.md — every candidate already disqualified, and why. Do NOT re-propose one unless a critique
     re-opens it: FLAG a line you can contradict with a citation instead (step 7). Do NOT re-walk an
@@ -1778,7 +1778,7 @@ PROCEDURE:
    `r5 inv — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`
    A FAILS line's locator is the exact passage, section, line or command output that shows the failure.
    An UNPROVEN line's locator follows the UNPROVEN rule above. The critic checks the line against it.
-   A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and put the
+   Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and put the
    shortfall in NUMBERS wherever the criterion has any.
    FLAGS: a line already in the ledger that you can contradict with a citation (a passage showing the
    candidate meets the criterion the line names) gets a FLAG, never a re-proposal. APPEND:
@@ -1924,7 +1924,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   (the investigator named no new option this round)
 Then every other file in E:/flow/runs/flow/options/ that is UNVERIFIED: its first line is not a verdict line, or its
@@ -1940,7 +1940,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r5 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
@@ -2066,7 +2066,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   - E:/flow/runs/flow/options/opt-a.md
 Then EVERY other file in E:/flow/runs/flow/options/, whatever verdict line it carries: judge each against the
@@ -2081,7 +2081,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r3 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not
@@ -2216,7 +2216,7 @@ EVERY criterion is PASS/FAIL. A candidate that misses ONE is DISQUALIFIED: no we
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads `UNPROVEN` in place of `FAILS`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.
 THE OPTIONS TO JUDGE — read each VERBATIM. First this round's new options:
   - E:/flow/runs/flow/options/opt-a.md
 Then every other file in E:/flow/runs/flow/options/ that is UNVERIFIED: its first line is not a verdict line, or its
@@ -2232,7 +2232,7 @@ CHECK:
 1. Each option you judge against EVERY criterion. On a miss, append its line to E:/flow/runs/flow/DISQUALIFIED.md
    (`r1 crit — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`), write its disqualified verdict line,
    and list its id in disqualified. Give each option you could not break its upheld verdict line, and list
-   this round's new ones in upheld. A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate> and give the shortfall in numbers.
+   this round's new ones in upheld. Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS and give the shortfall in numbers.
 2. VERIFY every citation: open the cited source and confirm the passage exists AND supports the claim made
    from it. A citation that does not check out leaves the criterion it was offered for UNPROVEN, or FAILS
    it when the cited passage contradicts the claim, so an option standing on one is disqualified, not

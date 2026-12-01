@@ -5,10 +5,10 @@
   },
   "audit-enhancements": {
     "find": 6684,
-    "verify": 9267
+    "verify": 9331
   },
   "brainstorm": {
-    "generate": 2182
+    "generate": 2286
   },
   "decide": {
     "investigate i1": 5600,
@@ -19,23 +19,23 @@
   "develop": {
     "develop": 49323,
     "quality": 9921,
-    "acceptance": 25852,
+    "acceptance": 25780,
     "final-sweep": 5783,
-    "develop-closing": 36543,
-    "park": 11328
+    "develop-closing": 36556,
+    "park": 11349
   },
   "docs": {
     "gather": 3045,
     "scrub": 1416,
-    "curate": 6989
+    "curate": 7072
   },
   "investigate": {
-    "criteria-critic": 1900,
-    "investigate": 10462,
-    "critique": 8304
+    "criteria-critic": 1961,
+    "investigate": 10477,
+    "critique": 8319
   },
   "refine": {
-    "plan-critic": 13066,
+    "plan-critic": 13298,
     "plan-editor": 6194
   }
 }

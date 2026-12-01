@@ -670,16 +670,16 @@ What each decision means:
 - `proposals/<lens>.md` — one per lens (non-alphanumerics in the lens id become underscores:
   `operator-effort` → `operator_effort.md`): the verified, impact-scored proposals, a
   `## Defects to route` section (one block per defect, written only when it has one) and a `## Rejected`
-  section (one line each, and a rejection for a cost the verifier cannot substantiate starts `UNPROVEN:`
-  and names the evidence that would substantiate it). This IS the deliverable. A verifier-written file (a lens
-  that had candidates) carries `lens`, `focus`, `reviewed` and a `note` stating these are proposals requiring
-  human triage; a clean lens's finder-written marker carries only `lens` and `reviewed`. A lens reports NO
-  file when its finder died, its finder returned candidate ids without attesting its candidates file, its
-  finder returned only ids that do not read `<lens>-<n>`, its finder returned no candidate without attesting
-  its marker, its verifier died, or its verifier did not list the lens in `wrote_lenses`. Each of those
-  lands the lens in `failed` as `{ id, stage }` with the stage that dropped it: `find` for the four
-  finder cases, `verify` for the two verifier cases. A finder id that repeats or does not read
-  `<lens>-<n>` is ignored and logged. A dead packed
+  section when it has a line (one line each, and a rejection for a cost the verifier cannot substantiate
+  starts `UNPROVEN:` and names the evidence that would substantiate it). This IS the deliverable. A
+  verifier-written file (a lens that had candidates) carries `lens`, `focus`, `reviewed` and a `note` stating
+  these are proposals requiring human triage; a clean lens's finder-written marker carries only `lens` and
+  `reviewed`. A lens reports NO file when its finder died, its finder returned candidate ids without attesting
+  its candidates file, its finder returned only ids that do not read `<lens>-<n>`, its finder returned no
+  candidate without attesting its marker, its verifier died, or its verifier did not list the lens in
+  `wrote_lenses`. Each of those lands the lens in `failed` as `{ id, stage }` with the stage that dropped it:
+  `find` for the four finder cases, `verify` for the two verifier cases. A finder id that repeats or does not
+  read `<lens>-<n>` is ignored and logged. A dead packed
   verifier fails every lens it carried. The run logs a ⚠ naming the lens in each case, and `nextStep`
   names it as `<lens> (<stage>)`. Re-run it.
 - `launch-<n>/` — one folder per launch, which the pre-launch command `node <launch.mjs> reserve

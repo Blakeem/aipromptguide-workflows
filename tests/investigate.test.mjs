@@ -908,6 +908,9 @@ section('a criterion no source settles is UNPROVEN, not FAILS, and a re-open cos
   const [inv, crit] = [flat(plain.prompt('investigate')), flat(plain.prompt('critique'))];
   ok(inv.includes(UNPROVEN) && crit.includes(UNPROVEN), 'both roles read the UNPROVEN rule in the shared fragment');
   ok(inv.includes(NEAR) && crit.includes(NEAR), 'and both count an UNPROVEN criterion toward the NEAR-MISS marker');
+  const criteria = await run({ 'criteria-critic': { gaps: [], questions: [], unfalsifiable: [] } }, { ...baseArgs, phase: 'refine' });
+  ok([inv, crit, flat(criteria.prompt('criteria-critic'))].every((p) => p.includes(`A NEAR MISS is a candidate that fails exactly one criterion. ${NEAR}`)),
+    'every role that reads the shared fragment, the criteria critic included, gets the NEAR MISS definition beside the marker rule');
   ok(inv.includes("A FAILS line's locator is the exact passage, section, line or command output that shows the failure. An UNPROVEN line's locator follows the UNPROVEN rule above."),
     'the investigator\'s REJECTS step gives each line kind its own locator rule');
   ok(crit.includes('confirm it supports the FAILS the line states, or, on an UNPROVEN line, that the sources it cites leave the criterion unsettled.'),
@@ -1339,8 +1342,8 @@ section('every ledger line carries its round, writer and locator, and a critic c
   ok(i1.includes(line(1, 'inv')) && i2.includes(line(2, 'inv')), 'the investigator\'s ledger line carries its round, writer and locator');
   ok(c1.includes(line(1, 'crit')) && c3.includes(line(3, 'crit')), 'and so does the critic\'s');
   ok(![i1, c1].some((p) => p.includes('`<candidate> — FAILS <criterion>')), 'the untagged line shape is gone');
-  ok(i1.includes('A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate>')
-    && c1.includes('A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate>'),
+  ok(i1.includes('Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS')
+    && c1.includes('Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS'),
   'both writers place the NEAR-MISS marker the same way');
   ok(i2.includes('`r2 inv — FLAG <candidate> — <criterion> — <why the line is wrong> — <source and locator>`')
     && i2.includes('The next critic rules on it, and a flag it upholds re-opens the candidate. Return their count as flagged.'),

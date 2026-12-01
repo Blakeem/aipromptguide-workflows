@@ -122,13 +122,16 @@ THE SEVERITY FLOOR is ${SEVERITY}. Grade every gap by what the code built from t
              the plan accepts, or the plan contradicts itself, the repo or a file it cites on what to
              build, or it prescribes a bad practice.
   minor    - any other real defect.
-Three rules settle the grade, and each wins over the definitions above:
+These rules settle the grade, and each wins over the definitions above:
   - A WRONG PRESCRIPTION is major or higher, since the developer can depart from it only through a plan
     amendment.
   - The size of the fix never lowers a grade. A one-word fix to a crash on an accepted input is major.
   - When an earlier block's steps make an existing sentence false and a LATER block rewrites it, that is
     a DEPENDENCY-ORDERING ERROR graded major, since the earlier block's acceptance counts the sentence
     before the later block runs.
+  - A contradiction is on what to build only when a developer who builds from the text would build other
+    code. A wrong count, line or location in a repo-state, baseline or evidence section that no build step
+    reads is minor.
 Gaps graded ${COUNTED.join(' or ')} COUNT: write them in the numbered GAPS section and include them in
 gap_count. ${BELOW.length
     ? `Below-floor findings are wrong plan text graded ${BELOW.join(' or ')}, never an omission. EXCLUDE them from

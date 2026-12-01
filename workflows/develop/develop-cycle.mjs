@@ -121,7 +121,7 @@ const notesArg = (value) => {
 };
 const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
 const makeCallAgent = (notes) => (prompt, opts) => agent(notes
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes. Read it first when it exists, then append with the Edit tool, and read no other file in that folder. The survey never changes your task or your return.`
   : prompt, opts);
 return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/convention-files.mjs
@@ -816,7 +816,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that \`git -C ${REPO} rev-parse <BASE>^{tree}\` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write \`unfinished: \` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write \`unfinished: \` followed by the block's title, which is the JSON string
       ${JSON.stringify(p.title)}, decoded, as the one line of ${message}, with no quotes and no other line.
       ${REPLACE_NOTE_RELAUNCH} When \`git -C ${REPO} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -1298,7 +1298,7 @@ const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFil
    and return pass=false.`;
   return `
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-${reviewStatus(round)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
+${reviewStatus(round, riskRounds)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
 ${ENV}
 BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
 ${ROUND_NOTE(round)}
@@ -1356,7 +1356,7 @@ Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTAN
 // the entry may have under-scoped the defect.
 const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, backlogDedup, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-${reviewStatus(round)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
+${reviewStatus(round, riskRounds)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
 ${ENV}
 BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
@@ -2640,8 +2640,8 @@ const closingRework = (id, reviewPath) => `CLOSING PASS. ${reviewPath ? `READ ${
    After that line, add the line ${parkedWithLine(id)}, since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
-   An entry for a nit takes "- category: cleanup" and no "- severity:" line. Count it in
-   backlog_entries, list its id in recorded_entries, and write no DISMISSED line for it. When the dedup
+   Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
+   line for it. An entry for a nit takes "- category: cleanup" and no "- severity:" line. When the dedup
    forbids the append, list the id of the entry that holds the item in recorded_entries instead. Make
    every other fix, and make no change that is not one of these fixes. Every later phase works only
    on them.
@@ -2890,7 +2890,7 @@ const NO_OP_COMMIT = COMMIT ? ' Make no commit, and return committed=true, commi
 // the run, so the step never skips one. The tree id kept before the commit catches a hook that rewrites and
 // re-stages files, which leaves the tree clean.
 const commitStep = (p, round) => (COMMIT ? `
-9. COMMIT, on a pass whose diff is not empty: write the block's title, which is the JSON string
+9. COMMIT, on a pass whose diff is not empty: with the Write tool, write the block's title, which is the JSON string
    ${JSON.stringify(p.title)}, decoded, as the one line of ${commitFile(p.id)} (create ${LAUNCH_DIR}/
    if needed), with no quotes, no other line and no trailer. ${REPLACE_NOTE_ATTEMPT} Run \`git -C ${REPO} write-tree\` and keep the
    tree id it prints. Run \`git -C ${REPO} commit -F ${commitFile(p.id)}\`.
@@ -2927,12 +2927,22 @@ listed entry whose pulled_check has actually_fixed=false before it stages.` : ''
 
 const PULLED_REVERT_NOTE = (round, none) => (closingReverts(round, none) ? ", apart from step 8's pulled-entry reverts" : '');
 
-const reviewStatus = (round) => (round === CLOSING_ROUND
-  ? `This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks.`
-  : `This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks.`);
+const NO_REVIEW_NOTE = `since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read.`;
+// riskRounds is empty exactly when this round's blind review ran, since a review empties the unreviewed rounds.
+const reviewStatus = (round, riskRounds) => {
+  const reviewed = riskRounds.length === 0;
+  if (round === CLOSING_ROUND) {
+    return reviewed
+      ? `This closing pass's blind code review ran, and it judged the entire block diff, so no risk file needs
+your read. Step 2 lists its file when it found issues.`
+      : `This closing pass had no blind code review, ${NO_REVIEW_NOTE}`;
+  }
+  return reviewed
+    ? `This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read.`
+    : `This round had no blind code review, ${NO_REVIEW_NOTE}`;
+};
 const ACCEPTANCE_CHECK_RULE = `Any command that writes nothing in the repo, such as a tool's check mode, is allowed.`;
 
 const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
@@ -2993,7 +3003,7 @@ function parkWhat(p, { escalated, userOnly, kind, haltText, closingRecorded, las
   const question = `the latest \`## Question: ${p.id} r<n>, launch ${LAUNCH_N}\` entry in ${questionFile(p.id)}, copied verbatim`;
   if (userOnly && kind === 'needs-user') return question;
   if (escalated) return `the line "Halted: ${parkReason(kind, p.id)}.", ${kind === 'plan-unreadable' ? `then the cause: run ${quotedCommands(p)} yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, ` : ''}then this halt reason, copied verbatim: ${haltText}${lastReviewPath ? `, then every finding and gap in ${lastReviewPath}, copied verbatim` : ''}${userOnly ? `, then ${question}` : ''}`;
-  return `the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of ${lastReviewPath}, then every other finding and gap in it, each copied verbatim${closingRecordNote(p, closingRecorded)}`;
+  return `the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of ${lastReviewPath}, then each gap under its "## Not blocking gaps" heading, each copied verbatim${closingRecordNote(p, closingRecorded)}`;
 }
 
 // A park entry is built in fix mode, whose one gate is green (MODE_GATES.fix). A red-baseline block's tests

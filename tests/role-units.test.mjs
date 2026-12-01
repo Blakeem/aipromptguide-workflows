@@ -777,7 +777,7 @@ const PLAN_ACCEPTANCE_INPUT = {
   STEP8_GAP_NOTE: (round, pulledNone) => ` STEP8-GAP r${round} ${pulledNone}`, NO_OP_GAPS: (round) => ` NO-OP-GAPS r${round}`,
   NO_OP_COMMIT: ' NO-OP-COMMIT', commitStep: (p, round) => `\nCOMMIT-STEP ${p.id} r${round}`,
   pulledAcceptance: (p, round, reported, none = false) => `PULLED-ACCEPTANCE ${p.id} r${round} ${reported.join(' ')} ${none}`,
-  PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round) => `REVIEW-STATUS r${round}`,
+  PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round, riskRounds) => `REVIEW-STATUS r${round} ${riskRounds.join(',')}`,
   ACCEPTANCE_CHECK_RULE: 'ACCEPTANCE-CHECK-RULE',
 };
 const PLAN_ACCEPTANCE_CASES = ['feature', 'section'].flatMap((mode) => [2, PLAN_ACCEPTANCE_INPUT.CLOSING_ROUND].flatMap((round) => [

@@ -120,7 +120,7 @@ const DETERMINATION_REPLACE_NOTE = 'The file exists before you write it only whe
 // checked yet, and the locator is what it checks each one against.
 const ledgerLine = (round, writer) => `r${round} ${writer} — <candidate> — FAILS|UNPROVEN <criterion> — <≤15-word why> — <source and locator>`;
 const newLines = (round, since) => (since >= round ? `\`r${round} inv\`` : `\`r<K> inv\` for K from ${since} to ${round}`);
-const NEAR_MISS_RULE = 'A candidate that fails EXACTLY ONE criterion is a NEAR MISS: write `NEAR-MISS: ` in front of its <candidate>';
+const NEAR_MISS_RULE = 'Write `NEAR-MISS: ` in front of the <candidate> of a NEAR MISS';
 // The investigator writes NEAR MISSES and the critic corrects it, so both read one rule. A FLAG line and a
 // re-proposal leave a candidate's latest FAILS or UNPROVEN line as the one that decides.
 const NEAR_MISSES_SET = 'every candidate whose latest FAILS or UNPROVEN ledger line carries `NEAR-MISS:` and that ANSWER does not link';
@@ -136,7 +136,7 @@ on is UNPROVEN.\n` : ''}EVERY criterion is PASS/FAIL. A candidate that misses ON
 "close enough". Every claim that a criterion is met carries a CITATION: the source plus the exact
 passage/locator that supports it. An uncited claim is not evidence. A criterion no checked source settles
 either way is UNPROVEN, not failed: its ledger line reads \`UNPROVEN\` in place of \`FAILS\`, and its locator
-names the sources checked that leave it unsettled and the source that would settle it. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.`;
+names the sources checked that leave it unsettled and the source that would settle it. A NEAR MISS is a candidate that fails exactly one criterion. For the NEAR-MISS marker, an UNPROVEN criterion counts as a failed one.`;
 
 // =============================================================================
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.

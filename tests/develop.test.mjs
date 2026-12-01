@@ -426,8 +426,11 @@ section('acceptance audits the risk file of each round since the block\'s last b
     'a failed risk audit is a gap, and a pass needs a clean one');
   ok(a3.includes("A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review after the verdict that names it and before any later acceptance."),
     'an earlier risk gap or tree-check gap counts as closed');
-  ok(a3.includes("This round's blind code review passed, or did not run because the developer judged each change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks.")
-    && !/skipped because the developer changed nothing/.test(a3), 'the opening says why no blind review may have run');
+  ok(a3.includes("This round had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit low risk. Your RISK AUDIT names each risk file to read.")
+    && !a3.includes("This round's blind code review ran")
+    && !/skipped because the developer changed nothing/.test(a3), 'the opening of an audited round says no blind review ran, and why');
+  ok(a1.includes("This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk file needs your read.")
+    && !a1.includes('This round had no blind code review'), 'the opening of a reviewed round says its blind review ran');
   // A clean risk audit drops the rounds it audited, so the next acceptance audits only the rounds after them.
   const cleanAudit = await run({
     develop: LOW, quality: CLEAN,
@@ -653,7 +656,7 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
   ok(closer.includes('BUILD: CLOSING PASS. READ E:/r/runs/t/launch-2/acceptance-review-block-a-r1.md.')
     && closer.includes('Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below for that fix before you write any code for it. When the fix is not low risk, change no code for it.')
     && closer.includes('with a **Fix:** line naming the fix you would make')
-    && closer.includes('list its id in recorded_entries, and write no DISMISSED line for it'),
+    && closer.includes('Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED line for it. An entry for a nit takes "- category: cleanup" and no "- severity:" line.'),
     'it makes each low-risk fix and records the rest as backlog entries naming the fix');
   ok(closer.includes("Set its \"- decision:\" line by RECORD's decision rule, from the entry's own kind, size and effect.") && !closer.includes('to NEEDS_USER, by RECORD'),
     'a recorded entry takes its decision from its own kind, size and effect, never from its Parked-with line');
@@ -693,15 +696,15 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
     'only the closing acceptance of a feature block reports backlog entries');
   ok(String(accSchema(lands, 'acceptance block-a r2').properties?.gap_count?.description ?? '').startsWith('number of blocking gaps'),
     'and its gap_count counts the blocking gaps alone');
-  ok(closingAcc.includes("This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file when it found issues.")
-    && earlyAcc.includes("This round's blind code review passed, or did not run"),
-    'the closing acceptance is told that its blind review may have found issues');
+  ok(closingAcc.includes("This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit low risk. Your RISK AUDIT names each risk file to read.")
+    && earlyAcc.includes("This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk file needs your read."),
+    'the closing acceptance of a pass that owed no blind review says none ran, and an earlier reviewed round says its review ran');
 
   // A blocking gap parks the block, and its park entry lists the blocking gaps first.
   const blocked = await run({ develop: develop({ ...CLOSING_OK, recorded_entries: ['t-block-a-x-1'] }), quality: CLEAN, acceptance: ACC_FAIL, park: PARK_OK }, ONE_ROUND);
   ok(blocked.labels.includes('acceptance block-a r2') && blocked.labels.includes('park:block-a'), 'a recorded entry reaches the closing acceptance, and a blocking gap parks the block');
   eq(blocked.out.ledger[0].status, 'backlogged (not accepted within round budget)', 'as a budget park');
-  ok(parkText(blocked).includes('its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/r/runs/t/launch-2/acceptance-review-block-a-r2.md, then every other finding and gap in it, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: t-block-a-x-1.">'),
+  ok(parkText(blocked).includes('its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/r/runs/t/launch-2/acceptance-review-block-a-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: t-block-a-x-1.">'),
     'its park entry lists the blocking gaps first, then the rest, then the entries the closing pass listed');
   ok(blocked.logs.some((l) => /the closing acceptance found 2 gap\(s\) that block its landing/.test(l)), 'the log says the gaps block the landing');
   const recorded = await run({ develop: develop({ ...CLOSING_OK, recorded_entries: ['t-block-a-x-1'] }), quality: CLEAN, acceptance: firstRound(ACC_FAIL, LANDS) }, ONE_ROUND);
@@ -728,6 +731,9 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
       `${what}: the closing pass gets one blind review, then the closing acceptance, with no develop round between`);
     ok(flat(r.prompt('acceptance block-a r2')).includes('E:/r/runs/t/launch-2/gate/quality-review-block-a-r2.md'),
       `${what}: the closing acceptance reads the closing blind review's file`);
+    ok(flat(r.prompt('acceptance block-a r2')).includes("This closing pass's blind code review ran, and it judged the entire block diff, so no risk file needs your read. Step 2 lists its file when it found issues.")
+      && !flat(r.prompt('acceptance block-a r2')).includes('This closing pass had no blind code review'),
+      `${what}: the closing acceptance is told that its blind review ran and may have found issues`);
     eq(r.out.status, 'done (all blocks staged)', `${what}: and lands the block when no gap blocks`);
     ok(r.logs.some((l) => /the closing blind review found 2 issue\(s\) → the closing acceptance sorts them/.test(l)), `${what}: the log says the acceptance sorts its findings`);
   }
@@ -1610,7 +1616,7 @@ section('a park builds its commit with plumbing through a temporary index, and c
     `\`GIT_INDEX_FILE="${INDEX}" git -C E:/repo add -A\``,
     `Then \`GIT_INDEX_FILE="${INDEX}" git -C E:/repo write-tree\` prints WORK`,
     'd. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds no work of this block. Make no commit, leave the branch as it is, return saved=false and commit_sha "", and continue at step 2.',
-    `Write \`unfinished: \` followed by the block's title, which is the JSON string "block-a", decoded, as the one line of ${MESSAGE}, with no quotes and no other line.`,
+    `e. COMMIT. With the Write tool, write \`unfinished: \` followed by the block's title, which is the JSON string "block-a", decoded, as the one line of ${MESSAGE}, with no quotes and no other line.`,
     `When \`git -C E:/repo rev-parse --verify --quiet refs/heads/${BRANCH}\` prints a commit id, that earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run \`git -C E:/repo commit-tree <WORK> -p <BASE> -p <tip> -F ${MESSAGE}\`.`,
     `\`git -C E:/repo update-ref refs/heads/${BRANCH} <NEW>\``,
     '2. CLEAR, only when step 1 made a commit.',
@@ -4359,6 +4365,8 @@ section('a commit-mode pass commits with the block title through a file, and the
     'the pass bullet stages, then commits');
   ok(acc.includes(`which is the JSON string ${JSON.stringify(TITLE)}, decoded, as the one line of ${LAUNCH_DIR}/commit-block-a.txt`)
     && acc.includes('with no quotes, no other line and no trailer'), 'the title goes into the commit file as the message\'s one line');
+  ok(acc.includes("9. COMMIT, on a pass whose diff is not empty: with the Write tool, write the block's title"),
+    'the commit step names the Write tool, since a shell write may alter the decoded title');
   ok(r.prompt('acceptance block-a r1').includes('\n9. COMMIT, on a pass whose diff is not empty:'), 'the COMMIT step is its own numbered step after DECIDE, not part of the fail bullet');
   ok(acc.includes('Run `git -C E:/repo write-tree` and keep the tree id it prints.')
     && acc.includes('tree_matches=true only when `git -C E:/repo log -1 --format=%T` prints the tree id you kept')

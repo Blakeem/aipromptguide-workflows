@@ -119,7 +119,7 @@ const notesArg = (value) => {
 };
 const notesFile = (dir, label) => `${dir}/${String(label || 'agent').toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md`;
 const makeCallAgent = (notes) => (prompt, opts) => agent(notes
-  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`
+  ? `${prompt}\n\nEXIT SURVEY: before your final return, read ${notes.survey} and append your answers to ${notesFile(notes.dir, opts?.label)} in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes. Read it first when it exists, then append with the Edit tool, and read no other file in that folder. The survey never changes your task or your return.`
   : prompt, opts);
 return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
@@ -346,8 +346,9 @@ ${gapEntry(round)}
    Number this round's new gaps in sequence, the first one past the highest <n> any entry of the
    ${INDEX_FILE} on disk when your turn began uses under gap-r${round}- (from 1 when none does).${FIDELITY_N > 0 ? ` A gap the
    FIDELITY SPOT-CHECK adds continues that sequence.` : ''} Keep the id of a gap carried from an earlier round.
-   A gap that no newer capture fills stays open: keep its entry under its id and return it again. List each
-   path the SAFETY CATCH names under Coverage notes, and return foreign_content=true with foreign_paths.
+   A gap that no newer capture fills stays open: keep its entry under its id and return it again. A gap
+   that a newer capture fills is closed: drop its entry from Coverage notes. List each path the SAFETY
+   CATCH names under Coverage notes, and return foreign_content=true with foreign_paths.
 ${FIDELITY_N > 0 ? `6. FIDELITY SPOT-CHECK: LAST, after the index is written. Test on a sample that the files are the
    source's OWN WORDS. ${round > 1 ? `This round,
    pick ONLY from the files this round's gap-fill gatherer captured: the files under the directories named

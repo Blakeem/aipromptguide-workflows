@@ -8,99 +8,99 @@ this file is stale.
 |---|---|---|---|---|
 | develop | 1 | 1 | 36278 | every block accepts first time |
 | quality | 1 | 1 | 8974 | every block accepts first time |
-| acceptance | 1 | 1 | 14542 | every block accepts first time |
+| acceptance | 1 | 1 | 14470 | every block accepts first time |
 | develop | 2 | 1 | 36703 | every block accepts first time |
-| acceptance | 2 | 2 | 14730 | every block accepts first time |
+| acceptance | 2 | 2 | 14658 | every block accepts first time |
 | final-sweep | 1 | 1 | 5471 | every block accepts first time |
 | develop | 3 | 2 | 39871 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 16043 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 15971 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
 | develop | 4 | 3 | 34720 | quality flags the first round |
-| acceptance | 4 | 1 | 14550 | quality flags the first round |
+| acceptance | 4 | 1 | 14478 | quality flags the first round |
 | develop | 5 | 3 | 35090 | quality flags the first round |
-| acceptance | 5 | 2 | 14738 | quality flags the first round |
+| acceptance | 5 | 2 | 14666 | quality flags the first round |
 | develop | 6 | 3 | 34716 | acceptance finds gaps, then passes |
-| acceptance | 6 | 1 | 14548 | acceptance finds gaps, then passes |
+| acceptance | 6 | 1 | 14476 | acceptance finds gaps, then passes |
 | develop | 7 | 3 | 35086 | acceptance finds gaps, then passes |
-| acceptance | 7 | 2 | 14736 | acceptance finds gaps, then passes |
-| acceptance | 8 | 1 | 19915 | a later round is judged low risk |
-| acceptance | 9 | 2 | 20103 | a later round is judged low risk |
+| acceptance | 7 | 2 | 14664 | acceptance finds gaps, then passes |
+| acceptance | 8 | 1 | 19912 | a later round is judged low risk |
+| acceptance | 9 | 2 | 20100 | a later round is judged low risk |
 | quality | 2 | 1 | 9921 | the developer declines a finding |
-| acceptance | 10 | 1 | 16410 | the developer declines a finding |
+| acceptance | 10 | 1 | 16338 | the developer declines a finding |
 | develop | 8 | 3 | 33339 | the gate never goes green |
-| develop-closing | 1 | 1 | 34961 | the gate never goes green |
+| develop-closing | 1 | 1 | 34974 | the gate never goes green |
 | quality | 3 | 1 | 9034 | the gate never goes green |
-| acceptance | 11 | 4 | 17821 | the gate never goes green |
-| park | 1 | 1 | 10864 | the gate never goes green |
+| acceptance | 11 | 4 | 17704 | the gate never goes green |
+| park | 1 | 1 | 10901 | the gate never goes green |
 | develop | 9 | 3 | 33764 | the gate never goes green |
-| develop-closing | 2 | 1 | 35331 | the gate never goes green |
-| acceptance | 12 | 5 | 18009 | the gate never goes green |
-| acceptance | 13 | 1 | 14612 | a parked block, and the run carries on |
-| acceptance | 14 | 1 | 14676 | a parked block, and the run carries on |
-| acceptance | 15 | 1 | 14740 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 36173 | a parked block, and the run carries on |
-| acceptance | 16 | 4 | 23448 | a parked block, and the run carries on |
+| develop-closing | 2 | 1 | 35344 | the gate never goes green |
+| acceptance | 12 | 5 | 17892 | the gate never goes green |
+| acceptance | 13 | 1 | 14540 | a parked block, and the run carries on |
+| acceptance | 14 | 1 | 14604 | a parked block, and the run carries on |
+| acceptance | 15 | 1 | 14668 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 36186 | a parked block, and the run carries on |
+| acceptance | 16 | 4 | 23374 | a parked block, and the run carries on |
 | develop | 10 | 1 | 36260 | an ordered run stops at a parked block |
-| acceptance | 17 | 1 | 14536 | an ordered run stops at a parked block |
+| acceptance | 17 | 1 | 14464 | an ordered run stops at a parked block |
 | develop | 11 | 3 | 34698 | an ordered run stops at a parked block |
-| acceptance | 18 | 1 | 14542 | an ordered run stops at a parked block |
-| acceptance | 19 | 1 | 14606 | an ordered run stops at a parked block |
-| acceptance | 20 | 1 | 14670 | an ordered run stops at a parked block |
-| acceptance | 21 | 1 | 14734 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 36155 | an ordered run stops at a parked block |
-| acceptance | 22 | 4 | 23442 | an ordered run stops at a parked block |
-| park | 2 | 1 | 10876 | an ordered run stops at a parked block |
+| acceptance | 18 | 1 | 14470 | an ordered run stops at a parked block |
+| acceptance | 19 | 1 | 14534 | an ordered run stops at a parked block |
+| acceptance | 20 | 1 | 14598 | an ordered run stops at a parked block |
+| acceptance | 21 | 1 | 14662 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 36168 | an ordered run stops at a parked block |
+| acceptance | 22 | 4 | 23368 | an ordered run stops at a parked block |
+| park | 2 | 1 | 10913 | an ordered run stops at a parked block |
 | develop | 12 | 4 | 45831 | a fix block closes its issues |
-| acceptance | 23 | 6 | 23399 | a fix block closes its issues |
+| acceptance | 23 | 6 | 23327 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
 | develop | 13 | 5 | 49323 | a fix block closes its issues under the proactive policy |
-| acceptance | 24 | 7 | 24924 | a fix block closes its issues under the proactive policy |
+| acceptance | 24 | 7 | 24852 | a fix block closes its issues under the proactive policy |
 | develop | 14 | 4 | 39468 | a fix block that continues no park closes its issues |
-| acceptance | 25 | 6 | 20455 | a fix block that continues no park closes its issues |
+| acceptance | 25 | 6 | 20383 | a fix block that continues no park closes its issues |
 | develop | 15 | 5 | 45986 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 26 | 7 | 23999 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 27 | 7 | 20739 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 28 | 7 | 24938 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 26 | 7 | 23927 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 27 | 7 | 20667 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 28 | 7 | 24866 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 16 | 6 | 39559 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 29 | 7 | 24746 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 29 | 7 | 24674 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 17 | 4 | 46227 | a pass of two fix blocks closes its issues |
-| acceptance | 30 | 6 | 23691 | a pass of two fix blocks closes its issues |
+| acceptance | 30 | 6 | 23619 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
-| acceptance | 31 | 6 | 23398 | every issue is already fixed |
+| acceptance | 31 | 6 | 23326 | every issue is already fixed |
 | develop | 18 | 4 | 45813 | an ordered run stops on a fix block that closes nothing |
-| park | 3 | 1 | 11188 | passed with a regression, not staged |
-| park | 4 | 1 | 10625 | acceptance stages a rejected block |
-| park | 5 | 1 | 11032 | the quality reviewer fails a block without its file |
-| park | 6 | 1 | 11032 | acceptance fails a block without its file |
-| park | 7 | 1 | 10961 | the developer staged its own work |
-| park | 8 | 1 | 11031 | the index changed outside acceptance |
-| park | 9 | 1 | 11328 | developer never got its block |
-| park | 10 | 1 | 10599 | acceptance never got its block |
-| park | 11 | 1 | 11201 | the developer dies |
-| park | 12 | 1 | 10581 | the quality reviewer dies |
-| park | 13 | 1 | 10959 | the acceptance verifier dies |
-| park | 14 | 1 | 10723 | developer escalates |
-| park | 15 | 1 | 10713 | developer escalates in an ordered run |
-| acceptance | 32 | 6 | 25852 | log line cap before the sweep |
-| acceptance | 33 | 4 | 23192 | a closing acceptance lands the block |
-| develop-closing | 5 | 1 | 36543 | a closing acceptance lands the block |
-| acceptance | 34 | 5 | 23380 | a closing acceptance lands the block |
-| acceptance | 35 | 4 | 17893 | a closing pass gets a blind review |
-| acceptance | 36 | 5 | 18081 | a closing pass gets a blind review |
-| acceptance | 37 | 4 | 23485 | a closing acceptance finds a blocking gap |
-| park | 16 | 1 | 11014 | a closing acceptance finds a blocking gap |
-| acceptance | 38 | 5 | 23673 | a closing acceptance finds a blocking gap |
-| park | 17 | 1 | 11014 | a closing acceptance finds a blocking gap |
+| park | 3 | 1 | 11209 | passed with a regression, not staged |
+| park | 4 | 1 | 10646 | acceptance stages a rejected block |
+| park | 5 | 1 | 11053 | the quality reviewer fails a block without its file |
+| park | 6 | 1 | 11053 | acceptance fails a block without its file |
+| park | 7 | 1 | 10982 | the developer staged its own work |
+| park | 8 | 1 | 11052 | the index changed outside acceptance |
+| park | 9 | 1 | 11349 | developer never got its block |
+| park | 10 | 1 | 10620 | acceptance never got its block |
+| park | 11 | 1 | 11222 | the developer dies |
+| park | 12 | 1 | 10602 | the quality reviewer dies |
+| park | 13 | 1 | 10980 | the acceptance verifier dies |
+| park | 14 | 1 | 10744 | developer escalates |
+| park | 15 | 1 | 10734 | developer escalates in an ordered run |
+| acceptance | 32 | 6 | 25780 | log line cap before the sweep |
+| acceptance | 33 | 4 | 23118 | a closing acceptance lands the block |
+| develop-closing | 5 | 1 | 36556 | a closing acceptance lands the block |
+| acceptance | 34 | 5 | 23306 | a closing acceptance lands the block |
+| acceptance | 35 | 4 | 17776 | a closing pass gets a blind review |
+| acceptance | 36 | 5 | 17964 | a closing pass gets a blind review |
+| acceptance | 37 | 4 | 23411 | a closing acceptance finds a blocking gap |
+| park | 16 | 1 | 11051 | a closing acceptance finds a blocking gap |
+| acceptance | 38 | 5 | 23599 | a closing acceptance finds a blocking gap |
+| park | 17 | 1 | 11051 | a closing acceptance finds a blocking gap |
 | develop | 19 | 7 | 36449 | every block commits first time |
 | quality | 4 | 1 | 8980 | every block commits first time |
-| acceptance | 39 | 8 | 16175 | every block commits first time |
+| acceptance | 39 | 8 | 16124 | every block commits first time |
 | develop | 20 | 7 | 36874 | every block commits first time |
-| acceptance | 40 | 9 | 16363 | every block commits first time |
+| acceptance | 40 | 9 | 16312 | every block commits first time |
 | final-sweep | 5 | 1 | 5783 | every block commits first time |
 | develop | 21 | 8 | 46033 | a fix block commits |
-| acceptance | 41 | 10 | 25249 | a fix block commits |
+| acceptance | 41 | 10 | 25198 | a fix block commits |
 | final-sweep | 6 | 1 | 5690 | a fix block commits |
-| park | 18 | 1 | 10631 | acceptance commits a rejected block |
+| park | 18 | 1 | 10652 | acceptance commits a rejected block |
 
 ## develop · variant 1 · schema 1
 
@@ -688,8 +688,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -1341,8 +1341,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -2127,8 +2127,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -2848,8 +2848,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -3459,8 +3459,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -4068,8 +4068,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -4679,8 +4679,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -4889,8 +4889,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -5129,8 +5129,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This round had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -5518,8 +5518,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -6209,8 +6209,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
-   An entry for a nit takes "- category: cleanup" and no "- severity:" line. Count it in
-   backlog_entries, list its id in recorded_entries, and write no DISMISSED line for it. When the dedup
+   Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
+   line for it. An entry for a nit takes "- category: cleanup" and no "- severity:" line. When the dedup
    forbids the append, list the id of the entry that holds the item in recorded_entries instead. Make
    every other fix, and make no change that is not one of these fixes. Every later phase works only
    on them.
@@ -6703,9 +6703,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This closing pass's blind code review ran, and it judged the entire block diff, so no risk file needs
+your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -6979,7 +6978,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -7004,7 +7003,7 @@ PROCEDURE:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then every other finding and gap in it, each copied verbatim> and its **Fix:** placeholder with this text:
+   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim> and its **Fix:** placeholder with this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
@@ -7534,8 +7533,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    After that line, add the line "**Parked with:** block block-b. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
-   An entry for a nit takes "- category: cleanup" and no "- severity:" line. Count it in
-   backlog_entries, list its id in recorded_entries, and write no DISMISSED line for it. When the dedup
+   Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
+   line for it. An entry for a nit takes "- category: cleanup" and no "- severity:" line. When the dedup
    forbids the append, list the id of the entry that holds the item in recorded_entries instead. Make
    every other fix, and make no change that is not one of these fixes. Every later phase works only
    on them.
@@ -7893,9 +7892,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This closing pass's blind code review ran, and it judged the entire block diff, so no risk file needs
+your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -8132,8 +8130,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -8341,8 +8339,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -8551,8 +8549,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -8828,8 +8826,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
-   An entry for a nit takes "- category: cleanup" and no "- severity:" line. Count it in
-   backlog_entries, list its id in recorded_entries, and write no DISMISSED line for it. When the dedup
+   Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
+   line for it. An entry for a nit takes "- category: cleanup" and no "- severity:" line. When the dedup
    forbids the append, list the id of the entry that holds the item in recorded_entries instead. Make
    every other fix, and make no change that is not one of these fixes. Every later phase works only
    on them.
@@ -9184,9 +9182,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -9898,8 +9895,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -10505,8 +10502,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -10713,8 +10710,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -10922,8 +10919,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -11132,8 +11129,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -11409,8 +11406,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
-   An entry for a nit takes "- category: cleanup" and no "- severity:" line. Count it in
-   backlog_entries, list its id in recorded_entries, and write no DISMISSED line for it. When the dedup
+   Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
+   line for it. An entry for a nit takes "- category: cleanup" and no "- severity:" line. When the dedup
    forbids the append, list the id of the entry that holds the item in recorded_entries instead. Make
    every other fix, and make no change that is not one of these fixes. Every later phase works only
    on them.
@@ -11765,9 +11762,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -12077,7 +12073,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -12102,7 +12098,7 @@ PROCEDURE:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then every other finding and gap in it, each copied verbatim> and its **Fix:** placeholder with this text:
+   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim> and its **Fix:** placeholder with this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
@@ -12707,8 +12703,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -13689,8 +13685,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -14524,8 +14520,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -15373,8 +15369,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -15704,8 +15700,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -16007,8 +16003,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -16835,8 +16831,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -17722,8 +17718,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of each command below, one block per command:
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of each command below, one block per command:
   node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/one.md' 'block-c'
   node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/two.md' 'block-d'
 Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
@@ -18108,8 +18104,8 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -18994,7 +18990,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19119,7 +19115,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19244,7 +19240,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19369,7 +19365,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19494,7 +19490,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19619,7 +19615,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19744,7 +19740,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19873,7 +19869,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -19998,7 +19994,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -20127,7 +20123,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -20252,7 +20248,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -20377,7 +20373,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -20506,7 +20502,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -20596,8 +20592,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -21097,9 +21093,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -21433,8 +21428,8 @@ Use the tools you have, such as web search or a browser, to check how something 
    After that line, add the line "**Parked with:** block block-b. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
-   An entry for a nit takes "- category: cleanup" and no "- severity:" line. Count it in
-   backlog_entries, list its id in recorded_entries, and write no DISMISSED line for it. When the dedup
+   Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
+   line for it. An entry for a nit takes "- category: cleanup" and no "- severity:" line. When the dedup
    forbids the append, list the id of the entry that holds the item in recorded_entries instead. Make
    every other fix, and make no change that is not one of these fixes. Every later phase works only
    on them.
@@ -21792,9 +21787,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -22063,9 +22057,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This closing pass's blind code review ran, and it judged the entire block diff, so no risk file needs
+your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -22301,9 +22294,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This closing pass's blind code review ran, and it judged the entire block diff, so no risk file needs
+your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -22541,9 +22533,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -22853,7 +22844,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -22878,7 +22869,7 @@ PROCEDURE:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md, then every other finding and gap in it, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** placeholder with this text:
+   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** placeholder with this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
@@ -22939,9 +22930,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This closing pass's blind code review ran when the block's changes owed one, and step 2 lists its file
-when it found issues. When none ran, the developer judged each change since the block's last blind review or last clean risk audit
-low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -23253,7 +23243,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-b", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-b.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-b-7d7451b3` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
@@ -23278,7 +23268,7 @@ PROCEDURE:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-b-7d7451b3^1 aipg-unfinished/flow-block-b-7d7451b3` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-b-7d7451b3' --origin 'E:/flow/plans/bus.md#block-b'
    Its --decision value follows the decision sentence at the end of this step.
    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-b-r2.md, then every other finding and gap in it, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** placeholder with this text:
+   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-b-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** placeholder with this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
@@ -23924,8 +23914,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -24049,7 +24039,7 @@ PROCEDURE:
      already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
      (nothing to add). Say so in your file. Make no commit, and return committed=true, commit_sha "", commit_subject "", tree_matches=true and tree_clean as step 9 says.
    • Otherwise → return pass=false (do NOT stage or commit, and return committed=false and commit_sha ""); the gaps you wrote drive the next develop round.
-9. COMMIT, on a pass whose diff is not empty: write the block's title, which is the JSON string
+9. COMMIT, on a pass whose diff is not empty: with the Write tool, write the block's title, which is the JSON string
    "block-a", decoded, as the one line of E:/flow/runs/flow/launch-1/commit-block-a.txt (create E:/flow/runs/flow/launch-1/
    if needed), with no quotes, no other line and no trailer. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. Run `git -C E:/repo write-tree` and keep the
    tree id it prints. Run `git -C E:/repo commit -F E:/flow/runs/flow/launch-1/commit-block-a.txt`.
@@ -24620,8 +24610,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -24747,7 +24737,7 @@ PROCEDURE:
      already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
      (nothing to add). Say so in your file. Make no commit, and return committed=true, commit_sha "", commit_subject "", tree_matches=true and tree_clean as step 9 says.
    • Otherwise → return pass=false (do NOT stage or commit, and return committed=false and commit_sha ""); the gaps you wrote drive the next develop round.
-9. COMMIT, on a pass whose diff is not empty: write the block's title, which is the JSON string
+9. COMMIT, on a pass whose diff is not empty: with the Write tool, write the block's title, which is the JSON string
    "block-b", decoded, as the one line of E:/flow/runs/flow/launch-1/commit-block-b.txt (create E:/flow/runs/flow/launch-1/
    if needed), with no quotes, no other line and no trailer. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. Run `git -C E:/repo write-tree` and keep the
    tree id it prints. Run `git -C E:/repo commit -F E:/flow/runs/flow/launch-1/commit-block-b.txt`.
@@ -25497,8 +25487,8 @@ Return ONLY the decision fields via the schema (no prose report).
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-This round's blind code review passed, or did not run because the developer judged each
-change since the block's last blind review or last clean risk audit low risk, which your RISK AUDIT checks. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
 the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
@@ -25680,7 +25670,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
      a change, so the unstaged diff MUST be empty. Any change there fails acceptance: name the files in your
      file and return pass=false.
    • Otherwise → return pass=false (do NOT stage or commit, and return committed=false and commit_sha ""); the gaps you wrote drive the next develop round.
-9. COMMIT, on a pass whose diff is not empty: write the block's title, which is the JSON string
+9. COMMIT, on a pass whose diff is not empty: with the Write tool, write the block's title, which is the JSON string
    "block-c", decoded, as the one line of E:/flow/runs/flow/launch-1/commit-block-c.txt (create E:/flow/runs/flow/launch-1/
    if needed), with no quotes, no other line and no trailer. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. Run `git -C E:/repo write-tree` and keep the
    tree id it prints. Run `git -C E:/repo commit -F E:/flow/runs/flow/launch-1/commit-block-c.txt`.
@@ -25954,7 +25944,7 @@ PROCEDURE:
    d. TREE CHECK. When WORK is the tree that `git -C E:/repo rev-parse <BASE>^{tree}` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
-   e. COMMIT. Write `unfinished: ` followed by the block's title, which is the JSON string
+   e. COMMIT. With the Write tool, write `unfinished: ` followed by the block's title, which is the JSON string
       "block-a", decoded, as the one line of E:/flow/runs/flow/scratch/park-block-a.msg, with no quotes and no other line.
       The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. When `git -C E:/repo rev-parse --verify --quiet refs/heads/aipg-unfinished/flow-block-a-d48cf78a` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run

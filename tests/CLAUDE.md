@@ -246,9 +246,11 @@ against (halt); an unreachable feature does not (flag).
   imports for the schema of its first agent. The role input check of
   `static.test.mjs` covers each exported function of a role unit under `workflows/*/src/roles/` that is a
   prompt builder, a function whose name ends in `Prompt`, or that takes an object destructure as its first
-  parameter, a schema builder included. It fails when that parameter is no flat destructure of names, when
-  an entry's object literal lacks a name the function destructures, or when the function takes an export of
-  `workflows/shared/bus/file-transport.mjs` in its record. The check reads each entry from `dwfb.config.mjs`.
+  parameter, a schema builder included. For each such function, it fails when that parameter is no flat
+  destructure of names, when the entry holds no call of the function or a call passes no object literal as its
+  first argument, when an entry's object literal lacks a name the function destructures, or when the function
+  takes an export of `workflows/shared/bus/file-transport.mjs` in its record. The check reads each entry from
+  `dwfb.config.mjs`.
 - **WHY comments.** A one or two line comment stating a constraint the code cannot show is the house
   style. A long one, a history note or a restated guide is a #13 finding, not a defect: it belongs to an
   enhance conciseness pass, never to debug.

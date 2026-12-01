@@ -263,11 +263,13 @@ section('the critic judges text the block tells the developer to write as output
   ok(textIsOutput > p.indexOf('2. A WRONG PRESCRIPTION:')
     && textIsOutput < p.indexOf('3. A BAD PRACTICE BY PRESCRIPTION:'),
     'a false sentence the block prescribes is a wrong prescription, stated as class 2\'s continuation');
-  const gradeRules = p.slice(p.indexOf('Three rules settle the grade'), p.indexOf('Gaps graded'));
+  const gradeRules = p.slice(p.indexOf('These rules settle the grade'), p.indexOf('Gaps graded'));
   ok(gradeRules.includes('When an earlier block\'s steps make an existing sentence false and a LATER block rewrites it, that is a DEPENDENCY-ORDERING ERROR graded major, since the earlier block\'s acceptance counts the sentence before the later block runs.'),
     'a stale sentence a later block rewrites is a major ordering error, so the default floor cannot hide it');
   ok(!p.includes('OMISSION graded minor'), 'a stale sentence the block leaves unchanged is no longer a graded omission');
-  ok(!p.includes('Four rules settle the grade'), 'no line still counts four grade rules');
+  ok(!/(Three|Four) rules settle the grade/.test(p), 'no line counts the grade rules');
+  ok(gradeRules.includes('A contradiction is on what to build only when a developer who builds from the text would build other code. A wrong count, line or location in a repo-state, baseline or evidence section that no build step reads is minor.'),
+    'a wrong fact that no build step reads is minor, by a grade rule');
 }
 
 section('the critic grades by impact on accepted input, never by fix size');

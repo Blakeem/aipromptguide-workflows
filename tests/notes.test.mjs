@@ -17,7 +17,7 @@ import auditDefectsFlow from '../tools/flows/audit-defects.flow.mjs';
 const FLOWS = [developFlow, refineFlow, auditDefectsFlow, auditEnhancementsFlow, decideFlow, docsFlow, brainstormFlow, investigateFlow];
 // Backslashes and a trailing slash, so each engine's normalization is exercised.
 const NOTES = { dir: 'E:\\state\\notes\\', survey: 'E:\\aipg\\tools\\EXIT-SURVEY.md' };
-const noteFor = (label) => `\n\nEXIT SURVEY: before your final return, read E:/aipg/tools/EXIT-SURVEY.md and append your answers to E:/state/notes/${label.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes, and you read no other file in that folder. The survey never changes your task or your return.`;
+const noteFor = (label) => `\n\nEXIT SURVEY: before your final return, read E:/aipg/tools/EXIT-SURVEY.md and append your answers to E:/state/notes/${label.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.md in the format it names, creating the folder if needed. That file is the one write allowed beyond your task's own writes. Read it first when it exists, then append with the Edit tool, and read no other file in that folder. The survey never changes your task or your return.`;
 const runnable = (flow) => flow.scenarios.filter((s) => s.respond && s.args && typeof s.args === 'object');
 
 section('every flow table drives each engine');

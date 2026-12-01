@@ -8,9 +8,9 @@ this file is stale.
 |---|---|---|---|---|
 | find | 1 | 1 | 6219 | two lenses propose |
 | find | 2 | 1 | 6255 | two lenses propose |
-| verify | 1 | 1 | 9267 | two lenses propose |
+| verify | 1 | 1 | 9331 | two lenses propose |
 | find | 3 | 1 | 6684 | a lens id past 60 characters |
-| verify | 2 | 1 | 9249 | a lens id past 60 characters |
+| verify | 2 | 1 | 9313 | a lens id past 60 characters |
 
 ## find · variant 1 · schema 1
 
@@ -406,11 +406,11 @@ has a block:)
 **Evidence:** <the trigger and what you confirmed: the triggering input, the probe command and its output, or the cited document>
 
 ## Rejected
-(one line each: `<title>: <why, with the file:line it rests on>`)
+(one line each: `<title>: <why, with the file:line it rests on>`. Write this section only when it has a line.)
 -----
 If NOTHING survived, write the frontmatter + heading + "No enhancements found above the
 moderate impact floor." followed by the Defects to route section when it has a block, then the
-Rejected section.
+Rejected section when it has a line.
 A question only the user can answer stays in that candidate's NEEDS_USER block in its lens's file. Its
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.
@@ -759,11 +759,11 @@ has a block:)
 **Evidence:** <the trigger and what you confirmed: the triggering input, the probe command and its output, or the cited document>
 
 ## Rejected
-(one line each: `<title>: <why, with the file:line it rests on>`)
+(one line each: `<title>: <why, with the file:line it rests on>`. Write this section only when it has a line.)
 -----
 If NOTHING survived, write the frontmatter + heading + "No enhancements found above the
 moderate impact floor." followed by the Defects to route section when it has a block, then the
-Rejected section.
+Rejected section when it has a line.
 A question only the user can answer stays in that candidate's NEEDS_USER block in its lens's file. Its
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.

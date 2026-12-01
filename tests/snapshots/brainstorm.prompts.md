@@ -6,8 +6,8 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| generate | 1 | 1 | 2166 | three lenses |
-| generate | 2 | 1 | 2182 | three lenses |
+| generate | 1 | 1 | 2270 | three lenses |
+| generate | 2 | 1 | 2286 | three lenses |
 
 ## generate · variant 1 · schema 1
 
@@ -36,7 +36,8 @@ PROCEDURE:
 3. LIST every file in E:/flow/runs/flow/launch-1/variations/minimalist/ in a final "Files in this folder" section of your entry file,
    in that file's own format: one line per file with its path relative to the folder. An interrupted
    attempt of this launch, which a replay meets, may have left files there, so mark each file you did not
-   write in this attempt "(interrupted attempt, not part of this variation)".
+   write in this attempt "(interrupted attempt, not part of this variation)". This section is the engine's,
+   so no size or line limit of the brief or of the CONSTRAINTS counts it.
 4. Do NOT review or critique your work, modify the target repo, stage, or commit. The file(s) in your
    folder are your ONLY output.
 Return the entry path + a ONE-LINE differentiator via the schema.
@@ -94,7 +95,8 @@ PROCEDURE:
 3. LIST every file in E:/flow/runs/flow/launch-1/variations/bold-editorial/ in a final "Files in this folder" section of your entry file,
    in that file's own format: one line per file with its path relative to the folder. An interrupted
    attempt of this launch, which a replay meets, may have left files there, so mark each file you did not
-   write in this attempt "(interrupted attempt, not part of this variation)".
+   write in this attempt "(interrupted attempt, not part of this variation)". This section is the engine's,
+   so no size or line limit of the brief or of the CONSTRAINTS counts it.
 4. Do NOT review or critique your work, modify the target repo, stage, or commit. The file(s) in your
    folder are your ONLY output.
 Return the entry path + a ONE-LINE differentiator via the schema.
