@@ -10,7 +10,7 @@ this file is stale.
 | gather | 2 | 1 | 2098 | two sources, one round |
 | scrub | 1 | 1 | 1416 | two sources, one round |
 | curate | 1 | 1 | 6629 | two sources, one round |
-| gather | 3 | 1 | 3045 | gap-fill round |
+| gather | 3 | 1 | 3217 | gap-fill round |
 | curate | 2 | 1 | 7268 | gap-fill round |
 | gather | 4 | 1 | 2086 | a repo source skips the scrubber |
 
@@ -356,8 +356,10 @@ HOW TO CAPTURE, BY KIND:
   - web: Fetch the OFFICIAL documentation pages for the version in scope (for an external API, its official reference), preferring primary sources over blogs/forums.
 
 PROCEDURE, for each gap:
-1. Capture from the source its entry names what its reason says is missing or wrong. Skip at capture:
-   navigation, marketing, other versions, features the brief does not touch.
+1. Capture from the source its entry names what its reason says is missing or wrong. When that source does
+   not hold it, capture it from a page of the same doc set that the source links to, and name that page as
+   the source in the file's source header. Skip at capture: navigation, marketing, other versions, features
+   the brief does not touch.
 2. Copy what you keep VERBATIM into that gap's directory (create it): one kebab-case .md file per
    page/topic, each with its source header. The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content. Replace it only when it
    starts with a source header. Otherwise leave it and write under another name.

@@ -182,6 +182,8 @@ section('the gap-fill gatherer scrubs its own captures, so no scrubber runs per 
   const g = prompt('gather:r2');
   ok(g.includes('3. SCRUB each web capture in place once it is written, under these rules:\nDELETE ONLY capture junk:'), 'the scrub rules join the gap-fill prompt');
   ok(prompt('scrub:api-reference').includes('DELETE ONLY capture junk:'), 'and the round-1 scrubber keeps them');
+  ok(g.replace(/\s+/g, ' ').includes("When that source does not hold it, capture it from a page of the same doc set that the source links to, and name that page as the source in the file's source header."),
+    'a gap may be captured from a page its named source links to, named in the source header');
 }
 
 section('a dead gap-fill gatherer records each of its gaps, and the curator still runs');
@@ -252,6 +254,8 @@ section('nextStep states the set\'s counts and leads with the foreign-content wa
   const healthy = await run({ 'gather': GATHER, 'scrub': { files_cleaned: 1 }, 'curate': CURATE });
   ok(healthy.out.nextStep.includes('Present the set (6 file(s), 0 cross-source inconsistency(ies), 0 unresolved gap(s)): read E:/r/runs/t/docs/INDEX.md'),
     `a healthy nextStep names the counts: ${healthy.out.nextStep.slice(0, 160)}`);
+  ok(healthy.out.nextStep.includes('The gap count holds only the gaps a new gather could fix, so Coverage notes may also hold a recapture or a file whose source could not be reached for its check.'),
+    'nextStep says Coverage notes may hold an unchecked recapture or file that the gap count leaves out');
 
   const FOREIGN = { ...CURATE, foreign_content: true, foreign_paths: ['E:/r/runs/t/docs/old-notes.md'] };
   const foreign = await run({ 'gather': GATHER, 'scrub': { files_cleaned: 1 }, 'curate': FOREIGN });

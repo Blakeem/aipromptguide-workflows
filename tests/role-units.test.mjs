@@ -399,7 +399,7 @@ const auditLens = (id, more = {}) => ({
 });
 const AUDIT_LENSES = { u1: [auditLens('lens1', { isSet: false })], u2: [auditLens('alpha'), auditLens('beta')], u3: [auditLens('gamma')] };
 const DEFECTS_SHARED = {
-  REVIEW_SEV_NAME: 'medium', SEVERITY_SCALE: 'SEVERITY-SCALE', ISSUES_DIR: AUDIT_ISSUES_DIR,
+  REVIEW_SEV_NAME: 'high', SEVERITY_SCALE: 'SEVERITY-SCALE', ISSUES_DIR: AUDIT_ISSUES_DIR,
   issueFile: (unitId) => formatAddress(AUDIT_ISSUES_DIR, `${unitId}.md`), findingId: (unit, n, tag = '') => `${unitSlug(unit.id)}-${tag}${n}`,
   REVIEW_ENV: 'REVIEW-ENV', POLICY_LINE: 'POLICY-LINE',
 };
@@ -470,7 +470,10 @@ section('defects-reviewer.mjs: reviewPrompt');
     'only a set lens is named');
   ok(clean.includes("File deviations from CONVENTIONS as 'convention' findings.") && !later.includes("as 'convention' findings"),
     'the convention line follows the lens categories');
-  ok(clean.includes('report ONLY medium+ production DEFECTS') && clean.includes('\n- SEVERITY-SCALE\n'), 'the floor and the scale sit in the rules');
+  ok(clean.includes('report ONLY high+ production DEFECTS') && clean.includes('\n- SEVERITY-SCALE\n'), 'the floor and the scale sit in the rules');
+  const flatClean = clean.replace(/\s+/g, ' ');
+  ok(flatClean.includes('if AND ONLY IF you find ZERO high+ findings, WRITE the file') && flatClean.includes('If you report ANY high+ finding, write NO marker'),
+    'the marker step names the floor at both of its sites');
 }
 
 section('defects-verifier.mjs: reviewVerifyPrompt');
@@ -492,7 +495,7 @@ section('defects-verifier.mjs: reviewVerifyPrompt');
   ok(single.includes(`outside the target repo and the run-state dir ${AUDIT_STATE_DIR}, and remove`), 'the probe step names the state dir');
   ok(single.includes('Before you write it, FIX-CHECK The') && single.includes('(write ROUTED-FIX-LINE)') && single.includes('**Fix:** <TEMPLATE-FIX-LINE>'),
     'the three fix texts sit at their sites');
-  ok(single.includes('grades it below medium -> REJECT') && single.includes('\nSEVERITY-SCALE\nPOLICY-LINE\nREVIEW-ENV\n'), 'the floor, the scale and the fragments reach the prompt');
+  ok(single.includes('grades it below high -> REJECT') && single.includes('\nSEVERITY-SCALE\nPOLICY-LINE\nREVIEW-ENV\n'), 'the floor, the scale and the fragments reach the prompt');
 }
 
 section('audit defects role units: schemas');
@@ -522,7 +525,7 @@ section('audit defects role units: schemas');
 const AUDIT_PROPOSALS_DIR = formatAddress(AUDIT_STATE_DIR, 'proposals');
 const AUDIT_CANDIDATES_DIR = formatAddress(`${AUDIT_STATE_DIR}/launch-2`, 'candidates');
 const ENHANCE_SHARED = {
-  MIN_IMPACT_NAME: 'moderate', numberedSteps: DEFECTS_REVIEWER_INPUT.numberedSteps, PROPOSALS_DIR: AUDIT_PROPOSALS_DIR,
+  MIN_IMPACT_NAME: 'high', numberedSteps: DEFECTS_REVIEWER_INPUT.numberedSteps, PROPOSALS_DIR: AUDIT_PROPOSALS_DIR,
   proposalFile: (lensId) => formatAddress(AUDIT_PROPOSALS_DIR, `${lensId}.md`),
   candidatesFile: (lensId) => formatAddress(AUDIT_CANDIDATES_DIR, `${lensId}.md`),
   ENHANCE_ENV: 'ENHANCE-ENV',
@@ -565,7 +568,7 @@ section('enhancements-finder.mjs: findPrompt');
   ok(criteria.includes('YOUR LENS: speed focus\nWHAT TO WEIGH UNDER THIS LENS: SPEED-CRITERIA\nPROCEDURE:'), 'a lens with criteria shows its weigh line');
   ok(plain.includes('YOUR LENS: removal focus\nPROCEDURE:') && !plain.includes('WHAT TO WEIGH'), 'a lens without criteria shows no weigh line');
   ok(criteria.includes('- category: <one of efficiency | simplification>'), 'the category line lists the run categories');
-  ok(criteria.includes('\nENHANCE-ENV\n') && criteria.includes('above the moderate impact floor'), 'the fragment and the floor reach the prompt');
+  ok(criteria.includes('\nENHANCE-ENV\n') && criteria.includes('above the high impact floor'), 'the fragment and the floor reach the prompt');
 }
 
 section('enhancements-verifier.mjs: enhanceVerifyPrompt');
@@ -578,7 +581,12 @@ section('enhancements-verifier.mjs: enhanceVerifyPrompt');
     'a unit of two members lists one lens entry per member');
   ok(single.includes(`(create ${AUDIT_PROPOSALS_DIR}/ if needed).\nIt holds that lens's candidates only. ${REPLACE_NOTE_RELAUNCH} ${WROTE_NOTE} ${FILE_WRITE_NOTE} Its format is EXACTLY this:`),
     'the proposal step names the folder, the relaunch note and the two write notes');
-  ok(single.includes('\nENHANCE-ENV\n') && single.includes('"impact below the moderate floor -> REJECT (below floor)"'), 'the fragment and the floor reach the prompt');
+  ok(single.includes('\nENHANCE-ENV\n') && single.includes('"impact below the high floor -> REJECT (below floor)"'), 'the fragment and the floor reach the prompt');
+  const flatSingle = single.replace(/\s+/g, ' ');
+  ok(flatSingle.includes('A real candidate you score below the high floor keeps is_real=true')
+    && flatSingle.includes('- impact below the high floor -> REJECT (below floor) -')
+    && flatSingle.includes('"No enhancements found above the high impact floor." followed by'),
+    'the scoring note, the routing rule and the nothing-survived line name the floor');
 }
 
 section('audit enhancements role units: schemas');

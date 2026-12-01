@@ -80,8 +80,9 @@ condition in parentheses runs only under it.
     is empty, list that content of `outDir` yourself (§3, §6, the return's `nextStep`). Output: the warning,
     with each path.
 23. Present the set from the file the return's `index` names, its Coverage notes included: what was
-    gathered, each cross-source inconsistency and each unresolved gap (§2 step 3, §6, the return's
-    `nextStep`). Output: each of them presented.
+    gathered, each cross-source inconsistency and each unresolved gap, and each file, a recapture included,
+    whose source could not be reached for its check, which the gap count leaves out (§2 step 3, §6,
+    the return's `nextStep`). Output: each of them presented.
 24. Present the fidelity spot-check result from `fidelity`, where a low or zero `checked` count means the
     verbatim promise went untested, not that it held (§6, the return's `nextStep`). Output: the result
     presented.
@@ -195,8 +196,9 @@ code, so every role defaults to a fast tier (override via `models`).
   date). Subtraction at capture: skips nav, marketing, other versions, irrelevant features. HTML→markdown
   conversion is fine; changing words is not. In a gap-fill round, **one** gatherer (`gather:r<N>`)
   carries every gap: it reads each gap's Coverage-notes entry in `INDEX.md` by path, captures each gap
-  into `<outDir>/<gap id>/`, and scrubs its own web captures under the scrubber's rules, so no scrubber
-  runs per gap. A gap id with no entry gets no capture, and the run logs it.
+  into `<outDir>/<gap id>/` from the source the entry names or from a page of the same doc set that the
+  source links to, and scrubs its own web captures under the scrubber's rules, so no scrubber runs per
+  gap. A gap id with no entry gets no capture, and the run logs it.
 - **Scrubber** (scrub · haiku) — round 1 only, one per web source, pipelined off its gather (no barrier). Repo
   and files sources skip it: their captures are usually markdown already, with no HTML chrome. Cleans the
   source dir in place: removes capture junk (nav/menu fragments, cookie banners, feedback widgets,

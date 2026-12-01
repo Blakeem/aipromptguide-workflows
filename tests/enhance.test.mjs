@@ -344,6 +344,15 @@ section('ENV lets both roles cite out-of-scope evidence, and the verifier states
   ok(/Files outside the scope may be read and cited as evidence\./.test(verifyText), 'and so does the verify prompt');
 }
 
+section('a non-default impact floor reaches the finder through ENV');
+{
+  const { prompt } = await runEngine(ENGINE, {
+    args: { ...baseArgs, lenses: ['efficiency'], minImpact: 'high' },
+    respond: { find: FOUND, verify: VERIFIED },
+  });
+  ok(prompt('find').includes('Report ONLY high+ impact'), 'the find prompt names the floor the args set');
+}
+
 section('a defect has its own channel: a DEFECT: candidate and a Defects to route block');
 {
   const { prompt } = await runEngine(ENGINE, {

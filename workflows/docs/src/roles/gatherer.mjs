@@ -43,8 +43,10 @@ HOW TO CAPTURE, BY KIND:
 ${[...new Set(gaps.map((g) => g.kind))].map((k) => `  - ${k}: ${KIND_GUIDE[k]}`).join('\n')}
 
 PROCEDURE, for each gap:
-1. Capture from the source its entry names what its reason says is missing or wrong. Skip at capture:
-   navigation, marketing, other versions, features the brief does not touch.
+1. Capture from the source its entry names what its reason says is missing or wrong. When that source does
+   not hold it, capture it from a page of the same doc set that the source links to, and name that page as
+   the source in the file's source header. Skip at capture: navigation, marketing, other versions, features
+   the brief does not touch.
 2. Copy what you keep VERBATIM into that gap's directory (create it): one kebab-case .md file per
    page/topic, each with its source header. ${REPLACE_NOTE_RELAUNCH} Replace it only when it
    starts with a source header. Otherwise leave it and write under another name.

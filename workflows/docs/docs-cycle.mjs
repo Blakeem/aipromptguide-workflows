@@ -232,8 +232,10 @@ HOW TO CAPTURE, BY KIND:
 ${[...new Set(gaps.map((g) => g.kind))].map((k) => `  - ${k}: ${KIND_GUIDE[k]}`).join('\n')}
 
 PROCEDURE, for each gap:
-1. Capture from the source its entry names what its reason says is missing or wrong. Skip at capture:
-   navigation, marketing, other versions, features the brief does not touch.
+1. Capture from the source its entry names what its reason says is missing or wrong. When that source does
+   not hold it, capture it from a page of the same doc set that the source links to, and name that page as
+   the source in the file's source header. Skip at capture: navigation, marketing, other versions, features
+   the brief does not touch.
 2. Copy what you keep VERBATIM into that gap's directory (create it): one kebab-case .md file per
    page/topic, each with its source header. ${REPLACE_NOTE_RELAUNCH} Replace it only when it
    starts with a source header. Otherwise leave it and write under another name.
@@ -706,5 +708,5 @@ return {
   unresolvedGaps,
   failed,
   stateDir: STATE_DIR,
-  nextStep: `${degradedWarning}${isAttested(curate, 'wrote_index') ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, each failure returned as a recapture gap) — a low or zero check count means the verbatim promise went untested, not that it held. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH_STEP}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
+  nextStep: `${degradedWarning}${isAttested(curate, 'wrote_index') ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, each failure returned as a recapture gap) — a low or zero check count means the verbatim promise went untested, not that it held. The gap count holds only the gaps a new gather could fix, so Coverage notes may also hold a recapture or a file whose source could not be reached for its check. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH_STEP}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
 };
