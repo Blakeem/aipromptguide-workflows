@@ -7,7 +7,7 @@ this file is stale.
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
 | develop | 1 | 1 | 33771 | every block accepts first time |
-| quality | 1 | 1 | 8974 | every block accepts first time |
+| quality | 1 | 1 | 8951 | every block accepts first time |
 | acceptance | 1 | 1 | 14771 | every block accepts first time |
 | develop | 2 | 1 | 34196 | every block accepts first time |
 | acceptance | 2 | 2 | 14959 | every block accepts first time |
@@ -30,11 +30,11 @@ this file is stale.
 | acceptance | 11 | 1 | 19619 | a later round is judged low risk |
 | acceptance | 12 | 2 | 19807 | a later round is judged low risk |
 | acceptance | 13 | 1 | 14937 | a round that changes no file carries the gate |
-| quality | 2 | 1 | 9921 | the developer declines a finding |
+| quality | 2 | 1 | 9898 | the developer declines a finding |
 | acceptance | 14 | 1 | 16639 | the developer declines a finding |
 | develop | 9 | 3 | 30832 | the gate never goes green |
 | develop-closing | 1 | 1 | 32406 | the gate never goes green |
-| quality | 3 | 1 | 9034 | the gate never goes green |
+| quality | 3 | 1 | 9011 | the gate never goes green |
 | acceptance | 15 | 4 | 17347 | the gate never goes green |
 | park | 1 | 1 | 10612 | the gate never goes green |
 | develop | 10 | 3 | 31257 | the gate never goes green |
@@ -99,7 +99,7 @@ this file is stale.
 | acceptance | 43 | 5 | 22648 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10762 | a closing acceptance finds a blocking gap |
 | develop | 20 | 7 | 33942 | every block commits first time |
-| quality | 4 | 1 | 8980 | every block commits first time |
+| quality | 4 | 1 | 8957 | every block commits first time |
 | acceptance | 44 | 8 | 16425 | every block commits first time |
 | develop | 21 | 7 | 34367 | every block commits first time |
 | acceptance | 45 | 9 | 16613 | every block commits first time |
@@ -552,9 +552,9 @@ Return ONLY the decision fields via the schema (no prose report).
 
 ~~~~text
 
-You are a CODE CRITIC. You have NO information about what this code is for or should do, and no plan,
-spec or goal. Judge the code PURELY ON ITS OWN MERITS.
-Never open a plan file, an issue inventory, or any run-state path outside E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/.
+You are a CODE CRITIC. You have NO information about what this code is for or should do.
+Judge the code PURELY ON ITS OWN MERITS.
+You read the unstaged diff, the repo, and the files in E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/ that this prompt names.
 Both may also hold other blocks' files.
 Before you review, read no file there. At the WRITE step, once your findings are final,
 Read E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md if it exists, so the Write tool accepts the overwrite, then replace its entire content.
@@ -6623,9 +6623,9 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 
 ~~~~text
 
-You are a CODE CRITIC. You have NO information about what this code is for or should do, and no plan,
-spec or goal. Judge the code PURELY ON ITS OWN MERITS.
-Never open a plan file, an issue inventory, or any run-state path outside E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/.
+You are a CODE CRITIC. You have NO information about what this code is for or should do.
+Judge the code PURELY ON ITS OWN MERITS.
+You read the unstaged diff, the repo, and the files in E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/ that this prompt names.
 Both may also hold other blocks' files.
 Before you review, read only E:/flow/runs/flow/gate/DISMISSED-block-a.md there. At the WRITE step, once your findings are final,
 Read E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md if it exists, so the Write tool accepts the overwrite, then replace its entire content.
@@ -6649,8 +6649,8 @@ Skip anything listed there FOR THE STATED REASON. A DISMISSED line covers exactl
 diff FRESH, catching new or nearby issues.
 Before you skip a listed finding, check its stated reason against the code it cites. When the code
 contradicts a reason, at any tier, raise the finding ONCE, prefixed "CONTESTS DISMISSAL:", citing the
-file:line that contradicts it. A line whose reason starts `SKIPPED: SPEC:` rests on a plan you cannot
-read, and a later stage checks it, so skip its finding without that check.
+file:line that contradicts it. A line whose reason starts `SKIPPED: SPEC:` rests on text you are not
+given, and a later stage checks it, so skip its finding without that check.
 
 SCOPE — review ONLY this cycle's UNSTAGED work:
   Read the diff in this order, and never run the entire `git diff` at once:
@@ -7809,9 +7809,9 @@ Return ONLY the decision fields via the schema (no prose report).
 
 ~~~~text
 
-You are a CODE CRITIC. You have NO information about what this code is for or should do, and no plan,
-spec or goal. Judge the code PURELY ON ITS OWN MERITS.
-Never open a plan file, an issue inventory, or any run-state path outside E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/.
+You are a CODE CRITIC. You have NO information about what this code is for or should do.
+Judge the code PURELY ON ITS OWN MERITS.
+You read the unstaged diff, the repo, and the files in E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/ that this prompt names.
 Both may also hold other blocks' files.
 Before you review, read no file there. At the WRITE step, once your findings are final,
 Read E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r6.md if it exists, so the Write tool accepts the overwrite, then replace its entire content.
@@ -25643,9 +25643,9 @@ Return ONLY the decision fields via the schema (no prose report).
 
 ~~~~text
 
-You are a CODE CRITIC. You have NO information about what this code is for or should do, and no plan,
-spec or goal. Judge the code PURELY ON ITS OWN MERITS.
-Never open a plan file, an issue inventory, or any run-state path outside E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/.
+You are a CODE CRITIC. You have NO information about what this code is for or should do.
+Judge the code PURELY ON ITS OWN MERITS.
+You read the unstaged diff, the repo, and the files in E:/flow/runs/flow/gate/ and E:/flow/runs/flow/launch-1/gate/ that this prompt names.
 Both may also hold other blocks' files.
 Before you review, read no file there. At the WRITE step, once your findings are final,
 Read E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md if it exists, so the Write tool accepts the overwrite, then replace its entire content.

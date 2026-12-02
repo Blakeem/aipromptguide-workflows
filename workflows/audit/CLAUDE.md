@@ -433,9 +433,9 @@ Verify-first makes loose anchors safe — the fixer re-confirms each issue again
 - **Reviewer severity is inflated** — that's why the verifier re-scores it; don't skip verify to save
   tokens (an unverified inventory wastes far more user-triage time than verify costs).
 - **`git diff` omits new files** — when verifying by hand, check `git status --porcelain` too.
-- **The blind reviewer is blind by placement AND instruction.** Its prompt's only run-state paths point
-  into `runs/<runId>/gate/`; the issue files live at the run-state root, off every path it is handed,
-  and the prompt still forbids reading any inventory/issue file as defense-in-depth.
+- **The blind reviewer is blind by placement.** Its prompt's only run-state paths point into the `gate/`
+  folders of `runs/<runId>/` and of its launch folder. The issue files live at the run-state root, off
+  every path it is handed.
 - **The issue files are the source of truth for WHAT to fix.** `audit.mjs` writes them, and a
   `audit.mjs` re-run rewrites each unit file it re-reviews from scratch, triage edits and statuses
   included. Otherwise only you write them, at triage and through `plan-edit.mjs args` before each develop

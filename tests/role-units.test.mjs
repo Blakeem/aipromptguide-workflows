@@ -881,7 +881,7 @@ section('quality-reviewer.mjs: qualityPrompt');
   ok(committedFull.includes('HEAD is the ACCEPTED baseline, each accepted block one commit')
     && stagedBare.includes('`git -C E:/repo diff --staged` is the ACCEPTED baseline'), 'COMMIT picks the baseline the scope names');
   ok(committedFull.includes('  build: BUILD-CMD\n  test:  TEST-CMD\n') && stagedBare.includes('  build: (none)\n  test:  (none)\n'), 'an absent gate reads (none)');
-  ok(committedFull.includes(`outside ${DEV_GATE_DIR}/ and ${DEV_QUALITY_DIR}/.`) && committedFull.includes(`\nROUND-NOTE 2 ${DEV_QUALITY_DIR}\nTARGET REPO: E:/repo\n`)
+  ok(committedFull.includes(`the files in ${DEV_GATE_DIR}/ and ${DEV_QUALITY_DIR}/ that this prompt names.`) && committedFull.includes(`\nROUND-NOTE 2 ${DEV_QUALITY_DIR}\nTARGET REPO: E:/repo\n`)
     && committedFull.includes('CONVENTIONS (judge against these): CONVENTIONS-TEXT\nCONVENTION-FILES-BLOCK\n')
     && committedFull.includes('\nSEVERITY-SCALE\n') && committedFull.includes('\nREACH-STEP\n\nCHECKLIST-TEXT\n') && committedFull.includes('and FIX-DIRECTION.'),
     'the folders and the fragments reach the prompt');

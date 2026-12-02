@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { REPO_ROOT, runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
 import { pinWriteNotes, pinFileWriteNote } from './role-map-pin.mjs';
 import { fnv1a } from '../workflows/shared/slug.mjs';
+import { loadSpecs } from '../tools/gen-flows.mjs';
 
 const ENGINE = 'workflows/develop/develop-cycle.mjs';
 
@@ -2648,9 +2649,9 @@ section('the quality reviewer is blind BY PLACEMENT: no run-state path outside g
   ok(!q.includes('NEEDS-USER.md') && !q.includes('DECISIONS.md'),
     'but NOT NEEDS-USER or DECISIONS: the DECISIONS amendment pointer line names the AMENDED file, which quotes the plan verbatim');
   eq(stateRefsOutsideGate(q).join(', '), '', 'and no run-state path outside the two gate/ folders');
-  // Blindness is placement AND instruction: a fix block's plan file IS an issue inventory.
-  ok(q.includes(`Never open a plan file, an issue inventory, or any run-state path outside ${STATE}/gate/ and ${LAUNCH_DIR}/gate/.`),
-    'and it is told never to open a plan file, an inventory or run-state outside the two gate/ folders');
+  ok(q.includes(`You read the unstaged diff, the repo, and the files in ${STATE}/gate/ and ${LAUNCH_DIR}/gate/ that this prompt names.`),
+    'and one sentence states its inputs: the diff, the repo and the named files of the two gate/ folders');
+  ok(!q.includes('Never open'), 'and no sentence names what it must not open');
   // Both gate/ folders are shared by every block, so its own DISMISSED file is the one file there it may read. Its own
   // review file is read at the WRITE step, where the Write tool needs a prior read to overwrite it.
   ok(q.replace(/\s+/g, ' ').includes(`Both may also hold other blocks' files. Before you review, read only ${STATE}/gate/DISMISSED-block-a.md there. At the WRITE step, once your findings are final, Read ${LAUNCH_DIR}/gate/quality-review-block-a-r1.md if it exists`),
@@ -2661,6 +2662,30 @@ section('the quality reviewer is blind BY PLACEMENT: no run-state path outside g
   ok(a.includes(`${STATE}/gate/DISMISSED-block-a.md`) && a.includes(`${STATE}/question-block-a.md`)
     && a.includes(`${STATE}/DECISIONS.md`),
     'while the plan-aware verifier still reads every settled-decision file');
+}
+
+section('no blind reviewer prompt of any flow scenario names a plan, spec, goal, criteria or inventory');
+// A mention tells the reviewer the document exists. The ledger marker is stored data the reviewer reads, and the
+// paths carry operator text such as a block id, so both are cut before the search.
+{
+  const HIDDEN_WORD = /\b(?:plans?|specs?|goals?|criteria|criterion|inventory|inventories)\b/i;
+  const ABS_PATH = /[A-Za-z]:\/[^\s`'")]*/g;
+  const [spec] = await loadSpecs(['develop']);
+  const leaks = [];
+  let checked = 0;
+  for (const sc of spec.scenarios) {
+    const trace = await runTrace(spec.engine, sc);
+    for (const c of trace.calls.filter((call) => call.label.startsWith('quality '))) {
+      checked++;
+      const own = c.prompt.split('SKIPPED: SPEC:').join('').replace(ABS_PATH, '');
+      const hit = own.match(HIDDEN_WORD);
+      if (hit) leaks.push(`${sc.name} (${c.label}): "${hit[0]}"`);
+    }
+  }
+  ok(checked > 0, `the flow scenarios spawn the blind reviewer (${checked} prompts)`);
+  // One leaked sentence repeats in hundreds of prompts, so the failure names the first three and the count.
+  const shown = leaks.slice(0, 3).join('; ') + (leaks.length > 3 ? `; and ${leaks.length - 3} more` : '');
+  eq(shown, '', 'and none of its prompts holds one of the five words outside the marker and the paths');
 }
 
 section('two block ids that share their first 60 characters get distinct run-state files');
@@ -3034,7 +3059,7 @@ section('acceptance re-checks every earlier review file of its block, and only t
     const q = r.prompt(`quality ${id}`);
     const a = r.prompt(`acceptance ${id}`);
     const schema = r.calls.find((c) => c.label.startsWith(`acceptance ${id}`))?.opts.schema;
-    ok(/Never open a plan file, an issue inventory, or any run-state path outside/.test(q)
+    ok(/You read the unstaged diff, the repo, and the files in \S+ and \S+ that this prompt names\./.test(q)
       && /At the WRITE step, once your findings are final,\s+Read \S+ if it exists, so the Write tool accepts the overwrite, then replace its entire content\./.test(q)
       && !/Never use its content/.test(q)
       && !/Do NOT read prior review files/.test(q), `${mode}: the blind prompt's gate-folder read rule alone forbids prior review files`);
@@ -5399,7 +5424,7 @@ section('a launch writes its round files in its own launch folder, and its ledge
 section('a SPEC decline rests on the plan, so the blind reviewer skips it and acceptance checks it against the plan');
 {
   const q = flat(bus.prompt('quality block-a'));
-  ok(q.includes('A line whose reason starts `SKIPPED: SPEC:` rests on a plan you cannot read, and a later stage checks it, so skip its finding without that check.'),
+  ok(q.includes('A line whose reason starts `SKIPPED: SPEC:` rests on text you are not given, and a later stage checks it, so skip its finding without that check.'),
     'the blind reviewer skips a SPEC line without checking its reason');
   for (const [mode, id, r] of FRAMES) {
     ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: SPEC:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Check it against this block's text and this run's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap."),

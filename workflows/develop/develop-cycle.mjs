@@ -600,11 +600,12 @@ const QUALITY_SCHEMA = {
   },
 };
 
-// BLIND: no plan, spec, goal or criteria, so one frame serves every mode.
+// BLIND: no plan, spec, goal, criteria or inventory, so one frame serves every mode. The text names none of them,
+// since a mention tells the reviewer the document exists (principle "Hide by placement").
 const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
-You are a CODE CRITIC. You have NO information about what this code is for or should do, and no plan,
-spec or goal. Judge the code PURELY ON ITS OWN MERITS.
-Never open a plan file, an issue inventory, or any run-state path outside ${GATE_DIR}/ and ${QUALITY_DIR}/.
+You are a CODE CRITIC. You have NO information about what this code is for or should do.
+Judge the code PURELY ON ITS OWN MERITS.
+You read the unstaged diff, the repo, and the files in ${GATE_DIR}/ and ${QUALITY_DIR}/ that this prompt names.
 Both may also hold other blocks' files.
 Before you review, read ${absent.dismissed ? 'no file there' : `only ${dismissedFile(p.id)} there`}. At the WRITE step, once your findings are final,
 Read ${qualityFile(p.id, round)} if it exists, so the Write tool accepts the overwrite, then replace its entire content.
@@ -1970,8 +1971,8 @@ Skip anything listed there FOR THE STATED REASON.${dismissedAbsent ? '' : ' A DI
 diff FRESH, catching new or nearby issues.${canContest ? `
 Before you skip a listed finding, check its stated reason against the code it cites. When the code
 contradicts a reason, at any tier, raise the finding ONCE, prefixed "CONTESTS DISMISSAL:", citing the
-file:line that contradicts it. A line whose reason starts \`${SPEC_REASON}\` rests on a plan you cannot
-read, and a later stage checks it, so skip its finding without that check.` : ` Read prior review files at your
+file:line that contradicts it. A line whose reason starts \`${SPEC_REASON}\` rests on text you are not
+given, and a later stage checks it, so skip its finding without that check.` : ` Read prior review files at your
 EARLIER FINDINGS step below. At the WRITE step, Read the file it names if it exists, so the Write tool
 accepts the overwrite, then replace its entire content.`}`);
 
