@@ -5512,7 +5512,7 @@ section('a launch writes its round files in its own launch folder, and its ledge
 section('a SPEC decline rests on the plan, so the blind reviewer skips it and acceptance checks it against the plan');
 {
   const q = flat(bus.prompt('quality block-a'));
-  ok(q.includes('A line whose reason starts `SKIPPED: SPEC:` rests on text you are not given, and a later stage checks it, so skip its finding without that check.'),
+  ok(q.includes('A later stage checks each line whose reason starts `SKIPPED: SPEC:`, so skip its finding without that check.'),
     'the blind reviewer skips a SPEC line without checking its reason');
   for (const [mode, id, r] of FRAMES) {
     ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: SPEC:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Check it against this block's text and this run's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap."),

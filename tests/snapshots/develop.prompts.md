@@ -33,7 +33,7 @@ this file is stale.
 | acceptance | 13 | 1 | 19588 | a later round is judged low risk |
 | acceptance | 14 | 2 | 19776 | a later round is judged low risk |
 | acceptance | 15 | 1 | 14906 | a round that changes no file carries the gate |
-| quality | 2 | 1 | 9945 | the developer declines a finding |
+| quality | 2 | 1 | 9908 | the developer declines a finding |
 | acceptance | 16 | 1 | 16608 | the developer declines a finding |
 | develop | 10 | 3 | 30832 | the gate never goes green |
 | develop-closing | 1 | 1 | 32406 | the gate never goes green |
@@ -7494,8 +7494,8 @@ Skip anything listed there FOR THE STATED REASON. A DISMISSED line covers exactl
 diff FRESH, catching new or nearby issues.
 Before you skip a listed finding, check its stated reason against the code it cites. When the code
 contradicts a reason, at any tier, raise the finding ONCE, prefixed "CONTESTS DISMISSAL:", citing the
-file:line that contradicts it. A line whose reason starts `SKIPPED: SPEC:` rests on text you are not
-given, and a later stage checks it, so skip its finding without that check.
+file:line that contradicts it. A later stage checks each line whose reason starts `SKIPPED: SPEC:`,
+so skip its finding without that check.
 
 SCOPE — review ONLY this cycle's UNSTAGED work:
   Read the diff in this order, and never run the entire `git diff` at once:

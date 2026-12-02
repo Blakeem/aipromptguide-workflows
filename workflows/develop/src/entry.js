@@ -506,8 +506,8 @@ Skip anything listed there FOR THE STATED REASON.${dismissedAbsent ? '' : ' A DI
 diff FRESH, catching new or nearby issues.${canContest ? `
 Before you skip a listed finding, check its stated reason against the code it cites. When the code
 contradicts a reason, at any tier, raise the finding ONCE, prefixed "CONTESTS DISMISSAL:", citing the
-file:line that contradicts it. A line whose reason starts \`${SPEC_REASON}\` rests on text you are not
-given, and a later stage checks it, so skip its finding without that check.` : ` Read prior review files at your
+file:line that contradicts it. A later stage checks each line whose reason starts \`${SPEC_REASON}\`,
+so skip its finding without that check.` : ` Read prior review files at your
 EARLIER FINDINGS step below. At the WRITE step, Read the file it names if it exists, so the Write tool
 accepts the overwrite, then replace its entire content.`}`);
 

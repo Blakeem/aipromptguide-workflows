@@ -714,7 +714,7 @@ The roles:
   above, which marks a nit-only review (§6). Each finding gives a fix direction it checked against the code it
   would change. Before it skips a dismissed finding, it checks the stated reason against the code,
   and it contests a reason the code contradicts, at any tier. It skips a `SKIPPED: SPEC:` line without
-  a check, since that reason rests on text its prompt says it is not given. §6 says which rounds it runs in.
+  a check, since acceptance checks that line. §6 says which rounds it runs in.
 - **Acceptance Verifier** — frame per mode; carries the legitimate no-op branch in both modes (a
   block the accepted baseline already satisfies passes without inventing changes). In fix mode, any
   unstaged or untracked change fails acceptance when no issue is claimed FIXED. Only agent that
