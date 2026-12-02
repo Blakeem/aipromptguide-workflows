@@ -7,6 +7,17 @@ import { join } from 'node:path';
 import { ENGINES, REPO_ROOT, maskNonCode, section, ok, throwsWith } from './harness.mjs';
 import DWFB_CONFIG from '../dwfb.config.mjs';
 
+const walk = (dir, skip, extPattern, out = []) => {
+  for (const name of readdirSync(dir)) {
+    if (skip.has(name)) continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, skip, extPattern, out);
+    else if (extPattern.test(name)) out.push(p);
+  }
+  return out;
+};
+const relToRepo = (p) => p.slice(REPO_ROOT.length + 1).replace(/\\/g, '/');
+
 section('every engine parses under the harness contract');
 for (const rel of ENGINES) {
   let err = '';
@@ -57,24 +68,14 @@ section('no CR — and no other control byte — anywhere in the repo text');
   // scan that includes it goes green in a batch worktree's gate and red here — keep it skipped.
   // `.claude/worktrees` may hold worktrees that an older wt.mjs or Claude Code made, and a live run may be mid-edit in them.
   const SKIP = new Set(['.git', 'node_modules', 'runs', 'plans', '.cache', '.claude']);
-  const walk = (dir, out = []) => {
-    for (const name of readdirSync(dir)) {
-      if (SKIP.has(name)) continue;
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p, out);
-      else if (/\.(mjs|js|md|json)$/.test(name)) out.push(p);
-    }
-    return out;
-  };
-  const files = walk(REPO_ROOT);
-  const rel = (p) => p.slice(REPO_ROOT.length + 1).replace(/\\/g, '/');
-  const bad = files.filter((p) => readFileSync(p).includes(13)).map(rel);
+  const files = walk(REPO_ROOT, SKIP, /\.(mjs|js|md|json)$/);
+  const bad = files.filter((p) => readFileSync(p).includes(13)).map(relToRepo);
   ok(bad.length === 0, `${files.length} files scanned${bad.length ? ` — CR in: ${bad.join(', ')}` : ''}`);
 
   const ctrl = files
     .map((p) => [p, readFileSync(p).findIndex((b) => b < 0x20 && b !== 0x09 && b !== 0x0a && b !== 0x0d)])
     .filter(([, at]) => at !== -1)
-    .map(([p, at]) => `${rel(p)} (byte ${at})`);
+    .map(([p, at]) => `${relToRepo(p)} (byte ${at})`);
   ok(ctrl.length === 0, `${files.length} files scanned${ctrl.length ? ` — control byte in: ${ctrl.join(', ')}` : ''}`);
 }
 
@@ -671,6 +672,31 @@ section('WORKFLOW-PRINCIPLES.md holds the text its owner approved');
   const actual = createHash('sha256').update(text).digest('hex');
   ok(actual === PRINCIPLES_SHA256, `principles/WORKFLOW-PRINCIPLES.md matches the SHA-256 its owner approved${actual === PRINCIPLES_SHA256 ? ''
     : `. It changes only by the owner's decision, so a gap found in it goes to the backlog, and an owner-approved change updates PRINCIPLES_SHA256 in tests/static.test.mjs to ${actual}`}`);
+}
+
+section('no guide outside docs/, engine, tool or test cites a principle by number');
+// The principles carry names and no numbers, so a cited number points at nothing. The README changelog records past state.
+{
+  const CITATION = /(?<![\w$&{}#])#\d{1,2}(?![\w;])|\b[Pp]rinciples? #?\d/;
+  // Built from HASH and WORD so this file's own samples hold no citation for the scan below to find.
+  const HASH = '#';
+  const WORD = 'Principle';
+  const cited = [`(${HASH}4)`, `${HASH}2/${HASH}4/${HASH}6`, `WORKFLOW-PRINCIPLES.md ${HASH}15`, `${WORD} ${HASH}1`,
+    `${WORD} 4`, `${HASH}3's`, `(${HASH}1–4, ${HASH}11–20)`];
+  const notCited = [`color: ${HASH}0b1020`, `${HASH}quot;`, `${HASH}124;`, `generate:one${HASH}0`, '`${prefix}' + `${HASH}1\``];
+  ok(cited.every((s) => CITATION.test(s)) && !notCited.some((s) => CITATION.test(s)),
+    'the pattern matches each citation form and no color, Mermaid escape or item index');
+
+  const SKIP = new Set(['node_modules', '.cache']);
+  const files = [...['workflows', 'tools', 'tests', 'skills', 'principles']
+    .flatMap((d) => walk(join(REPO_ROOT, d), SKIP, /\.(mjs|js|md)$/).map(relToRepo)), 'CLAUDE.md', 'README.md'];
+  const hits = [];
+  for (const rel of files) {
+    const text = readFileSync(join(REPO_ROOT, rel), 'utf8');
+    const kept = rel === 'README.md' ? text.split('\n## Changelog')[0] : text;
+    kept.split('\n').forEach((line, index) => { if (CITATION.test(line)) hits.push(`${rel}:${index + 1}`); });
+  }
+  ok(hits.length === 0, `${files.length} files cite no principle by number${hits.length ? ` — cited at ${hits.slice(0, 10).join(', ')}` : ''}`);
 }
 
 section('guide prose wraps at 110 characters');

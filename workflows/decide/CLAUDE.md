@@ -5,8 +5,8 @@ of investigators** runs one at a time: the opening investigator finds the option
 every earlier file and must beat or improve it. One **decider** then ranks every option in one weighted
 matrix, and one **final reviewer** verifies the ranking against the sources and corrects each error it can
 prove. No stage loops back, so the run starts at most `maxInvestigators + 2` agents. Built to
-`../../principles/WORKFLOW-PRINCIPLES.md`. A *convergence* workflow: it honors the core (#1–4, #6, #8,
-#11–20, #22). It produces a conclusion, **not code**: nothing is staged or committed.
+`../../principles/WORKFLOW-PRINCIPLES.md`. A *convergence* workflow. It produces a conclusion, **not code**:
+nothing is staged or committed.
 
 ## 0. Checklist
 
@@ -131,7 +131,7 @@ The steps:
    plus the args (§8). No mid-run questions.
 4. **Present** the result: follow the return's `nextStep`.
 
-## 3. Pre-run setup (your job — no setup agent, #4)
+## 3. Pre-run setup (your job — no setup agent)
 
 - **`root` (required):** the absolute base run-state hangs off (this checkout, or, from the installed aipg
   plugin, the persistent data dir the skill resolves, never the version-swapped install dir).
@@ -141,12 +141,12 @@ The steps:
   **read-only** for pattern-fit and feasibility, and the engine never modifies it.
 - **`testbed` (optional):** how agents may **empirically test** claims, such as a sqlite db and how to query
   it, or a script to benchmark against. Every agent is told to prefer measured evidence and cite the command
-  and result (#14), and the final reviewer reruns each testbed command the cells it verifies rest on (§5).
+  and result, and the final reviewer reruns each testbed command the cells it verifies rest on (§5).
   Set it up read-only by construction (e.g. `sqlite3 "file:path.db?mode=ro"`, or a copy), and
   **pre-allowlist the commands** in the target project's settings, since a background run cannot answer
   permission prompts.
 
-## 4. Rubric shape (you write it, and agents read it VERBATIM, #2)
+## 4. Rubric shape (you write it, and agents read it VERBATIM)
 
 Plain markdown. The engine does **not** parse it. Keep it tight: this is the rubric, not an essay.
 
@@ -183,7 +183,7 @@ weighted criterion.
 
 ## 5. Roles (in the engine)
 
-The JS conductor sequences `agent()` calls, passing only paths and counts (#1). Each agent is fresh, and
+The JS conductor sequences `agent()` calls, passing only paths and counts. Each agent is fresh, and
 every role defaults to opus at effort `high`.
 
 **The rubric rules** every prompt states through one constant: a must is pass/fail. A want scores **met**,
@@ -241,7 +241,7 @@ treats the defective part as working or builds on it.
   both tie-breakers, since the tie rule then sets no order, and **robust** when one option ranks alone or no
   single change puts rank 2 above rank 1, since no swap exists),
   `## Ruled out` (each option that fails a must, with the evidence and the one observation that would reverse
-  it, #16), `## Changes to investigation facts` and `## Checks for the user` (each question no agent can
+  it), `## Changes to investigation facts` and `## Checks for the user` (each question no agent can
   settle, with the check and the result that would change the ranking, each option the decider sends there,
   and each combination the files do not hold as an untested combination, with the option ids it would join,
   the check that would test it and the result that would change the ranking, never ranked). A `combines with`

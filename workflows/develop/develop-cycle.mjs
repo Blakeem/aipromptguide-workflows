@@ -586,7 +586,7 @@ return { __proto__: null, LANDED_STATUS, SHA_PATTERN, closingEntriesNote, fileTr
 // roles/quality-reviewer.mjs
 const __dwfb_roles_quality_reviewer_mjs_dabcd6d9 = Object.freeze(Object.defineProperty((() => { const { FILE_WRITE_NOTE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The quality reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file (#8).
+// Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file.
 ;
 
 const QUALITY_SCHEMA = {
@@ -657,7 +657,7 @@ return { __proto__: null, QUALITY_SCHEMA, qualityPrompt }; })(), Symbol.toString
 // roles/sweep-agent.mjs
 const __dwfb_roles_sweep_agent_mjs_75e91d5d = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The sweep agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Its return holds wrote_file, complete, gap_count and suite_result. The gaps live in the sweep file (#8).
+// Its return holds wrote_file, complete, gap_count and suite_result. The gaps live in the sweep file.
 ;
 
 const SWEEP_SCHEMA = {
@@ -705,7 +705,7 @@ return { __proto__: null, SWEEP_SCHEMA, sweepPrompt }; })(), Symbol.toStringTag,
 // roles/park-agent.mjs
 const __dwfb_roles_park_agent_mjs_a44a3b9d = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The park agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Its return holds saved, cleared, gates_green, commit_sha and entry_written, for a fix block superseded_entries, and the optional notes. The parked work lives on its branch and in its backlog entry (#8).
+// Its return holds saved, cleared, gates_green, commit_sha and entry_written, for a fix block superseded_entries, and the optional notes. The parked work lives on its branch and in its backlog entry.
 ;
 
 // Park saves then clears, so every exit leaves a clean tree and the round-1 clean-baseline check holds
@@ -901,7 +901,7 @@ const __dwfb_roles_developer_mjs_faf35049 = Object.freeze(Object.defineProperty(
 // `results`, `review_needed`, `risk_snapshot`, `recorded_entries`, `build_passed`, `test_outcome`, `tests_run_count`,
 // `full_suite_outcome`, `verification_method`, `unstaged_confirmed`, `needs_user`, `restore_failed`,
 // `restored_branches`, `dismissed_count`, `plan_amendments`, `backlog_entries`, `backlog_blocks` and `gate_output`. The
-// work lives in the unstaged diff of the repo and in the run-state files the prompt names (#8).
+// work lives in the unstaged diff of the repo and in the run-state files the prompt names.
 
 // A fix worker returns per-issue `results`, from which the engine derives whether a round closed anything,
 // so a round that only SKIPPED entries cannot claim work it never did. `closing` marks the closing pass.
@@ -1177,7 +1177,7 @@ const __dwfb_roles_acceptance_verifier_mjs_fbd609e3 = Object.freeze(Object.defin
 // `pulled_checks`, `committed`, `commit_sha`, `commit_subject`, `tree_matches`, `tree_clean`, `plan_obtained`,
 // `wrote_file`, `pass`, `staged`, `earlier_reviews_read`, `risk_misclassified`, `fix_checks`, `branches_kept`,
 // `backlog_entries`, `backlog_blocks`, `reachable`, `evidence_recorded`, `regression`, `gap_count` and `suite_result`.
-// The reasons of the verdict live in the review file (#8).
+// The reasons of the verdict live in the review file.
 ;
 
 // `closing` marks the closing acceptance, whose pass bar is no blocking gap and which writes each gap it leaves to the backlog.
@@ -1498,8 +1498,8 @@ const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; con
 ;
 
 // =============================================================================
-// Config. Developer and acceptance read each block verbatim from its plan file (#2). Only the thin
-// `plans` routing knobs, printed by `plan-edit.mjs args`, and the round number travel as control (#1/#8).
+// Config. Developer and acceptance read each block verbatim from its plan file. Only the thin
+// `plans` routing knobs, printed by `plan-edit.mjs args`, and the round number travel as control.
 // =============================================================================
 // args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
 const A = parseArgs(args);
@@ -1511,7 +1511,7 @@ if (!A || !Array.isArray(A.plans) || !A.plans.length) {
 if (!A.runId) {
   throw new Error('args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] }; got typeof=' + (typeof args));
 }
-// The main agent supplies root (#4). No in-engine agent detects it.
+// The main agent supplies root. No in-engine agent detects it.
 requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 // No default: '.' would aim every git -C, park and gate command at ROOT.
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
@@ -1607,7 +1607,7 @@ const CONVENTION_FILES_BLOCK = CONVENTION_FILES.length ? `CONVENTION FILES (the 
 ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 ` : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);   // <root>/runs/<runId> unless overridden
-// Run-state inside the target repo puts the review and ledger files in the blind reviewer's reach (#3).
+// Run-state inside the target repo puts the review and ledger files in the blind reviewer's reach.
 if (insideRepo(REPO, STATE_DIR)) {
   logLine(`⚠ run-state (${STATE_DIR}) is INSIDE the target repo — the blind quality reviewer could see the review/ledger files. Point args.root back at your run-state base — the checkout, or the plugin data dir the skill resolved — never the plugin install dir (see CLAUDE.md).`);
 }
@@ -1820,7 +1820,7 @@ if (DUPE_IDS.size) {
 }
 
 // The sweep, the pull rule, the pulled tracker and blockRef read these. A plan file in the target repo has
-// run-state's exposure (#3). Warn, not throw: a throw strands a run the operator may still want.
+// run-state's exposure. Warn, not throw: a throw strands a run the operator may still want.
 const PLAN_FILES = [...new Set(ALL_PLANS.flatMap((p) => (p.blocks ? p.blocks.map((b) => b.planPath) : [p.planPath])))];
 for (const path of PLAN_FILES.filter((planFile) => insideRepo(REPO, planFile))) {
   logLine(`⚠ plan file (${path}) resolves inside the target repo — the blind quality reviewer could read the spec straight out of the repo tree, and the diff/park machinery could sweep it. Move the plan under ${ROOT}/plans/ (any path outside ${REPO}) and pass THAT absolute path — never one inside the target repo.`);
@@ -1855,7 +1855,7 @@ inside the target repo or under ${GATE_DIRS}, and read those files, since the Ba
 Each output is one block, verbatim. If any exits non-zero, report plan_obtained=false and STOP.
 ${PASS_PLAN_FILES}Your blocks are ONLY ${p.blocks.map((b) => `"${b.id}"`).join(', ')}`;
 
-// Blindness is placement, not instruction (#3). LAUNCH_DIR holds acceptance reviews and STATE_DIR the AMENDED
+// Blindness is placement, not instruction. LAUNCH_DIR holds acceptance reviews and STATE_DIR the AMENDED
 // files, NEEDS-USER and DECISIONS, all routes to plan text. No run-state path outside GATE_DIR and QUALITY_DIR ever
 // enters the blind reviewer's prompt.
 const GATE_DIR       = formatAddress(STATE_DIR, 'gate');        // the DISMISSED ledgers the BLIND quality reviewer reads
@@ -1949,7 +1949,7 @@ const RETIRED_LINES = `A line that starts with "${RETIRED_MARK('<n>')}" is retir
 const RETIRED_AMENDMENTS = `An amendment whose heading starts with "## ${RETIRED_MARK('<n>')}" is retired. ${RETIRED_WHY} and excuses nothing.`;
 
 // The blind variant (canContest=true) reads DISMISSED alone (see GATE_DIR) and may contest it. qualityPrompt's
-// GATE_DIR read rule keeps prior reviews from anchoring it (#5). Acceptance overrides instead. A fix acceptance also reads the
+// GATE_DIR read rule keeps prior reviews from anchoring it. Acceptance overrides instead. A fix acceptance also reads the
 // ledgers its park entries name. The blind reviewer reads only this block's ledger, so it sees only the lines copied in.
 // `dismissedAbsent` is true only when the engine knows the file does not exist (see fileTracker).
 const SETTLED = (id, canContest, originLedgers = false, dismissedAbsent = false) => (dismissedAbsent && canContest ? `Settled decisions: ${dismissedFile(id)} does not exist, so nothing is settled yet. Do not search for it elsewhere.
@@ -2061,7 +2061,7 @@ const CLOSING_ROUND = MAX_ROUNDS + 1;
 // A halt reason names the closing pass, since its file-name number exceeds the round budget the operator set.
 const roundName = (round) => (round === CLOSING_ROUND ? `the closing pass (round ${round} in its file names)` : `round ${round}`);
 // Names the round so an agent that finds no file for a round does not take the gap for an error. The blind
-// reviewer's prompt passes QUALITY_DIR, since no run-state path outside its two gate folders may enter it (#3).
+// reviewer's prompt passes QUALITY_DIR, since no run-state path outside its two gate folders may enter it.
 const ROUND_NOTE = (round, dir = LAUNCH_DIR) => `${round === CLOSING_ROUND
   ? `This is the closing pass, numbered round ${round} in its file names, after round ${MAX_ROUNDS} of at most ${MAX_ROUNDS}.`
   : `This is round ${round} of at most ${MAX_ROUNDS}.`} Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in ${dir}/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.`;
@@ -2180,7 +2180,7 @@ ${entryFill(file, { title: '<title>', what: `<the ${item}, the input or path tha
 const DECISION_RULE = `Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.`;
 
 // Case 7's proceeding branch also writes DISMISSED: the blind reviewer never sees DECISIONS (see
-// GATE_DIR), so it would flag the escalated default every round until the block parks (#5).
+// GATE_DIR), so it would flag the escalated default every round until the block parks.
 const MATRIX = (p, round) => {
   const { id, mode } = p;
   return `DECISION MATRIX — for each ambiguity or finding, route it yourself IN ORDER (first match wins):
@@ -2713,7 +2713,7 @@ const qualityPrompt = (p, round, absent) => qualityPromptOf({
   DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST,
 }, p, round, absent);
 
-// Read after step 1, so the verifier's own first judgment stays unanchored (#5).
+// Read after step 1, so the verifier's own first judgment stays unanchored.
 const earlierFindingsStep = (p, earlierReviews, dismissedAbsent) => {
   const closed = `the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
@@ -3133,7 +3133,7 @@ if (!pending.length) {
 logLine(`develop: ${pending.length}/${ALL_PLANS.length} block(s) to build${runOnly ? ` (runOnly: ${runOnly.join(', ')})` : ''}, round files in ${LAUNCH_DIR} [maxRounds=${MAX_ROUNDS}, ordered=${ORDERED}, suite=${SUITE}, changePolicy=${CHANGE_POLICY}, commit=${COMMIT}]`);
 logLine(`develop: roles ${formatRoles(ROLE_KEYS, M, EF, '(developer)')}`);
 
-const ledger = [];               // in-memory, returned to the orchestrator (NOT a written file — #6)
+const ledger = [];               // in-memory, returned to the orchestrator (NOT a written file)
 // Also logged per block as one or more STATUS_LOG lines: run logs survive a failed or stopped run, and
 // `plan-edit.mjs args` folds them into the plan file.
 const statusSync = [];
@@ -3502,7 +3502,7 @@ for (const p of pending) {
     if (dev?.dismissed_count) {
       logLine(`  ${p.id} r${round}: developer wrote ${dev.dismissed_count} DISMISSED line(s) → ${dismissedFile(p.id)} (acceptance judges them)`);
     }
-    // MATRIX 6a: only the count travels (#1/#8). Coerced so garbage cannot poison the ledger total.
+    // MATRIX 6a: only the count travels. Coerced so garbage cannot poison the ledger total.
     const amendments = Number(dev?.plan_amendments) || 0;
     if (amendments > 0) {
       rec.planAmendments += amendments;
@@ -3729,7 +3729,7 @@ for (const p of pending) {
     const verdict = fix ? fix.judge(acc) : judgePlanAcceptance(acc);
     if (acc?.pass === true) {
       rec.reachable = verdict.reachable;
-      // A thin pass (#14) is flagged for audit, not failed: acceptance already staged.
+      // A thin pass is flagged for audit, not failed: acceptance already staged.
       rec.thinEvidence = verdict.thin;
       // Flag every contradiction. Halt only on the regression: staged work becomes every later baseline.
       // A reported commit holds the block's work whatever staged reports, so it lands below as a staged pass.
@@ -4016,7 +4016,7 @@ const contestedTotal = ledger.reduce((s, r) => s + (r.contested || 0), 0);
 // Blocks whose developer overrode a plan clause under MATRIX 6a. Named here because AMENDED-<id>.md is
 // reachable by acceptance and the sweep alone — without this the user would have to already know the file exists.
 const amendedIds = ledger.filter((r) => r.planAmendments > 0).map((r) => r.id);
-// Each block's declined findings, the user's audit of every judgment call (#6). The engine cannot see which files exist.
+// Each block's declined findings, the user's audit of every judgment call. The engine cannot see which files exist.
 const dismissedLine = ledger.length
   ? ` Name to the user each of these ledgers that exists, each holding the findings a block's developer declined with a reason, so the user can audit every judgment call: ${ledger.map((r) => dismissedFile(r.id)).join(', ')}.`
   : '';

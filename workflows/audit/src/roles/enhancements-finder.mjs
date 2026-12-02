@@ -2,7 +2,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The enhancements finder role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
-// The relay answer, the candidate ids, the candidates file attestation and the clean marker attestation. The candidates live in the candidates file (#8).
+// The relay answer, the candidate ids, the candidates file attestation and the clean marker attestation. The candidates live in the candidates file.
 export const FIND_SCHEMA = {
   type: 'object',
   required: ['candidate_ids', 'wrote_candidates', 'wrote_clean_marker', 'relayed_request'],

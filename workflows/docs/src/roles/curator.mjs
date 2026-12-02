@@ -1,5 +1,5 @@
 // The curator role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
-// The index attestation, the counts of files, deletions, inconsistencies, fidelity checks and fidelity failures, the foreign content flag with its paths, and the gaps. A gap is a kind and the id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read (#8).
+// The index attestation, the counts of files, deletions, inconsistencies, fidelity checks and fidelity failures, the foreign content flag with its paths, and the gaps. A gap is a kind and the id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read.
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 export const CURATE_SCHEMA = {

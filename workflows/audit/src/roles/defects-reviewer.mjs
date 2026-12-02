@@ -2,7 +2,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file (#8).
+// The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file.
 export const REVIEW_SCHEMA = {
   type: 'object',
   required: ['finding_count', 'wrote_file', 'wrote_clean_marker', 'relayed_request'],

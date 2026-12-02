@@ -255,7 +255,7 @@ const __dwfb_roles_defects_reviewer_mjs_dc848dc8 = Object.freeze(Object.definePr
 ;
 
 // The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file (#8).
+// The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file.
 const REVIEW_SCHEMA = {
   type: 'object',
   required: ['finding_count', 'wrote_file', 'wrote_clean_marker', 'relayed_request'],
@@ -343,7 +343,7 @@ return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTa
 // roles/defects-verifier.mjs
 const __dwfb_roles_defects_verifier_mjs_13c50d2f = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file (#8).
+// The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file.
 ;
 
 const REVIEW_VERIFY_SCHEMA = {
@@ -515,7 +515,7 @@ const __dwfb_roles_enhancements_finder_mjs_38e6c7f3 = Object.freeze(Object.defin
 ;
 
 // The enhancements finder role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
-// The relay answer, the candidate ids, the candidates file attestation and the clean marker attestation. The candidates live in the candidates file (#8).
+// The relay answer, the candidate ids, the candidates file attestation and the clean marker attestation. The candidates live in the candidates file.
 const FIND_SCHEMA = {
   type: 'object',
   required: ['candidate_ids', 'wrote_candidates', 'wrote_clean_marker', 'relayed_request'],
@@ -602,7 +602,7 @@ return { __proto__: null, FIND_SCHEMA, findPrompt }; })(), Symbol.toStringTag, {
 // roles/enhancements-verifier.mjs
 const __dwfb_roles_enhancements_verifier_mjs_17a3ff3b = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The enhancements verifier role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
-// The ids of the lenses whose proposal file it wrote, and the verdicts, each with the candidate id, the real flag, the impact, the size and the decision, and optionally the defect flag, the defect split flag, the too risky flag and the theme. The proposals live in the proposal files (#8).
+// The ids of the lenses whose proposal file it wrote, and the verdicts, each with the candidate id, the real flag, the impact, the size and the decision, and optionally the defect flag, the defect split flag, the too risky flag and the theme. The proposals live in the proposal files.
 ;
 
 const ENHANCE_VERIFY_SCHEMA = {
@@ -762,7 +762,7 @@ const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { role
 
 // =============================================================================
 // Config. Everything project-specific arrives via args so the engine stays general, and the harness
-// reads NO files (WORKFLOW-PRINCIPLES.md #2/#4/#6).
+// reads NO files.
 //
 // TWO KINDS, ONE SHAPE, TWO PRODUCTS. Both kinds fan out finders, verify only where findings exist,
 // write one product file per unit or lens, and STOP. kind defects writes issues/<unit>.md, a CLOSED
@@ -804,7 +804,7 @@ if (strayArgs.length) {
 if (!A || !A.runId) {
   throw new Error(`args must include at least { runId, root, target, launchDir, ${KIND === 'defects' ? 'conventions, units' : 'scope, lenses'} }; got typeof=` + (typeof args));
 }
-// `root` is REQUIRED setup the main agent supplies (#4 — no in-engine "find my cwd" agent). It is the
+// `root` is REQUIRED setup the main agent supplies (no in-engine "find my cwd" agent). It is the
 // absolute path the run-state dir hangs off, normally this workflow tool's own directory.
 requireRoot(A, KIND === 'defects' ? ' The engine no longer spawns an agent to auto-detect it.' : '');
 
@@ -922,7 +922,7 @@ const CONVENTION_FILES = conventionFilesOf(A.conventionFiles, REPO);
 // =============================================================================
 const ISSUES_DIR = formatAddress(STATE_DIR, 'issues');
 const REVIEWS_DIR = formatAddress(LAUNCH_DIR, 'reviews');
-// Blind-reviewer placement guard (#3): run-state (incl. the issue files) must live OUTSIDE the target
+// Blind-reviewer placement guard: run-state (incl. the issue files) must live OUTSIDE the target
 // repo so the blind quality reviewer (in develop's fix mode) cannot wander into it. Warn loudly if root was set wrong.
 if (KIND === 'defects' && insideRepo(REPO, STATE_DIR)) {
   log(`⚠ run-state (${STATE_DIR}) is INSIDE the target repo — the blind quality reviewer could see the issue files. Point args.root back at your run-state base — the checkout, or the plugin data dir the skill resolved — never the plugin install dir (see CLAUDE.md).`);
@@ -965,8 +965,7 @@ const oneLens = (L, i) => ({
   matters:     L.matters ?? ' in production',   // "…why it matters<matters>"
 });
 const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : [{}]));
-// Text an operator or agent acts on, a nextStep or a prompt's PROCEDURE, lists each action as a numbered
-// line (principles #20).
+// Text an operator or agent acts on, a nextStep or a prompt's PROCEDURE, lists each action as a numbered line.
 // A falsy entry is a step whose condition is false.
 const numberedSteps = (steps) => steps.filter(Boolean).map((s, i) => `${i + 1}. ${s}`).join('\n');
 // A unit's own lens list REPLACES the run default (it does not merge into it) — with arrays in play,
@@ -1035,7 +1034,7 @@ const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
   return { id: lensSlug(l.id || focus) || `lens-${i + 1}`, focus, criteria: l.criteria || '' };
 }).filter((l) => l.focus);
 if (KIND === 'enhancements' && !LENSES.length) {
-  throw new Error('args.lenses is required: a non-empty array of enhancement axes (strings, or { id, focus, criteria }), e.g. ["efficiency","simplification","operator-effort"]. The main agent picks these with the user beforehand (#4).');
+  throw new Error('args.lenses is required: a non-empty array of enhancement axes (strings, or { id, focus, criteria }), e.g. ["efficiency","simplification","operator-effort"]. The main agent picks these with the user beforehand.');
 }
 const dupes = [...new Set(LENSES.map((l) => l.id).filter((id, i, a) => a.indexOf(id) !== i))];
 if (dupes.length) {
@@ -1125,7 +1124,7 @@ const enhanceVerifyPrompt = (unit) => enhanceVerifyPromptOf({
 // kind defects: fan out reviewer → verifier per unit (read-only, concurrent), then STOP. The main agent supplies
 // args.units (gen-units.mjs output it read) and, on resume, the units lacking an issue file or whose hash
 // changed, plus each unit the last return's `failed` names for re-review. The engine reviews whatever
-// units it is given — there is no loader/scribe/organizer (WORKFLOW-PRINCIPLES.md #4/#6).
+// units it is given — there is no loader/scribe/organizer.
 // =============================================================================
 const auditDefects = async () => {
   const units = A.units;
@@ -1145,7 +1144,7 @@ const auditDefects = async () => {
     unitByFile.set(fileName, id);
     unitBySlug.set(planId, id);
   }
-  // Dead reviewers and verifiers, so lost coverage is in the return and never reads as a clean unit (#15).
+  // Dead reviewers and verifiers, so lost coverage is in the return and never reads as a clean unit.
   const failed = [];
   // The units whose reviewer reported a relayed user request. The first one stops every later lens pass and verifier.
   const relayedWhere = [];
@@ -1472,7 +1471,7 @@ const auditEnhancements = async () => {
     summary: { lenses: live.length, adopt, roadmap, needsUser, rejected: total('rejected'), defects, tooRisky: total('tooRisky'), unjudged: unjudgedTotal },
     // Cross-lens overlap is SIGNAL, not duplication: two lenses landing on the same change independently
     // is the strongest evidence in the run. The engine keeps lens files separate and lets the human see
-    // the convergence (matching how brainstorm treats its lenses) — no merge agent (#4/#6).
+    // the convergence (matching how brainstorm treats its lenses) — no merge agent.
     lenses: live.map((r) => ({ lens: r.lens, focus: r.focus, file: r.file, counts: r.counts, kept: r.kept })),
     failed,
     nextStep: `${numberedSteps(live.length === 0

@@ -106,7 +106,7 @@
 // merge. `close --stage` writes one carrier commit of the staged work on `aipg/<n>`. `close`'s rebase rewrites the
 // `aipg/<n>` commits onto `<into>` and adds no change of its own, and `<into>` moves only by fast-forward, or not at all
 // with `--stage`. So every change that reaches the user's own branches is one the user committed, an accepted block that
-// the commit delivery the user chose committed, or a landing fix the operator made and named (WORKFLOW-PRINCIPLES.md #9).
+// the commit delivery the user chose committed, or a landing fix the operator made and named.
 //
 // stdout carries ONE value: the worktree path the verb acted on (prep's and open's is the `target.repo` an
 // engine run is handed; land's is the integration worktree; close's is the worktree it removed). Everything a

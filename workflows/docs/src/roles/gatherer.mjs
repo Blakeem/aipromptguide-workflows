@@ -2,7 +2,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The gatherer role: its return schema and its two prompt builders, the round-1 form per source and the gap-fill form, each of which reads only its input record, its call value and the hand-off unit's exports.
-// The relay answer, the count of files written, the optional count of skipped pages and the optional gap ids with no entry. The docs themselves are the files (#8).
+// The relay answer, the count of files written, the optional count of skipped pages and the optional gap ids with no entry. The docs themselves are the files.
 export const GATHER_SCHEMA = {
   type: 'object',
   required: ['files_written', 'relayed_request'],

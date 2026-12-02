@@ -7,13 +7,12 @@ place, then a **curator** organizes and splits the set, deletes what the brief d
 `INDEX.md`, checks **cross-source consistency + coverage**, and finally **spot-checks a bounded sample**
 of files against their cited sources; gaps it finds (missing coverage *or* files needing recapture)
 drive a bounded gap-fill round, whose one gatherer fills every gap and scrubs its own captures. Built to
-`../../principles/WORKFLOW-PRINCIPLES.md` — a *provision* workflow honoring the core (#1–4, #6, #8, #11–20,
-#22). It is deliberately **happy-path**: no review loop or blind reviewer (the user judges); the gap
-loop is the only feedback. There is **no claim-verifier agent by design**:
-a verifier exists to catch the gap between a gatherer's *paraphrase* and its source, and verbatim capture
-leaves no such gap. What remains checkable — coverage, cross-source consistency, and the one sample that
-tests the verbatim promise — needs the whole set at once, so it lives in the curator (#4). Nothing is
-written outside `outDir` (an engine-owned folder), staged, or committed.
+`../../principles/WORKFLOW-PRINCIPLES.md` — a *provision* workflow. It is deliberately **happy-path**: no
+review loop or blind reviewer (the user judges); the gap loop is the only feedback. There is **no
+claim-verifier agent by design**: a verifier exists to catch the gap between a gatherer's *paraphrase* and its
+source, and verbatim capture leaves no such gap. What remains checkable — coverage, cross-source consistency,
+and the one sample that tests the verbatim promise — needs the whole set at once, so it lives in the curator.
+Nothing is written outside `outDir` (an engine-owned folder), staged, or committed.
 
 ## 0. Checklist
 
@@ -132,7 +131,7 @@ No mid-run questions — frame it with the user first:
    means the web source lost its scrubber, so its files may still hold nav chrome or ads. `indexWritten` is
    false when the curator never confirmed writing `INDEX.md`.
 
-## 3. Pre-run setup (your job — no setup agent, #4)
+## 3. Pre-run setup (your job — no setup agent)
 
 - **`root` — REQUIRED:** the absolute base run-state hangs off (this checkout — or, from the installed
   aipg plugin, the persistent data dir the skill resolves, never the version-swapped install dir).
@@ -145,7 +144,7 @@ No mid-run questions — frame it with the user first:
 - **`testbed` (optional):** how agents may **empirically verify** claims (e.g. read-only `curl` against
   a live API — include required headers/rate limits). With it set, claims from **non-official** sources
   are treated as hypotheses: verified against the testbed before capture, the exact command + response
-  recorded verbatim next to the claim (#14); unverifiable → marked UNVERIFIED or left out. Official
+  recorded verbatim next to the claim; unverifiable → marked UNVERIFIED or left out. Official
   docs are captured as-is. Keep it read-only by construction, and **pre-allowlist the commands** (e.g.
   `Bash(curl *)`) in the project's settings — a background run can't answer permission prompts. If the
   testbed carries a **credential** (an API key), pair it with a redaction rule ("record commands with
@@ -188,7 +187,7 @@ well-framed source list converges in one round.
 
 ## 5. Roles (in the engine)
 
-The JS conductor routes only paths + counts (#1). Each agent is fresh. Docs work is simple next to
+The JS conductor routes only paths + counts. Each agent is fresh. Docs work is simple next to
 code, so every role defaults to a fast tier (override via `models`).
 
 - **Gatherer** (gather · sonnet) — in round 1, one per source; **copies** the brief-relevant docs verbatim
@@ -218,7 +217,7 @@ code, so every role defaults to a fast tier (override via `models`).
 
 ## 6. Contracts (keep intact)
 
-- **Verbatim rule (#2/#11/#13).** Doc content is copied, split, and deleted — never rewritten,
+- **Verbatim rule.** Doc content is copied, split, and deleted — never rewritten,
   paraphrased, or summarized. Brevity comes from leaving content out, never from compressing what's
   kept. Deleted web content stays re-fetchable via its cited URL — the source remains the single truth.
 - **That promise is sampled, not asserted.** After the index is written the curator opens the source a
@@ -237,12 +236,12 @@ code, so every role defaults to a fast tier (override via `models`).
   runs in every round, `fidelitySample: 0` included.
 - **The curator is the checker.** Cross-source inconsistencies (version mismatches, contradictions) and
   coverage gaps are found by the one agent that reads everything — no separate verifier re-reading the
-  same files (#4).
+  same files.
 - **Scrub is junk-only.** The scrubber strips mechanical capture artifacts and fixes formatting — it
   never judges relevance and never changes words; when unsure it keeps.
 - **Bounded gap loop.** Round 1 runs `gather → scrub (web sources) → curate`, and each later round runs
   `one gap-fill gather → curate`, up to `maxRounds` rounds (default 2). Gaps returned are thin routing
-  ids (`{kind, id}`, #8) covering missing coverage *and* recaptures (wrong version, failed spot-check).
+  ids (`{kind, id}`) covering missing coverage *and* recaptures (wrong version, failed spot-check).
   Each gap's file, source and reason live in its Coverage-notes entry, which the gap-fill gatherer reads
   by path and a later curator keeps under the same id while the gap stays open. A round's new gaps are
   numbered in sequence past the highest `<n>` the previous `INDEX.md` uses for that round, so a relaunch into

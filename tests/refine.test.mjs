@@ -373,7 +373,7 @@ section('the editor checks every gap against the plan and the repo before it fol
 }
 
 section('both roles sort plan text into requirement text and method text, and a method gap closes by removal');
-// A run launched from another project loads no guide, so each prompt must carry principles #21's rule itself.
+// A run launched from another project loads no guide, so each prompt must carry the rule of the two kinds of plan text itself.
 {
   const { byLabel } = await run({ 'plan-critic': firstRound(GAPS, CLEAN), 'plan-editor': FOLD_OK });
   const critic = byLabel('plan-critic')[0].prompt.replace(/\s+/g, ' ');
@@ -405,7 +405,7 @@ section('both roles sort plan text into requirement text and method text, and a 
     'the editor declines a gap whose only closing edit adds method text');
   ok(critic.includes('A sentence the REQUIREMENT TEXT list does not plainly name is REQUIREMENT TEXT when, without it, a developer who reads only this block and the repo would build something the user or another block rejects, since it then carries a user decision or a choice that developer cannot see. Any other such sentence is METHOD TEXT.')
     && editor.includes('Any other such sentence is METHOD TEXT.'),
-    'both roles sort a sentence the list does not name by principle #21\'s one test');
+    'both roles sort a sentence the list does not name by one test: requirement text when a developer would otherwise build something rejected, method text otherwise');
   ok(editor.includes(`A gap in REQUIREMENT TEXT whose evidence leaves more than one correction that differ in user-visible behavior, stored data or a public contract is the user's choice, so neither fold nor decline it. Append a full self-contained entry to ${STATE}/NEEDS-USER.md that opens with the line \`## launch 1 r1 editor\` and names each correction, and count it in questions.`),
     'the editor sends a requirement gap that is the user\'s choice to NEEDS-USER.md, never to the ledger');
   for (const [name, p] of [['critic', critic], ['editor', editor]]) {

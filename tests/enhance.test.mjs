@@ -165,7 +165,7 @@ section('conventionFiles reach the finder and the verifier, and a bad or unresol
 }
 
 section('a verifier that does not attest a lens\'s proposal file lands that lens in failed');
-// The path it would have reported names a file nobody attested writing (#15).
+// The path it would have reported names a file nobody attested writing.
 {
   const { out, logs } = await runEngine(ENGINE, {
     args: baseArgs,
@@ -250,7 +250,7 @@ section('a candidate id that repeats or lacks the lens prefix is ignored and log
 
 section('the finder writes each candidate with its evidence to a file and returns only ids');
 // Candidate prose re-encoded through the schema into the verifier prompt lost the finder's evidence and
-// put content on the control plane (#8).
+// put content on the control plane.
 {
   const { calls, prompt } = await runEngine(ENGINE, {
     args: { ...baseArgs, lenses: ['efficiency'] },

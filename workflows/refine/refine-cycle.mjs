@@ -215,7 +215,7 @@ const __dwfb_roles_critic_mjs_3db5f0b3 = Object.freeze(Object.defineProperty((()
 ;
 
 // The critic role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
-// Counts and attestations only. Every gap, question, grade and citation crosses to the editor through the critique file (#8/#2).
+// Counts and attestations only. Every gap, question, grade and citation crosses to the editor through the critique file.
 const CRITIC_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'gap_count', 'question_count', 'fyi_count', 'relayed_request'],
@@ -470,7 +470,7 @@ const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_arg
 // Config - everything plan-specific arrives via args so the engine stays general.
 // Refine is a CONVERGENCE workflow over a PLAN FILE: it produces an edited plan, not code - nothing is
 // built, staged or committed, and there are no gates args. It is a member of the non-blind review-loop
-// family with investigate-cycle: the critic MUST see the plan and the repo to judge them, so #3's
+// family with investigate-cycle: the critic MUST see the plan and the repo to judge them, so
 // blindness does not apply here.
 // What makes THIS loop converge is four things together: the
 // DEFECT BAR (the critic judges only whether the plan's text is correct, and what the plan does not say
@@ -483,7 +483,7 @@ const A = parseArgs(args);
 if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }; got typeof=' + (typeof args));
 }
-// `root` is REQUIRED setup the main agent supplies (#4 - no in-engine "find my cwd" agent). It is the
+// `root` is REQUIRED setup the main agent supplies (no in-engine "find my cwd" agent). It is the
 // absolute path the run-state dir hangs off, normally the workflow tool's own directory.
 requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 // The plan file is the whole subject of this loop - the critic reads it and the editor rewrites it - so
@@ -543,7 +543,7 @@ const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
 // convention reuses ONE runId across a plan's runs, and the sibling default is `runs/<runId>` - so both
 // engines would compute the IDENTICAL directory, putting plan-critique files (which quote plan content
 // verbatim) one `ls` away from develop's BLIND quality reviewer, whose blindness is a property of
-// placement and nothing else (#3). args.stateDir still overrides: an operator who merges them is choosing
+// placement and nothing else. args.stateDir still overrides: an operator who merges them is choosing
 // that, rather than inheriting it from a shared runId.
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
@@ -561,7 +561,7 @@ const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`); 
 const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps and left-out parts, one line each, kept across launches
 const NEEDS_USER   = formatAddress(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
 
-// Placement guard, ported from the build engines (#3). Run-state and the plan file must both live OUTSIDE
+// Placement guard, ported from the build engines. Run-state and the plan file must both live OUTSIDE
 // the target repo: develop-cycle's blind quality reviewer runs against that repo's tree later, and either
 // one inside it is a route to the spec. WARN rather than throw, matching the build engines' precedent - a
 // mid-flight throw strands a run the operator may still want, and the loud line names the correction.
@@ -591,7 +591,7 @@ ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 const LIST_CMD = `node '${BLOCK_TOOL}' '${PLAN_PATH}' --list`;
 const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
 const REPLAY = formatReplayStep(LIST_CMD);
-// A run launched from another project loads no guide, so each role's prompt carries principles #21's two kinds.
+// A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
   - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, text the block gives the

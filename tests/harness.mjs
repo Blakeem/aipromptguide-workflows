@@ -1,7 +1,7 @@
 // Simulator for Workflow engines — runs a real engine against SCRIPTED agent responses, with no model
 // calls at all. Fast (milliseconds), free, and deterministic.
 //
-// WHY THIS IS POSSIBLE AT ALL. Principle #1: the harness routes control signals and never interprets
+// WHY THIS IS POSSIBLE AT ALL. The harness routes control signals and never interprets
 // content. So an engine's whole control plane is a pure function of what its agents return — feed it
 // scripted returns and you can assert exactly what it does. That also bounds what these tests prove:
 // they test the ENGINE, never the AGENTS. A prompt that is misleading, or a model that ignores it, is

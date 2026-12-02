@@ -486,7 +486,7 @@ section('a verified no-solution gets its own status, not the round-budget one');
 
 section('a determination count of 0 reads as clean, and a missing one as unknown, never as clean');
 // The critic writes determination defects into its review file without changing agree, so the count is
-// the operator's only signal. A missing count must keep pointing at the review file (#15).
+// the operator's only signal. A missing count must keep pointing at the review file.
 {
   const TERMINALS = {
     'exhausted':   { ...INV, claim: 'exhausted' },
@@ -985,7 +985,7 @@ section('the trajectory carries the search\'s shape round by round');
   eq(out.trajectory.length, 2, 'one entry per investigator round');
   eq(JSON.stringify(out.trajectory[0]),
     JSON.stringify({ round: 1, options: 1, disqualified: 4, rediscovered: 3, confidence: 'medium' }),
-    'counts and the enum only (#8) — the findings stay in the files');
+    'counts and the enum only — the findings stay in the files');
   eq(out.trajectory[1].confidence, 'none',
     'a round reporting no unswept avenue left is visible in the shape, not only in a prose file');
   ok(logs.some((l) => /\+1 option\(s\), 4 disqualified, 3 rediscovered, next: medium/.test(l)),

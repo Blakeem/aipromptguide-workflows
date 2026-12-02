@@ -37,7 +37,7 @@ An engine never runs its agents here. `tests/harness.mjs` loads the engine **as 
 function with the harness globals injected as parameters, in the same shape the real runtime uses. Then it
 passes an `agent()` that returns **scripted objects** instead of spawning a model.
 
-That works because of principle #1: *the harness routes control signals and never interprets content*.
+That works because *the harness routes control signals and never interprets content*.
 An engine's control plane is therefore a pure function of what its agents return. Script the returns and
 you can drive the engine down any path you like. That includes paths a real run would take months to
 hit, like an acceptance verifier reporting `pass: true` and `regression: true` in the same breath.

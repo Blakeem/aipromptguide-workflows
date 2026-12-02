@@ -25,7 +25,7 @@ section('a dead scrubber is logged as a death, never as "0 file(s)"');
 // `s?.files_cleaned ?? 0` collapsed the dead scrubber onto the same line as one that found nothing to
 // clean — `✓ scrubbed <id>: 0 file(s)`, byte-identical — and no scrub field reaches the return, so the
 // death was recorded NOWHERE. The captured files then ship with whatever nav chrome and ads the capture
-// picked up, under a checkmark (WORKFLOW-PRINCIPLES.md #15: an auxiliary death is logged + recorded).
+// picked up, under a checkmark (an auxiliary death is logged + recorded).
 {
   const { logs, out } = await run({ 'gather': GATHER, 'scrub': null, 'curate': CURATE });
   ok(!logs.some((l) => /✓ scrubbed api-reference/.test(l)), 'no success line for a scrubber that never returned');

@@ -1,5 +1,5 @@
 // The quality reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file (#8).
+// Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file.
 import { FILE_WRITE_NOTE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 export const QUALITY_SCHEMA = {

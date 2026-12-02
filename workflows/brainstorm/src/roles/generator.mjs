@@ -2,7 +2,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The generator role: its return schema and its prompt builder, which reads only its input record, its lens and the hand-off unit's exports.
-// The entry path, the one-line summary and the relay answer. The variation itself lives in the file (#8).
+// The entry path, the one-line summary and the relay answer. The variation itself lives in the file.
 export const GENERATE_SCHEMA = {
   type: 'object',
   required: ['entry', 'summary', 'relayed_request'],

@@ -7,8 +7,8 @@ it re-reads at the top of the next round — so each round diverges from what al
 circling — and an adversarial **non-blind critic** verifies each new option (and each citation against its
 source) before it counts. The loop ends when the investigator can **evidence** that no avenues remain and
 the critic agrees, not when the first answer works. Built to `../../principles/WORKFLOW-PRINCIPLES.md`. A
-*convergence* workflow of the **search** shape: it honors the core (#1–4, #6, #8, #11–20, #22) and runs a
-review loop in the **spirit of #5 but non-blind by design** — a critic that cannot see the option or the
+*convergence* workflow of the **search** shape. It runs a review loop in the **spirit of "Blind review
+before informed review" but non-blind by design** — a critic that cannot see the option or the
 criteria cannot verify either. It produces a determination, **not code**: nothing is staged or committed.
 
 ## 0. Checklist
@@ -174,7 +174,7 @@ Pick a `runId`; reuse it for every phase. `Workflow` loads by path: `scriptPath`
    determination, and which terminal state it reached.
 6. **Present** per §7.
 
-## 3. Pre-run setup (your job — no setup agent, #4)
+## 3. Pre-run setup (your job — no setup agent)
 
 - **`root` — REQUIRED:** the absolute base run-state hangs off (this checkout — or, from the installed
   aipg plugin, the persistent data dir the skill resolves, never the version-swapped install dir).
@@ -195,7 +195,7 @@ Pick a `runId`; reuse it for every phase. `Workflow` loads by path: `scriptPath`
 - **Relaunch vs. new run.** The ledger IS the search's memory, so **preserving `runs/<runId>/` is what makes a
   resume cheaper than a restart.** A different question takes a new runId. Never clear `runs/<runId>/`.
 
-## 4. Criteria-file shape (you write it; agents read it VERBATIM, #2)
+## 4. Criteria-file shape (you write it; agents read it VERBATIM)
 
 Plain markdown — the engine does **not** parse it.
 
@@ -221,7 +221,7 @@ one agent's opinion against another's, and the critic has nothing to check a cit
 
 ## 5. Roles (in the engine)
 
-The JS conductor routes only ids, paths + verdicts (#1). Each agent is fresh. All three default to **opus**:
+The JS conductor routes only ids, paths + verdicts. Each agent is fresh. All three default to **opus**:
 the search is the hard part, the critic re-verifies citations against their sources, and there are few
 agents per run, so a fast tier buys nothing.
 
@@ -355,7 +355,7 @@ check)] × maxRounds`. Every round **starts with the investigator**.
   cannot tell a search still opening ground from one grinding over what the ledger already closed: both
   show 0 new options. `rediscovered` climbing while `options` stays flat and `confidence` falls is what the
   second one looks like.
-- **Thin returns (#8).** Counts, ids and verdicts; every citation, comparison and rejection reason is in a
+- **Thin returns.** Counts, ids and verdicts; every citation, comparison and rejection reason is in a
   file.
 
 ## 7. Presenting the result (lead with the terminal state)
@@ -468,7 +468,7 @@ which dwfb builds into `investigate-cycle.mjs`). Pass `args` inline.
   and the next critic checks its ledger lines. When the run stalls before that critic, the stall's log
   line and `nextStep` name those lines as unchecked.
 - `launch-<n>/DETERMINATION.md` — the run's product file, in the fixed shape of §6, linking to
-  `options/<id>.md` rather than restating them (#11). Written on a terminating round **and** on the last
+  `options/<id>.md` rather than restating them. Written on a terminating round **and** on the last
   round the budget allows (labelled a partial result when that round claims no termination). **The return
   names it only where the run ENDED in one of those two
   states** — which is narrower than where one was written: a run that claims termination in round 1, gets

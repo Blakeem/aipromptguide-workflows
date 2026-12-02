@@ -2,7 +2,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The critic role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
-// Counts and attestations only. Every gap, question, grade and citation crosses to the editor through the critique file (#8/#2).
+// Counts and attestations only. Every gap, question, grade and citation crosses to the editor through the critique file.
 export const CRITIC_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'gap_count', 'question_count', 'fyi_count', 'relayed_request'],

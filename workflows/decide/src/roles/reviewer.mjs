@@ -2,7 +2,7 @@ import { RANKING, FLIP_GRADES } from './decider.mjs';
 import { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The final reviewer role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
-// Counts, and the ranking and the flip grade as its edits leave them. Each defect crosses to the user through review.md (#8).
+// Counts, and the ranking and the flip grade as its edits leave them. Each defect crosses to the user through review.md.
 export const REVIEW_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip'],

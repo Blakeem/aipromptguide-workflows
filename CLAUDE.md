@@ -20,13 +20,13 @@ plan mode + approval *before* the engine runs):
 
 Right-size first: trivial one-liner/rename → just edit, no workflow. Then by intent. **Build** → author a
 plan file (one `feature` block per bounded change, `section` blocks for one goal spanning many files,
-each written to `principles/WORKFLOW-PRINCIPLES.md` #21), refine it, approve it, develop it. Find
-production defects → audit's defects kind, then develop its fix-mode files. **Audit for enhancements**
-(what a working system could do better; human triages) → audit's enhancements kind; **diverge**
+each written to the principle "Process is explicit, and problem solving is the agent's"), refine it, approve
+it, develop it. Find production defects → audit's defects kind, then develop its fix-mode files. **Audit for
+enhancements** (what a working system could do better; human triages) → audit's enhancements kind; **diverge**
 (creative options, human judges) → brainstorm; **converge** (AI concludes among options it generates) →
 decide; **search** (the answer already exists; find it and prove it meets fixed criteria) → investigate;
 **provision** (copy + curate the docs to build against) → docs. The last five are generative/read-only:
-no code, no staging, no commit (they honor only the core principles).
+no code, no staging, no commit.
 
 **Defect vs. enhancement is the sharpest split here.** audit's two kinds share one engine and keep their
 products apart: a defects run ends in a closed issue inventory that develop's fix mode builds, an
@@ -62,8 +62,7 @@ docs, investigate's refine phase and the replays of investigate's run phase, dec
 (`node --version` when the run has no `target.repo`). Agents receive the auto-memory index the session
 loaded at its start, so a line already loaded stays in every run of that session. A `MEMORY.md` index
 line holds settled facts and pointers, and neither it nor a topic file it points to holds the plan or goal
-of work a run is building, since every agent of the run reads that index
-(`principles/WORKFLOW-PRINCIPLES.md` #3).
+of work a run is building, since every agent of the run reads that index.
 
 **Two paths, never the same directory:** `target.repo` = the project being worked on (the folder holding
 its `.git`); `root` = where run-state lands (`<root>/runs/<runId>/`), normally this checkout. Keeping
@@ -104,5 +103,5 @@ point a workflow's `gates.build`/`gates.test` at it when working on this repo.
 ## House style
 
 Write everything here — prompts, guides, reviews, commits, replies to me — **laconic by subtraction**
-([`principles/WORKFLOW-PRINCIPLES.md`](principles/WORKFLOW-PRINCIPLES.md) #13): cut filler, what I
-already know, and the irrelevant; never compress away what I need to act on.
+(principle "Write concisely, and edit by subtraction"): cut filler, what I already know, and the
+irrelevant; never compress away what I need to act on.

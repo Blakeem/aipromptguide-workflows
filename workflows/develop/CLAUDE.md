@@ -192,7 +192,7 @@ block. Locate code in a block body by section title or grep pattern, not line nu
 blocks shift lines. Make each block self-contained. Every agent reads only its own block, so a path
 or instruction stated only in the file preamble or another block never reaches it. A block holds
 requirement text and leaves method text to the developer, by the two kinds and the per-sentence test
-of `../../principles/WORKFLOW-PRINCIPLES.md` #21. Method text enters a block only with the source or
+that `TEXT_KINDS` in `workflows/refine/src/entry.js` holds. Method text enters a block only with the source or
 probe §2 step 1's research found for it, apart from a fix entry's `**Fix:**` line, which stays a hint.
 Split work into blocks whose code is complete on its own, such as a new key together with the code that
 reads it. Never split by layer, where an earlier block adds code only a later block uses. That block's
@@ -210,10 +210,9 @@ reason the code shows.
    send a research subagent. Each block it informs records, in that block, what the repo already does
    (its file and a section title or grep pattern, never a line number, per §1), the library or method
    chosen with its source, and each command or API behavior the block prescribes with its source or a
-   probe. These records are the requirement text and the sourced method text that §1 lets a block hold
-   (`../../principles/WORKFLOW-PRINCIPLES.md` #21). Routine work in an existing repo pattern skips this,
-   and its method stays out of the block, since the developer writes it anyway. A large open question
-   goes to the investigate or docs workflow first.
+   probe. These records are the requirement text and the sourced method text that §1 lets a block hold.
+   Routine work in an existing repo pattern skips this, and its method stays out of the block, since the
+   developer writes it anyway. A large open question goes to the investigate or docs workflow first.
 
    **Name the input's sender.** A block that touches a network, an authentication path or a shared
    resource names who sends its input and what limits that input.

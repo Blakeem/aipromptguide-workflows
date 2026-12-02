@@ -3,9 +3,8 @@
 `brainstorm-cycle.mjs` generates several **distinct, fully-realized variations** of one creative thing —
 a web/slideshow design, a product idea, a business-plan angle — one per **lens**, so the user can pick
 one, ask for a hybrid, or cherry-pick across them. **Divergent and loose by design:** no scoring, no AI
-review, no convergence. Built to `../../principles/WORKFLOW-PRINCIPLES.md` — a *generative* workflow, so
-it honors only the **core** principles (#1–4, #6, #8, #11–20, #22); the build-loop rules (#5/#7/#9) do not
-apply (no code, no staging, no commit).
+review, no convergence. Built to `../../principles/WORKFLOW-PRINCIPLES.md` — a *generative* workflow
+(no code, no staging, no commit).
 
 ## 0. Checklist
 
@@ -103,13 +102,13 @@ everything with the user first:
 2. **(Optional) Plan mode for a complex brief.** A one-line "design this landing page" needs no plan —
    pass it as `brief`. A complex problem (a business plan, a multi-surface system) deserves shared
    **requirements** every generator works from: author them in **`EnterPlanMode`**, `ExitPlanMode` to
-   approve, and pass that file as `planPath` (absolute). All lenses read it verbatim (#2/#11).
+   approve, and pass that file as `planPath` (absolute). All lenses read it verbatim.
 3. **Run** the engine (one shot). It fans out one generator per lens into
    `<launchDir>/variations/<lens>/` and returns each entry path + a one-line differentiator.
 4. **Present** the variations: follow the return's `nextStep`. It names how many variations landed,
    the files to show, every lens that produced nothing and where a chosen direction goes next.
 
-## 3. Pre-run setup (your job — no setup agent, #4)
+## 3. Pre-run setup (your job — no setup agent)
 
 - **`root` — REQUIRED:** the absolute base run-state hangs off (this checkout — or, from the installed
   aipg plugin, the persistent data dir the skill resolves, never the version-swapped install dir) so
@@ -130,7 +129,7 @@ everything with the user first:
 
 ## 4. Roles (in the engine)
 
-One role. The JS conductor only fans out and passes paths (#1); each generator is fresh and throwaway.
+One role. The JS conductor only fans out and passes paths; each generator is fresh and throwaway.
 
 - **Generator** (opus) — reads the brief (+ optional references + read-only repo context) and ITS lens;
   produces one complete variation fully committed to that lens; writes it into `variations/<lens>/`;
@@ -145,9 +144,9 @@ One role. The JS conductor only fans out and passes paths (#1); each generator i
 - **Output is read-state, not the repo.** Variations live under `runs/<runId>/launch-<n>/variations/`
   (gitignored); the engine never writes to, stages, or commits the target repo. To adopt one, you copy it
   into the repo afterward (or build it via a `develop-cycle` plan file).
-- **Brief verbatim, single source (#2/#11).** Every generator reads the same brief from one place — a
+- **Brief verbatim, single source.** Every generator reads the same brief from one place — a
   `planPath` file or the inline `brief`. References are handed as paths, never pasted.
-- **Thin return (#8).** Each generator returns only the entry path, a one-line differentiator and
+- **Thin return.** Each generator returns only the entry path, a one-line differentiator and
   whether its context holds a relayed user request; the variation itself is the file.
 
 ## 6. Args reference

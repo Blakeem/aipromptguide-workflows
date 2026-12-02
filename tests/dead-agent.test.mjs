@@ -1,6 +1,6 @@
-// WORKFLOW-PRINCIPLES.md #15, enforced mechanically across EVERY engine x role.
+// Killing any agent must change the outcome the run reports, enforced mechanically across EVERY engine x role.
 //
-// The defect shape #15 names is the absorbing idiom (`r?.findings || []`, `verdict ?? 'ready'`, `?? 0`):
+// The defect shape this test hunts is the absorbing idiom (`r?.findings || []`, `verdict ?? 'ready'`, `?? 0`):
 // it makes the DEAD path byte-identical to a healthy one, so a run that lost an agent reports as a run
 // that finished. Per-engine test files each catch that where someone thought to look; this file catches
 // it everywhere, by construction, and a NEW role cannot ship without a death policy.
@@ -263,7 +263,7 @@ for (const r of results.filter((x) => !x.unspawned && x.killApplied)) {
     : `a ${entry.signal} matching ${entry.expect}`;
   ok(got, got
     ? `${r.key}: ${entry.signal} signal — ${entry.signal === 'field' ? `out.${entry.field} changed` : `"${(entry.signal === 'log' ? r.deathLogs.find((l) => entry.expect.test(l)) : r.terminalText).trim().slice(0, 80)}"`}`
-    : `${r.key}: killing ${r.role} inside "${r.scenario}" left ${want} unproduced — the dead path is laundered into a healthy one (WORKFLOW-PRINCIPLES.md #15). Terminal ${r.terminalDiffers ? 'differed' : 'was IDENTICAL'}; ${r.deathLogs.length} new death-vocabulary log line(s)`);
+    : `${r.key}: killing ${r.role} inside "${r.scenario}" left ${want} unproduced — the dead path is laundered into a healthy one. Terminal ${r.terminalDiffers ? 'differed' : 'was IDENTICAL'}; ${r.deathLogs.length} new death-vocabulary log line(s)`);
 }
 
 section('develop: a dead developer, quality reviewer or acceptance verifier inside a FIX block');

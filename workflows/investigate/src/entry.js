@@ -70,7 +70,7 @@ const LEDGER      = formatAddress(STATE_DIR, 'DISQUALIFIED.md');        // appen
 const SEARCHED    = formatAddress(STATE_DIR, 'SEARCHED.md');            // append-only avenue log: swept ground + what is next
 const NEEDS_USER  = formatAddress(STATE_DIR, 'NEEDS-USER.md');          // user-only escalations (may halt the run)
 
-// Criteria: the FIXED pass/fail rubric, read verbatim (#2/#11) by the investigator AND the critic. The
+// Criteria: the FIXED pass/fail rubric, read verbatim by the investigator AND the critic. The
 // single source of truth that makes qualification decidable. It lives in a file (planPath).
 // This guard is UNCONDITIONAL — it fires for every phase, refine included, so there is no second
 // refine-only "with neither" branch to drift out of sync (or to sit unreachable behind this one).
@@ -155,7 +155,7 @@ const criteriaPrompt = () => criteriaPromptOf({ ENV });
 
 // =============================================================================
 // PHASE: refine — critique the criteria; return the findings to the orchestrator. STOP.
-// (Writes nothing — the orchestrator reads the return value and relays to the user. Principle #6.)
+// (Writes nothing — the orchestrator reads the return value and relays to the user.)
 // A dead critic THROWS rather than defaulting to a clean verdict: "no gaps" and "no critic" must never
 // look the same to the caller, since the whole point of this phase is to catch what is missing.
 // =============================================================================
@@ -218,7 +218,7 @@ let rejectedDetClaim = '';      // that claim's kind. Its DETERMINATION.md stays
 let critRound = 0;              // the round reviewPath's critic ran in: after a critic-less round that
                                 // review is already answered, so the next investigator must not get it.
 let determinationDefects = null; // the critic's count for the determination it last checked. null when no critic has checked one
-// One entry per investigator round, counts and the confidence enum only (#8). A round with 0 new options
+// One entry per investigator round, counts and the confidence enum only. A round with 0 new options
 // looks the same opening ground or grinding over closed ground. Only the shape across rounds differs.
 const trajectory = [];
 // The latest critic's verified_ids. null means unknown: a resumed run's files may hold upheld options
@@ -301,7 +301,7 @@ while (round < LAST_ROUND) {
     }
     reviewPath = reviewFile(round);
     critRound = round;
-    // A missing count is unknown, never zero, so it must not read as a clean determination (#15).
+    // A missing count is unknown, never zero, so it must not read as a clean determination.
     if (det) determinationDefects = Number.isInteger(crit.determination_defects) && crit.determination_defects >= 0 ? crit.determination_defects : null;
     // The answer set is the critic's verified_ids, read from the option files' verdict lines. Disqualified
     // beats upheld within one verdict: an id in both lists is a critic contradicting itself, and "broken"

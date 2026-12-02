@@ -1,5 +1,5 @@
 // The park agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Its return holds saved, cleared, gates_green, commit_sha and entry_written, for a fix block superseded_entries, and the optional notes. The parked work lives on its branch and in its backlog entry (#8).
+// Its return holds saved, cleared, gates_green, commit_sha and entry_written, for a fix block superseded_entries, and the optional notes. The parked work lives on its branch and in its backlog entry.
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // Park saves then clears, so every exit leaves a clean tree and the round-1 clean-baseline check holds

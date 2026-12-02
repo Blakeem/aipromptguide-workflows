@@ -246,7 +246,7 @@ branch or after `close`. That run is part of the merge, not optional.
 `land` and `close` are the only verbs that write commits, all on `aipg/*` branches and all
 deterministic. `land` writes the index-only accept commit, the sync merge and the landing merge.
 Nothing else in a batch touches your branches, and the merge of `aipg/int-<batch>` into anything of
-yours is stage 7, done by you (WORKFLOW-PRINCIPLES.md #9). `close --stage` writes one carrier commit
+yours is stage 7, done by you. `close --stage` writes one carrier commit
 of the staged work on `aipg/<name>`. The rebase of `close` rewrites the `aipg/<name>` commits and adds
 no change of its own. Since the `--into` branch moves only by fast-forward, or not at all with
 `--stage`, every change that reaches it is one you committed, an accepted block that develop's commit

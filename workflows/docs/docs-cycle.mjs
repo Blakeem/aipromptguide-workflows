@@ -191,7 +191,7 @@ const __dwfb_roles_gatherer_mjs_cf27b39b = Object.freeze(Object.defineProperty((
 ;
 
 // The gatherer role: its return schema and its two prompt builders, the round-1 form per source and the gap-fill form, each of which reads only its input record, its call value and the hand-off unit's exports.
-// The relay answer, the count of files written, the optional count of skipped pages and the optional gap ids with no entry. The docs themselves are the files (#8).
+// The relay answer, the count of files written, the optional count of skipped pages and the optional gap ids with no entry. The docs themselves are the files.
 const GATHER_SCHEMA = {
   type: 'object',
   required: ['files_written', 'relayed_request'],
@@ -269,7 +269,7 @@ return { __proto__: null, SCRUB_SCHEMA, scrubPrompt }; })(), Symbol.toStringTag,
 // roles/curator.mjs
 const __dwfb_roles_curator_mjs_8ab24f47 = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The curator role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
-// The index attestation, the counts of files, deletions, inconsistencies, fidelity checks and fidelity failures, the foreign content flag with its paths, and the gaps. A gap is a kind and the id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read (#8).
+// The index attestation, the counts of files, deletions, inconsistencies, fidelity checks and fidelity failures, the foreign content flag with its paths, and the gaps. A gap is a kind and the id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read.
 ;
 
 const CURATE_SCHEMA = {
@@ -390,10 +390,10 @@ const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; con
 // =============================================================================
 // Config — everything project-specific arrives via args so the engine stays general.
 // Docs is a PROVISION workflow: the deliverable is the folder itself, so content is copied, split, and
-// deleted — never rewritten (#2/#11/#13). That also eliminates the claim-verifier by construction: a
+// deleted — never rewritten. That also eliminates the claim-verifier by construction: a
 // verifier exists to catch the gap between a gatherer's PARAPHRASE and its source, and verbatim capture
 // leaves no such gap. What remains checkable — coverage vs. the brief and CROSS-SOURCE consistency —
-// needs the whole set at once, so it lives in the curator (#4: no separate checker re-reading the same
+// needs the whole set at once, so it lives in the curator (no separate checker re-reading the same
 // files). A SCRUB pass per round-1 WEB source between gather and curate strips mechanical capture junk
 // (haiku); repo and files sources skip it, a gap-fill gatherer scrubs its own captures, and relevance
 // deletion stays with the curator. There is NO review
@@ -402,7 +402,7 @@ const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; con
 // The one thing verbatim capture ASSERTS and nothing tested is that the files really are the source's
 // own words, so the curator ends its turn (after the index is safely written) by comparing a bounded
 // sample — fidelitySample, default 3 — against the sources those files cite; a failure re-enters the
-// gap loop as a recapture. Sampled evidence, not a new role (#4), and it degrades to 0 checked when a
+// gap loop as a recapture. Sampled evidence, not a new role, and it degrades to 0 checked when a
 // source is unreachable rather than failing the run.
 // The engine writes ONLY inside outDir (default: run-state) and never touches, stages, or
 // commits any repo. outDir is ENGINE-OWNED and must be a FRESH directory dedicated to ONE doc set: the
@@ -411,7 +411,7 @@ const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; con
 // that is neither a source-headed capture for this set (this or an earlier run) nor a curator-written
 // file in place and reports it (foreign_content) — a signal that outDir was pointed at a shared folder,
 // not a guard that makes one safe.
-// The main agent frames the brief + sources + a dedicated outDir with the user BEFOREHAND (#4).
+// The main agent frames the brief + sources + a dedicated outDir with the user BEFOREHAND.
 // =============================================================================
 // args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
 const A = parseArgs(args);
@@ -447,8 +447,8 @@ const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 const OUT_DIR     = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
 const INDEX_FILE  = formatAddress(OUT_DIR, 'INDEX.md');
 
-// The brief: what the docs are FOR — the single source of truth (#11) that decides relevance, read
-// verbatim (#2) by every agent. Either a plan-mode file (planPath) or an inline string. Inline is for
+// The brief: what the docs are FOR — the single source of truth that decides relevance, read
+// verbatim by every agent. Either a plan-mode file (planPath) or an inline string. Inline is for
 // SHORT briefs only — it is interpolated into every prompt; a long brief belongs in planPath (linked).
 const PLAN_PATH   = A.planPath ? abs(A.planPath) : '';
 const BRIEF       = (!PLAN_PATH && A.brief) ? String(A.brief) : '';
@@ -466,7 +466,7 @@ const SOURCES = (Array.isArray(A.sources) ? A.sources : []).map((s, i) => {
   return { id: slug(s.id || focus) || `source-${i + 1}`, kind: normKind(s.kind ?? s.source), focus };
 }).filter((s) => s.focus);
 if (!SOURCES.length) {
-  throw new Error('args.sources is required: a non-empty array of doc sets to pull — strings (web sources) or { id, kind: "web"|"repo"|"files", focus }. The main agent frames these with the user beforehand (#4).');
+  throw new Error('args.sources is required: a non-empty array of doc sets to pull — strings (web sources) or { id, kind: "web"|"repo"|"files", focus }. The main agent frames these with the user beforehand.');
 }
 const dupes = [...new Set(SOURCES.map((s) => s.id).filter((id, i, a) => a.indexOf(id) !== i))];
 if (dupes.length) {

@@ -2,7 +2,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The opening investigator role: its return schema and its prompt builder, which reads only its input record and the hand-off unit's exports.
-// Attestations only. The options cross to the chain through the investigation file (#8).
+// Attestations only. The options cross to the chain through the investigation file.
 export const OPEN_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'relayed_request'],

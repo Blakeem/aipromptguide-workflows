@@ -1,5 +1,5 @@
 // The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file (#8).
+// The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file.
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 export const REVIEW_VERIFY_SCHEMA = {

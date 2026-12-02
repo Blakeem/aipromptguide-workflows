@@ -1,5 +1,5 @@
 // The decider role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
-// The ranking index, the flip grade and one count. The matrix crosses to the reviewer through decision.md (#8).
+// The ranking index, the flip grade and one count. The matrix crosses to the reviewer through decision.md.
 import { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The final reviewer's schema reads the ranking index and the flip grades too, and the entry reads the flip grades.

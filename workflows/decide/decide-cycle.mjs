@@ -198,7 +198,7 @@ const __dwfb_roles_opening_investigator_mjs_0c883f16 = Object.freeze(Object.defi
 ;
 
 // The opening investigator role: its return schema and its prompt builder, which reads only its input record and the hand-off unit's exports.
-// Attestations only. The options cross to the chain through the investigation file (#8).
+// Attestations only. The options cross to the chain through the investigation file.
 const OPEN_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'relayed_request'],
@@ -236,7 +236,7 @@ return { __proto__: null, OPEN_SCHEMA, openPrompt }; })(), Symbol.toStringTag, {
 // roles/challenger.mjs
 const __dwfb_roles_challenger_mjs_b44a50af = Object.freeze(Object.defineProperty((() => { const { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The challenger role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
-// An attestation and one flag. The contributions cross to the chain through the investigation file (#8).
+// An attestation and one flag. The contributions cross to the chain through the investigation file.
 ;
 
 // A challenger's contributions are what the next agent must beat, so the rule is stated where it is applied.
@@ -313,7 +313,7 @@ return { __proto__: null, CHALLENGE_SCHEMA, challengePrompt }; })(), Symbol.toSt
 // roles/decider.mjs
 const __dwfb_roles_decider_mjs_feb459f4 = Object.freeze(Object.defineProperty((() => { const { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The decider role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
-// The ranking index, the flip grade and one count. The matrix crosses to the reviewer through decision.md (#8).
+// The ranking index, the flip grade and one count. The matrix crosses to the reviewer through decision.md.
 ;
 
 // The final reviewer's schema reads the ranking index and the flip grades too, and the entry reads the flip grades.
@@ -403,7 +403,7 @@ const __dwfb_roles_reviewer_mjs_b0988435 = Object.freeze(Object.defineProperty((
 ;
 
 // The final reviewer role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
-// Counts, and the ranking and the flip grade as its edits leave them. Each defect crosses to the user through review.md (#8).
+// Counts, and the ranking and the flip grade as its edits leave them. Each defect crosses to the user through review.md.
 const REVIEW_SCHEMA = {
   type: 'object',
   required: ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip'],
@@ -489,7 +489,7 @@ const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_arg
 // Decide is a CONVERGENCE workflow: it produces a ranked conclusion, not code, so nothing is staged or
 // committed. No stage loops back. A decision has no clean convergence point, so maxInvestigators bounds
 // the run instead of agreement, and the most agents it starts is known at launch. The main agent authors the
-// requirements with the user BEFOREHAND (#4), so the engine spawns no setup agent.
+// requirements with the user BEFOREHAND, so the engine spawns no setup agent.
 // =============================================================================
 // args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
 const A = parseArgs(args);
@@ -540,7 +540,7 @@ const DECISION_FILE = formatAddress(LAUNCH_DIR, 'decision.md');
 const REVIEW_FILE = formatAddress(LAUNCH_DIR, 'review.md');
 
 // Requirements: the FIXED rubric of non-negotiable constraints and weighted criteria, read verbatim
-// (#2/#11) by every agent. It lives in a file (planPath).
+// by every agent. It lives in a file (planPath).
 if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
   throw new Error('args.planPath is required: pass the ABSOLUTE path to the requirements FILE (the rubric every agent judges against). There is no inline `requirements` arg. A rubric written without plan mode goes to plans/<runId>/ under root first.');
 }

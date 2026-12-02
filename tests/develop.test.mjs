@@ -2311,7 +2311,7 @@ section('the regression flag follows the last acceptance verdict, never an earli
 }
 
 section('a pass resting on assertion rather than evidence is flagged THIN, never failed');
-// Acceptance already staged by the time the flag is computed, so this is an operator audit signal (#14),
+// Acceptance already staged by the time the flag is computed, so this is an operator audit signal,
 // not a gate.
 {
   const thin = await run({ ...GREEN_RUN, acceptance: { ...ACC_PASS, evidence_recorded: false } }, ONE_BLOCK);
@@ -2574,7 +2574,7 @@ section('a block reaches developer and acceptance as a plan-block COMMAND, never
   ok(/node 'E:\/r\/tools\/plan-block\.mjs' 'E:\/plans\/bus\.md' 'block-a'/.test(prompt('acceptance block-a')),
     'acceptance judges against the same block the developer built to');
   ok(prompt('acceptance block-a').includes('Redirect its output to a file under E:/r/runs/t/scratch/ (create it if needed), never inside the'), 'and reads it from a file there too');
-  ok(!/plan-block|bus\.md/.test(prompt('quality block-a')), 'the BLIND reviewer gets no route to any plan (#3)');
+  ok(!/plan-block|bus\.md/.test(prompt('quality block-a')), 'the BLIND reviewer gets no route to any plan');
 }
 
 section('args.blockTool points the block command at an installed plugin\'s own tools/ copy, and a launch without it throws');
@@ -2629,7 +2629,7 @@ const STATE = 'E:/r/runs/t';
  * Every run-state path the BLIND quality reviewer's prompt discloses must sit under `runs/<runId>/gate/`.
  * Naming the state dir at all discloses everything IN it: `acceptance-review-<id>-rN.md` enumerates the
  * block's acceptance criteria, `AMENDED-<id>.md` quotes the overridden plan clause verbatim, and
- * DECISIONS.md carries the pointer line naming that file and the escalated default. #3 forbids relying
+ * DECISIONS.md carries the pointer line naming that file and the escalated default. Blindness never relies
  * on "please don't read X".
  * The trailing segment is OPTIONAL on purpose: the BARE state dir is the disclosure that matters most
  * (one `ls` reaches all three files), and a pattern demanding a `/` after it cannot see that leak.
@@ -2643,7 +2643,7 @@ section('the quality reviewer is blind BY PLACEMENT: no run-state path outside g
 {
   const q = (await run(GREEN_RUN)).prompt('quality block-a');
   ok(q !== '', 'the blind reviewer ran');
-  ok(q.includes(`${STATE}/gate/DISMISSED-block-a.md`), 'it IS given the anti-spin ledger (#5)');
+  ok(q.includes(`${STATE}/gate/DISMISSED-block-a.md`), 'it IS given the anti-spin ledger');
   ok(q.includes(`${LAUNCH_DIR}/gate/quality-review-block-a-r1.md`), 'and its own output path, gate-scoped too');
   ok(!q.includes('NEEDS-USER.md') && !q.includes('DECISIONS.md'),
     'but NOT NEEDS-USER or DECISIONS: the DECISIONS amendment pointer line names the AMENDED file, which quotes the plan verbatim');
@@ -2693,7 +2693,7 @@ section('two block ids that share their first 60 characters get distinct run-sta
 }
 
 section('run-state and plan files inside the target repo each draw their own warning');
-// Two doors onto the same hazard (#3): run-state holds the review files, the plan file holds the SPEC.
+// Two doors onto the same hazard: run-state holds the review files, the plan file holds the SPEC.
 // Both warn rather than halt, because a mid-flight throw strands a run the operator may still want.
 const planWarnings = (logs) => logs.filter((l) => l.includes('resolves inside the target repo'));
 {
@@ -2979,7 +2979,7 @@ section('the developer is told the staged index holds blocks this run already ac
 }
 
 section('every scratch file an agent writes goes under scratch/, never into the blind reviewer\'s gate/');
-// An agent that redirected the plan block or a test log into gate/ left plan text one read away from the blind reviewer (#3).
+// An agent that redirected the plan block or a test log into gate/ left plan text one read away from the blind reviewer.
 {
   for (const [mode, id, r] of FRAMES) {
     for (const role of ['develop', 'acceptance']) {
@@ -2995,7 +2995,7 @@ section('every scratch file an agent writes goes under scratch/, never into the 
 }
 
 section('the blind reviewer never hears of an amendment; only it carries CONTESTS DISMISSAL');
-// An amendment quotes the plan verbatim (#3). The acceptance schema has no contest field, so a contest
+// An amendment quotes the plan verbatim. The acceptance schema has no contest field, so a contest
 // paragraph there would ask for a report nothing reads.
 {
   for (const [mode, id, r] of FRAMES) {
@@ -3025,7 +3025,7 @@ section('acceptance returns no criteria count, and its pass log line and ledger 
 }
 
 section('acceptance re-checks every earlier review file of its block, and only the blind reviewer is kept from them');
-// Reading a prior review anchors the blind reviewer (#5). Acceptance reads them after its own first check,
+// Reading a prior review anchors the blind reviewer. Acceptance reads them after its own first check,
 // so a finding that reopened, or closed on one path only, still counts as a gap.
 {
   const earlierList = (a) => (a.match(/judgment stays\s+fresh:\n([\s\S]*?)\n\s+For each finding/)?.[1] ?? '')
@@ -5546,7 +5546,7 @@ section('develop hands each later agent what an earlier agent settled');
     'fix acceptance reads the origin amendments in its amendment section and confirms each before it excuses a criterion');
   const plan = flat((await run(GREEN_RUN, ONE_BLOCK)).prompt('acceptance block-a'));
   ok(plan !== '' && !plan.includes('"- ledger:"') && !plan.includes('"- amended:"'), 'a feature acceptance names no park entry line');
-  ok(!/- ledger:|- amended:|AMENDED-/.test(fix.prompt('quality fix-a')), 'the blind reviewer gets no path outside its gate folder (#3)');
+  ok(!/- ledger:|- amended:|AMENDED-/.test(fix.prompt('quality fix-a')), 'the blind reviewer gets no path outside its gate folder');
 
   // Rounds 2 and later start from the statuses the developer last reported.
   const r2 = flat(fix.prompt('develop fix-a r2'));
@@ -5555,7 +5555,7 @@ section('develop hands each later agent what an earlier agent settled');
   const pro = await run({ ...GREEN_RUN, develop: pulledDev([{ issue_id: PULL_A, status: 'FIXED' }]), acceptance: firstRound({ ...ACC_FAIL, pulled_checks: pulledChecks([[PULL_A, true]]) }, { ...ACC_PASS, pulled_checks: pulledChecks([[PULL_A, true]]) }) }, PRO_ONE_BLOCK);
   ok(flat(pro.prompt('develop block-a r2')).includes(`Your earlier rounds last reported: - ${PULL_A}: FIXED Report each listed status again unless this round's work changes it.`), 'a later round lists each pulled entry\'s last status');
 
-  // Every block's ledger reaches the user, so each judgment call can be audited (#6).
+  // Every block's ledger reaches the user, so each judgment call can be audited.
   const next = nextOf((await run(GREEN_RUN)).out);
   ok(next.includes(`so the user can audit every judgment call: ${LEDGER('block-a')}, ${LEDGER('block-b')}. Then derive`), `nextStep names each block's ledger: ${next.slice(-600)}`);
   const idle = nextOf((await run(GREEN_RUN, { ...baseArgs, plans: BLOCKS.map((b) => ({ ...b, status: 'done' })) })).out);

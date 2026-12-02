@@ -6,7 +6,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 // `results`, `review_needed`, `risk_snapshot`, `recorded_entries`, `build_passed`, `test_outcome`, `tests_run_count`,
 // `full_suite_outcome`, `verification_method`, `unstaged_confirmed`, `needs_user`, `restore_failed`,
 // `restored_branches`, `dismissed_count`, `plan_amendments`, `backlog_entries`, `backlog_blocks` and `gate_output`. The
-// work lives in the unstaged diff of the repo and in the run-state files the prompt names (#8).
+// work lives in the unstaged diff of the repo and in the run-state files the prompt names.
 
 // A fix worker returns per-issue `results`, from which the engine derives whether a round closed anything,
 // so a round that only SKIPPED entries cannot claim work it never did. `closing` marks the closing pass.

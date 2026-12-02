@@ -211,7 +211,7 @@ const __dwfb_roles_generator_mjs_65b8ce73 = Object.freeze(Object.defineProperty(
 ;
 
 // The generator role: its return schema and its prompt builder, which reads only its input record, its lens and the hand-off unit's exports.
-// The entry path, the one-line summary and the relay answer. The variation itself lives in the file (#8).
+// The entry path, the one-line summary and the relay answer. The variation itself lives in the file.
 const GENERATE_SCHEMA = {
   type: 'object',
   required: ['entry', 'summary', 'relayed_request'],
@@ -264,7 +264,7 @@ const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { role
 // Config — everything problem-specific arrives via args so the engine stays general.
 // Brainstorm is DIVERGENT and read-only w.r.t. any target repo: it writes ONLY into its launch folder
 // (variations/<lens>/), never the repo, and never stages or commits. There is NO review stage —
-// the user is the judge. The main agent picks the lenses + (optional) brief with the user BEFOREHAND (#4) —
+// the user is the judge. The main agent picks the lenses + (optional) brief with the user BEFOREHAND —
 // the engine spawns no setup/loader/scribe agent.
 // =============================================================================
 // args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
@@ -299,7 +299,7 @@ const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const VAR_DIR     = formatAddress(LAUNCH_DIR, 'variations');
 const lensDir     = (id) => formatAddress(VAR_DIR, id);
 
-// Shared brief: a single source of truth (#11), read VERBATIM by every generator (#2). Either a file
+// Shared brief: a single source of truth, read VERBATIM by every generator. Either a file
 // (richer requirements for a complex problem, authored in plan mode) or a short inline string.
 const PLAN_PATH   = A.planPath ? abs(A.planPath) : '';
 const BRIEF       = (!PLAN_PATH && A.brief) ? String(A.brief) : '';
@@ -309,7 +309,7 @@ if (!PLAN_PATH && !BRIEF) {
 const BRIEF_REF   = PLAN_PATH ? `the shared brief at ${PLAN_PATH} verbatim (the single source of truth)` : `the brief below:\n-----\n${BRIEF}\n-----`;
 
 // Optional reference docs each generator may draw on (the "brainstorm-refs" mode). Handed as paths
-// the agent reads (#11 — link, don't paste). Each is genuinely distinct, so multiple links are fine.
+// the agent reads (link, don't paste). Each is genuinely distinct, so multiple links are fine.
 const REFERENCES  = Array.isArray(A.references) ? A.references.map(abs) : [];
 
 // Lenses — the variation axes. Each becomes ONE generator → ONE folder. Accept strings or {id, focus}.
@@ -319,7 +319,7 @@ const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
   return { id: slug(l.id || focus) || `lens-${i + 1}`, focus };
 }).filter((l) => l.focus);
 if (!LENSES.length) {
-  throw new Error('args.lenses is required: a non-empty array of variation axes (strings, or { id, focus }). The main agent proposes these with the user beforehand (#4).');
+  throw new Error('args.lenses is required: a non-empty array of variation axes (strings, or { id, focus }). The main agent proposes these with the user beforehand.');
 }
 const dupes = [...new Set(LENSES.map((l) => l.id).filter((id, i, a) => a.indexOf(id) !== i))];
 if (dupes.length) {

@@ -24,10 +24,10 @@ import { CURATE_SCHEMA, curatePrompt as curatePromptOf } from './roles/curator.m
 // =============================================================================
 // Config — everything project-specific arrives via args so the engine stays general.
 // Docs is a PROVISION workflow: the deliverable is the folder itself, so content is copied, split, and
-// deleted — never rewritten (#2/#11/#13). That also eliminates the claim-verifier by construction: a
+// deleted — never rewritten. That also eliminates the claim-verifier by construction: a
 // verifier exists to catch the gap between a gatherer's PARAPHRASE and its source, and verbatim capture
 // leaves no such gap. What remains checkable — coverage vs. the brief and CROSS-SOURCE consistency —
-// needs the whole set at once, so it lives in the curator (#4: no separate checker re-reading the same
+// needs the whole set at once, so it lives in the curator (no separate checker re-reading the same
 // files). A SCRUB pass per round-1 WEB source between gather and curate strips mechanical capture junk
 // (haiku); repo and files sources skip it, a gap-fill gatherer scrubs its own captures, and relevance
 // deletion stays with the curator. There is NO review
@@ -36,7 +36,7 @@ import { CURATE_SCHEMA, curatePrompt as curatePromptOf } from './roles/curator.m
 // The one thing verbatim capture ASSERTS and nothing tested is that the files really are the source's
 // own words, so the curator ends its turn (after the index is safely written) by comparing a bounded
 // sample — fidelitySample, default 3 — against the sources those files cite; a failure re-enters the
-// gap loop as a recapture. Sampled evidence, not a new role (#4), and it degrades to 0 checked when a
+// gap loop as a recapture. Sampled evidence, not a new role, and it degrades to 0 checked when a
 // source is unreachable rather than failing the run.
 // The engine writes ONLY inside outDir (default: run-state) and never touches, stages, or
 // commits any repo. outDir is ENGINE-OWNED and must be a FRESH directory dedicated to ONE doc set: the
@@ -45,7 +45,7 @@ import { CURATE_SCHEMA, curatePrompt as curatePromptOf } from './roles/curator.m
 // that is neither a source-headed capture for this set (this or an earlier run) nor a curator-written
 // file in place and reports it (foreign_content) — a signal that outDir was pointed at a shared folder,
 // not a guard that makes one safe.
-// The main agent frames the brief + sources + a dedicated outDir with the user BEFOREHAND (#4).
+// The main agent frames the brief + sources + a dedicated outDir with the user BEFOREHAND.
 // =============================================================================
 // args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
 const A = parseArgs(args);
@@ -81,8 +81,8 @@ const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 const OUT_DIR     = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
 const INDEX_FILE  = formatAddress(OUT_DIR, 'INDEX.md');
 
-// The brief: what the docs are FOR — the single source of truth (#11) that decides relevance, read
-// verbatim (#2) by every agent. Either a plan-mode file (planPath) or an inline string. Inline is for
+// The brief: what the docs are FOR — the single source of truth that decides relevance, read
+// verbatim by every agent. Either a plan-mode file (planPath) or an inline string. Inline is for
 // SHORT briefs only — it is interpolated into every prompt; a long brief belongs in planPath (linked).
 const PLAN_PATH   = A.planPath ? abs(A.planPath) : '';
 const BRIEF       = (!PLAN_PATH && A.brief) ? String(A.brief) : '';
@@ -100,7 +100,7 @@ const SOURCES = (Array.isArray(A.sources) ? A.sources : []).map((s, i) => {
   return { id: slug(s.id || focus) || `source-${i + 1}`, kind: normKind(s.kind ?? s.source), focus };
 }).filter((s) => s.focus);
 if (!SOURCES.length) {
-  throw new Error('args.sources is required: a non-empty array of doc sets to pull — strings (web sources) or { id, kind: "web"|"repo"|"files", focus }. The main agent frames these with the user beforehand (#4).');
+  throw new Error('args.sources is required: a non-empty array of doc sets to pull — strings (web sources) or { id, kind: "web"|"repo"|"files", focus }. The main agent frames these with the user beforehand.');
 }
 const dupes = [...new Set(SOURCES.map((s) => s.id).filter((id, i, a) => a.indexOf(id) !== i))];
 if (dupes.length) {

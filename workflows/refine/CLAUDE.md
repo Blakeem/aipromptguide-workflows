@@ -107,8 +107,8 @@ Four things together — remove any one and the plan grows every round instead o
   requirement text, a clause that makes a stated sentence true is a correction, and a new obligation is
   an addition. Improvements, alternatives, and style are excluded unconditionally.
   The bar sorts plan text into requirement text and method text, and each gap names its kind and
-  closes by that kind's rule (`../../principles/WORKFLOW-PRINCIPLES.md` #21). Both prompts carry the
-  two kinds, since a run launched from another project loads no guide.
+  closes by that kind's rule. Both prompts carry the two kinds, from `TEXT_KINDS` in
+  `workflows/refine/src/entry.js`, since a run launched from another project loads no guide.
 - **The severity floor** (`critiqueSeverity`: `blocking | major | minor`, default `major`).
   The critic grades a gap by what the built code would do. A crash, lost or corrupted data, or wrong
   output on an input the repo or the plan accepts is major, and so is a contradiction about what to

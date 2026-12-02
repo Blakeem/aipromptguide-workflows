@@ -15,7 +15,7 @@ One engine, two kinds, two products:
   acceptance) in a run worktree of its own, and lands the accepted work on the user's branch, staged or
   committed. Its guide is `../develop/CLAUDE.md`.
 
-Built to `../../principles/WORKFLOW-PRINCIPLES.md` (the `#N` markers below). Generated flow maps:
+Built to `../../principles/WORKFLOW-PRINCIPLES.md`. Generated flow maps:
 `FLOW-defects.md` and `FLOW-enhancements.md` beside this guide.
 
 ## 0. Checklist
@@ -106,13 +106,13 @@ the one under the list's kind.
 23. Pick the kind ("Scope (pick the kind FIRST)"). Output: `kind: enhancements`, or the other workflow that
     section names for the job.
 24. Settle the scope and the lenses with the user ("The flow" step 1, "Pre-run setup (your job — no setup
-    agent, #4)", "Lenses — the fan-out axis"). Output: the `scope` and `lenses` values.
+    agent)", "Lenses — the fan-out axis"). Output: the `scope` and `lenses` values.
 25. Agree with the user what better means for this system ("The flow" step 2, "Pre-run setup (your job — no
-    setup agent, #4)"). Output: the `goals` value.
+    setup agent)"). Output: the `goals` value.
 26. Choose the other args: `runId`, `root`, `target.repo` (when a `scope` or `conventionFiles` path is
     relative) and, when wanted, `conventions`, `conventionFiles`, `context`, `minImpact`, `categories`,
     `target.lang`, `target.framework`, `models`, `efforts`, `agentTypes`, `stateDir` and `notes` ("The
-    flow", "Pre-run setup (your job — no setup agent, #4)", "Args reference"). Output: a value for each arg.
+    flow", "Pre-run setup (your job — no setup agent)", "Args reference"). Output: a value for each arg.
 27. Check that the `MEMORY.md` index this session loaded at its start, and each topic file it points to,
     holds no line on this run's plan or goal, and when one does, remove the line and launch from a new
     session. Then run `node <launch.mjs> reserve <stateDir> --keep proposals` with run_in_background, where
@@ -136,7 +136,7 @@ the one under the list's kind.
     "State files (`runs/<runId>/`, outside every repo)"). Output: the re-run's Workflow run id.
 31. Read the proposal files `nextStep` lists, and only those, and present them in its order: the ADOPT
     items, then ROADMAP, then each NEEDS_USER item with its options and recommendation ("Presenting the
-    result (the deliverable is a triage conversation)", "Pre-run setup (your job — no setup agent, #4)").
+    result (the deliverable is a triage conversation)", "Pre-run setup (your job — no setup agent)").
     Output: every listed file presented to the user.
 32. Name each change that two or more lenses landed on independently ("Lenses — the fan-out axis",
     "Presenting the result (the deliverable is a triage conversation)"). Output: each convergence named to
@@ -197,7 +197,7 @@ with no `kind` holding `scope`, `lenses`, `minImpact`, `goals`, `context` or `ca
 `kind: enhancements`, and a `kind: enhancements` payload holding `units`, `lens`, `gates`, `changePolicy`
 or `reviewSeverity` says to pass `kind: defects`.
 
-**You are the setup + triage layer (#4).** The engine reads NO files and spawns no loader/scribe/baseline
+**You are the setup + triage layer.** The engine reads NO files and spawns no loader/scribe/baseline
 agent. You settle the kind and its inputs with the user, launch, present and triage the result, and, for
 the defects kind, hand the triaged files to develop and land and report the result at the end.
 
@@ -520,8 +520,8 @@ Launch `audit.mjs` with `kind: enhancements`. It audits a system that **already 
 the WHOLE scope (breadth, not file slices — cross-cutting enhancements are the point), each writing its
 candidates to `<launchDir>/candidates/<lens>.md`, then **verifiers bin-packed across lenses** that kill
 anything the system already does, score impact × size, route each survivor, and write one verbatim
-`proposals/<lens>.md` per lens. Then it **STOPS**. This kind is a *generative* workflow honoring the core
-(#1–4, #6, #8, #11–20, #22); it writes no code, stages nothing, and never commits.
+`proposals/<lens>.md` per lens. Then it **STOPS**. This kind is a *generative* workflow that writes no
+code, stages nothing, and never commits.
 
 **There is deliberately NO fix-mode output.** Nothing here is ever applied automatically. That is not an
 omission — see Contracts below.
@@ -549,7 +549,7 @@ Pick a `runId`. `Workflow` loads by path: `scriptPath` = absolute path to `audit
 3. **Run** the engine. It returns per-lens counts + the proposal file paths.
 4. **Present and triage** per Presenting the result below.
 
-### Pre-run setup (your job — no setup agent, #4)
+### Pre-run setup (your job — no setup agent)
 
 - **`root` — REQUIRED:** the absolute base run-state hangs off (this checkout — or, from the installed
   aipg plugin, the persistent data dir the skill resolves, never the version-swapped install dir) so
@@ -593,11 +593,11 @@ two" — and is *invisible* to a reader holding one file at a time. So each find
 
 **Cross-lens overlap is signal, not duplication.** Two lenses landing on the same change independently is
 the strongest evidence the run produces. The engine keeps the lens files separate and lets you see the
-convergence — there is no merge agent (#4/#6).
+convergence — there is no merge agent.
 
 ### Roles (in the engine)
 
-The JS conductor routes only paths + verdicts (#1). Each agent is fresh. Both roles are **opus**: the
+The JS conductor routes only paths + verdicts. Each agent is fresh. Both roles are **opus**: the
 finder needs breadth and judgment across the whole scope, the verifier is the quality gate that kills the
 noise.
 
@@ -651,7 +651,7 @@ noise.
   there is **no shared `NEEDS-USER.md`**: the lenses run concurrently and an agent "append" is a
   read-modify-write, so two verifiers would silently clobber each other. A user-only call goes in that
   candidate's block in its own lens file, options + recommendation included — nothing is lost.
-- **Thin returns (#8).** Counts and routing decisions only; every proposal's prose lives in its file.
+- **Thin returns.** Counts and routing decisions only; every proposal's prose lives in its file.
 
 ### Presenting the result (the deliverable is a triage conversation)
 

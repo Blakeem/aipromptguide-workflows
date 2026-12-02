@@ -64,7 +64,7 @@ An engine is **not** an ordinary Node module. The harness executes the file body
 - **`gen-units.mjs` is the exception** — ordinary Node with real imports, run directly. Judge it normally.
 - **The harness is not an LLM.** No context window, no tools: it cannot read a file, run git, or shell
   out. "The harness should just read X" is never a valid fix — that work belongs to an agent, or to the
-  main agent before the run (#4).
+  main agent before the run.
 - **Every agent starts with more than its prompt.** The user and project `CLAUDE.md` reach every agent, and
   so does the git status snapshot the launching session took at its start (the branch, the working-tree
   status lines and the latest commit subjects) when its working directory is a git repository. In a run
@@ -171,7 +171,7 @@ write, the way decide sets `decisionFile` only once its decider attests the file
 **A pre-filter that drops candidates before the verifier makes the floor invisible.** enhance cut
 below-floor candidates on the *finder's own unverified score*, logged the count, and dropped it — so a
 `minImpact` set too high was indistinguishable from a clean system, and those candidates appeared in no
-proposal file at all. If a knob silently removes work, its count belongs in the return (#8: a count is
+proposal file at all. If a knob silently removes work, its count belongs in the return (a count is
 control plane), or the operator cannot tell the knob from the verdict. enhance resolved it by removing
 the cut: every finder candidate now reaches the verifier, which rejects a sub-floor one by name in its
 lens file's `## Rejected` section.
@@ -235,7 +235,7 @@ against (halt); an unreachable feature does not (flag).
 - **Duplication between sibling engines.** Each engine is built from source and imports its shared code
   from the modules under `workflows/shared/`, so that code has one copy, and a fix of it changes the
   module. An engine whose write notes are converted takes them from
-  `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.)
+  `workflows/shared/bus/file-transport.mjs`. ("One path per fact" covers facts, not code across tools.)
   Code that two engines hold in a parallel form outside those modules is deliberate until a module takes it.
   `develop.test.mjs` fails when develop's `WRITER_TITLE` or its own copy differs from
   `tools/plan-edit.mjs`'s, so change all three together. `plan-entry.test.mjs` fails when the hold
@@ -259,7 +259,7 @@ against (halt); an unreachable feature does not (flag).
   takes an export of `workflows/shared/bus/file-transport.mjs` in its record. The check reads each entry from
   `dwfb.config.mjs`.
 - **WHY comments.** A one or two line comment stating a constraint the code cannot show is the house
-  style. A long one, a history note or a restated guide is a #13 finding, not a defect: it belongs to an
+  style. A long one, a history note or a restated guide is not a defect: it belongs to an
   enhance conciseness pass, never to debug.
 - **Missing JSDoc, "this function is long", naming preferences, formatting.**
 - **No prompt-quality tests.** Not testable here by construction — see §6.

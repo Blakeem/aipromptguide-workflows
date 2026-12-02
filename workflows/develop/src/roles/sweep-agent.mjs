@@ -1,5 +1,5 @@
 // The sweep agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Its return holds wrote_file, complete, gap_count and suite_result. The gaps live in the sweep file (#8).
+// Its return holds wrote_file, complete, gap_count and suite_result. The gaps live in the sweep file.
 import { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 export const SWEEP_SCHEMA = {

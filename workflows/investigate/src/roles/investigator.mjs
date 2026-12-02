@@ -2,7 +2,7 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // The investigator role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Two attestations, option ids, counts, one claim, one confidence and one flag. Every finding crosses to the critic through the files (#8).
+// Two attestations, option ids, counts, one claim, one confidence and one flag. Every finding crosses to the critic through the files.
 
 // Each enum is stated ONCE: the schema advertises it and the harness normalizes against it, so the two
 // can never drift into accepting different words. Anything outside it is NO signal, not a value.

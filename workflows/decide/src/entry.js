@@ -27,7 +27,7 @@ import { isAttested } from '../../shared/bus/attest.mjs';
 // Decide is a CONVERGENCE workflow: it produces a ranked conclusion, not code, so nothing is staged or
 // committed. No stage loops back. A decision has no clean convergence point, so maxInvestigators bounds
 // the run instead of agreement, and the most agents it starts is known at launch. The main agent authors the
-// requirements with the user BEFOREHAND (#4), so the engine spawns no setup agent.
+// requirements with the user BEFOREHAND, so the engine spawns no setup agent.
 // =============================================================================
 // args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.
 const A = parseArgs(args);
@@ -78,7 +78,7 @@ const DECISION_FILE = formatAddress(LAUNCH_DIR, 'decision.md');
 const REVIEW_FILE = formatAddress(LAUNCH_DIR, 'review.md');
 
 // Requirements: the FIXED rubric of non-negotiable constraints and weighted criteria, read verbatim
-// (#2/#11) by every agent. It lives in a file (planPath).
+// by every agent. It lives in a file (planPath).
 if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
   throw new Error('args.planPath is required: pass the ABSOLUTE path to the requirements FILE (the rubric every agent judges against). There is no inline `requirements` arg. A rubric written without plan mode goes to plans/<runId>/ under root first.');
 }

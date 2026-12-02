@@ -106,9 +106,9 @@ flowchart TD
 | throw: args.target.repo is required | args.target.repo is missing | throw (line 816) |
 | throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 832) |
 | throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 931) |
-| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1133) |
-| throw: Issue file collision | two unit ids map to one issue file | throw (line 1143) |
-| throw: Plan id collision | two unit ids map to one plan id | throw (line 1144) |
+| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1132) |
+| throw: Issue file collision | two unit ids map to one issue file | throw (line 1142) |
+| throw: Plan id collision | two unit ids map to one plan id | throw (line 1143) |
 
 ## Coverage
 
@@ -122,5 +122,5 @@ Uncovered throw (line 847): args.minImpact must be one of ...
 Uncovered throw (line 903): args.scope is required
 Uncovered throw (line 909): args.target.repo is required when any args.scope path is relative
 Uncovered throw (line 915): args.target.repo is required when any args.conventionFiles entry is relative
-Uncovered throw (line 1038): args.lenses is required
-Uncovered throw (line 1042): lens ids collide after slugging
+Uncovered throw (line 1037): args.lenses is required
+Uncovered throw (line 1041): lens ids collide after slugging

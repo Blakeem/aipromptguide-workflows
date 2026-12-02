@@ -1,5 +1,5 @@
 // The challenger role: its return schema and its prompt builder, which reads only its input record, its call value, this module's names and the hand-off unit's exports.
-// An attestation and one flag. The contributions cross to the chain through the investigation file (#8).
+// An attestation and one flag. The contributions cross to the chain through the investigation file.
 import { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 // A challenger's contributions are what the next agent must beat, so the rule is stated where it is applied.
