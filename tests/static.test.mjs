@@ -675,7 +675,7 @@ section('WORKFLOW-PRINCIPLES.md holds the text its owner approved');
 }
 
 section('no guide outside docs/, engine, tool or test cites a principle by number');
-// The principles carry names and no numbers, so a cited number points at nothing. The README changelog records past state.
+// The principles carry names and no numbers, so a cited number points at nothing. docs/CHANGELOG.md records past state.
 {
   const CITATION = /(?<![\w$&{}#])#\d{1,2}(?![\w;])|\b[Pp]rinciples? #?\d/;
   // Built from HASH and WORD so this file's own samples hold no citation for the scan below to find.
@@ -693,8 +693,7 @@ section('no guide outside docs/, engine, tool or test cites a principle by numbe
   const hits = [];
   for (const rel of files) {
     const text = readFileSync(join(REPO_ROOT, rel), 'utf8');
-    const kept = rel === 'README.md' ? text.split('\n## Changelog')[0] : text;
-    kept.split('\n').forEach((line, index) => { if (CITATION.test(line)) hits.push(`${rel}:${index + 1}`); });
+    text.split('\n').forEach((line, index) => { if (CITATION.test(line)) hits.push(`${rel}:${index + 1}`); });
   }
   ok(hits.length === 0, `${files.length} files cite no principle by number${hits.length ? ` — cited at ${hits.slice(0, 10).join(', ')}` : ''}`);
 }

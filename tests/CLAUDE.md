@@ -496,7 +496,7 @@ run's agent works in the `target.repo` its prompt names, which stands in for the
    no overlap.
 9. Update the workflow's `CLAUDE.md` for a new required arg, return field, written file or halt condition,
    and its `README.md` for a human-visible change. Output: the guide diff.
-10. Add the root `README.md` changelog bullet as §10 step 1 says. Output: the bullet.
+10. Add the `docs/CHANGELOG.md` bullet as §10 step 1 says. Output: the bullet.
 11. Run `node tests/run.mjs` green in the worktree and commit. Output: the commit.
 12. Close with `node tools/wt.mjs close ... --into main --gate "node tests/run.mjs"` as §9 shows, then run
     `node tests/run.mjs` in the checkout. Output: both results.
@@ -536,8 +536,8 @@ too, and a develop run on this repo saves `npm ci` as its provision command with
 When a workflow's build lands in this repo, work these steps once that workflow's entire `## 0. Checklist`
 is done:
 
-1. Add one bullet per user-visible change to the newest dated section of the root `README.md` changelog,
-   opening today's section when it is missing.
+1. Add one bullet per user-visible change to the newest dated section of `docs/CHANGELOG.md`, opening
+   today's section when it is missing.
 2. Run `node tests/run.mjs static`.
 3. Commit the changelog on its own.
 4. (when the run set `notes`) Choice: for each theme in each `SURVEY.md`, decide whether it holds. Ask
