@@ -6,73 +6,73 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 33773 | every block accepts first time |
+| develop | 1 | 1 | 33771 | every block accepts first time |
 | quality | 1 | 1 | 8974 | every block accepts first time |
-| acceptance | 1 | 1 | 14470 | every block accepts first time |
-| develop | 2 | 1 | 34198 | every block accepts first time |
-| acceptance | 2 | 2 | 14658 | every block accepts first time |
+| acceptance | 1 | 1 | 14468 | every block accepts first time |
+| develop | 2 | 1 | 34196 | every block accepts first time |
+| acceptance | 2 | 2 | 14656 | every block accepts first time |
 | final-sweep | 1 | 1 | 5471 | every block accepts first time |
-| develop | 3 | 2 | 37305 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 14547 | a feature block accepts under the proactive policy |
+| develop | 3 | 2 | 37303 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 14545 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
-| acceptance | 4 | 3 | 15985 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 32412 | quality flags the first round |
-| acceptance | 5 | 1 | 14478 | quality flags the first round |
-| develop | 5 | 3 | 32782 | quality flags the first round |
-| acceptance | 6 | 2 | 14666 | quality flags the first round |
-| develop | 6 | 3 | 32408 | acceptance finds gaps, then passes |
-| acceptance | 7 | 1 | 14476 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 32778 | acceptance finds gaps, then passes |
-| acceptance | 8 | 2 | 14664 | acceptance finds gaps, then passes |
-| acceptance | 9 | 1 | 15289 | a later round reads the amendments |
-| develop | 8 | 3 | 32799 | a later round reads the amendments |
-| acceptance | 10 | 1 | 15295 | a later round reads the amendments |
-| acceptance | 11 | 1 | 19309 | a later round is judged low risk |
-| acceptance | 12 | 2 | 19497 | a later round is judged low risk |
-| acceptance | 13 | 1 | 19307 | a round that changes no file carries the gate |
+| acceptance | 4 | 3 | 15983 | a proactive feature block accepts with a pulled entry |
+| develop | 4 | 3 | 32410 | quality flags the first round |
+| acceptance | 5 | 1 | 14476 | quality flags the first round |
+| develop | 5 | 3 | 32780 | quality flags the first round |
+| acceptance | 6 | 2 | 14664 | quality flags the first round |
+| develop | 6 | 3 | 32406 | acceptance finds gaps, then passes |
+| acceptance | 7 | 1 | 14474 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 32776 | acceptance finds gaps, then passes |
+| acceptance | 8 | 2 | 14662 | acceptance finds gaps, then passes |
+| acceptance | 9 | 1 | 15287 | a later round reads the amendments |
+| develop | 8 | 3 | 32797 | a later round reads the amendments |
+| acceptance | 10 | 1 | 15293 | a later round reads the amendments |
+| acceptance | 11 | 1 | 19307 | a later round is judged low risk |
+| acceptance | 12 | 2 | 19495 | a later round is judged low risk |
+| acceptance | 13 | 1 | 19305 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9921 | the developer declines a finding |
-| acceptance | 14 | 1 | 16338 | the developer declines a finding |
-| develop | 9 | 3 | 30834 | the gate never goes green |
-| develop-closing | 1 | 1 | 32408 | the gate never goes green |
+| acceptance | 14 | 1 | 16336 | the developer declines a finding |
+| develop | 9 | 3 | 30832 | the gate never goes green |
+| develop-closing | 1 | 1 | 32406 | the gate never goes green |
 | quality | 3 | 1 | 9034 | the gate never goes green |
-| acceptance | 15 | 4 | 17046 | the gate never goes green |
+| acceptance | 15 | 4 | 17044 | the gate never goes green |
 | park | 1 | 1 | 10612 | the gate never goes green |
-| develop | 10 | 3 | 31259 | the gate never goes green |
-| develop-closing | 2 | 1 | 32778 | the gate never goes green |
-| acceptance | 16 | 5 | 17234 | the gate never goes green |
-| acceptance | 17 | 1 | 14540 | a parked block, and the run carries on |
-| acceptance | 18 | 1 | 14604 | a parked block, and the run carries on |
-| acceptance | 19 | 1 | 14668 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 33620 | a parked block, and the run carries on |
-| acceptance | 20 | 4 | 22113 | a parked block, and the run carries on |
-| develop | 11 | 1 | 33755 | an ordered run stops at a parked block |
-| acceptance | 21 | 1 | 14464 | an ordered run stops at a parked block |
-| develop | 12 | 3 | 32390 | an ordered run stops at a parked block |
-| acceptance | 22 | 1 | 14470 | an ordered run stops at a parked block |
-| acceptance | 23 | 1 | 14534 | an ordered run stops at a parked block |
-| acceptance | 24 | 1 | 14598 | an ordered run stops at a parked block |
-| acceptance | 25 | 1 | 14662 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 33602 | an ordered run stops at a parked block |
-| acceptance | 26 | 4 | 22107 | an ordered run stops at a parked block |
+| develop | 10 | 3 | 31257 | the gate never goes green |
+| develop-closing | 2 | 1 | 32776 | the gate never goes green |
+| acceptance | 16 | 5 | 17232 | the gate never goes green |
+| acceptance | 17 | 1 | 14538 | a parked block, and the run carries on |
+| acceptance | 18 | 1 | 14602 | a parked block, and the run carries on |
+| acceptance | 19 | 1 | 14666 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 33618 | a parked block, and the run carries on |
+| acceptance | 20 | 4 | 22111 | a parked block, and the run carries on |
+| develop | 11 | 1 | 33753 | an ordered run stops at a parked block |
+| acceptance | 21 | 1 | 14462 | an ordered run stops at a parked block |
+| develop | 12 | 3 | 32388 | an ordered run stops at a parked block |
+| acceptance | 22 | 1 | 14468 | an ordered run stops at a parked block |
+| acceptance | 23 | 1 | 14532 | an ordered run stops at a parked block |
+| acceptance | 24 | 1 | 14596 | an ordered run stops at a parked block |
+| acceptance | 25 | 1 | 14660 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 33600 | an ordered run stops at a parked block |
+| acceptance | 26 | 4 | 22105 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10624 | an ordered run stops at a parked block |
-| develop | 13 | 4 | 43372 | a fix block closes its issues |
-| acceptance | 27 | 6 | 22758 | a fix block closes its issues |
+| develop | 13 | 4 | 43370 | a fix block closes its issues |
+| acceptance | 27 | 6 | 22756 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
-| develop | 14 | 5 | 46803 | a fix block closes its issues under the proactive policy |
-| acceptance | 28 | 7 | 23042 | a fix block closes its issues under the proactive policy |
-| develop | 15 | 4 | 37009 | a fix block that continues no park closes its issues |
-| acceptance | 29 | 6 | 19814 | a fix block that continues no park closes its issues |
-| develop | 16 | 5 | 43466 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 30 | 7 | 23358 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 31 | 7 | 20098 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 32 | 7 | 24297 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 17 | 6 | 37236 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 33 | 7 | 24105 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 18 | 4 | 43768 | a pass of two fix blocks closes its issues |
-| acceptance | 34 | 6 | 23050 | a pass of two fix blocks closes its issues |
+| develop | 14 | 5 | 46801 | a fix block closes its issues under the proactive policy |
+| acceptance | 28 | 7 | 23040 | a fix block closes its issues under the proactive policy |
+| develop | 15 | 4 | 37007 | a fix block that continues no park closes its issues |
+| acceptance | 29 | 6 | 19812 | a fix block that continues no park closes its issues |
+| develop | 16 | 5 | 43464 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 30 | 7 | 23356 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 31 | 7 | 20096 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 32 | 7 | 24295 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 17 | 6 | 37234 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 33 | 7 | 24103 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 18 | 4 | 43921 | a pass of two fix blocks closes its issues |
+| acceptance | 34 | 6 | 23203 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
-| acceptance | 35 | 6 | 22757 | every issue is already fixed |
-| develop | 19 | 4 | 43354 | an ordered run stops on a fix block that closes nothing |
+| acceptance | 35 | 6 | 22755 | every issue is already fixed |
+| develop | 19 | 4 | 43352 | an ordered run stops on a fix block that closes nothing |
 | park | 3 | 1 | 10920 | passed with a regression, not staged |
 | park | 4 | 1 | 10357 | acceptance stages a rejected block |
 | park | 5 | 1 | 10764 | the quality reviewer fails a block without its file |
@@ -86,26 +86,26 @@ this file is stale.
 | park | 13 | 1 | 10691 | the acceptance verifier dies |
 | park | 14 | 1 | 10455 | developer escalates |
 | park | 15 | 1 | 10445 | developer escalates in an ordered run |
-| acceptance | 36 | 6 | 25211 | log line cap before the sweep |
-| acceptance | 37 | 4 | 21857 | a closing acceptance lands the block |
-| develop-closing | 5 | 1 | 33990 | a closing acceptance lands the block |
-| acceptance | 38 | 5 | 22045 | a closing acceptance lands the block |
-| develop-closing | 6 | 1 | 34011 | a closing pass reads the amendments |
-| acceptance | 39 | 4 | 22676 | a closing pass reads the amendments |
-| acceptance | 40 | 4 | 17118 | a closing pass gets a blind review |
-| acceptance | 41 | 5 | 17306 | a closing pass gets a blind review |
-| acceptance | 42 | 4 | 22150 | a closing acceptance finds a blocking gap |
+| acceptance | 36 | 6 | 25209 | log line cap before the sweep |
+| acceptance | 37 | 4 | 21855 | a closing acceptance lands the block |
+| develop-closing | 5 | 1 | 33988 | a closing acceptance lands the block |
+| acceptance | 38 | 5 | 22043 | a closing acceptance lands the block |
+| develop-closing | 6 | 1 | 34009 | a closing pass reads the amendments |
+| acceptance | 39 | 4 | 22674 | a closing pass reads the amendments |
+| acceptance | 40 | 4 | 17116 | a closing pass gets a blind review |
+| acceptance | 41 | 5 | 17304 | a closing pass gets a blind review |
+| acceptance | 42 | 4 | 22148 | a closing acceptance finds a blocking gap |
 | park | 16 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| acceptance | 43 | 5 | 22338 | a closing acceptance finds a blocking gap |
+| acceptance | 43 | 5 | 22336 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| develop | 20 | 7 | 33944 | every block commits first time |
+| develop | 20 | 7 | 33942 | every block commits first time |
 | quality | 4 | 1 | 8980 | every block commits first time |
-| acceptance | 44 | 8 | 16124 | every block commits first time |
-| develop | 21 | 7 | 34369 | every block commits first time |
-| acceptance | 45 | 9 | 16312 | every block commits first time |
+| acceptance | 44 | 8 | 16122 | every block commits first time |
+| develop | 21 | 7 | 34367 | every block commits first time |
+| acceptance | 45 | 9 | 16310 | every block commits first time |
 | final-sweep | 5 | 1 | 5783 | every block commits first time |
-| develop | 22 | 8 | 43574 | a fix block commits |
-| acceptance | 46 | 10 | 24629 | a fix block commits |
+| develop | 22 | 8 | 43572 | a fix block commits |
+| acceptance | 46 | 10 | 24627 | a fix block commits |
 | final-sweep | 6 | 1 | 5690 | a fix block commits |
 | park | 18 | 1 | 10363 | acceptance commits a rejected block |
 
@@ -118,8 +118,8 @@ this file is stale.
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -170,7 +170,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -211,7 +211,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -226,7 +226,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -350,7 +350,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -363,7 +363,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -372,7 +372,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -394,7 +394,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -412,7 +412,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -695,8 +695,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -732,7 +732,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -745,7 +745,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -901,8 +901,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -954,7 +954,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -998,7 +998,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -1013,7 +1013,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -1137,7 +1137,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -1150,7 +1150,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -1159,7 +1159,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
@@ -1181,7 +1181,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-b.md:
@@ -1199,7 +1199,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -1344,8 +1344,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -1381,7 +1381,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -1394,7 +1394,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -1629,9 +1629,9 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it with the change that has the best long-term result: correct, simple, maintainable and consistent
-with the repo. Leave a change that another block of the plan owns to that block. Match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it with the change that has the best long-term result: correct, simple, maintainable and consistent
+with the repo. Leave a change that another block of this run owns to that block. Match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: proactive. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -1709,7 +1709,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's proactive change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -1749,7 +1749,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -1764,7 +1764,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code or in connected code. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code or in connected code. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -1888,7 +1888,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -1901,7 +1901,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -1910,7 +1910,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -1932,11 +1932,11 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
-    in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
+    in code no other block of this run owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
     "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -1954,7 +1954,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -2125,8 +2125,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -2164,7 +2164,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -2177,7 +2177,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "PROACTIVE block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code or in connected code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code or in connected code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -2433,8 +2433,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -2483,7 +2483,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -2496,7 +2496,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "PROACTIVE block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code or in connected code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code or in connected code.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-a.md lists. It is not a
     regression only when you confirm from the code that the baseline behavior it removes was that
     entry's defect and that the change alters no other behavior.
@@ -2676,8 +2676,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -2701,7 +2701,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -2744,7 +2744,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -2759,7 +2759,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -2883,7 +2883,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -2896,7 +2896,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -2905,7 +2905,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -2927,7 +2927,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -2945,7 +2945,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -3075,8 +3075,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -3112,7 +3112,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -3125,7 +3125,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -3281,8 +3281,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -3307,7 +3307,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -3353,7 +3353,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -3368,7 +3368,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -3492,7 +3492,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -3505,7 +3505,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -3514,7 +3514,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
@@ -3536,7 +3536,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-b.md:
@@ -3554,7 +3554,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -3684,8 +3684,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -3721,7 +3721,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -3734,7 +3734,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -3892,8 +3892,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -3917,7 +3917,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -3960,7 +3960,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -3975,7 +3975,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -4099,7 +4099,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -4112,7 +4112,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -4121,7 +4121,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -4143,7 +4143,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -4161,7 +4161,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -4291,8 +4291,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -4328,7 +4328,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -4341,7 +4341,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -4497,8 +4497,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -4523,7 +4523,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -4569,7 +4569,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -4584,7 +4584,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -4708,7 +4708,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -4721,7 +4721,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -4730,7 +4730,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
@@ -4752,7 +4752,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-b.md:
@@ -4770,7 +4770,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -4900,8 +4900,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -4937,7 +4937,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -4950,7 +4950,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -5110,8 +5110,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -5153,7 +5153,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -5166,7 +5166,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -5322,8 +5322,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -5349,7 +5349,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -5392,7 +5392,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -5407,7 +5407,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -5531,7 +5531,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -5544,7 +5544,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -5553,7 +5553,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -5575,7 +5575,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -5593,7 +5593,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -5723,8 +5723,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -5766,7 +5766,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -5779,7 +5779,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -5937,8 +5937,8 @@ This round had no blind code review, since the developer judged each change sinc
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -5974,7 +5974,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -5987,7 +5987,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -6177,8 +6177,8 @@ This round had no blind code review, since the developer judged each change sinc
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -6214,7 +6214,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -6227,7 +6227,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -6419,8 +6419,8 @@ This round had no blind code review, since the developer judged each change sinc
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -6456,7 +6456,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -6469,7 +6469,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -6806,8 +6806,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -6843,8 +6843,8 @@ Check each such reason against the code it cites. A reason the code contradicts,
 checked fact (a file and line read, or a command run and its output), declines nothing, so its finding
 counts as a gap.
 A line whose reason starts `SKIPPED: SPEC:` names a file:line of code and declines a finding because
-the plan prescribes the code, this block's text excludes it, or another block of the plan owns it.
-Check it against this block's text and the plan's other blocks. When none of the three holds, the line
+the plan prescribes the code, this block's text excludes it, or another block of this run owns it.
+Check it against this block's text and this run's other blocks. When none of the three holds, the line
 declines nothing, so its finding counts as a gap.
 A line whose reason starts `ESCALATED:` records a default routed to the user, and the hold applies to it:
 hold it unless its stated reason is false. The hold wins over this OVERRIDE, so a held escalation never
@@ -6859,7 +6859,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -6872,7 +6872,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -7031,8 +7031,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -7056,7 +7056,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -7097,7 +7097,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -7112,7 +7112,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -7236,7 +7236,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -7249,7 +7249,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -7258,7 +7258,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -7280,7 +7280,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -7298,7 +7298,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -7426,8 +7426,8 @@ Return ONLY the decision fields via the schema (no prose report).
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -7454,7 +7454,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -7505,7 +7505,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -7520,7 +7520,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -7645,7 +7645,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -7658,7 +7658,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -7667,7 +7667,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -7689,7 +7689,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -7707,7 +7707,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -7983,8 +7983,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -8020,7 +8020,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -8033,7 +8033,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -8342,8 +8342,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -8368,7 +8368,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -8412,7 +8412,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -8427,7 +8427,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -8551,7 +8551,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -8564,7 +8564,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -8573,7 +8573,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
@@ -8595,7 +8595,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-b.md:
@@ -8613,7 +8613,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -8741,8 +8741,8 @@ Return ONLY the decision fields via the schema (no prose report).
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -8770,7 +8770,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -8824,7 +8824,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -8839,7 +8839,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -8964,7 +8964,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -8977,7 +8977,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -8986,7 +8986,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
@@ -9008,7 +9008,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-b.md:
@@ -9026,7 +9026,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -9164,8 +9164,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -9201,7 +9201,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -9214,7 +9214,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -9402,8 +9402,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -9439,7 +9439,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -9452,7 +9452,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -9611,8 +9611,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -9648,7 +9648,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -9661,7 +9661,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -9821,8 +9821,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -9858,7 +9858,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -9871,7 +9871,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -10030,8 +10030,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -10058,7 +10058,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -10110,7 +10110,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -10125,7 +10125,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -10250,7 +10250,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -10263,7 +10263,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -10272,7 +10272,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -10294,7 +10294,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -10312,7 +10312,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -10450,8 +10450,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -10487,7 +10487,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -10500,7 +10500,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -10720,8 +10720,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -10772,7 +10772,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -10813,7 +10813,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -10828,7 +10828,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -10952,7 +10952,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -10965,7 +10965,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -10974,7 +10974,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -10996,7 +10996,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -11014,7 +11014,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -11159,8 +11159,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -11196,7 +11196,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -11209,7 +11209,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -11365,8 +11365,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -11390,7 +11390,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -11433,7 +11433,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -11448,7 +11448,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -11572,7 +11572,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -11585,7 +11585,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -11594,7 +11594,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -11616,7 +11616,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -11634,7 +11634,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -11764,8 +11764,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -11801,7 +11801,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -11814,7 +11814,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -11972,8 +11972,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -12009,7 +12009,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -12022,7 +12022,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -12181,8 +12181,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -12218,7 +12218,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -12231,7 +12231,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -12391,8 +12391,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -12428,7 +12428,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -12441,7 +12441,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -12600,8 +12600,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -12628,7 +12628,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -12680,7 +12680,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -12695,7 +12695,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -12820,7 +12820,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -12833,7 +12833,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -12842,7 +12842,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -12864,7 +12864,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -12882,7 +12882,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -13020,8 +13020,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -13057,7 +13057,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -13070,7 +13070,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -13415,8 +13415,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -13516,11 +13516,11 @@ If E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, READ it first: your ledge
 block. Skip each line there that the LEDGER RE-CHECK calls retired.
 Make the smallest change that does the task, as a contractor in code that others depend on.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -13574,7 +13574,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -13589,7 +13589,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -13713,7 +13713,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -13726,7 +13726,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -13735,7 +13735,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
@@ -13757,7 +13757,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c.md:
@@ -13775,7 +13775,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -13957,8 +13957,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -14001,11 +14001,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -14018,7 +14018,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -14060,7 +14060,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -14335,8 +14335,8 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -14463,11 +14463,11 @@ block. Skip each line there that the LEDGER RE-CHECK calls retired.
 You own the work you touch. Fix each defect in it and in the code around it as far as the ZONE ROUTING below
 allows.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's proactive change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -14521,7 +14521,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -14536,7 +14536,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -14660,7 +14660,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -14673,7 +14673,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -14682,7 +14682,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
@@ -14704,11 +14704,11 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
-    in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
+    in code no other block of this run owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
     "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c.md:
@@ -14726,7 +14726,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -14934,8 +14934,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -14980,11 +14980,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim of an entry or a pulled entry, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -14997,7 +14997,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -15039,7 +15039,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -15258,8 +15258,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -15310,11 +15310,11 @@ If E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, READ it first: your ledge
 block. Skip each line there that the LEDGER RE-CHECK calls retired.
 Make the smallest change that does the task, as a contractor in code that others depend on.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -15368,7 +15368,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -15383,7 +15383,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -15507,7 +15507,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -15520,7 +15520,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -15529,7 +15529,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
@@ -15551,7 +15551,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c.md:
@@ -15569,7 +15569,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -15751,8 +15751,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -15787,11 +15787,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -15804,7 +15804,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -15835,7 +15835,7 @@ PROCEDURE:
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -16029,8 +16029,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -16124,11 +16124,11 @@ block. Skip each line there that the LEDGER RE-CHECK calls retired.
 You own the work you touch. Fix each defect in it and in the code around it as far as the ZONE ROUTING below
 allows.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's proactive change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -16182,7 +16182,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -16197,7 +16197,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -16321,7 +16321,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -16334,7 +16334,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -16343,7 +16343,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
@@ -16365,11 +16365,11 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
-    in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
+    in code no other block of this run owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
     "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c.md:
@@ -16387,7 +16387,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -16595,8 +16595,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -16652,11 +16652,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim of an entry or a pulled entry, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -16669,7 +16669,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-c.md lists. It is not a
     regression only when you confirm from the code that the baseline behavior it removes was that
     entry's defect and that the change alters no other behavior.
@@ -16709,7 +16709,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -16926,8 +16926,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -16964,11 +16964,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim of an entry or a pulled entry, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -16981,7 +16981,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -17012,7 +17012,7 @@ PROCEDURE:
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -17229,8 +17229,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -17286,11 +17286,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim of an entry or a pulled entry, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -17303,7 +17303,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-c.md lists. It is not a
     regression only when you confirm from the code that the baseline behavior it removes was that
     entry's defect and that the change alters no other behavior.
@@ -17348,7 +17348,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -17567,8 +17567,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -17598,11 +17598,11 @@ E:/flow/runs/flow/gate/DISMISSED-block-c.md does not exist, so you have declined
 You own the work you touch. Fix each defect in it and in the code around it as far as the ZONE ROUTING below
 allows.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's proactive change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -17666,7 +17666,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -17681,7 +17681,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -17805,7 +17805,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -17818,7 +17818,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -17827,7 +17827,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
@@ -17849,11 +17849,11 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 2 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
-    in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
+    in code no other block of this run owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
     "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c.md:
@@ -17871,7 +17871,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -18054,8 +18054,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -18111,11 +18111,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim of an entry or a pulled entry, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns, and the code each pulled backlog entry's fix adds or changes.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns, and the code each pulled backlog entry's fix adds or changes.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -18128,7 +18128,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-c.md lists. It is not a
     regression only when you confirm from the code that the baseline behavior it removes was that
     entry's defect and that the change alters no other behavior.
@@ -18173,7 +18173,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -18394,6 +18394,7 @@ You are the FIXER. Resolve the verified issues in the output of each command bel
 Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
 inside the target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read those files, since the Bash display cuts long output.
 Each output is one block, verbatim. If any exits non-zero, report plan_obtained=false and STOP.
+This run's plan files are 'E:/flow/plans/one.md', 'E:/flow/plans/two.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' '<plan file>' --list` lists.
 Your blocks are ONLY "block-c", "block-d". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
@@ -18494,11 +18495,11 @@ If E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md exists, READ it first: you
 block. Skip each line there that the LEDGER RE-CHECK calls retired.
 Make the smallest change that does the task, as a contractor in code that others depend on.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -18552,7 +18553,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -18567,7 +18568,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -18691,7 +18692,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -18704,7 +18705,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -18713,7 +18714,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     only to the file of the block whose entry's fix led you to the defect:
       - i-1 → E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md (block "block-c")
@@ -18737,7 +18738,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c-plus-1' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c-plus-1.md:
@@ -18755,7 +18756,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -18940,6 +18941,7 @@ file needs your read. Read the output of each command below, one block per comma
 Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
 inside the target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read those files, since the Bash display cuts long output.
 Each output is one block, verbatim. If any exits non-zero, report plan_obtained=false and STOP.
+This run's plan files are 'E:/flow/plans/one.md', 'E:/flow/plans/two.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' '<plan file>' --list` lists.
 Your blocks are ONLY "block-c", "block-d". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -18983,11 +18985,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -19000,7 +19002,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "FOCUSED block-c-plus-1:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -19043,7 +19045,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -19323,8 +19325,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -19367,11 +19369,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -19384,7 +19386,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -19426,7 +19428,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -19624,8 +19626,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -19725,11 +19727,11 @@ If E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, READ it first: your ledge
 block. Skip each line there that the LEDGER RE-CHECK calls retired.
 Make the smallest change that does the task, as a contractor in code that others depend on.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -19783,7 +19785,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -19798,7 +19800,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -19922,7 +19924,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -19935,7 +19937,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -19944,7 +19946,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
@@ -19966,7 +19968,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c.md:
@@ -19984,7 +19986,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -21807,8 +21809,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -21851,11 +21853,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -21868,7 +21870,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -21910,7 +21912,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a
@@ -22308,8 +22310,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -22345,7 +22347,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -22358,7 +22360,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -22574,8 +22576,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -22603,7 +22605,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -22658,7 +22660,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -22673,7 +22675,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -22798,7 +22800,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -22811,7 +22813,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -22820,7 +22822,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
@@ -22842,7 +22844,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-b.md:
@@ -22860,7 +22862,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -22998,8 +23000,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -23035,7 +23037,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -23048,7 +23050,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -23266,8 +23268,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -23296,7 +23298,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -23348,7 +23350,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -23363,7 +23365,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -23488,7 +23490,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -23501,7 +23503,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -23510,7 +23512,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -23532,7 +23534,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -23550,7 +23552,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -23688,8 +23690,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -23731,7 +23733,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -23744,7 +23746,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -23962,8 +23964,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -23999,7 +24001,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -24012,7 +24014,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -24199,8 +24201,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -24236,7 +24238,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -24249,7 +24251,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -24438,8 +24440,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -24475,7 +24477,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -24488,7 +24490,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -24835,8 +24837,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -24872,7 +24874,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -24885,7 +24887,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -25232,8 +25234,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -25285,7 +25287,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -25326,7 +25328,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -25341,7 +25343,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -25465,7 +25467,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -25478,7 +25480,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -25487,7 +25489,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
@@ -25509,7 +25511,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
@@ -25527,7 +25529,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -25815,8 +25817,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -25852,7 +25854,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (HEAD, which holds each accepted block as its own commit) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -25865,7 +25867,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -26058,8 +26060,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -26112,7 +26114,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -26156,7 +26158,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -26171,7 +26173,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -26295,7 +26297,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -26308,7 +26310,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -26317,7 +26319,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
@@ -26339,7 +26341,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-b.md:
@@ -26357,7 +26359,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -26507,8 +26509,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -26544,7 +26546,7 @@ CODE ZONES - every piece of code lies in one of three zones:
     Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (HEAD, which holds each accepted block as its own commit) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -26557,7 +26559,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
     that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 this block's own text prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -26832,8 +26834,8 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -26934,11 +26936,11 @@ If E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, READ it first: your ledge
 block. Skip each line there that the LEDGER RE-CHECK calls retired.
 Make the smallest change that does the task, as a contractor in code that others depend on.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
   finding is one the accepted baseline already had that the diff neither introduces nor exposes.
@@ -26992,7 +26994,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 5. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
@@ -27007,7 +27009,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of the plan owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+   After the blind review, when one runs, acceptance checks that each FIXED entry closes its root cause on every sibling path, that each STALE entry is absent from the current code, that the diff touched no entry that is not ACTIONABLE and skipped or left unreported none that is, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -27131,7 +27133,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
-    lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -27144,7 +27146,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Its entire line is:
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
       `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
     Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
     acceptance checks it against the plan.
@@ -27153,7 +27155,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
     it, or escalate it (7).
   • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
-    in code no other block of the plan owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
@@ -27175,7 +27177,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     run this, with the block's change as the fix:
       node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
-    this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
     Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
   • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-c.md:
@@ -27193,7 +27195,7 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
-      Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
@@ -27380,8 +27382,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -27424,11 +27426,11 @@ EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a
 a non-empty diff with no FIXED claim, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 CODE ZONES - every piece of code lies in one of three zones:
-  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns.
+  - Task code: the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns.
     Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.
 A regression is any behavior the accepted baseline (HEAD, which holds each accepted block as its own commit) gave a caller or
 input, a third-party one included, that this cycle's work breaks or changes without
@@ -27441,7 +27443,7 @@ so it is a regression. Not a regression:
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
     that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
-    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
 an entry's **Fix:** prescribes the construction that causes it, and even when you judge the path
 rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
@@ -27483,7 +27485,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A harm an entry lists can come from a DIFFERENT mechanism: a cause that shares no code path with the
    root cause you re-derived. That harm is a NEW ISSUE, not a residual path. A sibling path, caller or
    branch with the identical defect is a residual path, apart from the two cases below, and when unsure,
-   treat it as one. An identical defect on a sibling path that another block of the plan owns, or that
+   treat it as one. An identical defect on a sibling path that another block of this run owns, or that
    this block's text excludes, is no residual path. When another block owns it, write nothing, since that
    block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule
    that follows. Append a

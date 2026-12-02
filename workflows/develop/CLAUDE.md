@@ -492,11 +492,11 @@ code zones, and every developer and acceptance prompt renders that one definitio
   changes is task code in full, so a pre-existing finding on such a line is a task code finding. In a
   fix block, that holds for every line an ACTIONABLE entry's fix adds or changes, and task code also
   holds the sibling paths of each ACTIONABLE entry's root cause, apart from code the block's text
-  excludes or another block of the plan owns. Under `proactive`, task code also holds the code each
+  excludes or another block of this run owns. Under `proactive`, task code also holds the code each
   pulled backlog entry's fix adds or changes (Pulling, below).
 - Connected code is the code a reach step from the task code finds, which is its callers and consumers,
   its sibling paths, duplicates of its logic and the text that describes it. Code the block's text
-  excludes and code another block of the plan owns are never connected code.
+  excludes and code another block of this run owns are never connected code.
 - Other code is everything else.
 
 Under both policies, the developer hunts only task code and fixes every finding there at every tier,
@@ -559,7 +559,7 @@ routing leaves unchanged as §5 Developer says (§10). The policies differ as fo
 Each fix of a defect the accepted baseline already had that no criterion of the block or ACTIONABLE
 entry requires gets one `FOCUSED <id>:` or `PROACTIVE <id>:` line in `DECISIONS.md`. Acceptance
 excuses such a fix from its regression check only when it lies in a zone the policy lets the
-developer change, lies in no code another block of the plan owns, removes a real defect, and alters
+developer change, lies in no code another block of this run owns, removes a real defect, and alters
 no other behavior. Those zones are task code and connected code where the fix closes a defect the
 diff introduces or exposes. Under `focused`, a feature or section block adds the connected code in a
 function or method that holds task code. Under `proactive`, a feature or section block adds the rest
@@ -646,7 +646,7 @@ The roles:
   covers, and its reason holds for every place it names. The reason states a fact it checked that round, the
   file and line it read or the command it ran and its output. The reason never cites the plan, apart
   from one form, `SKIPPED: SPEC: <file:line>`, for a decline whose reason is that the plan prescribes
-  the code at that file:line, that the block's text excludes it, or that another block of the plan owns
+  the code at that file:line, that the block's text excludes it, or that another block of this run owns
   it. That form quotes no plan text. It never drops a finding it can neither confirm nor refute. It
   settles that finding with a read or a probe, fixes it or escalates it. On a relaunch, the round-1
   developer re-checks each line that `DISMISSED-<id>.md` carries from an earlier launch against the
@@ -674,7 +674,7 @@ The roles:
   fixes in any phase and each fix the block requires, it greps for every sibling
   path with the same mechanism and fixes each one, at any tier, that its zone routing fixes (§4). It
   logs every other sibling, and a sibling in code the block's text excludes or that another block of
-  the plan owns. Under both policies, a real defect at low or above that it logs because its zone
+  this run owns. Under both policies, a real defect at low or above that it logs because its zone
   routing leaves the defect unchanged, under the decision matrix's rule 2 or as a sibling path, also goes to
   its block's backlog file (§10), so a later run can fix it. Under `proactive` it also records there each
   cleanup outside task code that it noticed and did not make, such as a nit. Under both policies it
@@ -721,7 +721,7 @@ The roles:
   declines a finding only when its reason holds. Acceptance checks each such reason against the code it cites,
   and a reason the code contradicts or one that states no checked fact declines nothing, so its finding
   counts as a gap. A `SKIPPED: SPEC:` line declines a finding only when the block's text prescribes
-  the code it cites, or that code lies in code the block's text excludes or another block of the plan
+  the code it cites, or that code lies in code the block's text excludes or another block of this run
   owns. Acceptance checks it against the block's text and the other blocks. An amendment in
   `AMENDED-<id>.md` is the developer's claim too. Acceptance reproduces its defect against the file:line
   and the clause it cites before the amendment excuses a criterion, and an amendment whose defect it
@@ -738,7 +738,7 @@ The roles:
   not name is a regression. A change that removes a defect a review finding named, or the same
   defect on a sibling path of a required fix or of such a finding, is not a regression when the code
   shows the removed behavior was a real defect, the change alters no other behavior, the block's
-  text does not exclude that code, no other block of the plan owns it, and it lies in a zone the
+  text does not exclude that code, no other block of this run owns it, and it lies in a zone the
   policy lets the developer change (§4). Under `proactive`, a change that closes a pulled backlog
   entry's defect (§4) is not a regression when the code shows the removed behavior was that defect and
   the change alters no other behavior. The developer never dismisses a regression it confirms. It fixes
@@ -747,7 +747,7 @@ The roles:
   question. It also escalates with a default when only a change in other code closes it (§4), as for a
   comment or doc sentence the diff made false in code the block's text excludes, which it escalates
   with an ESCALATED line beside any earlier SKIPPED line for that place, and with a backlog entry when
-  no other block of the plan owns that code. A
+  no other block of this run owns that code. A
   regression a review names is another agent's claim too, so the developer fixes it once it confirms it
   against the code, and drops one it refutes as a false positive, with the file:line that refutes it. A
   regression its own self-review finds it always fixes or escalates. The review file holds no notes

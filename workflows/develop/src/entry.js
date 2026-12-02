@@ -355,8 +355,8 @@ if (DUPE_IDS.size) {
   throw new Error(`duplicate plan id(s) [${[...DUPE_IDS].join(', ')}] in args.plans. Every per-block run-state file (reviews, DISMISSED, AMENDED, backlog file, unfinished branch) is keyed by the bare id, so duplicates would overwrite each other.`);
 }
 
-// The sweep reads these. A plan file in the target repo has run-state's exposure (#3). Warn, not throw: a
-// throw strands a run the operator may still want.
+// The sweep, the pull rule, the pulled tracker and blockRef read these. A plan file in the target repo has
+// run-state's exposure (#3). Warn, not throw: a throw strands a run the operator may still want.
 const PLAN_FILES = [...new Set(ALL_PLANS.flatMap((p) => (p.blocks ? p.blocks.map((b) => b.planPath) : [p.planPath])))];
 for (const path of PLAN_FILES.filter((planFile) => insideRepo(REPO, planFile))) {
   logLine(`⚠ plan file (${path}) resolves inside the target repo — the blind quality reviewer could read the spec straight out of the repo tree, and the diff/park machinery could sweep it. Move the plan under ${ROOT}/plans/ (any path outside ${REPO}) and pass THAT absolute path — never one inside the target repo.`);
@@ -371,17 +371,25 @@ const quotedCommands = (p) => blockCommands(p).map((c) => `\`${c}\``).join(', ')
 const planCommandsLine = (p) => (p.blocks
   ? `Its plan commands were ${quotedCommands(p)}. Run each yourself`
   : `Its plan command was ${quotedCommands(p)}. Run it yourself`);
+// The owner rule covers every block of the run's plan files. Rows may spell one plan file in two letter cases,
+// which PLAN_FILES keeps apart and pathKey folds.
+const RUN_PLAN_FILES = PLAN_FILES.filter((f, i) => PLAN_FILES.findIndex((g) => pathKey(g) === pathKey(f)) === i);
+const MANY_PLAN_FILES = RUN_PLAN_FILES.length > 1;
+const OWN_PLAN_FILE = MANY_PLAN_FILES ? "This block's plan file" : "This run's plan file";
+const listedPlanFiles = (files) => `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`node '${BLOCK_TOOL}' '<plan file>' --list\` lists`;
+const otherPlanFiles = (p) => (MANY_PLAN_FILES ? `, and this run's other plan files are ${listedPlanFiles(RUN_PLAN_FILES.filter((f) => pathKey(f) !== pathKey(p.planPath)))}` : '');
+const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is '${RUN_PLAN_FILES[0]}'.\n`;
 const blockRef = (p) => (p.blocks ? passRef(p) : `the output of:  ${blockCommand(p)}
 Run it. Redirect its output to a file under ${STATE_DIR}/scratch/ (create it if needed), never inside the
 target repo or under ${GATE_DIRS}, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
-${p.planPath} if you need a neighbouring block for context; your block is ONLY "${p.id}"`);
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. ${OWN_PLAN_FILE} is at
+${p.planPath} if you need its other blocks for context${otherPlanFiles(p)}; your block is ONLY "${p.id}"`);
 const passRef = (p) => `the output of each command below, one block per command:
 ${blockCommands(p).map((c) => `  ${c}`).join('\n')}
 Run every one, each redirected to its own file under ${STATE_DIR}/scratch/ (create it if needed), never
 inside the target repo or under ${GATE_DIRS}, and read those files, since the Bash display cuts long output.
 Each output is one block, verbatim. If any exits non-zero, report plan_obtained=false and STOP.
-Your blocks are ONLY ${p.blocks.map((b) => `"${b.id}"`).join(', ')}`;
+${PASS_PLAN_FILES}Your blocks are ONLY ${p.blocks.map((b) => `"${b.id}"`).join(', ')}`;
 
 // Blindness is placement, not instruction (#3). LAUNCH_DIR holds acceptance reviews and STATE_DIR the AMENDED
 // files, NEEDS-USER and DECISIONS, all routes to plan text. No run-state path outside GATE_DIR and QUALITY_DIR ever
@@ -468,7 +476,7 @@ const unfinishedBranch = (id) => `aipg-unfinished/${backlogId(id)}`;
 // acceptance checks it.
 const SPEC_REASON = 'SKIPPED: SPEC:';
 // The cases a SPEC line may rest on. The developer's LOGGING rule and acceptance's LEDGER_LINES both render it.
-const SPEC_CASES = "the plan prescribes the code, this block's text excludes it, or another block of the plan owns it";
+const SPEC_CASES = "the plan prescribes the code, this block's text excludes it, or another block of this run owns it";
 // The round-1 re-check marks a ledger line or an amendment that no longer applies and removes none, since the user
 // audits every launch's decisions. Every reader of the three files renders the rule that skips a marked one.
 const RETIRED_MARK = (n) => `RETIRED launch ${n}: `;
@@ -597,11 +605,11 @@ const ROUND_NOTE = (round, dir = LAUNCH_DIR) => `${round === CLOSING_ROUND
 // Every agent also loads the user's CLAUDE.md and auto memory, either of which may set scope another way.
 // The prompt's own scope rules, 6a's PRECEDENCE included, carry the policy out, so they are not "other".
 const POLICY_LINE = `CHANGE POLICY: ${CHANGE_POLICY}. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.`;
-const OWNED_CODE = 'in code no other block of the plan owns';
+const OWNED_CODE = 'in code no other block of this run owns';
 const UNCLAIMED_CODE = `in code this block's text does not exclude and ${OWNED_CODE}`;
 // The CODE ZONES bound every change, so this line names the build's aim and the other-block rule.
 const PROACTIVE_BUILD = `with the change that has the best long-term result: correct, simple, maintainable and consistent
-with the repo. Leave a change that another block of the plan owns to that block.`;
+with the repo. Leave a change that another block of this run owns to that block.`;
 
 // One map of the code for the developer's routing and acceptance's regression items, so they cannot drift.
 // Connected code is keyed on the task code, never on the developer's own fixes, so a fix cannot widen it.
@@ -617,7 +625,7 @@ const CODE_ZONES = (mode) => `CODE ZONES - every piece of code lies in one of th
   - Task code: ${taskCode(mode)}.
   - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
     its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
-    that describe it, apart from code this block's text excludes or another block of the plan owns.
+    that describe it, apart from code this block's text excludes or another block of this run owns.
   - Other code: everything else.`;
 // A fix block's entries are its only scope, so under both policies it leaves to the backlog a defect in
 // connected code that its diff neither introduces nor exposes. A focused feature or section block fixes one
@@ -999,7 +1007,7 @@ const HARDEN_STEP = `HARDEN: in the code this round added or changed, handle edg
 const SIBLING_STEP = `SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
-   this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies,
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
    in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.`;
 // The developer applies the blind reviewer's scale, reach step and checklist first, so a finding it routes costs
@@ -1321,7 +1329,7 @@ checked fact (a file and line read, or a command run and its output), declines n
 counts as a gap.
 A line whose reason starts \`${SPEC_REASON}\` names a file:line of code and declines a finding because
 ${SPEC_CASES}.
-Check it against this block's text and the plan's other blocks. When none of the three holds, the line
+Check it against this block's text and this run's other blocks. When none of the three holds, the line
 declines nothing, so its finding counts as a gap.
 A line whose reason starts \`ESCALATED:\` records a default routed to the user, and the hold applies to it:
 hold it unless its stated reason is false. The hold wins over this OVERRIDE, so a held escalation never

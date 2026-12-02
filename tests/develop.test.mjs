@@ -119,21 +119,21 @@ const CLOSING_BAR = {
 // The bullet fixes a regression at any tier under both policies, and escalates only one that only a change in other code closes.
 // The bullet also names where a prescribed construction's regression goes, in each mode's own word for the prescriber.
 const PRESCRIBER = { feature: "the block's text", section: "the block's text", fix: "an entry's **Fix:** line" };
-const REGRESSION_BULLET = (mode, id) => `• A REGRESSION that a review of this block names, a blind review included, or that the acceptance review counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7) with the default you took when only a change in other code closes it. When the regression is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place. A regression that a construction ${PRESCRIBER[mode]} prescribes causes is fixed under 6a, with an amendment that cites the regression as its defect evidence. When that fix would change a choice that ${PRESCRIBER[mode]} says the user made, it goes to rule 7's branch that cannot proceed, so the block parks with the user's question in ${STATE}/question-${id}.md.`;
+const REGRESSION_BULLET = (mode, id) => `• A REGRESSION that a review of this block names, a blind review included, or that the acceptance review counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7) with the default you took when only a change in other code closes it. When the regression is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place. A regression that a construction ${PRESCRIBER[mode]} prescribes causes is fixed under 6a, with an amendment that cites the regression as its defect evidence. When that fix would change a choice that ${PRESCRIBER[mode]} says the user made, it goes to rule 7's branch that cannot proceed, so the block parks with the user's question in ${STATE}/question-${id}.md.`;
 const REGRESSION_DEF = "A regression here is a behavior of the accepted baseline that the acceptance check below counts as regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.";
-const OWNED_CODE = 'in code no other block of the plan owns';
+const OWNED_CODE = 'in code no other block of this run owns';
 // The engine's one zone map, which every developer and acceptance prompt renders.
 const TASK_CODE = {
   feature: "the code this block's required changes add or change. Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding",
   section: "the code this block's required changes add or change. Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding",
-  fix: "the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of the plan owns. Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding",
+  fix: "the code each ACTIONABLE entry's fix adds or changes, and the sibling paths of each ACTIONABLE entry's root cause that lie in code this block's text does not exclude and in code no other block of this run owns. Every line an ACTIONABLE entry's fix adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding",
 };
 // Under proactive, a pulled backlog entry's fix is task code too, since acceptance judges it as the block's work.
 const PULLED_TASK_CODE = ", and the code each pulled backlog entry's fix adds or changes";
 const taskCode = (mode, policy) => (policy === 'proactive' ? TASK_CODE[mode].replace('. Every line', `${PULLED_TASK_CODE}. Every line`) : TASK_CODE[mode]);
 // The proactive "Not a regression" item that excuses a pulled entry's fix.
 const pulledRegressionItem = (id) => `- a behavior change that closes the defect of a backlog entry E:/r/runs/t/launch-2/PULLED-${id}.md lists. It is not a regression only when you confirm from the code that the baseline behavior it removes was that entry's defect and that the change alters no other behavior.`;
-const CODE_ZONES = (mode, policy = 'focused') => `CODE ZONES - every piece of code lies in one of three zones: - Task code: ${taskCode(mode, policy)}. - Connected code: the code a reach step from the task code finds, which is its callers and consumers, its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs that describe it, apart from code this block's text excludes or another block of the plan owns. - Other code: everything else.`;
+const CODE_ZONES = (mode, policy = 'focused') => `CODE ZONES - every piece of code lies in one of three zones: - Task code: ${taskCode(mode, policy)}. - Connected code: the code a reach step from the task code finds, which is its callers and consumers, its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs that describe it, apart from code this block's text excludes or another block of this run owns. - Other code: everything else.`;
 // A feature or section block may change connected code for a defect its diff neither introduces nor exposes: any such
 // defect under proactive, and one in a function or method that holds task code under focused.
 const CHANGE_ZONES = {
@@ -497,7 +497,7 @@ section('acceptance audits the risk file of each round since the block\'s last b
   const COPY_RULE = "A tool's own usage text, header comment and messages, and the text that documents that tool, count toward neither limit. A review reports a copy beyond those, a copy the diff leaves out of date, or two copies of one fact that disagree, as a finding.";
   ok(d1.includes(COPY_RULE) && q1.includes(COPY_RULE), 'the REACH step exempts a tool\'s own texts from the copy limit and reports copies that disagree');
   // A rule that two prompts state renders from one constant.
-  const SPEC_CASES = "the plan prescribes the code, this block's text excludes it, or another block of the plan owns it";
+  const SPEC_CASES = "the plan prescribes the code, this block's text excludes it, or another block of this run owns it";
   ok(d1.includes(`whose reason is that ${SPEC_CASES}. Its entire line is`) && a3.includes(`declines a finding because ${SPEC_CASES}.`),
     'the developer and acceptance render the SPEC cases from one constant');
   const TREE_EXEMPT = 'untracked build output or a cache that a gate or test run regenerates';
@@ -830,7 +830,7 @@ section('fix acceptance records a harm with a separate cause in its block\'s bac
   ok(acc.includes('a cause that shares no code path with the root cause you re-derived')
     && acc.includes('A sibling path, caller or branch with the identical defect is a residual path, apart from the two cases below, and when unsure, treat it as one.'),
     'the boundary keeps a sibling path with the same defect a residual path');
-  ok(acc.includes("An identical defect on a sibling path that another block of the plan owns, or that this block's text excludes, is no residual path. When another block owns it, write nothing, since that block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule that follows."),
+  ok(acc.includes("An identical defect on a sibling path that another block of this run owns, or that this block's text excludes, is no residual path. When another block owns it, write nothing, since that block builds it. Otherwise, when this block's text excludes it, append it as a new issue by the rule that follows."),
     'a sibling another block owns gets no entry, as the developer\'s RECORD rule says, and any other sibling the block\'s text excludes is a new issue');
   ok(acc.includes('It sets no fix_check false, and it never excuses a regression or an unsatisfied gate.'),
     'a new issue never outranks a regression or the gate');
@@ -2820,7 +2820,7 @@ const removedDefectExcuse = (tag, zones) => `Acceptance does not count as regres
 const RULE_2 = '2. A pre-existing finding, at any tier, that the ZONE ROUTING above does not fix → DROP + LOG.';
 const RULE_3 = '3. Stops the build/tests/verification → FIX it where the ZONE ROUTING above places the fix, or ESCALATE it (7) where that routing says to.';
 const RULE_8 = "8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it) against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not clearly ahead, or a different block's work → DROP + LOG.";
-const SIBLINGS_STEP = "SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes. DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code this block's text excludes, or that another block of the plan owns, is DROP + LOG wherever it lies, in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION MATRIX routes.";
+const SIBLINGS_STEP = "SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes. DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies, in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION MATRIX routes.";
 
 section('MATRIX case 6 is SPLIT in every mode: 6a fixes a VERIFIED plan defect, 6b keeps the drop');
 // The plan-defect wedge: a finding that indicts the plan's own prescription routed to a DROP, the
@@ -2840,7 +2840,7 @@ section('MATRIX case 6 is SPLIT in every mode: 6a fixes a VERIFIED plan defect, 
     ok(/→ DROP \+ LOG, in the SPEC reason form below\. The DROP reason names the read or probe that showed\s+the prescription works as written\. A conflict that no read or probe settles goes to 7\./.test(dev),
       `${mode}: a 6b drop rests on a checked fact, and an unsettled conflict escalates`);
     // A decline whose reason is the plan cannot name its reason in code terms, so it takes the one form the blind reviewer skips.
-    ok(flat(dev).includes('never cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline whose reason is that the plan prescribes the code, this block\x27s text excludes it, or another block of the plan owns it. Its entire line is: `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>` Its reason names the code\'s file:line and quotes no plan text. The blind reviewer skips such a line, and acceptance checks it against the plan.'),
+    ok(flat(dev).includes('never cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline whose reason is that the plan prescribes the code, this block\x27s text excludes it, or another block of this run owns it. Its entire line is: `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>` Its reason names the code\'s file:line and quotes no plan text. The blind reviewer skips such a line, and acceptance checks it against the plan.'),
       `${mode}: the ledger-reason rule gains the SPEC form for a plan-prescribed or other-block decline`);
     ok(dev.includes(`DROP (1, 2, 6b or 8): append ONE terse line to ${STATE}/gate/DISMISSED-${id}.md`),
       `${mode}: LOGGING routes the DROP at 1, 2, 6b and 8, not the whole of 6`);
@@ -3632,6 +3632,49 @@ section('a pass hands every agent one command per member block, and edits each s
     'one.md:fix-a=done,two.md:fix-b=done,one.md:i-1=fixed,two.md:i-3=fixed', 'each member and each issue is edited in its own plan file');
 }
 
+section('a run names its plan files to its developer and acceptance, and only a run of several names the tool that lists their blocks');
+// The owner rule covers every block of the run, so an agent needs the plan files that hold the other owners.
+{
+  const LISTED = `whose blocks \`node '${BLOCK_TOOL}' '<plan file>' --list\` lists`;
+  const count = (text, part) => text.split(part).length - 1;
+  const PASS_FIX = { develop: passDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'FIXED' }, { issue_id: 'i-3', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_PASS };
+  const one = await run(GREEN_RUN, ONE_BLOCK);
+  for (const label of ['develop block-a', 'acceptance block-a']) {
+    const text = flat(one.prompt(label));
+    ok(!text.includes(LISTED), `one plan file: the ${label} prompt names no other plan files`);
+    ok(text.includes(`This run's plan file is at ${BUS} if you need its other blocks for context; your block is ONLY "block-a"`),
+      `one plan file: the ${label} prompt names its blocks as this run's`);
+  }
+  const twoSpellings = await run(GREEN_RUN, { ...baseArgs, plans: [BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase() }] });
+  ok(!flat(twoSpellings.prompt('develop block-a')).includes(LISTED), 'one plan file spelled in two letter cases names no other plan files');
+  const several = await run({ ...GREEN_RUN, develop: (label) => (label.startsWith('develop fix') ? PASS_FIX.develop : DEV_OK), acceptance: (label) => (label.startsWith('acceptance fix') ? FIX_PASS : ACC_PASS) },
+    { ...baseArgs, plans: [BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase() }, PASS] });
+  for (const label of ['develop block-a', 'acceptance block-a']) {
+    const text = flat(several.prompt(label));
+    ok(text.includes(`This block's plan file is at ${BUS} if you need its other blocks for context, and this run's other plan files are 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}; your block is ONLY "block-a"`),
+      `a row beside a pass whose members name two plan files: the ${label} prompt names both of them`);
+    eq(count(text, LISTED), 1, `and names them once in the ${label} prompt`);
+  }
+  for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
+    ok(flat(several.prompt(label)).includes(`This run's plan files are '${BUS}', 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}.`),
+      `rows that spell one plan file in two letter cases: the ${label} prompt lists that file once`);
+  }
+  const pass = await run(PASS_FIX, PASS_ARGS);
+  for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
+    const text = flat(pass.prompt(label));
+    ok(text.includes(`This run's plan files are 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}. Your blocks are ONLY "fix-a", "fix-b"`),
+      `a pass whose members name two plan files: the ${label} prompt names both of them`);
+    eq(count(text, LISTED), 1, `and names them once in the ${label} prompt`);
+  }
+  const onePass = await run(PASS_FIX, { ...baseArgs, plans: [{ ...PASS, blocks: PASS.blocks.map((b) => ({ ...b, planPath: BUS })) }] });
+  for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
+    const text = flat(onePass.prompt(label));
+    ok(!text.includes(LISTED), `a pass whose members name one plan file: the ${label} prompt names no other plan files`);
+    ok(text.includes(`This run's plan file is '${BUS}'. Your blocks are ONLY "fix-a", "fix-b"`),
+      `a pass whose members name one plan file: the ${label} prompt names its blocks as this run's`);
+  }
+}
+
 section('an issue a pass member does not list gets no status edit, and the log says so');
 {
   const { out, logs } = await run({
@@ -4151,7 +4194,7 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
     section: 'NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.',
     fix: 'NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.',
   };
-  const best = 'with the change that has the best long-term result: correct, simple, maintainable and consistent with the repo. Leave a change that another block of the plan owns to that block.';
+  const best = 'with the change that has the best long-term result: correct, simple, maintainable and consistent with the repo. Leave a change that another block of this run owns to that block.';
   const takenRules = 'An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block\'s developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block\'s branch or is not built yet.';
   const closedRule = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.';
   const triageRule = 'An entry\'s **Triage:** line, when it has one, holds the user\'s decision on that entry. It settles each choice the entry\'s **Fix:** line leaves open, and it wins where the two differ.';
@@ -5290,7 +5333,7 @@ section('a SPEC decline rests on the plan, so the blind reviewer skips it and ac
   ok(q.includes('A line whose reason starts `SKIPPED: SPEC:` rests on a plan you cannot read, and a later stage checks it, so skip its finding without that check.'),
     'the blind reviewer skips a SPEC line without checking its reason');
   for (const [mode, id, r] of FRAMES) {
-    ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: SPEC:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of the plan owns it. Check it against this block's text and the plan's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap."),
+    ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: SPEC:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Check it against this block's text and this run's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap."),
       `${mode}: acceptance checks a SPEC line against the block's text and the other blocks' code`);
   }
 }
