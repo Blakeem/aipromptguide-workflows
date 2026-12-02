@@ -27,9 +27,10 @@ Read [`WORKFLOW-PRINCIPLES.md`](WORKFLOW-PRINCIPLES.md) for the full set.
 ## Built with these
 
 **Build loops** (code, reviewed and staged): [develop-cycle](../workflows/develop/) (feature, section and
-fix modes) · [audit](../workflows/audit/)'s defects kind (review, feeding develop's fix mode)
+fix modes)
 
 **Generative / read-only** (no code, nothing staged or committed):
+[audit](../workflows/audit/)'s defects kind (its issue files feed develop's fix mode) ·
 [audit](../workflows/audit/)'s enhancements kind · [brainstorm-cycle](../workflows/brainstorm/) ·
 [docs-cycle](../workflows/docs/)
 

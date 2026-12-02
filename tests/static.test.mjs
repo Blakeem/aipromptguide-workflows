@@ -17,6 +17,9 @@ const walk = (dir, skip, extPattern, out = []) => {
   return out;
 };
 const relToRepo = (p) => p.slice(REPO_ROOT.length + 1).replace(/\\/g, '/');
+// Third-party and gitignored folders. runs/, plans/ and tools/.cache exist only in the main checkout, so a scan that
+// reads them passes in a work tree's gate and fails in the main checkout.
+const UNSCANNED_DIRS = ['node_modules', 'runs', 'plans', '.cache'];
 
 section('every engine parses under the harness contract');
 for (const rel of ENGINES) {
@@ -63,11 +66,9 @@ section('no CR — and no other control byte — anywhere in the repo text');
 // binary-detection sentinel for grep/ripgrep/git grep: the file still parses, still diffs as text, still
 // passes every other check here, and drops out of every content search silently.
 {
-  // `.cache` is tools/.cache — gitignored, downloaded third-party artifacts (minified mermaid carries
-  // control bytes legitimately). It exists only in the main checkout, never in a fresh worktree, so a
-  // scan that includes it goes green in a batch worktree's gate and red here — keep it skipped.
+  // tools/.cache holds downloaded minified mermaid, which carries control bytes legitimately.
   // `.claude/worktrees` may hold worktrees that an older wt.mjs or Claude Code made, and a live run may be mid-edit in them.
-  const SKIP = new Set(['.git', 'node_modules', 'runs', 'plans', '.cache', '.claude']);
+  const SKIP = new Set(['.git', '.claude', ...UNSCANNED_DIRS]);
   const files = walk(REPO_ROOT, SKIP, /\.(mjs|js|md|json)$/);
   const bad = files.filter((p) => readFileSync(p).includes(13)).map(relToRepo);
   ok(bad.length === 0, `${files.length} files scanned${bad.length ? ` — CR in: ${bad.join(', ')}` : ''}`);
@@ -687,7 +688,7 @@ section('no guide outside docs/, engine, tool or test cites a principle by numbe
   ok(cited.every((s) => CITATION.test(s)) && !notCited.some((s) => CITATION.test(s)),
     'the pattern matches each citation form and no color, Mermaid escape or item index');
 
-  const SKIP = new Set(['node_modules', '.cache']);
+  const SKIP = new Set(UNSCANNED_DIRS);
   const files = [...['workflows', 'tools', 'tests', 'skills', 'principles']
     .flatMap((d) => walk(join(REPO_ROOT, d), SKIP, /\.(mjs|js|md)$/).map(relToRepo)), 'CLAUDE.md', 'README.md'];
   const hits = [];
