@@ -2,8 +2,8 @@
 //
 // What matters here is that each entry it appends reads back through plan-block's grammar with the next free id,
 // that the files plan-edit.mjs and plan-pull.mjs parse keep their header, that list writes nothing, that closed-by
-// adds one line and nothing else, that the hold and closed-by lines equal the engine's, and that a refused call
-// writes nothing.
+// adds one line and nothing else, that plan-edit.mjs reads the hold line as a hold on its block, that the closed-by
+// line keeps the wording the develop guide's backlog steps read, and that a refused call writes nothing.
 //
 // Fixtures live under os.tmpdir(), never under tests/fixtures/, as in plan-edit.test.mjs.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -12,10 +12,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
 import { parseBlocks } from '../tools/plan-block.mjs';
-import { PLACEHOLDER } from '../tools/plan-edit.mjs';
+import * as planEdit from '../tools/plan-edit.mjs';
 import * as entryTool from '../tools/plan-entry.mjs';
 
 const { appendEntry, run } = entryTool;
+const { PLACEHOLDER } = planEdit;
 const CLI = join(REPO_ROOT, 'tools/plan-entry.mjs');
 const BOM = String.fromCharCode(0xfeff);
 const dirs = [];
@@ -35,13 +36,6 @@ const backlogText = (name, entries) => [`## Plan: ${name} - backlog from block b
   ...entries.flatMap(({ id, status, file, category = 'correctness', fix = ['**Fix:** f'] }) => [`### [${id}] title of ${id}`, `- id: ${id}`,
     ...(status ? [`- status: ${status}`] : []), `- file: ${file}`, `- category: ${category}`, '- size: small', '- decision: ACTIONABLE', '**What:** w', ...fix, '']),
 ].join('\n');
-
-/** The develop engine's rendering of its `name` line template, each `${key}` replaced by `values[key]`, or null when it holds none. */
-function engineLine(name, values) {
-  const engine = read(join(REPO_ROOT, 'workflows/develop/develop-cycle.mjs'));
-  const body = engine.match(new RegExp(`^const ${name} = \\([^)]*\\) => \`"?(.+?)"?\`;$`, 'm'))?.[1];
-  return body === undefined ? null : body.replace(/\$\{(\w+)\}/g, (_, key) => String(values[key]));
-}
 
 section('new writes the header of a missing file, then appends entries with the next free id');
 {
@@ -168,13 +162,13 @@ section('list prints the entries that name a file, open ones first, then the rul
   ok(/usage:/.test(throwsWith(() => run(['list', '--dir', dir, '--path', 'a.js', '--file', 'x']))), 'a flag list does not take is refused');
 }
 
-section('new --parked-with writes the engine\'s hold line after the **Fix:** line, and args --backlog holds that entry');
+section('new --parked-with writes the hold line after the **Fix:** line, and args --backlog holds that entry');
 {
   const dir = tmpDir();
   const path = join(dir, 'bk-p.md');
-  const hold = engineLine('parkedWithLine', { id: 'other-block' });
-  ok(hold !== null, 'the develop engine holds parkedWithLine');
-  eq(entryTool.parkedWithLine?.('other-block') ?? null, hold, 'the tool\'s hold line equals the engine\'s');
+  const hold = entryTool.parkedWithLine?.('other-block') ?? '';
+  const parsed = hold.match(planEdit.PARKED_WITH ?? /$^/);
+  ok(parsed?.[0] === hold && parsed[1] === 'other-block', `plan-edit.mjs's PARKED_WITH reads the entire hold line and its block id: ${JSON.stringify(parsed)}`);
   newEntry(path, ['--parked-with', 'other-block']);
   newEntry(path);
   ok(read(path).includes(`**Fix:** ${PLACEHOLDER}\n${hold}\n\n### [bk-p-2] `), 'the hold line directly follows the **Fix:** line, and an entry without the flag holds none');
@@ -188,7 +182,7 @@ section('new --parked-with writes the engine\'s hold line after the **Fix:** lin
     `args --backlog holds the entry with the hold line and builds the file for the other one (exit ${args.status}): ${args.stderr.trim()}`);
 }
 
-section('closed-by inserts the engine\'s closed-by line after the last line of the entry\'s **Fix:** text and changes no other byte');
+section('closed-by inserts the closed-by line after the last line of the entry\'s **Fix:** text and changes no other byte');
 {
   const dir = tmpDir();
   const path = join(dir, 'bk-c.md');
@@ -199,9 +193,8 @@ section('closed-by inserts the engine\'s closed-by line after the last line of t
     { id: 'bk-c-3', status: 'fixed', file: 'a.js:3', fix: ['**Fix:** g', 'more'] },
   ]).trimEnd();
   writeFileSync(path, text);
-  const line = engineLine('closedByLine', { id: 'blk-a', round: 2, RUN_ID: 'Run 1' });
-  ok(line !== null, 'the develop engine holds closedByLine');
-  eq(entryTool.closedByLine?.('blk-a', 2, 'Run 1') ?? null, line, 'the tool\'s closed-by line equals the engine\'s');
+  const line = '**Closed by:** block blk-a r2 of run Run 1. Confirm before the entry is built that the accepted baseline holds the fix.';
+  eq(entryTool.closedByLine?.('blk-a', 2, 'Run 1') ?? null, line, 'the tool\'s closed-by line keeps the wording the develop guide\'s backlog steps read');
   const closeBy = (folder, entry, extra = []) => run(['closed-by', '--dir', folder, '--entry', entry, '--block', 'blk-a', '--round', '2', '--run', 'Run 1', ...extra]);
   const closed = (folder, entry) => outputOf(() => closeBy(folder, entry));
 

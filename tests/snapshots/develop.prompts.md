@@ -6,108 +6,108 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 35218 | every block accepts first time |
+| develop | 1 | 1 | 33773 | every block accepts first time |
 | quality | 1 | 1 | 8974 | every block accepts first time |
 | acceptance | 1 | 1 | 14470 | every block accepts first time |
-| develop | 2 | 1 | 35643 | every block accepts first time |
+| develop | 2 | 1 | 34198 | every block accepts first time |
 | acceptance | 2 | 2 | 14658 | every block accepts first time |
 | final-sweep | 1 | 1 | 5471 | every block accepts first time |
-| develop | 3 | 2 | 38811 | a feature block accepts under the proactive policy |
+| develop | 3 | 2 | 37305 | a feature block accepts under the proactive policy |
 | acceptance | 3 | 3 | 14547 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
 | acceptance | 4 | 3 | 15985 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 33857 | quality flags the first round |
+| develop | 4 | 3 | 32412 | quality flags the first round |
 | acceptance | 5 | 1 | 14478 | quality flags the first round |
-| develop | 5 | 3 | 34227 | quality flags the first round |
+| develop | 5 | 3 | 32782 | quality flags the first round |
 | acceptance | 6 | 2 | 14666 | quality flags the first round |
-| develop | 6 | 3 | 33853 | acceptance finds gaps, then passes |
+| develop | 6 | 3 | 32408 | acceptance finds gaps, then passes |
 | acceptance | 7 | 1 | 14476 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 34223 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 32778 | acceptance finds gaps, then passes |
 | acceptance | 8 | 2 | 14664 | acceptance finds gaps, then passes |
 | acceptance | 9 | 1 | 15289 | a later round reads the amendments |
-| develop | 8 | 3 | 34244 | a later round reads the amendments |
+| develop | 8 | 3 | 32799 | a later round reads the amendments |
 | acceptance | 10 | 1 | 15295 | a later round reads the amendments |
 | acceptance | 11 | 1 | 19309 | a later round is judged low risk |
 | acceptance | 12 | 2 | 19497 | a later round is judged low risk |
 | acceptance | 13 | 1 | 19307 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9921 | the developer declines a finding |
 | acceptance | 14 | 1 | 16338 | the developer declines a finding |
-| develop | 9 | 3 | 32279 | the gate never goes green |
-| develop-closing | 1 | 1 | 33914 | the gate never goes green |
+| develop | 9 | 3 | 30834 | the gate never goes green |
+| develop-closing | 1 | 1 | 32408 | the gate never goes green |
 | quality | 3 | 1 | 9034 | the gate never goes green |
-| acceptance | 15 | 4 | 17704 | the gate never goes green |
-| park | 1 | 1 | 10901 | the gate never goes green |
-| develop | 10 | 3 | 32704 | the gate never goes green |
-| develop-closing | 2 | 1 | 34284 | the gate never goes green |
-| acceptance | 16 | 5 | 17892 | the gate never goes green |
+| acceptance | 15 | 4 | 17046 | the gate never goes green |
+| park | 1 | 1 | 10612 | the gate never goes green |
+| develop | 10 | 3 | 31259 | the gate never goes green |
+| develop-closing | 2 | 1 | 32778 | the gate never goes green |
+| acceptance | 16 | 5 | 17234 | the gate never goes green |
 | acceptance | 17 | 1 | 14540 | a parked block, and the run carries on |
 | acceptance | 18 | 1 | 14604 | a parked block, and the run carries on |
 | acceptance | 19 | 1 | 14668 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 35126 | a parked block, and the run carries on |
-| acceptance | 20 | 4 | 22771 | a parked block, and the run carries on |
-| develop | 11 | 1 | 35200 | an ordered run stops at a parked block |
+| develop-closing | 3 | 1 | 33620 | a parked block, and the run carries on |
+| acceptance | 20 | 4 | 22113 | a parked block, and the run carries on |
+| develop | 11 | 1 | 33755 | an ordered run stops at a parked block |
 | acceptance | 21 | 1 | 14464 | an ordered run stops at a parked block |
-| develop | 12 | 3 | 33835 | an ordered run stops at a parked block |
+| develop | 12 | 3 | 32390 | an ordered run stops at a parked block |
 | acceptance | 22 | 1 | 14470 | an ordered run stops at a parked block |
 | acceptance | 23 | 1 | 14534 | an ordered run stops at a parked block |
 | acceptance | 24 | 1 | 14598 | an ordered run stops at a parked block |
 | acceptance | 25 | 1 | 14662 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 35108 | an ordered run stops at a parked block |
-| acceptance | 26 | 4 | 22765 | an ordered run stops at a parked block |
-| park | 2 | 1 | 10913 | an ordered run stops at a parked block |
-| develop | 13 | 4 | 44817 | a fix block closes its issues |
-| acceptance | 27 | 6 | 23419 | a fix block closes its issues |
+| develop-closing | 4 | 1 | 33602 | an ordered run stops at a parked block |
+| acceptance | 26 | 4 | 22107 | an ordered run stops at a parked block |
+| park | 2 | 1 | 10624 | an ordered run stops at a parked block |
+| develop | 13 | 4 | 43372 | a fix block closes its issues |
+| acceptance | 27 | 6 | 22758 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
-| develop | 14 | 5 | 48309 | a fix block closes its issues under the proactive policy |
-| acceptance | 28 | 7 | 23703 | a fix block closes its issues under the proactive policy |
-| develop | 15 | 4 | 38454 | a fix block that continues no park closes its issues |
-| acceptance | 29 | 6 | 20475 | a fix block that continues no park closes its issues |
-| develop | 16 | 5 | 44972 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 30 | 7 | 24019 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 31 | 7 | 20759 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 32 | 7 | 24958 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 17 | 6 | 38742 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 33 | 7 | 24766 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 18 | 4 | 45213 | a pass of two fix blocks closes its issues |
-| acceptance | 34 | 6 | 23711 | a pass of two fix blocks closes its issues |
+| develop | 14 | 5 | 46803 | a fix block closes its issues under the proactive policy |
+| acceptance | 28 | 7 | 23042 | a fix block closes its issues under the proactive policy |
+| develop | 15 | 4 | 37009 | a fix block that continues no park closes its issues |
+| acceptance | 29 | 6 | 19814 | a fix block that continues no park closes its issues |
+| develop | 16 | 5 | 43466 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 30 | 7 | 23358 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 31 | 7 | 20098 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 32 | 7 | 24297 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 17 | 6 | 37236 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 33 | 7 | 24105 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 18 | 4 | 43768 | a pass of two fix blocks closes its issues |
+| acceptance | 34 | 6 | 23050 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
-| acceptance | 35 | 6 | 23418 | every issue is already fixed |
-| develop | 19 | 4 | 44799 | an ordered run stops on a fix block that closes nothing |
-| park | 3 | 1 | 11209 | passed with a regression, not staged |
-| park | 4 | 1 | 10646 | acceptance stages a rejected block |
-| park | 5 | 1 | 11053 | the quality reviewer fails a block without its file |
-| park | 6 | 1 | 11053 | acceptance fails a block without its file |
-| park | 7 | 1 | 10982 | the developer staged its own work |
-| park | 8 | 1 | 11052 | the index changed outside acceptance |
-| park | 9 | 1 | 11349 | developer never got its block |
-| park | 10 | 1 | 10620 | acceptance never got its block |
-| park | 11 | 1 | 11222 | the developer dies |
-| park | 12 | 1 | 10602 | the quality reviewer dies |
-| park | 13 | 1 | 10980 | the acceptance verifier dies |
-| park | 14 | 1 | 10744 | developer escalates |
-| park | 15 | 1 | 10734 | developer escalates in an ordered run |
-| acceptance | 36 | 6 | 25872 | log line cap before the sweep |
-| acceptance | 37 | 4 | 22515 | a closing acceptance lands the block |
-| develop-closing | 5 | 1 | 35496 | a closing acceptance lands the block |
-| acceptance | 38 | 5 | 22703 | a closing acceptance lands the block |
-| develop-closing | 6 | 1 | 35517 | a closing pass reads the amendments |
-| acceptance | 39 | 4 | 23334 | a closing pass reads the amendments |
-| acceptance | 40 | 4 | 17776 | a closing pass gets a blind review |
-| acceptance | 41 | 5 | 17964 | a closing pass gets a blind review |
-| acceptance | 42 | 4 | 22808 | a closing acceptance finds a blocking gap |
-| park | 16 | 1 | 11051 | a closing acceptance finds a blocking gap |
-| acceptance | 43 | 5 | 22996 | a closing acceptance finds a blocking gap |
-| park | 17 | 1 | 11051 | a closing acceptance finds a blocking gap |
-| develop | 20 | 7 | 35389 | every block commits first time |
+| acceptance | 35 | 6 | 22757 | every issue is already fixed |
+| develop | 19 | 4 | 43354 | an ordered run stops on a fix block that closes nothing |
+| park | 3 | 1 | 10920 | passed with a regression, not staged |
+| park | 4 | 1 | 10357 | acceptance stages a rejected block |
+| park | 5 | 1 | 10764 | the quality reviewer fails a block without its file |
+| park | 6 | 1 | 10764 | acceptance fails a block without its file |
+| park | 7 | 1 | 10693 | the developer staged its own work |
+| park | 8 | 1 | 10763 | the index changed outside acceptance |
+| park | 9 | 1 | 11060 | developer never got its block |
+| park | 10 | 1 | 10331 | acceptance never got its block |
+| park | 11 | 1 | 10933 | the developer dies |
+| park | 12 | 1 | 10313 | the quality reviewer dies |
+| park | 13 | 1 | 10691 | the acceptance verifier dies |
+| park | 14 | 1 | 10455 | developer escalates |
+| park | 15 | 1 | 10445 | developer escalates in an ordered run |
+| acceptance | 36 | 6 | 25211 | log line cap before the sweep |
+| acceptance | 37 | 4 | 21857 | a closing acceptance lands the block |
+| develop-closing | 5 | 1 | 33990 | a closing acceptance lands the block |
+| acceptance | 38 | 5 | 22045 | a closing acceptance lands the block |
+| develop-closing | 6 | 1 | 34011 | a closing pass reads the amendments |
+| acceptance | 39 | 4 | 22676 | a closing pass reads the amendments |
+| acceptance | 40 | 4 | 17118 | a closing pass gets a blind review |
+| acceptance | 41 | 5 | 17306 | a closing pass gets a blind review |
+| acceptance | 42 | 4 | 22150 | a closing acceptance finds a blocking gap |
+| park | 16 | 1 | 10762 | a closing acceptance finds a blocking gap |
+| acceptance | 43 | 5 | 22338 | a closing acceptance finds a blocking gap |
+| park | 17 | 1 | 10762 | a closing acceptance finds a blocking gap |
+| develop | 20 | 7 | 33944 | every block commits first time |
 | quality | 4 | 1 | 8980 | every block commits first time |
 | acceptance | 44 | 8 | 16124 | every block commits first time |
-| develop | 21 | 7 | 35814 | every block commits first time |
+| develop | 21 | 7 | 34369 | every block commits first time |
 | acceptance | 45 | 9 | 16312 | every block commits first time |
 | final-sweep | 5 | 1 | 5783 | every block commits first time |
-| develop | 22 | 8 | 45019 | a fix block commits |
-| acceptance | 46 | 10 | 25290 | a fix block commits |
+| develop | 22 | 8 | 43574 | a fix block commits |
+| acceptance | 46 | 10 | 24629 | a fix block commits |
 | final-sweep | 6 | 1 | 5690 | a fix block commits |
-| park | 18 | 1 | 10652 | acceptance commits a rejected block |
+| park | 18 | 1 | 10363 | acceptance commits a rejected block |
 
 ## develop · variant 1 · schema 1
 
@@ -336,7 +336,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -344,15 +344,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -378,27 +376,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -421,8 +415,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -1129,7 +1123,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -1137,15 +1131,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -1171,27 +1163,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-b r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-b' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-b r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -1214,8 +1202,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-b. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -1886,7 +1874,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -1894,15 +1882,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -1928,32 +1914,27 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive gets no entry, and a nit dropped under rule 2 or SIBLINGS goes under CLEANUP below.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a PROACTIVE line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a PROACTIVE line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
     in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
-    "- severity:" line, since severity takes only critical, high, medium or low. Its **What:** names the
-    cleanup, the code it touches and what it improves.
+    "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -1976,8 +1957,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -2888,7 +2869,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -2896,15 +2877,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -2930,27 +2909,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -2973,8 +2948,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -3503,7 +3478,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -3511,15 +3486,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -3545,27 +3518,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-b' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -3588,8 +3557,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-b. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -4116,7 +4085,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -4124,15 +4093,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -4158,27 +4125,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -4201,8 +4164,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -4731,7 +4694,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -4739,15 +4702,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -4773,27 +4734,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-b' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -4816,8 +4773,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-b. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -5560,7 +5517,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -5568,15 +5525,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -5602,27 +5557,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -5645,8 +5596,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -7271,7 +7222,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -7279,15 +7230,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -7313,27 +7262,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -7356,8 +7301,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -7541,7 +7486,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    MATRIX below. Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below
    for that fix before you write any code for it. When the fix is not low risk, change no code for it. Append one entry for it instead, in RECORD's shape below,
    routed, deduped and numbered as a RECORD entry, with a **Fix:** line naming the fix you would make.
-   After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
+   Pass --parked-with 'block-a' to RECORD's new command, since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
    Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
@@ -7685,7 +7630,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -7694,15 +7639,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -7728,27 +7671,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 6 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -7771,8 +7710,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -8167,11 +8106,11 @@ PROCEDURE:
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
      Count it in backlog_entries and name "block-a" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -8336,16 +8275,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -8598,7 +8537,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -8606,15 +8545,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -8640,27 +8577,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-b' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -8683,8 +8616,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-b. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -8869,7 +8802,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    MATRIX below. Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below
    for that fix before you write any code for it. When the fix is not low risk, change no code for it. Append one entry for it instead, in RECORD's shape below,
    routed, deduped and numbered as a RECORD entry, with a **Fix:** line naming the fix you would make.
-   After that line, add the line "**Parked with:** block block-b. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
+   Pass --parked-with 'block-b' to RECORD's new command, since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
    Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
@@ -9016,7 +8949,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -9025,15 +8958,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -9059,27 +8990,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-b r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-b' --round 6 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-b r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -9102,8 +9029,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-b. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -9362,11 +9289,11 @@ PROCEDURE:
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
      Count it in backlog_entries and name "block-b" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -10164,7 +10091,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    MATRIX below. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below
    for that fix before you write any code for it. When the fix is not low risk, change no code for it. Append one entry for it instead, in RECORD's shape below,
    routed, deduped and numbered as a RECORD entry, with a **Fix:** line naming the fix you would make.
-   After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
+   Pass --parked-with 'block-a' to RECORD's new command, since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
    Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
@@ -10308,7 +10235,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -10317,15 +10244,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -10351,27 +10276,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 6 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -10394,8 +10315,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -10688,11 +10609,11 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
      Count it in backlog_entries and name "block-a" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -11017,7 +10938,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -11025,15 +10946,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -11059,27 +10978,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -11102,8 +11017,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -11643,7 +11558,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -11651,15 +11566,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -11685,27 +11598,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -11728,8 +11637,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -12752,7 +12661,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    MATRIX below. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below
    for that fix before you write any code for it. When the fix is not low risk, change no code for it. Append one entry for it instead, in RECORD's shape below,
    routed, deduped and numbered as a RECORD entry, with a **Fix:** line naming the fix you would make.
-   After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
+   Pass --parked-with 'block-a' to RECORD's new command, since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
    Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
@@ -12896,7 +12805,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -12905,15 +12814,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -12939,27 +12846,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 6 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r6 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 6 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -12982,8 +12885,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -13276,11 +13179,11 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
      Count it in backlog_entries and name "block-a" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -13445,16 +13348,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -13796,7 +13699,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -13804,15 +13707,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -13838,27 +13739,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -13881,8 +13778,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -14170,11 +14067,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -14749,7 +14646,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -14757,15 +14654,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -14791,32 +14686,27 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive gets no entry, and a nit dropped under rule 2 or SIBLINGS goes under CLEANUP below.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a PROACTIVE line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a PROACTIVE line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
     in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
-    "- severity:" line, since severity takes only critical, high, medium or low. Its **What:** names the
-    cleanup, the code it touches and what it improves.
+    "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -14839,8 +14729,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -15156,11 +15046,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -15603,7 +15493,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -15611,15 +15501,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -15645,27 +15533,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -15688,8 +15572,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -15958,11 +15842,11 @@ PROCEDURE:
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -16423,7 +16307,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -16431,15 +16315,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -16465,32 +16347,27 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive gets no entry, and a nit dropped under rule 2 or SIBLINGS goes under CLEANUP below.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a PROACTIVE line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a PROACTIVE line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
     in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
-    "- severity:" line, since severity takes only critical, high, medium or low. Its **What:** names the
-    cleanup, the code it touches and what it improves.
+    "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -16513,8 +16390,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -16839,11 +16716,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -17142,11 +17019,11 @@ PROCEDURE:
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -17478,11 +17355,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -17914,7 +17791,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -17922,15 +17799,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -17956,32 +17831,27 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive gets no entry, and a nit dropped under rule 2 or SIBLINGS goes under CLEANUP below.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a PROACTIVE line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a PROACTIVE line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 2 --run 'flow'
   • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code,
     in code no other block of the plan owns, that you noticed and did not make, such as a nit. Route, count,
     dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no
-    "- severity:" line, since severity takes only critical, high, medium or low. Its **What:** names the
-    cleanup, the code it touches and what it improves.
+    "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -18004,8 +17874,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -18310,11 +18180,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -18807,7 +18677,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -18815,15 +18685,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -18851,27 +18719,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       - i-1 → E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md (block "block-c")
       - i-2 → E:/flow/backlog/repo-0a1b2c3d/flow-block-d-1bea48c5.md (block "block-d")
     Count it in backlog_entries and name that block in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file '<that file>' --block '<that block id>' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check '<that file>'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c-plus-1 r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c-plus-1' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c-plus-1 r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c-plus-1' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -18894,8 +18758,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c-plus-1. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c-plus-1' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-c-plus-1.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -19188,11 +19052,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
      - i-2 → E:/flow/backlog/repo-0a1b2c3d/flow-block-d-1bea48c5.md (block "block-d")
    Count it in backlog_entries and name that block in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file '<that file>' --block '<that block id>' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check '<that file>'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -19569,11 +19433,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -20044,7 +19908,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -20052,15 +19916,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -20086,27 +19948,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -20129,8 +19987,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -20364,16 +20222,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: acceptance passed the block but flagged a regression and staged nothing, so its work must never be staged as it is.", then this halt reason, copied verbatim: Acceptance PASSED block block-a in round 1 but flagged a regression and staged nothing (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md). Its work was left UNSTAGED and is flagged as a regression, so never stage it as it is., then every finding and gap in E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md, copied verbatim> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: acceptance passed the block but flagged a regression and staged nothing, so its work must never be staged as it is.", then this halt reason, copied verbatim: Acceptance PASSED block block-a in round 1 but flagged a regression and staged nothing (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md). Its work was left UNSTAGED and is flagged as a regression, so never stage it as it is., then every finding and gap in E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md, copied verbatim> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -20489,16 +20347,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: acceptance rejected the block but staged it anyway; inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` and unstage this block's files.", then this halt reason, copied verbatim: Acceptance REJECTED block block-a in round 1 but reported staged=true (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md), so work it failed may now sit in the accepted baseline. Inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` and unstage this block's files before resuming.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: acceptance rejected the block but staged it anyway; inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` and unstage this block's files.", then this halt reason, copied verbatim: Acceptance REJECTED block block-a in round 1 but reported staged=true (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md), so work it failed may now sit in the accepted baseline. Inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` and unstage this block's files before resuming.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Set "- decision: NEEDS_USER", since the operator picks whether this entry or the block continues its work.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -20614,16 +20472,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: a reviewer reported a failing verdict but did not confirm writing its review file.", then this halt reason, copied verbatim: Quality reviewer for block block-a reported findings in round 1 but did not confirm writing E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md, so there is no review file for the next stage to read. Check whether that file exists before resuming.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: a reviewer reported a failing verdict but did not confirm writing its review file.", then this halt reason, copied verbatim: Quality reviewer for block block-a reported findings in round 1 but did not confirm writing E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md, so there is no review file for the next stage to read. Check whether that file exists before resuming.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -20739,16 +20597,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: a reviewer reported a failing verdict but did not confirm writing its review file.", then this halt reason, copied verbatim: Acceptance verifier for block block-a failed the block in round 1 but did not confirm writing E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md, so there is no review file for the next stage to read. Check whether that file exists before resuming.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: a reviewer reported a failing verdict but did not confirm writing its review file.", then this halt reason, copied verbatim: Acceptance verifier for block block-a failed the block in round 1 but did not confirm writing E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md, so there is no review file for the next stage to read. Check whether that file exists before resuming.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -20864,16 +20722,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: the staged index may hold work no reviewer read, since the developer did not confirm its work stayed unstaged or acceptance found the index changed outside acceptance; inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` for self-staged work.", then this halt reason, copied verbatim: Developer for block block-a did not confirm its work stayed UNSTAGED in round 1 (unstaged_confirmed=false). Neither reviewer reads what the staged index holds — the blind critic reads `git diff`, acceptance treats `git diff --staged` as the accepted baseline — so anything staged here would be reviewed by nobody and then inherited as known-good. Inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` before resuming.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: the staged index may hold work no reviewer read, since the developer did not confirm its work stayed unstaged or acceptance found the index changed outside acceptance; inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` for self-staged work.", then this halt reason, copied verbatim: Developer for block block-a did not confirm its work stayed UNSTAGED in round 1 (unstaged_confirmed=false). Neither reviewer reads what the staged index holds — the blind critic reads `git diff`, acceptance treats `git diff --staged` as the accepted baseline — so anything staged here would be reviewed by nobody and then inherited as known-good. Inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` before resuming.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Set "- decision: NEEDS_USER", since the operator picks whether this entry or the block continues its work.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -20989,16 +20847,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: the staged index may hold work no reviewer read, since the developer did not confirm its work stayed unstaged or acceptance found the index changed outside acceptance; inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` for self-staged work.", then this halt reason, copied verbatim: Acceptance for block block-a found in round 1 that the staged index no longer holds tree c0ffee0000000000000000000000000000000001, the tree id this run last recorded for the index, so work that no reviewer read may sit in the accepted baseline (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md). It still reported staged=true, so its own staging may sit there too. Inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` and unstage what no acceptance staged before resuming.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: the staged index may hold work no reviewer read, since the developer did not confirm its work stayed unstaged or acceptance found the index changed outside acceptance; inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` for self-staged work.", then this halt reason, copied verbatim: Acceptance for block block-a found in round 1 that the staged index no longer holds tree c0ffee0000000000000000000000000000000001, the tree id this run last recorded for the index, so work that no reviewer read may sit in the accepted baseline (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md). It still reported staged=true, so its own staging may sit there too. Inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` and unstage what no acceptance staged before resuming.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Set "- decision: NEEDS_USER", since the operator picks whether this entry or the block continues its work.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -21114,16 +20972,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: an agent could not obtain its plan.", then the cause: run `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'` yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim: Developer for block block-a could not obtain its plan (round 1). Its plan command was `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'`. Run it yourself. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, or the command not permitted in this environment). Nothing was built from a guess.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: an agent could not obtain its plan.", then the cause: run `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'` yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim: Developer for block block-a could not obtain its plan (round 1). Its plan command was `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'`. Run it yourself. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, or the command not permitted in this environment). Nothing was built from a guess.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Pass --ledger only when E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, and --amended only when E:/flow/runs/flow/AMENDED-block-a.md exists, so the block built from this entry reads this block's declined findings and plan amendments.
    A line that starts with "RETIRED launch <n>: ", or an amendment whose heading starts with
@@ -21243,16 +21101,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: an agent could not obtain its plan.", then the cause: run `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'` yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim: Acceptance verifier for block block-a could not obtain its plan (round 1), so it had no criteria to judge. Its plan command was `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'`. Run it yourself. A non-zero exit names the cause.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: an agent could not obtain its plan.", then the cause: run `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'` yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim: Acceptance verifier for block block-a could not obtain its plan (round 1), so it had no criteria to judge. Its plan command was `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'`. Run it yourself. A non-zero exit names the cause.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Set "- decision: NEEDS_USER", since the operator picks whether this entry or the block continues its work.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -21368,16 +21226,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Developer for block block-a returned nothing in round 1 (agent skipped or died) — no work can be assumed either way. Its work, if any, is parked on a branch that the park's backlog entry links, and the block stays blocked until nextStep's rule for a held park picks that entry or the block. When it picks the entry, work that entry as the develop guide's "Working the backlog" says, and relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/flow/runs/flow'` to build the blocks still todo, in either order.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Developer for block block-a returned nothing in round 1 (agent skipped or died) — no work can be assumed either way. Its work, if any, is parked on a branch that the park's backlog entry links, and the block stays blocked until nextStep's rule for a held park picks that entry or the block. When it picks the entry, work that entry as the develop guide's "Working the backlog" says, and relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/flow/runs/flow'` to build the blocks still todo, in either order.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Pass --ledger only when E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, and --amended only when E:/flow/runs/flow/AMENDED-block-a.md exists, so the block built from this entry reads this block's declined findings and plan amendments.
    A line that starts with "RETIRED launch <n>: ", or an amendment whose heading starts with
@@ -21497,16 +21355,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Quality reviewer for block block-a returned nothing in round 1 (agent skipped or died) — that is NOT a clean review. Its work, if any, is parked on a branch that the park's backlog entry links, and the block stays blocked until nextStep's rule for a held park picks that entry or the block. When it picks the entry, work that entry as the develop guide's "Working the backlog" says, and relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/flow/runs/flow'` to build the blocks still todo, in either order.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Quality reviewer for block block-a returned nothing in round 1 (agent skipped or died) — that is NOT a clean review. Its work, if any, is parked on a branch that the park's backlog entry links, and the block stays blocked until nextStep's rule for a held park picks that entry or the block. When it picks the entry, work that entry as the develop guide's "Working the backlog" says, and relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/flow/runs/flow'` to build the blocks still todo, in either order.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Set "- decision: NEEDS_USER", since the operator picks whether this entry or the block continues its work.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -21622,16 +21480,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Acceptance verifier for block block-a returned nothing in round 1 (agent skipped or died) — that is NOT a gap verdict. It may have staged the block's files before it died: check `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001 --stat` for them before you pick the route the held-park rule gives this block. Any such work is in the branch's first parent, the staged index, so it is outside the park's branch diff, and that branch then does not hold all of the block's work. Its work, if any, is parked on a branch that the park's backlog entry links, and the block stays blocked until nextStep's rule for a held park picks that entry or the block. When it picks the entry, work that entry as the develop guide's "Working the backlog" says, and relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/flow/runs/flow'` to build the blocks still todo, in either order.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Acceptance verifier for block block-a returned nothing in round 1 (agent skipped or died) — that is NOT a gap verdict. It may have staged the block's files before it died: check `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001 --stat` for them before you pick the route the held-park rule gives this block. Any such work is in the branch's first parent, the staged index, so it is outside the park's branch diff, and that branch then does not hold all of the block's work. Its work, if any, is parked on a branch that the park's backlog entry links, and the block stays blocked until nextStep's rule for a held park picks that entry or the block. When it picks the entry, work that entry as the develop guide's "Working the backlog" says, and relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/flow/runs/flow'` to build the blocks still todo, in either order.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Set "- decision: NEEDS_USER", since the operator picks whether this entry or the block continues its work.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -21747,16 +21605,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the latest `## Question: block-a r<n>, launch 1` entry in E:/flow/runs/flow/question-block-a.md, copied verbatim> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the latest `## Question: block-a r<n>, launch 1` entry in E:/flow/runs/flow/question-block-a.md, copied verbatim> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Pass --ledger only when E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, and --amended only when E:/flow/runs/flow/AMENDED-block-a.md exists, so the block built from this entry reads this block's declined findings and plan amendments.
    A line that starts with "RETIRED launch <n>: ", or an amendment whose heading starts with
@@ -21876,16 +21734,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the latest `## Question: block-a r<n>, launch 1` entry in E:/flow/runs/flow/NEEDS-USER.md, copied verbatim> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the latest `## Question: block-a r<n>, launch 1` entry in E:/flow/runs/flow/NEEDS-USER.md, copied verbatim> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Pass --ledger only when E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, and --amended only when E:/flow/runs/flow/AMENDED-block-a.md exists, so the block built from this entry reads this block's declined findings and plan amendments.
    A line that starts with "RETIRED launch <n>: ", or an amendment whose heading starts with
@@ -22059,11 +21917,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -22605,11 +22463,11 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
      Count it in backlog_entries and name "block-a" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -22778,7 +22636,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    MATRIX below. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below
    for that fix before you write any code for it. When the fix is not low risk, change no code for it. Append one entry for it instead, in RECORD's shape below,
    routed, deduped and numbered as a RECORD entry, with a **Fix:** line naming the fix you would make.
-   After that line, add the line "**Parked with:** block block-b. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
+   Pass --parked-with 'block-b' to RECORD's new command, since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
    Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
@@ -22925,7 +22783,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -22934,15 +22792,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -22968,27 +22824,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-b' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-b r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -23011,8 +22863,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-b. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -23303,11 +23155,11 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
      Count it in backlog_entries and name "block-b" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -23477,7 +23329,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    MATRIX below. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below
    for that fix before you write any code for it. When the fix is not low risk, change no code for it. Append one entry for it instead, in RECORD's shape below,
    routed, deduped and numbered as a RECORD entry, with a **Fix:** line naming the fix you would make.
-   After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing
+   Pass --parked-with 'block-a' to RECORD's new command, since the engine parks the block with the code the entry names when its closing
    acceptance finds a blocking gap.
    Set its "- decision:" line by RECORD's decision rule, from the entry's own kind, size and effect.
    Count each such entry in backlog_entries, list its id in recorded_entries, and write no DISMISSED
@@ -23621,7 +23473,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -23630,15 +23482,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -23664,27 +23514,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 2 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r2 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -23707,8 +23553,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -24003,11 +23849,11 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
      Count it in backlog_entries and name "block-a" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -24240,11 +24086,11 @@ PROCEDURE:
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
      Count it in backlog_entries and name "block-a" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -24479,11 +24325,11 @@ PROCEDURE:
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
      Count it in backlog_entries and name "block-b" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -24751,11 +24597,11 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
      Count it in backlog_entries and name "block-a" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -24920,16 +24766,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -25150,11 +24996,11 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
    finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
    • No blocking gap → APPEND each not blocking gap as ONE backlog entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
      Count it in backlog_entries and name "block-b" in backlog_blocks.
-     Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the gap, and read each entry that a grep matches. Append a gap only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the gap is back in the code, so append a new entry whose **What:** names their ids.
-     Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+     Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+     Write each entry with this command:
        node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-     It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-     its **What:** placeholder with <the gap, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+     Do what it prints. The entry's title holds <title>,
+     its **What:** holds <the gap, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
      Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
      Then `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit); return pass=true,
@@ -25319,16 +25165,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-b-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-b-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-b-7d7451b3^1 aipg-unfinished/flow-block-b-7d7451b3` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-b-7d7451b3' --origin 'E:/flow/plans/bus.md#block-b'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-b-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/flow/runs/flow/launch-1/acceptance-review-block-b-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: flow-block-a-1."> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-b-7d7451b3 holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by
@@ -25605,7 +25451,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -25613,15 +25459,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -25647,27 +25491,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
     Count it in backlog_entries and name "block-a" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-a r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -25690,8 +25530,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-a. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -26441,7 +26281,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -26449,15 +26289,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction the block's text prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -26483,27 +26321,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md only.
     Count it in backlog_entries and name "block-b" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-b r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-b' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-b r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-b' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -26526,8 +26360,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-b. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -27283,7 +27117,7 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       the prescription works as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
-      → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.
+      → ESCALATE + LOG.
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
@@ -27291,15 +27125,13 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
     does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
-    change you make. NEVER log the same dismissal twice.
+    change you make.
   • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
     counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
     it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
     with the default you took when only a change in other code closes it. When the regression is
     a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
     lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
-    A named regression you refute is
-    dropped under rule 1 with the file:line that refutes it, as for any refuted review finding.
     A regression that a construction an entry's **Fix:** line prescribes causes is fixed under 6a, with an
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     an entry's **Fix:** line says the user made, it goes to rule 7's branch that cannot proceed, so the
@@ -27325,27 +27157,23 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     append ONE entry for it
     to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
     Count it in backlog_entries and name "block-c" in backlog_blocks.
-    Write the defect's DISMISSED line too, since the blind reviewer reads that file and never this one.
     A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
-    Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the defect, and read each entry that a grep matches. Append a defect only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the defect is back in the code, so append a new entry whose **What:** names their ids.
-    Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
       node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-    It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-    its **What:** placeholder with <the defect, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
     Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
     A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
     place, and its **What:** names the class.
     Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
-    When you append a FOCUSED line below, grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the fix changes and for the name of the function or identifier at the fix, and read each entry that a grep matches.
-    When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's
-    **Fix:** line in that file:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the fix from the tree.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-c' --round 1 --run 'flow'
   • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
-    grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for that entry's id and add one line after its **Fix:** line, with the
-    block's change as the fix:
-      **Closed by:** block block-c r1 of run flow. Confirm before the entry is built that the accepted baseline holds the fix.
-    Leave its status and decision as they are, since a park clears the change from the tree.
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-c' --round 1 --run 'flow'
   • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
     this block's scope, in code no other block of the plan owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
     takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
@@ -27368,8 +27196,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       Also append ONE backlog entry for it when the choice lies in code no other block of the plan owns, routed, counted, deduped and
       numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
-      states the other option. When the default lies in code this block's diff adds or changes, add the line
-      "**Parked with:** block block-c. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree.
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
@@ -27662,11 +27490,11 @@ prints a block), and, for a feature or section block, the reachability of its wo
    new issue to E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md only.
    Count it in backlog_entries and name "block-c" in backlog_blocks. It sets no
    fix_check false, and it never excuses a regression or an unsatisfied gate.
-   Before you append, create E:/flow/backlog/repo-0a1b2c3d/ if it does not exist, then grep the *.md files in E:/flow/backlog/repo-0a1b2c3d/ for the path of the file the new entry names and for the name of the function or identifier at the harm, and read each entry that a grep matches. Append a harm only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the harm is back in the code, so append a new entry whose **What:** names their ids.
-   Write each entry with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+   Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+   Write each entry with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md' --block 'block-c' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>,
-   its **What:** placeholder with <the harm, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>.
+   Do what it prints. The entry's title holds <title>,
+   its **What:** holds <the harm, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-c-eb03ab84.md'` and fix each problem it prints.
    Its **What:** names the source issue id. Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
    The developer reports these issues STALE (already absent from the current code):
@@ -28026,16 +27854,16 @@ PROCEDURE:
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo:
+3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
-   It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with "unfinished: <block title>",
-   its **What:** placeholder with <the line "Halted: acceptance rejected the block but staged or committed it anyway; inspect `git -C E:/repo diff --cached` and `git -C E:/repo log -1`, then unstage this block's files or revert its commit with `git -C E:/repo revert <sha>`.", then this halt reason, copied verbatim: Acceptance REJECTED block block-a in round 1 but reported commit a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md), so work it failed may now sit in the accepted baseline. Inspect `git -C E:/repo show --stat a1b2c3d4e5f60718293a4b5c6d7e8f9012345678` and revert it with `git -C E:/repo revert a1b2c3d4e5f60718293a4b5c6d7e8f9012345678` before resuming.> and its **Fix:** placeholder with this text:
+   Do what it prints. The entry's title holds "unfinished: <block title>",
+   its **What:** holds <the line "Halted: acceptance rejected the block but staged or committed it anyway; inspect `git -C E:/repo diff --cached` and `git -C E:/repo log -1`, then unstage this block's files or revert its commit with `git -C E:/repo revert <sha>`.", then this halt reason, copied verbatim: Acceptance REJECTED block block-a in round 1 but reported commit a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 (see E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md), so work it failed may now sit in the accepted baseline. Inspect `git -C E:/repo show --stat a1b2c3d4e5f60718293a4b5c6d7e8f9012345678` and revert it with `git -C E:/repo revert a1b2c3d4e5f60718293a4b5c6d7e8f9012345678` before resuming.> and its **Fix:** holds this text:
      Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.
    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when aipg-unfinished/flow-block-a-d48cf78a holds an earlier park's work, pass --file-ref the path E:/flow/plans/bus.md, and pass --size
-   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead:
+   the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.
    Set "- decision: NEEDS_USER", since the operator picks whether this entry or the block continues its work.
    Write each verbatim copy on lines of its own below the **What:** line, every copied line indented by

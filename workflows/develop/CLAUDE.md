@@ -683,10 +683,11 @@ The roles:
   code another block owns get no entry, and under `focused` neither does a nit it drops that way. In
   a pass, the entry goes to the file of the member whose entry's fix led to it. The dismissal line
   stays, since the blind reviewer never reads a backlog file. When a fix it logs to `DECISIONS.md`
-  closes a defect that an entry in any backlog file holds, it adds a `**Closed by:**` line to that
-  entry and leaves the entry's status and decision as they are, since a park clears the fix from the
-  tree. When its block's text names a backlog entry as retired or superseded, it adds the same line to that
-  entry, with the block's change as the fix, even when it drops no defect.
+  closes a defect that an open or needs-attention entry holds whose `- file:` names the file the fix
+  changes, it runs `plan-entry.mjs closed-by` on that entry, which adds a `**Closed by:**` line and
+  leaves the entry's status and decision as they are, since a park clears the fix from the tree. When
+  its block's text names a backlog entry as retired or superseded, it runs the same command on that entry,
+  with the block's change as the fix, even when it drops no defect.
   **Must attest `unstaged_confirmed`. A missing or false attestation HALTS, even beside a
   needs-user escalation** (no reviewer reads what the staged index holds). The attestation is not the
   only guard. The round-1 developer returns the index's tree id, from `git write-tree`, as
@@ -1323,9 +1324,9 @@ keeps the hold, since its code sits on a branch or is not built. A line that nam
 `block <id>`, a block no run record names, a plan file that is gone and a plan file that no longer
 holds the block keep the hold too, and the note `args` prints says to delete the line by hand once
 that block is `done` or `skip`.
-Before the developer, fix acceptance or the closing acceptance appends an entry (§5, §6), it greps
-the folder's `*.md` files by the file path and the name of the function or identifier at the defect,
-reads each matching entry, and never appends a defect that an entry with `- status: open` or
+Before the developer, fix acceptance or the closing acceptance appends an entry (§5, §6), it runs
+`plan-entry.mjs list` on the path the entry names, which prints each entry whose `- file:` names that
+path and the rule for a new one. It never appends a defect that an entry with `- status: open` or
 `- status: needs-attention` already holds. A defect whose only entries say `fixed` or `stale` is
 back in the code, so it gets a new entry whose `**What:**` names theirs.
 

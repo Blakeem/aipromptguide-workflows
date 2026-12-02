@@ -23,7 +23,7 @@ export const parkSchema = (mode) => ({
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.
-export const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryIntro, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
+export const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
   const branch = unfinishedBranch(p.id);
   const index = parkIndexFile(p.id);
   const message = parkMessageFile(p.id);
@@ -131,7 +131,7 @@ PROCEDURE:
    Either way, confirm \`git -C ${REPO} diff\` is EMPTY and \`git -C ${REPO} status --porcelain\` lists no
    \`??\` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. ${GATE_RUN(`park-${slug(p.id)}`)}
-3. RECORD. Append ONE entry to ${backlogFile(p.id)} ${entryIntro}:
+3. RECORD. Append ONE entry to ${backlogFile(p.id)} with this command:
      ${entryNew(parkFile, shq(p.id), `--file-ref '<the first path \`git -C ${REPO} diff --name-only ${branch}^1 ${branch}\` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch ${shq(branch)} --origin ${shq(originOf(p))}${ledgerFlag}${amendedFlag}`)}
    Its --decision value follows the decision sentence at the end of this step.
 ${entryFill(parkFile, {
@@ -144,7 +144,7 @@ ${entryFill(parkFile, {
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when ${branch} holds an earlier park's work, pass --file-ref the path ${p.blocks ? p.blocks[0].planPath : p.planPath}, and pass --size
    the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved${buildable
-    ? `. Replace the **Fix:** placeholder with this text instead:
+    ? `. Its **Fix:** holds this text instead:
      Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.`
     : '.'}${linesRule}${restoredBranches ? `
    When superseded_entries is not empty, end the **What:** with the line "Supersedes: <those ids>, whose

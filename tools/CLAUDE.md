@@ -256,7 +256,7 @@ nothing. `check` exits 0 and prints `ok: <file>`, or exits 1 and lists the file'
 and each title, `**What:**` or `**Fix:**` line that still starts with the placeholder, with its line
 number and entry id. `plan-edit.mjs` holds the placeholder text and that line rule, since `args --backlog`
 leaves out a file with such an entry. The prompts keep the content rules, such as what a `**What:**`
-holds, the decision rule and the dedup.
+holds and the decision rule.
 
 `list` writes nothing and exits 0. It reads each `*.md` file of the folder and prints one line
 `<id> (<status>) <file value> <title>` for each entry whose `- file:` path is `--path`, open and
@@ -281,8 +281,9 @@ line is left as it is. A missing, unknown or repeated flag, a blank or multi-lin
 is not a kebab slug, a `--round` that is not a positive integer, a `--dir` that exists but cannot be read
 as a folder, an entry id no file holds, an id two files hold, an entry in a file that is no backlog file
 and an entry with no `**Fix:**` line at column 0 each exit 1 with the reason on stderr and write nothing.
-The develop engine's `parkedWithLine` and `closedByLine` hold a copy of each line, and
-`tests/plan-entry.test.mjs` fails when a copy differs from the tool's.
+The develop prompts pass `--parked-with` and run `closed-by`, so this tool holds the one copy of each
+line. `tests/plan-entry.test.mjs` fails when `PARKED_WITH` of `plan-edit.mjs` no longer reads the hold
+line or the closed-by line changes its wording.
 
 ## risk-check.mjs
 

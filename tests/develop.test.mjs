@@ -55,21 +55,21 @@ const backlogFileId = (id, runId = 't', fromBacklog = false, title = '') => {
 const backlogFile = (id, runId) => `${BACKLOG}/${backlogFileId(id, runId)}.md`;
 // A copy of the engine's rule, so a change to the one rule every backlog writer applies fails here.
 const DECISION_RULE = `Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.`;
-// The grep wording of both backlog writers: the dedup before an append, and the Closed-by lookup.
-const GREP = (pathOf, nameAt) => `grep the *.md files in ${BACKLOG}/ for ${pathOf} and for the name of the function or identifier at ${nameAt}, and read each entry that a grep matches`;
-const DEDUP = (item) => `Before you append, create ${BACKLOG}/ if it does not exist, then ${GREP('the path of the file the new entry names', `the ${item}`)}. Append a ${item} only when no entry there with "- status: open" or "- status: needs-attention" already holds it. When the only entries that hold it say "- status: fixed" or "- status: stale", the ${item} is back in the code, so append a new entry whose **What:** names their ids.`;
 // The plan-block.mjs path `plan-edit.mjs args` prints, which a launch spreads in.
 const BLOCK_TOOL = 'E:/r/tools/plan-block.mjs';
 // Every backlog writer appends through plan-entry.mjs beside blockTool, so no prompt holds the entry shape or id rule.
 const ENTRY_TOOL = 'E:/r/tools/plan-entry.mjs';
 // The risk file checker beside blockTool, which holds the risk file format and reruns each sweep search.
 const RISK_TOOL = 'E:/r/tools/risk-check.mjs';
-const ENTRY_INTRO = 'with the entry tool, since the tool numbers the entry, writes the header of a missing file and sets a skip file to todo';
+// The dedup every backlog writer runs before an append. The tool's output holds the rule, so no prompt copies it.
+const LIST = `Before you append, run \`node '${ENTRY_TOOL}' list --dir '${BACKLOG}' --path '<the path the new entry names>'\` and do what it prints.`;
 const ENTRY_NEW = (file, block, runId = 't') => `node '${ENTRY_TOOL}' new --file '${file}' --block '${block}' --run '${runId}'`;
 const ENTRY_FLAGS = "--file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>";
 const ENTRY_CHECK = (file) => `Then run \`node '${ENTRY_TOOL}' check '${file}'\` and fix each problem it prints.`;
-// The flattened RECORD entry instruction for one file and block, the item named in its **What:** placeholder.
-const ENTRY_RULE = (file, block, item) => `Write each entry ${ENTRY_INTRO}: ${ENTRY_NEW(file, block)} ${ENTRY_FLAGS} It prints the new entry's id on its first line. Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry's placeholder title with <title>, its **What:** placeholder with <the ${item}, the input or path that reaches it, and its harm> and its **Fix:** placeholder with <the change that closes it>. ${ENTRY_CHECK(file)}`;
+// The flattened RECORD entry instruction for one file and block, the item named in its **What:**.
+const ENTRY_RULE = (file, block, item) => `Write each entry with this command: ${ENTRY_NEW(file, block)} ${ENTRY_FLAGS} Do what it prints. The entry's title holds <title>, its **What:** holds <the ${item}, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>. ${ENTRY_CHECK(file)}`;
+// The entry tool's restated output and dedup recipe that no prompt keeps.
+const ENTRY_TOOL_COPIES = ["It prints the new entry's id", 'Read the file, since the Edit tool refuses', 'placeholder with', 'since the tool numbers the entry', 'Before you append, create', 'grep the *.md files in'];
 // The launch folder `plan-edit.mjs args --reserve` prints. A second launch, so a test can tell its number from a default.
 const LAUNCH_DIR = 'E:/r/runs/t/launch-2';
 const baseArgs = { runId: 't', root: 'E:/r', target: { repo: 'E:/repo' }, gates: { build: 'b', test: 't' }, backlogDir: BACKLOG, blockTool: BLOCK_TOOL, launchDir: LAUNCH_DIR, plans: BLOCKS };
@@ -119,7 +119,7 @@ const CLOSING_BAR = {
 // The bullet fixes a regression at any tier under both policies, and escalates only one that only a change in other code closes.
 // The bullet also names where a prescribed construction's regression goes, in each mode's own word for the prescriber.
 const PRESCRIBER = { feature: "the block's text", section: "the block's text", fix: "an entry's **Fix:** line" };
-const REGRESSION_BULLET = (mode, id) => `• A REGRESSION that a review of this block names, a blind review included, or that the acceptance review counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7) with the default you took when only a change in other code closes it. When the regression is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place. A named regression you refute is dropped under rule 1 with the file:line that refutes it, as for any refuted review finding. A regression that a construction ${PRESCRIBER[mode]} prescribes causes is fixed under 6a, with an amendment that cites the regression as its defect evidence. When that fix would change a choice that ${PRESCRIBER[mode]} says the user made, it goes to rule 7's branch that cannot proceed, so the block parks with the user's question in ${STATE}/question-${id}.md.`;
+const REGRESSION_BULLET = (mode, id) => `• A REGRESSION that a review of this block names, a blind review included, or that the acceptance review counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7) with the default you took when only a change in other code closes it. When the regression is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it lies in code no other block of the plan owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place. A regression that a construction ${PRESCRIBER[mode]} prescribes causes is fixed under 6a, with an amendment that cites the regression as its defect evidence. When that fix would change a choice that ${PRESCRIBER[mode]} says the user made, it goes to rule 7's branch that cannot proceed, so the block parks with the user's question in ${STATE}/question-${id}.md.`;
 const REGRESSION_DEF = "A regression here is a behavior of the accepted baseline that the acceptance check below counts as regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.";
 const OWNED_CODE = 'in code no other block of the plan owns';
 // The engine's one zone map, which every developer and acceptance prompt renders.
@@ -663,8 +663,9 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
   ok(closer.includes("Set its \"- decision:\" line by RECORD's decision rule, from the entry's own kind, size and effect.") && !closer.includes('to NEEDS_USER, by RECORD'),
     'a recorded entry takes its decision from its own kind, size and effect, never from its Parked-with line');
   ok(closer.includes('or, in this closing pass, RECORDED as BUILD says'), 'the matrix counts a recorded finding as routed');
-  ok(closer.includes('After that line, add the line "**Parked with:** block block-a. Hold this entry until that block is done or skip.", since the engine parks the block with the code the entry names when its closing acceptance finds a blocking gap.'),
-    'each recorded entry names the park that would hold the code it describes');
+  ok(closer.includes("Pass --parked-with 'block-a' to RECORD's new command, since the engine parks the block with the code the entry names when its closing acceptance finds a blocking gap.")
+    && !closer.includes('add the line "**Parked with:**'),
+    'each recorded entry names the park that would hold the code it describes, through the tool\'s flag');
   ok(closer.includes('When the dedup forbids the append, list the id of the entry that holds the item in recorded_entries instead.'),
     'an item an entry already holds is listed by that entry\'s id, not appended again');
   ok(closer.includes("A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since a blind review of this block's changes follows you."),
@@ -685,8 +686,8 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
   ok(!earlyAcc.includes('CLOSING BAR') && earlyAcc.includes('Your file holds no notes, observations or non-blocking section.'),
     'an earlier round keeps the bar where every gap fails acceptance');
   ok(closingAcc.includes(`• No blocking gap → APPEND each not blocking gap as ONE backlog entry to ${backlogFile('block-a')} only. Count it in backlog_entries and name "block-a" in backlog_blocks.`)
-    && closingAcc.includes(DEDUP('gap')) && closingAcc.includes(DECISION_RULE)
-    && closingAcc.includes('its **What:** placeholder with <the gap, the input or path that reaches it, and its harm>')
+    && closingAcc.includes(LIST) && closingAcc.includes(DECISION_RULE)
+    && closingAcc.includes('its **What:** holds <the gap, the input or path that reaches it, and its harm>')
     && closingAcc.includes('A nit or a cleanup takes "- category: cleanup" and no "- severity:" line.')
     && closingAcc.includes('Then `git -C E:/repo add <this block\'s changed AND newly-created files>` (NEVER commit); return pass=true, staged=true, gap_count=0.'),
     'with no blocking gap it appends each not blocking gap as one backlog entry with its decision, then stages the block');
@@ -706,7 +707,7 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
   const blocked = await run({ develop: develop({ ...CLOSING_OK, recorded_entries: ['t-block-a-x-1'] }), quality: CLEAN, acceptance: ACC_FAIL, park: PARK_OK }, ONE_ROUND);
   ok(blocked.labels.includes('acceptance block-a r2') && blocked.labels.includes('park:block-a'), 'a recorded entry reaches the closing acceptance, and a blocking gap parks the block');
   eq(blocked.out.ledger[0].status, 'backlogged (not accepted within round budget)', 'as a budget park');
-  ok(parkText(blocked).includes('its **What:** placeholder with <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/r/runs/t/launch-2/acceptance-review-block-a-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: t-block-a-x-1.">'),
+  ok(parkText(blocked).includes('its **What:** holds <the line "Parked: the closing acceptance found a blocking gap.", then each gap under the "## Blocking gaps" heading of E:/r/runs/t/launch-2/acceptance-review-block-a-r2.md, then each gap under its "## Not blocking gaps" heading, each copied verbatim, then the line "The closing pass listed these backlog entries, each with a **Fix:** line that names a fix that needs a blind review: t-block-a-x-1.">'),
     'its park entry lists the blocking gaps first, then the rest, then the entries the closing pass listed');
   ok(blocked.logs.some((l) => /the closing acceptance found 2 gap\(s\) that block its landing/.test(l)), 'the log says the gaps block the landing');
   const recorded = await run({ develop: develop({ ...CLOSING_OK, recorded_entries: ['t-block-a-x-1'] }), quality: CLEAN, acceptance: firstRound(ACC_FAIL, LANDS) }, ONE_ROUND);
@@ -824,8 +825,8 @@ section('fix acceptance records a harm with a separate cause in its block\'s bac
     'the verifier is told its block\'s backlog file and to append it with the entry tool');
   ok(acc.includes(`${ENTRY_CHECK(FILE_A)} Its **What:** names the source issue id.`),
     'the entry names the issue it came from');
-  ok(acc.includes(DEDUP('harm')) && !acc.includes('read every *.md'),
-    'and to grep the folder for the file path and the name at the harm, and read each matching entry, so a harm two blocks or two runs see is recorded once, unless its entries say it was fixed');
+  ok(acc.includes(LIST) && ENTRY_TOOL_COPIES.every((copy) => !acc.includes(copy)),
+    'and to list the entries that name the file with the entry tool before it appends, so a harm two blocks or two runs see is recorded once, with no prompt copy of the tool\'s rule or output');
   ok(acc.includes('a cause that shares no code path with the root cause you re-derived')
     && acc.includes('A sibling path, caller or branch with the identical defect is a residual path, apart from the two cases below, and when unsure, treat it as one.'),
     'the boundary keeps a sibling path with the same defect a residual path');
@@ -924,38 +925,38 @@ section('fix acceptance records a harm with a separate cause in its block\'s bac
 }
 
 section('a developer records each real defect its zone routing leaves unchanged under rule 2 or as a sibling path in its block\'s backlog file');
-// A later run can fix only what a file holds. The DISMISSED line stays, since the blind reviewer reads that
-// file and never a backlog one.
+// A later run can fix only what a file holds. RECORD's trigger is a DROP + LOG, so the DISMISSED line the blind
+// reviewer reads stays.
 {
   const RECORD = `• RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above ${OWNED_CODE}, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also append ONE entry for it`;
   const OWN_FILE = (id) => ` to ${backlogFile(id)} only. Count it in backlog_entries and name "${id}" in backlog_blocks.`;
-  const DISMISSED_TOO = 'Write the defect\'s DISMISSED line too, since the blind reviewer reads that file and never this one.';
   const NO_ENTRY = { focused: 'A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.', proactive: 'A false positive gets no entry, and a nit dropped under rule 2 or SIBLINGS goes under CLEANUP below.' };
   // Its own bullet after RECORD's closing-line rule, since its trigger is a cleanup and not a dropped defect.
-  const CLEANUP = `Leave its status and decision as they are, since a park clears the change from the tree. • CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code, ${OWNED_CODE}, that you noticed and did not make, such as a nit. Route, count, dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no "- severity:" line, since severity takes only critical, high, medium or low. Its **What:** names the cleanup, the code it touches and what it improves.`;
+  const CLEANUP = `• CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code, ${OWNED_CODE}, that you noticed and did not make, such as a nit. Route, count, dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.`;
   // Both policies, after the CLEANUP bullet when there is one.
   const FEATURE = `• FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside this block's scope, ${OWNED_CODE}, instead of building it. Route, count, dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line. Its **What:** names the feature or refactor, the code it touches and what it adds or improves. • AMEND (6a)`;
-  const ESCALATION_ENTRY = (id) => `Also append ONE backlog entry for it when the choice lies ${OWNED_CODE}, routed, counted, deduped and numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER" and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:** states the other option. When the default lies in code this block's diff adds or changes, add the line "**Parked with:** block ${id}. Hold this entry until that block is done or skip." after the **Fix:** line, since a park removes that code from the tree. Write to`;
+  const ESCALATION_ENTRY = (id) => `Also append ONE backlog entry for it when the choice lies ${OWNED_CODE}, routed, counted, deduped and numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER" and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:** states the other option. When the default lies in code this block's diff adds or changes, pass --parked-with '${id}' to RECORD's new command, since a park removes that code from the tree. Write to`;
   const CLASS_ENTRY = 'A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first place, and its **What:** names the class.';
-  const CLOSE = (tag, id) => `When you append a ${tag} line below, ${GREP('the path of the file the fix changes', 'the fix')}. When an entry that a grep matches holds the defect that line's fix closes, add one line after that entry's **Fix:** line in that file: **Closed by:** block ${id} r1 of run ${baseArgs.runId}. Confirm before the entry is built that the accepted baseline holds the fix. Leave its status and decision as they are, since a park clears the fix from the tree.`;
-  const RETIRE = (id) => `• RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded, grep the *.md files in ${BACKLOG}/ for that entry's id and add one line after its **Fix:** line, with the block's change as the fix: **Closed by:** block ${id} r1 of run ${baseArgs.runId}. Confirm before the entry is built that the accepted baseline holds the fix. Leave its status and decision as they are, since a park clears the change from the tree.`;
+  const CLOSED_BY = (id, entry) => `node '${ENTRY_TOOL}' closed-by --dir '${BACKLOG}' --entry '${entry}' --block '${id}' --round 1 --run '${baseArgs.runId}'`;
+  const CLOSE = (tag, id) => `When you append a ${tag} line below, list the entries of the file the fix changes with the list command above, and for each listed entry whose status is open or needs-attention and whose defect that line's fix closes, run: ${CLOSED_BY(id, '<entry id>')}`;
+  const RETIRE = (id) => `• RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded, run this, with the block's change as the fix: ${CLOSED_BY(id, '<that entry id>')}`;
   const FILE_A = backlogFile('fix-a');
   const FILE_B = backlogFile('fix-b');
   const recordRule = (dev, policy, id, where) => {
     ok(dev.includes(`${RECORD}${OWN_FILE(id)}`), `${where}: a declined defect the zone routing leaves unchanged goes to its block's own backlog file`);
-    ok(dev.includes(DISMISSED_TOO) && dev.includes(NO_ENTRY[policy]), `${where}: a false positive gets no entry, and the DISMISSED line stays`);
+    ok(dev.includes(NO_ENTRY[policy]) && !dev.includes('Write the defect\'s DISMISSED line too'), `${where}: a false positive gets no entry, and RECORD's DROP + LOG trigger alone keeps the DISMISSED line`);
     ok(policy === 'proactive'
-      ? dev.includes(`${CLEANUP} ${FEATURE}`) && !dev.includes(NO_ENTRY.focused)
-      : dev.includes(`since a park clears the change from the tree. ${FEATURE}`) && !dev.includes('CLEANUP') && !dev.includes('category: cleanup'),
+      ? dev.includes(`${RETIRE(id)} ${CLEANUP} ${FEATURE}`) && !dev.includes(NO_ENTRY.focused)
+      : dev.includes(`${RETIRE(id)} ${FEATURE}`) && !dev.includes('CLEANUP') && !dev.includes('category: cleanup'),
     policy === 'proactive' ? `${where}: a cleanup outside task code gets an entry with no severity` : `${where}: a nit or other cleanup gets no entry`);
     ok(!dev.includes('A new file starts with') && !dev.includes('one past the highest n in that file'), `${where}: no prompt copy of the header or the id rule is left`);
-    ok(dev.includes(DEDUP('defect')) && !dev.includes('read every *.md'), `${where}: the folder is grepped for the file path and the name at the defect, and each matching entry is read, so nothing open is appended twice`);
+    ok(dev.includes(LIST) && ENTRY_TOOL_COPIES.every((copy) => !dev.includes(copy)), `${where}: the entry tool lists the entries that name the file before an append, so nothing open is appended twice, and no prompt copy of the tool's rule or output is left`);
     ok(dev.includes(ENTRY_RULE(backlogFile(id), id, 'defect')), `${where}: each entry is appended with the entry tool to its block's file, then filled and checked`);
     ok(dev.includes(CLASS_ENTRY), `${where}: a class-level DISMISSED line gets one entry`);
     ok(dev.includes(DECISION_RULE) && !dev.includes('NEEDS_USER holds the entry'), `${where}: the entry's decision follows the one rule, and the old always-NEEDS_USER sentence is gone`);
     ok(dev.includes(FEATURE), `${where}: a feature or refactor outside the block's scope gets a NEEDS_USER entry with no severity`);
     ok(dev.includes(ESCALATION_ENTRY(id)), `${where}: an escalated choice the developer proceeds past gets a NEEDS_USER entry that states the question, the default and the other option`);
-    ok(dev.includes(CLOSE(policy.toUpperCase(), id)), `${where}: a logged fix of a recorded defect finds its entry by the path and the name at the fix, and marks it closed in whichever file holds it`);
+    ok(dev.includes(CLOSE(policy.toUpperCase(), id)), `${where}: a logged fix of a recorded defect lists the entries of the file it changes and marks each open or needs-attention one it closes with the entry tool`);
     ok(dev.includes(RETIRE(id)), `${where}: a backlog entry the block retires gets its own Closed by bullet, apart from the RECORD trigger`);
   };
 
@@ -1699,11 +1700,11 @@ section('every park appends one backlog entry that links its branch');
   const FILE = backlogFile('block-a');
   const budget = flat((await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK }, { ...ONE_BLOCK, maxRounds: 1 })).prompt('park:block-a'));
   for (const line of [
-    `3. RECORD. Append ONE entry to ${FILE} ${ENTRY_INTRO}:`,
+    `3. RECORD. Append ONE entry to ${FILE} with this command:`,
     `${ENTRY_NEW(FILE, 'block-a')} --file-ref '<the first path \`git -C E:/repo diff --name-only ${UNFINISHED('block-a')}^1 ${UNFINISHED('block-a')}\` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch '${UNFINISHED('block-a')}' --origin 'E:/plans/bus.md#block-a'`,
     'Its --decision value follows the decision sentence at the end of this step.',
-    'Read the file, since the Edit tool refuses a file its agent has not read, then with the Edit tool replace the entry\'s placeholder title with "unfinished: <block title>",',
-    'and its **Fix:** placeholder with this text: Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.',
+    'Do what it prints. The entry\'s title holds "unfinished: <block title>",',
+    'and its **Fix:** holds this text: Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.',
     ENTRY_CHECK(FILE),
     `When step 2 did not return cleared=true, or the build gate was not green after it, set "- decision: NEEDS_USER", since the engine then holds the park and the operator picks whether this entry or the block continues its work. Otherwise read the gaps the **What:** lists as the entry's defect. ${DECISION_RULE}`,
     // A copied `## Question:` or `### [id]` heading at column 0 would end the entry or start a phantom one.
@@ -1716,13 +1717,13 @@ section('every park appends one backlog entry that links its branch');
     'an entry links a branch only when this park made a commit');
 
   const asked = flat((await run({ develop: { ...DEV_OK, needs_user: true }, park: PARK_OK }, ONE_BLOCK)).prompt('park:block-a'));
-  ok(asked.includes('its **What:** placeholder with <the latest `## Question: block-a r<n>, launch 2` entry in E:/r/runs/t/question-block-a.md, copied verbatim>'),
+  ok(asked.includes('its **What:** holds <the latest `## Question: block-a r<n>, launch 2` entry in E:/r/runs/t/question-block-a.md, copied verbatim>'),
     'a needs-user park copies the escalated question of its own launch');
   ok(asked.includes('Set "- decision: NEEDS_USER", since this park waits on a question only the user can answer.') && !asked.includes(DECISION_RULE),
     'and is always NEEDS_USER');
   // A staging halt keeps its own kind, but the developer's question still waits on the user.
   const stagedAsk = flat((await run({ develop: { ...DEV_OK, needs_user: true, unstaged_confirmed: false }, park: PARK_OK }, ONE_BLOCK)).prompt('park:block-a'));
-  ok(stagedAsk.includes('its **What:** placeholder with <the line "Halted: ') && stagedAsk.includes(', then the latest `## Question: block-a r<n>, launch 2` entry in E:/r/runs/t/question-block-a.md, copied verbatim>'),
+  ok(stagedAsk.includes('its **What:** holds <the line "Halted: ') && stagedAsk.includes(', then the latest `## Question: block-a r<n>, launch 2` entry in E:/r/runs/t/question-block-a.md, copied verbatim>'),
     'a staging halt of a block that escalated copies the halt reason, then the question');
   ok(stagedAsk.includes('Set "- decision: NEEDS_USER", since this park waits on a question only the user can answer.') && !stagedAsk.includes(DECISION_RULE),
     'and is always NEEDS_USER');
@@ -1732,7 +1733,7 @@ section('every park appends one backlog entry that links its branch');
     && !stagedOnly.includes(DECISION_RULE) && !stagedOnly.includes('## Question:'), 'a staging halt with no question is NEEDS_USER and copies no question');
 
   const dead = flat((await run({ develop: null, park: PARK_OK }, ONE_BLOCK)).prompt('park:block-a'));
-  ok(dead.includes('its **What:** placeholder with <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Developer for block block-a returned nothing in round 1'),
+  ok(dead.includes('its **What:** holds <the line "Halted: an agent returned nothing (skipped or died).", then this halt reason, copied verbatim: Developer for block block-a returned nothing in round 1'),
     'a halt park copies the halt reason');
 
   const PASS_PLANS = [{ planPath: 'E:/plans/a.md', id: 'fix-a', issues: ['i-1', 'i-2'] }, { planPath: 'E:/plans/b.md', id: 'fix-b', issues: ['i-3'] }];
@@ -1764,7 +1765,7 @@ section('a park that saved no commit writes an entry built from the accepted bas
 // The fix block built from it restores nothing, so its Fix must name the origin block, never work on a branch.
 {
   const empty = flat((await run({ develop: { ...DEV_OK, needs_user: true }, park: PARK_EMPTY }, ONE_BLOCK)).prompt('park:block-a'));
-  ok(empty.includes('pass --file-ref the path E:/plans/bus.md, and pass --size the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Replace the **Fix:** placeholder with this text instead: Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.'),
+  ok(empty.includes('pass --file-ref the path E:/plans/bus.md, and pass --size the size of building each block the "- origin:" line names from the accepted baseline, since no work was saved. Its **Fix:** holds this text instead: Build each block the "- origin:" line names on the accepted baseline, closing the gaps the **What:** lists, so it meets its criteria.'),
     'an entry with no branch says to build its origin block on the accepted baseline');
 }
 
@@ -1813,7 +1814,7 @@ section('a park whose entry no green fix block can build stays blocked and is re
 // cannot continue from its park entry.
 {
   const REBUILD = 'For each, set its park entry\'s "- status:" to stale and, once `plan-edit.mjs args` has applied this run\'s statuses, set the block back to todo, which rebuilds it under its own gate.';
-  const UNBUILDABLE_FIX = 'and its **Fix:** placeholder with this text: Fix mode cannot build this entry, since the fix mode that builds a backlog entry takes only gate green,';
+  const UNBUILDABLE_FIX = 'and its **Fix:** holds this text: Fix mode cannot build this entry, since the fix mode that builds a backlog entry takes only gate green,';
   const red = await run({ develop: { ...DEV_OK, test_outcome: 'failed-expected' }, quality: CLEAN, acceptance: ACC_FAIL, park: PARK_OK },
     { ...baseArgs, maxRounds: 1, plans: [onBus({ id: 'block-a', mode: 'section', gate: 'red-baseline' })] });
   eq(syncOf(red.out), 'block-a=blocked', 'a red-baseline park syncs blocked, never backlogged');
@@ -2875,7 +2876,7 @@ section('the developer weighs any other open choice and accounts for every findi
     ok(dev.includes(RULE_2), `${mode}: rule 2 logs each pre-existing finding, at any tier, that the zone routing does not fix, a sibling path included`);
     ok(dev.includes(RULE_3), `${mode}: rule 3 fixes a build or test break where the zone routing places the fix, or escalates it where that routing says to`);
     ok(dev !== '' && !dev.includes('a finding below the threshold included'), `${mode}: rule 4 names no threshold the developer never sees`);
-    ok(dev.includes('7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan, the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope → ESCALATE + LOG. Settle any other open choice yourself under 4, 5 or 8.'),
+    ok(dev.includes('7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan, the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope → ESCALATE + LOG. 8.') && !dev.includes('Settle any other open choice'),
       `${mode}: rule 7 escalates only a choice nothing the developer can read or check settles`);
     ok(dev !== '' && !dev.includes('A genuine DESIGN/BUSINESS choice'), `${mode}: the old rule 7 bar is gone`);
     ok(dev.includes(RULE_8), `${mode}: rule 8 weighs an open choice's benefit against its cost and logs a drop`);
@@ -4170,7 +4171,7 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
   const rule4 = '4. A finding the ZONE ROUTING above fixes, at any tier, that does not conflict with the plan → FIX. A conflict with the plan still goes to 6a or 6b.';
   const route = "Hunt the task code in that scope for every finding at every tier. In the connected code in that scope, check your change's effects. Route each finding through the ZONE ROUTING above and the DECISION MATRIX below. In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round. A regression here";
   const close = 'Make THIS block correct, testable and production-safe, make the fixes the ZONE ROUTING allows, and touch nothing else. Return ONLY the decision fields';
-  const contest = '• A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every change you make. NEVER log the same dismissal twice.';
+  const contest = '• A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every change you make. • A REGRESSION';
   const FIX_NOUN = 'fix of a defect already in the accepted baseline';
   const loggedFixRule = (tag, id, mode) => `${tag} (this run's change policy): append ONE line to ${STATE}/DECISIONS.md for each ${FIX_NOUN} that you made, in any zone, without ${REQUIRED_BY[mode]} requiring it, and that no earlier round logged, naming its file:line, what changed and why: \`${tag} ${id}: <file:line> — <what changed> — <why>\``;
   const lastItems = (mode, tag, id, zones) => `${removedDefectItem(mode, tag, id, zones)}${tag === 'PROACTIVE' ? ` ${pulledRegressionItem(id)}` : ''} Every other such break or change is a regression.`;
@@ -4194,7 +4195,8 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
         `${where}: rule 4 fixes what the zone routing fixes at any tier, rule 2 logs each pre-existing finding it leaves at any tier, and rule 8 weighs an open choice`);
       ok(dev.includes(route), `${where}: the SELF-REVIEW hunts only task code, at every tier, checks the change's effects in connected code, and routes each finding by the zones`);
       ok(dev.includes(close), `${where}: the closing sentence allows only the fixes the zone routing allows`);
-      ok(dev.includes(contest), `${where}: a contested pre-existing finding at any tier that the zone routing leaves escalates with no change`);
+      ok(dev.includes(contest) && !dev.includes('NEVER log the same dismissal twice'),
+        `${where}: a contested pre-existing finding at any tier that the zone routing leaves escalates with no change, and the DROP bullet alone keeps a dismissal from repeating`);
       ok(dev.includes(REGRESSION_BULLET(mode, id)), `${where}: the MATRIX's regression bullet fixes a regression at any tier`);
       ok(dev.includes(`${REGRESSION_DEF} After the blind review`), `${where}: the SELF-REVIEW defines a regression, a falsified comment or doc sentence included`);
       ok(dev.includes(loggedFixRule(tag, id, mode)) && !dev.includes(`${otherTag} (this run`), `${where}: each fix of a defect already in the accepted baseline that ${REQUIRED_BY[mode]} does not require gets one ${tag} line in DECISIONS`);
@@ -4966,11 +4968,11 @@ section('a plan-unreadable halt names the bare plan command, and its park record
   const acc = await run({ ...GREEN_RUN, acceptance: { ...ACC_FAIL, plan_obtained: false }, park: PARK_OK }, ONE_BLOCK);
   ok(String(acc.out.haltReason ?? '').includes(`Its plan command was ${COMMAND}. Run it yourself. A non-zero exit names the cause.`),
     'so does the acceptance halt');
-  ok(flat(dev.prompt('park:block-a')).includes(`its **What:** placeholder with <the line "Halted: an agent could not obtain its plan.", then the cause: run ${COMMAND} yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim:`),
+  ok(flat(dev.prompt('park:block-a')).includes(`its **What:** holds <the line "Halted: an agent could not obtain its plan.", then the cause: run ${COMMAND} yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim:`),
     'the park runs the command and writes its exit code and first error line under the Halted line');
   const dead = await run({ ...GREEN_RUN, quality: null, park: PARK_OK }, ONE_BLOCK);
   const deadPark = flat(dead.prompt('park:block-a'));
-  ok(deadPark.includes('its **What:** placeholder with <the line "Halted: an agent returned nothing') && !deadPark.includes('"Cause: '),
+  ok(deadPark.includes('its **What:** holds <the line "Halted: an agent returned nothing') && !deadPark.includes('"Cause: '),
     'a park for any other halt runs no plan command');
   const pass = await run({ develop: { ...passDev([]), plan_obtained: false }, park: PARK_OK }, PASS_ARGS);
   ok(String(pass.out.haltReason ?? '').includes("Its plan commands were `node 'E:/r/tools/plan-block.mjs' 'E:/plans/one.md' 'fix-a'`, `node 'E:/r/tools/plan-block.mjs' 'E:/plans/two.md' 'fix-b'`. Run each yourself."),
@@ -4979,13 +4981,14 @@ section('a plan-unreadable halt names the bare plan command, and its park record
 
 section('every backlog writer appends through the entry tool, which keeps an existing header and reopens a skipped file');
 {
-  const RULE = `${ENTRY_INTRO}:`;
+  const RULE = `with this command: node '${ENTRY_TOOL}' new --file `;
   const closingLands = await run({ develop: (label) => (label.startsWith('develop-closing') ? { ...DEV_OK, review_needed: false, recorded_entries: [] } : DEV_OK),
     quality: CLEAN, acceptance: firstRound(ACC_FAIL, ACC_PASS) }, { ...ONE_BLOCK, maxRounds: 1 });
   const park = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK }, { ...ONE_BLOCK, maxRounds: 1 });
   for (const [where, prompt] of [['the developer', bus.prompt('develop block-a r1')], ['fix acceptance', fixBus.prompt('acceptance fix-a r1')],
     ['the closing acceptance', closingLands.prompt('acceptance block-a r2')], ['park', park.prompt('park:block-a')]]) {
-    ok(flat(prompt).includes(RULE) && !flat(prompt).includes('set it to todo, since the backlog build'), `${where} names the tool and keeps no copy of its rule`);
+    ok(flat(prompt).includes(RULE) && !flat(prompt).includes('set it to todo, since the backlog build')
+      && ENTRY_TOOL_COPIES.every((copy) => !flat(prompt).includes(copy)), `${where} names the tool and keeps no copy of its rule or its output`);
   }
 }
 

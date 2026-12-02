@@ -46,9 +46,9 @@ const OPEN_STATUSES = ['open', 'needs-attention'];
 const LIST_RULE = 'rule: write no new entry when an entry above whose status is open or needs-attention already holds what you record. '
   + 'When only a fixed or stale entry above holds it, write the entry and name that entry\'s id in its **What:**, since what it held is back in the code.';
 
-/** The line that holds an entry until block `blockId` is done or skip. develop's parkedWithLine holds a copy, which a test pins equal. */
+/** The line that holds an entry until block `blockId` is done or skip. plan-edit.mjs reads it by PARKED_WITH, which a test pins. */
 export const parkedWithLine = (blockId) => `**Parked with:** block ${blockId}. Hold this entry until that block is done or skip.`;
-/** The line that marks an entry fixed by a round of a block. develop's closedByLine holds a copy, which a test pins equal. */
+/** The line that marks an entry fixed by a round of a block. The develop guide's backlog steps read it, so a test pins its wording. */
 export const closedByLine = (blockId, round, runId) => `**Closed by:** block ${blockId} r${round} of run ${runId}. Confirm before the entry is built that the accepted baseline holds the fix.`;
 
 const USAGE = `usage:

@@ -609,7 +609,7 @@ const continuesPark = (block) => block.issues.some((e) => keyOf(e, 'decision') =
 // The hold develop puts on an entry whose code sits on its block's branch or is not built yet. Only a line at column 0
 // counts, since an entry's **What:** indents every line it copies from a file. A line that names no block as
 // `block <id>` still holds, since the developer prompts count every such line as a hold.
-const PARKED_WITH = /^\*\*Parked with:\*\*(?: block ([a-z0-9]+(?:-[a-z0-9]+)*)\b)?[^\n]*(?:\n|$)/m;
+export const PARKED_WITH = /^\*\*Parked with:\*\*(?: block ([a-z0-9]+(?:-[a-z0-9]+)*)\b)?[^\n]*(?:\n|$)/m;
 // A landed block, or one the user dropped, no longer holds the code its parked-with entries name.
 const PARK_RELEASED = ['done', 'skip'];
 // The way out of a hold whose block `args` cannot look up.
