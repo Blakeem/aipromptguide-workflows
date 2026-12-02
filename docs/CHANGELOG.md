@@ -26,6 +26,14 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   `--base` it also names each untracked file, so a stray file is seen before the round is judged.
 - **Fixed: the test suite failed in a checkout that held old run folders.** The scan for citations by
   number read ignored `runs/` folders. It now skips them.
+- **develop: a decline that rests on the plan is marked `SKIPPED: LATER:`.** The marker was
+  `SKIPPED: SPEC:`. The line now ends at the code line it cites and holds no free text. The blind
+  reviewer reads these lines, and the old form told it that a plan exists. On a relaunch, the round-1
+  developer rewrites each old line it keeps in the new form.
+- **Fixed: the test suite failed on git 2.56.1.** Two assertions pinned git's older message wording.
+  They now accept both wordings.
+- **`.gitignore` ignores `*.stackdump`.** A Git Bash tool that crashes on Windows leaves that file in
+  the folder it ran in.
 
 ### 2026-12-01
 
