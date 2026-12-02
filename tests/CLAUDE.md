@@ -65,6 +65,11 @@ An engine is **not** an ordinary Node module. The harness executes the file body
 - **The harness is not an LLM.** No context window, no tools: it cannot read a file, run git, or shell
   out. "The harness should just read X" is never a valid fix — that work belongs to an agent, or to the
   main agent before the run (#4).
+- **Every agent starts with more than its prompt.** The user and project `CLAUDE.md` reach every agent, and
+  so does the git status snapshot the launching session took at its start (the branch, the working-tree
+  status lines and the latest commit subjects) when its working directory is a git repository. In a run
+  launched from this checkout, a folder's `CLAUDE.md` loads once an agent reads a file in that folder.
+  The root `CLAUDE.md` names two more sources, the auto-memory index and the launching turn's user message.
 - **The runtime cuts long log lines.** A log line over 11,024 chars keeps its first 5,000 and last 5,000
   chars around a `... [N characters truncated] ...` marker. Only a run's first 1,000 log lines are kept,
   and later lines drop with no marker. So a log line a tool parses back stays under 10,000 chars, and

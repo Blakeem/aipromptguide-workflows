@@ -15,7 +15,7 @@ plan mode + approval *before* the engine runs):
 | **Decide** among approaches — a bounded investigator chain → one weighted matrix → a ranked conclusion a final reviewer verifies | `workflows/decide/CLAUDE.md` |
 | **Investigate** — find an answer that already exists and qualify it against fixed pass/fail criteria, until nothing qualifying is left unsearched | `workflows/investigate/CLAUDE.md` |
 | Gather the **docs** a project needs — verbatim capture (web/repo/files) → curate + index into a working folder | `workflows/docs/CLAUDE.md` |
-| Audit a workflow engine against the design rules | `principles/WORKFLOW-PRINCIPLES.md` — e.g. as a lens in an audit defects run |
+| Audit a workflow engine against the design rules | `principles/WORKFLOW-PRINCIPLES.md` and `principles/ENGINE-CHECKLIST.md` — e.g. as lenses in an audit defects run |
 | Run several engine runs **in parallel** — one batch, one worktree per chain, landed into an integration branch | `docs/worktree-batches.md` (`tools/wt.mjs`) |
 
 Right-size first: trivial one-liner/rename → just edit, no workflow. Then by intent. **Build** → author a
@@ -26,7 +26,7 @@ production defects → audit's defects kind, then develop its fix-mode files. **
 (creative options, human judges) → brainstorm; **converge** (AI concludes among options it generates) →
 decide; **search** (the answer already exists; find it and prove it meets fixed criteria) → investigate;
 **provision** (copy + curate the docs to build against) → docs. The last five are generative/read-only:
-no code, no staging, no commit (they honor only the core principles — see WORKFLOW-PRINCIPLES.md "Scope").
+no code, no staging, no commit (they honor only the core principles).
 
 **Defect vs. enhancement is the sharpest split here.** audit's two kinds share one engine and keep their
 products apart: a defects run ends in a closed issue inventory that develop's fix mode builds, an
@@ -95,10 +95,11 @@ The generator and the rest of the repo's own machinery are catalogued in [`tools
 **Want each agent's view of a run?** Pass the `notes` arg, which each workflow guide's args reference
 describes. Every agent then answers `tools/EXIT-SURVEY.md`, and `tools/survey.mjs` gathers the answers.
 
-**Changing anything here?** Read [`tests/CLAUDE.md`](tests/CLAUDE.md) first — the development gotchas. Above
-all: a defect found in one engine is usually in its siblings too — grep before you call it fixed.
-Work the §8 steps of `tests/CLAUDE.md` in order. `node tests/run.mjs` is the gate, so point a workflow's
-`gates.build`/`gates.test` at it when working on this repo.
+**Changing anything here?** Read [`tests/CLAUDE.md`](tests/CLAUDE.md) first — the development gotchas. Read
+[`principles/WORKFLOW-PRINCIPLES.md`](principles/WORKFLOW-PRINCIPLES.md) too before you change an engine, a
+prompt or a guide. Above all: a defect found in one engine is usually in its siblings too — grep before
+you call it fixed. Work the §8 steps of `tests/CLAUDE.md` in order. `node tests/run.mjs` is the gate, so
+point a workflow's `gates.build`/`gates.test` at it when working on this repo.
 
 ## House style
 

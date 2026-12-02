@@ -1,5 +1,5 @@
-// WORKFLOW-PRINCIPLES.md Mechanics, "Shared return fields", enforced on every returning scenario of every
-// engine's flow spec, so the hand-back an operator reads has one shape across engines.
+// One return shape lets an operator act on the hand-back of any engine from nextStep alone, so nextStep holds the
+// next action with the files and caveats it needs, and status carries no instruction.
 import { loadSpecs } from '../tools/gen-flows.mjs';
 import { runTrace, section, ok } from './harness.mjs';
 
@@ -22,6 +22,8 @@ for (const spec of specs) {
 
     const where = `${spec.name} "${sc.name}"`;
     const out = trace.out ?? {};
+    // failed holds one { id, stage } per auxiliary agent that died, attested no file or returned a result the engine
+    // could not fully match. id is the lens, source or unit id the agent served, or a single agent's role name.
     const failed = Array.isArray(out.failed) ? out.failed : [];
     const nextStep = typeof out.nextStep === 'string' ? out.nextStep : '';
     const stages = new Set(trace.calls.map((c) => String(c.opts.phase ?? '').toLowerCase()).filter(Boolean));
@@ -38,6 +40,7 @@ for (const spec of specs) {
     ok(!unnamed.length, `${where}: nextStep names every failed entry's id${unnamed.length ? ` (missing ${unnamed.map((e) => e.id).join(', ')})` : ''}`);
     ok(!retired.length, `${where}: the return carries no retired key${retired.length ? ` (got ${retired.join(', ')})` : ''}`);
     ok(!failed.some((e) => e && typeof e === 'object' && 'unit' in e), `${where}: no failed entry has a unit key`);
+    // A field that never changes tells the operator nothing, so only investigate, which runs two phases, returns phase.
     if (spec.name !== 'investigate') ok(!('phase' in out), `${where}: the return carries no phase key`);
     for (const entry of Array.isArray(out.ledger) ? out.ledger : []) {
       const status = String(entry?.status ?? '');

@@ -15,6 +15,7 @@ export const EDITOR_SCHEMA = {
   },
 };
 
+// The CHECK step closes a gap in method text by removal, since a corrected method gives the next critic more to prove.
 export const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD }, round, critiquePath) => `
 You are the PLAN EDITOR. Fold this round's gaps into the plan file.
 ${ENV}

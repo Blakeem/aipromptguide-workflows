@@ -230,6 +230,7 @@ const CRITIC_SCHEMA = {
 
 const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
 
+// The critic must see the plan it judges, so refine's review is not blind.
 const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile }, round) => {
   const COUNTED = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
   const BELOW = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
@@ -390,6 +391,7 @@ const EDITOR_SCHEMA = {
   },
 };
 
+// The CHECK step closes a gap in method text by removal, since a corrected method gives the next critic more to prove.
 const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD }, round, critiquePath) => `
 You are the PLAN EDITOR. Fold this round's gaps into the plan file.
 ${ENV}

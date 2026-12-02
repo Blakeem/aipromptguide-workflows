@@ -21,8 +21,7 @@ import { GENERATE_SCHEMA, generatePrompt as generatePromptOf } from './roles/gen
 // Config — everything problem-specific arrives via args so the engine stays general.
 // Brainstorm is DIVERGENT and read-only w.r.t. any target repo: it writes ONLY into its launch folder
 // (variations/<lens>/), never the repo, and never stages or commits. There is NO review stage —
-// the user is the judge (see WORKFLOW-PRINCIPLES.md: generative workflows honor only the core
-// principles). The main agent picks the lenses + (optional) brief with the user BEFOREHAND (#4) —
+// the user is the judge. The main agent picks the lenses + (optional) brief with the user BEFOREHAND (#4) —
 // the engine spawns no setup/loader/scribe agent.
 // =============================================================================
 // args arrives from the Workflow tool VERBATIM and unvalidated, so each guard names the payload and the fix.

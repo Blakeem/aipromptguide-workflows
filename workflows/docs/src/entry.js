@@ -31,7 +31,7 @@ import { CURATE_SCHEMA, curatePrompt as curatePromptOf } from './roles/curator.m
 // files). A SCRUB pass per round-1 WEB source between gather and curate strips mechanical capture junk
 // (haiku); repo and files sources skip it, a gap-fill gatherer scrubs its own captures, and relevance
 // deletion stays with the curator. There is NO review
-// loop — a provision workflow is happy-path (Scope: the user judges); the bounded gap loop is the only
+// loop — a provision workflow is happy-path (the user judges); the bounded gap loop is the only
 // feedback.
 // The one thing verbatim capture ASSERTS and nothing tested is that the files really are the source's
 // own words, so the curator ends its turn (after the index is safely written) by comparing a bounded

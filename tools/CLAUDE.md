@@ -394,8 +394,7 @@ constants in `gen-flows.mjs` before shortening label text — room is free, drop
 - `tests/flows.test.mjs` — the emitter's own rules (determinism, concurrency, loop counts, escaping).
 - `tests/flow-coverage.test.mjs` — every role, throw site and terminal state reached by some scenario,
   `meta.phases` agreement, and map freshness.
-- `tests/returns.test.mjs` — every returning scenario's `out` against the Shared return fields in
-  `principles/WORKFLOW-PRINCIPLES.md` Mechanics.
+- `tests/returns.test.mjs` — every returning scenario's `out` against the return fields every engine shares.
 - `tests/scenario-returns.test.mjs` — every scripted return against the schema of its agent call, through
   dwfb's `simulate`.
 
