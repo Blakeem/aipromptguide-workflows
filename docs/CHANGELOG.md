@@ -17,6 +17,13 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **Read the principles before you change an engine, a prompt or a guide.** The root `CLAUDE.md` names
   the file beside `tests/CLAUDE.md`.
 - **The changelog moved to this file.** The README links it.
+- **develop: a blind review that holds only nits no longer costs a round.** The block goes on to
+  acceptance, which checks that each finding is a nit. A later developer round fixes the nits if one
+  runs. For a block that lands with open nits, the run's result names the review file.
+- **develop: the blind reviewer's prompt states what it reads.** It no longer names a plan, a spec or an
+  issue inventory as things to avoid. Placement keeps those files out of its reach.
+- **`risk-check.mjs` prints one ready count line for a file with more than ten left-out hits.** With
+  `--base` it also names each untracked file, so a stray file is seen before the round is judged.
 - **Fixed: the test suite failed in a checkout that held old run folders.** The scan for citations by
   number read ignored `runs/` folders. It now skips them.
 
