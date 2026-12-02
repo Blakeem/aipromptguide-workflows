@@ -149,6 +149,31 @@ section('the <n> hits form covers every hit of a source file whose hits share on
     'the format says the count line fits a generated file and a file whose hits share one unaffected reason');
 }
 
+section('more than ten hits one search leaves out in one file print as one left out line that holds the count line');
+{
+  const lines = (n) => Array.from({ length: n }, (_, i) => `the old rule ${i + 1}`).join('\n') + '\n';
+  const { repo, tree } = fixtureRepo({ 'big/many.md': lines(12), 'big/ten.md': lines(10) });
+  const COUNT_LINE = '- big/many.md (12 hits) updated|unaffected: <reason>';
+  const FOLDED = `left out: the search on line 10 ("the old rule") finds 11 hits in big/many.md that the file leaves out. One line covers the 12 hits there: ${COUNT_LINE}`;
+  const sweep = (hitLines) => check(repo, tree, fileOf(tree, ['search: the old rule', 'scope: big', ...hitLines]));
+  const eleven = sweep(['- big/many.md:1 unaffected: an example']);
+  const leftOut = eleven.lines.filter((l) => l.startsWith('left out:'));
+  eq(leftOut.filter((l) => l.includes('big/many.md')).join('\n'), FOLDED,
+    `eleven left-out hits in one file print one line that names the search and holds the count of every hit there: ${eleven.lines.join(' | ')}`);
+  eq(eleven.lines[eleven.lines.indexOf(FOLDED) + 1], 'left out: the search on line 10 ("the old rule") finds big/ten.md:1: the old rule 1', 'no hit line of the folded file follows its line');
+  eq(leftOut.filter((l) => l.includes('big/ten.md')).length, 10, 'ten left-out hits in one file print one line each');
+  eq(eleven.lines.filter((l) => l.startsWith('- big/ten.md:')).length, 10, 'each with its sweep line under it');
+  eq(eleven.lines[0], '11 problem(s):', 'the folded line counts as one problem');
+  const ten = sweep(['- big/many.md:1 unaffected: an example', '- big/many.md:2 unaffected: an example']);
+  eq(ten.lines.filter((l) => l.startsWith('left out:') && l.includes('big/many.md:')).length, 10, `ten left-out hits of the larger file print one line each: ${ten.lines.join(' | ')}`);
+  ok(!ten.lines.some((l) => l.includes('(12 hits)')), 'and print no count line');
+  const filled = (verdict) => sweep([COUNT_LINE.replace('updated|unaffected: <reason>', verdict), '- big/ten.md (10 hits) unaffected: generated']);
+  eq(filled('unaffected: generated').code, 0, 'the copied count line passes once its verdict and reason are filled in');
+  ok(filled('updated|unaffected: <reason>').lines.some((l) => l.includes('keeps `updated|unaffected` as printed')), 'and fails as printed');
+  ok(FORMAT.replace(/\s+/g, ' ').includes('more than ten that one search leaves out in one file as one `left out:` line for that file, which holds the file\'s <n> hits line to copy.'),
+    'the format says a file with more than ten left-out hits prints one line');
+}
+
 section('each format error is named by its line');
 {
   const { repo, tree } = fixtureRepo(FILES);
@@ -514,6 +539,45 @@ section('with --base, the invisible lines and their note print after the uncover
   writeFileSync(path, [`Snapshot: ${accented}`, '', '## a.txt:1', ...answers(), '', '## Sweep', ''].join('\n'));
   const unquoted = run([path, '--repo', named.repo, '--snapshot', accented, '--base', named.tree]);
   ok(unquoted.lines.includes(`invisible: caf${cp(0xe9)}.txt:1 holds U+2028`), `a path with a non-ASCII character prints unquoted, whatever the repo's quotePath and noprefix: ${unquoted.lines.join(' | ')}`);
+}
+
+section('with --base, each file or untracked folder git neither tracks nor ignores prints as an untracked line that changes no exit code');
+{
+  const { repo, tree } = fixtureRepo({ ...FILES, '.gitignore': 'build/\n' });
+  writeFileSync(join(repo, 'stray.log'), 'a crash dump\n');
+  mkdirSync(join(repo, 'build'));
+  writeFileSync(join(repo, 'build', 'out.js'), 'ignored\n');
+  writeFileSync(join(repo, 'new.mjs'), 'const added = 1;\n');
+  git(repo, ['add', '-N', 'new.mjs']);
+  const STRAY = 'untracked: stray.log is a new file of the round to mark with `git add -N`, a stray file to remove, or build output a gate regenerates';
+  const noBase = check(repo, tree, fileOf(tree, ALL_HITS));
+  const based = run([noBase.path, '--repo', repo, '--snapshot', tree, '--base', tree]);
+  eq(based.lines.join('\n'), `ok: ${noBase.path}\n${STRAY}\nlow risk: yes`,
+    `only the file git neither tracks nor ignores prints, before the low-risk line, and an intent-to-add file and an ignored one print nothing: ${based.lines.join(' | ')}`);
+  eq(based.code, 0, 'and the exit code stays 0');
+  eq(noBase.lines.some((l) => l.startsWith('untracked:')), false, 'without --base no untracked line prints');
+  const failing = check(repo, tree, fileOf(tree, ALL_HITS.filter((l) => !l.includes('src/b.md'))));
+  const failingBase = run([failing.path, '--repo', repo, '--snapshot', tree, '--base', tree]);
+  ok(failingBase.code === 1 && failingBase.lines[0] === failing.lines[0] && failingBase.lines.at(-2) === STRAY && failingBase.lines.at(-1) === 'low risk: yes',
+    `beside a problem the line still prints, and the problem count, exit code and low-risk line stay those of the run without --base: ${failingBase.lines.join(' | ')}`);
+  const missingPath = join(tmpDir(), 'risk-x-r5.md');
+  const missing = run([missingPath, '--repo', repo, '--snapshot', tree, '--base', tree]);
+  eq(missing.lines[1], STRAY, `a missing file's run prints the line under its first line: ${missing.lines.slice(0, 3).join(' | ')}`);
+  ok(missing.lines.join('\n').endsWith(skeleton(tree).trimEnd()), 'and still ends with the skeleton');
+  ok(FORMAT.replace(/\s+/g, ' ').includes('With --base the tool also prints an `untracked:` line for each file, or folder with no tracked file, that git neither tracks nor ignores'), 'the format names the untracked line');
+  mkdirSync(join(repo, 'out', 'deep'), { recursive: true });
+  for (const name of ['a.js', 'b.js', 'deep/c.js']) writeFileSync(join(repo, 'out', name), 'x\n');
+  writeFileSync(join(repo, 'src', 'stray.txt'), 'x\n');
+  mkdirSync(join(repo, 'empty'));
+  const folders = run([noBase.path, '--repo', repo, '--snapshot', tree, '--base', tree]);
+  eq(folders.lines.filter((l) => l.startsWith('untracked:')).join('\n'), [
+    'untracked: out/ holds files git neither tracks nor ignores, each of them a new file of the round to mark with `git add -N`, a stray file to remove, or build output a gate regenerates',
+    'untracked: src/stray.txt is a new file of the round to mark with `git add -N`, a stray file to remove, or build output a gate regenerates',
+    STRAY,
+  ].join('\n'), `a folder with no tracked file prints as one line, a file beside a tracked one prints alone, and an empty folder prints nothing: ${folders.lines.join(' | ')}`);
+  writeFileSync(join(repo, '.git', 'index'), 'not an index');
+  const brokenIndex = run([noBase.path, '--repo', repo, '--snapshot', tree, '--base', tree]);
+  ok(brokenIndex.code === 2 && brokenIndex.lines[0].startsWith('risk-check: git ls-files failed to list the untracked files:'), `a failed listing exits 2 and says so: ${brokenIndex.lines.join(' | ')}`);
 }
 
 section('helpers');

@@ -5,13 +5,18 @@
 //
 // A missing file exits 1 with the format and a skeleton printed, and the tool writes no file. A written one is
 // checked: its format, its Snapshot line against --snapshot, and each sweep search, rerun in the repo's working
-// tree in its plain and source-escaped forms. With --base, a file with no format error and a change section also
-// gets an `uncovered:` line for each changed name that no search covers, with one `note:` line after the last
-// of them, and a `## Sweep` heading with no search passes when no changed name has a reader outside the round's
-// hunks. That file also gets an `invisible:` line for each file whose added lines hold a character no diff shows,
-// with one `note:` line after the last of them. Exit 0 prints `ok: <file>`, 1 lists each problem and, after a
-// format or Snapshot error, the format, and 2 is a usage or git error. Both 0 and 1 end `low risk: yes|no` once
-// every answer parses. tools/CLAUDE.md holds the contract. FORMAT below holds the file format.
+// tree in its plain and source-escaped forms. A search that leaves out more than ten hits in one file prints one
+// `left out:` line for that file in place of a line per hit, and that line holds the file's count line to copy.
+// With --base, a file with no format error and a change section also gets an `uncovered:` line for each changed
+// name that no search covers, with one `note:` line after the last of them, and a `## Sweep` heading with no
+// search passes when no changed name has a reader outside the round's hunks. That file also gets an `invisible:`
+// line for each file whose added lines hold a character no diff shows, with one `note:` line after the last of
+// them. Any run with --base also prints an `untracked:` line for each file, or folder with no tracked file, that
+// git neither tracks nor ignores, which is a new file to mark with `git add -N`, a stray file to remove or build
+// output a gate regenerates. That line changes no exit code. Exit 0 prints `ok: <file>`, 1 lists each problem
+// and, after a format or Snapshot error, the format, and 2 is a usage or git error. Both 0 and 1 end
+// `low risk: yes|no` once every answer parses. tools/CLAUDE.md holds the contract. FORMAT below holds the file
+// format.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -50,6 +55,9 @@ const REASON_PLACEHOLDER = '<reason>';
 const VERDICT_CHOICE = 'updated|unaffected';
 const ANSWER_SHAPE = '`no`, `no: <note>` or `yes: <evidence>`';
 const HIT_SHAPE = '`- <path>:<line> updated|unaffected: <reason>` or `- <path> (<n> hits) updated|unaffected: <reason>`';
+// More hits than this that one search leaves out in one file print as one count line, so a generated file's
+// hits do not flood the report.
+const FOLD_ABOVE = 10;
 // A git grep of a common word can print megabytes, which the default child buffer would cut.
 const MAX_BUFFER = 256 * 1024 * 1024;
 // A token bounded by characters no code name holds, so `3fooBar` and `a.b` yield no false name. `$` bounds a
@@ -92,8 +100,13 @@ export const FORMAT = `A risk file holds, in this order:
       itself or for a folder holding it, the line \`- <path> (0 hits) unaffected: <that command>\`. A round
       whose changed names have no reader outside its hunks may leave the ${SWEEP_HEADING} heading with no block.
       With --base the tool accepts that unless the round removed a name shaped like a code name that a line
-      outside its hunks holds, and it cannot see any other changed name.
-A round that changed nothing holds the ${SNAPSHOT_LINE} line and the line \`${NO_CHANGES}\` alone.`;
+      outside its hunks holds, and it cannot see any other changed name. The tool prints each hit the file
+      leaves out as a \`left out:\` line, and more than ten that one search leaves out in one file as one
+      \`left out:\` line for that file, which holds the file's <n> hits line to copy.
+A round that changed nothing holds the ${SNAPSHOT_LINE} line and the line \`${NO_CHANGES}\` alone.
+With --base the tool also prints an \`untracked:\` line for each file, or folder with no tracked file, that git
+neither tracks nor ignores, which is a new file of the round to mark with \`git add -N\`, a stray file to remove or
+build output a gate regenerates. The line changes no exit code.`;
 
 const USAGE = `usage: node tools/risk-check.mjs <risk file> --repo <repo> --snapshot <tree id> [--base <tree id>]
   prints a skeleton to write, and writes nothing, when the file is missing. Otherwise it checks the file, reruns
@@ -286,13 +299,16 @@ export function sweepProblems(searches, { found, scopeMatches, top, excluded = (
     if (empty.length) { errors.push(`line ${s.line}: the scope ${empty.map((e) => `"${e}"`).join(', ')} names no file in the repo`); continue; }
     const hits = found(s);
     const keyOf = (path, lineNo) => `${path}:${lineNo}`;
+    const countIn = (path) => hits.filter((h) => h.path === path).length;
     const foundKeys = new Set(hits.map((h) => keyOf(h.path, h.line)));
     const listed = new Set();
     const counted = new Set();
+    const leftOutByPath = new Map();
+    const label = `left out: the search on line ${s.line} ("${s.literal.slice(0, 60)}") finds`;
     for (const hit of s.hits) {
       const path = repoPath(hit.path, top);
       if (hit.count !== null) {
-        const inPath = hits.filter((h) => h.path === path).length;
+        const inPath = countIn(path);
         if (counted.has(path)) errors.push(`line ${hit.line} counts the hits in ${path} a second time`);
         else if (inPath !== hit.count) errors.push(`line ${hit.line} counts ${hit.count} hit(s) in ${path}, and the search finds ${inPath} there`);
         counted.add(path);
@@ -305,10 +321,16 @@ export function sweepProblems(searches, { found, scopeMatches, top, excluded = (
     }
     for (const h of hits) {
       if (listed.has(keyOf(h.path, h.line)) || counted.has(h.path)) continue;
-      leftOut.push([
-        `left out: the search on line ${s.line} ("${s.literal.slice(0, 60)}") finds ${h.path}:${h.line}: ${h.text.trim().slice(0, 120)}`,
-        `- ${h.path}:${h.line} ${VERDICT_CHOICE}: ${REASON_PLACEHOLDER}`,
-      ]);
+      if (!leftOutByPath.has(h.path)) leftOutByPath.set(h.path, []);
+      leftOutByPath.get(h.path).push(h);
+    }
+    for (const [path, fileHits] of leftOutByPath) {
+      if (fileHits.length > FOLD_ABOVE) {
+        const inPath = countIn(path);
+        leftOut.push([`${label} ${fileHits.length} hits in ${path} that the file leaves out. One line covers the ${inPath} hits there: - ${path} (${inPath} hits) ${VERDICT_CHOICE}: ${REASON_PLACEHOLDER}`]);
+        continue;
+      }
+      leftOut.push(...fileHits.map((h) => [`${label} ${h.path}:${h.line}: ${h.text.trim().slice(0, 120)}`, `- ${h.path}:${h.line} ${VERDICT_CHOICE}: ${REASON_PLACEHOLDER}`]));
     }
     const unrecorded = unrecordedFiles(s, excluded(s), top);
     if (unrecorded.length) {
@@ -387,6 +409,12 @@ export function invisibleLines(patch) {
   return found.map((f) => `invisible: ${f.path}:${f.line} holds ${f.points.join(', ')}${f.others ? `, and ${f.others} other added line(s) of the file hold such a character` : ''}`);
 }
 
+/** The line for a path git neither tracks nor ignores, where a path that ends in `/` is a folder that holds no tracked file. */
+const untrackedLine = (path) => {
+  const subject = path.endsWith('/') ? `${path} holds files git neither tracks nor ignores, each of them` : `${path} is`;
+  return `untracked: ${subject} a new file of the round to mark with \`git add -N\`, a stray file to remove, or build output a gate regenerates`;
+};
+
 /**
  * Each name's readers among `rows`, the `{ path, line, text }` lines of the snapshot tree, as a Map in name order.
  * A changed name is held by no added line, so every row that holds it lies outside the round's hunks.
@@ -423,9 +451,9 @@ function uncoveredLines(readers, searches, found, recorded) {
  * The report lines and exit code for a written file. `readRound()`, given only with --base, returns `readers`, each
  * changed name's readers, and `invisible`, the round's `invisible:` lines, and runs only for a file with no format
  * error and a change section. `excluded(search)` returns the set of paths the exclude pathspecs of the search's
- * scope leave out.
+ * scope leave out. `untracked`, given only with --base, holds the paths git neither tracks nor ignores.
  */
-export function checkText(text, { file, snapshot, found, scopeMatches, top, readRound = null, excluded = () => new Set() }) {
+export function checkText(text, { file, snapshot, found, scopeMatches, top, readRound = null, excluded = () => new Set(), untracked = [] }) {
   // Input
   const parsed = parseRiskFile(text);
   const foundBySearch = new Map();
@@ -464,12 +492,13 @@ export function checkText(text, { file, snapshot, found, scopeMatches, top, read
   // Output
   const uncoveredReport = uncovered.length ? [...uncovered, UNCOVERED_NOTE] : [];
   const invisibleReport = round?.invisible.length ? [...round.invisible, INVISIBLE_NOTE] : [];
+  const untrackedReport = untracked.map(untrackedLine);
   // A file with a format error or another attempt's snapshot is rewritten, and only the run on a missing file showed the format.
   const formatHelp = errors.length ? ['', FORMAT] : [];
   const riskLine = parsed.lowRisk === null ? [] : [`low risk: ${parsed.lowRisk ? 'yes' : 'no'}`];
   return problemCount
-    ? { lines: [`${problemCount} problem(s):`, ...problemLines, ...uncoveredReport, ...invisibleReport, ...formatHelp, ...riskLine], code: EXIT.problems }
-    : { lines: [`ok: ${file}`, ...uncoveredReport, ...invisibleReport, ...riskLine], code: EXIT.ok };
+    ? { lines: [`${problemCount} problem(s):`, ...problemLines, ...uncoveredReport, ...invisibleReport, ...untrackedReport, ...formatHelp, ...riskLine], code: EXIT.problems }
+    : { lines: [`ok: ${file}`, ...uncoveredReport, ...invisibleReport, ...untrackedReport, ...riskLine], code: EXIT.ok };
 }
 
 // =============================================================================
@@ -534,6 +563,16 @@ function listedPaths(top, pathspecs) {
 
 const scopeMatches = (top, pathspec) => listedPaths(top, [pathspec]).length > 0;
 
+/**
+ * The working tree's paths that git neither tracks nor ignores. A file marked with `git add -N` is tracked. A folder
+ * that holds no tracked file prints once as `<folder>/`, as `git status` shows it, so a build output folder is one line.
+ */
+function untrackedPaths(top) {
+  const r = git(top, ['ls-files', '-z', '--others', '--directory', '--no-empty-directory', '--exclude-standard']);
+  if (r.code !== 0) throw new Error(`git ls-files failed to list the untracked files: ${firstLine(r.stderr) || `exit ${r.code}`}`);
+  return r.stdout.split('\0').filter(Boolean);
+}
+
 /** The paths the exclude pathspecs of a search's scope leave out of the files its other pathspecs name. */
 function excludedPaths(top, scope) {
   const includes = scope.filter((spec) => !EXCLUDE_SPEC_RE.test(spec));
@@ -572,12 +611,13 @@ export function run(argv) {
       const treeType = git(top, ['cat-file', '-t', tree]);
       if (treeType.code !== 0 || treeType.stdout.trim() !== 'tree') throw new Error(`${flag} ${tree} names no tree in ${top}`);
     }
+    const untracked = base === null ? [] : untrackedPaths(top);
 
     // Process and output
     // An agent's Write tool may refuse to replace a file the agent has not read, so the skeleton is printed, not written.
     if (!existsSync(file)) {
       return {
-        lines: [`no risk file at ${file}. Write it from the skeleton below, replacing each TODO line, then run this command again.`, '', FORMAT, '', skeleton(snapshot).trimEnd()],
+        lines: [`no risk file at ${file}. Write it from the skeleton below, replacing each TODO line, then run this command again.`, ...untracked.map(untrackedLine), '', FORMAT, '', skeleton(snapshot).trimEnd()],
         code: EXIT.problems,
       };
     }
@@ -585,6 +625,7 @@ export function run(argv) {
       file, snapshot, top, found: (search) => grepHits(top, search), scopeMatches: (pathspec) => scopeMatches(top, pathspec),
       readRound: base === null ? null : () => readRound(top, base, snapshot),
       excluded: (search) => excludedPaths(top, search.scope),
+      untracked,
     });
   } catch (err) {
     return { lines: [`risk-check: ${err.message}`], code: EXIT.usage };

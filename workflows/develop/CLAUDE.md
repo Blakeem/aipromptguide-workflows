@@ -887,12 +887,14 @@ the round made false. The section holds one search for each name, value, message
 round changed that a line outside the round's hunks holds, and each hit marked `updated` or `unaffected` with
 a few words of reason. A name the round only adds needs no search, since acceptance reads every hit inside
 the hunks. A changed field, return value, file format or output that other code or prompts read needs a
-search that finds those readers. The tool reruns each search and names each hit the file
-leaves out. The developer passes the tool `--base`, the tree the round's diff starts from: the tree id STEP 0
+search that finds those readers. The tool reruns each search and names each hit the file leaves out, or, past
+ten that one search leaves out in one file, that file's count line. The developer passes the tool `--base`,
+the tree the round's diff starts from: the tree id STEP 0
 printed in round 1, and in a later round the `risk_snapshot` the round before it returned, or the index's
 tree id the engine last recorded when that round returned none. The engine leaves `--base` out when it holds
-neither. With it, the tool prints the `uncovered:` lines and the `invisible:` lines with their notes, whose
-selection rules `tools/CLAUDE.md` holds. The `uncovered:` lines name only some of the changed names. A
+neither. With it, the tool prints the `uncovered:` lines and the `invisible:` lines with their notes and the
+`untracked:` lines, whose selection rules `tools/CLAUDE.md` holds. The `uncovered:` lines name only some of
+the changed names. A
 changed or removed rule phrase, message or name is searched by its old wording, and by its new wording too
 when other text must repeat it, since a copy that still holds the old wording matches no search of the new
 one. Each such search holds only the part that every copy holds, since copies differ in the text around it
