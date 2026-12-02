@@ -2,6 +2,22 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-02
+
+- **The design principles are a short list of named principles.** `principles/WORKFLOW-PRINCIPLES.md`
+  holds 19 principles that are true for any workflow. Each is one paragraph with its rule, a Why and a
+  Test. The file went from 53,072 characters to 15,218. Text about one workflow, the Mechanics section
+  and the old review checklist left it, since the guides and the code already hold those facts.
+- **Principles are cited by name.** They carry no numbers. Each reference in a guide, a source comment
+  or a test names the principle or drops the pointer, and a test fails on a new citation by number.
+- **The principles file is locked.** A test pins its content. A gap found in it goes to the backlog, and
+  a change to it is the owner's decision.
+- **`principles/ENGINE-CHECKLIST.md` holds the checks specific to this repo's engines.** Review an
+  engine against the Test of each principle first, then against this file.
+- **Read the principles before you change an engine, a prompt or a guide.** The root `CLAUDE.md` names
+  the file beside `tests/CLAUDE.md`.
+- **The changelog moved to this file.** The README links it.
+
 ### 2026-12-01
 
 - **Develop: acceptance audits no round that changed no file.** A developer round that only declines
