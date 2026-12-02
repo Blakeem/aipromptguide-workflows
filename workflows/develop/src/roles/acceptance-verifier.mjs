@@ -103,7 +103,7 @@ export const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_
 export const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
   ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
 
-export const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, REGRESSION_STEP, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
+export const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
   const isSection = p.mode === 'section';
   const reachStep = isSection
     ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
@@ -158,7 +158,7 @@ PROCEDURE:
    locator in your review file. A criterion asserted without one is not met.
 2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed)}
 3. ${reachStep}
-4. ${REGRESSION_STEP}
+4. ${regressionStep(p, round, indexTree)}
 5. ${gateStep}
    ${roundGateRun('acceptance', p.id, round)}
 6. ${riskAuditStep(p.id, riskRounds, round, riskSnapshots, indexTree)}
@@ -181,7 +181,7 @@ Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTAN
 
 // The root cause is re-derived from current code, not checked against the entry's **Fix:** line, because
 // the entry may have under-scoped the defect.
-export const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, REGRESSION_STEP, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
+export const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
 ${reviewStatus(round, riskRounds)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
@@ -263,7 +263,7 @@ ${reportedFailed.map((id) => `     - ${id}`).join('\n') || '     (none reported 
     ? 'Read every entry of the block to find each one.'
     : `The developer reported none of these entries of the pass:
 ${unreportedIssues.map((id) => `     - ${id}`).join('\n') || '     (none: it reported every entry)'}`}
-4. ${REGRESSION_STEP}
+4. ${regressionStep(p, round, indexTree)}
 5. Run the FULL gates (GATES above) once and record the real outcome. ${roundGateRun('acceptance', p.id, round)}
    ${ACC_SUITE_LINE} If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.

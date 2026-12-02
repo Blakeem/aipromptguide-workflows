@@ -184,6 +184,9 @@ convert and are accepted together. Blocks that stay split are listed in dependen
 `ordered: true` set when one builds on another. Too small, such as a one-liner or a rename → just
 edit. A block may edit hand-written documentation. Acceptance judges a doc edit only against the
 block's acceptance criteria or fix entries, so name each doc change a block owes in one of them.
+Write each criterion as something acceptance can observe or run, such as a command and what it prints,
+a test by name, or a file and the text it holds. A criterion that asks for a report names the file the
+report goes to.
 Generated files, such as a flow map regenerated from an engine a block changes, belong to that
 block. Locate code in a block body by section title or grep pattern, not line number, since earlier
 blocks shift lines. Make each block self-contained. Every agent reads only its own block, so a path
@@ -728,8 +731,8 @@ The roles:
   cannot confirm leaves that criterion unmet. Acceptance may also override a line whose reason holds.
   Each gap it writes gives a fix direction it checked against the code it would change. A line whose
   reason starts `ESCALATED:` records a default routed to the user, and acceptance holds it. It audits
-  the risk file of each round since the block's last blind review or last clean risk audit, against that
-  round's own hunks (§6).
+  the risk file of each round since the block's last blind review or last clean risk audit that changed
+  a file, against that round's own hunks (§6).
   In the closing pass it sorts each gap as
   blocking or not blocking, and it lands the block when no gap blocks. Otherwise the block parks
   (§6). Every defect it writes in its review file counts as a gap, including a regression the block
@@ -853,6 +856,9 @@ The roles:
 
 `develop → quality (must be clean, apart from the closing pass) → acceptance (stages on pass, and commits in
 commit mode)`, up to `maxRounds` (default 5) per block, then one closing pass when the last round fails.
+Acceptance's regression step names a command that exports the index tree the engine holds, the accepted
+baseline, through a temporary index to its scratch folder, tracked files only, so it can run old behavior
+beside new.
 
 **Risk-gated review.** The developer's CLASSIFY phase answers four risk questions for each change its
 round made:
@@ -901,15 +907,17 @@ risk file of the round before it. In this read and in its read of the cumulative
 hunk that changes only prose with `git diff --word-diff=porcelain` and the arguments of the diff that showed
 it. A rewrap with no changed word needs no further read. The engine hands acceptance the `risk_snapshot`
 each of those rounds returned, and acceptance confirms each file's snapshot line equals it before it
-audits. A line that differs, or a round that returned no tree id, counts as a missing file. On every
+audits. A line that differs, or a round that returned no tree id, counts as a missing file. Acceptance
+audits no round whose `risk_snapshot` equals the one the round before returned, since that round changed
+no file, and when no round is left it runs only the tree check below. On every
 verdict, acceptance also runs the same snapshot commands on a temporary index file of its own, before it
 stages anything, and lists the paths that differ from the snapshot the last round returned with `git diff
 --name-only`. A path that differs is a risk-audit gap, since it changed after the developer handed its
 round on, unless it is untracked build output or a cache that a gate or test run regenerates. When the
 last round returned no snapshot, this check has nothing to compare, and an unreviewed round's missing
-snapshot is already a missing file. It checks each answer in the risk file of each round since the last
-blind review or last clean risk audit against that round's hunks. It also checks the sweep of the latest of
-those rounds. It runs `tools/risk-check.mjs` on that round's file with the tree id the round returned and
+snapshot is already a missing file. It checks each answer in the risk file of each audited round against
+that round's hunks. It also checks the sweep of the latest of those rounds. It runs `tools/risk-check.mjs`
+on that round's file with the tree id the round returned and
 `--base` by the developer's rule, and each error the tool prints is a gap. So is an `uncovered:` line for a
 name the round removed or renamed, and one for a name the round only stopped using is no gap. A scope's
 exclude pathspec is no gap once the risk file names the command that proves the file it leaves out matches

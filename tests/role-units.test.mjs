@@ -771,7 +771,7 @@ const PLAN_ACCEPTANCE_INPUT = {
   ACC_BASELINE_LINE: 'ACC-BASELINE-LINE', DIFF_READ_ORDER: 'DIFF-READ-ORDER', PROSE_HUNK_READ: 'PROSE-HUNK-READ', CLOSING_ROUND: 4,
   ROUND_NOTE: (round, dir = DEV_LAUNCH_DIR) => `ROUND-NOTE ${round} ${dir}`, TOOLS_LINE: 'TOOLS-LINE', FIX_DIRECTION: 'FIX-DIRECTION',
   regressionRule: (id, mode, dismissedAbsent, pulledNone) => `REGRESSION-RULE ${id} ${mode} ${dismissedAbsent} ${pulledNone}`,
-  REGRESSION_STEP: 'REGRESSION-STEP',
+  regressionStep: (p, round, indexTree) => `REGRESSION-STEP ${p.id} r${round} ${indexTree}`,
   earlierFindingsStep: (p, earlierReviews, dismissedAbsent) => `EARLIER-FINDINGS ${p.id} ${earlierReviews.join(' ')} ${dismissedAbsent}`,
   riskAuditStep: (id, riskRounds, round, riskSnapshots, indexTree) =>
     `RISK-AUDIT ${id} ${riskRounds.join(',')} r${round} ${JSON.stringify(riskSnapshots)} ${indexTree}`,

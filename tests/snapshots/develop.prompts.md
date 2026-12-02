@@ -8,70 +8,70 @@ this file is stale.
 |---|---|---|---|---|
 | develop | 1 | 1 | 33771 | every block accepts first time |
 | quality | 1 | 1 | 8974 | every block accepts first time |
-| acceptance | 1 | 1 | 14468 | every block accepts first time |
+| acceptance | 1 | 1 | 14771 | every block accepts first time |
 | develop | 2 | 1 | 34196 | every block accepts first time |
-| acceptance | 2 | 2 | 14656 | every block accepts first time |
+| acceptance | 2 | 2 | 14959 | every block accepts first time |
 | final-sweep | 1 | 1 | 5471 | every block accepts first time |
 | develop | 3 | 2 | 37303 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 14545 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 14848 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
-| acceptance | 4 | 3 | 15983 | a proactive feature block accepts with a pulled entry |
+| acceptance | 4 | 3 | 16286 | a proactive feature block accepts with a pulled entry |
 | develop | 4 | 3 | 32410 | quality flags the first round |
-| acceptance | 5 | 1 | 14476 | quality flags the first round |
+| acceptance | 5 | 1 | 14779 | quality flags the first round |
 | develop | 5 | 3 | 32780 | quality flags the first round |
-| acceptance | 6 | 2 | 14664 | quality flags the first round |
+| acceptance | 6 | 2 | 14967 | quality flags the first round |
 | develop | 6 | 3 | 32406 | acceptance finds gaps, then passes |
-| acceptance | 7 | 1 | 14474 | acceptance finds gaps, then passes |
+| acceptance | 7 | 1 | 14777 | acceptance finds gaps, then passes |
 | develop | 7 | 3 | 32776 | acceptance finds gaps, then passes |
-| acceptance | 8 | 2 | 14662 | acceptance finds gaps, then passes |
-| acceptance | 9 | 1 | 15287 | a later round reads the amendments |
+| acceptance | 8 | 2 | 14965 | acceptance finds gaps, then passes |
+| acceptance | 9 | 1 | 15590 | a later round reads the amendments |
 | develop | 8 | 3 | 32797 | a later round reads the amendments |
-| acceptance | 10 | 1 | 15293 | a later round reads the amendments |
-| acceptance | 11 | 1 | 19307 | a later round is judged low risk |
-| acceptance | 12 | 2 | 19495 | a later round is judged low risk |
-| acceptance | 13 | 1 | 19305 | a round that changes no file carries the gate |
+| acceptance | 10 | 1 | 15596 | a later round reads the amendments |
+| acceptance | 11 | 1 | 19619 | a later round is judged low risk |
+| acceptance | 12 | 2 | 19807 | a later round is judged low risk |
+| acceptance | 13 | 1 | 14937 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9921 | the developer declines a finding |
-| acceptance | 14 | 1 | 16336 | the developer declines a finding |
+| acceptance | 14 | 1 | 16639 | the developer declines a finding |
 | develop | 9 | 3 | 30832 | the gate never goes green |
 | develop-closing | 1 | 1 | 32406 | the gate never goes green |
 | quality | 3 | 1 | 9034 | the gate never goes green |
-| acceptance | 15 | 4 | 17044 | the gate never goes green |
+| acceptance | 15 | 4 | 17347 | the gate never goes green |
 | park | 1 | 1 | 10612 | the gate never goes green |
 | develop | 10 | 3 | 31257 | the gate never goes green |
 | develop-closing | 2 | 1 | 32776 | the gate never goes green |
-| acceptance | 16 | 5 | 17232 | the gate never goes green |
-| acceptance | 17 | 1 | 14538 | a parked block, and the run carries on |
-| acceptance | 18 | 1 | 14602 | a parked block, and the run carries on |
-| acceptance | 19 | 1 | 14666 | a parked block, and the run carries on |
+| acceptance | 16 | 5 | 17535 | the gate never goes green |
+| acceptance | 17 | 1 | 14841 | a parked block, and the run carries on |
+| acceptance | 18 | 1 | 14905 | a parked block, and the run carries on |
+| acceptance | 19 | 1 | 14969 | a parked block, and the run carries on |
 | develop-closing | 3 | 1 | 33618 | a parked block, and the run carries on |
-| acceptance | 20 | 4 | 22111 | a parked block, and the run carries on |
+| acceptance | 20 | 4 | 22423 | a parked block, and the run carries on |
 | develop | 11 | 1 | 33753 | an ordered run stops at a parked block |
-| acceptance | 21 | 1 | 14462 | an ordered run stops at a parked block |
+| acceptance | 21 | 1 | 14765 | an ordered run stops at a parked block |
 | develop | 12 | 3 | 32388 | an ordered run stops at a parked block |
-| acceptance | 22 | 1 | 14468 | an ordered run stops at a parked block |
-| acceptance | 23 | 1 | 14532 | an ordered run stops at a parked block |
-| acceptance | 24 | 1 | 14596 | an ordered run stops at a parked block |
-| acceptance | 25 | 1 | 14660 | an ordered run stops at a parked block |
+| acceptance | 22 | 1 | 14771 | an ordered run stops at a parked block |
+| acceptance | 23 | 1 | 14835 | an ordered run stops at a parked block |
+| acceptance | 24 | 1 | 14899 | an ordered run stops at a parked block |
+| acceptance | 25 | 1 | 14963 | an ordered run stops at a parked block |
 | develop-closing | 4 | 1 | 33600 | an ordered run stops at a parked block |
-| acceptance | 26 | 4 | 22105 | an ordered run stops at a parked block |
+| acceptance | 26 | 4 | 22417 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10624 | an ordered run stops at a parked block |
 | develop | 13 | 4 | 43370 | a fix block closes its issues |
-| acceptance | 27 | 6 | 22756 | a fix block closes its issues |
+| acceptance | 27 | 6 | 23059 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
 | develop | 14 | 5 | 46801 | a fix block closes its issues under the proactive policy |
-| acceptance | 28 | 7 | 23040 | a fix block closes its issues under the proactive policy |
+| acceptance | 28 | 7 | 23343 | a fix block closes its issues under the proactive policy |
 | develop | 15 | 4 | 37007 | a fix block that continues no park closes its issues |
-| acceptance | 29 | 6 | 19812 | a fix block that continues no park closes its issues |
+| acceptance | 29 | 6 | 20115 | a fix block that continues no park closes its issues |
 | develop | 16 | 5 | 43464 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 30 | 7 | 23356 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 31 | 7 | 20096 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 32 | 7 | 24295 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 30 | 7 | 23659 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 31 | 7 | 20399 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 32 | 7 | 24598 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 17 | 6 | 37234 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 33 | 7 | 24103 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 33 | 7 | 24094 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 18 | 4 | 43921 | a pass of two fix blocks closes its issues |
-| acceptance | 34 | 6 | 23203 | a pass of two fix blocks closes its issues |
+| acceptance | 34 | 6 | 23513 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
-| acceptance | 35 | 6 | 22755 | every issue is already fixed |
+| acceptance | 35 | 6 | 23058 | every issue is already fixed |
 | develop | 19 | 4 | 43352 | an ordered run stops on a fix block that closes nothing |
 | park | 3 | 1 | 10920 | passed with a regression, not staged |
 | park | 4 | 1 | 10357 | acceptance stages a rejected block |
@@ -86,26 +86,26 @@ this file is stale.
 | park | 13 | 1 | 10691 | the acceptance verifier dies |
 | park | 14 | 1 | 10455 | developer escalates |
 | park | 15 | 1 | 10445 | developer escalates in an ordered run |
-| acceptance | 36 | 6 | 25209 | log line cap before the sweep |
-| acceptance | 37 | 4 | 21855 | a closing acceptance lands the block |
+| acceptance | 36 | 6 | 25512 | log line cap before the sweep |
+| acceptance | 37 | 4 | 22167 | a closing acceptance lands the block |
 | develop-closing | 5 | 1 | 33988 | a closing acceptance lands the block |
-| acceptance | 38 | 5 | 22043 | a closing acceptance lands the block |
+| acceptance | 38 | 5 | 22355 | a closing acceptance lands the block |
 | develop-closing | 6 | 1 | 34009 | a closing pass reads the amendments |
-| acceptance | 39 | 4 | 22674 | a closing pass reads the amendments |
-| acceptance | 40 | 4 | 17116 | a closing pass gets a blind review |
-| acceptance | 41 | 5 | 17304 | a closing pass gets a blind review |
-| acceptance | 42 | 4 | 22148 | a closing acceptance finds a blocking gap |
+| acceptance | 39 | 4 | 22986 | a closing pass reads the amendments |
+| acceptance | 40 | 4 | 17419 | a closing pass gets a blind review |
+| acceptance | 41 | 5 | 17607 | a closing pass gets a blind review |
+| acceptance | 42 | 4 | 22460 | a closing acceptance finds a blocking gap |
 | park | 16 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| acceptance | 43 | 5 | 22336 | a closing acceptance finds a blocking gap |
+| acceptance | 43 | 5 | 22648 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10762 | a closing acceptance finds a blocking gap |
 | develop | 20 | 7 | 33942 | every block commits first time |
 | quality | 4 | 1 | 8980 | every block commits first time |
-| acceptance | 44 | 8 | 16122 | every block commits first time |
+| acceptance | 44 | 8 | 16425 | every block commits first time |
 | develop | 21 | 7 | 34367 | every block commits first time |
-| acceptance | 45 | 9 | 16310 | every block commits first time |
+| acceptance | 45 | 9 | 16613 | every block commits first time |
 | final-sweep | 5 | 1 | 5783 | every block commits first time |
 | develop | 22 | 8 | 43572 | a fix block commits |
-| acceptance | 46 | 10 | 24627 | a fix block commits |
+| acceptance | 46 | 10 | 24930 | a fix block commits |
 | final-sweep | 6 | 1 | 5690 | a fix block commits |
 | park | 18 | 1 | 10363 | acceptance commits a rejected block |
 
@@ -778,7 +778,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -798,7 +798,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -1428,7 +1428,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -1449,7 +1449,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -2210,7 +2210,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -2230,7 +2230,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -2532,7 +2532,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -2552,7 +2552,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -3158,7 +3158,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -3178,7 +3178,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -3768,7 +3768,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -3789,7 +3789,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-b-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -4374,7 +4374,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -4394,7 +4394,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -4984,7 +4984,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -5005,7 +5005,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-b-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -5199,7 +5199,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -5219,7 +5219,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -5812,7 +5812,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -5832,7 +5832,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -6020,7 +6020,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -6040,11 +6040,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -6058,8 +6058,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -6261,7 +6261,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -6282,11 +6282,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-b-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-b-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-b-r2.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -6300,8 +6300,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -6502,7 +6502,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -6511,30 +6511,8 @@ PROCEDURE:
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
    Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
-6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
-   developer judged each change low risk:
-     E:/flow/runs/flow/launch-1/risk-block-a-r2.md
-   The first line of each risk file is `Snapshot: <tree id>`, a snapshot of the working tree after
-   that round. Git holds one cumulative unstaged diff, so a round's own hunks are the diff between its
-   snapshot and its base, which these commands show. <snapshot> and <base> are the tree ids on the
-   first lines of the files named beside each command:
-     round 2, base in E:/flow/runs/flow/launch-1/risk-block-a-r1.md, snapshot in E:/flow/runs/flow/launch-1/risk-block-a-r2.md:
-       git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
-   Each round's developer returned the tree id it wrote on its risk file's first line:
-     round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-   Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
-   returned. A file whose line differs, or whose round returned none, counts as a missing file.
-   SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
-   format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
-   its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
-   value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
-   tool prints as `left out:` and each hit that search finds that the line leaves out. A changed name or phrase with no line, and a hit marked `unaffected` that disagrees with the change, are each a gap. A hit the line leaves out is a gap only when it needs a change the diff did not make or disagrees with the change. Name each left-out hit you judge unaffected, with its reason, in the risk-audit result of your review file, and count it as no gap. A round whose hunks add a member to a set that other text lists, such as a field of an agent's return schema, needs a search for an existing member of the set, and a text a rerun of that search finds and the line leaves out is judged as any left-out hit is. A round whose file reads "No changes." has no section and no gap here. A `## Sweep` heading with no search under it is no gap only when the tool prints no `error:` line for it and no name or phrase the round's hunks change has a line outside them that holds it.
-   Read each risk file, and check each answer it gives against the hunks of its own round under the RISK
-   QUESTIONS below. A missing file, a missing `Snapshot:` first line in an audited round's file or in
-   the base file named beside its command, a change it does not judge low risk, and an answer the hunks
-   contradict are each a gap.
+6. RISK AUDIT. Each round since the block's last blind review or last clean risk audit returned a
+   snapshot equal to its base, so those rounds changed no file and no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
@@ -6547,15 +6525,6 @@ PROCEDURE:
    that developer handed on, which is a gap.
    Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
-RISK QUESTIONS - answer each one for a change:
-  - Systems: does the change need edits in more than one system to stay consistent?
-  - Paths: does it add or change many branches, loops, error paths or state transitions?
-  - Critical code: does it touch data writes, deletion, security, concurrency, a public contract, or code
-    whose behavior is hard to follow?
-  - Assumptions: does it rest on a judgment call or an assumption that an input, a platform or a caller
-    could falsify?
-Each answer cites its evidence, such as a file:line or a count of the branches or systems the change adds
-or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
    regression result, the gate output, the risk-audit result, and each gap (title + file:line + a fix direction you checked against the code it would change) —
@@ -6908,7 +6877,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -6928,7 +6897,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -8073,7 +8042,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r6-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -8088,12 +8057,12 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 6's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 6's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r6.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -9255,7 +9224,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r6-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -9271,12 +9240,12 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-b-r6-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r6-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r6-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 6's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 6's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-b-r6.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -9486,7 +9455,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r3-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -9506,7 +9475,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r3.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -9696,7 +9665,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r4-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -9716,7 +9685,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r4.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -9907,7 +9876,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r5-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -9927,7 +9896,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r5.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -10544,7 +10513,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r6-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -10564,11 +10533,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 5: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 6: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 6: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r6.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r6.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r6.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -10582,8 +10551,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 6's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 6's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -11242,7 +11211,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -11262,7 +11231,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -11847,7 +11816,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -11867,7 +11836,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -12056,7 +12025,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r3-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -12076,7 +12045,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r3.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -12266,7 +12235,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r4-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -12286,7 +12255,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r4.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -12477,7 +12446,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r5-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -12497,7 +12466,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r5.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -13114,7 +13083,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r6-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -13134,11 +13103,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 5: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 6: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 6: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r6.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r6.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r6.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -13152,8 +13121,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r6-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 6's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 6's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -14098,7 +14067,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -14115,7 +14084,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -15077,7 +15046,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -15094,7 +15063,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -15873,7 +15842,7 @@ PROCEDURE:
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -15890,7 +15859,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -16747,7 +16716,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -16764,7 +16733,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -17050,7 +17019,7 @@ PROCEDURE:
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -17067,7 +17036,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -17386,7 +17355,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -17403,7 +17372,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -18228,7 +18197,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -19086,7 +19055,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. The developer reported none of these entries of the pass:
      (none: it reported every entry)
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-plus-1-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-plus-1-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-plus-1-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -19103,7 +19072,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-plus-1-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -19466,7 +19435,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -19483,7 +19452,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -22148,7 +22117,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -22165,7 +22134,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings
@@ -22400,7 +22369,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -22420,11 +22389,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -22438,8 +22407,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -23091,7 +23060,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -23112,11 +23081,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-b-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-b-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-b-r2.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -23130,8 +23099,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -23786,7 +23755,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -23806,11 +23775,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -23824,8 +23793,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -24055,7 +24024,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -24070,12 +24039,12 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -24293,7 +24262,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -24309,12 +24278,12 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which makes it a blocking gap, since no round follows to send to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-b-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -24534,7 +24503,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -24554,11 +24523,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -24572,8 +24541,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -24932,7 +24901,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -24953,11 +24922,11 @@ PROCEDURE:
        git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
    Each round's developer returned the tree id it wrote on its risk file's first line:
      round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
-     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: b2c3d4e5f60718293a4b5c6d7e8f9012345678a1
    Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
    returned. A file whose line differs, or whose round returned none, counts as a missing file.
    SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-b-r2.md, the file of the latest round named above, exists, run
-   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-b-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-b-r2.md' --repo 'E:/repo' --snapshot b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
    format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
    its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
    value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
@@ -24971,8 +24940,8 @@ PROCEDURE:
      cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index"
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo add -A
      GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-b-r2-acceptance.index" git -C E:/repo write-tree
-   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
-   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only b2c3d4e5f60718293a4b5c6d7e8f9012345678a1 <the tree id the last command printed>`. It
+   lists each path that differs from b2c3d4e5f60718293a4b5c6d7e8f9012345678a1, the snapshot round 2's developer took after its
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
@@ -25900,7 +25869,7 @@ PROCEDURE:
    is never on this list, since it found nothing. That includes this round's blind review, when one ran.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome.
@@ -25920,7 +25889,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -26593,7 +26562,7 @@ PROCEDURE:
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-b-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run this block's gate and record the real outcome (build: npm run build ; tests scoped
@@ -26614,7 +26583,7 @@ PROCEDURE:
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
@@ -27523,7 +27492,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    A FAILED entry goes back to the user as needs-attention, so its report alone is no gap. An ACTIONABLE
    entry, other than a closed one, that none of the FIXED, STALE, SKIPPED or FAILED lists names was left unreported: it is an issue
    left open, and it fails acceptance. Read every entry of the block to find each one.
-4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
 5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
@@ -27540,7 +27509,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
    last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
    that developer handed on, which is a gap.
-   Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
    Otherwise return risk_misclassified=false.
 7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-c-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
    per-issue root-cause verdict (with the residual path for any incomplete one), the earlier-findings

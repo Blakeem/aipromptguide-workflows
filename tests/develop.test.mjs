@@ -98,8 +98,13 @@ const SWEEP_OK = { wrote_file: true, complete: true, gap_count: 0, suite_result:
 const GREEN_RUN = { develop: DEV_OK, quality: CLEAN, acceptance: ACC_PASS };
 
 const firstRound = (a, b) => (label) => (/r1$/.test(label) ? a : b);
+// A round whose snapshot equals its base changed no file and gets no risk audit, so each low-risk round returns its own tree.
+const roundTree = (round) => String(round).repeat(40).slice(0, 40);
+const lowRisk = (label) => ({ ...DEV_OK, review_needed: false, risk_snapshot: roundTree(/r(\d+)$/.exec(label)?.[1] ?? 9) });
 const syncOf = (out) => out.statusSync.map((e) => `${e.id}=${e.value}`).join(',');
 const flat = (s) => s.replace(/\s+/g, ' ');
+// A temporary index exports the accepted baseline with every tracked path, which `git archive` would drop for export-ignore.
+const baselineExport = (id, round) => `\`(b="E:/r/runs/t/scratch/${id}-r${round}-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")\` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step.`;
 // The entries whose branch a fix block restores and its landing deletes, and what that restored work must meet.
 const BRANCH_ENTRIES = 'each ACTIONABLE entry whose "- status:" is absent, open or needs-attention and that carries a "- branch:" line';
 const LANDED_BRANCHES = `each distinct branch that the "- branch:" line of ${BRANCH_ENTRIES} names, when this verdict returned a fix_check with actually_fixed=true for every such entry that names it`;
@@ -391,7 +396,7 @@ section('the developer\'s risk judgment decides when a later round gets a blind 
 section('acceptance audits the risk file of each round since the block\'s last blind review or last clean risk audit');
 {
   const LOW = { ...DEV_OK, review_needed: false };
-  const r = await run({ develop: LOW, quality: CLEAN, acceptance: (label) => (/r[12]$/.test(label) ? ACC_FAIL : ACC_PASS) }, ONE_BLOCK);
+  const r = await run({ develop: lowRisk, quality: CLEAN, acceptance: (label) => (/r[12]$/.test(label) ? ACC_FAIL : ACC_PASS) }, ONE_BLOCK);
   const a1 = flat(r.prompt('acceptance block-a r1'));
   const a3 = flat(r.prompt('acceptance block-a r3'));
   ok(a1.includes("RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit. TREE CHECK."),
@@ -399,14 +404,14 @@ section('acceptance audits the risk file of each round since the block\'s last b
   // The tree acceptance stages must be the snapshot its round's developer judged, or a change after it went unjudged.
   const TREE_CMDS = (round) => `TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file (create E:/r/runs/t/scratch/ if needed) and never the real index: cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/r/runs/t/scratch/snapshot-block-a-r${round}-acceptance.index" GIT_INDEX_FILE="E:/r/runs/t/scratch/snapshot-block-a-r${round}-acceptance.index" git -C E:/repo add -A GIT_INDEX_FILE="E:/r/runs/t/scratch/snapshot-block-a-r${round}-acceptance.index" git -C E:/repo write-tree`;
   for (const [a, round] of [[a1, 1], [a3, 3]]) {
-    ok(a.includes(`${TREE_CMDS(round)} Delete the temporary index file once the last command has printed the tree id. Then run \`git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>\`. It lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round ${round}'s developer took after its last change. A listed path that is untracked build output or a cache that a gate or test run regenerates is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree that developer handed on, which is a gap.`),
+    ok(a.includes(`${TREE_CMDS(round)} Delete the temporary index file once the last command has printed the tree id. Then run \`git -C E:/repo diff --name-only ${roundTree(round)} <the tree id the last command printed>\`. It lists each path that differs from ${roundTree(round)}, the snapshot round ${round}'s developer took after its last change. A listed path that is untracked build output or a cache that a gate or test run regenerates is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree that developer handed on, which is a gap.`),
       `r${round}: acceptance snapshots the tree on its own index file and compares it with the round's returned snapshot`);
   }
-  ok(a1.includes('which is a gap. Write each gap it finds in your review file and return risk_misclassified=true, which sends the next round to a blind review. Otherwise return risk_misclassified=false.'),
+  ok(a1.includes('which is a gap. Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review. Otherwise return risk_misclassified=false.'),
     'a reviewed round\'s tree mismatch is a risk-audit gap too');
   const noSnap = await run({ develop: { ...LOW, risk_snapshot: '' }, quality: CLEAN, acceptance: ACC_PASS }, ONE_BLOCK);
   const noSnapAcc = flat(noSnap.prompt('acceptance block-a r1'));
-  ok(noSnapAcc.includes("RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit. TREE CHECK. Round 1's developer returned no snapshot, so this check has nothing to compare. Write each gap it finds")
+  ok(noSnapAcc.includes("RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit. TREE CHECK. Round 1's developer returned no snapshot, so this check has nothing to compare. Write each gap in your review file")
     && !noSnapAcc.includes('snapshot-block-a-r1-acceptance.index'),
     'a reviewed round that returned no snapshot has no tree to compare, since its blind review read the diff');
   ok(a3.includes('developer judged each change low risk: E:/r/runs/t/launch-2/risk-block-a-r2.md E:/r/runs/t/launch-2/risk-block-a-r3.md The first line of each risk file') && !a3.includes('round 1, base in'),
@@ -434,7 +439,7 @@ section('acceptance audits the risk file of each round since the block\'s last b
     && !a1.includes('This round had no blind code review'), 'the opening of a reviewed round says its blind review ran');
   // A clean risk audit drops the rounds it audited, so the next acceptance audits only the rounds after them.
   const cleanAudit = await run({
-    develop: LOW, quality: CLEAN,
+    develop: lowRisk, quality: CLEAN,
     acceptance: (label) => (/r1$/.test(label) ? ACC_FAIL : /r2$/.test(label) ? { ...ACC_FAIL, risk_misclassified: false } : ACC_PASS),
   }, ONE_BLOCK);
   const cleanA2 = flat(cleanAudit.prompt('acceptance block-a r2'));
@@ -462,7 +467,7 @@ section('acceptance audits the risk file of each round since the block\'s last b
     && d1.includes('Then run the command again until it prints ok.')
     && d1.includes("Return review_needed=false only when the command's last line reads `low risk: yes`, and true otherwise."),
   'CLASSIFY runs the risk tool on its own file until it prints ok, and returns review_needed from its last line');
-  ok(a3.includes(`SWEEP CHECK. When E:/r/runs/t/launch-2/risk-block-a-r3.md, the file of the latest round named above, exists, run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r3.md' --repo 'E:/repo' --snapshot ${DEV_OK.risk_snapshot} --base ${DEV_OK.risk_snapshot}\`.`)
+  ok(a3.includes(`SWEEP CHECK. When E:/r/runs/t/launch-2/risk-block-a-r3.md, the file of the latest round named above, exists, run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r3.md' --repo 'E:/repo' --snapshot ${roundTree(3)} --base ${roundTree(2)}\`.`)
     && a3.includes('Each line it prints that starts `error:` is a gap.')
     && a3.includes("Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name, value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line")
     && !a3.includes('The risk tool prints an `uncovered:` line')
@@ -508,7 +513,7 @@ section('acceptance audits the risk file of each round since the block\'s last b
     && String(accSchema.properties?.risk_misclassified?.description ?? '').includes(SWEEP_GAP),
   'the risk-gap kinds read the same in acceptance, the developer and the schema');
   const fixRun = await run({
-    develop: firstRound(fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), fixDev([{ issue_id: 'i-1', status: 'FIXED' }], { review_needed: false })),
+    develop: firstRound(fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), fixDev([{ issue_id: 'i-1', status: 'FIXED' }], { review_needed: false, risk_snapshot: roundTree(2) })),
     quality: CLEAN, acceptance: firstRound(FIX_GAP, FIX_PASS),
   }, FIX_ONE);
   const fa2 = flat(fixRun.prompt('acceptance fix-a r2'));
@@ -630,7 +635,7 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
 // No develop round follows the closing pass. A blind review follows it only when its changes owe one, and the
 // closing acceptance lands the block when no gap it finds is blocking, writing each gap it leaves to the backlog.
 {
-  const CLOSING_OK = { ...DEV_OK, review_needed: false, recorded_entries: [] };
+  const CLOSING_OK = { ...DEV_OK, review_needed: false, risk_snapshot: roundTree(2), recorded_entries: [] };
   const ONE_ROUND = { ...ONE_BLOCK, maxRounds: 1 };
   const develop = (closingReturn) => (label) => (label.startsWith('develop-closing') ? closingReturn : DEV_OK);
   const parkText = (r) => flat(r.prompt('park:block-a'));
@@ -3463,7 +3468,7 @@ section('every reviewer reads the diff by --stat, then file by file, and never r
     ok(!/`git -C E:\/repo diff`/.test(text), `${name}: no unconditional full git diff`);
   }
   // A range read of a parked branch or of a risk round's snapshots overflows like the entire diff, so each names --stat or one file.
-  const risk = await run({ develop: { ...DEV_OK, review_needed: false }, quality: CLEAN, acceptance: (label) => (/r[12]$/.test(label) ? ACC_FAIL : ACC_PASS) }, ONE_BLOCK);
+  const risk = await run({ develop: lowRisk, quality: CLEAN, acceptance: (label) => (/r[12]$/.test(label) ? ACC_FAIL : ACC_PASS) }, ONE_BLOCK);
   const rangeReads = [
     ['fix acceptance', fix.prompt(`acceptance ${FIX_ONE.plans[0].id}`), /git -C E:\/repo diff (?:--stat )?<branch>\^1 <branch>[^`,.]*/g],
     ['a risk round acceptance', risk.prompt('acceptance block-a r3'), /git -C E:\/repo diff (?:--stat )?<base> <snapshot>[^`,.]*/g]];
@@ -4218,7 +4223,7 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
   const FIX_NOUN = 'fix of a defect already in the accepted baseline';
   const loggedFixRule = (tag, id, mode) => `${tag} (this run's change policy): append ONE line to ${STATE}/DECISIONS.md for each ${FIX_NOUN} that you made, in any zone, without ${REQUIRED_BY[mode]} requiring it, and that no earlier round logged, naming its file:line, what changed and why: \`${tag} ${id}: <file:line> — <what changed> — <why>\``;
   const lastItems = (mode, tag, id, zones) => `${removedDefectItem(mode, tag, id, zones)}${tag === 'PROACTIVE' ? ` ${pulledRegressionItem(id)}` : ''} Every other such break or change is a regression.`;
-  const step4 = '4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no previously-accepted behavior was changed or broken, apart from a change that meets an item of the "Not a regression" list above.';
+  const step4 = (id) => `4. REGRESSION: compare the unstaged diff against the accepted baseline. ${baselineExport(id, 1)} Confirm that no previously-accepted behavior was changed or broken, apart from a change that meets an item of the "Not a regression" list above.`;
   const settled = (tag, policy) => `${STATE}/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per ${FIX_NOUN} that this run's ${policy} change policy let the developer make, a record. A ${tag} line is never skipped for its stated reason, since the regression rule below judges each one.`;
   const decisionsNext = (tag, policy) => `each entry in ${STATE}/DECISIONS.md if it exists, since each is a default the developer took, a plan amendment, or a ${FIX_NOUN} that the ${policy} change policy allowed. Show a ${tag} line only after you confirm the landed code still holds its change, since a later round or a park can undo it`;
 
@@ -4271,7 +4276,7 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
         `${where}: the removed-defect item excuses a ${tag}-logged fix of a defect only in unclaimed code and ${zones}`);
       ok(acc.includes('escalates it when only a change in other code closes it. Once'), `${where}: acceptance names other code as the escalation's limit`);
       ok(!acc.replace(DECISION_RULE, '').includes('refactor'), `${where}: acceptance excuses no refactor`);
-      ok(acc.includes(step4), `${where}: acceptance's regression step defers to the "Not a regression" list`);
+      ok(acc.includes(step4(id)), `${where}: acceptance's regression step exports the accepted baseline and defers to the "Not a regression" list`);
     }
   }
   for (const [policy, r] of [['focused', bus], ['proactive', proBus]]) {
@@ -4984,6 +4989,70 @@ section('the risk file is tied to the snapshot its developer returned');
   ok(flat(noBase.prompt('develop block-a r2')).includes(toolRun('block-a', 2, null))
     && flat(noBase.prompt('acceptance block-a r2')).includes(`--snapshot ${tree('b')}\``),
     'with no tree to diff from, the risk tool runs without --base');
+}
+
+section('acceptance audits no round that changed no file, and its regression step exports the accepted baseline');
+// A round whose snapshot equals its base holds no hunk to audit. A round whose snapshot or base the engine lacks stays audited.
+{
+  const tree = (c) => c.repeat(40);
+  const NO_RISK_AUDIT = "RISK AUDIT. Each round since the block's last blind review or last clean risk audit returned a snapshot equal to its base, so those rounds changed no file and no risk file needs an audit. TREE CHECK.";
+  const riskFiles = (...rounds) => `developer judged each change low risk: ${rounds.map((n) => `E:/r/runs/t/launch-2/risk-block-a-r${n}.md`).join(' ')} The first line`;
+  const byRound = { 1: tree('a'), 2: tree('a'), 3: tree('b') };
+  const middle = await run({
+    develop: (label) => {
+      const n = Number(/r(\d+)$/.exec(label)?.[1]);
+      return { ...DEV_OK, review_needed: n === 1, risk_snapshot: byRound[n] };
+    },
+    quality: CLEAN, acceptance: (label) => (/r[12]$/.test(label) ? ACC_FAIL : ACC_PASS),
+  }, ONE_BLOCK);
+  const [a2, a3] = [flat(middle.prompt('acceptance block-a r2')), flat(middle.prompt('acceptance block-a r3'))];
+  ok(a2.includes(`${NO_RISK_AUDIT} Before any change step 8 makes`) && a2.includes('Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review. Otherwise return risk_misclassified=false.')
+    && !a2.includes('SWEEP CHECK') && !a2.includes('RISK QUESTIONS') && !a2.includes('risk-block-a-r2.md'),
+    'when every round since the blind review changed no file, the audit keeps only its TREE CHECK and its risk_misclassified return');
+  ok(a3.includes(riskFiles(3)) && !a3.includes('round 2, base in') && a3.includes('round 3, base in E:/r/runs/t/launch-2/risk-block-a-r2.md, snapshot in E:/r/runs/t/launch-2/risk-block-a-r3.md'),
+    'of three rounds whose middle round changed no file, round 3 is audited, and round 2 only gives its base');
+  ok(a3.includes(`returned the tree id it wrote on its risk file's first line: round 2: ${tree('a')} round 3: ${tree('b')} Before`) && !a3.includes('round 1: '),
+    'the snapshot line of a round that changed no file renders only as the base of an audited round');
+  ok(a3.includes(`SWEEP CHECK. When E:/r/runs/t/launch-2/risk-block-a-r3.md, the file of the latest round named above, exists, run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r3.md' --repo 'E:/repo' --snapshot ${tree('b')} --base ${tree('a')}\`.`)
+    && a3.includes('RISK QUESTIONS - answer each one for a change:'),
+    'the SWEEP CHECK reads the latest audited round');
+  const lastSnapshots = { 1: tree('a'), 2: tree('b'), 3: tree('b') };
+  const lastUnchanged = await run({
+    develop: (label) => {
+      const n = Number(/r(\d+)$/.exec(label)?.[1]);
+      return { ...DEV_OK, review_needed: n === 1, risk_snapshot: lastSnapshots[n] };
+    },
+    quality: CLEAN, acceptance: (label) => (/r[12]$/.test(label) ? ACC_FAIL : ACC_PASS),
+  }, ONE_BLOCK);
+  const lastA3 = flat(lastUnchanged.prompt('acceptance block-a r3'));
+  ok(lastA3.includes(riskFiles(2)) && lastA3.includes(`SWEEP CHECK. When E:/r/runs/t/launch-2/risk-block-a-r2.md, the file of the latest round named above, exists, run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r2.md' --repo 'E:/repo' --snapshot ${tree('b')} --base ${tree('a')}\`.`)
+    && !lastA3.includes('risk-block-a-r3.md'),
+    'when the latest round changed no file, the SWEEP CHECK reads the latest round that stays in the audit');
+  // Round 1 may have changed files and returned no snapshot, so round 2 matching the index tree may be a revert.
+  const indexBase = await run({
+    develop: firstRound({ ...DEV_OK, risk_snapshot: '' }, { ...DEV_OK, review_needed: false, risk_snapshot: tree('d') }),
+    quality: CLEAN, acceptance: firstRound({ ...ACC_FAIL, index_tree: tree('d') }, ACC_PASS),
+  }, ONE_BLOCK);
+  const indexBaseA2 = flat(indexBase.prompt('acceptance block-a r2'));
+  ok(indexBaseA2.includes(riskFiles(2)) && !indexBaseA2.includes(NO_RISK_AUDIT),
+    'a later round whose snapshot equals the index tree stays audited when the round before returned no snapshot');
+  // With no snapshot and no base, the two missing ids must not read as equal.
+  const noSnapshot = await run({
+    develop: firstRound({ ...DEV_OK, risk_snapshot: '', baseline_index_tree: '' }, { ...DEV_OK, review_needed: false, risk_snapshot: '' }),
+    quality: CLEAN, acceptance: firstRound({ ...ACC_FAIL, index_tree: '' }, ACC_PASS),
+  }, ONE_BLOCK);
+  ok(flat(noSnapshot.prompt('acceptance block-a r2')).includes(riskFiles(2)), 'a round that returned no snapshot stays audited');
+  const noBase = await run({
+    develop: firstRound({ ...DEV_OK, risk_snapshot: '', baseline_index_tree: '' }, { ...DEV_OK, review_needed: false, risk_snapshot: tree('b') }),
+    quality: CLEAN, acceptance: firstRound({ ...ACC_FAIL, index_tree: '' }, ACC_PASS),
+  }, ONE_BLOCK);
+  const noBaseA2 = flat(noBase.prompt('acceptance block-a r2'));
+  ok(noBaseA2.includes(riskFiles(2)), 'a round whose base the engine does not hold stays audited');
+  // The index tree is the accepted baseline, so the regression step exports it, and with no tree it names no command.
+  ok(a2.includes(`4. REGRESSION: compare the unstaged diff against the accepted baseline. ${baselineExport('block-a', 2)} Confirm that no`),
+    'the regression step exports the index tree into acceptance\'s own scratch folder, tracked files only, and deletes it after the step');
+  ok(noBaseA2.includes('4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no') && !noBaseA2.includes('read-tree'),
+    'with no index tree the regression step names no export');
 }
 
 section('the closing acceptance confirms each backlog entry the closing pass listed');

@@ -62,8 +62,10 @@ const ACC_PASS = { plan_obtained: true, wrote_file: true, pass: true, staged: tr
 const ACC_FAIL = { plan_obtained: true, wrote_file: true, pass: false, staged: false, index_matched: true, index_tree: INDEX_TREE, earlier_reviews_read: 0, risk_misclassified: false, reachable: false, regression: false, evidence_recorded: true, gap_count: 2, backlog_entries: 0, backlog_blocks: [], pulled_checks: [] };
 const PARK_OK  = { saved: true, cleared: true, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true };
 const SWEEP_OK = { wrote_file: true, complete: true, gap_count: 0, suite_result: 'green' };
+// A round whose snapshot equals the round before's changed no file, and acceptance audits no such round.
+const CHANGED_SNAPSHOT = 'b2c3d4e5f60718293a4b5c6d7e8f9012345678a1';
 // A closing pass that made only low-risk fixes and recorded nothing.
-const CLOSING_OK = { ...DEV_OK, review_needed: false, recorded_entries: [] };
+const CLOSING_OK = { ...DEV_OK, review_needed: false, risk_snapshot: CHANGED_SNAPSHOT, recorded_entries: [] };
 
 // The fix frame's returns. Whether a round changed anything is DERIVED from results here, so the status
 // values below decide whether the round-1 no-changes terminal fires.
@@ -298,11 +300,12 @@ export default {
       name: 'a later round is judged low risk',
       when: 'the developer judges every change since the last blind review low risk',
       args: base,
-      respond: { ...GREEN_RUN, develop: firstRound(DEV_OK, { ...DEV_OK, review_needed: false }), quality: firstRound(FLAGGED, CLEAN) },
+      respond: { ...GREEN_RUN, develop: firstRound(DEV_OK, { ...DEV_OK, review_needed: false, risk_snapshot: CHANGED_SNAPSHOT }), quality: firstRound(FLAGGED, CLEAN) },
     },
     {
       // A carry round that changes no file runs no gate, and the engine carries the gate result of the round
-      // before it. Adds no node or edge.
+      // before it. Its acceptance audits no risk file, since no round since the blind review changed a file.
+      // Adds no node or edge.
       name: 'a round that changes no file carries the gate',
       when: 'acceptance finds gaps, and the next round returns not-run on the tree the round before it handed on',
       args: { ...base, plans: [BLOCKS[0]] },
