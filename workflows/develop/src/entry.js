@@ -1364,7 +1364,7 @@ counts as a gap.
 A line whose reason starts \`${LATER_REASON}\` names a file:line of code and declines a finding because
 ${LATER_CASES}.
 Check it against this block's text and this run's other blocks. When none of the three holds, the line
-declines nothing, so its finding counts as a gap.
+declines nothing, so its finding counts as a gap. When one holds, name that case in your file beside the line.
 A line whose reason starts \`ESCALATED:\` records a default routed to the user, and the hold applies to it:
 hold it unless its stated reason is false. The hold wins over this OVERRIDE, so a held escalation never
 fails acceptance. Name it in your file as held.`;

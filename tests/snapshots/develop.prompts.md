@@ -34,7 +34,7 @@ this file is stale.
 | acceptance | 14 | 2 | 19776 | a later round is judged low risk |
 | acceptance | 15 | 1 | 14906 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9909 | the developer declines a finding |
-| acceptance | 16 | 1 | 16609 | the developer declines a finding |
+| acceptance | 16 | 1 | 16670 | the developer declines a finding |
 | develop | 10 | 3 | 30666 | the gate never goes green |
 | develop-closing | 1 | 1 | 32240 | the gate never goes green |
 | quality | 3 | 1 | 9058 | the gate never goes green |
@@ -7661,7 +7661,7 @@ counts as a gap.
 A line whose reason starts `SKIPPED: LATER:` names a file:line of code and declines a finding because
 the plan prescribes the code, this block's text excludes it, or another block of this run owns it.
 Check it against this block's text and this run's other blocks. When none of the three holds, the line
-declines nothing, so its finding counts as a gap.
+declines nothing, so its finding counts as a gap. When one holds, name that case in your file beside the line.
 A line whose reason starts `ESCALATED:` records a default routed to the user, and the hold applies to it:
 hold it unless its stated reason is false. The hold wins over this OVERRIDE, so a held escalation never
 fails acceptance. Name it in your file as held.

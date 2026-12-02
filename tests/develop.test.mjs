@@ -5523,8 +5523,8 @@ section('a LATER decline rests on the plan, so the blind reviewer skips it and a
   ok(q.includes('A later stage checks each line whose reason starts `SKIPPED: LATER:`, so skip its finding without that check.'),
     'the blind reviewer skips a LATER line without checking its reason');
   for (const [mode, id, r] of FRAMES) {
-    ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: LATER:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Check it against this block's text and this run's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap."),
-      `${mode}: acceptance checks a LATER line against the block's text and the other blocks' code`);
+    ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: LATER:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Check it against this block's text and this run's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap. When one holds, name that case in your file beside the line."),
+      `${mode}: acceptance checks a LATER line against the block's text and the other blocks' code, and records the case that holds`);
   }
 }
 

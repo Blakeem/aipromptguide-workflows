@@ -727,7 +727,8 @@ The roles:
   and a reason the code contradicts or one that states no checked fact declines nothing, so its finding
   counts as a gap. A `SKIPPED: LATER:` line declines a finding only when the block's text prescribes
   the code it cites, or that code lies in code the block's text excludes or another block of this run
-  owns. Acceptance checks it against the block's text and the other blocks. An amendment in
+  owns. Acceptance checks it against the block's text and the other blocks. For each such line it
+  accepts, its review file, which the blind reviewer never reads, names the case that holds. An amendment in
   `AMENDED-<id>.md` is the developer's claim too. Acceptance reproduces its defect against the file:line
   and the clause it cites before the amendment excuses a criterion, and an amendment whose defect it
   cannot confirm leaves that criterion unmet. Acceptance may also override a line whose reason holds.
