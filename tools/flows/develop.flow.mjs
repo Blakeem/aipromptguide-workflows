@@ -301,6 +301,18 @@ export default {
       respond: { ...GREEN_RUN, develop: firstRound(DEV_OK, { ...DEV_OK, review_needed: false }), quality: firstRound(FLAGGED, CLEAN) },
     },
     {
+      // A carry round that changes no file runs no gate, and the engine carries the gate result of the round
+      // before it. Adds no node or edge.
+      name: 'a round that changes no file carries the gate',
+      when: 'acceptance finds gaps, and the next round returns not-run on the tree the round before it handed on',
+      args: { ...base, plans: [BLOCKS[0]] },
+      respond: {
+        ...GREEN_RUN,
+        develop: firstRound(DEV_OK, { ...DEV_OK, test_outcome: 'not-run', full_suite_outcome: 'not-run', review_needed: false }),
+        acceptance: firstRound(ACC_FAIL, ACC_PASS),
+      },
+    },
+    {
       // Puts the quality and acceptance prompts that read and judge the DISMISSED ledger in the prompt
       // snapshot, since DEV_OK leaves the ledger absent. Adds no node or edge.
       name: 'the developer declines a finding',

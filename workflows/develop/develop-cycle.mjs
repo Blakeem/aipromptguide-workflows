@@ -960,7 +960,7 @@ const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, closing, ro
       recorded_entries: { type: 'array', items: { type: 'string' }, description: 'the id of each backlog entry you listed for a finding or gap whose fix is not low risk, whether you appended it or the dedup found it already there ([] when none)' },
     } : {}),
     build_passed:      { type: 'boolean' },
-    test_outcome:      { type: 'string', enum: ['passed', 'failed', 'failed-expected', 'failed-unexpected', 'not-run'], description: 'passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed.' },
+    test_outcome:      { type: 'string', enum: ['passed', 'failed', 'failed-expected', 'failed-unexpected', 'not-run'], description: 'passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round\'s gate result.' },
     tests_run_count:   { type: 'integer', description: 'the count of tests, or of assertions for a runner that counts those, the runner REPORTS as executed for this block\'s run (0 = nothing ran = a FALSE green; -1 = N/A, e.g. manual/MCP verification). When you ran both this block\'s verification and the full test gate, report the count of this block\'s verification: its `test_selector:` run when the block has one, else the test gate.' },
     full_suite_outcome:{ type: 'string', enum: ['passed', 'failed', 'not-run', 'scoped-skip'], description: 'result of running the FULL test gate to confirm the EXISTING suite is not reddened. "scoped-skip" when this run is scoped to each block\'s own selector.' },
     verification_method:{ type: 'string', description: 'what was actually run to verify (e.g. "pytest -q", "phpunit --filter Bar", "curl localhost:3000/health"); note here if a configured MCP/tool was UNAVAILABLE in this environment' },
@@ -983,7 +983,8 @@ const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, closing, ro
 });
 
 // `lastFix` and `lastPulled` are the `[id, status]` pairs the developer last reported, which a later round starts from.
-const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null } = {}) => {
+// `carryFrom` is the round whose gate result a carry round keeps, or null.
+const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null } = {}) => {
   const closing = round === CLOSING_ROUND;
   // Identical in every frame — only the task lines in DEVELOP_FRAME switch on mode.
   // Commit mode also counts staged files, since acceptance's commit would carry them unreviewed.
@@ -1042,10 +1043,10 @@ as this block's text for the clause it quotes, unless a review of this block sho
    this block needs, including one an earlier block changed.`;
   const zones = `${POLICY_STANCE[CHANGE_POLICY]}\n${CODE_ZONES(p.mode)}\n${ZONE_ROUTING(p.mode)}`;
   const classifyBase = round === 1 ? STEP0_TREE : base;
-  return DEVELOP_FRAME[p.mode](p, round, { opening, ledgerNote, zones, staging, rework, lastFix, classifyBase });
+  return DEVELOP_FRAME[p.mode](p, round, { opening, ledgerNote, zones, staging, rework, lastFix, carryFrom, classifyBase });
 };
 
-const featureDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, classifyBase }) => `
+const featureDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, carryFrom, classifyBase }) => `
 You are the DEVELOPER. Implement ${blockRef(p)}. ${PROACTIVE ? `Build it ${PROACTIVE_BUILD} Match conventions;` : 'Build it minimally and surgically; match conventions;'}
 ${SCOPE_LINE.feature}.
 ${POLICY_LINE}
@@ -1057,7 +1058,7 @@ ${ledgerNote}
 ${zones}
 
 PROCEDURE: ${PHASES}.
-${PHASE_NOTES}
+${PHASE_NOTES(carryFrom)}
 1. ${PATTERN_STEP}
 2. BUILD: ${rework || `Implement the plan's steps. WIRE IT IN so the feature is actually reachable
    (registered/exported/routed/bound/flagged) — written-but-unreachable is NOT done. Author/extend tests
@@ -1074,7 +1075,7 @@ ${PHASE_NOTES}
 8. ${MATRIX(p, round)}
 Return ONLY the decision fields via the schema (no prose report).`;
 
-const sectionDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, classifyBase }) => {
+const sectionDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, carryFrom, classifyBase }) => {
   const gateExpectation = p.gate === 'red-baseline'
     ? 'red-baseline — AUTHOR this block\'s tests; they MUST FAIL because the code is not converted yet. Report test_outcome="failed-expected" once they run and fail for the RIGHT reason (asserting the not-yet-built target behavior), or "failed-unexpected" if they fail for a wrong reason (parse error, missing fixture).'
     : p.gate === 'build-only'
@@ -1093,7 +1094,7 @@ ${ledgerNote}
 ${zones}
 
 PROCEDURE: ${PHASES}.
-${PHASE_NOTES}
+${PHASE_NOTES(carryFrom)}
 1. ${PATTERN_STEP}
 2. BUILD: ${rework || `Implement this block's steps. WIRE IT IN so the change is actually reachable — convert
    EVERY call site / occurrence this block owns (registered/exported/routed/bound/flagged); a
@@ -1117,7 +1118,7 @@ Return ONLY the decision fields via the schema (no prose report).`;
 // Verify-first because entries come from a past snapshot. ACTIONABLE-only because the decision line is
 // set by the user's triage or by the backlog writers' decision rule. Every round reports each entry's
 // status, so a later round's BUILD keeps the entry rules beside its rework.
-const fixDevelopPrompt = ({ GATES, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, SCOPE_LINE, MATRIX, SUGGESTION_CHECK, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, reportedLines }, p, round, { opening, ledgerNote, zones, staging, rework, lastFix, classifyBase }) => `
+const fixDevelopPrompt = ({ GATES, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, SCOPE_LINE, MATRIX, SUGGESTION_CHECK, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, reportedLines }, p, round, { opening, ledgerNote, zones, staging, rework, lastFix, carryFrom, classifyBase }) => `
 You are the FIXER. Resolve the verified issues in ${blockRef(p)}. Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own \`- decision:\` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. ${TRIAGE_RULE} Change nothing on
@@ -1132,7 +1133,7 @@ ${ledgerNote}
 ${zones}
 
 PROCEDURE: VERIFY-FIRST, then ${PHASES}.
-${PHASE_NOTES}
+${PHASE_NOTES(carryFrom)}
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -2460,12 +2461,15 @@ const PATTERN_STEP = `PATTERNS: before you write code, find how the repo already
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.`;
 // A phase after BUILD changes code after BUILD's gate run, so the reported outcome must come from a later run.
 // One run after the last such phase, since a re-run in each phase repeats a slow suite.
-const PHASE_NOTES = `Each phase after BUILD, while it works, runs only a targeted test of the code it changes, such as one
+// A carry round (`carryFrom` set) starts on a tree whose gate the round before already satisfied.
+const PHASE_NOTES = (carryFrom) => `Each phase after BUILD, while it works, runs only a targeted test of the code it changes, such as one
 test file, when the repo has one, and never the gate. A phase with nothing to do for this round's changes is
 skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the round made no fix.
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
-code, BUILD's run is the one you report.
+code, BUILD's run is the one you report.${carryFrom === null ? '' : `
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round ${carryFrom}'s gate result when your CLASSIFY snapshot shows the tree unchanged.`}
 ${TOOLS_LINE}`;
 const HARDEN_STEP = `HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
@@ -3270,7 +3274,7 @@ for (const p of pending) {
   const pulled = pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine });
   const files = fileTracker();
   const absentFiles = () => ({ ...files.absent(), pulled: pulled.none() });
-  const lastReports = (round) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree) });
+  const lastReports = (round, carryFrom) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree), carryFrom });
   for (const b of p.blocks ?? [p]) startedBacklogFiles.add(backlogFile(b.id));
   // The round-1 fix terminal this block ended on: 'no-changes' or 'restore-failed' ('' = none). Neither
   // parks: the tree is clean, so park would have nothing to save.
@@ -3285,6 +3289,8 @@ for (const p of pending) {
   const unreviewedRounds = [];
   // Per round, the tree id its developer returned as risk_snapshot, or null, which acceptance reads as no risk file.
   const riskSnapshots = {};
+  // The latest round whose gate the engine counted as satisfied, by a run or by a carry, or null.
+  let satisfiedRound = null;
   // A round since the last blind review judged a change not low risk or returned no boolean judgment.
   let riskDue = false;
   // An acceptance verdict since the last blind review found a risk judgment wrong.
@@ -3315,18 +3321,21 @@ for (const p of pending) {
     closingDue = false;
     if (closing) rec.closingPass = true;
     else rec.rounds = round;
+    // A carry round starts on the tree its previous round handed on with a satisfied gate. This one value tells
+    // the developer it may skip the gate and lets the engine carry that result, so the two never disagree.
+    const carryFrom = !closing && satisfiedRound === round - 1 && riskSnapshots[satisfiedRound] ? satisfiedRound : null;
 
     // ---- DEVELOP -----------------------------------------------------------
     phase('Develop');
     // Two call sites, so the flow map draws the closing pass as a node of its own.
     let dev;
     if (!closing) {
-      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round)), roleOpts('develop', {
+      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round, carryFrom)), roleOpts('develop', {
         model: devModel, effort: devEffort, schema: developSchema(p.mode, false, round === 1), phase: 'Develop', label: `develop ${p.id} r${round}`,
       }));
     } else {
       logLine(`  ↻ ${p.id}: round ${MAX_ROUNDS} ended without a passed acceptance → closing pass (r${round}), with no develop round after it`);
-      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round)), roleOpts('develop', {
+      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round, carryFrom)), roleOpts('develop', {
         model: devModel, effort: devEffort, schema: developSchema(p.mode, true, false), phase: 'Develop', label: `develop-closing ${p.id}`,
       }));
     }
@@ -3503,8 +3512,13 @@ for (const p of pending) {
       else if (closingRecorded.length) logLine(`  ⓘ ${p.id}: the closing pass listed ${closingRecorded.join(', ')}, each a fix that needs a blind review`);
     }
 
+    // A tree that matches the snapshot the satisfied round handed on is the tree that gate already proved.
+    const carried = carryFrom !== null && dev.test_outcome === 'not-run' && riskSnapshots[round] === riskSnapshots[carryFrom];
+    if (carried) logLine(`  ⓘ ${p.id} r${round}: the developer ran no gate on the tree round ${carryFrom} handed on → round ${carryFrom}'s gate result carries`);
+    const gateSatisfied = carried || gateOk(p.gate, dev);
+    if (gateSatisfied) satisfiedRound = round;
     // The closing pass has no round left to re-run a red gate, so acceptance judges it as a gap.
-    if (!closing && !gateOk(p.gate, dev)) {
+    if (!closing && !gateSatisfied) {
       // Retain reviewPath: a still-open review, such as a quality CONTEST, must keep being addressed. At
       // the budget the engine holds the only copy of why the gate was red, so log it.
       if (round >= MAX_ROUNDS) {

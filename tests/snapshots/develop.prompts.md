@@ -16,61 +16,62 @@ this file is stale.
 | acceptance | 3 | 3 | 14547 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
 | acceptance | 4 | 3 | 15985 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 33660 | quality flags the first round |
+| develop | 4 | 3 | 33857 | quality flags the first round |
 | acceptance | 5 | 1 | 14478 | quality flags the first round |
-| develop | 5 | 3 | 34030 | quality flags the first round |
+| develop | 5 | 3 | 34227 | quality flags the first round |
 | acceptance | 6 | 2 | 14666 | quality flags the first round |
-| develop | 6 | 3 | 33656 | acceptance finds gaps, then passes |
+| develop | 6 | 3 | 33853 | acceptance finds gaps, then passes |
 | acceptance | 7 | 1 | 14476 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 34026 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 34223 | acceptance finds gaps, then passes |
 | acceptance | 8 | 2 | 14664 | acceptance finds gaps, then passes |
 | acceptance | 9 | 1 | 15289 | a later round reads the amendments |
-| develop | 8 | 3 | 34047 | a later round reads the amendments |
+| develop | 8 | 3 | 34244 | a later round reads the amendments |
 | acceptance | 10 | 1 | 15295 | a later round reads the amendments |
 | acceptance | 11 | 1 | 19309 | a later round is judged low risk |
 | acceptance | 12 | 2 | 19497 | a later round is judged low risk |
+| acceptance | 13 | 1 | 19307 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9921 | the developer declines a finding |
-| acceptance | 13 | 1 | 16338 | the developer declines a finding |
+| acceptance | 14 | 1 | 16338 | the developer declines a finding |
 | develop | 9 | 3 | 32279 | the gate never goes green |
 | develop-closing | 1 | 1 | 33914 | the gate never goes green |
 | quality | 3 | 1 | 9034 | the gate never goes green |
-| acceptance | 14 | 4 | 17704 | the gate never goes green |
+| acceptance | 15 | 4 | 17704 | the gate never goes green |
 | park | 1 | 1 | 10901 | the gate never goes green |
 | develop | 10 | 3 | 32704 | the gate never goes green |
 | develop-closing | 2 | 1 | 34284 | the gate never goes green |
-| acceptance | 15 | 5 | 17892 | the gate never goes green |
-| acceptance | 16 | 1 | 14540 | a parked block, and the run carries on |
-| acceptance | 17 | 1 | 14604 | a parked block, and the run carries on |
-| acceptance | 18 | 1 | 14668 | a parked block, and the run carries on |
+| acceptance | 16 | 5 | 17892 | the gate never goes green |
+| acceptance | 17 | 1 | 14540 | a parked block, and the run carries on |
+| acceptance | 18 | 1 | 14604 | a parked block, and the run carries on |
+| acceptance | 19 | 1 | 14668 | a parked block, and the run carries on |
 | develop-closing | 3 | 1 | 35126 | a parked block, and the run carries on |
-| acceptance | 19 | 4 | 22771 | a parked block, and the run carries on |
+| acceptance | 20 | 4 | 22771 | a parked block, and the run carries on |
 | develop | 11 | 1 | 35200 | an ordered run stops at a parked block |
-| acceptance | 20 | 1 | 14464 | an ordered run stops at a parked block |
-| develop | 12 | 3 | 33638 | an ordered run stops at a parked block |
-| acceptance | 21 | 1 | 14470 | an ordered run stops at a parked block |
-| acceptance | 22 | 1 | 14534 | an ordered run stops at a parked block |
-| acceptance | 23 | 1 | 14598 | an ordered run stops at a parked block |
-| acceptance | 24 | 1 | 14662 | an ordered run stops at a parked block |
+| acceptance | 21 | 1 | 14464 | an ordered run stops at a parked block |
+| develop | 12 | 3 | 33835 | an ordered run stops at a parked block |
+| acceptance | 22 | 1 | 14470 | an ordered run stops at a parked block |
+| acceptance | 23 | 1 | 14534 | an ordered run stops at a parked block |
+| acceptance | 24 | 1 | 14598 | an ordered run stops at a parked block |
+| acceptance | 25 | 1 | 14662 | an ordered run stops at a parked block |
 | develop-closing | 4 | 1 | 35108 | an ordered run stops at a parked block |
-| acceptance | 25 | 4 | 22765 | an ordered run stops at a parked block |
+| acceptance | 26 | 4 | 22765 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10913 | an ordered run stops at a parked block |
 | develop | 13 | 4 | 44817 | a fix block closes its issues |
-| acceptance | 26 | 6 | 23419 | a fix block closes its issues |
+| acceptance | 27 | 6 | 23419 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
 | develop | 14 | 5 | 48309 | a fix block closes its issues under the proactive policy |
-| acceptance | 27 | 7 | 23703 | a fix block closes its issues under the proactive policy |
+| acceptance | 28 | 7 | 23703 | a fix block closes its issues under the proactive policy |
 | develop | 15 | 4 | 38454 | a fix block that continues no park closes its issues |
-| acceptance | 28 | 6 | 20475 | a fix block that continues no park closes its issues |
+| acceptance | 29 | 6 | 20475 | a fix block that continues no park closes its issues |
 | develop | 16 | 5 | 44972 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 29 | 7 | 24019 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 30 | 7 | 20759 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 31 | 7 | 24958 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 17 | 6 | 38545 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 32 | 7 | 24766 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 30 | 7 | 24019 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 31 | 7 | 20759 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 32 | 7 | 24958 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 17 | 6 | 38742 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 33 | 7 | 24766 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 18 | 4 | 45213 | a pass of two fix blocks closes its issues |
-| acceptance | 33 | 6 | 23711 | a pass of two fix blocks closes its issues |
+| acceptance | 34 | 6 | 23711 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
-| acceptance | 34 | 6 | 23418 | every issue is already fixed |
+| acceptance | 35 | 6 | 23418 | every issue is already fixed |
 | develop | 19 | 4 | 44799 | an ordered run stops on a fix block that closes nothing |
 | park | 3 | 1 | 11209 | passed with a regression, not staged |
 | park | 4 | 1 | 10646 | acceptance stages a rejected block |
@@ -85,26 +86,26 @@ this file is stale.
 | park | 13 | 1 | 10980 | the acceptance verifier dies |
 | park | 14 | 1 | 10744 | developer escalates |
 | park | 15 | 1 | 10734 | developer escalates in an ordered run |
-| acceptance | 35 | 6 | 25872 | log line cap before the sweep |
-| acceptance | 36 | 4 | 22515 | a closing acceptance lands the block |
+| acceptance | 36 | 6 | 25872 | log line cap before the sweep |
+| acceptance | 37 | 4 | 22515 | a closing acceptance lands the block |
 | develop-closing | 5 | 1 | 35496 | a closing acceptance lands the block |
-| acceptance | 37 | 5 | 22703 | a closing acceptance lands the block |
+| acceptance | 38 | 5 | 22703 | a closing acceptance lands the block |
 | develop-closing | 6 | 1 | 35517 | a closing pass reads the amendments |
-| acceptance | 38 | 4 | 23334 | a closing pass reads the amendments |
-| acceptance | 39 | 4 | 17776 | a closing pass gets a blind review |
-| acceptance | 40 | 5 | 17964 | a closing pass gets a blind review |
-| acceptance | 41 | 4 | 22808 | a closing acceptance finds a blocking gap |
+| acceptance | 39 | 4 | 23334 | a closing pass reads the amendments |
+| acceptance | 40 | 4 | 17776 | a closing pass gets a blind review |
+| acceptance | 41 | 5 | 17964 | a closing pass gets a blind review |
+| acceptance | 42 | 4 | 22808 | a closing acceptance finds a blocking gap |
 | park | 16 | 1 | 11051 | a closing acceptance finds a blocking gap |
-| acceptance | 42 | 5 | 22996 | a closing acceptance finds a blocking gap |
+| acceptance | 43 | 5 | 22996 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 11051 | a closing acceptance finds a blocking gap |
 | develop | 20 | 7 | 35389 | every block commits first time |
 | quality | 4 | 1 | 8980 | every block commits first time |
-| acceptance | 43 | 8 | 16124 | every block commits first time |
+| acceptance | 44 | 8 | 16124 | every block commits first time |
 | develop | 21 | 7 | 35814 | every block commits first time |
-| acceptance | 44 | 9 | 16312 | every block commits first time |
+| acceptance | 45 | 9 | 16312 | every block commits first time |
 | final-sweep | 5 | 1 | 5783 | every block commits first time |
 | develop | 22 | 8 | 45019 | a fix block commits |
-| acceptance | 45 | 10 | 25290 | a fix block commits |
+| acceptance | 46 | 10 | 25290 | a fix block commits |
 | final-sweep | 6 | 1 | 5690 | a fix block commits |
 | park | 18 | 1 | 10652 | acceptance commits a rejected block |
 
@@ -496,7 +497,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -1289,7 +1290,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -2077,7 +2078,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -2744,6 +2745,8 @@ skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the r
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
@@ -3031,7 +3034,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -3354,6 +3357,8 @@ skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the r
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
@@ -3644,7 +3649,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -3968,6 +3973,8 @@ skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the r
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
@@ -4255,7 +4262,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -4578,6 +4585,8 @@ skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the r
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
@@ -4868,7 +4877,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -5408,6 +5417,8 @@ skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the r
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
@@ -5695,7 +5706,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -6446,6 +6457,246 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
+## acceptance · variant 13 · schema 1
+
+`acceptance block-a r2` in "a round that changes no file carries the gate"
+
+~~~~text
+
+You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
+This round had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit
+low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
+target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. The full plan file is at
+E:/flow/plans/bus.md if you need a neighbouring block for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
+TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
+CONVENTIONS (match these): (none supplied — infer from the surrounding code)
+GATES (the commands that define "it works"):
+  build: npm run build
+  test:  npm test
+BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
+need. Prefer targeted grep over broad reads. Do not restate large files back.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
+Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+BLOCK: block-a   (mode: feature, gate: green)
+This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
+Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+
+Before reviewing, READ these if they exist. They hold the settled decisions:
+  • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
+  • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+    this run's focused change policy let the developer make, a record. A
+    FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
+A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
+Skip anything listed there FOR THE STATED REASON. Review the CURRENT
+diff FRESH, catching new or nearby issues. Read prior review files at your
+EARLIER FINDINGS step below. At the WRITE step, Read the file it names if it exists, so the Write tool
+accepts the overwrite, then replace its entire content.
+
+AMENDMENTS: E:/flow/runs/flow/AMENDED-block-a.md does not exist, so no amendment excuses a criterion.
+
+EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
+satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
+CODE ZONES - every piece of code lies in one of three zones:
+  - Task code: the code this block's required changes add or change.
+    Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
+  - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
+    its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
+    that describe it, apart from code this block's text excludes or another block of the plan owns.
+  - Other code: everything else.
+A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
+input, a third-party one included, that this cycle's work breaks or changes without
+a criterion of this block requiring it. A change counts as required only when a criterion of this block names that change.
+A break that a prescribed construction causes, which a criterion of this block does not name, is not required,
+so it is a regression. Not a regression:
+  - a test the gate step's suite rule allows to be red.
+  - a line number that another file cites, since every edit moves lines.
+  - a removed defect: a change that closes a finding an earlier review of this block named, the same
+    defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
+    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    confirm from the code that the baseline behavior it removes was itself that defect, that the change
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of the plan owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
+this block's own text prescribes the construction that causes it, and even when you judge the path
+rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
+developer fixes it, with an amendment when this block's own text prescribes it, or escalates it
+when only a change in other code closes it.
+Drop any other concern silently. Your file holds no notes, observations or non-blocking section.
+
+SCOPE — this cycle's work is the UNSTAGED diff plus new files:
+  Read the diff in this order, and never run the entire `git diff` at once:
+  1. `git -C E:/repo diff --stat`.
+  2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
+  Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
+  `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
+
+PROCEDURE:
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
+   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
+   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
+   locator in your review file. A criterion asserted without one is not met.
+2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
+   fresh:
+     E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
+   For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
+   REGRESSION step below, and a grep finds no
+   sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
+   after the verdict that names it and before any later acceptance. A blind review that came back clean
+   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
+   routed/bound/flagged and reachable from real entry points (grep to prove it).
+4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
+   previously-accepted behavior was changed or broken, apart from a change that meets an item of the
+   "Not a regression" list above.
+5. Run the FULL gates (GATES above) once and record the real outcome.
+   Re-run the verification method the block names to confirm the feature behaves as specified. When the
+   block names none, that method is the gate and the tests the block adds or changes.
+   The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
+   and return pass=false.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
+6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
+   developer judged each change low risk:
+     E:/flow/runs/flow/launch-1/risk-block-a-r2.md
+   The first line of each risk file is `Snapshot: <tree id>`, a snapshot of the working tree after
+   that round. Git holds one cumulative unstaged diff, so a round's own hunks are the diff between its
+   snapshot and its base, which these commands show. <snapshot> and <base> are the tree ids on the
+   first lines of the files named beside each command:
+     round 2, base in E:/flow/runs/flow/launch-1/risk-block-a-r1.md, snapshot in E:/flow/runs/flow/launch-1/risk-block-a-r2.md:
+       git -C E:/repo diff --stat <base> <snapshot>, then git -C E:/repo diff <base> <snapshot> -- <file> for each file it lists, one file per command
+   Each round's developer returned the tree id it wrote on its risk file's first line:
+     round 1: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+     round 2: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+   Before you use a file named above, confirm its `Snapshot:` line equals the tree id its round
+   returned. A file whose line differs, or whose round returned none, counts as a missing file.
+   SWEEP CHECK. When E:/flow/runs/flow/launch-1/risk-block-a-r2.md, the file of the latest round named above, exists, run
+   `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool checks the file's
+   format and its Snapshot: line, and reruns each search of its `## Sweep` section in the working tree, in
+   its plain and source-escaped forms. Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name,
+   value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line for a name that round removed or renamed is a gap, and one for a name it only stopped using is no gap. A scope may hold an exclude pathspec, such as `. :!<path>`, that leaves out a generated file a command the gates or the conventions name proves matches its source. Such an exclusion is no gap once the risk file names that command and the command passes when you run it, and an exclusion of any other file is a gap. Also search each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps, whatever its line names. Read against the change each hit marked `unaffected`, each hit the
+   tool prints as `left out:` and each hit that search finds that the line leaves out. A changed name or phrase with no line, and a hit marked `unaffected` that disagrees with the change, are each a gap. A hit the line leaves out is a gap only when it needs a change the diff did not make or disagrees with the change. Name each left-out hit you judge unaffected, with its reason, in the risk-audit result of your review file, and count it as no gap. A round whose hunks add a member to a set that other text lists, such as a field of an agent's return schema, needs a search for an existing member of the set, and a text a rerun of that search finds and the line leaves out is judged as any left-out hit is. A round whose file reads "No changes." has no section and no gap here. A `## Sweep` heading with no search under it is no gap only when the tool prints no `error:` line for it and no name or phrase the round's hunks change has a line outside them that holds it.
+   Read each risk file, and check each answer it gives against the hunks of its own round under the RISK
+   QUESTIONS below. A missing file, a missing `Snapshot:` first line in an audited round's file or in
+   the base file named beside its command, a change it does not judge low risk, and an answer the hunks
+   contradict are each a gap.
+   TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
+   (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
+     cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo add -A
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo write-tree
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
+   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
+   is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
+   that developer handed on, which is a gap.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Otherwise return risk_misclassified=false.
+RISK QUESTIONS - answer each one for a change:
+  - Systems: does the change need edits in more than one system to stay consistent?
+  - Paths: does it add or change many branches, loops, error paths or state transitions?
+  - Critical code: does it touch data writes, deletion, security, concurrency, a public contract, or code
+    whose behavior is hard to follow?
+  - Assumptions: does it rest on a judgment call or an assumption that an input, a platform or a caller
+    could falsify?
+Each answer cites its evidence, such as a file:line or a count of the branches or systems the change adds
+or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
+7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
+   numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
+   regression result, the gate output, the risk-audit result, and each gap (title + file:line + a fix direction you checked against the code it would change) —
+   or "All criteria met; every earlier finding closed or declined; reachable; no regression; risk audit
+   clean."
+8. DECIDE. INDEX CHECK, before any `git add`: run `git -C E:/repo write-tree`. It must print c0ffee0000000000000000000000000000000001, the tree id this run last recorded for the index. When it
+   prints another id, the index holds work no acceptance staged, which no reviewer read: stage nothing,
+   write both ids in your file, and return index_matched=false and pass=false. Otherwise return index_matched=true. Return index_tree as the tree id `git -C E:/repo write-tree` prints once you
+   finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
+   • All criteria met, reachable, gate satisfied, every earlier finding closed or declined, risk audit
+     clean, no regression → `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit);
+     return pass=true, staged=true.
+   • LEGITIMATE NO-OP: if this block genuinely requires NO code change because the accepted baseline
+     already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
+     (nothing to add). Say so in your file.
+   • Otherwise → return pass=false (do NOT stage); the gaps you wrote drive the next develop round.
+Return wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md this round.
+Do NOT modify source code. Any command that writes nothing in the repo, such as a tool's check mode, is allowed. Return ONLY the decision fields via the schema.
+~~~~
+
+~~~~json
+{
+  "type": "object",
+  "required": [
+    "plan_obtained",
+    "wrote_file",
+    "pass",
+    "staged",
+    "earlier_reviews_read",
+    "risk_misclassified",
+    "reachable",
+    "evidence_recorded",
+    "index_matched",
+    "index_tree"
+  ],
+  "properties": {
+    "index_matched": {
+      "type": "boolean",
+      "description": "false when your INDEX CHECK found the index tree differs from the id your prompt names, else true"
+    },
+    "index_tree": {
+      "type": "string",
+      "description": "the tree id `git write-tree` printed once you finished DECIDE: after your `git add` when you staged, else the id your INDEX CHECK printed"
+    },
+    "plan_obtained": {
+      "type": "boolean",
+      "description": "true if you HAVE the block text you judge against: the plan-block command exited 0 and printed it. A failed command means FALSE. FALSE halts the run."
+    },
+    "wrote_file": {
+      "type": "boolean",
+      "description": "true ONLY if you wrote your review file this round"
+    },
+    "pass": {
+      "type": "boolean",
+      "description": "true if every acceptance criterion is met, the feature is reachable, gates are green, every earlier finding is closed or declined, the risk audit is clean, and nothing regressed"
+    },
+    "staged": {
+      "type": "boolean",
+      "description": "true if you ran `git add` on this block's files, or on a LEGITIMATE NO-OP pass whose diff is empty (only on pass; NEVER commit)"
+    },
+    "earlier_reviews_read": {
+      "type": "integer",
+      "description": "how many of the earlier review files your prompt lists you read in full (0 when it lists none)"
+    },
+    "risk_misclassified": {
+      "type": "boolean",
+      "description": "true if your RISK AUDIT found a risk file or its Snapshot line missing, a change it judges not low risk, an answer the hunks of its round contradict, a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or a TREE CHECK path that changed after the snapshot your prompt names"
+    },
+    "reachable": {
+      "type": "boolean",
+      "description": "the feature is actually wired in / reachable from the app entry points"
+    },
+    "evidence_recorded": {
+      "type": "boolean",
+      "description": "true ONLY if EVERY met criterion carries a locator (file:line / test name / command output) written in the review file"
+    },
+    "regression": {
+      "type": "boolean",
+      "description": "true if the unstaged diff regressed previously-staged/accepted behavior"
+    },
+    "gap_count": {
+      "type": "integer",
+      "description": "number of unmet criteria / gaps written to the review file (0 on pass)"
+    },
+    "suite_result": {
+      "type": "string",
+      "description": "observed outcome of running the FULL gates"
+    }
+  }
+}
+~~~~
+
 ## quality · variant 2 · schema 1
 
 `quality block-a r1` in "the developer declines a finding"
@@ -6593,7 +6844,7 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 }
 ~~~~
 
-## acceptance · variant 13 · schema 1
+## acceptance · variant 14 · schema 1
 
 `acceptance block-a r1` in "the developer declines a finding"
 
@@ -7166,7 +7417,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -7589,7 +7840,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -7782,7 +8033,7 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 }
 ~~~~
 
-## acceptance · variant 14 · schema 4
+## acceptance · variant 15 · schema 4
 
 `acceptance block-a r6` in "the gate never goes green"
 
@@ -8493,7 +8744,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -8920,7 +9171,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -8975,7 +9226,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 15 · schema 5
+## acceptance · variant 16 · schema 5
 
 `acceptance block-b r6` in "the gate never goes green"
 
@@ -9213,7 +9464,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 16 · schema 1
+## acceptance · variant 17 · schema 1
 
 `acceptance block-a r3` in "a parked block, and the run carries on"
 
@@ -9422,7 +9673,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 17 · schema 1
+## acceptance · variant 18 · schema 1
 
 `acceptance block-a r4` in "a parked block, and the run carries on"
 
@@ -9632,7 +9883,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 18 · schema 1
+## acceptance · variant 19 · schema 1
 
 `acceptance block-a r5` in "a parked block, and the run carries on"
 
@@ -10212,7 +10463,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -10267,7 +10518,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 19 · schema 4
+## acceptance · variant 20 · schema 4
 
 `acceptance block-a r6` in "a parked block, and the run carries on"
 
@@ -10927,7 +11178,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -10982,7 +11233,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 20 · schema 1
+## acceptance · variant 21 · schema 1
 
 `acceptance block-a r1` in "an ordered run stops at a parked block"
 
@@ -11249,6 +11500,8 @@ skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the r
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
@@ -11536,7 +11789,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -11591,7 +11844,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 21 · schema 1
+## acceptance · variant 22 · schema 1
 
 `acceptance block-a r2` in "an ordered run stops at a parked block"
 
@@ -11799,7 +12052,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 22 · schema 1
+## acceptance · variant 23 · schema 1
 
 `acceptance block-a r3` in "an ordered run stops at a parked block"
 
@@ -12008,7 +12261,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 23 · schema 1
+## acceptance · variant 24 · schema 1
 
 `acceptance block-a r4` in "an ordered run stops at a parked block"
 
@@ -12218,7 +12471,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 24 · schema 1
+## acceptance · variant 25 · schema 1
 
 `acceptance block-a r5` in "an ordered run stops at a parked block"
 
@@ -12798,7 +13051,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -12853,7 +13106,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 25 · schema 4
+## acceptance · variant 26 · schema 4
 
 `acceptance block-a r6` in "an ordered run stops at a parked block"
 
@@ -13733,7 +13986,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -13796,7 +14049,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 26 · schema 6
+## acceptance · variant 27 · schema 6
 
 `acceptance block-c r1` in "a fix block closes its issues"
 
@@ -14717,7 +14970,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -14780,7 +15033,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 27 · schema 7
+## acceptance · variant 28 · schema 7
 
 `acceptance block-c r1` in "a fix block closes its issues under the proactive policy"
 
@@ -15540,7 +15793,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -15603,7 +15856,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 28 · schema 6
+## acceptance · variant 29 · schema 6
 
 `acceptance block-c r1` in "a fix block that continues no park closes its issues"
 
@@ -16391,7 +16644,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -16454,7 +16707,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 29 · schema 7
+## acceptance · variant 30 · schema 7
 
 `acceptance block-c r1` in "a proactive fix block that continues no park closes its issues and a pulled entry"
 
@@ -16785,7 +17038,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 30 · schema 7
+## acceptance · variant 31 · schema 7
 
 `acceptance block-c r1` in "a proactive fix block that continues no park and pulled nothing closes its issues"
 
@@ -17088,7 +17341,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 31 · schema 7
+## acceptance · variant 32 · schema 7
 
 `acceptance block-c r1` in "a proactive fix block starts round 2 from the statuses it last reported"
 
@@ -17495,6 +17748,8 @@ skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the r
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
@@ -17863,7 +18118,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -17918,7 +18173,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 32 · schema 7
+## acceptance · variant 33 · schema 7
 
 `acceptance block-c r2` in "a proactive fix block starts round 2 from the statuses it last reported"
 
@@ -18744,7 +18999,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -18807,7 +19062,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 33 · schema 6
+## acceptance · variant 34 · schema 6
 
 `acceptance block-c-plus-1 r1` in "a pass of two fix blocks closes its issues"
 
@@ -19193,7 +19448,7 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 }
 ~~~~
 
-## acceptance · variant 34 · schema 6
+## acceptance · variant 35 · schema 6
 
 `acceptance block-c r1` in "every issue is already fixed"
 
@@ -19979,7 +20234,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -21683,7 +21938,7 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 }
 ~~~~
 
-## acceptance · variant 35 · schema 6
+## acceptance · variant 36 · schema 6
 
 `acceptance block-c r1` in "log line cap before the sweep"
 
@@ -22184,7 +22439,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 36 · schema 4
+## acceptance · variant 37 · schema 4
 
 `acceptance block-a r2` in "a closing acceptance lands the block"
 
@@ -22825,7 +23080,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -22880,7 +23135,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 37 · schema 5
+## acceptance · variant 38 · schema 5
 
 `acceptance block-b r2` in "a closing acceptance lands the block"
 
@@ -23521,7 +23776,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -23576,7 +23831,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 38 · schema 4
+## acceptance · variant 39 · schema 4
 
 `acceptance block-a r2` in "a closing pass reads the amendments"
 
@@ -23850,7 +24105,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 39 · schema 4
+## acceptance · variant 40 · schema 4
 
 `acceptance block-a r2` in "a closing pass gets a blind review"
 
@@ -24087,7 +24342,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 40 · schema 5
+## acceptance · variant 41 · schema 5
 
 `acceptance block-b r2` in "a closing pass gets a blind review"
 
@@ -24326,7 +24581,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 41 · schema 4
+## acceptance · variant 42 · schema 4
 
 `acceptance block-a r2` in "a closing acceptance finds a blocking gap"
 
@@ -24723,7 +24978,7 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 }
 ~~~~
 
-## acceptance · variant 42 · schema 5
+## acceptance · variant 43 · schema 5
 
 `acceptance block-b r2` in "a closing acceptance finds a blocking gap"
 
@@ -25516,7 +25771,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -25709,7 +25964,7 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 }
 ~~~~
 
-## acceptance · variant 43 · schema 8
+## acceptance · variant 44 · schema 8
 
 `acceptance block-a r1` in "every block commits first time"
 
@@ -26352,7 +26607,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -26407,7 +26662,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 44 · schema 9
+## acceptance · variant 45 · schema 9
 
 `acceptance block-b r1` in "every block commits first time"
 
@@ -27223,7 +27478,7 @@ Return ONLY the decision fields via the schema (no prose report).
         "failed-unexpected",
         "not-run"
       ],
-      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed."
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
     },
     "tests_run_count": {
       "type": "integer",
@@ -27286,7 +27541,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 45 · schema 10
+## acceptance · variant 46 · schema 10
 
 `acceptance block-c r1` in "a fix block commits"
 

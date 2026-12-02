@@ -65,7 +65,7 @@ export const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, clos
       recorded_entries: { type: 'array', items: { type: 'string' }, description: 'the id of each backlog entry you listed for a finding or gap whose fix is not low risk, whether you appended it or the dedup found it already there ([] when none)' },
     } : {}),
     build_passed:      { type: 'boolean' },
-    test_outcome:      { type: 'string', enum: ['passed', 'failed', 'failed-expected', 'failed-unexpected', 'not-run'], description: 'passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed.' },
+    test_outcome:      { type: 'string', enum: ['passed', 'failed', 'failed-expected', 'failed-unexpected', 'not-run'], description: 'passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round\'s gate result.' },
     tests_run_count:   { type: 'integer', description: 'the count of tests, or of assertions for a runner that counts those, the runner REPORTS as executed for this block\'s run (0 = nothing ran = a FALSE green; -1 = N/A, e.g. manual/MCP verification). When you ran both this block\'s verification and the full test gate, report the count of this block\'s verification: its `test_selector:` run when the block has one, else the test gate.' },
     full_suite_outcome:{ type: 'string', enum: ['passed', 'failed', 'not-run', 'scoped-skip'], description: 'result of running the FULL test gate to confirm the EXISTING suite is not reddened. "scoped-skip" when this run is scoped to each block\'s own selector.' },
     verification_method:{ type: 'string', description: 'what was actually run to verify (e.g. "pytest -q", "phpunit --filter Bar", "curl localhost:3000/health"); note here if a configured MCP/tool was UNAVAILABLE in this environment' },
@@ -88,7 +88,8 @@ export const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, clos
 });
 
 // `lastFix` and `lastPulled` are the `[id, status]` pairs the developer last reported, which a later round starts from.
-export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null } = {}) => {
+// `carryFrom` is the round whose gate result a carry round keeps, or null.
+export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null } = {}) => {
   const closing = round === CLOSING_ROUND;
   // Identical in every frame — only the task lines in DEVELOP_FRAME switch on mode.
   // Commit mode also counts staged files, since acceptance's commit would carry them unreviewed.
@@ -147,10 +148,10 @@ as this block's text for the clause it quotes, unless a review of this block sho
    this block needs, including one an earlier block changed.`;
   const zones = `${POLICY_STANCE[CHANGE_POLICY]}\n${CODE_ZONES(p.mode)}\n${ZONE_ROUTING(p.mode)}`;
   const classifyBase = round === 1 ? STEP0_TREE : base;
-  return DEVELOP_FRAME[p.mode](p, round, { opening, ledgerNote, zones, staging, rework, lastFix, classifyBase });
+  return DEVELOP_FRAME[p.mode](p, round, { opening, ledgerNote, zones, staging, rework, lastFix, carryFrom, classifyBase });
 };
 
-export const featureDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, classifyBase }) => `
+export const featureDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, carryFrom, classifyBase }) => `
 You are the DEVELOPER. Implement ${blockRef(p)}. ${PROACTIVE ? `Build it ${PROACTIVE_BUILD} Match conventions;` : 'Build it minimally and surgically; match conventions;'}
 ${SCOPE_LINE.feature}.
 ${POLICY_LINE}
@@ -162,7 +163,7 @@ ${ledgerNote}
 ${zones}
 
 PROCEDURE: ${PHASES}.
-${PHASE_NOTES}
+${PHASE_NOTES(carryFrom)}
 1. ${PATTERN_STEP}
 2. BUILD: ${rework || `Implement the plan's steps. WIRE IT IN so the feature is actually reachable
    (registered/exported/routed/bound/flagged) — written-but-unreachable is NOT done. Author/extend tests
@@ -179,7 +180,7 @@ ${PHASE_NOTES}
 8. ${MATRIX(p, round)}
 Return ONLY the decision fields via the schema (no prose report).`;
 
-export const sectionDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, classifyBase }) => {
+export const sectionDevelopPrompt = ({ GATES, PROACTIVE, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, PROACTIVE_BUILD, SCOPE_LINE, MATRIX, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW }, p, round, { opening, ledgerNote, zones, staging, rework, carryFrom, classifyBase }) => {
   const gateExpectation = p.gate === 'red-baseline'
     ? 'red-baseline — AUTHOR this block\'s tests; they MUST FAIL because the code is not converted yet. Report test_outcome="failed-expected" once they run and fail for the RIGHT reason (asserting the not-yet-built target behavior), or "failed-unexpected" if they fail for a wrong reason (parse error, missing fixture).'
     : p.gate === 'build-only'
@@ -198,7 +199,7 @@ ${ledgerNote}
 ${zones}
 
 PROCEDURE: ${PHASES}.
-${PHASE_NOTES}
+${PHASE_NOTES(carryFrom)}
 1. ${PATTERN_STEP}
 2. BUILD: ${rework || `Implement this block's steps. WIRE IT IN so the change is actually reachable — convert
    EVERY call site / occurrence this block owns (registered/exported/routed/bound/flagged); a
@@ -222,7 +223,7 @@ Return ONLY the decision fields via the schema (no prose report).`;
 // Verify-first because entries come from a past snapshot. ACTIONABLE-only because the decision line is
 // set by the user's triage or by the backlog writers' decision rule. Every round reports each entry's
 // status, so a later round's BUILD keeps the entry rules beside its rework.
-export const fixDevelopPrompt = ({ GATES, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, SCOPE_LINE, MATRIX, SUGGESTION_CHECK, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, reportedLines }, p, round, { opening, ledgerNote, zones, staging, rework, lastFix, classifyBase }) => `
+export const fixDevelopPrompt = ({ GATES, blockRef, ENV, SUITE_LINE, roundGateRun, ROUND_NOTE, POLICY_LINE, SCOPE_LINE, MATRIX, SUGGESTION_CHECK, PHASES, CLASSIFY_STEP, PATTERN_STEP, PHASE_NOTES, HARDEN_STEP, SIBLING_STEP, SELF_REVIEW, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, reportedLines }, p, round, { opening, ledgerNote, zones, staging, rework, lastFix, carryFrom, classifyBase }) => `
 You are the FIXER. Resolve the verified issues in ${blockRef(p)}. Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own \`- decision:\` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. ${TRIAGE_RULE} Change nothing on
@@ -237,7 +238,7 @@ ${ledgerNote}
 ${zones}
 
 PROCEDURE: VERIFY-FIRST, then ${PHASES}.
-${PHASE_NOTES}
+${PHASE_NOTES(carryFrom)}
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to

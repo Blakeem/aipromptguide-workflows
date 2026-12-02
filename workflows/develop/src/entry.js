@@ -997,12 +997,15 @@ const PATTERN_STEP = `PATTERNS: before you write code, find how the repo already
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.`;
 // A phase after BUILD changes code after BUILD's gate run, so the reported outcome must come from a later run.
 // One run after the last such phase, since a re-run in each phase repeats a slow suite.
-const PHASE_NOTES = `Each phase after BUILD, while it works, runs only a targeted test of the code it changes, such as one
+// A carry round (`carryFrom` set) starts on a tree whose gate the round before already satisfied.
+const PHASE_NOTES = (carryFrom) => `Each phase after BUILD, while it works, runs only a targeted test of the code it changes, such as one
 test file, when the repo has one, and never the gate. A phase with nothing to do for this round's changes is
 skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the round made no fix.
 When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
-code, BUILD's run is the one you report.
+code, BUILD's run is the one you report.${carryFrom === null ? '' : `
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round ${carryFrom}'s gate result when your CLASSIFY snapshot shows the tree unchanged.`}
 ${TOOLS_LINE}`;
 const HARDEN_STEP = `HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
@@ -1807,7 +1810,7 @@ for (const p of pending) {
   const pulled = pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine });
   const files = fileTracker();
   const absentFiles = () => ({ ...files.absent(), pulled: pulled.none() });
-  const lastReports = (round) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree) });
+  const lastReports = (round, carryFrom) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree), carryFrom });
   for (const b of p.blocks ?? [p]) startedBacklogFiles.add(backlogFile(b.id));
   // The round-1 fix terminal this block ended on: 'no-changes' or 'restore-failed' ('' = none). Neither
   // parks: the tree is clean, so park would have nothing to save.
@@ -1822,6 +1825,8 @@ for (const p of pending) {
   const unreviewedRounds = [];
   // Per round, the tree id its developer returned as risk_snapshot, or null, which acceptance reads as no risk file.
   const riskSnapshots = {};
+  // The latest round whose gate the engine counted as satisfied, by a run or by a carry, or null.
+  let satisfiedRound = null;
   // A round since the last blind review judged a change not low risk or returned no boolean judgment.
   let riskDue = false;
   // An acceptance verdict since the last blind review found a risk judgment wrong.
@@ -1852,18 +1857,21 @@ for (const p of pending) {
     closingDue = false;
     if (closing) rec.closingPass = true;
     else rec.rounds = round;
+    // A carry round starts on the tree its previous round handed on with a satisfied gate. This one value tells
+    // the developer it may skip the gate and lets the engine carry that result, so the two never disagree.
+    const carryFrom = !closing && satisfiedRound === round - 1 && riskSnapshots[satisfiedRound] ? satisfiedRound : null;
 
     // ---- DEVELOP -----------------------------------------------------------
     phase('Develop');
     // Two call sites, so the flow map draws the closing pass as a node of its own.
     let dev;
     if (!closing) {
-      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round)), roleOpts('develop', {
+      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round, carryFrom)), roleOpts('develop', {
         model: devModel, effort: devEffort, schema: developSchema(p.mode, false, round === 1), phase: 'Develop', label: `develop ${p.id} r${round}`,
       }));
     } else {
       logLine(`  ↻ ${p.id}: round ${MAX_ROUNDS} ended without a passed acceptance → closing pass (r${round}), with no develop round after it`);
-      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round)), roleOpts('develop', {
+      dev = await callAgent(developPrompt(p, round, reviewPath, lastReports(round, carryFrom)), roleOpts('develop', {
         model: devModel, effort: devEffort, schema: developSchema(p.mode, true, false), phase: 'Develop', label: `develop-closing ${p.id}`,
       }));
     }
@@ -2040,8 +2048,13 @@ for (const p of pending) {
       else if (closingRecorded.length) logLine(`  ⓘ ${p.id}: the closing pass listed ${closingRecorded.join(', ')}, each a fix that needs a blind review`);
     }
 
+    // A tree that matches the snapshot the satisfied round handed on is the tree that gate already proved.
+    const carried = carryFrom !== null && dev.test_outcome === 'not-run' && riskSnapshots[round] === riskSnapshots[carryFrom];
+    if (carried) logLine(`  ⓘ ${p.id} r${round}: the developer ran no gate on the tree round ${carryFrom} handed on → round ${carryFrom}'s gate result carries`);
+    const gateSatisfied = carried || gateOk(p.gate, dev);
+    if (gateSatisfied) satisfiedRound = round;
     // The closing pass has no round left to re-run a red gate, so acceptance judges it as a gap.
-    if (!closing && !gateOk(p.gate, dev)) {
+    if (!closing && !gateSatisfied) {
       // Retain reviewPath: a still-open review, such as a quality CONTEST, must keep being addressed. At
       // the budget the engine holds the only copy of why the gate was red, so log it.
       if (round >= MAX_ROUNDS) {

@@ -676,7 +676,7 @@ const PARK_CASES = PARK_BLOCKS.flatMap((p) => PARK_HALTS.flatMap((halt) => [fals
     p, values: run.values,
     site: { lastReviewPath: PARK_REVIEW, ...halt, heldHalt, closingRecorded: ['e-4'], pulledNone: run.pulledNone, ...files },
   }))))));
-const DEV_FRAME_KEYS = 'opening,ledgerNote,zones,staging,rework,lastFix,classifyBase';
+const DEV_FRAME_KEYS = 'opening,ledgerNote,zones,staging,rework,lastFix,carryFrom,classifyBase';
 // A stand-in frame returns its mode, its block, its round and the name and value of each part it is handed.
 const devFrame = (mode) => (p, round, parts) =>
   `FRAME ${mode} ${p.id} r${round} KEYS ${Object.keys(parts).join(',')}\n${Object.entries(parts).map(([k, v]) => `${k}=${v}`).join('\n')}`;
@@ -695,7 +695,7 @@ const DEVELOPER_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [1, 2, D
   [DEVELOPER_REVIEW, null].flatMap((reviewPath) => [false, true].flatMap((dismissedNone) => [false, true].flatMap((amendedNone) =>
     [true, false].flatMap((PROACTIVE) => [true, false].map((COMMIT) => ({
       p: { id: `blk-${mode}`, mode }, round, reviewPath, values: { PROACTIVE, COMMIT },
-      site: { lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, amendedNone, base: 'BASE-TREE' },
+      site: { lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, amendedNone, base: 'BASE-TREE', carryFrom: 'CARRY-FROM' },
     }))))))));
 // A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
 const withBranch = (record, values) => ({ ...record, ...Object.fromEntries(Object.entries(values).filter(([name]) => name in record)) });
@@ -708,7 +708,7 @@ const FRAME_SHARED_INPUT = {
   roundGateRun: (role, id, round) => `ROUND-GATE-RUN ${role} ${id} r${round}`, ROUND_NOTE: (round, dir = DEV_LAUNCH_DIR) => `ROUND-NOTE ${round} ${dir}`,
   POLICY_LINE: 'POLICY-LINE', SCOPE_LINE: { feature: 'SCOPE-FEATURE', section: 'SCOPE-SECTION', fix: 'SCOPE-FIX' },
   MATRIX: (p, round) => `MATRIX ${p.id} r${round}`, PHASES: 'PHASES-TEXT', CLASSIFY_STEP: (id, round, base) => `CLASSIFY ${id} r${round} ${base}`,
-  PATTERN_STEP: 'PATTERN-STEP', PHASE_NOTES: 'PHASE-NOTES', HARDEN_STEP: 'HARDEN-STEP', SIBLING_STEP: 'SIBLING-STEP',
+  PATTERN_STEP: 'PATTERN-STEP', PHASE_NOTES: (carryFrom) => `PHASE-NOTES ${carryFrom}`, HARDEN_STEP: 'HARDEN-STEP', SIBLING_STEP: 'SIBLING-STEP',
   SELF_REVIEW: (mode) => `SELF-REVIEW ${mode}`,
 };
 const FEATURE_FRAME_INPUT = { ...FRAME_SHARED_INPUT, PROACTIVE: true, PROACTIVE_BUILD: 'PROACTIVE-BUILD' };
@@ -719,7 +719,7 @@ const FIX_FRAME_INPUT = {
 };
 const FRAME_PARTS = {
   opening: 'OPENING-TEXT', ledgerNote: 'LEDGER-NOTE', zones: 'ZONES-TEXT', staging: 'STAGING-TEXT',
-  lastFix: [['e-1', 'FIXED'], ['e-2', 'STALE']], classifyBase: 'BASE-TREE',
+  lastFix: [['e-1', 'FIXED'], ['e-2', 'STALE']], carryFrom: 'CARRY-FROM', classifyBase: 'BASE-TREE',
 };
 const frameRole = (mode, frame, record, gates, rounds) => {
   const cases = gates.flatMap((gate) => rounds.flatMap((round) => ['REWORK-TEXT', ''].flatMap((rework) =>
@@ -922,7 +922,8 @@ section('developer.mjs: developPrompt');
   const renders = DEVELOP_ROLES[3].renders(DEVELOPER_INPUT);
   const each = (pick, has) => DEVELOPER_CASES.every((c, i) => !pick(c) || has(renders[i], c));
   ok(each(() => true, (text, c) => text.startsWith(`FRAME ${c.p.mode} ${c.p.id} r${c.round} KEYS ${DEV_FRAME_KEYS}\n`)),
-    'the frame of the block\'s mode gets the round and the seven parts, in their order, in every branch');
+    'the frame of the block\'s mode gets the round and the eight parts, in their order, in every branch');
+  ok(each(() => true, (text) => text.includes('\ncarryFrom=CARRY-FROM\n')), 'the carry round of the call reaches the frame');
   ok(each(() => true, (text, c) => text.includes('\nlastFix=e-1,FIXED\n') && text.includes(`\nzones=STANCE-FOCUSED\nCODE-ZONES ${c.p.mode}\nZONE-ROUTING ${c.p.mode}\n`)),
     'the last fix results and the zones of the block\'s mode reach the frame');
   ok(each(() => true, (text, c) => text.endsWith(`\nclassifyBase=${c.round === 1 ? 'STEP0-TREE' : 'BASE-TREE'}`)),
@@ -954,6 +955,7 @@ for (const role of DEV_FRAMES) {
   ok(each((text, c) => text.includes('REWORK-TEXT') === (c.site.rework !== '')), `the ${role.name} holds a rework text only when one is set`);
   ok(each((text, c) => text.includes(`CLASSIFY blk-${role.mode} r${c.round} BASE-TREE`) && text.includes(`SELF-REVIEW ${role.mode}`)
     && text.includes(`SCOPE-${role.mode.toUpperCase()}.`)), `the ${role.name} hands its mode, its round and its classify base to its steps`);
+  ok(each((text) => text.includes('\nPHASE-NOTES CARRY-FROM\n')), `the ${role.name} hands its carry round to the phase notes`);
   ok(each((text, c) => text.includes('TEST-CMD') === Boolean(c.values.GATES.test) && text.includes('no test gate configured') === !c.values.GATES.test),
     `the ${role.name} names the test gate when one is set and says none is configured otherwise`);
 }

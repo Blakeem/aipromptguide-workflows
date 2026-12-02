@@ -1367,6 +1367,55 @@ section('an omitted gate takes the green default, never a throw');
   eq(out.status, 'done (all blocks staged)', 'and the block builds under it');
 }
 
+section('a carry round that changes no file runs no gate, and the engine carries the result of the round before it');
+// A round that declines every finding hands on the tree it received, which the round before it already proved.
+{
+  const GREEN_GATE = { ...baseArgs, plans: [onBus({ id: 'block-a', mode: 'feature', gate: 'green' })] };
+  const OTHER_TREE = 'f00d0000000000000000000000000000000000ff';
+  // A round that runs no gate also runs no build, so the carry must ignore the fields of the run it skipped.
+  const NOT_RUN = { ...DEV_OK, build_passed: false, test_outcome: 'not-run', tests_run_count: 0, full_suite_outcome: 'not-run', review_needed: false };
+  // The return of round n is the nth one, and a later round or the closing pass takes the last.
+  const byRound = (...returns) => (label) => returns[Number(/ r(\d+)$/.exec(label)?.[1] ?? returns.length) - 1] ?? returns.at(-1);
+  const hasNote = (r, label) => flat(r.prompt(label)).includes('runs no gate and reports test_outcome "not-run". The engine then carries round');
+  const carryLogged = (r) => r.logs.some((l) => l.includes('gate result carries'));
+
+  const carry = await run({ develop: byRound(DEV_OK, NOT_RUN), quality: CLEAN, acceptance: byRound(ACC_FAIL, ACC_PASS) }, GREEN_GATE);
+  ok(carry.labels.includes('acceptance block-a r2') && carry.out.status === 'done (all blocks staged)',
+    'a carry round that returns not-run on the tree round 1 handed on goes on to acceptance');
+  ok(carry.logs.some((l) => l.includes("block-a r2: the developer ran no gate on the tree round 1 handed on → round 1's gate result carries")),
+    'the engine logs one line that names the round whose result it carried');
+  ok(hasNote(carry, 'develop block-a r2') && flat(carry.prompt('develop block-a r2')).includes("carries round 1's gate result when your CLASSIFY snapshot"),
+    'the carry round\'s prompt tells the developer to skip the gate and names round 1');
+  ok(!hasNote(carry, 'develop block-a r1'), 'round 1 holds no carry instruction');
+
+  const chain = await run({ develop: byRound(DEV_OK, NOT_RUN, NOT_RUN), quality: CLEAN, acceptance: byRound(ACC_FAIL, ACC_FAIL, ACC_PASS) }, GREEN_GATE);
+  ok(chain.labels.includes('acceptance block-a r3') && chain.logs.some((l) => l.includes("block-a r3: the developer ran no gate on the tree round 2 handed on → round 2's gate result carries"))
+    && flat(chain.prompt('develop block-a r3')).includes("carries round 2's gate result"),
+    'a round after a carried round carries again, from the carried round');
+
+  const changed = await run({ develop: byRound(DEV_OK, { ...NOT_RUN, risk_snapshot: OTHER_TREE }), quality: CLEAN, acceptance: ACC_FAIL, park: PARK_OK }, { ...GREEN_GATE, maxRounds: 3 });
+  ok(!changed.labels.includes('acceptance block-a r2') && changed.labels.includes('develop block-a r3') && !carryLogged(changed),
+    'a carry round\'s not-run on another tree gets another developer round');
+  ok(!hasNote(changed, 'develop block-a r3') && !changed.labels.includes('acceptance block-a r3'),
+    'a round after a round whose gate was not satisfied holds no instruction, and its not-run on an unchanged tree gets another round');
+
+  const blank = await run({ develop: byRound(DEV_OK, { ...NOT_RUN, risk_snapshot: '' }), quality: CLEAN, acceptance: ACC_FAIL, park: PARK_OK }, { ...GREEN_GATE, maxRounds: 3 });
+  ok(!blank.labels.includes('acceptance block-a r2') && blank.labels.includes('develop block-a r3') && !carryLogged(blank),
+    'a carry round\'s not-run with no snapshot gets another developer round');
+
+  const first = await run({ develop: byRound(NOT_RUN, DEV_OK), quality: CLEAN, acceptance: ACC_PASS }, GREEN_GATE);
+  ok(!first.labels.includes('quality block-a r1') && !first.labels.includes('acceptance block-a r1') && first.labels.includes('develop block-a r2'),
+    'a not-run in round 1 gets another round');
+
+  const noSnapshot = await run({ develop: byRound({ ...DEV_OK, risk_snapshot: '' }, NOT_RUN, DEV_OK), quality: CLEAN, acceptance: byRound(ACC_FAIL, ACC_FAIL, ACC_PASS) }, GREEN_GATE);
+  ok(!hasNote(noSnapshot, 'develop block-a r2') && !noSnapshot.labels.includes('acceptance block-a r2') && noSnapshot.labels.includes('develop block-a r3'),
+    'a round after a round that returned no tree id holds no instruction, and its not-run gets another round');
+
+  const closing = await run({ develop: DEV_OK, quality: CLEAN, acceptance: ACC_FAIL, park: PARK_OK }, { ...GREEN_GATE, maxRounds: 1 });
+  ok(closing.labels.includes('develop-closing block-a') && !hasNote(closing, 'develop-closing block-a'),
+    'the closing pass after a round whose gate was satisfied holds no carry instruction');
+}
+
 section('a block\'s model picks its developer and park agent, and the reviews keep the run\'s models');
 // A block's model buys a cheaper or a stronger developer. The blind reviewer is the floor every block is
 // held to, so it never follows the block.

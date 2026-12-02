@@ -205,7 +205,7 @@ flowchart TD
 
 | Edge | From | To | Taken when |
 |---|---|---|---|
-| E1 | acceptance | develop | acceptance finds gaps · the round-1 developer appends an amendment and acceptance finds gaps, then passes · a block parks and ordered is false · a block parks and ordered is true · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · park could not clear the tree · park reports saved=false beside a commit id · the build is red after parking |
+| E1 | acceptance | develop | acceptance finds gaps · the round-1 developer appends an amendment and acceptance finds gaps, then passes · acceptance finds gaps, and the next round returns not-run on the tree the round before it handed on · a block parks and ordered is false · a block parks and ordered is true · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · park could not clear the tree · park reports saved=false beside a commit id · the build is red after parking |
 
 The thick unlabelled edge of each pair above is the next-item advance (the unit boundary).
 
@@ -213,7 +213,7 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 
 | Terminal | Reached when | Source |
 |---|---|---|
-| done (all blocks staged) | every block accepts and the sweep runs · changePolicy is proactive and a feature block accepts · changePolicy is proactive and a feature block fixes a pulled entry and accepts · the whole-goal sweep dies · sweep:none on a fully accepted run · the blind review finds defects · acceptance finds gaps · the round-1 developer appends an amendment and acceptance finds gaps, then passes · the developer judges every change since the last blind review low risk · the developer appends a line to its DISMISSED ledger and the block accepts · a fix block fixes an issue and accepts · changePolicy is proactive and a fix block fixes an issue and accepts · a fix block whose row carries continues false fixes an issue and accepts · changePolicy is proactive and a fix block whose row carries continues false fixes an issue and a pulled entry and accepts · changePolicy is proactive, a fix block whose row carries continues false reports pulled_results [] in round 1, fixes an issue and accepts · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · a packed pass of two fix blocks fixes its issues and accepts · every issue in a fix block is stale · the last round fails and the closing acceptance finds no blocking gap · the last round appends an amendment and fails, and the closing acceptance finds no blocking gap · the closing pass judges a change not low risk and the closing acceptance finds no blocking gap | derived |
+| done (all blocks staged) | every block accepts and the sweep runs · changePolicy is proactive and a feature block accepts · changePolicy is proactive and a feature block fixes a pulled entry and accepts · the whole-goal sweep dies · sweep:none on a fully accepted run · the blind review finds defects · acceptance finds gaps · the round-1 developer appends an amendment and acceptance finds gaps, then passes · the developer judges every change since the last blind review low risk · acceptance finds gaps, and the next round returns not-run on the tree the round before it handed on · the developer appends a line to its DISMISSED ledger and the block accepts · a fix block fixes an issue and accepts · changePolicy is proactive and a fix block fixes an issue and accepts · a fix block whose row carries continues false fixes an issue and accepts · changePolicy is proactive and a fix block whose row carries continues false fixes an issue and a pulled entry and accepts · changePolicy is proactive, a fix block whose row carries continues false reports pulled_results [] in round 1, fixes an issue and accepts · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · a packed pass of two fix blocks fixes its issues and accepts · every issue in a fix block is stale · the last round fails and the closing acceptance finds no blocking gap · the last round appends an amendment and fails, and the closing acceptance finds no blocking gap · the closing pass judges a change not low risk and the closing acceptance finds no blocking gap | derived |
 | partial slice complete (every selected block staged) | runOnly builds a subset of the blocks | derived |
 | nothing to run (no todo blocks) | no block still has status todo | derived |
 | run complete (N block(s) parked) | the block gate is never green · a block parks and ordered is false · the developer hits a user-only blocker in an unordered run · the closing acceptance finds a blocking gap | derived |
@@ -250,45 +250,45 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 | throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 135) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 162) |
 | throw: Invalid args.changePolicy | changePolicy is outside focused \| proactive | throw (line 234) |
-| throw: args.plans must be a NON-EMPTY array of { id, planPath, mode, gate, status } entries | the plan-edit.mjs args object is nested under plans | throw (line 1508) |
-| throw: args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] } | a plans array arrives with no runId | throw (line 1511) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 1517) |
-| throw: Invalid commit arg | commit is the string "true" | throw (line 1533) |
-| throw: args.reviewSeverity is retired | args carry reviewSeverity, any value | throw (line 1538) |
-| throw: args.startAt is retired | args carry a top-level startAt | throw (line 1544) |
-| throw: The top-level args.planPath is retired | args carry a top-level planPath | throw (line 1547) |
-| throw: args.continueParked is retired | args carry continueParked, any value | throw (line 1550) |
-| throw: args.plans[].planContext is retired | a plans row carries planContext | throw (line 1556) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 1616) |
-| throw: Missing or relative args.backlogDir | backlogDir is missing or relative | throw (line 1625) |
-| throw: args.backlogDir is inside the target repo | backlogDir lies inside target.repo | throw (line 1628) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 1632) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1642) |
-| throw: args.notes.dir is inside the run-state folder | notes.dir lies inside runs/&lt;runId&gt;/ | throw (line 1646) |
-| throw: Invalid ordered key | ordered is the string "false" | throw (line 1676) |
-| throw: Invalid suite key | suite is outside green \| scoped | throw (line 1681) |
-| throw: Invalid sweep key | sweep is outside goal-coverage \| none | throw (line 1686) |
-| throw: Invalid goal key | goal is a number | throw (line 1690) |
-| throw: Missing goal key | sweep is goal-coverage and goal is empty | throw (line 1695) |
-| throw: plans entries at index [...] are not objects carrying a string id | a plans entry carries no id | throw (line 1714) |
-| throw: plan id(s) [...] are not kebab slugs | a plans entry id is not a kebab slug | throw (line 1722) |
-| throw: plan mode(s) [...] are not one of feature \| section \| fix | a block asks for an unknown mode | throw (line 1729) |
-| throw: pass entries [...] are malformed | a pass entry is not mode fix with two or more members | throw (line 1740) |
-| throw: plan continues value(s) [...] are not a boolean | a fix row carries continues that is not true or false | throw (line 1749) |
-| throw: plan gate(s) [...] are not legal for their block's mode | a feature block asks for gate red-baseline | throw (line 1757) |
-| throw: plan model(s) [...] are not one of opus \| sonnet \| haiku \| fable | a block names a model outside opus \| sonnet \| haiku \| fable | throw (line 1764) |
-| throw: plan effort(s) [...] are not one of low \| medium \| high \| xhigh \| max | a block names an effort outside low \| medium \| high \| xhigh \| max | throw (line 1770) |
-| throw: plan status(es) [...] are not one of todo \| done \| skip \| backlogged \| parked \| blocked | a block names an unknown status | throw (line 1778) |
-| throw: plan title(s) [...] are not one line of text | commit is true and a block title spans two lines | throw (line 1787) |
-| throw: plans [...] carry no planPath | a plans row carries no planPath | throw (line 1807) |
-| throw: duplicate plan id(s) [...] in args.plans | two plans entries share one id | throw (line 1818) |
-| throw: args.gates.build is required | args.gates.build is missing | throw (line 3045) |
-| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3056) |
-| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3063) |
-| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3071) |
+| throw: args.plans must be a NON-EMPTY array of { id, planPath, mode, gate, status } entries | the plan-edit.mjs args object is nested under plans | throw (line 1509) |
+| throw: args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] } | a plans array arrives with no runId | throw (line 1512) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 1518) |
+| throw: Invalid commit arg | commit is the string "true" | throw (line 1534) |
+| throw: args.reviewSeverity is retired | args carry reviewSeverity, any value | throw (line 1539) |
+| throw: args.startAt is retired | args carry a top-level startAt | throw (line 1545) |
+| throw: The top-level args.planPath is retired | args carry a top-level planPath | throw (line 1548) |
+| throw: args.continueParked is retired | args carry continueParked, any value | throw (line 1551) |
+| throw: args.plans[].planContext is retired | a plans row carries planContext | throw (line 1557) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 1617) |
+| throw: Missing or relative args.backlogDir | backlogDir is missing or relative | throw (line 1626) |
+| throw: args.backlogDir is inside the target repo | backlogDir lies inside target.repo | throw (line 1629) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 1633) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1643) |
+| throw: args.notes.dir is inside the run-state folder | notes.dir lies inside runs/&lt;runId&gt;/ | throw (line 1647) |
+| throw: Invalid ordered key | ordered is the string "false" | throw (line 1677) |
+| throw: Invalid suite key | suite is outside green \| scoped | throw (line 1682) |
+| throw: Invalid sweep key | sweep is outside goal-coverage \| none | throw (line 1687) |
+| throw: Invalid goal key | goal is a number | throw (line 1691) |
+| throw: Missing goal key | sweep is goal-coverage and goal is empty | throw (line 1696) |
+| throw: plans entries at index [...] are not objects carrying a string id | a plans entry carries no id | throw (line 1715) |
+| throw: plan id(s) [...] are not kebab slugs | a plans entry id is not a kebab slug | throw (line 1723) |
+| throw: plan mode(s) [...] are not one of feature \| section \| fix | a block asks for an unknown mode | throw (line 1730) |
+| throw: pass entries [...] are malformed | a pass entry is not mode fix with two or more members | throw (line 1741) |
+| throw: plan continues value(s) [...] are not a boolean | a fix row carries continues that is not true or false | throw (line 1750) |
+| throw: plan gate(s) [...] are not legal for their block's mode | a feature block asks for gate red-baseline | throw (line 1758) |
+| throw: plan model(s) [...] are not one of opus \| sonnet \| haiku \| fable | a block names a model outside opus \| sonnet \| haiku \| fable | throw (line 1765) |
+| throw: plan effort(s) [...] are not one of low \| medium \| high \| xhigh \| max | a block names an effort outside low \| medium \| high \| xhigh \| max | throw (line 1771) |
+| throw: plan status(es) [...] are not one of todo \| done \| skip \| backlogged \| parked \| blocked | a block names an unknown status | throw (line 1779) |
+| throw: plan title(s) [...] are not one line of text | commit is true and a block title spans two lines | throw (line 1788) |
+| throw: plans [...] carry no planPath | a plans row carries no planPath | throw (line 1808) |
+| throw: duplicate plan id(s) [...] in args.plans | two plans entries share one id | throw (line 1819) |
+| throw: args.gates.build is required | args.gates.build is missing | throw (line 3049) |
+| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3060) |
+| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3067) |
+| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3075) |
 
 ## Coverage
 
-107 scenarios · 6/6 roles · 47/48 throw sites · 19/19 halt statuses · 73 terminal states.
+108 scenarios · 6/6 roles · 47/48 throw sites · 19/19 halt statuses · 73 terminal states.
 
 Uncovered throw (line 146): Missing args.launchDir (allowed: launchDirOf's missing-arg branch, in workflows/shared/launch-dir.mjs, which every launch-folder engine imports; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag)

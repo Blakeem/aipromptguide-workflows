@@ -631,7 +631,8 @@ The roles:
   phrase that a line outside its round's hunks holds (§6), and returns `review_needed` and the
   snapshot's tree id as `risk_snapshot`. Each
   phase after BUILD runs a targeted test while it works. The gate runs once more after the last
-  phase that changed code, and that run's outcome is the one it reports. Every gate run sets the
+  phase that changed code, and that run's outcome is the one it reports. A carry round (§6) that changes
+  no file runs no gate and reports `test_outcome` `not-run`. Every gate run sets the
   shell tool's timeout to its maximum (600000 ms) and writes the gate's entire output to a log
   under `scratch/`, which the agent then reads. A gate that may outlast that timeout runs through
   the shell tool's background option, never a shell `&`, since a job started with `&` may stop when
@@ -962,6 +963,14 @@ Gate semantics per block: `green` = build + the block's verification passed
 too; `suite: scoped` drops the whole-suite requirement (mid-run red is expected in a migration).
 `red-baseline` (section mode) = authored tests fail for the right reason, count 0 fails.
 `build-only` = build green.
+
+**Carry round.** A carry round is a round that is not its block's first round in the launch and not the
+closing pass, whose previous round's gate the engine counted as satisfied, by a run or by a carry, and
+returned a tree id as `risk_snapshot`. Only a carry round's developer prompt holds §5's rule for a round
+that changes no file. In a carry round, a `not-run` beside a `risk_snapshot` equal to the previous round's
+counts as a satisfied gate, and the engine logs the round whose result it carried. Outside the closing
+pass, every other `not-run` under a `green` or `red-baseline` gate gets another round. Acceptance still runs
+the gate in each round it judges.
 
 Halts: dirty baseline, needs-user, plan-unreadable, agent-dead, passed-unstaged, acceptance-regression,
 park-unsafe, budget, `relayed-request`, `staging-unconfirmed`, `rejected-staged`, `restore-failed`,
