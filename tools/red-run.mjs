@@ -1,16 +1,20 @@
 // tools/red-run.mjs: the red-run recipe of tests/CLAUDE.md section 6 as one command. Each run exports one tree of
 // the repo into a new temporary folder, copies named paths of the working tree over the export, applies at most one
 // mutant, builds the engines when a copied path or the mutant's file lies under workflows/ or is dwfb.config.mjs,
-// runs the export's suite and judges the run.
+// runs the export's suite and judges the run. With a mutants file it first runs the export with no mutant once for
+// each filter of the selected mutants, under a `baseline` header in the log and built when a mutant of that filter
+// builds. When that run fails, each mutant of its filter is BROKEN with no export, since a red run the mutant did not
+// cause proves nothing.
 //
 //   node tools/red-run.mjs --tree <index|working|rev> --log <file> [--mutants <json file>] [--only <n,...>]
 //                          [--copy <path,...>] [--filter <name>] [--expect <text>] [--keep] [--repo <folder>]
 //
 // It writes nothing in the repo's working tree or index. `--tree working` takes its tree through a copy of the
-// index, which adds blobs to the object store. Each run prints `<verdict> <position>/<count> <label>: <detail>` and
-// appends a header line and its output to the log. Exit 0 when every run is red, 1 when a run is BROKEN, GREEN or
-// UNEXPECTED or a failure stops the invocation, and 2 when no run started, such as for a usage error or a git call
-// that fails while the tree is resolved, with the reason on stderr. tools/CLAUDE.md holds the contract.
+// index, which adds blobs to the object store. Each run but a baseline run prints `<verdict> <position>/<count>
+// <label>: <detail>`, and every run appends a header line and its output to the log. Exit 0 when every run but a
+// baseline run is red, 1 when such a run is BROKEN, GREEN or UNEXPECTED or a failure stops the invocation, and 2
+// when no run started, such as for a usage error or a git call that fails while the tree is resolved, with the
+// reason on stderr. tools/CLAUDE.md holds the contract.
 
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -47,13 +51,14 @@ const USAGE = `usage: node tools/red-run.mjs --tree <index|working|rev> --log <f
   --log     the file each run is appended to.
   --mutants a JSON array of mutants {"file", "from", "to"} with the optional "name", "filter" and "expect". Each
             mutant is one run, and "from" must occur once in the export's copy of "file". With no file, one run
-            with no mutant.
+            with no mutant. A mutants file first runs the export with no mutant for each filter of its selected
+            mutants, and a failed run with no mutant makes the mutants of that filter BROKEN.
   --only    the positions, counted from 1, of the mutants to run.
   --copy    files or folders of the working tree copied over the export before the mutant is applied.
   --filter  the one filter tests/run.mjs takes. --expect is a text one failure line must hold for a red run.
   --keep    keeps each export folder and prints its path. --repo defaults to the repo that holds this script.
-  Each run ends BROKEN, GREEN, UNEXPECTED or red. Exit 0 when every run is red, 1 otherwise, 2 when no run
-  started, such as for a usage error.`;
+  Each run ends BROKEN, GREEN, UNEXPECTED or red. Exit 0 when every run but a run with no mutant of a mutants
+  file is red, 1 otherwise, 2 when no run started, such as for a usage error.`;
 
 const firstLine = (s) => String(s).split('\n')[0].trim();
 const lastLine = (s) => String(s).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).at(-1) ?? '';
@@ -195,7 +200,7 @@ function applyMutant(folder, mutant) {
 }
 
 /** Exports the tree, copies, mutates and builds in `folder`. Returns the BROKEN detail of a failed step, or null. */
-function prepareExport(ctx, mutant, folder, result) {
+function prepareExport(ctx, mutant, folder, result, forceBuild) {
   const exportIndex = { GIT_INDEX_FILE: join(ctx.workDir, 'export.index') };
   const readTree = git(ctx.top, ['read-tree', ctx.tree], exportIndex);
   if (readTree.code !== 0) return `export: git read-tree failed: ${firstLine(readTree.stderr)}`;
@@ -209,7 +214,7 @@ function prepareExport(ctx, mutant, folder, result) {
   }
   const mutation = mutant ? applyMutant(folder, mutant) : null;
   if (mutation?.failure) return mutation.failure;
-  const needsBuild = [...ctx.copies, ...(mutant ? [mutant.file] : [])].some(isBuildInput);
+  const needsBuild = forceBuild || [...ctx.copies, ...(mutant ? [mutant.file] : [])].some(isBuildInput);
   if (!needsBuild) return null;
   const build = spawnSync(process.execPath, [join(ctx.dwfb, DWFB_BIN), 'build'], { cwd: folder, encoding: 'utf8', env: ctx.env, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: MAX_BUFFER });
   result.buildOutput = `${build.stdout ?? ''}${build.stderr ?? ''}`;
@@ -234,15 +239,13 @@ function judge(suite, expect) {
   return { verdict: missed ? VERDICT.unexpected : VERDICT.red, detail };
 }
 
-/** One run in `folder`: its verdict, detail, suite exit and the outputs its log entry holds. */
-function runOne(ctx, mutant, folder) {
+/** One run in `folder` under the suite filter and expect text: its verdict, detail, suite exit and logged outputs. */
+function runOne(ctx, mutant, folder, { filter, expect, build = false }) {
   // Input
-  const filter = mutant?.filter ?? ctx.filter;
-  const expect = mutant?.expect ?? ctx.expect;
   const result = { verdict: VERDICT.broken, detail: '', suiteExit: 'none', buildOutput: null, suiteOutput: null };
 
   // Process
-  const failure = prepareExport(ctx, mutant, folder, result);
+  const failure = prepareExport(ctx, mutant, folder, result, build);
   if (failure) return { ...result, detail: failure };
   const suiteArgs = [join(folder, SUITE), ...(filter === null ? [] : [filter])];
   const r = spawnSync(process.execPath, suiteArgs, { cwd: folder, encoding: 'utf8', env: { ...ctx.env, DWFB: ctx.dwfb }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: MAX_BUFFER });
@@ -258,31 +261,89 @@ function logEntry(header, mutant, result) {
   return parts.map((part) => (part.endsWith('\n') ? part : `${part}\n`)).join('');
 }
 
-/** Runs each selected mutant, or one run with no mutant, and returns the printed lines and the exit code. */
+/** Appends the run's log entry and pushes its printed line, when it has one. */
+function record(ctx, lines, mutant, result, describe) {
+  const { header, line } = describe(result);
+  appendFileSync(ctx.log, logEntry(header, mutant, result));
+  if (line !== null) lines.push(line);
+}
+
+/** A failure that stops the invocation and whose stop line is already printed. */
+class StopPrinted extends Error {}
+
+const stopLine = (step, err) => `red-run: stopped at ${step}: ${err.message}`;
+
+/** One run in a new export folder, recorded, with the folder then kept and printed with `keptNote` or removed. */
+function exportRun(ctx, lines, mutant, suite, describe, step, keptNote = '') {
+  let folder = null;
+  try {
+    folder = mkdtempSync(join(tmpdir(), EXPORT_PREFIX));
+    const result = runOne(ctx, mutant, folder, suite);
+    record(ctx, lines, mutant, result, describe);
+    return result;
+  } catch (err) {
+    // The stop line goes before the kept or removal line that `finally` prints.
+    lines.push(stopLine(step, err));
+    throw new StopPrinted(err.message, { cause: err });
+  } finally {
+    if (folder && ctx.keep) lines.push(`kept ${folder}${keptNote}`);
+    else if (folder) {
+      try { rmSync(folder, REMOVE_OPTIONS); } catch (err) { lines.push(`could not remove the export ${folder}: ${err.message}`); }
+    }
+  }
+}
+
+/** The suite filter and expect text of a run, from the mutant's own keys or the invocation's flags. */
+const suiteOf = (ctx, mutant) => ({ filter: mutant?.filter ?? ctx.filter, expect: mutant?.expect ?? ctx.expect });
+
+/**
+ * Each filter of the selected mutants, mapped to whether its run with no mutant builds: it builds when a mutant of
+ * that filter would, so it measures the same pipeline.
+ */
+function baselineBuilds(ctx, selected) {
+  const builds = new Map();
+  for (const mutant of selected) {
+    if (mutant === null) continue;
+    const { filter } = suiteOf(ctx, mutant);
+    builds.set(filter, (builds.get(filter) ?? false) || isBuildInput(mutant.file));
+  }
+  return builds;
+}
+
+/** Runs the baseline of each filter, then each selected mutant, or one run with no mutant. Returns lines and exit code. */
 function runAll(ctx, selected, count) {
   const lines = [];
+  const baselines = new Map();
   let red = 0;
-  for (const mutant of selected) {
-    const position = mutant?.position ?? 1;
-    const label = mutant ? (mutant.name ?? mutant.file) : 'no mutant';
-    let folder = null;
-    try {
-      folder = mkdtempSync(join(tmpdir(), EXPORT_PREFIX));
-      const result = runOne(ctx, mutant, folder);
-      const header = `=== red-run ${position}/${count} | ${label} | tree ${ctx.tree} | ${result.verdict} | exit ${result.suiteExit}`;
-      appendFileSync(ctx.log, logEntry(header, mutant, result));
-      lines.push(`${result.verdict} ${position}/${count} ${label}: ${result.detail}`);
-      if (result.verdict === VERDICT.red) red++;
-    } catch (err) {
-      // A failure outside the judged steps, such as a log write, stops the invocation and keeps the lines so far.
-      lines.push(`red-run: stopped at run ${position}/${count} ${label}: ${err.message}`);
-      return { lines, code: EXIT.problems };
-    } finally {
-      if (folder && ctx.keep) lines.push(`kept ${folder}`);
-      else if (folder) {
-        try { rmSync(folder, REMOVE_OPTIONS); } catch (err) { lines.push(`could not remove the export ${folder}: ${err.message}`); }
-      }
+  let step = '';
+  try {
+    for (const [filter, build] of baselineBuilds(ctx, selected)) {
+      const filterName = `filter ${filter ?? 'none'}`;
+      step = `the baseline run of ${filterName}`;
+      const describe = (result) => ({ header: `=== red-run baseline | no mutant, ${filterName} | tree ${ctx.tree} | ${result.verdict} | exit ${result.suiteExit}`, line: null });
+      baselines.set(filter, exportRun(ctx, lines, null, { filter, expect: null, build }, describe, step, ` (baseline, ${filterName})`));
     }
+    for (const mutant of selected) {
+      const position = mutant?.position ?? 1;
+      const label = mutant ? (mutant.name ?? mutant.file) : 'no mutant';
+      const suite = suiteOf(ctx, mutant);
+      const baseline = baselines.get(suite.filter);
+      const describe = (result) => ({
+        header: `=== red-run ${position}/${count} | ${label} | tree ${ctx.tree} | ${result.verdict} | exit ${result.suiteExit}`,
+        line: `${result.verdict} ${position}/${count} ${label}: ${result.detail}`,
+      });
+      step = `run ${position}/${count} ${label}`;
+      let result = null;
+      if (baseline && baseline.verdict !== VERDICT.green) {
+        result = { verdict: VERDICT.broken, detail: `baseline: the tree fails with no mutant: ${baseline.verdict} ${baseline.detail}`, suiteExit: 'none', buildOutput: null, suiteOutput: null };
+        record(ctx, lines, mutant, result, describe);
+      } else result = exportRun(ctx, lines, mutant, suite, describe, step);
+      if (result.verdict === VERDICT.red) red++;
+    }
+  } catch (err) {
+    // A failure outside the judged steps, such as a log write, stops the invocation and keeps the lines so far.
+    if (!(err instanceof StopPrinted)) lines.push(stopLine(step, err));
+    return { lines, code: EXIT.problems };
   }
   lines.push(`${red} of ${selected.length} red`);
   return { lines, code: red === selected.length ? EXIT.ok : EXIT.problems };

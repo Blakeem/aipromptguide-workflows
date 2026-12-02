@@ -305,7 +305,8 @@ against (halt); an unreachable feature does not (flag).
   temporary folder and runs the export's suite there, so a red run never swaps files in the working tree.
   Its usage text holds its flags. A red run is one of two kinds. The old code against the new tests is a
   run with no mutant, with the old code's tree as `--tree` and the new test files as `--copy`. A mutant of
-  the new code is a run on `--tree working` with a `--mutants` file. The old code is the index
+  the new code is a run on `--tree working` with a `--mutants` file, which first runs the export with no
+  mutant once for each filter of the selected mutants. The old code is the index
   (`--tree index`) when the index holds earlier accepted work and your change is unstaged, and `HEAD` only
   when your own change is staged. In a later round of one develop block it is the tree id the round's
   prompt passes to the risk tool as `--base`. That tree is the earlier round's snapshot, or the index tree
@@ -313,8 +314,9 @@ against (halt); an unreachable feature does not (flag).
   of the same block added passes on a snapshot that holds that code, so prove it with a mutant of that
   code. Each run ends in one of four verdicts. `red` is the proof. `GREEN` means the suite passed.
   `UNEXPECTED` means no failure line holds the `--expect` text. `BROKEN` means the export or a `--copy`
-  path failed, the mutant did not apply, the build failed or rewrote the mutated file, or the suite could
-  not start or failed with no `FAILED —` line, such as for a filter that matches no test file.
+  path failed, the run with no mutant of the mutant's filter failed, which leaves the mutant no export,
+  the mutant did not apply, the build failed or rewrote the mutated file, or the suite could not start or
+  failed with no `FAILED —` line, such as for a filter that matches no test file.
 - **Edit engine template text with the Edit tool or a script file written by the Write tool**, never
   through a Bash command, as `FILE_WRITE_NOTE` in develop-cycle.mjs tells agents. The text of an engine
   built from source is edited in its source, never in the built script. Agents that edited files

@@ -1,8 +1,8 @@
 // tools/red-run.mjs: the red-run recipe as one command.
 //
-// What matters here is that each verdict follows its rule, so a mutant that never applied, a failed build or a
-// filter that matches no file never reads as red, that each --tree form exports the tree it names, and that the
-// tool leaves the repo's index and working tree as they were.
+// What matters here is that each verdict follows its rule, so a mutant that never applied, a failed build, a filter
+// that matches no file or a tree that fails with no mutant never reads as red, that each --tree form exports the tree
+// it names, and that the tool leaves the repo's index and working tree as they were.
 //
 // Each case runs the tool on a small repo under os.tmpdir() whose tests/run.mjs and dwfb are stand-ins, so the test
 // never exports this repo and never runs its suite.
@@ -150,7 +150,7 @@ section('a caught mutant is red, a missed one is GREEN, and a failed export, cop
   ok(crlfRun.lines[0]?.endsWith('occurs 0 times in src/lines.txt, whose lines end in CRLF'), `a multi-line from that misses CRLF line ends names them (${crlfRun.lines[0]})`);
   const folderRun = redRun(repo, ['--tree', 'HEAD'], { mutants: [{ name: 'folder', file: 'src', from: 'a', to: 'b' }] });
   ok(folderRun.lines[0]?.startsWith('BROKEN 1/1 folder: mutate: src cannot be read: ') && folderRun.code === 1, `a mutant file that names a folder is BROKEN (${folderRun.lines[0]})`);
-  ok(logRuns(folderRun.logText).get(1)?.includes('| BROKEN | exit none') && !folderRun.logText?.includes('stand-in'), 'the suite does not run for a mutant file that cannot be read');
+  ok(logRuns(folderRun.logText).get(1)?.includes('| BROKEN | exit none') && !logRuns(folderRun.logText).get(1)?.includes('stand-in'), 'the suite does not run for a mutant file that cannot be read');
   const fileToFolder = fixtureRepo();
   rmSync(join(fileToFolder, 'src/other.txt'));
   writeFiles(fileToFolder, { 'src/other.txt/inner.txt': 'inner\n' });
@@ -172,10 +172,48 @@ section('a caught mutant is red, a missed one is GREEN, and a failed export, cop
 section('a suite that fails with no FAILED line is BROKEN');
 {
   const repo = fixtureRepo();
-  const r = redRun(repo, ['--tree', 'HEAD', '--filter', 'nomatch'], { mutants: [CAUGHT] });
-  eq(r.lines[0], 'BROKEN 1/1 value goes bad: suite: exits 1 with no "FAILED —" line: no test file matches "nomatch"', 'a filter that matches no file is BROKEN, not red');
+  const plain = redRun(repo, ['--tree', 'HEAD', '--filter', 'nomatch']);
+  eq(plain.lines[0], 'BROKEN 1/1 no mutant: suite: exits 1 with no "FAILED —" line: no test file matches "nomatch"', 'a filter that matches no file is BROKEN, not red');
+  const noMatch = { name: 'no match', file: 'tests/run.mjs', from: "if (filter === 'nomatch')", to: 'if (true)' };
+  const r = redRun(repo, ['--tree', 'HEAD'], { mutants: [noMatch] });
+  eq(r.lines[0], 'BROKEN 1/1 no match: suite: exits 1 with no "FAILED —" line: no test file matches "nomatch"', 'a mutant whose suite fails with no FAILED line is BROKEN, not red');
   eq(r.code, 1, 'and exits 1');
   ok(logRuns(r.logText).get(1)?.includes('| BROKEN | exit 1'), 'its header holds the suite exit code');
+}
+
+section('a mutants file first runs the export with no mutant for each filter, and a failing one makes the mutants of that filter BROKEN');
+{
+  const repo = fixtureRepo();
+  const tree = git(repo, ['rev-parse', 'HEAD^{tree}']);
+  const baselineHeaders = (logText) => String(logText ?? '').split('\n').filter((line) => line.startsWith('=== red-run baseline '));
+  const baselineOf = (filter, verdict, exit) => `=== red-run baseline | no mutant, filter ${filter} | tree ${tree} | ${verdict} | exit ${exit}`;
+  const perFilter = redRun(repo, ['--tree', 'HEAD'], { mutants: [CAUGHT, { ...CAUGHT, name: 'kept one', filter: 'kept' }, { ...MISSED, filter: 'kept' }] });
+  eq(baselineHeaders(perFilter.logText).join('\n'), [baselineOf('none', 'GREEN', 0), baselineOf('kept', 'GREEN', 0)].join('\n'), 'one run with no mutant for each distinct filter, under a baseline header');
+  const lastBaselineAt = perFilter.logText?.indexOf(baselineOf('kept', 'GREEN', 0)) ?? -1;
+  ok(lastBaselineAt >= 0 && lastBaselineAt < perFilter.logText.indexOf('=== red-run 1/3 '), 'the runs with no mutant come before the mutants');
+  ok(perFilter.lines[0]?.startsWith('red 1/3 value goes bad: ') && perFilter.lines[1]?.startsWith('red 2/3 kept one: ') && perFilter.lines[2]?.startsWith('GREEN 3/3 ') && perFilter.lines.length === 4,
+    `a passing run with no mutant prints no line, and each mutant then runs (${perFilter.text})`);
+
+  const failing = fixtureRepo();
+  writeFileSync(join(failing, 'src/value.txt'), 'bad\n');
+  const broken = redRun(failing, ['--tree', 'working', '--keep'], { mutants: [MISSED, { ...MISSED, name: 'second' }] });
+  const verdicts = broken.lines.filter((line) => !line.startsWith('kept '));
+  eq(verdicts[0], 'BROKEN 1/2 src/other.txt: baseline: the tree fails with no mutant: red FAILED — 1 of 2 assertions: ✗ value is bad', 'a tree that fails with no mutant makes the mutant BROKEN and names why');
+  ok(verdicts[1]?.startsWith('BROKEN 2/2 second: baseline: the tree fails with no mutant: ') && verdicts.at(-1) === '0 of 2 red' && broken.code === 1, `each mutant of that filter is BROKEN and the invocation exits 1 (${broken.text})`);
+  eq(broken.lines.filter((line) => line.startsWith('kept ')).length, 1, 'no export runs for a mutant whose tree fails with no mutant');
+  ok([1, 2].every((p) => logRuns(broken.logText).get(p)?.includes('| BROKEN | exit none') && !logRuns(broken.logText).get(p)?.includes('stand-in')), 'each such mutant is logged with no suite output');
+  ok(baselineHeaders(broken.logText)[0]?.endsWith('| red | exit 1'), `the failed run with no mutant is logged under its baseline header (${baselineHeaders(broken.logText)[0]})`);
+
+  const oneFilter = redRun(repo, ['--tree', 'HEAD'], { mutants: [CAUGHT, { ...CAUGHT, name: 'no match', filter: 'nomatch' }] });
+  ok(oneFilter.lines[0]?.startsWith('red 1/2 ') && oneFilter.lines[1] === 'BROKEN 2/2 no match: baseline: the tree fails with no mutant: BROKEN suite: exits 1 with no "FAILED —" line: no test file matches "nomatch"' && oneFilter.code === 1,
+    `a failed run with no mutant makes only the mutants of its own filter BROKEN (${oneFilter.text})`);
+
+  const noFile = redRun(failing, ['--tree', 'working']);
+  ok(noFile.lines[0]?.startsWith('red 1/1 no mutant: ') && noFile.code === 0 && baselineHeaders(noFile.logText).length === 0, `with no mutants file one run with no mutant is red on a failing tree (${noFile.text})`);
+
+  const only = redRun(repo, ['--tree', 'HEAD', '--only', '1,3'], { mutants: [CAUGHT, { ...CAUGHT, filter: 'nomatch' }, { ...MISSED, filter: 'kept' }] });
+  eq(baselineHeaders(only.logText).join('\n'), [baselineOf('none', 'GREEN', 0), baselineOf('kept', 'GREEN', 0)].join('\n'), '--only runs with no mutant only the filters of the selected mutants');
+  ok(only.lines[0]?.startsWith('red 1/3 ') && only.lines[1]?.startsWith('GREEN 3/3 ') && !only.logText?.includes('filter=nomatch'), `--only still selects the mutants (${only.text})`);
 }
 
 section('--expect and a mutant\'s own expect and filter');
@@ -188,7 +226,7 @@ section('--expect and a mutant\'s own expect and filter');
     `a failure line that lacks the text is UNEXPECTED and exits 1 (${missed.lines[0]}, exit ${missed.code})`);
   const own = redRun(repo, ['--tree', 'HEAD', '--expect', 'value is other', '--filter', 'nomatch'], { mutants: [{ ...CAUGHT, expect: 'value is bad', filter: 'kept' }] });
   ok(own.lines[0]?.startsWith('red 1/1'), `the mutant's expect and filter replace the flags' values (${own.lines[0]})`);
-  ok(own.logText?.includes('stand-in filter=kept '), 'the suite gets the mutant\'s filter');
+  ok(logRuns(own.logText).get(1)?.includes('stand-in filter=kept '), 'the suite gets the mutant\'s filter');
   const ownFilter = redRun(repo, ['--tree', 'HEAD'], { mutants: [{ ...CAUGHT, filter: 'nomatch' }] });
   ok(ownFilter.lines[0]?.startsWith('BROKEN 1/1'), `a mutant's filter applies with no --filter (${ownFilter.lines[0]})`);
   const dashed = redRun(repo, ['--tree', 'HEAD', '--expect', '--only needs --mutants'], { mutants: [CAUGHT] });
@@ -253,6 +291,10 @@ section('the build step runs only for a path under workflows/ or the root dwfb.c
   eq(r.lines[1], 'BROKEN 2/3 built: build: dwfb rewrote workflows/x/built.mjs, which it builds from source. Mutate the source file', 'a build that rewrites the mutated file is BROKEN');
   eq(r.lines[2], 'BROKEN 3/3 break: build: dwfb exits 3: dwfb: the source does not parse', 'a build that exits nonzero is BROKEN');
   ok(!runs.get(2)?.includes('stand-in') && !runs.get(3)?.includes('stand-in'), 'the suite does not run after a BROKEN build');
+  const mixed = redRun(repo, ['--tree', 'HEAD'], { mutants: [MISSED, { ...mutants[0], filter: 'kept' }] });
+  const baselineRun = (filter) => String(mixed.logText ?? '').split(/^(?==== red-run )/m).find((chunk) => chunk.startsWith(`=== red-run baseline | no mutant, filter ${filter} |`)) ?? '';
+  ok(baselineRun('kept').includes('built=yes') && baselineRun('none').includes('built=missing'),
+    `a run with no mutant builds only for a filter with a mutant that builds (${mixed.text})`);
   writeFileSync(join(repo, 'workflows/x/src/a.mjs'), 'DROP BUILT\n');
   const dropped = redRun(repo, ['--tree', 'HEAD', '--copy', 'workflows/x/src/a.mjs'], { mutants: [mutants[1]] });
   ok(dropped.lines[0]?.startsWith('BROKEN 1/1 built: build: dwfb rewrote workflows/x/built.mjs'), `a build that removes the mutated file is BROKEN (${dropped.lines[0]})`);
@@ -291,7 +333,8 @@ section('the log gets one header per run, appended, and --only keeps the positio
   const r = redRun(repo, ['--tree', 'HEAD', '--only', '3,1'], { mutants, log });
   const headers = (r.logText ?? '').split('\n').filter((line) => line.startsWith('=== red-run '));
   ok(r.logText?.startsWith('earlier text\n'), 'the log keeps what it held');
-  eq(headers.join('\n'), [`=== red-run 1/3 | value goes bad | tree ${git(repo, ['rev-parse', 'HEAD^{tree}'])} | red | exit 1`, `=== red-run 3/3 | third | tree ${git(repo, ['rev-parse', 'HEAD^{tree}'])} | red | exit 1`].join('\n'),
+  const tree = git(repo, ['rev-parse', 'HEAD^{tree}']);
+  eq(headers.join('\n'), [`=== red-run baseline | no mutant, filter none | tree ${tree} | GREEN | exit 0`, `=== red-run 1/3 | value goes bad | tree ${tree} | red | exit 1`, `=== red-run 3/3 | third | tree ${tree} | red | exit 1`].join('\n'),
     'one header per run, in the order of the file, with each position kept');
   ok(r.logText?.includes(`${JSON.stringify(CAUGHT)}\nstand-in`), 'the mutant follows its header as one JSON line, then the suite output');
   ok(r.lines[0]?.startsWith('red 1/3 ') && r.lines[1]?.startsWith('red 3/3 ') && r.lines.at(-1) === '2 of 2 red' && r.code === 0, `the printed lines keep the positions (${r.text})`);
@@ -299,9 +342,12 @@ section('the log gets one header per run, appended, and --only keeps the positio
   ok(redRun(repo, ['--tree', 'HEAD'], { log: fresh }).logText?.startsWith('=== red-run 1/1'), 'a missing log folder is created');
   const before = new Set(exportFolders());
   const stopped = redRun(repo, ['--tree', 'HEAD'], { mutants: [CAUGHT, MISSED], log: tmpDir() });
-  ok(stopped.code === 1 && stopped.lines.length === 1 && stopped.lines[0].startsWith('red-run: stopped at run 1/2 value goes bad: '),
+  ok(stopped.code === 1 && stopped.lines.length === 1 && stopped.lines[0].startsWith('red-run: stopped at the baseline run of filter none: '),
     `a log that cannot be written stops the invocation with exit 1 and names the run (${stopped.text})`);
   eq(exportFolders().filter((name) => !before.has(name)).join(', '), '', 'a stopped invocation still removes its folders');
+  const stoppedKept = redRun(repo, ['--tree', 'HEAD', '--keep'], { log: tmpDir() });
+  ok(stoppedKept.code === 1 && stoppedKept.lines.length === 2 && stoppedKept.lines[0].startsWith('red-run: stopped at run 1/1 no mutant: ') && stoppedKept.lines[1].startsWith('kept '),
+    `a stopped invocation with --keep prints its stop line before the kept folder (${stoppedKept.text})`);
 }
 
 section('each export folder is removed, and --keep keeps and prints it');
@@ -311,8 +357,10 @@ section('each export folder is removed, and --keep keeps and prints it');
   redRun(repo, ['--tree', 'working'], { mutants: [CAUGHT, { name: 'absent', file: 'src/value.txt', from: 'no such text', to: 'x' }] });
   eq(exportFolders().filter((name) => !before.has(name)).join(', '), '', 'no export folder or index folder is left');
   const kept = redRun(repo, ['--tree', 'HEAD', '--keep'], { mutants: [CAUGHT, MISSED] });
-  const folders = kept.lines.filter((line) => line.startsWith('kept ')).map((line) => line.slice('kept '.length));
-  ok(folders.length === 2 && folders.every((folder) => existsSync(join(folder, 'tests/run.mjs'))), `--keep prints each export folder, which still holds the export (${folders.join(', ')})`);
+  const keptLines = kept.lines.filter((line) => line.startsWith('kept '));
+  const folders = keptLines.map((line) => line.slice('kept '.length).replace(/ \(baseline, filter none\)$/, ''));
+  ok(folders.length === 3 && folders.every((folder) => existsSync(join(folder, 'tests/run.mjs'))), `--keep prints each export folder, which still holds the export (${folders.join(', ')})`);
+  ok(keptLines[0]?.endsWith(' (baseline, filter none)') && keptLines.slice(1).every((line) => !line.includes('(baseline')), `the kept folder of a run with no mutant names its filter (${keptLines.join(', ')})`);
 }
 
 section('each usage error exits 2, names its reason and starts no run');
