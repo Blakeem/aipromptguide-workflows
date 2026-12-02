@@ -210,6 +210,11 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **Develop: a round that changes no file runs no gate.** A developer that declines every finding of a
+  review hands on the tree it received. It ran the full gate on that tree, which the round before had
+  already proved. The engine now tells the developer of such a round to run no gate, and it carries the
+  previous result only when the round returns the same tree id. A round on a changed tree gets another
+  round, as before. Acceptance still runs the gate before a block is staged.
 - **Develop: the sweep text is shorter and states its goal.** The developer and acceptance now read one
   goal for the sweep, that no line outside the round still says something the round made false. The
   rules that came from a missed stale copy stay. The prompt no longer repeats what `tools/risk-check.mjs`
