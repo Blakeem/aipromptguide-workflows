@@ -210,6 +210,19 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   tool prints one `note:` line. A name the round removed or renamed needs a search, and a name the round
   only stopped using needs none. The develop prompts already held this rule, and developers still added
   searches for the second kind.
+- **`tools/plan-entry.mjs` lists the backlog entries of a file.** `list --dir <backlog dir> --path <path>`
+  prints one line per entry that names the file, with its id, status and title, open entries first. An
+  agent reads the titles before it records a new entry, and you can run the same query for every task
+  that touches a file. The new verb `closed-by` writes the `**Closed by:**` line into an entry, and the
+  new flag `--parked-with` of `new` writes the `**Parked with:**` line. Before, an agent copied both
+  lines into the file by hand.
+- **Fixed: a backlog entry whose file line ends in a line range was not matched by its file.** A value
+  such as `src/a.mjs:234-237` kept its range, so `plan-pull.mjs` never offered the entry to a developer
+  that changed the file, and `plan-edit.mjs args --pack` weighed it at the default.
+- **Develop: the prompts hand the backlog entry steps to the entry tool.** The developer, the closing
+  developer, the fix acceptance and the park agent no longer hold a grep recipe for duplicates or the
+  text of the two lines above. Four sentences of the decision matrix that repeated another sentence are
+  gone. The developer prompt is 1,506 characters shorter.
 - **Develop: a round that changes no file runs no gate.** A developer that declines every finding of a
   review hands on the tree it received. It ran the full gate on that tree, which the round before had
   already proved. The engine now tells the developer of such a round to run no gate, and it carries the
