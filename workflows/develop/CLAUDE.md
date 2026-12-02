@@ -647,13 +647,15 @@ The roles:
   routes and does not fix, so none is dropped silently. A dismissal names one place or the class of places it
   covers, and its reason holds for every place it names. The reason states a fact it checked that round, the
   file and line it read or the command it ran and its output. The reason never cites the plan, apart
-  from one form, `SKIPPED: SPEC: <file:line>`, for a decline whose reason is that the plan prescribes
+  from one form, `SKIPPED: LATER: <file:line>`, for a decline whose reason is that the plan prescribes
   the code at that file:line, that the block's text excludes it, or that another block of this run owns
-  it. That form quotes no plan text. It never drops a finding it can neither confirm nor refute. It
-  settles that finding with a read or a probe, fixes it or escalates it. On a relaunch, the round-1
-  developer re-checks each line that `DISMISSED-<id>.md` carries from an earlier launch against the
-  current code before it builds, and retires each line whose finding no longer applies or whose reason
-  the code no longer supports. It re-checks each amendment in `AMENDED-<id>.md` the same way. It
+  it. That form ends at the file:line and holds no other text. It never drops a finding it can neither
+  confirm nor refute. It settles that finding with a read or a probe, fixes it or escalates it. On a
+  relaunch, the round-1 developer re-checks each line that `DISMISSED-<id>.md` carries from an earlier
+  launch against the current code before it builds, and retires each line whose finding no longer
+  applies or whose reason the code no longer supports. It appends each line it keeps under the old
+  marker `SKIPPED: SPEC:` in the `SKIPPED: LATER:` form and retires the old line. It re-checks each
+  amendment in `AMENDED-<id>.md` the same way. It
   reproduces the amendment's defect and retires each amendment whose quoted clause the block's text no
   longer holds or whose defect the current code does not reproduce, together with its pointer line in
   `DECISIONS.md`. It retires a line by putting the mark `RETIRED launch <n>: ` at its start, and an
@@ -713,7 +715,7 @@ The roles:
   file then reads `No findings.` It also returns `defect_count`, the count of its findings at low or
   above, which marks a nit-only review (§6). Each finding gives a fix direction it checked against the code it
   would change. Before it skips a dismissed finding, it checks the stated reason against the code,
-  and it contests a reason the code contradicts, at any tier. It skips a `SKIPPED: SPEC:` line without
+  and it contests a reason the code contradicts, at any tier. It skips a `SKIPPED: LATER:` line without
   a check, since acceptance checks that line. §6 says which rounds it runs in.
 - **Acceptance Verifier** — frame per mode; carries the legitimate no-op branch in both modes (a
   block the accepted baseline already satisfies passes without inventing changes). In fix mode, any
@@ -723,7 +725,7 @@ The roles:
   that breaks nothing, or the dismissal ledger declines it. A ledger line whose reason starts `SKIPPED:`
   declines a finding only when its reason holds. Acceptance checks each such reason against the code it cites,
   and a reason the code contradicts or one that states no checked fact declines nothing, so its finding
-  counts as a gap. A `SKIPPED: SPEC:` line declines a finding only when the block's text prescribes
+  counts as a gap. A `SKIPPED: LATER:` line declines a finding only when the block's text prescribes
   the code it cites, or that code lies in code the block's text excludes or another block of this run
   owns. Acceptance checks it against the block's text and the other blocks. An amendment in
   `AMENDED-<id>.md` is the developer's claim too. Acceptance reproduces its defect against the file:line

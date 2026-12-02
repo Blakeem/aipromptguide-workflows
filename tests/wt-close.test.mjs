@@ -184,7 +184,8 @@ await withFixture(({ root, repo }) => {
   eq(git(repo, ['config', 'gpg.program', failGpg.replace(/\\/g, '/')]).code, 0, '...by a program that fails');
   const stop = closeIn(repo, 'signed', 'main', gate);
   eq(stop.code, 40, `a rebase that stops with no conflicted file exits 40 (${firstLine(stop.stderr)})`);
-  ok(/stopped with no conflicted file \(error: gpg failed to sign the data\)\. The rebase was aborted, aipg\/signed is back at/.test(stop.stderr), "...giving git's reason, after the abort");
+  // Git 2.56.1 ends this line with a colon, and older git ends it with none.
+  ok(/stopped with no conflicted file \(error: gpg failed to sign the data:?\)\. The rebase was aborted, aipg\/signed is back at/.test(stop.stderr), "...giving git's reason, after the abort");
   unchanged(root, repo, signed, 'signed', mainNow, signedTip);
   eq(git(signed, ['status', '--porcelain']).stdout.trim(), '', '...in a clean tree');
   eq(ledgerRuns(ledger).length, 1, '...and the gate never ran on it');
@@ -224,7 +225,8 @@ await withFixture(({ root, repo }) => {
 
   const refused = closeIn(repo, 'feat', 'main', gate);
   eq(refused.code, 40, 'a rebase the pre-rebase hook refuses exits 40');
-  ok(/git refused to rebase aipg\/feat onto main in .*, so nothing changed: fatal: The pre-rebase hook refused to rebase/.test(refused.stderr), `...giving git's reason: ${firstLine(refused.stderr)}`);
+  // Git 2.56.1 prints this reason under `error:`, and older git prints it under `fatal:`.
+  ok(/git refused to rebase aipg\/feat onto main in .*, so nothing changed: (?:fatal|error): The pre-rebase hook refused to rebase/.test(refused.stderr), `...giving git's reason: ${firstLine(refused.stderr)}`);
   unchanged(root, repo, feat, 'feat', mainAt, tip);
   rmSync(hook);
   eq(closeIn(repo, 'feat', 'main', gate).code, 0, '...and close exits 0 once the hook is gone');

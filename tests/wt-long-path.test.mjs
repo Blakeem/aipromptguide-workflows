@@ -116,7 +116,7 @@ await withFixture(({ root, repo }) => {
     const { path, file, argv } = removal.make();
     const r = wtStubbed(TRASH_STUB, argv, { AIPG_TRASH_STUB: 'longPathLocked' });
     eq(r.code, 40, `${removal.verb} exits 40 when the move fails (${firstLine(r.stderr)})`);
-    ok(/git worktree move to .+ failed: fatal: .*locked/.test(r.stderr), `...carrying git's reason: ${firstLine(r.stderr)}`);
+    ok(/git worktree move to .+ failed: (?:fatal|error): .*locked/.test(r.stderr), `...carrying git's reason: ${firstLine(r.stderr)}`);
     ok(worktreePaths(repo).includes(norm(path)) && existsSync(join(path, file)), '...with the worktree registered at its first path with its files');
     ok(!existsSync(short), '...and nothing at the short path');
     eq(git(repo, ['worktree', 'unlock', path]).code, 0, 'unlock the worktree');

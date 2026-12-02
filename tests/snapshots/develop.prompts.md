@@ -6,76 +6,76 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 33771 | every block accepts first time |
+| develop | 1 | 1 | 33819 | every block accepts first time |
 | quality | 1 | 1 | 8998 | every block accepts first time |
 | acceptance | 1 | 1 | 14740 | every block accepts first time |
-| develop | 2 | 1 | 34196 | every block accepts first time |
+| develop | 2 | 1 | 34244 | every block accepts first time |
 | acceptance | 2 | 2 | 14928 | every block accepts first time |
 | final-sweep | 1 | 1 | 5471 | every block accepts first time |
-| develop | 3 | 2 | 37303 | a feature block accepts under the proactive policy |
+| develop | 3 | 2 | 37351 | a feature block accepts under the proactive policy |
 | acceptance | 3 | 3 | 14817 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
 | acceptance | 4 | 3 | 16255 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 32410 | quality flags the first round |
+| develop | 4 | 3 | 32244 | quality flags the first round |
 | acceptance | 5 | 1 | 14748 | quality flags the first round |
-| develop | 5 | 3 | 32780 | quality flags the first round |
+| develop | 5 | 3 | 32614 | quality flags the first round |
 | acceptance | 6 | 2 | 14936 | quality flags the first round |
-| develop | 6 | 3 | 32406 | acceptance finds gaps, then passes |
+| develop | 6 | 3 | 32240 | acceptance finds gaps, then passes |
 | acceptance | 7 | 1 | 14746 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 32776 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 32610 | acceptance finds gaps, then passes |
 | acceptance | 8 | 2 | 14934 | acceptance finds gaps, then passes |
 | acceptance | 9 | 1 | 15700 | a nit-only review goes to acceptance |
-| develop | 8 | 3 | 32562 | a nit-only review whose acceptance fails |
+| develop | 8 | 3 | 32396 | a nit-only review whose acceptance fails |
 | acceptance | 10 | 1 | 15742 | a nit-only review whose acceptance fails |
 | acceptance | 11 | 1 | 15559 | a later round reads the amendments |
-| develop | 9 | 3 | 32797 | a later round reads the amendments |
+| develop | 9 | 3 | 32631 | a later round reads the amendments |
 | acceptance | 12 | 1 | 15565 | a later round reads the amendments |
 | acceptance | 13 | 1 | 19588 | a later round is judged low risk |
 | acceptance | 14 | 2 | 19776 | a later round is judged low risk |
 | acceptance | 15 | 1 | 14906 | a round that changes no file carries the gate |
-| quality | 2 | 1 | 9908 | the developer declines a finding |
-| acceptance | 16 | 1 | 16608 | the developer declines a finding |
-| develop | 10 | 3 | 30832 | the gate never goes green |
-| develop-closing | 1 | 1 | 32406 | the gate never goes green |
+| quality | 2 | 1 | 9909 | the developer declines a finding |
+| acceptance | 16 | 1 | 16609 | the developer declines a finding |
+| develop | 10 | 3 | 30666 | the gate never goes green |
+| develop-closing | 1 | 1 | 32240 | the gate never goes green |
 | quality | 3 | 1 | 9058 | the gate never goes green |
 | acceptance | 17 | 4 | 17316 | the gate never goes green |
 | park | 1 | 1 | 10612 | the gate never goes green |
-| develop | 11 | 3 | 31257 | the gate never goes green |
-| develop-closing | 2 | 1 | 32776 | the gate never goes green |
+| develop | 11 | 3 | 31091 | the gate never goes green |
+| develop-closing | 2 | 1 | 32610 | the gate never goes green |
 | acceptance | 18 | 5 | 17504 | the gate never goes green |
 | acceptance | 19 | 1 | 14810 | a parked block, and the run carries on |
 | acceptance | 20 | 1 | 14874 | a parked block, and the run carries on |
 | acceptance | 21 | 1 | 14938 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 33618 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 33452 | a parked block, and the run carries on |
 | acceptance | 22 | 4 | 22392 | a parked block, and the run carries on |
-| develop | 12 | 1 | 33753 | an ordered run stops at a parked block |
+| develop | 12 | 1 | 33801 | an ordered run stops at a parked block |
 | acceptance | 23 | 1 | 14734 | an ordered run stops at a parked block |
-| develop | 13 | 3 | 32388 | an ordered run stops at a parked block |
+| develop | 13 | 3 | 32222 | an ordered run stops at a parked block |
 | acceptance | 24 | 1 | 14740 | an ordered run stops at a parked block |
 | acceptance | 25 | 1 | 14804 | an ordered run stops at a parked block |
 | acceptance | 26 | 1 | 14868 | an ordered run stops at a parked block |
 | acceptance | 27 | 1 | 14932 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 33600 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 33434 | an ordered run stops at a parked block |
 | acceptance | 28 | 4 | 22386 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10624 | an ordered run stops at a parked block |
-| develop | 14 | 4 | 43370 | a fix block closes its issues |
+| develop | 14 | 4 | 43451 | a fix block closes its issues |
 | acceptance | 29 | 6 | 23028 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
-| develop | 15 | 5 | 46801 | a fix block closes its issues under the proactive policy |
+| develop | 15 | 5 | 46882 | a fix block closes its issues under the proactive policy |
 | acceptance | 30 | 7 | 23312 | a fix block closes its issues under the proactive policy |
-| develop | 16 | 4 | 37007 | a fix block that continues no park closes its issues |
+| develop | 16 | 4 | 37055 | a fix block that continues no park closes its issues |
 | acceptance | 31 | 6 | 20084 | a fix block that continues no park closes its issues |
-| develop | 17 | 5 | 43464 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| develop | 17 | 5 | 43545 | a proactive fix block that continues no park closes its issues and a pulled entry |
 | acceptance | 32 | 7 | 23628 | a proactive fix block that continues no park closes its issues and a pulled entry |
 | acceptance | 33 | 7 | 20368 | a proactive fix block that continues no park and pulled nothing closes its issues |
 | acceptance | 34 | 7 | 24567 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 18 | 6 | 37234 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 18 | 6 | 37068 | a proactive fix block starts round 2 from the statuses it last reported |
 | acceptance | 35 | 7 | 24063 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 19 | 4 | 43921 | a pass of two fix blocks closes its issues |
+| develop | 19 | 4 | 44002 | a pass of two fix blocks closes its issues |
 | acceptance | 36 | 6 | 23482 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
 | acceptance | 37 | 6 | 23027 | every issue is already fixed |
-| develop | 20 | 4 | 43352 | an ordered run stops on a fix block that closes nothing |
+| develop | 20 | 4 | 43433 | an ordered run stops on a fix block that closes nothing |
 | park | 3 | 1 | 10920 | passed with a regression, not staged |
 | park | 4 | 1 | 10357 | acceptance stages a rejected block |
 | park | 5 | 1 | 10764 | the quality reviewer fails a block without its file |
@@ -91,9 +91,9 @@ this file is stale.
 | park | 15 | 1 | 10445 | developer escalates in an ordered run |
 | acceptance | 38 | 6 | 25481 | log line cap before the sweep |
 | acceptance | 39 | 4 | 22136 | a closing acceptance lands the block |
-| develop-closing | 5 | 1 | 33988 | a closing acceptance lands the block |
+| develop-closing | 5 | 1 | 33822 | a closing acceptance lands the block |
 | acceptance | 40 | 5 | 22324 | a closing acceptance lands the block |
-| develop-closing | 6 | 1 | 34009 | a closing pass reads the amendments |
+| develop-closing | 6 | 1 | 33843 | a closing pass reads the amendments |
 | acceptance | 41 | 4 | 22955 | a closing pass reads the amendments |
 | acceptance | 42 | 4 | 17388 | a closing pass gets a blind review |
 | acceptance | 43 | 5 | 17576 | a closing pass gets a blind review |
@@ -101,13 +101,13 @@ this file is stale.
 | park | 16 | 1 | 10762 | a closing acceptance finds a blocking gap |
 | acceptance | 45 | 5 | 22617 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| develop | 21 | 7 | 33942 | every block commits first time |
+| develop | 21 | 7 | 33990 | every block commits first time |
 | quality | 4 | 1 | 9004 | every block commits first time |
 | acceptance | 46 | 8 | 16394 | every block commits first time |
-| develop | 22 | 7 | 34367 | every block commits first time |
+| develop | 22 | 7 | 34415 | every block commits first time |
 | acceptance | 47 | 9 | 16582 | every block commits first time |
 | final-sweep | 5 | 1 | 5783 | every block commits first time |
-| develop | 23 | 8 | 43572 | a fix block commits |
+| develop | 23 | 8 | 43653 | a fix block commits |
 | acceptance | 48 | 10 | 24899 | a fix block commits |
 | final-sweep | 6 | 1 | 5690 | a fix block commits |
 | park | 18 | 1 | 10363 | acceptance commits a rejected block |
@@ -155,8 +155,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-a.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -215,7 +217,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -335,8 +337,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -367,9 +369,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -944,8 +945,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-b.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-b.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-b.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-b.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -1007,7 +1010,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -1127,8 +1130,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -1159,9 +1162,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -1672,8 +1674,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-a.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -1758,7 +1762,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -1878,8 +1882,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -1910,9 +1914,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -2753,7 +2756,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -2873,8 +2876,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -2905,9 +2908,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -3362,7 +3364,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -3482,8 +3484,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -3514,9 +3516,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -3969,7 +3970,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -4089,8 +4090,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -4121,9 +4122,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -4578,7 +4578,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -4698,8 +4698,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -4730,9 +4730,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -5405,7 +5404,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -5525,8 +5524,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -5557,9 +5556,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -6238,7 +6236,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -6358,8 +6356,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -6390,9 +6388,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -7494,7 +7491,7 @@ Skip anything listed there FOR THE STATED REASON. A DISMISSED line covers exactl
 diff FRESH, catching new or nearby issues.
 Before you skip a listed finding, check its stated reason against the code it cites. When the code
 contradicts a reason, at any tier, raise the finding ONCE, prefixed "CONTESTS DISMISSAL:", citing the
-file:line that contradicts it. A later stage checks each line whose reason starts `SKIPPED: SPEC:`,
+file:line that contradicts it. A later stage checks each line whose reason starts `SKIPPED: LATER:`,
 so skip its finding without that check.
 
 SCOPE — review ONLY this cycle's UNSTAGED work:
@@ -7661,7 +7658,7 @@ A line whose reason starts `SKIPPED:` declines a finding, and the OVERRIDE appli
 Check each such reason against the code it cites. A reason the code contradicts, or one that states no
 checked fact (a file and line read, or a command run and its output), declines nothing, so its finding
 counts as a gap.
-A line whose reason starts `SKIPPED: SPEC:` names a file:line of code and declines a finding because
+A line whose reason starts `SKIPPED: LATER:` names a file:line of code and declines a finding because
 the plan prescribes the code, this block's text excludes it, or another block of this run owns it.
 Check it against this block's text and this run's other blocks. When none of the three holds, the line
 declines nothing, so its finding counts as a gap.
@@ -7917,7 +7914,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -8037,8 +8034,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -8069,9 +8066,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -8325,7 +8321,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -8445,8 +8441,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -8478,9 +8474,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -9237,7 +9232,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -9357,8 +9352,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -9389,9 +9384,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -9649,7 +9643,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -9769,8 +9763,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -9802,9 +9796,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -10935,7 +10928,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -11055,8 +11048,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -11088,9 +11081,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -11578,8 +11570,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-a.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -11638,7 +11632,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -11758,8 +11752,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -11790,9 +11784,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -12258,7 +12251,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -12378,8 +12371,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -12410,9 +12403,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -13505,7 +13497,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -13625,8 +13617,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -13658,9 +13650,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -14314,7 +14305,7 @@ Every branch stays as it was. Otherwise set restore_failed to "" and restored_br
 branches step b applied.
 An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it
 continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier
-launch's line, and append each line you keep to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
+launch's line, and append each line you keep, in the form that rule gives it, to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
 since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names. Its "- amended:" line names the plan
 amendments of the blocks its "- origin:" line names, each another agent's claim. READ each file it names
 and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an
@@ -14326,8 +14317,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-c.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -14399,7 +14392,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -14519,8 +14512,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -14551,9 +14544,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -15234,7 +15226,7 @@ Every branch stays as it was. Otherwise set restore_failed to "" and restored_br
 branches step b applied.
 An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it
 continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier
-launch's line, and append each line you keep to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
+launch's line, and append each line you keep, in the form that rule gives it, to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
 since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names. Its "- amended:" line names the plan
 amendments of the blocks its "- origin:" line names, each another agent's claim. READ each file it names
 and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an
@@ -15246,8 +15238,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-c.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -15346,7 +15340,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -15466,8 +15460,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -15498,9 +15492,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -16120,8 +16113,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-c.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -16193,7 +16188,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -16313,8 +16308,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -16345,9 +16340,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -16895,7 +16889,7 @@ restored work. Report the entry FIXED once every other listed gap is closed or d
 and the origin criteria hold, never STALE.
 An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it
 continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier
-launch's line, and append each line you keep to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
+launch's line, and append each line you keep, in the form that rule gives it, to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
 since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names. Its "- amended:" line names the plan
 amendments of the blocks its "- origin:" line names, each another agent's claim. READ each file it names
 and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an
@@ -16907,8 +16901,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-c.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -17007,7 +17003,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -17127,8 +17123,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -17159,9 +17155,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -18491,7 +18486,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -18611,8 +18606,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -18643,9 +18638,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -19293,7 +19287,7 @@ Every branch stays as it was. Otherwise set restore_failed to "" and restored_br
 branches step b applied.
 An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it
 continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier
-launch's line, and append each line you keep to E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md unless that file already holds it in force,
+launch's line, and append each line you keep, in the form that rule gives it, to E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md unless that file already holds it in force,
 since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names. Its "- amended:" line names the plan
 amendments of the blocks its "- origin:" line names, each another agent's claim. READ each file it names
 and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an
@@ -19305,8 +19299,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-c-plus-1.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -19378,7 +19374,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -19498,8 +19494,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -19530,9 +19526,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -20525,7 +20520,7 @@ Every branch stays as it was. Otherwise set restore_failed to "" and restored_br
 branches step b applied.
 An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it
 continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier
-launch's line, and append each line you keep to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
+launch's line, and append each line you keep, in the form that rule gives it, to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
 since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names. Its "- amended:" line names the plan
 amendments of the blocks its "- origin:" line names, each another agent's claim. READ each file it names
 and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an
@@ -20537,8 +20532,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-c.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -20610,7 +20607,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -20730,8 +20727,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -20762,9 +20759,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -23485,7 +23481,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -23605,8 +23601,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -23638,9 +23634,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -24175,7 +24170,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -24295,8 +24290,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -24328,9 +24323,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -26093,8 +26087,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-a.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-a.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-a.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -26153,7 +26149,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -26273,8 +26269,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -26305,9 +26301,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -26925,8 +26920,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-b.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-b.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-b.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-b.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -26988,7 +26985,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -27108,8 +27105,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -27140,9 +27137,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -27739,7 +27735,7 @@ Every branch stays as it was. Otherwise set restore_failed to "" and restored_br
 branches step b applied.
 An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it
 continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier
-launch's line, and append each line you keep to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
+launch's line, and append each line you keep, in the form that rule gives it, to E:/flow/runs/flow/gate/DISMISSED-block-c.md unless that file already holds it in force,
 since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names. Its "- amended:" line names the plan
 amendments of the blocks its "- origin:" line names, each another agent's claim. READ each file it names
 and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an
@@ -27751,8 +27747,10 @@ user, so retire a line or an amendment with this launch's mark "RETIRED launch 1
 Take these actions in order:
   1. When E:/flow/runs/flow/gate/DISMISSED-block-c.md exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts `SKIPPED: SPEC:` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: E:/flow/runs/flow/gate/DISMISSED-block-c.md with each such line marked
+     and each line in that form appended.
   2. When E:/flow/runs/flow/AMENDED-block-c.md exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -27824,7 +27822,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.
 6. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
    below to the code this round changed or read: the part of your unstaged diff, new files included, that
@@ -27944,8 +27942,8 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -27976,9 +27974,8 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
     whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
-      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+      `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix

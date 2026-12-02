@@ -503,9 +503,9 @@ section('acceptance audits the risk file of each round since the block\'s last b
   const COPY_RULE = "A tool's own usage text, header comment and messages, and the text that documents that tool, count toward neither limit. A review reports a copy beyond those, a copy the diff leaves out of date, or two copies of one fact that disagree, as a finding.";
   ok(d1.includes(COPY_RULE) && q1.includes(COPY_RULE), 'the REACH step exempts a tool\'s own texts from the copy limit and reports copies that disagree');
   // A rule that two prompts state renders from one constant.
-  const SPEC_CASES = "the plan prescribes the code, this block's text excludes it, or another block of this run owns it";
-  ok(d1.includes(`whose reason is that ${SPEC_CASES}. Its entire line is`) && a3.includes(`declines a finding because ${SPEC_CASES}.`),
-    'the developer and acceptance render the SPEC cases from one constant');
+  const LATER_CASES = "the plan prescribes the code, this block's text excludes it, or another block of this run owns it";
+  ok(d1.includes(`whose reason is that ${LATER_CASES}. Its entire line is`) && a3.includes(`declines a finding because ${LATER_CASES}.`),
+    'the developer and acceptance render the LATER cases from one constant');
   const TREE_EXEMPT = 'untracked build output or a cache that a gate or test run regenerates';
   ok(d1.includes(`differs from the snapshot your CLASSIFY phase returns only in ${TREE_EXEMPT}`) && a3.includes(`A listed path that is ${TREE_EXEMPT} is no gap.`),
     'the developer and acceptance render the tree-check exemption from one constant');
@@ -2665,8 +2665,8 @@ section('the quality reviewer is blind BY PLACEMENT: no run-state path outside g
 }
 
 section('no blind reviewer prompt of any flow scenario names a plan, spec, goal, criteria or inventory');
-// A mention tells the reviewer the document exists. The ledger marker is stored data the reviewer reads, and the
-// paths carry operator text such as a block id, so both are cut before the search.
+// A mention tells the reviewer the document exists. The paths carry operator text such as a block id, so they are
+// cut before the search.
 {
   const HIDDEN_WORD = /\b(?:plans?|specs?|goals?|criteria|criterion|inventory|inventories)\b/i;
   const ABS_PATH = /[A-Za-z]:\/[^\s`'")]*/g;
@@ -2677,7 +2677,7 @@ section('no blind reviewer prompt of any flow scenario names a plan, spec, goal,
     const trace = await runTrace(spec.engine, sc);
     for (const c of trace.calls.filter((call) => call.label.startsWith('quality '))) {
       checked++;
-      const own = c.prompt.split('SKIPPED: SPEC:').join('').replace(ABS_PATH, '');
+      const own = c.prompt.replace(ABS_PATH, '');
       const hit = own.match(HIDDEN_WORD);
       if (hit) leaks.push(`${sc.name} (${c.label}): "${hit[0]}"`);
     }
@@ -2685,7 +2685,7 @@ section('no blind reviewer prompt of any flow scenario names a plan, spec, goal,
   ok(checked > 0, `the flow scenarios spawn the blind reviewer (${checked} prompts)`);
   // One leaked sentence repeats in hundreds of prompts, so the failure names the first three and the count.
   const shown = leaks.slice(0, 3).join('; ') + (leaks.length > 3 ? `; and ${leaks.length - 3} more` : '');
-  eq(shown, '', 'and none of its prompts holds one of the five words outside the marker and the paths');
+  eq(shown, '', 'and none of its prompts holds one of the five words outside the paths');
 }
 
 section('two block ids that share their first 60 characters get distinct run-state files');
@@ -2850,7 +2850,7 @@ const removedDefectExcuse = (tag, zones) => `Acceptance does not count as regres
 const RULE_2 = '2. A pre-existing finding, at any tier, that the ZONE ROUTING above does not fix → DROP + LOG.';
 const RULE_3 = '3. Stops the build/tests/verification → FIX it where the ZONE ROUTING above places the fix, or ESCALATE it (7) where that routing says to.';
 const RULE_8 = "8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it) against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not clearly ahead, or a different block's work → DROP + LOG.";
-const SIBLINGS_STEP = "SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes. DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies, in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION MATRIX routes.";
+const SIBLINGS_STEP = "SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes. DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies, in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION MATRIX routes.";
 
 section('MATRIX case 6 is SPLIT in every mode: 6a fixes a VERIFIED plan defect, 6b keeps the drop');
 // The plan-defect wedge: a finding that indicts the plan's own prescription routed to a DROP, the
@@ -2865,13 +2865,16 @@ section('MATRIX case 6 is SPLIT in every mode: 6a fixes a VERIFIED plan defect, 
     ok(quoted !== '' && flat(dev.slice(0, dev.indexOf('PRECEDENCE —'))).includes(flat(quoted)),
       `${mode}: and the frame carries that scope line above it: "${quoted}"`);
     ok(/Everywhere else the plan and the conventions\s+still bind/.test(dev), `${mode}: the override is confined to that clause`);
-    ok(/6b\. Conflicts with the plan, and you did not verify that the plan's prescription is defective\s+→ DROP \+ LOG, in the SPEC reason form below\./.test(dev)
+    ok(/6b\. Conflicts with the plan, and you did not verify that the plan's prescription is defective\s+→ DROP \+ LOG, in the LATER reason form below,/.test(dev)
       && !/intentional \/ not a real-world code path/.test(dev), `${mode}: 6b keeps only the unverified case a DROP`);
-    ok(/→ DROP \+ LOG, in the SPEC reason form below\. The DROP reason names the read or probe that showed\s+the prescription works as written\. A conflict that no read or probe settles goes to 7\./.test(dev),
+    ok(/→ DROP \+ LOG, in the LATER reason form below, once a read or probe showed the prescription works\s+as written\. A conflict that no read or probe settles goes to 7\./.test(dev),
       `${mode}: a 6b drop rests on a checked fact, and an unsettled conflict escalates`);
     // A decline whose reason is the plan cannot name its reason in code terms, so it takes the one form the blind reviewer skips.
-    ok(flat(dev).includes('never cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline whose reason is that the plan prescribes the code, this block\x27s text excludes it, or another block of this run owns it. Its entire line is: `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>` Its reason names the code\'s file:line and quotes no plan text. The blind reviewer skips such a line, and acceptance checks it against the plan.'),
-      `${mode}: the ledger-reason rule gains the SPEC form for a plan-prescribed or other-block decline`);
+    ok(flat(dev).includes('never cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline whose reason is that the plan prescribes the code, this block\x27s text excludes it, or another block of this run owns it. Its entire line is: `<file:line> — <finding gist> — SKIPPED: LATER: <file:line of that code>` The blind reviewer skips such a line, and acceptance checks it against the plan.'),
+      `${mode}: the ledger-reason rule gains the LATER form for a plan-prescribed or other-block decline`);
+    // The blind reviewer reads the line, so free text after the cited code could name the plan.
+    ok((flat(dev).match(/Its entire line is: `([^`]*)`/)?.[1] ?? '').endsWith('SKIPPED: LATER: <file:line of that code>'),
+      `${mode}: the LATER form holds nothing after the cited file:line`);
     ok(dev.includes(`DROP (1, 2, 6b or 8): append ONE terse line to ${STATE}/gate/DISMISSED-${id}.md`),
       `${mode}: LOGGING routes the DROP at 1, 2, 6b and 8, not the whole of 6`);
     ok(dev.includes(`(create ${STATE}/gate/ if it does not exist) when no line there that is in force covers the finding yet.`),
@@ -5013,8 +5016,13 @@ section('a relaunch retires a ledger line or an amendment with a mark, removes n
   const r1 = flat(relaunch.prompt('develop block-a r1'));
   ok(r1.includes(`${LINES} ${AMENDMENTS} These files and ${STATE}/DECISIONS.md keep every launch's record for the user, so retire a line or an amendment with this launch's mark "RETIRED launch 3: " and remove none.`),
     'round 1 marks with the launch number of its own launchDir and removes nothing');
-  ok(r1.includes(`1. When ${STATE}/gate/DISMISSED-block-a.md exists, re-check each line in force against the current code, and retire each line whose finding no longer applies or whose reason the code no longer supports, by putting the mark at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: ${STATE}/gate/DISMISSED-block-a.md with each such line marked.`),
-    'a dismissal line it no longer supports is marked at its start');
+  ok(r1.includes(`1. When ${STATE}/gate/DISMISSED-block-a.md exists, re-check each line in force against the current code, and retire each line whose finding no longer applies or whose reason the code no longer supports, by putting the mark at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose reason starts \`SKIPPED: SPEC:\` and that you keep takes the LATER reason form of LOGGING below, so append it in that form and retire the old line. Output: ${STATE}/gate/DISMISSED-block-a.md with each such line marked and each line in that form appended.`),
+    'a dismissal line it no longer supports is marked at its start, and a kept line under the old marker moves to the new form');
+  // The re-check is the one reader of the old marker, so no other text of any prompt holds it.
+  for (const c of [...relaunch.calls, ...fixBus.calls, ...bus.calls]) {
+    const recheck = c.label.startsWith('develop ') && / r1$/.test(c.label) ? 1 : 0;
+    eq(flat(c.prompt).split('SKIPPED: SPEC:').length - 1, recheck, `${c.label}: only the round-1 re-check names the old marker`);
+  }
   ok(r1.includes('by putting the mark directly after the "## " of its heading') && r1.includes('the line that names its block id, round, launch and defect file:line, by putting the mark at its start'),
     'an amendment is marked after the "## " of its heading, and its pointer line at its start');
   ok(r1.includes('READ it first: your ledger of declined findings for THIS block. Skip each line there that the LEDGER RE-CHECK calls retired.'),
@@ -5442,7 +5450,7 @@ section('a commit halt on an accepted block tells the operator to fold the backl
 }
 
 // ---------------------------------------------------------------------------------------------
-// Each agent confirms what it is handed: an amendment, a SPEC decline, an unreported entry and the staged index
+// Each agent confirms what it is handed: an amendment, a LATER decline, an unreported entry and the staged index
 // ---------------------------------------------------------------------------------------------
 section('an amendment header and a question heading name the launch, which the engine takes from launchDir');
 {
@@ -5509,14 +5517,14 @@ section('a launch writes its round files in its own launch folder, and its ledge
   eq(named.filter((p) => !p.startsWith(`${LAUNCH_DIR}/`)).join(', '), '', 'and each one lies in the launch folder');
 }
 
-section('a SPEC decline rests on the plan, so the blind reviewer skips it and acceptance checks it against the plan');
+section('a LATER decline rests on the plan, so the blind reviewer skips it and acceptance checks it against the plan');
 {
   const q = flat(bus.prompt('quality block-a'));
-  ok(q.includes('A later stage checks each line whose reason starts `SKIPPED: SPEC:`, so skip its finding without that check.'),
-    'the blind reviewer skips a SPEC line without checking its reason');
+  ok(q.includes('A later stage checks each line whose reason starts `SKIPPED: LATER:`, so skip its finding without that check.'),
+    'the blind reviewer skips a LATER line without checking its reason');
   for (const [mode, id, r] of FRAMES) {
-    ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: SPEC:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Check it against this block's text and this run's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap."),
-      `${mode}: acceptance checks a SPEC line against the block's text and the other blocks' code`);
+    ok(flat(r.prompt(`acceptance ${id}`)).includes("A line whose reason starts `SKIPPED: LATER:` names a file:line of code and declines a finding because the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Check it against this block's text and this run's other blocks. When none of the three holds, the line declines nothing, so its finding counts as a gap."),
+      `${mode}: acceptance checks a LATER line against the block's text and the other blocks' code`);
   }
 }
 
@@ -5647,7 +5655,7 @@ section('develop hands each later agent what an earlier agent settled');
   // The fix block built from such an entry: round 1 copies each kept ledger line where the blind reviewer reads.
   const fix = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: firstRound(FIX_GAP, FIX_PASS) }, FIX_ONE);
   const r1 = flat(fix.prompt('develop fix-a r1'));
-  const copy = r1.indexOf(`An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier launch's line, and append each line you keep to ${LEDGER('fix-a')} unless that file already holds it in force, since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names.`);
+  const copy = r1.indexOf(`An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier launch's line, and append each line you keep, in the form that rule gives it, to ${LEDGER('fix-a')} unless that file already holds it in force, since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names.`);
   ok(copy > -1 && copy < r1.indexOf('ROUND 1 — LEDGER RE-CHECK, after STEP 0 and any restore of an unfinished branch, and before you build.'), 'round 1 re-checks and copies each origin ledger line, before the ledger rule it cites');
   ok(r1.includes('Its "- amended:" line names the plan amendments of the blocks its "- origin:" line names, each another agent\'s claim. READ each file it names and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an amendment whose defect you reproduce, and as its block\'s text states it otherwise.'),
     'round 1 meets an origin criterion under an amendment only once it reproduces its defect');

@@ -225,7 +225,7 @@ against (halt); an unreachable feature does not (flag).
   one for agents (a CLAUDE.md or the prompt constant that renders it), and point every other place to
   one of those. A tool's own usage text, header comment and messages, and the text that documents that
   tool, count toward neither limit. Copies of one fact that disagree are a defect. A rule that two
-  prompts share lives in one constant that both render, as `DOC_REGRESSION` and `SPEC_CASES` do in
+  prompts share lives in one constant that both render, as `DOC_REGRESSION` and `LATER_CASES` do in
   `develop-cycle.mjs`.
 
 ---

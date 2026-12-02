@@ -1943,10 +1943,12 @@ const backlogFile    = (id) => formatAddress(BACKLOG_DIR, `${backlogId(id)}.md`)
 const unfinishedBranch = (id) => `aipg-unfinished/${backlogId(id)}`;
 
 // The one ledger reason that rests on the plan, which the blind reviewer cannot read, so it skips the line and
-// acceptance checks it.
-const SPEC_REASON = 'SKIPPED: SPEC:';
-// The cases a SPEC line may rest on. The developer's LOGGING rule and acceptance's LEDGER_LINES both render it.
-const SPEC_CASES = "the plan prescribes the code, this block's text excludes it, or another block of this run owns it";
+// acceptance checks it. The marker names no plan, since the blind reviewer reads it.
+const LATER_REASON = 'SKIPPED: LATER:';
+// An earlier launch's ledger may still hold a line under the old marker, so the round-1 re-check rewrites it.
+const OLD_LATER_REASON = 'SKIPPED: SPEC:';
+// The cases a LATER line may rest on. The developer's LOGGING rule and acceptance's LEDGER_LINES both render it.
+const LATER_CASES = "the plan prescribes the code, this block's text excludes it, or another block of this run owns it";
 // The round-1 re-check marks a ledger line or an amendment that no longer applies and removes none, since the user
 // audits every launch's decisions. Every reader of the three files renders the rule that skips a marked one.
 const RETIRED_MARK = (n) => `RETIRED launch ${n}: `;
@@ -1976,7 +1978,7 @@ Skip anything listed there FOR THE STATED REASON.${dismissedAbsent ? '' : ' A DI
 diff FRESH, catching new or nearby issues.${canContest ? `
 Before you skip a listed finding, check its stated reason against the code it cites. When the code
 contradicts a reason, at any tier, raise the finding ONCE, prefixed "CONTESTS DISMISSAL:", citing the
-file:line that contradicts it. A later stage checks each line whose reason starts \`${SPEC_REASON}\`,
+file:line that contradicts it. A later stage checks each line whose reason starts \`${LATER_REASON}\`,
 so skip its finding without that check.` : ` Read prior review files at your
 EARLIER FINDINGS step below. At the WRITE step, Read the file it names if it exists, so the Write tool
 accepts the overwrite, then replace its entire content.`}`);
@@ -2206,8 +2208,8 @@ const MATRIX = (p, round) => {
       instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
       still bind.
   6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
-      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
-      the prescription works as written. A conflict that no read or probe settles goes to 7.
+      → DROP + LOG, in the LATER reason form below, once a read or probe showed the prescription works
+      as written. A conflict that no read or probe settles goes to 7.
   7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
       the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
       → ESCALATE + LOG.
@@ -2238,10 +2240,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
     function. The reason must hold for every place the line names.
     The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
     cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
-    whose reason is that ${SPEC_CASES}. Its entire line is:
-      \`<file:line> — <finding gist> — ${SPEC_REASON} <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>\`
-    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
-    acceptance checks it against the plan.
+    whose reason is that ${LATER_CASES}. Its entire line is:
+      \`<file:line> — <finding gist> — ${LATER_REASON} <file:line of that code>\`
+    The blind reviewer skips such a line, and acceptance checks it against the plan.
     A false-positive reason cites the file:line that refutes the finding.
     Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
     ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
@@ -2486,7 +2487,7 @@ const SIBLING_STEP = `SIBLINGS: when you FIX a finding in any phase or make a fi
    every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
    DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
    this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
-   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
    MATRIX routes.`;
 // The developer applies the blind reviewer's scale, reach step and checklist first, so a finding it routes costs
 // no review round. Its scope stops at its own round's code, since each earlier round had its own self-review.
@@ -2609,7 +2610,7 @@ branches step b applied.`;
 // The blind reviewer reads only this block's ledger, so round 1 copies the origin ledger's kept lines into it.
 const ledgerParagraph = (p) => `An ACTIONABLE entry's "- ledger:" line names the DISMISSED ledger of the parked block whose work it
 continues. Before you build, READ each file it names, re-check each line there in force as the ledger rule below re-checks an earlier
-launch's line, and append each line you keep to ${dismissedFile(p.id)} unless that file already holds it in force,
+launch's line, and append each line you keep, in the form that rule gives it, to ${dismissedFile(p.id)} unless that file already holds it in force,
 since that is the one ledger the blind reviewer reads. Copy no retired line, and change nothing in the file it names. Its "- amended:" line names the plan
 amendments of the blocks its "- origin:" line names, each another agent's claim. READ each file it names
 and reproduce the defect of each amendment there in force against the file:line it cites. Meet an origin criterion under an
@@ -2694,8 +2695,10 @@ user, so retire a line or an amendment with this launch's mark "${RETIRED_MARK(L
 Take these actions in order:
   1. When ${dismissedFile(p.id)} exists, re-check each line in force against the current code, and retire each
      line whose finding no longer applies or whose reason the code no longer supports, by putting the mark
-     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. Output: ${dismissedFile(p.id)}
-     with each such line marked.
+     at its start, so no earlier launch's dismissal hides a finding in rebuilt code. A line in force whose
+     reason starts \`${OLD_LATER_REASON}\` and that you keep takes the LATER reason form of LOGGING below, so
+     append it in that form and retire the old line. Output: ${dismissedFile(p.id)} with each such line marked
+     and each line in that form appended.
   2. When ${amendedFile(p.id)} exists, re-check each amendment in force, each another agent's claim, as action 1
      re-checks a DISMISSED line. Reproduce its defect against the file:line it cites and the clause it
      quotes. Retire each amendment whose quoted clause your block's text no longer holds or whose defect the
@@ -2828,8 +2831,8 @@ const LEDGER_LINES = `A line whose reason starts \`SKIPPED:\` declines a finding
 Check each such reason against the code it cites. A reason the code contradicts, or one that states no
 checked fact (a file and line read, or a command run and its output), declines nothing, so its finding
 counts as a gap.
-A line whose reason starts \`${SPEC_REASON}\` names a file:line of code and declines a finding because
-${SPEC_CASES}.
+A line whose reason starts \`${LATER_REASON}\` names a file:line of code and declines a finding because
+${LATER_CASES}.
 Check it against this block's text and this run's other blocks. When none of the three holds, the line
 declines nothing, so its finding counts as a gap.
 A line whose reason starts \`ESCALATED:\` records a default routed to the user, and the hold applies to it:

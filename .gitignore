@@ -5,3 +5,5 @@ plans/
 .claude/settings.local.json
 tools/.cache/
 node_modules/
+# A Git Bash tool that crashes on Windows writes this dump into the folder it ran in.
+*.stackdump
