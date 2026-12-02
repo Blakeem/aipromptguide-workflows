@@ -1,6 +1,6 @@
 // tools/plan-edit.mjs — the ONE tool that REWRITES a plan file: upsert one metadata line, move one issue
 // entry between blocks, or fold finished develop runs into the plans and print the next launch's args.
-// plan-entry.mjs only appends a new entry to a backlog file.
+// plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
 // permission rule allowlists every subcommand of the file it names, so a write subcommand sharing that file
@@ -591,8 +591,10 @@ function mergeArgs(plans, backlog = []) {
 export const keyOf = (entry, key) => entry.keys.find((k) => k.key === key)?.value;
 const blockStatus = (block) => block.preamble.values.status ?? 'todo';
 const BACKLOG_STATUSES = ['todo', 'done'];
-/** The repo path an entry's `- file:` line names, without its `:<line>` suffix, or '' when it names none. */
-export const entryPath = (entry) => (keyOf(entry, 'file') ?? '').replace(/:\d+$/, '');
+/** A `- file:` value without its `:<line>` or `:<first>-<last>` suffix. */
+export const withoutLine = (fileRef) => fileRef.replace(/:\d+(?:-\d+)?$/, '');
+/** The repo path an entry's `- file:` line names, without its line suffix, or '' when it names none. */
+export const entryPath = (entry) => withoutLine(keyOf(entry, 'file') ?? '');
 /** A repo path as an entry's "- file:" line spells it: forward slashes, no leading "./". */
 export const repoPath = (path) => path.trim().replace(/\\/g, '/').replace(/^\.\//, '');
 
@@ -655,15 +657,20 @@ const waitsOnUser = (entry, block) => (keyOf(entry, 'decision') === 'ACTIONABLE'
 export const isBacklogBlock = (block) => BACKLOG_STATUSES.includes(blockStatus(block))
   && block.issues.some((e) => isReady(e, block)) && !block.issues.some((e) => waitsOnUser(e, block));
 
-/** The `.md` files of the backlog folder. A folder no run has written an entry to yet does not exist, and holds none. */
-function backlogPaths(dir, note) {
+/** The `.md` files of the backlog folder, sorted, or null when the folder does not exist, as before a run writes its first entry. */
+export function backlogFilePaths(dir) {
   try {
     return readdirSync(dir).filter((name) => name.endsWith('.md')).sort().map((name) => join(dir, name));
   } catch (err) {
-    if (err.code !== 'ENOENT') throw new Error(`cannot read the backlog folder ${dir}: ${err.message}`);
-    note(`no backlog folder at ${dir}, so --backlog adds nothing\n`);
-    return [];
+    if (err.code === 'ENOENT') return null;
+    throw new Error(`cannot read the backlog folder ${dir}: ${err.message}`);
   }
+}
+
+function backlogPaths(dir, note) {
+  const paths = backlogFilePaths(dir);
+  if (!paths) note(`no backlog folder at ${dir}, so --backlog adds nothing\n`);
+  return paths ?? [];
 }
 
 /** The plan with each done block that holds a ready entry set back to todo. */

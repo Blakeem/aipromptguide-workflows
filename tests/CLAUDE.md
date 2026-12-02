@@ -233,7 +233,9 @@ against (halt); an unreachable feature does not (flag).
   `workflows/shared/bus/file-transport.mjs`. (#11 governs *facts*, not code across independent tools.)
   Code that two engines hold in a parallel form outside those modules is deliberate until a module takes it.
   `develop.test.mjs` fails when develop's `WRITER_TITLE` or its own copy differs from
-  `tools/plan-edit.mjs`'s, so change all three together. `launch-dir-copies.test.mjs`
+  `tools/plan-edit.mjs`'s, so change all three together. `plan-entry.test.mjs` fails when develop's
+  `parkedWithLine` or `closedByLine` renders a line other than `tools/plan-entry.mjs`'s, so change both
+  together. `launch-dir-copies.test.mjs`
   fails when an engine's `launchDirOf` differs from refine's, which is the text of
   `workflows/shared/launch-dir.mjs` in refine's built script, so no entry holds a check of its own.
   `build-check.test.mjs` fails when a built script differs from its source, so build after each source

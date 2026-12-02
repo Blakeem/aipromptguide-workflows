@@ -19,7 +19,7 @@ operator-invoked.
 | `plan-edit.mjs` | Rewrites plan files, the only tool that does: `set` upserts one block or issue metadata line, `move` relocates an issue entry (a cut, never a copy), `args` folds finished develop runs' statuses into the plans and prints the next launch's args, with `--reserve` also reserving the launch's folder. **Operator-invoked between runs**, never handed to a run-time agent. Its CLI exits 1 before any verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`, and an import runs no check. Imports plan-block's exported grammar. |
 | `launch.mjs` | Reserves a launch folder: `reserve <stateDir> [--keep <path>]...` creates the stateDir when it is missing and `<stateDir>/launch-<n>`, with `<n>` one past the highest launch folder there or 1, and never returns a folder that exists. It copies each `--keep` file or folder that exists, absolute or relative to the stateDir, into `<launchDir>/kept/` under its base name, a link as the file or folder it names, skips one that does not exist, and prints one JSON line `{"launchDir":...,"kept":[...]}` with absolute forward-slash paths in the caller's spelling of the stateDir. A missing or relative stateDir or more than one, an unknown verb or flag, and a `--keep` with no path, with no base name, that is the stateDir or a folder that holds it, or that shares its base name, case ignored, with another `--keep` exit 1 and create nothing. An engine that writes its records in a launch folder takes the printed `launchDir` as a required arg. A hand-written one holds its own copy of the check `tests/launch-dir-copies.test.mjs` compares, and an engine built from source imports it from `workflows/shared/launch-dir.mjs`. **Operator-invoked** as the pre-launch command of refine, of investigate's run phase, of audit, of decide and of brainstorm, never by a run-time agent. Exports `reserve`, which `plan-edit.mjs args --reserve` imports to reserve develop's launch folder. Its CLI exits 1 before the verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`. |
 | `plan-pull.mjs` | Prints, read-only, the ready backlog entries in the files a block changes: `pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]`. **Called by a proactive round-1 developer at run time**, so it holds no write verb. Imports the backlog rules from `plan-edit.mjs`. |
-| `plan-entry.mjs` | The backlog entry writer and the only copy of a backlog file's header and entry shape: `new` appends an entry with the next free id and the given metadata lines, and `check` reports a grammar error and each placeholder left in place. **Called by develop's backlog writers at run time.** It only appends to a backlog file, so it is a separate file from `plan-edit.mjs` for the reason `plan-edit.mjs` is a separate file. Imports plan-block's grammar. |
+| `plan-entry.mjs` | The backlog entry tool and the only copy of a backlog file's header and entry shape: `new` appends an entry with the next free id, the given metadata lines and, with `--parked-with`, the hold line, `check` reports a grammar error and each placeholder left in place, `list` prints, read-only, the entries of a backlog folder that name a file, and `closed-by` inserts the closed-by line into an entry. **Called by develop's backlog writers at run time.** It writes only into a backlog file, where it appends an entry and inserts one fixed line into an entry, so it is a separate file from `plan-edit.mjs` for the reason `plan-edit.mjs` is a separate file. Imports plan-block's grammar. |
 | `risk-check.mjs` | The risk file checker and the only copy of develop's risk file format: `<risk file> --repo <repo> --snapshot <tree id> [--base <tree id>]` prints a missing file's skeleton and writes no file, and otherwise checks the file's format and its `Snapshot:` line, reruns each sweep search in the repo's working tree and lists each hit the file leaves out. With `--base` it also lists, as `uncovered:` lines, each name the round's diff dropped that a line outside its hunks still holds and no search covers, and, as `invisible:` lines, each file whose added lines hold a character no diff shows. Its last line, `low risk: yes\|no`, gives the developer's `review_needed`. **Called by develop's developer and acceptance at run time** (see above). Its spec is below. |
 | `plugin-access.mjs` | `check`s for, and on the user's yes `grant`s, the Read allow rule in the user settings that lets the Workflow tool launch an **installed** plugin's engines. A plugin path through a link gets a second rule for the resolved folder. The tool refuses a scriptPath the session cannot already read, and a plugin cannot grant itself its own folder. **Run by each skill's first step**, operator-side, never by a run-time agent, apart from the develop and debug skills, whose `onboard.mjs` check asks for access through the exported `accessState`. A cache install is granted the plugin folder above the version folder, so updates keep the rule. A copy whose folder holds `.orphaned_at` is a replaced version, so `accessState` throws the text of the exported `orphanRefusal`, which names the installed sibling copy when exactly one exists, and every verb exits 1 with no write. |
 | `onboard.mjs` | Asks every setup answer a build needs from the user once per repo, together. `check --root --repo` prints `ready <key> policy=<policy> delivery=<commit\|stage>` when nothing is missing. Otherwise it prints `ask <key>`, then each open question with its options and the one `save` command. The questions are plugin access (skipped when the working directory holds the plugin folder, or when `--access session` says the user declined it and ran `/add-dir` for this session), the change policy, the delivery, and, only beside the delivery, whether to hide Claude's author details. The policy and delivery options list the recommendation first: `proactive` and `commit` when every commit of the repo is the user's own, else `focused` and `stage`. `check` takes `--access session`, which writes nothing. `save` takes `--access allow\|session`, `--policy`, `--delivery commit\|stage` and `--attribution hide\|keep`, writes the user settings once for access and attribution and the store through `project-settings.mjs`, then prints what `check` prints. It reads every answer from where its tool keeps it, so a skill runs it before every run. `check` and `save` exit 1 with no write from an orphaned plugin copy, through `accessState`. **Operator-invoked** by the develop and debug skills' first step, never by a run-time agent. |
@@ -86,7 +86,8 @@ node tools/plan-edit.mjs args [<plan.md> ...] [--expect <wf-id>] [--backlog <dir
 
 The write surface, kept out of plan-block.mjs on purpose: the run-time allowlist rule
 (`Bash(node '<blockTool>':*)`) covers every subcommand of the file it names, and an agent must never
-hold a tool that rewrites a plan. `plan-entry.mjs` only appends an entry to a backlog file. `set`
+hold a tool that rewrites a plan. `plan-entry.mjs` writes only into a backlog file: it appends an
+entry, and `closed-by` inserts one fixed line into an entry. `set`
 addresses a block or an issue through the file's single id space and rewrites exactly one line, or
 appends it to the right run. `move` cuts an entry's bytes verbatim into another fix-mode block, same
 file or another. Failures are loud and leave every file untouched:
@@ -229,8 +230,10 @@ holds no write verb for the reason `plan-edit.mjs` is a separate file.
 ```bash
 node tools/plan-entry.mjs new --file <backlog.md> --block <id> --run <runId> --file-ref <path:line> --category <c> \
   --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER> [--severity <s>] [--branch <b>] [--origin <o>] \
-  [--ledger <path>] [--amended <paths>]
+  [--ledger <path>] [--amended <paths>] [--parked-with <block id>]
 node tools/plan-entry.mjs check <backlog.md>
+node tools/plan-entry.mjs list --dir <backlog dir> --path <path>
+node tools/plan-entry.mjs closed-by --dir <backlog dir> --entry <entry id> --block <id> --round <n> --run <runId>
 ```
 
 A backlog file holds one fix-mode block whose id is the file's name without `.md`. `new` writes the header
@@ -239,17 +242,47 @@ when the file is missing or blank, and otherwise keeps the header and sets a `st
 appends, after one blank line, an entry whose id is `<file id>-<n>`, n one past the highest such n in the
 file. The entry holds `- id:`, `- status: open` and one line per flag given, in the order `file`, `severity`,
 `category`, `size`, `decision`, `branch`, `origin`, `ledger`, `amended`. Its title, `**What:**` and
-`**Fix:**` hold the placeholder `TODO: replace this text.` It prints the id on its first line and a line
-that says what to fill. The appended text goes back through plan-block's parser before the write, and the
+`**Fix:**` hold the placeholder `TODO: replace this text.` With `--parked-with <block id>` the line
+`**Parked with:** block <block id>. Hold this entry until that block is done or skip.` follows the
+`**Fix:**` line, the hold `args --backlog` reads. It prints the id on its first line, and on the second
+says to Read the file, to replace the title and each placeholder with the Edit tool and to run `check`
+on the file. The appended text goes back through plan-block's parser before the write, and the
 entry inherits the file's dominant line ending. A file that is not one fix-mode block of its own name, a
 missing required flag, an unknown or repeated flag, a blank or multi-line value, a `--file` that does not
-end `.md`, a `--block` that is not a kebab slug, which the `WRITER_TITLE` pattern in `plan-edit.mjs`
-could not read, a `--size` or `--decision` outside the sets above, and a `--severity` outside the grammar's
-set each exit 1 with the reason on stderr and write nothing. `check` exits 0 and prints `ok: <file>`, or
-exits 1 and lists the file's first grammar error and each title, `**What:**` or `**Fix:**` line that still
-starts with the placeholder, with its line number and entry id. `plan-edit.mjs` holds the placeholder text
-and that line rule, since `args --backlog` leaves out a file with such an entry. The prompts keep the
-content rules, such as what a `**What:**` holds, the decision rule and the dedup.
+end `.md`, a `--block` or `--parked-with` that is not a kebab slug, which the `WRITER_TITLE` and
+`PARKED_WITH` patterns in `plan-edit.mjs` could not read, a `--size` or `--decision` outside the sets
+above, and a `--severity` outside the grammar's set each exit 1 with the reason on stderr and write
+nothing. `check` exits 0 and prints `ok: <file>`, or exits 1 and lists the file's first grammar error
+and each title, `**What:**` or `**Fix:**` line that still starts with the placeholder, with its line
+number and entry id. `plan-edit.mjs` holds the placeholder text and that line rule, since `args --backlog`
+leaves out a file with such an entry. The prompts keep the content rules, such as what a `**What:**`
+holds, the decision rule and the dedup.
+
+`list` writes nothing and exits 0. It reads each `*.md` file of the folder and prints one line
+`<id> (<status>) <file value> <title>` for each entry whose `- file:` path is `--path`, open and
+needs-attention entries and those with no status first, then fixed and stale ones. Both paths drop a
+trailing `:<line>` or `:<first>-<last>` and take forward slashes with no leading `./`, by `withoutLine`
+and `repoPath` of `plan-edit.mjs`, the rule `args --backlog` and `plan-pull.mjs` read a path by. An entry
+of category `unfinished` is never listed. After the entry lines it prints one `rule:` line: write no new
+entry when an open one already holds what the agent records, and when only a fixed or stale one holds it,
+write the entry and name that id in its `**What:**`. With no such entry, or no folder, it prints
+`no entry names <path>`. A file that is no backlog file or fails to parse is skipped, and a `note:` line
+names it. A missing, unknown or repeated flag, a blank or multi-line value, a `--path` that names no
+path and a `--dir` that exists but cannot be read as a folder exit 1 with the reason on stderr.
+
+`closed-by` finds the entry `--entry` names in the folder's files and inserts the line
+`**Closed by:** block <id> r<n> of run <runId>. Confirm before the entry is built that the accepted
+baseline holds the fix.` after the last line of its `**Fix:**` text, which is the `**Fix:**` line and each
+line after it up to the first blank line, heading, line that starts with `**` or end of the file. A fenced
+code block in that text counts whole, and a `**Fix:**` line inside a fence is no `**Fix:**` line. The line
+takes the file's dominant line ending, and no other byte changes, so the entry keeps its status and
+decision. It prints `closed-by: <entry id> in <file>` and exits 0, and an entry that already holds the
+line is left as it is. A missing, unknown or repeated flag, a blank or multi-line value, a `--block` that
+is not a kebab slug, a `--round` that is not a positive integer, a `--dir` that exists but cannot be read
+as a folder, an entry id no file holds, an id two files hold, an entry in a file that is no backlog file
+and an entry with no `**Fix:**` line at column 0 each exit 1 with the reason on stderr and write nothing.
+The develop engine's `parkedWithLine` and `closedByLine` hold a copy of each line, and
+`tests/plan-entry.test.mjs` fails when a copy differs from the tool's.
 
 ## risk-check.mjs
 

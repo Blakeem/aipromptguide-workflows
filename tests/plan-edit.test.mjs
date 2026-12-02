@@ -927,6 +927,10 @@ section('--pack leaves out what it cannot pack, and reads a file\'s lines when n
   const { out, notes } = packed(configWith([]), dir, 4000, big, small, skipped);
   eq(JSON.parse(out).plans.map((r) => r.id).join(','), 'big,small,skipped', 'a block over the cap alone is its own row, and so is one with nothing open and ACTIONABLE');
   ok(/not packed: skipped has no open ACTIONABLE entry/.test(notes), 'the note names the block with nothing to build');
+  const ranged = inventory(dir, 'ranged', [{ id: 'r-1', file: 'big.js' }]);
+  writeFileSync(ranged, read(ranged).replace('- file: big.js:1', '- file: big.js:10-20'));
+  const rangedRun = packed(configWith([]), dir, 4000, small, ranged);
+  eq(rangedRun.err ?? JSON.parse(rangedRun.out).plans.map((r) => r.id).join(','), 'small,ranged', 'a file given with a line range is read for its lines, so a block over the cap is not packed');
 }
 
 section('--pack never packs a backlogged block');
@@ -1551,6 +1555,8 @@ section('--backlog leaves out a file whose ready entry names a file a blocked bl
   backlogFile(backlog, 'free', 'todo', [{ id: 'free-1', file: 'src/free.js', status: 'open' }]);
   backlogFile(backlog, 'suffix', 'todo', [{ id: 'suffix-1', file: 'held.js', status: 'open' }]);
   backlogFile(backlog, 'longer', 'todo', [{ id: 'longer-1', file: 'src/held.js.bak/x.js', status: 'open' }]);
+  const ranged = backlogFile(backlog, 'ranged', 'todo', [{ id: 'ranged-1', file: 'src/held.js', status: 'open' }]);
+  writeFileSync(ranged, read(ranged).replace('- file: src/held.js:1', '- file: src/held.js:3-5'));
   const heldBefore = read(held);
   const run9 = record({ runId: 'wf_9', args: { runId: 'p9', backlogDir: backlog, plans: [{ id: 'stuck', planPath: work }, { id: 'landed', planPath: work }] } });
 
@@ -1560,6 +1566,7 @@ section('--backlog leaves out a file whose ready entry names a file a blocked bl
     'a file a blocked block names holds its entry back, in either slash direction and with a leading ./, and a file named only by a done block, a shorter path, a longer one or one with an added extension builds');
   ok(/held held-1 in .*held\.md: block stuck \(blocked\) in .*work\.md names src\/held\.js, and a relaunch of it may change that file, so the file is left out/.test(notes), `the note names the entry, the blocked block and the file: ${notes.trim()}`);
   ok(/held win-1 in .*win\.md: block stuck \(blocked\)/.test(notes), 'a backslash path in the block text holds its entry too');
+  ok(/held ranged-1 in .*ranged\.md: block stuck \(blocked\) in .*work\.md names src\/held\.js,/.test(notes), 'an entry whose file carries a line range is held by its file too');
   eq(read(held), heldBefore, 'a held done file stays done on disk');
 
   const otherFolder = record({ runId: 'wf_10', args: { runId: 'p10', backlogDir: tmpDir(), plans: [{ id: 'stuck', planPath: work }] } });

@@ -21,7 +21,7 @@ export const KEBAB_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FENCE_RE = /^[ \t]{0,3}(`{3,}|~{3,})/;
 
 /** Is this line inside a fenced code block? Threaded through a line scan as `fence` state. */
-function fenceState(line, fence) {
+export function fenceState(line, fence) {
   const hit = line.match(FENCE_RE);
   if (!hit) return fence;
   if (!fence) return hit[1];                                    // opened

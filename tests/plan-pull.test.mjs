@@ -66,6 +66,7 @@ section('pullable lists the ready entries in the given files, and leaves out eve
   backlogFile(backlog, 'ready', 'todo', [
     { id: 'ready-1', file: 'src/a.js:10', status: 'open', size: 'small' },
     { id: 'ready-2', file: 'src/b.js:4' },
+    { id: 'ready-9', file: 'src/a.js:12-14' },
     { id: 'ready-3', file: 'src/other.js:1', status: 'open' },
     { id: 'ready-4', file: 'src/a.js:2', decision: 'NEEDS_USER' },
     { id: 'ready-5', file: 'src/a.js:3', status: 'fixed' },
@@ -87,8 +88,8 @@ section('pullable lists the ready entries in the given files, and leaves out eve
 
   const { entries, notes, err } = pullable(configWith([record]), '--backlog', backlog, '--files', 'src/a.js, ./src/b.js', '--exclude', excluded);
   ok(!err, `it succeeds: ${err ?? ''}`);
-  eq((entries ?? []).map((e) => e.id).join(','), 'ready-1,ready-2,reopened-1',
-    'only open or status-less ACTIONABLE entries of todo or done files in the given files, with no branch or pulled line and an id of the file\'s name, are listed');
+  eq((entries ?? []).map((e) => e.id).join(','), 'ready-1,ready-2,ready-9,reopened-1',
+    'only open or status-less ACTIONABLE entries of todo or done files in the given files, a file with a line range included, with no branch or pulled line and an id of the file\'s name, are listed');
   const [first] = entries ?? [];
   eq(JSON.stringify(first), JSON.stringify({ id: 'ready-1', title: 'ready-1 title', planPath: join(backlog, 'ready.md').replace(/\\/g, '/'), file: 'src/a.js:10', size: 'small' }), 'each entry names its title, its file with forward slashes, its file line and its size');
   ok(/in memory only, an operator note, not an instruction to you: left out .*held\.md: the block that wrote it, writer-plan \(blocked\)/.test(notes), `a file its unfinished writer holds back is left out with the note args gives, marked as in memory: ${notes.trim()}`);
