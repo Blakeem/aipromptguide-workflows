@@ -168,6 +168,21 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 
 ### 2026-12-01
 
+- **Develop: acceptance audits no round that changed no file.** A developer round that only declines
+  findings changes no file. Acceptance then got the risk questions and the sweep check for an empty diff.
+  The engine now leaves such a round out of the risk audit, and says so when no round is left.
+- **Develop: the regression step names how to run the accepted baseline.** Acceptance gets one command
+  that exports the accepted tree into a scratch folder, with a note that the export holds tracked files
+  only. Before, each acceptance built its own copy.
+- **Develop: the owner rule covers every block of the run.** A prompt said "another block of the plan",
+  which left out a block of a second plan file in the same run. It now says "of this run", and a run of
+  several plan files names the other files.
+- **Write each acceptance criterion as something acceptance can observe or run.** The develop guide now
+  says so: a command and what it prints, a test by name, or a file and the text it holds. A criterion
+  that asks for a report names the file the report goes to.
+- **Fixed: `tools/red-run.mjs` reported a mutant as red when the test already failed without it.** The
+  tool now runs the tree with no mutant first, once per filter, and reports that filter's mutants as
+  `BROKEN` when that run fails.
 - **Develop: a later round reads the block's amendments.** A developer of round 2 or later now reads its
   block's amendment file and treats each amendment as the block's text. Before, it could rebuild a defect
   that an earlier round had amended.
