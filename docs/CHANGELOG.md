@@ -17,6 +17,8 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **Read the principles before you change an engine, a prompt or a guide.** The root `CLAUDE.md` names
   the file beside `tests/CLAUDE.md`.
 - **The changelog moved to this file.** The README links it.
+- **Fixed: the test suite failed in a checkout that held old run folders.** The scan for citations by
+  number read ignored `runs/` folders. It now skips them.
 
 ### 2026-12-01
 
