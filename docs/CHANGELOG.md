@@ -34,6 +34,8 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   They now accept both wordings.
 - **`.gitignore` ignores `*.stackdump`.** A Git Bash tool that crashes on Windows leaves that file in
   the folder it ran in.
+- **develop: acceptance records the reason behind each `SKIPPED: LATER:` line.** Its review file names
+  which case it verified, so the reason stays on record for an audit.
 
 ### 2026-12-01
 
