@@ -3067,8 +3067,7 @@ section('acceptance re-checks every earlier review file of its block, and only t
     ok(flat(q).includes('Review the CURRENT diff FRESH, catching new or nearby issues.'), `${mode}: the blind prompt keeps the fresh-review sentence`);
     ok(!/re-verifying earlier fixes/.test(q + a), `${mode}: neither prompt keeps the re-verify clause`);
     eq(earlierList(a), '(none: no review in this run has flagged this block)', `${mode}: round 1 lists no earlier review file`);
-    ok(flat(a).includes('A blind review that came back clean is never on this list, since it found nothing. '
-      + "That includes this round's blind review, when one ran."),
+    ok(flat(a).includes("A blind review that came back clean, this round's included, is never on this list, since it found nothing."),
       `${mode}: the earlier-findings step says a clean blind review found nothing`);
     ok(/an earlier finding that is neither closed\s+nor declined/.test(a), `${mode}: an open earlier finding counts as a gap`);
     // A closing edit can make a true sentence or record false, so a finding counts as closed only when its edit passes the REGRESSION step.
@@ -3898,11 +3897,12 @@ section('every blind review reports each finding at every tier under both polici
       ok(q.includes('Before you skip a listed finding, check its stated reason against the code it cites. When the code contradicts a reason, at any tier, raise the finding ONCE, prefixed "CONTESTS DISMISSAL:", citing the file:line that contradicts it.'),
         `${where}: it may contest a dismissal at any tier`);
       ok(q.includes('When you found nothing, write exactly "No findings."')
-        && q.includes('clean (true if you found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier) and contested_dismissals via the schema.'),
+        && q.includes('clean (true if you found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier), defect_count (those you graded low or higher) and contested_dismissals via the schema.'),
         `${where}: a clean file reads "No findings." and clean means no finding and no contest`);
-      ok(!('minor_count' in props) && String(call?.opts?.schema?.required ?? '') === 'wrote_file,clean,issue_count'
-        && String(props.issue_count?.description ?? '').includes('every finding written to the review file, at every tier'),
-        `${where}: issue_count counts every finding, and minor_count is gone`);
+      ok(!('minor_count' in props) && String(call?.opts?.schema?.required ?? '') === 'wrote_file,clean,issue_count,defect_count'
+        && String(props.issue_count?.description ?? '').includes('every finding written to the review file, at every tier')
+        && String(props.defect_count?.description ?? '').includes('graded low or higher'),
+        `${where}: issue_count counts every finding, defect_count those at low or above, and minor_count is gone`);
     }
     const q = flat(r.prompt('quality block-a'));
     ok(q.includes('A finding at medium or above names the concrete input or path that reaches it and its harm, cited by file:line. A real defect you cannot tie to a concrete input or path grades low at most.'),
@@ -3927,13 +3927,13 @@ section('every blind review reports each finding at every tier under both polici
   }
 }
 
-section('a quality review routes on its finding count, whatever the tier');
-// A single nit makes a review not clean, so every finding reaches the developer.
+section('a quality review with no defect_count of 0 routes on its finding count');
+// A finding beside no defect_count makes a review neither clean nor nit-only, so it reaches the developer.
 {
   for (const [policy, args] of [['focused', ONE_BLOCK], ['proactive', PRO_ONE_BLOCK]]) {
     const one = await run({ ...GREEN_RUN, quality: firstRound({ wrote_file: true, clean: false, issue_count: 1, contested_dismissals: 0 }, CLEAN) }, args);
     ok(!one.labels.includes('acceptance block-a r1') && one.byLabel('develop block-a r2')[0]?.prompt.includes('quality-review-block-a-r1.md'),
-      `${policy}: one finding at any tier sends the block back to the developer`);
+      `${policy}: one finding with no defect_count sends the block back to the developer`);
     ok(one.logs.some((l) => /r1: quality review found 1 issue\(s\) → develop addresses .*quality-review-block-a-r1\.md/.test(l)),
       `${policy}: and the log line names the count with no bar`);
   }
@@ -3949,6 +3949,94 @@ section('a quality review routes on its finding count, whatever the tier');
     'maxRounds defaults to 5, and the closing pass follows round 5');
   ok(budget.logs.some((l) => /r5: quality review left 2 issue\(s\) open at round budget/.test(l)),
     'the round-budget line names the count');
+}
+
+section('a blind review whose every finding is a nit goes on to acceptance in its own round');
+// Nit-only takes findings, the integer 0 as defect_count and no contest, so every other return still goes back to the developer.
+{
+  const NITS = { wrote_file: true, clean: false, issue_count: 2, defect_count: 0, contested_dismissals: 0 };
+  const reviewOf = (r, round) => new RegExp(`see (\\S*quality-review-block-a-r${round}\\.md)`).exec(r.logs.join('\n'))?.[1] ?? 'none';
+  const nitRule = 'A finding you grade nit counts as declined, so it is no gap, and one you grade low or higher is judged as a finding of any other file above.';
+  const nitList = (path) => `The blind reviewer that wrote each file below graded every one of its findings nit: ${path} `;
+  const nitRead = (path) => `READ ${path} too, a blind review that found only nits, and route each of its findings the same way.`;
+  const json = (v) => JSON.stringify(v);
+
+  const nits = await run({ ...GREEN_RUN, quality: NITS }, ONE_BLOCK);
+  const nitPath = reviewOf(nits, 1);
+  eq(nits.labels.join(), 'develop block-a r1,quality block-a r1,acceptance block-a r1', 'a nit-only review starts no develop round, and acceptance runs in its round');
+  ok(nits.logs.some((l) => l.includes(`block-a r1: quality review found only 2 nit(s) → acceptance runs this round and grades them (see ${nitPath})`)),
+    'the log line names the block, the count of nits and the review file');
+  const acc = flat(nits.prompt('acceptance block-a r1'));
+  ok(acc.includes("This round's blind code review ran and found only nits, which step 2 lists, and it judged the entire block diff"),
+    'acceptance is told its round\'s blind review found only nits');
+  ok(acc.includes(`fresh: ${nitPath} For each finding`) && acc.includes(nitList(nitPath)) && acc.includes(nitRule),
+    'acceptance reads the nit-only file among the earlier reviews, names it apart and grades its findings by one rule');
+  ok(acc.includes('nit - not wrong and no effect on behavior') && acc.includes('A risky path the diff adds with no test, such as an error path, a branch on outside input or a write to stored state, is a defect graded low or higher. It is never a nit.'),
+    'acceptance grades on the blind reviewer\'s nit line and the defects it never holds');
+  eq(json(nits.out.ledger[0]?.nitReviews), json([nitPath]), 'the landed block\'s ledger entry lists its nit-only review');
+  ok(nits.out.nextStep.includes(`These blocks passed acceptance with the open nits of a blind review that found only nits: block-a (${nitPath}).`),
+    'nextStep names the nit-only review the block landed with');
+
+  const unstaged = await run({ ...GREEN_RUN, quality: NITS, acceptance: { ...ACC_PASS, staged: false } }, ONE_BLOCK);
+  const unstagedNit = reviewOf(unstaged, 1);
+  eq(unstaged.out.status, 'BLOCKED (a block passed but was not staged)', 'a pass that stages nothing halts for the operator to stage it');
+  eq(json(unstaged.out.ledger[0]?.nitReviews), json([unstagedNit]), 'a block the operator stages by hand lists its nit-only review');
+  ok(unstaged.out.nextStep.includes(`block-a (${unstagedNit})`), 'and nextStep names it');
+  const regressed = await run({ ...GREEN_RUN, quality: NITS, acceptance: { ...ACC_PASS, staged: false, regression: true }, park: PARK_OK }, ONE_BLOCK);
+  eq(json(regressed.out.ledger[0]?.nitReviews), '[]', 'a block that parks lists no nit-only review');
+
+  const clean = await run(GREEN_RUN, ONE_BLOCK);
+  eq(json(clean.out.ledger[0]?.nitReviews), '[]', 'a block with no nit-only review lists none');
+  ok(!clean.out.nextStep.includes('open nits') && !flat(clean.prompt('acceptance block-a r1')).includes('graded every one of its findings nit'),
+    'and neither nextStep nor acceptance names one');
+
+  for (const [why, ret] of [
+    ['no defect_count', { ...NITS, defect_count: undefined }],
+    ['a defect_count that is no integer', { ...NITS, defect_count: '0' }],
+    ['a finding at low or above', { ...NITS, defect_count: 1 }],
+    ['a contested dismissal', { ...NITS, contested_dismissals: 1 }],
+    ['a defect_count above issue_count', { ...NITS, defect_count: 3 }],
+  ]) {
+    const back = await run({ ...GREEN_RUN, quality: firstRound(ret, CLEAN) }, ONE_BLOCK);
+    ok(!back.labels.includes('acceptance block-a r1') && back.labels.includes('develop block-a r2'), `${why}: the review goes back to the developer`);
+    ok(!back.logs.some((l) => /found only \d+ nit/.test(l)) && !flat(back.prompt('acceptance block-a r2')).includes('graded every one of its findings nit'),
+      `${why}: and is no nit-only review`);
+    eq(back.logs.some((l) => l.includes('block-a r1: quality returned defect_count=3 above issue_count=2 — self-contradictory; treated as NOT nit-only')),
+      why === 'a defect_count above issue_count', `${why}: only a defect_count above issue_count logs the contradiction`);
+  }
+
+  const fails = await run({ ...GREEN_RUN, quality: firstRound(NITS, CLEAN), acceptance: firstRound(ACC_FAIL, ACC_PASS) }, ONE_BLOCK);
+  const failedNit = reviewOf(fails, 1);
+  const dev2 = flat(fails.prompt('develop block-a r2'));
+  ok(/READ \S*acceptance-review-block-a-r1\.md and route every finding/.test(dev2) && dev2.includes(nitRead(failedNit)),
+    'the round that answers a failed acceptance gets the nit-only review beside the acceptance review');
+  ok(flat(fails.prompt('acceptance block-a r2')).includes(nitList(failedNit)), 'a later acceptance still names the nit-only review apart');
+  eq(json(fails.out.ledger[0]?.nitReviews), '[]', 'a nit-only review a later develop round read is not listed');
+  ok(!fails.out.nextStep.includes('open nits'), 'and nextStep names none');
+
+  const replaced = await run({ ...GREEN_RUN, quality: (l) => (/r1$/.test(l) ? NITS : /r2$/.test(l) ? FLAGGED : CLEAN), acceptance: firstRound(ACC_FAIL, ACC_PASS) }, ONE_BLOCK);
+  ok(flat(replaced.prompt('develop block-a r2')).includes(nitRead(reviewOf(replaced, 1)))
+    && !flat(replaced.prompt('develop block-a r3')).includes('a blind review that found only nits'),
+    'a later review that sends the block back ends the hand-off of the nit-only review');
+
+  const ONE_ROUND = { ...ONE_BLOCK, maxRounds: 1 };
+  const CLOSING_OK = { ...DEV_OK, review_needed: false, risk_snapshot: roundTree(2), recorded_entries: [] };
+  const develop = (closingReturn) => (label) => (label.startsWith('develop-closing') ? closingReturn : DEV_OK);
+  const lastRound = await run({ develop: develop(CLOSING_OK), quality: NITS, acceptance: firstRound(ACC_FAIL, ACC_PASS) }, ONE_ROUND);
+  const lastNit = reviewOf(lastRound, 1);
+  ok(flat(lastRound.prompt('develop-closing block-a')).includes(nitRead(lastNit)), 'the closing pass that answers the last round\'s failed acceptance gets the nit-only review');
+  ok(flat(lastRound.prompt('acceptance block-a r2')).includes(nitList(lastNit)), 'the closing acceptance names the last round\'s nit-only review apart');
+
+  const closingNits = await run({ develop: develop({ ...CLOSING_OK, review_needed: true }), quality: firstRound(CLEAN, NITS), acceptance: firstRound(ACC_FAIL, ACC_PASS) }, ONE_ROUND);
+  const closingNit = reviewOf(closingNits, 2);
+  eq(closingNits.labels.join(), 'develop block-a r1,quality block-a r1,acceptance block-a r1,develop-closing block-a,quality block-a r2,acceptance block-a r2',
+    'a nit-only closing review goes to the closing acceptance');
+  ok(closingNits.logs.some((l) => l.includes(`the closing blind review found 2 issue(s) → the closing acceptance sorts them (see ${closingNit})`)),
+    'which sorts its findings as any closing review\'s');
+  const closingAcc = flat(closingNits.prompt('acceptance block-a r2'));
+  ok(closingAcc.includes(closingNit) && !closingAcc.includes('graded every one of its findings nit'), 'the closing acceptance does not name its own round\'s review apart');
+  eq(json(closingNits.out.ledger[0]?.nitReviews), '[]', 'a block that lands after a nit-only closing review lists none, since the closing acceptance sorts its nits');
+  ok(!closingNits.out.nextStep.includes('open nits'), 'and nextStep names none');
 }
 
 section('a failing reviewer that did not attest its review file halts instead of routing a missing path');

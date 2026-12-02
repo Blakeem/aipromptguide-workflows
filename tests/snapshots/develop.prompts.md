@@ -7,72 +7,75 @@ this file is stale.
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
 | develop | 1 | 1 | 33771 | every block accepts first time |
-| quality | 1 | 1 | 8951 | every block accepts first time |
-| acceptance | 1 | 1 | 14771 | every block accepts first time |
+| quality | 1 | 1 | 8998 | every block accepts first time |
+| acceptance | 1 | 1 | 14740 | every block accepts first time |
 | develop | 2 | 1 | 34196 | every block accepts first time |
-| acceptance | 2 | 2 | 14959 | every block accepts first time |
+| acceptance | 2 | 2 | 14928 | every block accepts first time |
 | final-sweep | 1 | 1 | 5471 | every block accepts first time |
 | develop | 3 | 2 | 37303 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 14848 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 14817 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
-| acceptance | 4 | 3 | 16286 | a proactive feature block accepts with a pulled entry |
+| acceptance | 4 | 3 | 16255 | a proactive feature block accepts with a pulled entry |
 | develop | 4 | 3 | 32410 | quality flags the first round |
-| acceptance | 5 | 1 | 14779 | quality flags the first round |
+| acceptance | 5 | 1 | 14748 | quality flags the first round |
 | develop | 5 | 3 | 32780 | quality flags the first round |
-| acceptance | 6 | 2 | 14967 | quality flags the first round |
+| acceptance | 6 | 2 | 14936 | quality flags the first round |
 | develop | 6 | 3 | 32406 | acceptance finds gaps, then passes |
-| acceptance | 7 | 1 | 14777 | acceptance finds gaps, then passes |
+| acceptance | 7 | 1 | 14746 | acceptance finds gaps, then passes |
 | develop | 7 | 3 | 32776 | acceptance finds gaps, then passes |
-| acceptance | 8 | 2 | 14965 | acceptance finds gaps, then passes |
-| acceptance | 9 | 1 | 15590 | a later round reads the amendments |
-| develop | 8 | 3 | 32797 | a later round reads the amendments |
-| acceptance | 10 | 1 | 15596 | a later round reads the amendments |
-| acceptance | 11 | 1 | 19619 | a later round is judged low risk |
-| acceptance | 12 | 2 | 19807 | a later round is judged low risk |
-| acceptance | 13 | 1 | 14937 | a round that changes no file carries the gate |
-| quality | 2 | 1 | 9898 | the developer declines a finding |
-| acceptance | 14 | 1 | 16639 | the developer declines a finding |
-| develop | 9 | 3 | 30832 | the gate never goes green |
+| acceptance | 8 | 2 | 14934 | acceptance finds gaps, then passes |
+| acceptance | 9 | 1 | 15700 | a nit-only review goes to acceptance |
+| develop | 8 | 3 | 32562 | a nit-only review whose acceptance fails |
+| acceptance | 10 | 1 | 15742 | a nit-only review whose acceptance fails |
+| acceptance | 11 | 1 | 15559 | a later round reads the amendments |
+| develop | 9 | 3 | 32797 | a later round reads the amendments |
+| acceptance | 12 | 1 | 15565 | a later round reads the amendments |
+| acceptance | 13 | 1 | 19588 | a later round is judged low risk |
+| acceptance | 14 | 2 | 19776 | a later round is judged low risk |
+| acceptance | 15 | 1 | 14906 | a round that changes no file carries the gate |
+| quality | 2 | 1 | 9945 | the developer declines a finding |
+| acceptance | 16 | 1 | 16608 | the developer declines a finding |
+| develop | 10 | 3 | 30832 | the gate never goes green |
 | develop-closing | 1 | 1 | 32406 | the gate never goes green |
-| quality | 3 | 1 | 9011 | the gate never goes green |
-| acceptance | 15 | 4 | 17347 | the gate never goes green |
+| quality | 3 | 1 | 9058 | the gate never goes green |
+| acceptance | 17 | 4 | 17316 | the gate never goes green |
 | park | 1 | 1 | 10612 | the gate never goes green |
-| develop | 10 | 3 | 31257 | the gate never goes green |
+| develop | 11 | 3 | 31257 | the gate never goes green |
 | develop-closing | 2 | 1 | 32776 | the gate never goes green |
-| acceptance | 16 | 5 | 17535 | the gate never goes green |
-| acceptance | 17 | 1 | 14841 | a parked block, and the run carries on |
-| acceptance | 18 | 1 | 14905 | a parked block, and the run carries on |
-| acceptance | 19 | 1 | 14969 | a parked block, and the run carries on |
+| acceptance | 18 | 5 | 17504 | the gate never goes green |
+| acceptance | 19 | 1 | 14810 | a parked block, and the run carries on |
+| acceptance | 20 | 1 | 14874 | a parked block, and the run carries on |
+| acceptance | 21 | 1 | 14938 | a parked block, and the run carries on |
 | develop-closing | 3 | 1 | 33618 | a parked block, and the run carries on |
-| acceptance | 20 | 4 | 22423 | a parked block, and the run carries on |
-| develop | 11 | 1 | 33753 | an ordered run stops at a parked block |
-| acceptance | 21 | 1 | 14765 | an ordered run stops at a parked block |
-| develop | 12 | 3 | 32388 | an ordered run stops at a parked block |
-| acceptance | 22 | 1 | 14771 | an ordered run stops at a parked block |
-| acceptance | 23 | 1 | 14835 | an ordered run stops at a parked block |
-| acceptance | 24 | 1 | 14899 | an ordered run stops at a parked block |
-| acceptance | 25 | 1 | 14963 | an ordered run stops at a parked block |
+| acceptance | 22 | 4 | 22392 | a parked block, and the run carries on |
+| develop | 12 | 1 | 33753 | an ordered run stops at a parked block |
+| acceptance | 23 | 1 | 14734 | an ordered run stops at a parked block |
+| develop | 13 | 3 | 32388 | an ordered run stops at a parked block |
+| acceptance | 24 | 1 | 14740 | an ordered run stops at a parked block |
+| acceptance | 25 | 1 | 14804 | an ordered run stops at a parked block |
+| acceptance | 26 | 1 | 14868 | an ordered run stops at a parked block |
+| acceptance | 27 | 1 | 14932 | an ordered run stops at a parked block |
 | develop-closing | 4 | 1 | 33600 | an ordered run stops at a parked block |
-| acceptance | 26 | 4 | 22417 | an ordered run stops at a parked block |
+| acceptance | 28 | 4 | 22386 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10624 | an ordered run stops at a parked block |
-| develop | 13 | 4 | 43370 | a fix block closes its issues |
-| acceptance | 27 | 6 | 23059 | a fix block closes its issues |
+| develop | 14 | 4 | 43370 | a fix block closes its issues |
+| acceptance | 29 | 6 | 23028 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
-| develop | 14 | 5 | 46801 | a fix block closes its issues under the proactive policy |
-| acceptance | 28 | 7 | 23343 | a fix block closes its issues under the proactive policy |
-| develop | 15 | 4 | 37007 | a fix block that continues no park closes its issues |
-| acceptance | 29 | 6 | 20115 | a fix block that continues no park closes its issues |
-| develop | 16 | 5 | 43464 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 30 | 7 | 23659 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 31 | 7 | 20399 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 32 | 7 | 24598 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 17 | 6 | 37234 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 33 | 7 | 24094 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 18 | 4 | 43921 | a pass of two fix blocks closes its issues |
-| acceptance | 34 | 6 | 23513 | a pass of two fix blocks closes its issues |
+| develop | 15 | 5 | 46801 | a fix block closes its issues under the proactive policy |
+| acceptance | 30 | 7 | 23312 | a fix block closes its issues under the proactive policy |
+| develop | 16 | 4 | 37007 | a fix block that continues no park closes its issues |
+| acceptance | 31 | 6 | 20084 | a fix block that continues no park closes its issues |
+| develop | 17 | 5 | 43464 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 32 | 7 | 23628 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 33 | 7 | 20368 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 34 | 7 | 24567 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 18 | 6 | 37234 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 35 | 7 | 24063 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 19 | 4 | 43921 | a pass of two fix blocks closes its issues |
+| acceptance | 36 | 6 | 23482 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
-| acceptance | 35 | 6 | 23058 | every issue is already fixed |
-| develop | 19 | 4 | 43352 | an ordered run stops on a fix block that closes nothing |
+| acceptance | 37 | 6 | 23027 | every issue is already fixed |
+| develop | 20 | 4 | 43352 | an ordered run stops on a fix block that closes nothing |
 | park | 3 | 1 | 10920 | passed with a regression, not staged |
 | park | 4 | 1 | 10357 | acceptance stages a rejected block |
 | park | 5 | 1 | 10764 | the quality reviewer fails a block without its file |
@@ -86,26 +89,26 @@ this file is stale.
 | park | 13 | 1 | 10691 | the acceptance verifier dies |
 | park | 14 | 1 | 10455 | developer escalates |
 | park | 15 | 1 | 10445 | developer escalates in an ordered run |
-| acceptance | 36 | 6 | 25512 | log line cap before the sweep |
-| acceptance | 37 | 4 | 22167 | a closing acceptance lands the block |
+| acceptance | 38 | 6 | 25481 | log line cap before the sweep |
+| acceptance | 39 | 4 | 22136 | a closing acceptance lands the block |
 | develop-closing | 5 | 1 | 33988 | a closing acceptance lands the block |
-| acceptance | 38 | 5 | 22355 | a closing acceptance lands the block |
+| acceptance | 40 | 5 | 22324 | a closing acceptance lands the block |
 | develop-closing | 6 | 1 | 34009 | a closing pass reads the amendments |
-| acceptance | 39 | 4 | 22986 | a closing pass reads the amendments |
-| acceptance | 40 | 4 | 17419 | a closing pass gets a blind review |
-| acceptance | 41 | 5 | 17607 | a closing pass gets a blind review |
-| acceptance | 42 | 4 | 22460 | a closing acceptance finds a blocking gap |
+| acceptance | 41 | 4 | 22955 | a closing pass reads the amendments |
+| acceptance | 42 | 4 | 17388 | a closing pass gets a blind review |
+| acceptance | 43 | 5 | 17576 | a closing pass gets a blind review |
+| acceptance | 44 | 4 | 22429 | a closing acceptance finds a blocking gap |
 | park | 16 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| acceptance | 43 | 5 | 22648 | a closing acceptance finds a blocking gap |
+| acceptance | 45 | 5 | 22617 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| develop | 20 | 7 | 33942 | every block commits first time |
-| quality | 4 | 1 | 8957 | every block commits first time |
-| acceptance | 44 | 8 | 16425 | every block commits first time |
-| develop | 21 | 7 | 34367 | every block commits first time |
-| acceptance | 45 | 9 | 16613 | every block commits first time |
+| develop | 21 | 7 | 33942 | every block commits first time |
+| quality | 4 | 1 | 9004 | every block commits first time |
+| acceptance | 46 | 8 | 16394 | every block commits first time |
+| develop | 22 | 7 | 34367 | every block commits first time |
+| acceptance | 47 | 9 | 16582 | every block commits first time |
 | final-sweep | 5 | 1 | 5783 | every block commits first time |
-| develop | 22 | 8 | 43572 | a fix block commits |
-| acceptance | 46 | 10 | 24930 | a fix block commits |
+| develop | 23 | 8 | 43572 | a fix block commits |
+| acceptance | 48 | 10 | 24899 | a fix block commits |
 | final-sweep | 6 | 1 | 5690 | a fix block commits |
 | park | 18 | 1 | 10363 | acceptance commits a rejected block |
 
@@ -651,8 +654,8 @@ WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
-found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier) and
-contested_dismissals via the schema. Do NOT modify source, stage, or commit.
+found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier),
+defect_count (those you graded low or higher) and contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~
 
 ~~~~json
@@ -661,7 +664,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
   "required": [
     "wrote_file",
     "clean",
-    "issue_count"
+    "issue_count",
+    "defect_count"
   ],
   "properties": {
     "wrote_file": {
@@ -675,6 +679,10 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
     "issue_count": {
       "type": "integer",
       "description": "every finding written to the review file, at every tier from critical down to nit"
+    },
+    "defect_count": {
+      "type": "integer",
+      "description": "how many of those findings you graded low or higher (0 when every finding is a nit)"
     },
     "contested_dismissals": {
       "type": "integer",
@@ -774,8 +782,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -1423,8 +1431,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -2206,8 +2214,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -2528,8 +2536,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -3154,8 +3162,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -3763,8 +3771,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -4370,8 +4378,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -4979,8 +4987,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -5101,12 +5109,12 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 
 ## acceptance · variant 9 · schema 1
 
-`acceptance block-a r1` in "a later round reads the amendments"
+`acceptance block-a r1` in "a nit-only review goes to acceptance"
 
 ~~~~text
 
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+This round's blind code review ran and found only nits, which step 2 lists, and it judged the entire block diff, so no risk
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
@@ -5138,13 +5146,7 @@ diff FRESH, catching new or nearby issues. Read prior review files at your
 EARLIER FINDINGS step below. At the WRITE step, Read the file it names if it exists, so the Write tool
 accepts the overwrite, then replace its entire content.
 
-AMENDMENTS: READ E:/flow/runs/flow/AMENDED-block-a.md if it exists. It records plan clauses the developer OVERRODE, each
-with the defect it claims the overridden text prescribes. An amendment whose heading starts with "## RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and excuses nothing. Each amendment is the developer's claim. Before it
-excuses a criterion, reproduce its defect yourself against the file:line it cites and the text it quotes, by
-reading that code and following the failure path it names, or by running the probe it names. Judge a criterion
-under an amendment you confirmed against the AMENDED behavior, not the superseded text, and NAME every criterion
-you judged under an amendment in your review file. An amendment whose defect you cannot confirm, or that
-states NO defect evidence, excuses NOTHING: that criterion stays UNMET.
+AMENDMENTS: E:/flow/runs/flow/AMENDED-block-a.md does not exist, so no amendment excuses a criterion.
 
 EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
 satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
@@ -5191,12 +5193,23 @@ PROCEDURE:
    locator in your review file. A criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
-     (none: no review in this run has flagged this block)
+     E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
+   The blind reviewer that wrote each file below graded every one of its findings nit:
+     E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
+   Grade each finding in those files yourself on the lines below. A finding you grade nit counts as
+   declined, so it is no gap, and one you grade low or higher is judged as a finding of any other file above.
+     nit      - not wrong and no effect on behavior, but it hurts clarity or maintainability.
+   A comment, docstring, string or doc that is wrong, or that misleads a reader, is a defect graded low or
+   higher by what the misled reader would do. It is never a nit.
+   Duplicated logic whose copies already disagree is a defect graded by the harm of the disagreement. It is
+   never a nit.
+   A risky path the diff adds with no test, such as an error path, a branch on outside input or a write to
+   stored state, is a defect graded low or higher. It is never a nit.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -5314,6 +5327,838 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 ~~~~
 
 ## develop · variant 8 · schema 3
+
+`develop block-a r2` in "a nit-only review whose acceptance fails"
+
+~~~~text
+
+You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
+target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
+CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
+GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
+TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
+CONVENTIONS (match these): (none supplied — infer from the surrounding code)
+GATES (the commands that define "it works"):
+  build: npm run build
+  test:  npm test
+BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
+need. Prefer targeted grep over broad reads. Do not restate large files back.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-dev-`.
+Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+BLOCK: block-a
+This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
+A prior review flagged issues in E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md. Your earlier work is already in the UNSTAGED
+working tree: build ON it, do NOT revert or redo it.
+E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so you have declined nothing in THIS block yet.
+Make the smallest change that does the task, as a contractor in code that others depend on.
+CODE ZONES - every piece of code lies in one of three zones:
+  - Task code: the code this block's required changes add or change.
+    Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
+  - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
+    its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
+    that describe it, apart from code this block's text excludes or another block of this run owns.
+  - Other code: everything else.
+ZONE ROUTING - what you fix in each zone under this run's focused change policy. A pre-existing
+  finding is one the accepted baseline already had that the diff neither introduces nor exposes.
+  - Task code: hunt it, and fix every finding in it at every tier, a defect the accepted baseline already
+    had included.
+  - Connected code: fix a finding the diff introduces or exposes there.
+    Fix a pre-existing defect there that lies in a function or method that holds task code, when its fix is low risk
+    under the RISK QUESTIONS below, which you answer for that fix before you write any code for it, and leave every
+    other pre-existing finding there unchanged.
+  - Other code: leave it unchanged. Close a finding the diff introduces or exposes there, such as a build
+    break or a regression, at its source in task or connected code. When only a change in other code
+    closes it, ESCALATE it (7).
+  Hunt only in task code. Read connected code to check your change's effects, and route what you
+  notice there by these rules. A fix still follows the DECISION MATRIX's rules for a plan conflict
+  (6a, 6b) and a user-only choice (7). Rule 2 of the DECISION MATRIX drops each pre-existing finding
+  these rules do not fix, and RECORD below says which of them get a backlog entry.
+
+PROCEDURE: the six phases PATTERNS, BUILD, HARDEN, SIBLINGS, SELF-REVIEW and CLASSIFY, in this order.
+Each phase after BUILD, while it works, runs only a targeted test of the code it changes, such as one
+test file, when the repo has one, and never the gate. A phase with nothing to do for this round's changes is
+skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the round made no fix.
+When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such
+phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
+code, BUILD's run is the one you report.
+A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
+then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
+Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
+   as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
+2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
+   and route every finding and gap in it, at every tier, through the DECISION MATRIX below: fix it or
+   log it. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since the blind review its verdict triggers judges the entire block diff.
+   READ E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md too, a blind review that found only nits, and route each of its findings the same way.
+   Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
+   the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
+   weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
+3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
+   with a message that names its cause, log where the repo logs, add a test for each risky path, and
+   clean up the code you wrote, at every tier of the SEVERITY scale below.
+4. SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for
+   every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes.
+   DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code
+   this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies,
+   in the SPEC reason form below, apart from a regression, which the REGRESSION bullet of the DECISION
+   MATRIX routes.
+5. SELF-REVIEW: before you return, apply the SEVERITY scale, the REACH step and the CHECKLIST
+   below to the code this round changed or read: the part of your unstaged diff, new files included, that
+   this round changed, and the code you read in this round, such as the callers and consumers the REACH
+   step names. Code that earlier rounds changed and that this round neither changed nor read is out of
+   this phase's scope, since each earlier round's self-review judged that round's code, and each blind
+   review judges the entire block diff.
+   Hunt the task code in that scope for every finding at every tier. In the connected code in that
+   scope, check your change's effects. Route each finding through the ZONE ROUTING above and the
+   DECISION MATRIX below.
+   In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
+   A regression here is a behavior of the accepted baseline that the acceptance check below counts as
+   regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
+  critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
+  high     - crashes or gives wrong output on an input the code accepts.
+  medium   - a real defect with a bounded impact, such as a leak, a wrong error path, or a misleading
+             result the caller can detect.
+  low      - a real defect with no effect on any input the code accepts today.
+  nit      - not wrong and no effect on behavior, but it hurts clarity or maintainability.
+A comment, docstring, string or doc that is wrong, or that misleads a reader, is a defect graded low or
+higher by what the misled reader would do. It is never a nit.
+Duplicated logic whose copies already disagree is a defect graded by the harm of the disagreement. It is
+never a nit.
+A risky path the diff adds with no test, such as an error path, a branch on outside input or a write to
+stored state, is a defect graded low or higher. It is never a nit.
+NITS include: an overlong comment, or one that restates the code; a comment that breaks the
+CONVENTIONS' comment rules; an unclear name, or one inconsistent with its neighbours; dead code the
+diff adds (an unused import, variable, parameter, function or branch); a magic number or string with
+no named constant; small duplication inside the diff whose copies agree; a redundant line or
+condition; control flow nested deeper than its logic needs; a function that mixes I/O with processing
+against the CONVENTIONS.
+
+REACH: for every function, constant, field, string or rule the diff changes, and every file or folder
+name, or path, that the changed code writes, renames or moves, whose readers find it by that name, grep its callers
+and consumers, its sibling paths with the same mechanism, duplicates of the same logic, and every
+comment or doc that describes the old behavior. A defect there that the diff introduces or exposes
+counts as introduced by this diff. When a fact must be stated in more than one place, keep it in as few
+places as possible, at most one copy for users and one for agents, and update every copy in the same change.
+A tool's own usage text, header comment and messages, and the text that documents that tool, count toward
+neither limit. A review reports a copy beyond those, a copy the diff leaves out of date, or two copies of
+one fact that disagree, as a finding.
+
+CHECKLIST:
+  - build and tests: anything that breaks the build or tests;
+  - correctness and edge cases: empty, missing, blank, multi-valued, unicode, case-folded, huge and
+    numeric inputs, platform path forms, and a value computed right but reported wrong;
+  - crash-safety and resume: a crash between a state change and its record, a resume that repeats or
+    skips a step, a partial write, a leaked temp file or handle, two processes on shared state;
+  - error contract: an expected failure that escapes the project's error path, a failure returned in
+    a success shape, a message that hides the cause or the way to recover;
+  - consistency: the same concept shaped differently from its established counterpart in the repo
+    (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
+  - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
+    a container, an enum value, a domain or a cleanup step;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
+    that replaces the behavior under test, a risky path the diff adds with no test;
+  - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
+    contradicts or that now misleads;
+  - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
+    query or page, a secret reaching a log, result or error;
+  - maintainability: the nit list in the scale above.
+6. CLASSIFY: judge the risk of each change this round made, in any phase, under the RISK
+   QUESTIONS below, and record each judgment in E:/flow/runs/flow/launch-1/risk-block-a-r2.md. First take a snapshot of the working
+   tree after your last change, with these commands, which write a temporary index file (create E:/flow/runs/flow/scratch/ if
+   needed) and never the real index. The last command prints the tree id, which you also return as risk_snapshot:
+     cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2.index"
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2.index" git -C E:/repo add -A
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2.index" git -C E:/repo write-tree
+   Delete the temporary index file once the last command has printed the tree id. Then run `node 'E:/flow/tools/risk-check.mjs' 'E:/flow/runs/flow/launch-1/risk-block-a-r2.md' --repo 'E:/repo' --snapshot <that tree id> --base a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This risk tool
+   holds the file's format. When the file is missing, it prints the format and a skeleton and writes no file,
+   so write the file from that skeleton. Otherwise it
+   names each problem in the file, such as a format error, a Snapshot: line an interrupted attempt of this launch left, or a hit
+   a search finds that the file leaves out. The command leaves an existing file in place, so Read it, then replace its entire content. Then run the command
+   again until it prints ok. The sweep's goal is that no line outside this round's hunks, in code, a test, a doc, a
+   comment or a prompt, still says something the round made false. Add a sweep search for each name, value, message,
+   rule phrase or field this round changed, when a line outside the round's hunks holds it, so a name the round only adds needs none. The tool's
+   `uncovered:` lines name only some of them. A changed field, return value, file format or output that other
+   code or prompts read needs a search that finds those readers. Search a changed or removed rule phrase,
+   message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps. When the round adds a member to a set that other text lists, such as a field of an
+   agent's return schema, an enum value or a rule, also search for an existing member of the set, which
+   finds each text that lists it. The format the tool prints holds the forms that keep a sweep short: a
+   `word:` search, a count line for a file, an exclude for a generated file and a heading with no search.
+   Return review_needed=false only when the command's last line reads `low risk: yes`, and true otherwise.
+RISK QUESTIONS - answer each one for a change:
+  - Systems: does the change need edits in more than one system to stay consistent?
+  - Paths: does it add or change many branches, loops, error paths or state transitions?
+  - Critical code: does it touch data writes, deletion, security, concurrency, a public contract, or code
+    whose behavior is hard to follow?
+  - Assumptions: does it rest on a judgment call or an assumption that an input, a platform or a caller
+    could falsify?
+Each answer cites its evidence, such as a file:line or a count of the branches or systems the change adds
+or touches, or is "no". A doubtful answer counts as yes. A change is low risk when every answer is no.
+7. LEAVE EVERYTHING UNSTAGED — do NOT `git add` content and do NOT commit. EXCEPTION: for any file
+   you CREATE, run `git -C E:/repo add -N <file>` (intent-to-add, so reviewers' `git diff` sees it;
+   it does not stage content). To remove or rename a file this block created, run `git -C E:/repo rm -f <file>`
+   or `git -C E:/repo mv <file> <new path>`, since its intent-to-add entry is this block's own and changes no
+   accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
+   and HALTS the run. The staged index already holds the blocks this run accepted before this one.
+   Leave the index as it is: never unstage, restage or revert those blocks. You may still edit any file
+   this block needs, including one an earlier block changed.
+8. DECISION MATRIX — for each ambiguity or finding, route it yourself IN ORDER (first match wins):
+  1. Not a real problem / false positive → DROP + LOG.
+  2. A pre-existing finding, at any tier, that the ZONE ROUTING above does not fix → DROP + LOG.
+  3. Stops the build/tests/verification → FIX it where the ZONE ROUTING above places the fix, or
+      ESCALATE it (7) where that routing says to.
+  4. A finding the ZONE ROUTING above fixes, at any tier, that does not conflict with the plan → FIX.
+      A conflict with the plan still goes to 6a or 6b.
+  5. Needed to satisfy the spec / wire this block in → FIX (an unreachable or incomplete block is not done).
+      A piece the plan's prescribed text leaves out is this case, not a conflict, so it takes no amendment.
+      An exception to a rule the plan states is a conflict (6a or 6b), never a left-out piece.
+  6a. Conflicts with the plan AND you VERIFIED that what the plan PRESCRIBES is itself defective (you
+      reproduced it, or demonstrated the failure path, to the same evidence bar as any FIX)
+      → FIX it: the verified defect outranks the prescription. LOG an amendment.
+      PRECEDENCE — that verified defect also outranks the "NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows"
+      instruction above and the CONVENTIONS rubric. Everywhere else the plan and the conventions
+      still bind.
+  6b. Conflicts with the plan, and you did not verify that the plan's prescription is defective
+      → DROP + LOG, in the SPEC reason form below. The DROP reason names the read or probe that showed
+      the prescription works as written. A conflict that no read or probe settles goes to 7.
+  7. A choice that changes user-visible behavior, stored data or a public contract, and that the plan,
+      the code, the CONVENTIONS and a quick check cannot settle, OR a blocker you cannot resolve in scope
+      → ESCALATE + LOG.
+  8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
+      against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
+      clearly ahead, or a different block's work → DROP + LOG.
+  • Every finding a review names ends FIXED, LOGGED to the DISMISSED file, AMENDED (6a) or ESCALATED (7). None is dropped silently.
+  • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
+    truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
+    does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every
+    change you make.
+  • A REGRESSION that a review of this block names, a blind review included, or that the acceptance review
+    counted, and that you confirm against the code, or one your SELF-REVIEW found, is a bug, so never DROP
+    it under 1, 2, 6b or 8. FIX it at any tier (6a when the fix conflicts with the plan), or ESCALATE it (7)
+    with the default you took when only a change in other code closes it. When the regression is
+    a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false, in code this block's text excludes, ESCALATE it (7), with its backlog entry when it
+    lies in code no other block of this run owns, and its ESCALATED line stands beside any earlier SKIPPED line for the same place.
+    A regression that a construction the block's text prescribes causes is fixed under 6a, with an
+    amendment that cites the regression as its defect evidence. When that fix would change a choice that
+    the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
+    block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+
+LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
+  • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
+      `<file:line, or the class of places it covers> — <finding gist> — SKIPPED: <reason, ≤15 words>`
+    Name one place by its file:line, or the class of places the line covers, such as every caller of a
+    function. The reason must hold for every place the line names.
+    The blind reviewer cannot read the plan, so the reason must be decidable from the code alone: never
+    cite a plan id, block id, issue id or plan clause. One reason form is the exception, for a decline
+    whose reason is that the plan prescribes the code, this block's text excludes it, or another block of this run owns it. Its entire line is:
+      `<file:line> — <finding gist> — SKIPPED: SPEC: <file:line of that code> — <which of the three holds, and the read or probe that showed it, ≤15 words>`
+    Its reason names the code's file:line and quotes no plan text. The blind reviewer skips such a line, and
+    acceptance checks it against the plan.
+    A false-positive reason cites the file:line that refutes the finding.
+    Every SKIPPED reason states a fact you checked this round: the file and line you read, or the command you
+    ran and its output. Settle a finding you can neither confirm nor refute with a read or a probe, fix
+    it, or escalate it (7).
+  • RECORD (2 or SIBLINGS): when you DROP + LOG a real pre-existing defect at low or above
+    in code no other block of this run owns, under rule 2 or as a sibling path the SIBLINGS phase leaves unchanged, also
+    append ONE entry for it
+    to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md only.
+    Count it in backlog_entries and name "block-a" in backlog_blocks.
+    A false positive and a nit dropped under rule 2 or SIBLINGS get no entry.
+    Before you append, run `node 'E:/flow/tools/plan-entry.mjs' list --dir 'E:/flow/backlog/repo-0a1b2c3d' --path '<the path the new entry names>'` and do what it prints.
+    Write each entry with this command:
+      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<path>:<line>' --severity <low|medium|high|critical> --category <category> --size <trivial|small|medium|large> --decision <ACTIONABLE|NEEDS_USER>
+    Do what it prints. The entry's title holds <title>,
+    its **What:** holds <the defect, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>.
+    Then run `node 'E:/flow/tools/plan-entry.mjs' check 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md'` and fix each problem it prints.
+    A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first
+    place, and its **What:** names the class.
+    Set the entry's "- decision:" line by one rule. ACTIONABLE when the entry is a defect or a cleanup with one clear fix, its size is trivial or small, and the fix changes no user-visible behavior, stored data or public contract. NEEDS_USER otherwise, such as a feature, a refactor, a choice between fixes, or a fix that changes user-visible behavior. A later run builds an ACTIONABLE entry without triage, and a NEEDS_USER entry waits for the user.
+    When you append a FOCUSED line below, list the entries of the file the fix changes with the
+    list command above, and for each listed entry whose status is open or needs-attention and whose
+    defect that line's fix closes, run:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<entry id>' --block 'block-a' --round 2 --run 'flow'
+  • RETIRED (a backlog entry the block retires): when the block's text names a backlog entry as retired or superseded,
+    run this, with the block's change as the fix:
+      node 'E:/flow/tools/plan-entry.mjs' closed-by --dir 'E:/flow/backlog/repo-0a1b2c3d' --entry '<that entry id>' --block 'block-a' --round 2 --run 'flow'
+  • FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside
+    this block's scope, in code no other block of this run owns, instead of building it. Route, count, dedup and number it as a RECORD entry. It
+    takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line.
+    Its **What:** names the feature or refactor, the code it touches and what it adds or improves.
+  • AMEND (6a): append ONE entry to E:/flow/runs/flow/AMENDED-block-a.md:
+      `## Plan amendment: block-a r2, launch 1`
+      then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
+      real), and what you built instead.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
+    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • ESCALATE (7), in one of two branches:
+    - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
+      the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
+      needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
+      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+      E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
+      `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
+      and would re-raise your default every round until this block parks.
+      Also append ONE backlog entry for it when the choice lies in code no other block of this run owns, routed, counted, deduped and
+      numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER"
+      and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
+      states the other option. When the default lies in code this block's diff adds or changes, pass
+      --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+    Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
+    informational note, a test observation, a chore or a default you took to it.
+  • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
+    that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
+    logged, naming its file:line, what changed and why:
+      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+Make THIS block correct, testable and production-safe, make the
+fixes the ZONE ROUTING allows, and touch nothing else.
+Return ONLY the decision fields via the schema (no prose report).
+~~~~
+
+~~~~json
+{
+  "type": "object",
+  "required": [
+    "plan_obtained",
+    "relayed_request",
+    "build_passed",
+    "test_outcome",
+    "tests_run_count",
+    "full_suite_outcome",
+    "unstaged_confirmed",
+    "needs_user",
+    "plan_amendments",
+    "dismissed_count",
+    "backlog_entries",
+    "backlog_blocks",
+    "review_needed",
+    "risk_snapshot"
+  ],
+  "properties": {
+    "plan_obtained": {
+      "type": "boolean",
+      "description": "true if you HAVE your block text: the plan-block command exited 0 and printed it. A failed command means FALSE. FALSE halts the run."
+    },
+    "relayed_request": {
+      "type": "boolean",
+      "description": "true when your context holds a user request that the Workflow harness relayed ahead of this task, apart from the task text itself. false when it holds only this task. TRUE HALTS the run before any later agent."
+    },
+    "review_needed": {
+      "type": "boolean",
+      "description": "your CLASSIFY phase's verdict: true when any change this round made is not low risk under the RISK QUESTIONS, false only when every change is low risk (a round that changed nothing is false)"
+    },
+    "risk_snapshot": {
+      "type": "string",
+      "description": "the tree id you wrote on the `Snapshot:` first line of your risk file this round, or \"\" when you wrote no risk file"
+    },
+    "build_passed": {
+      "type": "boolean"
+    },
+    "test_outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "failed-expected",
+        "failed-unexpected",
+        "not-run"
+      ],
+      "description": "passed = the required verification ran and PASSED. failed = it ran and failed. failed-expected = a red baseline exactly as a test-first block intends. failed-unexpected = failed for a WRONG reason (a real defect / bad fixture). not-run = no verification executed, such as in a round that changed no file when your prompt says the engine carries the previous round's gate result."
+    },
+    "tests_run_count": {
+      "type": "integer",
+      "description": "the count of tests, or of assertions for a runner that counts those, the runner REPORTS as executed for this block's run (0 = nothing ran = a FALSE green; -1 = N/A, e.g. manual/MCP verification). When you ran both this block's verification and the full test gate, report the count of this block's verification: its `test_selector:` run when the block has one, else the test gate."
+    },
+    "full_suite_outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "not-run",
+        "scoped-skip"
+      ],
+      "description": "result of running the FULL test gate to confirm the EXISTING suite is not reddened. \"scoped-skip\" when this run is scoped to each block's own selector."
+    },
+    "verification_method": {
+      "type": "string",
+      "description": "what was actually run to verify (e.g. \"pytest -q\", \"phpunit --filter Bar\", \"curl localhost:3000/health\"); note here if a configured MCP/tool was UNAVAILABLE in this environment"
+    },
+    "unstaged_confirmed": {
+      "type": "boolean",
+      "description": "true if all changes were left UNSTAGED (git add -N on new files only). Anything you staged is reviewed by NOBODY: say false rather than claim it. False HALTS the run."
+    },
+    "needs_user": {
+      "type": "boolean",
+      "description": "true ONLY if a HARD blocker / user-only decision stopped you; you wrote a full entry to the question file your prompt names and cannot proceed"
+    },
+    "dismissed_count": {
+      "type": "integer",
+      "description": "how many lines you appended to this block's DISMISSED file this round, such as a declined finding, an ESCALATED line or a ledger line copied in (0 if none)"
+    },
+    "plan_amendments": {
+      "type": "integer",
+      "description": "entries you appended to this block's AMENDED file this round (MATRIX 6a). Report 0 when there were none."
+    },
+    "backlog_entries": {
+      "type": "integer",
+      "description": "entries you appended this round to the backlog files your prompt names (0 if none)"
+    },
+    "backlog_blocks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "the id of every block whose backlog file you appended to this round ([] if none)"
+    },
+    "gate_output": {
+      "type": "string",
+      "description": "tail of failing gate/verification output, or \"\" if green"
+    }
+  }
+}
+~~~~
+
+## acceptance · variant 10 · schema 1
+
+`acceptance block-a r2` in "a nit-only review whose acceptance fails"
+
+~~~~text
+
+You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
+target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
+TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
+CONVENTIONS (match these): (none supplied — infer from the surrounding code)
+GATES (the commands that define "it works"):
+  build: npm run build
+  test:  npm test
+BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
+need. Prefer targeted grep over broad reads. Do not restate large files back.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r2-acc-`.
+Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+BLOCK: block-a   (mode: feature, gate: green)
+This is round 2 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
+Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+
+Before reviewing, READ these if they exist. They hold the settled decisions:
+  • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
+  • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+    this run's focused change policy let the developer make, a record. A
+    FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
+A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
+Skip anything listed there FOR THE STATED REASON. Review the CURRENT
+diff FRESH, catching new or nearby issues. Read prior review files at your
+EARLIER FINDINGS step below. At the WRITE step, Read the file it names if it exists, so the Write tool
+accepts the overwrite, then replace its entire content.
+
+AMENDMENTS: E:/flow/runs/flow/AMENDED-block-a.md does not exist, so no amendment excuses a criterion.
+
+EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
+satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
+CODE ZONES - every piece of code lies in one of three zones:
+  - Task code: the code this block's required changes add or change.
+    Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
+  - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
+    its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
+    that describe it, apart from code this block's text excludes or another block of this run owns.
+  - Other code: everything else.
+A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
+input, a third-party one included, that this cycle's work breaks or changes without
+a criterion of this block requiring it. A change counts as required only when a criterion of this block names that change.
+A break that a prescribed construction causes, which a criterion of this block does not name, is not required,
+so it is a regression. Not a regression:
+  - a test the gate step's suite rule allows to be red.
+  - a line number that another file cites, since every edit moves lines.
+  - a removed defect: a change that closes a finding an earlier review of this block named, the same
+    defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
+    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    confirm from the code that the baseline behavior it removes was itself that defect, that the change
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
+this block's own text prescribes the construction that causes it, and even when you judge the path
+rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
+developer fixes it, with an amendment when this block's own text prescribes it, or escalates it
+when only a change in other code closes it.
+Drop any other concern silently. Your file holds no notes, observations or non-blocking section.
+
+SCOPE — this cycle's work is the UNSTAGED diff plus new files:
+  Read the diff in this order, and never run the entire `git diff` at once:
+  1. `git -C E:/repo diff --stat`.
+  2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
+  Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
+  `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
+
+PROCEDURE:
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
+   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
+   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
+   locator in your review file. A criterion asserted without one is not met.
+2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
+   fresh:
+     E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
+     E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
+   For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
+   REGRESSION step below, and a grep finds no
+   sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
+   The blind reviewer that wrote each file below graded every one of its findings nit:
+     E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
+   Grade each finding in those files yourself on the lines below. A finding you grade nit counts as
+   declined, so it is no gap, and one you grade low or higher is judged as a finding of any other file above.
+     nit      - not wrong and no effect on behavior, but it hurts clarity or maintainability.
+   A comment, docstring, string or doc that is wrong, or that misleads a reader, is a defect graded low or
+   higher by what the misled reader would do. It is never a nit.
+   Duplicated logic whose copies already disagree is a defect graded by the harm of the disagreement. It is
+   never a nit.
+   A risky path the diff adds with no test, such as an error path, a branch on outside input or a write to
+   stored state, is a defect graded low or higher. It is never a nit.
+3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
+   routed/bound/flagged and reachable from real entry points (grep to prove it).
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
+   previously-accepted behavior was changed or broken, apart from a change that meets an item of the
+   "Not a regression" list above.
+5. Run the FULL gates (GATES above) once and record the real outcome.
+   Re-run the verification method the block names to confirm the feature behaves as specified. When the
+   block names none, that method is the gate and the tests the block adds or changes.
+   The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
+   and return pass=false.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
+6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
+   TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
+   (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
+     cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index"
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo add -A
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r2-acceptance.index" git -C E:/repo write-tree
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
+   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 2's developer took after its
+   last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
+   is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
+   that developer handed on, which is a gap.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Otherwise return risk_misclassified=false.
+7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
+   numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
+   regression result, the gate output, the risk-audit result, and each gap (title + file:line + a fix direction you checked against the code it would change) —
+   or "All criteria met; every earlier finding closed or declined; reachable; no regression; risk audit
+   clean."
+8. DECIDE. INDEX CHECK, before any `git add`: run `git -C E:/repo write-tree`. It must print c0ffee0000000000000000000000000000000001, the tree id this run last recorded for the index. When it
+   prints another id, the index holds work no acceptance staged, which no reviewer read: stage nothing,
+   write both ids in your file, and return index_matched=false and pass=false. Otherwise return index_matched=true. Return index_tree as the tree id `git -C E:/repo write-tree` prints once you
+   finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
+   • All criteria met, reachable, gate satisfied, every earlier finding closed or declined, risk audit
+     clean, no regression → `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit);
+     return pass=true, staged=true.
+   • LEGITIMATE NO-OP: if this block genuinely requires NO code change because the accepted baseline
+     already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
+     (nothing to add). Say so in your file.
+   • Otherwise → return pass=false (do NOT stage); the gaps you wrote drive the next develop round.
+Return wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/acceptance-review-block-a-r2.md this round.
+Do NOT modify source code. Any command that writes nothing in the repo, such as a tool's check mode, is allowed. Return ONLY the decision fields via the schema.
+~~~~
+
+~~~~json
+{
+  "type": "object",
+  "required": [
+    "plan_obtained",
+    "wrote_file",
+    "pass",
+    "staged",
+    "earlier_reviews_read",
+    "risk_misclassified",
+    "reachable",
+    "evidence_recorded",
+    "index_matched",
+    "index_tree"
+  ],
+  "properties": {
+    "index_matched": {
+      "type": "boolean",
+      "description": "false when your INDEX CHECK found the index tree differs from the id your prompt names, else true"
+    },
+    "index_tree": {
+      "type": "string",
+      "description": "the tree id `git write-tree` printed once you finished DECIDE: after your `git add` when you staged, else the id your INDEX CHECK printed"
+    },
+    "plan_obtained": {
+      "type": "boolean",
+      "description": "true if you HAVE the block text you judge against: the plan-block command exited 0 and printed it. A failed command means FALSE. FALSE halts the run."
+    },
+    "wrote_file": {
+      "type": "boolean",
+      "description": "true ONLY if you wrote your review file this round"
+    },
+    "pass": {
+      "type": "boolean",
+      "description": "true if every acceptance criterion is met, the feature is reachable, gates are green, every earlier finding is closed or declined, the risk audit is clean, and nothing regressed"
+    },
+    "staged": {
+      "type": "boolean",
+      "description": "true if you ran `git add` on this block's files, or on a LEGITIMATE NO-OP pass whose diff is empty (only on pass; NEVER commit)"
+    },
+    "earlier_reviews_read": {
+      "type": "integer",
+      "description": "how many of the earlier review files your prompt lists you read in full (0 when it lists none)"
+    },
+    "risk_misclassified": {
+      "type": "boolean",
+      "description": "true if your RISK AUDIT found a risk file or its Snapshot line missing, a change it judges not low risk, an answer the hunks of its round contradict, a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or a TREE CHECK path that changed after the snapshot your prompt names"
+    },
+    "reachable": {
+      "type": "boolean",
+      "description": "the feature is actually wired in / reachable from the app entry points"
+    },
+    "evidence_recorded": {
+      "type": "boolean",
+      "description": "true ONLY if EVERY met criterion carries a locator (file:line / test name / command output) written in the review file"
+    },
+    "regression": {
+      "type": "boolean",
+      "description": "true if the unstaged diff regressed previously-staged/accepted behavior"
+    },
+    "gap_count": {
+      "type": "integer",
+      "description": "number of unmet criteria / gaps written to the review file (0 on pass)"
+    },
+    "suite_result": {
+      "type": "string",
+      "description": "observed outcome of running the FULL gates"
+    }
+  }
+}
+~~~~
+
+## acceptance · variant 11 · schema 1
+
+`acceptance block-a r1` in "a later round reads the amendments"
+
+~~~~text
+
+You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
+This round's blind code review ran and found nothing, and it judged the entire block diff, so no risk
+file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
+Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
+target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
+E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
+TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
+CONVENTIONS (match these): (none supplied — infer from the surrounding code)
+GATES (the commands that define "it works"):
+  build: npm run build
+  test:  npm test
+BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
+need. Prefer targeted grep over broad reads. Do not restate large files back.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `block-a-r1-acc-`.
+Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+BLOCK: block-a   (mode: feature, gate: green)
+This is round 1 of at most 5. Round numbers count develop rounds, so a later stage has no file for a round that an earlier stage sent back. A round with no blind review has no blind review file. Ignore a round file of this block that this prompt does not name, whichever round or launch wrote it. This launch writes its round files in E:/flow/runs/flow/launch-1/, where a file exists before its writer runs only when an interrupted attempt of this launch left it.
+Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+
+Before reviewing, READ these if they exist. They hold the settled decisions:
+  • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
+  • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+    this run's focused change policy let the developer make, a record. A
+    FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
+A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
+Skip anything listed there FOR THE STATED REASON. Review the CURRENT
+diff FRESH, catching new or nearby issues. Read prior review files at your
+EARLIER FINDINGS step below. At the WRITE step, Read the file it names if it exists, so the Write tool
+accepts the overwrite, then replace its entire content.
+
+AMENDMENTS: READ E:/flow/runs/flow/AMENDED-block-a.md if it exists. It records plan clauses the developer OVERRODE, each
+with the defect it claims the overridden text prescribes. An amendment whose heading starts with "## RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and excuses nothing. Each amendment is the developer's claim. Before it
+excuses a criterion, reproduce its defect yourself against the file:line it cites and the text it quotes, by
+reading that code and following the failure path it names, or by running the probe it names. Judge a criterion
+under an amendment you confirmed against the AMENDED behavior, not the superseded text, and NAME every criterion
+you judged under an amendment in your review file. An amendment whose defect you cannot confirm, or that
+states NO defect evidence, excuses NOTHING: that criterion stays UNMET.
+
+EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
+satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
+CODE ZONES - every piece of code lies in one of three zones:
+  - Task code: the code this block's required changes add or change.
+    Every line a required change adds or changes is task code in full, so a pre-existing finding on such a line is a task code finding.
+  - Connected code: the code a reach step from the task code finds, which is its callers and consumers,
+    its sibling paths with the same mechanism, duplicates of the same logic, and the comments and docs
+    that describe it, apart from code this block's text excludes or another block of this run owns.
+  - Other code: everything else.
+A regression is any behavior the accepted baseline (the staged index, or HEAD when nothing is staged) gave a caller or
+input, a third-party one included, that this cycle's work breaks or changes without
+a criterion of this block requiring it. A change counts as required only when a criterion of this block names that change.
+A break that a prescribed construction causes, which a criterion of this block does not name, is not required,
+so it is a regression. Not a regression:
+  - a test the gate step's suite rule allows to be red.
+  - a line number that another file cites, since every edit moves lines.
+  - a removed defect: a change that closes a finding an earlier review of this block named, the same
+    defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
+    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    confirm from the code that the baseline behavior it removes was itself that defect, that the change
+    alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
+this block's own text prescribes the construction that causes it, and even when you judge the path
+rare, inherent, or unreached by any current caller. Those calls are the developer's, never yours. The
+developer fixes it, with an amendment when this block's own text prescribes it, or escalates it
+when only a change in other code closes it.
+Drop any other concern silently. Your file holds no notes, observations or non-blocking section.
+
+SCOPE — this cycle's work is the UNSTAGED diff plus new files:
+  Read the diff in this order, and never run the entire `git diff` at once:
+  1. `git -C E:/repo diff --stat`.
+  2. `git -C E:/repo diff -- <file>` for each file it lists, one file per command.
+  3. `git -C E:/repo ls-files --others --exclude-standard`, then READ each file it lists, since `git diff`
+     OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
+     diff shows in full, so read it there once.
+  Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with `git -C E:/repo diff --word-diff=porcelain` and the arguments of the `git diff` command that showed it. A rewrap with no changed word needs no further read.
+  `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
+
+PROCEDURE:
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
+   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
+   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
+   locator in your review file. A criterion asserted without one is not met.
+2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
+   fresh:
+     (none: no review in this run has flagged this block)
+   For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
+   REGRESSION step below, and a grep finds no
+   sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
+3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
+   routed/bound/flagged and reachable from real entry points (grep to prove it).
+4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
+   previously-accepted behavior was changed or broken, apart from a change that meets an item of the
+   "Not a regression" list above.
+5. Run the FULL gates (GATES above) once and record the real outcome.
+   Re-run the verification method the block names to confirm the feature behaves as specified. When the
+   block names none, that method is the gate and the tests the block adds or changes.
+   The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
+   and return pass=false.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 9 minutes, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once.
+6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
+   TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
+   (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
+     cp "$(git -C E:/repo rev-parse --path-format=absolute --git-path index)" "E:/flow/runs/flow/scratch/snapshot-block-a-r1-acceptance.index"
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r1-acceptance.index" git -C E:/repo add -A
+     GIT_INDEX_FILE="E:/flow/runs/flow/scratch/snapshot-block-a-r1-acceptance.index" git -C E:/repo write-tree
+   Delete the temporary index file once the last command has printed the tree id. Then run `git -C E:/repo diff --name-only a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 <the tree id the last command printed>`. It
+   lists each path that differs from a1b2c3d4e5f60718293a4b5c6d7e8f9012345678, the snapshot round 1's developer took after its
+   last change. A listed path that is untracked build output or a cache that a gate or test run regenerates
+   is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
+   that developer handed on, which is a gap.
+   Write each gap in your review file and return risk_misclassified=true, which sends the next round to a blind review.
+   Otherwise return risk_misclassified=false.
+7. WRITE E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md (create E:/flow/runs/flow/launch-1/ if needed) BEFORE step 8. The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the
+   numbered per-criterion table WITH its locators, the earlier-findings result, the reachability +
+   regression result, the gate output, the risk-audit result, and each gap (title + file:line + a fix direction you checked against the code it would change) —
+   or "All criteria met; every earlier finding closed or declined; reachable; no regression; risk audit
+   clean."
+8. DECIDE. INDEX CHECK, before any `git add`: run `git -C E:/repo write-tree`. It must print c0ffee0000000000000000000000000000000001, the tree id this run last recorded for the index. When it
+   prints another id, the index holds work no acceptance staged, which no reviewer read: stage nothing,
+   write both ids in your file, and return index_matched=false and pass=false. Otherwise return index_matched=true. Return index_tree as the tree id `git -C E:/repo write-tree` prints once you
+   finish step 8: run it again after your `git add` when you stage, and otherwise return the id this check printed.
+   • All criteria met, reachable, gate satisfied, every earlier finding closed or declined, risk audit
+     clean, no regression → `git -C E:/repo add <this block's changed AND newly-created files>` (NEVER commit);
+     return pass=true, staged=true.
+   • LEGITIMATE NO-OP: if this block genuinely requires NO code change because the accepted baseline
+     already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
+     (nothing to add). Say so in your file.
+   • Otherwise → return pass=false (do NOT stage); the gaps you wrote drive the next develop round.
+Return wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md this round.
+Do NOT modify source code. Any command that writes nothing in the repo, such as a tool's check mode, is allowed. Return ONLY the decision fields via the schema.
+~~~~
+
+~~~~json
+{
+  "type": "object",
+  "required": [
+    "plan_obtained",
+    "wrote_file",
+    "pass",
+    "staged",
+    "earlier_reviews_read",
+    "risk_misclassified",
+    "reachable",
+    "evidence_recorded",
+    "index_matched",
+    "index_tree"
+  ],
+  "properties": {
+    "index_matched": {
+      "type": "boolean",
+      "description": "false when your INDEX CHECK found the index tree differs from the id your prompt names, else true"
+    },
+    "index_tree": {
+      "type": "string",
+      "description": "the tree id `git write-tree` printed once you finished DECIDE: after your `git add` when you staged, else the id your INDEX CHECK printed"
+    },
+    "plan_obtained": {
+      "type": "boolean",
+      "description": "true if you HAVE the block text you judge against: the plan-block command exited 0 and printed it. A failed command means FALSE. FALSE halts the run."
+    },
+    "wrote_file": {
+      "type": "boolean",
+      "description": "true ONLY if you wrote your review file this round"
+    },
+    "pass": {
+      "type": "boolean",
+      "description": "true if every acceptance criterion is met, the feature is reachable, gates are green, every earlier finding is closed or declined, the risk audit is clean, and nothing regressed"
+    },
+    "staged": {
+      "type": "boolean",
+      "description": "true if you ran `git add` on this block's files, or on a LEGITIMATE NO-OP pass whose diff is empty (only on pass; NEVER commit)"
+    },
+    "earlier_reviews_read": {
+      "type": "integer",
+      "description": "how many of the earlier review files your prompt lists you read in full (0 when it lists none)"
+    },
+    "risk_misclassified": {
+      "type": "boolean",
+      "description": "true if your RISK AUDIT found a risk file or its Snapshot line missing, a change it judges not low risk, an answer the hunks of its round contradict, a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or a TREE CHECK path that changed after the snapshot your prompt names"
+    },
+    "reachable": {
+      "type": "boolean",
+      "description": "the feature is actually wired in / reachable from the app entry points"
+    },
+    "evidence_recorded": {
+      "type": "boolean",
+      "description": "true ONLY if EVERY met criterion carries a locator (file:line / test name / command output) written in the review file"
+    },
+    "regression": {
+      "type": "boolean",
+      "description": "true if the unstaged diff regressed previously-staged/accepted behavior"
+    },
+    "gap_count": {
+      "type": "integer",
+      "description": "number of unmet criteria / gaps written to the review file (0 on pass)"
+    },
+    "suite_result": {
+      "type": "string",
+      "description": "observed outcome of running the FULL gates"
+    }
+  }
+}
+~~~~
+
+## develop · variant 9 · schema 3
 
 `develop block-a r2` in "a later round reads the amendments"
 
@@ -5712,7 +6557,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 10 · schema 1
+## acceptance · variant 12 · schema 1
 
 `acceptance block-a r2` in "a later round reads the amendments"
 
@@ -5808,8 +6653,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -5926,7 +6771,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 11 · schema 1
+## acceptance · variant 13 · schema 1
 
 `acceptance block-a r2` in "a later round is judged low risk"
 
@@ -6016,8 +6861,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -6166,7 +7011,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 12 · schema 2
+## acceptance · variant 14 · schema 2
 
 `acceptance block-b r2` in "a later round is judged low risk"
 
@@ -6256,8 +7101,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -6408,7 +7253,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 13 · schema 1
+## acceptance · variant 15 · schema 1
 
 `acceptance block-a r2` in "a round that changes no file carries the gate"
 
@@ -6498,8 +7343,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -6731,8 +7576,8 @@ WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
-found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier) and
-contested_dismissals via the schema. Do NOT modify source, stage, or commit.
+found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier),
+defect_count (those you graded low or higher) and contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~
 
 ~~~~json
@@ -6741,7 +7586,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
   "required": [
     "wrote_file",
     "clean",
-    "issue_count"
+    "issue_count",
+    "defect_count"
   ],
   "properties": {
     "wrote_file": {
@@ -6756,6 +7602,10 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
       "type": "integer",
       "description": "every finding written to the review file, at every tier from critical down to nit"
     },
+    "defect_count": {
+      "type": "integer",
+      "description": "how many of those findings you graded low or higher (0 when every finding is a nit)"
+    },
     "contested_dismissals": {
       "type": "integer",
       "description": "how many DISMISSED entries you re-raised as \"CONTESTS DISMISSAL:\" this round (0 if none)"
@@ -6764,7 +7614,7 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 }
 ~~~~
 
-## acceptance · variant 14 · schema 1
+## acceptance · variant 16 · schema 1
 
 `acceptance block-a r1` in "the developer declines a finding"
 
@@ -6873,8 +7723,8 @@ PROCEDURE:
    sibling path that carries the same mechanism and that no line in force in E:/flow/runs/flow/gate/DISMISSED-block-a.md covers, or (b)
    E:/flow/runs/flow/gate/DISMISSED-block-a.md holds a line in force for it, with the OVERRIDE rule and its ledger-line rules above deciding whether that declined
    item still fails acceptance. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -6991,7 +7841,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 9 · schema 3
+## develop · variant 10 · schema 3
 
 `develop block-a r2` in "the gate never goes green"
 
@@ -7908,8 +8758,8 @@ WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r6
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
-found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier) and
-contested_dismissals via the schema. Do NOT modify source, stage, or commit.
+found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier),
+defect_count (those you graded low or higher) and contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~
 
 ~~~~json
@@ -7918,7 +8768,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
   "required": [
     "wrote_file",
     "clean",
-    "issue_count"
+    "issue_count",
+    "defect_count"
   ],
   "properties": {
     "wrote_file": {
@@ -7933,6 +8784,10 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
       "type": "integer",
       "description": "every finding written to the review file, at every tier from critical down to nit"
     },
+    "defect_count": {
+      "type": "integer",
+      "description": "how many of those findings you graded low or higher (0 when every finding is a nit)"
+    },
     "contested_dismissals": {
       "type": "integer",
       "description": "how many DISMISSED entries you re-raised as \"CONTESTS DISMISSAL:\" this round (0 if none)"
@@ -7941,7 +8796,7 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 }
 ~~~~
 
-## acceptance · variant 15 · schema 4
+## acceptance · variant 17 · schema 4
 
 `acceptance block-a r6` in "the gate never goes green"
 
@@ -8038,8 +8893,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r6-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -8302,7 +9157,7 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 }
 ~~~~
 
-## develop · variant 10 · schema 3
+## develop · variant 11 · schema 3
 
 `develop block-b r2` in "the gate never goes green"
 
@@ -9122,7 +9977,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 16 · schema 5
+## acceptance · variant 18 · schema 5
 
 `acceptance block-b r6` in "the gate never goes green"
 
@@ -9219,8 +10074,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -9360,7 +10215,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 17 · schema 1
+## acceptance · variant 19 · schema 1
 
 `acceptance block-a r3` in "a parked block, and the run carries on"
 
@@ -9451,8 +10306,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r3-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -9569,7 +10424,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 18 · schema 1
+## acceptance · variant 20 · schema 1
 
 `acceptance block-a r4` in "a parked block, and the run carries on"
 
@@ -9661,8 +10516,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r4-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -9779,7 +10634,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 19 · schema 1
+## acceptance · variant 21 · schema 1
 
 `acceptance block-a r5` in "a parked block, and the run carries on"
 
@@ -9872,8 +10727,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r5-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -10408,7 +11263,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 20 · schema 4
+## acceptance · variant 22 · schema 4
 
 `acceptance block-a r6` in "a parked block, and the run carries on"
 
@@ -10509,8 +11364,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r6-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -10680,7 +11535,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 11 · schema 1
+## develop · variant 12 · schema 1
 
 `develop block-a r1` in "an ordered run stops at a parked block"
 
@@ -11117,7 +11972,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 21 · schema 1
+## acceptance · variant 23 · schema 1
 
 `acceptance block-a r1` in "an ordered run stops at a parked block"
 
@@ -11207,8 +12062,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -11325,7 +12180,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 12 · schema 3
+## develop · variant 13 · schema 3
 
 `develop block-a r2` in "an ordered run stops at a parked block"
 
@@ -11722,7 +12577,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 22 · schema 1
+## acceptance · variant 24 · schema 1
 
 `acceptance block-a r2` in "an ordered run stops at a parked block"
 
@@ -11812,8 +12667,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -11930,7 +12785,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 23 · schema 1
+## acceptance · variant 25 · schema 1
 
 `acceptance block-a r3` in "an ordered run stops at a parked block"
 
@@ -12021,8 +12876,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r3-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -12139,7 +12994,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 24 · schema 1
+## acceptance · variant 26 · schema 1
 
 `acceptance block-a r4` in "an ordered run stops at a parked block"
 
@@ -12231,8 +13086,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r4-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -12349,7 +13204,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 25 · schema 1
+## acceptance · variant 27 · schema 1
 
 `acceptance block-a r5` in "an ordered run stops at a parked block"
 
@@ -12442,8 +13297,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r5-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -12978,7 +13833,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 26 · schema 4
+## acceptance · variant 28 · schema 4
 
 `acceptance block-a r6` in "an ordered run stops at a parked block"
 
@@ -13079,8 +13934,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r6-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -13375,7 +14230,7 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 }
 ~~~~
 
-## develop · variant 13 · schema 4
+## develop · variant 14 · schema 4
 
 `develop block-c r1` in "a fix block closes its issues"
 
@@ -13915,7 +14770,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 27 · schema 6
+## acceptance · variant 29 · schema 6
 
 `acceptance block-c r1` in "a fix block closes its issues"
 
@@ -14054,8 +14909,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -14295,7 +15150,7 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 }
 ~~~~
 
-## develop · variant 14 · schema 5
+## develop · variant 15 · schema 5
 
 `develop block-c r1` in "a fix block closes its issues under the proactive policy"
 
@@ -14892,7 +15747,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 28 · schema 7
+## acceptance · variant 30 · schema 7
 
 `acceptance block-c r1` in "a fix block closes its issues under the proactive policy"
 
@@ -15033,8 +15888,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -15218,7 +16073,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 15 · schema 4
+## develop · variant 16 · schema 4
 
 `develop block-c r1` in "a fix block that continues no park closes its issues"
 
@@ -15709,7 +16564,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 29 · schema 6
+## acceptance · variant 31 · schema 6
 
 `acceptance block-c r1` in "a fix block that continues no park closes its issues"
 
@@ -15829,8 +16684,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -15989,7 +16844,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 16 · schema 5
+## develop · variant 17 · schema 5
 
 `develop block-c r1` in "a proactive fix block that continues no park closes its issues and a pulled entry"
 
@@ -16553,7 +17408,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 30 · schema 7
+## acceptance · variant 32 · schema 7
 
 `acceptance block-c r1` in "a proactive fix block that continues no park closes its issues and a pulled entry"
 
@@ -16703,8 +17558,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -16884,7 +17739,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 31 · schema 7
+## acceptance · variant 33 · schema 7
 
 `acceptance block-c r1` in "a proactive fix block that continues no park and pulled nothing closes its issues"
 
@@ -17006,8 +17861,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -17187,7 +18042,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 32 · schema 7
+## acceptance · variant 34 · schema 7
 
 `acceptance block-c r1` in "a proactive fix block starts round 2 from the statuses it last reported"
 
@@ -17342,8 +18197,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -17527,7 +18382,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 17 · schema 6
+## develop · variant 18 · schema 6
 
 `develop block-c r2` in "a proactive fix block starts round 2 from the statuses it last reported"
 
@@ -18012,7 +18867,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 33 · schema 7
+## acceptance · variant 35 · schema 7
 
 `acceptance block-c r2` in "a proactive fix block starts round 2 from the statuses it last reported"
 
@@ -18167,8 +19022,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -18351,7 +19206,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 18 · schema 4
+## develop · variant 19 · schema 4
 
 `develop block-c-plus-1 r1` in "a pass of two fix blocks closes its issues"
 
@@ -18896,7 +19751,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 34 · schema 6
+## acceptance · variant 36 · schema 6
 
 `acceptance block-c-plus-1 r1` in "a pass of two fix blocks closes its issues"
 
@@ -19041,8 +19896,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -19283,7 +20138,7 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 }
 ~~~~
 
-## acceptance · variant 35 · schema 6
+## acceptance · variant 37 · schema 6
 
 `acceptance block-c r1` in "every issue is already fixed"
 
@@ -19422,8 +20277,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -19586,7 +20441,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 19 · schema 4
+## develop · variant 20 · schema 4
 
 `develop block-c r1` in "an ordered run stops on a fix block that closes nothing"
 
@@ -21767,7 +22622,7 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 }
 ~~~~
 
-## acceptance · variant 36 · schema 6
+## acceptance · variant 38 · schema 6
 
 `acceptance block-c r1` in "log line cap before the sweep"
 
@@ -21906,8 +22761,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:
@@ -22268,7 +23123,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 37 · schema 4
+## acceptance · variant 39 · schema 4
 
 `acceptance block-a r2` in "a closing acceptance lands the block"
 
@@ -22365,8 +23220,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -22958,7 +23813,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 38 · schema 5
+## acceptance · variant 40 · schema 5
 
 `acceptance block-b r2` in "a closing acceptance lands the block"
 
@@ -23055,8 +23910,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -23648,7 +24503,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 39 · schema 4
+## acceptance · variant 41 · schema 4
 
 `acceptance block-a r2` in "a closing pass reads the amendments"
 
@@ -23751,8 +24606,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -23922,7 +24777,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 40 · schema 4
+## acceptance · variant 42 · schema 4
 
 `acceptance block-a r2` in "a closing pass gets a blind review"
 
@@ -24020,8 +24875,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -24159,7 +25014,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 41 · schema 5
+## acceptance · variant 43 · schema 5
 
 `acceptance block-b r2` in "a closing pass gets a blind review"
 
@@ -24257,8 +25112,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -24398,7 +25253,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## acceptance · variant 42 · schema 4
+## acceptance · variant 44 · schema 4
 
 `acceptance block-a r2` in "a closing acceptance finds a blocking gap"
 
@@ -24499,8 +25354,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r2-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -24795,7 +25650,7 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 }
 ~~~~
 
-## acceptance · variant 43 · schema 5
+## acceptance · variant 45 · schema 5
 
 `acceptance block-b r2` in "a closing acceptance finds a blocking gap"
 
@@ -24896,8 +25751,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -25194,7 +26049,7 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 }
 ~~~~
 
-## develop · variant 20 · schema 7
+## develop · variant 21 · schema 7
 
 `develop block-a r1` in "every block commits first time"
 
@@ -25742,8 +26597,8 @@ WRITE your findings to E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and a fix direction you checked against the code it would change. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
-found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier) and
-contested_dismissals via the schema. Do NOT modify source, stage, or commit.
+found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier),
+defect_count (those you graded low or higher) and contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 ~~~~
 
 ~~~~json
@@ -25752,7 +26607,8 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
   "required": [
     "wrote_file",
     "clean",
-    "issue_count"
+    "issue_count",
+    "defect_count"
   ],
   "properties": {
     "wrote_file": {
@@ -25767,6 +26623,10 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
       "type": "integer",
       "description": "every finding written to the review file, at every tier from critical down to nit"
     },
+    "defect_count": {
+      "type": "integer",
+      "description": "how many of those findings you graded low or higher (0 when every finding is a nit)"
+    },
     "contested_dismissals": {
       "type": "integer",
       "description": "how many DISMISSED entries you re-raised as \"CONTESTS DISMISSAL:\" this round (0 if none)"
@@ -25775,7 +26635,7 @@ contested_dismissals via the schema. Do NOT modify source, stage, or commit.
 }
 ~~~~
 
-## acceptance · variant 44 · schema 8
+## acceptance · variant 46 · schema 8
 
 `acceptance block-a r1` in "every block commits first time"
 
@@ -25865,8 +26725,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point is satisfied — the feature is registered/exported/
    routed/bound/flagged and reachable from real entry points (grep to prove it).
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-a-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
@@ -26020,7 +26880,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## develop · variant 21 · schema 7
+## develop · variant 22 · schema 7
 
 `develop block-b r1` in "every block commits first time"
 
@@ -26467,7 +27327,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 45 · schema 9
+## acceptance · variant 47 · schema 9
 
 `acceptance block-b r1` in "every block commits first time"
 
@@ -26557,8 +27417,8 @@ PROCEDURE:
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. REACHABILITY: prove every integration point this block owns is satisfied — every call site
    converted, route mounted, symbol exported/bound/flagged (grep to prove it, with hit counts). A
    half-converted block is not done.
@@ -26794,7 +27654,7 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 }
 ~~~~
 
-## develop · variant 22 · schema 8
+## develop · variant 23 · schema 8
 
 `develop block-c r1` in "a fix block commits"
 
@@ -27340,7 +28200,7 @@ Return ONLY the decision fields via the schema (no prose report).
 }
 ~~~~
 
-## acceptance · variant 46 · schema 10
+## acceptance · variant 48 · schema 10
 
 `acceptance block-c r1` in "a fix block commits"
 
@@ -27479,8 +28339,8 @@ prints a block), and, for a feature or section block, the reachability of its wo
    For each finding or gap in them, confirm that the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism. Every other finding or gap counts as a gap. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review
-   after the verdict that names it and before any later acceptance. A blind review that came back clean
-   is never on this list, since it found nothing. That includes this round's blind review, when one ran.
+   after the verdict that names it and before any later acceptance. A blind review that came back clean,
+   this round's included, is never on this list, since it found nothing.
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose `- decision:` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:

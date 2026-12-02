@@ -56,8 +56,9 @@ const base = {
 // key that only one mode, round or policy requires can sit on a constant that other scenarios spread too.
 const INDEX_TREE = 'c0ffee0000000000000000000000000000000001';
 const DEV_OK   = { plan_obtained: true, relayed_request: false, pulled_results: [], baseline_dirty_files: 0, build_passed: true, test_outcome: 'passed', tests_run_count: 5, full_suite_outcome: 'passed', unstaged_confirmed: true, needs_user: false, plan_amendments: 0, dismissed_count: 0, backlog_entries: 0, backlog_blocks: [], review_needed: true, risk_snapshot: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', baseline_index_tree: INDEX_TREE, earlier_files: false };
-const CLEAN    = { wrote_file: true, clean: true, issue_count: 0, contested_dismissals: 0 };
-const FLAGGED  = { wrote_file: true, clean: false, issue_count: 2, contested_dismissals: 0 };
+const CLEAN    = { wrote_file: true, clean: true, issue_count: 0, defect_count: 0, contested_dismissals: 0 };
+const FLAGGED  = { wrote_file: true, clean: false, issue_count: 2, defect_count: 2, contested_dismissals: 0 };
+const NITS_ONLY = { ...FLAGGED, defect_count: 0 };
 const ACC_PASS = { plan_obtained: true, wrote_file: true, pass: true, staged: true, index_matched: true, index_tree: INDEX_TREE, earlier_reviews_read: 0, risk_misclassified: false, reachable: true, regression: false, evidence_recorded: true, gap_count: 0, backlog_entries: 0, backlog_blocks: [], pulled_checks: [] };
 const ACC_FAIL = { plan_obtained: true, wrote_file: true, pass: false, staged: false, index_matched: true, index_tree: INDEX_TREE, earlier_reviews_read: 0, risk_misclassified: false, reachable: false, regression: false, evidence_recorded: true, gap_count: 2, backlog_entries: 0, backlog_blocks: [], pulled_checks: [] };
 const PARK_OK  = { saved: true, cleared: true, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true };
@@ -285,6 +286,20 @@ export default {
       when: 'acceptance finds gaps',
       args: base,
       respond: { ...GREEN_RUN, acceptance: firstRound(ACC_FAIL, ACC_PASS) },
+    },
+    {
+      // A review whose every finding is a nit goes on to acceptance in its own round, which grades the nits.
+      name: 'a nit-only review goes to acceptance',
+      when: 'the blind review finds only nits and acceptance passes',
+      args: { ...base, plans: [BLOCKS[0]] },
+      respond: { ...GREEN_RUN, quality: NITS_ONLY },
+    },
+    {
+      // The round that answers the failed acceptance reads the nit-only review beside the acceptance review.
+      name: 'a nit-only review whose acceptance fails',
+      when: 'the blind review finds only nits and acceptance finds gaps, then passes',
+      args: { ...base, plans: [BLOCKS[0]] },
+      respond: { ...GREEN_RUN, quality: firstRound(NITS_ONLY, CLEAN), acceptance: firstRound(ACC_FAIL, ACC_PASS) },
     },
     {
       // Puts the round-2 developer prompt that reads the AMENDED file in the prompt snapshot, since DEV_OK

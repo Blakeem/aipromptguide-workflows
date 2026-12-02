@@ -88,8 +88,9 @@ export const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, clos
 });
 
 // `lastFix` and `lastPulled` are the `[id, status]` pairs the developer last reported, which a later round starts from.
-// `carryFrom` is the round whose gate result a carry round keeps, or null.
-export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null } = {}) => {
+// `carryFrom` is the round whose gate result a carry round keeps, or null. `nitPath` is the nit-only blind review
+// of the round whose failed acceptance `reviewPath` names, or ''.
+export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null, nitPath = '' } = {}) => {
   const closing = round === CLOSING_ROUND;
   // Identical in every frame — only the task lines in DEVELOP_FRAME switch on mode.
   // Commit mode also counts staged files, since acceptance's commit would carry them unreviewed.
@@ -126,7 +127,9 @@ tree: re-run the gate (below) and fix what fails. Build ON it, do NOT revert it.
    and route every finding and gap in it, at every tier, through the DECISION MATRIX below: fix it or
    log it. ${REVIEW_CLAIMS} ${RISK_GAP_NOTE}`
     : '';
-  const rework = closing ? closingRework(p.id, reviewPath) : reviewRework;
+  // A nit-only blind review went on to acceptance, so the round that answers that acceptance also gets its file.
+  const nitRead = nitPath ? `\n   READ ${nitPath} too, a blind review that found only nits, and route each of its findings the same way.` : '';
+  const rework = `${closing ? closingRework(p.id, reviewPath) : reviewRework}${nitRead}`;
   // Every round, round 1 included: the ledger persists across resumes. Round 1's re-check is its own step in `opening`.
   // Only a later round can know the file is absent, since round 1 reports earlier_files (see fileTracker).
   const dismissedNote = round > 1 && dismissedNone ? `${dismissedFile(p.id)} does not exist, so you have declined nothing in THIS block yet.` : `If ${dismissedFile(p.id)} exists, READ it first: your ledger of declined findings for THIS

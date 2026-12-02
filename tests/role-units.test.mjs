@@ -691,11 +691,16 @@ const DEVELOPER_INPUT = {
   pulledLaterNote: (p, lastPulled, none) => `PULLED-LATER ${p.id} ${lastPulled.map(([id, status]) => `${id}:${status}`).join(' ')} ${none}`,
 };
 const DEVELOPER_REVIEW = formatAddress(DEV_LAUNCH_DIR, 'quality-review-blk-r2.md');
+const DEVELOPER_NIT_REVIEW = formatAddress(DEV_LAUNCH_DIR, 'quality-review-blk-r1.md');
+// A nit-only review comes only beside the acceptance review that reviewPath names, so a case with a review hands one on alternate COMMIT values.
 const DEVELOPER_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [1, 2, DEVELOPER_INPUT.CLOSING_ROUND].flatMap((round) =>
   [DEVELOPER_REVIEW, null].flatMap((reviewPath) => [false, true].flatMap((dismissedNone) => [false, true].flatMap((amendedNone) =>
     [true, false].flatMap((PROACTIVE) => [true, false].map((COMMIT) => ({
       p: { id: `blk-${mode}`, mode }, round, reviewPath, values: { PROACTIVE, COMMIT },
-      site: { lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, amendedNone, base: 'BASE-TREE', carryFrom: 'CARRY-FROM' },
+      site: {
+        lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, amendedNone, base: 'BASE-TREE', carryFrom: 'CARRY-FROM',
+        nitPath: reviewPath && COMMIT ? DEVELOPER_NIT_REVIEW : '',
+      },
     }))))))));
 // A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
 const withBranch = (record, values) => ({ ...record, ...Object.fromEntries(Object.entries(values).filter(([name]) => name in record)) });
@@ -740,16 +745,16 @@ const ACCEPTANCE_INPUT = {
   NOTHING_ABSENT: { dismissed: 'NOTHING-ABSENT' },
 };
 const ACCEPTANCE_DEFAULTS = {
-  claimedFixed: [], claimedStale: [], reportedSkipped: [], reportedFailed: [], unreportedIssues: null, earlierReviews: [], riskRounds: [],
-  riskSnapshots: {}, closingRecorded: [], pulledReported: [], indexTree: null, absent: ACCEPTANCE_INPUT.NOTHING_ABSENT,
+  claimedFixed: [], claimedStale: [], reportedSkipped: [], reportedFailed: [], unreportedIssues: null, earlierReviews: [], nitReviews: [],
+  nitOnly: false, riskRounds: [], riskSnapshots: {}, closingRecorded: [], pulledReported: [], indexTree: null, absent: ACCEPTANCE_INPUT.NOTHING_ABSENT,
 };
 const ACCEPTANCE_SET = {
   claimedFixed: ['e-1'], claimedStale: ['e-2'], reportedSkipped: ['e-3'], reportedFailed: ['e-4'], unreportedIssues: ['e-5'],
-  earlierReviews: ['REVIEW-1'], riskRounds: [1], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'],
-  indexTree: 'INDEX-TREE', absent: { dismissed: true, amended: true, pulled: true },
+  earlierReviews: ['REVIEW-1'], nitReviews: ['REVIEW-1'], nitOnly: true, riskRounds: [1], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'],
+  pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent: { dismissed: true, amended: true, pulled: true },
 };
 const ACCEPTANCE_SET_NO_ABSENT = Object.fromEntries(Object.entries(ACCEPTANCE_SET).filter(([name]) => name !== 'absent'));
-// A call with no site, a call with every value but `absent`, and a call with all twelve, for each mode.
+// A call with no site, a call with every value but `absent`, and a call with all fourteen, for each mode.
 const ACCEPTANCE_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [
   { site: undefined, values: ACCEPTANCE_DEFAULTS },
   { site: ACCEPTANCE_SET_NO_ABSENT, values: { ...ACCEPTANCE_SET, absent: ACCEPTANCE_DEFAULTS.absent } },
@@ -772,7 +777,8 @@ const PLAN_ACCEPTANCE_INPUT = {
   ROUND_NOTE: (round, dir = DEV_LAUNCH_DIR) => `ROUND-NOTE ${round} ${dir}`, TOOLS_LINE: 'TOOLS-LINE', FIX_DIRECTION: 'FIX-DIRECTION',
   regressionRule: (id, mode, dismissedAbsent, pulledNone) => `REGRESSION-RULE ${id} ${mode} ${dismissedAbsent} ${pulledNone}`,
   regressionStep: (p, round, indexTree) => `REGRESSION-STEP ${p.id} r${round} ${indexTree}`,
-  earlierFindingsStep: (p, earlierReviews, dismissedAbsent) => `EARLIER-FINDINGS ${p.id} ${earlierReviews.join(' ')} ${dismissedAbsent}`,
+  earlierFindingsStep: (p, earlierReviews, dismissedAbsent, nitReviews) =>
+    `EARLIER-FINDINGS ${p.id} ${earlierReviews.join(' ')} ${dismissedAbsent} NITS ${nitReviews.join(' ')}`,
   riskAuditStep: (id, riskRounds, round, riskSnapshots, indexTree) =>
     `RISK-AUDIT ${id} ${riskRounds.join(',')} r${round} ${JSON.stringify(riskSnapshots)} ${indexTree}`,
   LEDGER_LINES: 'LEDGER-LINES',
@@ -785,7 +791,7 @@ const PLAN_ACCEPTANCE_INPUT = {
   STEP8_GAP_NOTE: (round, pulledNone) => ` STEP8-GAP r${round} ${pulledNone}`, NO_OP_GAPS: (round) => ` NO-OP-GAPS r${round}`,
   NO_OP_COMMIT: ' NO-OP-COMMIT', commitStep: (p, round) => `\nCOMMIT-STEP ${p.id} r${round}`,
   pulledAcceptance: (p, round, reported, none = false) => `PULLED-ACCEPTANCE ${p.id} r${round} ${reported.join(' ')} ${none}`,
-  PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round, riskRounds) => `REVIEW-STATUS r${round} ${riskRounds.join(',')}`,
+  PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round, riskRounds, nitOnly) => `REVIEW-STATUS r${round} ${riskRounds.join(',')} ${nitOnly}`,
   ACCEPTANCE_CHECK_RULE: 'ACCEPTANCE-CHECK-RULE',
 };
 const PLAN_ACCEPTANCE_CASES = ['feature', 'section'].flatMap((mode) => [2, PLAN_ACCEPTANCE_INPUT.CLOSING_ROUND].flatMap((round) => [
@@ -793,7 +799,7 @@ const PLAN_ACCEPTANCE_CASES = ['feature', 'section'].flatMap((mode) => [2, PLAN_
   { dismissed: true, amended: true, pulled: false },
 ].flatMap((absent) => [PLAN_ACCEPTANCE_INPUT.GATES, { build: 'BUILD-CMD' }].map((GATES) => ({
   p: { id: `blk-${mode}`, mode, gate: 'green' }, round, values: { GATES },
-  site: { earlierReviews: ['REVIEW-1'], riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
+  site: { earlierReviews: ['REVIEW-1'], nitReviews: ['REVIEW-1'], nitOnly: true, riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
 })))));
 const PLAN_ACCEPTANCE_ROLE = {
   name: 'plan acceptance frame', record: PLAN_ACCEPTANCE_INPUT,
@@ -829,7 +835,7 @@ const FIX_ACCEPTANCE_CASES = [true, false].flatMap((PROACTIVE) => [true, false].
     { dismissed: true, amended: true, pulled: false },
   ].flatMap((absent) => FIX_ACCEPTANCE_BLOCKS.flatMap((p) => FIX_ACCEPTANCE_LISTS.map((lists) => ({
     p, round, values: { PROACTIVE, COMMIT },
-    site: { ...lists, earlierReviews: ['REVIEW-1'], riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
+    site: { ...lists, earlierReviews: ['REVIEW-1'], nitReviews: ['REVIEW-1'], nitOnly: true, riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
   })))))));
 const FIX_ACCEPTANCE_ROLE = {
   name: 'fix acceptance frame', record: FIX_ACCEPTANCE_INPUT,
@@ -942,6 +948,8 @@ section('developer.mjs: developPrompt');
   ok(each((c) => c.round === 2, (text, c) => (c.reviewPath
     ? text.includes(`A prior review flagged issues in ${c.reviewPath}.`) && text.includes(`rework=READ ${c.reviewPath}`) && text.includes('REVIEW-CLAIMS RISK-GAP-NOTE')
     : text.includes('was not green') && text.includes('\nrework=\n'))), 'a later round reads its review when one flagged issues and reruns the gate when none did');
+  ok(each(() => true, (text, c) => text.includes(`\n   READ ${DEVELOPER_NIT_REVIEW} too, a blind review that found only nits, and route each of its findings the same way.\n`)
+    === Boolean(c.site.nitPath)), 'a nit-only review handed on beside the review ends the rework, in the closing pass too, and is absent when none is');
   ok(each(() => true, (text, c) => text.includes(c.values.COMMIT ? 'never commit, reset or revert' : 'never unstage, restage or revert')),
     'COMMIT picks the staging rule');
 }
@@ -1005,7 +1013,7 @@ section('acceptance-verifier.mjs: acceptancePrompt');
   ok(ACCEPTANCE_CASES.every((c, i) => renders[i].startsWith(`ACCEPTANCE ${c.p.mode} ${c.p.id} r${c.round}\n`)),
     'each call renders the frame of its block\'s mode with its block and its round');
   ok(ACCEPTANCE_CASES.every((c, i) => renders[i].endsWith(`\n${JSON.stringify(c.values)}`)),
-    'each call hands its frame the twelve call values in their order, a default for each one the site leaves out');
+    'each call hands its frame the fourteen call values in their order, a default for each one the site leaves out');
   ok(ACCEPTANCE_CASES.every((c, i) => !c.site?.absent === renders[i].endsWith(`"absent":${JSON.stringify(ACCEPTANCE_INPUT.NOTHING_ABSENT)}}`)),
     'a call with no absent hands its frame NOTHING_ABSENT of its record, and a call with one hands that one');
 }
@@ -1016,8 +1024,9 @@ section('acceptance-verifier.mjs: planAcceptancePrompt');
   const each = (has) => PLAN_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
   ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the\n`)),
     'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
-  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed}\n`)),
-    'the earlier-findings step gets the block, the earlier reviews and whether the DISMISSED file is absent');
+  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed} NITS REVIEW-1\n`)
+    && text.includes(`REVIEW-STATUS r${c.round} 1,2 true`)),
+  'the earlier-findings step gets the block, the earlier reviews, whether the DISMISSED file is absent and the nit-only reviews, and the review status whether the round\'s review held only nits');
   ok(each((text, c) => text.includes(`\n6. RISK-AUDIT ${c.p.id} 1,2 r${c.round} {"1":"SNAP-1"} INDEX-TREE\n`)),
     'the risk audit step gets the block id, the risk rounds, the round, the snapshots and the index tree');
   ok(each((text, c) => {
@@ -1033,6 +1042,9 @@ section('acceptance-verifier.mjs: fixAcceptancePrompt');
   const each = (has) => FIX_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
   ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the\n`)),
     'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
+  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed} NITS REVIEW-1\n`)
+    && text.includes(`REVIEW-STATUS r${c.round} 1,2 true`)),
+  'the fix frame hands the earlier-findings step the nit-only reviews and the review status whether the round\'s review held only nits');
   const listed = (ids, none) => ids.map((id) => `     - ${id}`).join('\n') || `     (${none})`;
   const lists = [
     ['claimedFixed', 'none claimed fixed', 'The developer claims these issues FIXED:\n', '\n   For EACH, read its full entry in its block'],
@@ -1062,8 +1074,8 @@ section('acceptance-verifier.mjs: fixAcceptancePrompt');
 section('develop role units: schemas');
 {
   eq(JSON.stringify(schemaFields(QUALITY_SCHEMA)), JSON.stringify({
-    required: ['wrote_file', 'clean', 'issue_count'], properties: ['wrote_file', 'clean', 'issue_count', 'contested_dismissals'],
-  }), 'the quality reviewer schema requires three fields and holds the optional contested_dismissals');
+    required: ['wrote_file', 'clean', 'issue_count', 'defect_count'], properties: ['wrote_file', 'clean', 'issue_count', 'defect_count', 'contested_dismissals'],
+  }), 'the quality reviewer schema requires four fields and holds the optional contested_dismissals');
   const sweepFields = ['wrote_file', 'complete', 'gap_count', 'suite_result'];
   eq(JSON.stringify(schemaFields(SWEEP_SCHEMA)), JSON.stringify({ required: sweepFields, properties: sweepFields }),
     'the sweep agent schema holds and requires its four fields');

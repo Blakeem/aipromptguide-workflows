@@ -100,8 +100,8 @@ steps 39 to 44.
     the plan file holds each one.
 28. Name to the user `NEEDS-USER.md`, `DECISIONS.md`, the `SWEEP.md` in this launch's `launchDir`, each
     file in `backlogFiles` and the path of each `DISMISSED-<id>.md` that `nextStep` names, each one that
-    exists, and report each backlog entry the run added with the fields `nextStep` names (§6, §8). Output:
-    those paths and entries, told to the user.
+    exists, and report each backlog entry the run added with the fields `nextStep` names and the nits of
+    each nit-only review `nextStep` names (§6, §8). Output: those paths, entries and nits, told to the user.
 29. (when `nextStep` names blocks that ended without a returned park) Remove the `- pulled:` line it names
     from each entry that the ids of the block's ledger row's `pulled` leave out (§4, "Pulling"). Output: a
     grep of the backlog folder finds that line only on entries those ids name.
@@ -129,9 +129,9 @@ steps 39 to 44.
     `PROACTIVE <id>:` or `FOCUSED <id>:` line in `DECISIONS.md` (§2 step 6, §4). Output: each such line
     confirmed or left out of the report.
 37. (once step 34 landed the run) Report the run's summary to the user: each landed block, the gate's result
-    step 35 gave, each backlog entry and `DISMISSED-<id>.md` path step 28 named, each `DECISIONS.md` line
-    that is not retired (§5), with a `PROACTIVE` or `FOCUSED` line only once step 36 confirmed it, each file
-    you resolved at a close exit 20, each file you changed at a close exit 30 with the reason, a skipped
+    step 35 gave, each backlog entry, nit and `DISMISSED-<id>.md` path step 28 named, each `DECISIONS.md`
+    line that is not retired (§5), with a `PROACTIVE` or `FOCUSED` line only once step 36 confirmed it, each
+    file you resolved at a close exit 20, each file you changed at a close exit 30 with the reason, a skipped
     backlog build and, in stage delivery, each unfinished branch that `nextStep` says to delete once the user
     commits the staged work, with its `git branch -D` command (§2 step 6, §7). Output: the summary.
 38. (when a `todo` block is left, step 34 did not land the run and, in an ordered plan, no parked block
@@ -373,8 +373,8 @@ reason the code shows.
      files and the ignored files that provision copied. Report the result with the run's summary: each
      landed block, each backlog entry the run added with its severity, or its category when it has no
      severity line, its title and its decision, each `DECISIONS.md` line that is not retired (§5), showing
-     a logged fix line only after you confirm the landed code still holds its change, and the path of each
-     `DISMISSED-<id>.md` that `nextStep` names and that exists.
+     a logged fix line only after you confirm the landed code still holds its change, the path of each
+     `DISMISSED-<id>.md` that `nextStep` names and that exists, and the nits of each nit-only review it names.
    - `20`: the rebase conflicted with commits the branch gained during the run, or the branch moved
      while close ran. Resolve it yourself in the run worktree: run `git rebase <branch>`, read both
      sides of each conflicted file and keep both intents, `git add` it, run `git rebase --continue`,
@@ -710,7 +710,8 @@ The roles:
   policies. It works through a reach step over callers, siblings, duplicates and describing text,
   and a lens checklist that ends with the nit list. It also flags a new sentence that the repo's
   code contradicts. A review is clean when it holds no finding and no contested dismissal, and its
-  file then reads `No findings.` Each finding gives a fix direction it checked against the code it
+  file then reads `No findings.` It also returns `defect_count`, the count of its findings at low or
+  above, which marks a nit-only review (§6). Each finding gives a fix direction it checked against the code it
   would change. Before it skips a dismissed finding, it checks the stated reason against the code,
   and it contests a reason the code contradicts, at any tier. It skips a `SKIPPED: SPEC:` line without
   a check, since that reason rests on text its prompt says it is not given. §6 says which rounds it runs in.
@@ -731,7 +732,7 @@ The roles:
   Each gap it writes gives a fix direction it checked against the code it would change. A line whose
   reason starts `ESCALATED:` records a default routed to the user, and acceptance holds it. It audits
   the risk file of each round since the block's last blind review or last clean risk audit that changed
-  a file, against that round's own hunks (§6).
+  a file, against that round's own hunks (§6). A nit of a nit-only review is no earlier-finding gap (§6).
   In the closing pass it sorts each gap as
   blocking or not blocking, and it lands the block when no gap blocks. Otherwise the block parks
   (§6). Every defect it writes in its review file counts as a gap, including a regression the block
@@ -853,11 +854,16 @@ The roles:
 
 ## 6. Loop, gates & verification
 
-`develop → quality (must be clean, apart from the closing pass) → acceptance (stages on pass, and commits in
+`develop → quality (clean or nit-only outside the closing pass) → acceptance (stages on pass, and commits in
 commit mode)`, up to `maxRounds` (default 5) per block, then one closing pass when the last round fails.
 Acceptance's regression step names a command that exports the index tree the engine holds, the accepted
 baseline, through a temporary index to its scratch folder, tracked files only, so it can run old behavior
 beside new.
+
+**Nit-only review.** A blind review is nit-only when `issue_count` is above 0, `defect_count` is the integer
+0 and it contests no dismissal. Outside the closing pass it goes on to acceptance in its own round, which
+names its file apart and grades each finding there itself. One it grades nit is no gap, in the closing
+acceptance too. The develop round that answers a failed acceptance of that round also reads that file.
 
 **Risk-gated review.** The developer's CLASSIFY phase answers four risk questions for each change its
 round made:
@@ -1016,10 +1022,10 @@ the tree dirty check, and a `park-unsafe` halt whose park did not confirm a clea
 run, grep integration points, read every `AMENDED-<id>.md` and surface `NEEDS-USER.md`,
 `DECISIONS.md`, the files in `backlogFiles`, this launch's `SWEEP.md` (§8) and the path of each
 `DISMISSED-<id>.md` that `nextStep` names and that exists, so the user can audit every judgment call.
-Before landing, do not re-run the gates, read the review files or audit those ledgers yourself, since
-acceptance and the gate of `wt.mjs close` cover them. Do not view the accepted diff, apart from a record a
-guide asks for, such as debug's stat record in stage delivery. Once §2 step 6 says the run lands, land it
-there and report its summary.
+Before landing, do not re-run the gates, read the review files, apart from each nit-only review `nextStep`
+names, or audit those ledgers yourself, since acceptance and the gate of `wt.mjs close` cover them. Do not
+view the accepted diff, apart from a record a guide asks for, such as debug's stat record in stage delivery.
+Once §2 step 6 says the run lands, land it there and report its summary.
 
 **Commit mode.** With `commit: true`, acceptance stages each accepted block, then commits it with the
 block's title as the entire message: it writes the title to `<launchDir>/commit-<id>.txt` and runs
@@ -1175,8 +1181,9 @@ dwfb builds into `develop-cycle.mjs`).
   when the block ran its closing pass, §6), `commit` (the sha of the block's commit, null in stage
   mode, on a no-op pass, when the commit did not land or failed the unverified sha check, and on a
   block acceptance rejected, whose commit the halt reason names), per-issue `results` in fix
-  mode, and `pulled`, each pulled entry as `{ issue_id, status, confirmed }`, which is empty under
-  `focused`) · `statusSync` (the plan-file edits, also logged per block for §2 step 5. An edit whose
+  mode, `pulled`, each pulled entry as `{ issue_id, status, confirmed }`, which is empty under `focused`,
+  and `nitReviews`, the non-closing nit-only reviews no develop round followed before the block passed, which
+  `nextStep` names) · `statusSync` (the plan-file edits, also logged per block for §2 step 5. An edit whose
   `value` is null removes its key's line, which closes a pulled entry's `- pulled:` line. An edit with
   `expectPulled` applies only to an entry whose `- pulled:` value is `expectPulled`. An edit with
   `expectNoOpen`, which develop adds for the backlog file of each pulled entry it closes, applies only to
@@ -1254,7 +1261,7 @@ dwfb builds into `develop-cycle.mjs`).
   `risk_misclassified` (true when its risk audit found a gap) · in commit
   mode, acceptance's `committed`, `commit_sha`, `commit_subject`, `tree_matches` and `tree_clean`,
   which the landing checks of §6 "Commit mode" read, and a failed check halts `commit-unverified` ·
-  the blind reviewer's `issue_count`, which counts every finding at every tier.
+  the blind reviewer's `issue_count`, which counts every finding at every tier, and its `defect_count` (§6).
 - An all-non-todo `plans` array returns `nothing to run (no todo blocks)` — not an error.
 
 ## 10. Working the backlog

@@ -1,14 +1,15 @@
 // The quality reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
-// Its return holds wrote_file, clean and issue_count, and the optional contested_dismissals. The findings live in the review file.
+// Its return holds wrote_file, clean, issue_count and defect_count, and the optional contested_dismissals. The findings live in the review file.
 import { FILE_WRITE_NOTE, REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 export const QUALITY_SCHEMA = {
   type: 'object',
-  required: ['wrote_file', 'clean', 'issue_count'],
+  required: ['wrote_file', 'clean', 'issue_count', 'defect_count'],
   properties: {
     wrote_file:  { type: 'boolean', description: 'true ONLY if you wrote your review file this round' },
     clean:       { type: 'boolean', description: 'true if you found no finding at any tier and contested no dismissal' },
     issue_count: { type: 'integer', description: 'every finding written to the review file, at every tier from critical down to nit' },
+    defect_count: { type: 'integer', description: 'how many of those findings you graded low or higher (0 when every finding is a nit)' },
     contested_dismissals: { type: 'integer', description: 'how many DISMISSED entries you re-raised as "CONTESTS DISMISSAL:" this round (0 if none)' },
   },
 };
@@ -65,5 +66,5 @@ WRITE your findings to ${qualityFile(p.id, round)} (create ${QUALITY_DIR}/ if ne
 Group them by tier, highest first, one section per finding: its tier, file:line, what is wrong, the input or path and the
 harm (for a finding at medium or above), and ${FIX_DIRECTION}. When you found nothing, write
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
-found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier) and
-contested_dismissals via the schema. Do NOT modify source, stage, or commit.`;
+found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier),
+defect_count (those you graded low or higher) and contested_dismissals via the schema. Do NOT modify source, stage, or commit.`;
