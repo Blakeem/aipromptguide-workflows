@@ -104,12 +104,20 @@ if (nodeProblem) {
 }
 const { DatabaseSync } = await loadWithoutSqliteWarning(() => import('node:sqlite'));
 
-const sideFiles = (storePath) => SIDE_FILE_SUFFIXES.map((suffix) => `${storePath}${suffix}`);
+/** The paths of the rollback journal, WAL and WAL index that SQLite keeps beside the store at `storePath`. */
+export const sideFiles = (storePath) => SIDE_FILE_SUFFIXES.map((suffix) => `${storePath}${suffix}`);
 const isSqliteCode = (err, code) => err?.code === 'ERR_SQLITE_ERROR' && (err.errcode & 0xff) === code;
 
 /** Every connection runs with the same busy timeout, sync level and foreign keys. */
 function configure(db) {
   db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}; PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON;`);
+}
+
+function requireWal(db, filePath) {
+  const journalMode = db.prepare('PRAGMA journal_mode = WAL').get()?.journal_mode;
+  if (journalMode !== 'wal') {
+    throw new StoreError(STORE_ERRORS.createFailed, `SQLite refused WAL mode for ${filePath} and kept "${journalMode}".`);
+  }
 }
 
 function busyError(err) {
@@ -120,7 +128,11 @@ function busyError(err) {
   );
 }
 
-function removeOwnTempFiles(tempPath) {
+/** The busy StoreError for a SQLite busy failure, and `err` itself for any other. */
+export const asBusyError = (err) => (isSqliteCode(err, SQLITE_BUSY) ? busyError(err) : err);
+
+/** Removes a file the caller made and its side files, which no other writer shares. */
+export function removeOwnTempFiles(tempPath) {
   for (const file of [tempPath, ...sideFiles(tempPath)]) {
     try { unlinkSync(file); } catch (err) { if (err.code !== 'ENOENT') throw err; }
   }
@@ -166,10 +178,7 @@ export function writeNewStore(tempPath, toolVersion) {
     const schema = readFileSync(SCHEMA_PATH, 'utf8');
     db = new DatabaseSync(tempPath);
     configure(db);
-    const journalMode = db.prepare('PRAGMA journal_mode = WAL').get()?.journal_mode;
-    if (journalMode !== 'wal') {
-      throw new StoreError(STORE_ERRORS.createFailed, `SQLite refused WAL mode for ${tempPath} and kept "${journalMode}".`);
-    }
+    requireWal(db, tempPath);
     db.exec('BEGIN IMMEDIATE');
     db.exec(`PRAGMA application_id = ${APPLICATION_ID}; PRAGMA user_version = ${SCHEMA_VERSION};`);
     db.exec(schema);
@@ -211,6 +220,41 @@ export function placeNewStore(tempPath, target) {
     removeOwnTempFiles(tempPath);
     if (err instanceof StoreError) throw err;
     throw new StoreError(STORE_ERRORS.createFailed, `The state store could not be moved from ${tempPath} to ${target}: ${err.message}`, { cause: err });
+  }
+}
+
+/** The lines of SQLite's quick check of `db` other than 'ok', or the error of a check that a damaged page stops. */
+export function quickCheck(db) {
+  try {
+    return db.prepare('PRAGMA quick_check').all().map((row) => row.quick_check).filter((line) => line !== 'ok');
+  } catch (err) {
+    if (isSqliteCode(err, SQLITE_BUSY)) throw busyError(err);
+    return [err.message];
+  }
+}
+
+/**
+ * Readies a copy of a store at `tempPath` for placeNewStore: refuses a file that is no state store or fails SQLite's
+ * quick check, sets WAL mode, since a copy that VACUUM INTO made keeps a rollback journal, and closes it. On a failure
+ * it removes `tempPath` and its side files, which no other writer shares, and throws.
+ */
+export function prepareStoreCopy(tempPath) {
+  let db = null;
+  let problems = [];
+
+  try {
+    db = openStore(tempPath);
+    problems = quickCheck(db);
+    if (problems.length > 0) {
+      throw new StoreError(STORE_ERRORS.notStore, `${tempPath} is a damaged state store: ${problems.join('; ')}`);
+    }
+    requireWal(db, tempPath);
+    db.close();
+  } catch (err) {
+    if (db?.isOpen) db.close();
+    removeOwnTempFiles(tempPath);
+    if (err instanceof StoreError) throw err;
+    throw new StoreError(STORE_ERRORS.openFailed, `The store copy at ${tempPath} could not be readied: ${err.message}`, { cause: err });
   }
 }
 
@@ -306,7 +350,7 @@ export function withWrite(db, work, { schemaVersion = SCHEMA_VERSION } = {}) {
     db.exec('COMMIT');
   } catch (err) {
     if (db.isTransaction) db.exec('ROLLBACK');
-    throw isSqliteCode(err, SQLITE_BUSY) ? busyError(err) : err;
+    throw asBusyError(err);
   } finally {
     writingConnections.delete(db);
   }
