@@ -1,0 +1,475 @@
+-- The state store's schema at schema number 0, and its only copy. tools/store-db.mjs runs this file to create a
+-- store. A composite foreign key is not checked while any of its columns is null, so each one whose child columns
+-- may be null has a CHECK that keeps the finer column from standing without the coarser one. A trigger that keeps a
+-- pair in agreement stays silent when a row it reads is missing, so the foreign key names that failure.
+
+-- Store
+
+CREATE TABLE store_meta(key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) STRICT, WITHOUT ROWID;
+CREATE TABLE migration(version INTEGER PRIMARY KEY NOT NULL, name TEXT NOT NULL, source_sha256 TEXT NOT NULL,
+  applied_at INTEGER NOT NULL, tool_version TEXT NOT NULL) STRICT;
+
+CREATE TABLE block_status(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE block_mode(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE gate(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE plan_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE plan_state(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE revision_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE entry_status(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE entry_decision(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE entry_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE entry_source(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE severity(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE impact(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE size(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE priority(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE dismissal_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE later_case(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE resolution_outcome(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE question_state(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE report_status(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE actor(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE link_case(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE reserve_case(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE scope_case(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE unit_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE pull_via(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE entry_link_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE commit_link_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+
+INSERT INTO block_status(value) VALUES ('todo'), ('done'), ('skip'), ('backlogged'), ('blocked'), ('parked');
+INSERT INTO block_mode(value) VALUES ('feature'), ('section'), ('fix');
+INSERT INTO gate(value) VALUES ('green'), ('red-baseline'), ('build-only');
+INSERT INTO plan_kind(value) VALUES ('authored'), ('backlog'), ('audit-issues'), ('hand-inventory');
+INSERT INTO plan_state(value) VALUES ('draft'), ('approved'), ('closed');
+INSERT INTO revision_kind(value) VALUES ('draft'), ('refined'), ('approved'), ('amended'), ('launch-snapshot');
+INSERT INTO entry_status(value) VALUES ('open'), ('needs-attention'), ('fixed'), ('stale'), ('dropped');
+INSERT INTO entry_decision(value) VALUES ('ACTIONABLE'), ('NEEDS_USER'), ('DEFER'), ('SKIP');
+INSERT INTO entry_kind(value) VALUES ('defect'), ('feature'), ('enhancement'), ('cleanup');
+INSERT INTO entry_source(value) VALUES ('run'), ('park'), ('audit'), ('enhance'), ('survey'), ('operator');
+INSERT INTO severity(value) VALUES ('critical'), ('high'), ('medium'), ('low'), ('nit');
+INSERT INTO impact(value) VALUES ('transformative'), ('high'), ('moderate'), ('marginal');
+INSERT INTO size(value) VALUES ('trivial'), ('small'), ('medium'), ('large');
+INSERT INTO priority(value) VALUES ('urgent'), ('high'), ('normal'), ('low');
+INSERT INTO dismissal_kind(value) VALUES ('skipped'), ('later'), ('escalated'), ('legacy-spec'), ('declined'),
+  ('part-dropped'), ('user-ruled');
+INSERT INTO later_case(value) VALUES ('prescribed'), ('excluded'), ('other-owner');
+INSERT INTO resolution_outcome(value) VALUES ('closed'), ('declined'), ('amended'), ('backlogged'), ('open-gap'),
+  ('open-nit');
+INSERT INTO question_state(value) VALUES ('open'), ('answered'), ('moot');
+INSERT INTO report_status(value) VALUES ('FIXED'), ('STALE'), ('SKIPPED'), ('FAILED'), ('UNREPORTED');
+INSERT INTO actor(value) VALUES ('engine'), ('agent'), ('operator'), ('owner'), ('tool'), ('import');
+INSERT INTO link_case(value) VALUES ('linked'), ('none'), ('unresolved');
+INSERT INTO reserve_case(value) VALUES ('reserved'), ('unreserved'), ('imported');
+INSERT INTO scope_case(value) VALUES ('launch'), ('unit'), ('round');
+INSERT INTO unit_kind(value) VALUES ('block'), ('pass'), ('audit-unit'), ('main');
+INSERT INTO pull_via(value) VALUES ('block'), ('pulled');
+INSERT INTO entry_link_kind(value) VALUES ('supersedes'), ('carries-pulled'), ('reopens'), ('duplicate-of'),
+  ('split-from');
+INSERT INTO commit_link_kind(value) VALUES ('block-commit'), ('park-commit'), ('kept-branch');
+
+CREATE TABLE known_value(domain TEXT NOT NULL, value TEXT NOT NULL, note TEXT, PRIMARY KEY(domain, value))
+  STRICT, WITHOUT ROWID;
+
+CREATE TABLE import_source(import_source_id INTEGER PRIMARY KEY NOT NULL, path TEXT NOT NULL, sha256 TEXT NOT NULL,
+  imported_at INTEGER NOT NULL, importer_version TEXT NOT NULL, UNIQUE(path, sha256)) STRICT;
+
+-- Prose
+
+CREATE TABLE document_body(body_id INTEGER PRIMARY KEY NOT NULL, sha256 TEXT UNIQUE, bytes INTEGER NOT NULL,
+  text TEXT NOT NULL, redacted_at INTEGER, created_at INTEGER NOT NULL) STRICT;
+
+-- Project and plan
+
+CREATE TABLE project(project_id INTEGER PRIMARY KEY NOT NULL, key TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+  settings_json TEXT NOT NULL, created_at INTEGER NOT NULL) STRICT;
+
+CREATE TABLE plan(plan_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NULL REFERENCES project,
+  name TEXT NOT NULL, kind TEXT NOT NULL REFERENCES plan_kind, state TEXT NOT NULL REFERENCES plan_state,
+  working_path TEXT, writer_unit_id INTEGER REFERENCES unit, writer_block_id INTEGER REFERENCES block,
+  writer_case TEXT NOT NULL REFERENCES link_case, created_at INTEGER NOT NULL,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  UNIQUE(project_id, name), UNIQUE(project_id, plan_id),
+  CHECK ((writer_case = 'linked') = (writer_unit_id IS NOT NULL OR writer_block_id IS NOT NULL))) STRICT;
+CREATE UNIQUE INDEX plan_working_path ON plan(working_path) WHERE working_path IS NOT NULL;
+
+CREATE TABLE plan_revision(plan_revision_id INTEGER PRIMARY KEY NOT NULL, plan_id INTEGER NOT NULL REFERENCES plan,
+  rev INTEGER NOT NULL, kind TEXT NOT NULL REFERENCES revision_kind, title TEXT, goal TEXT NOT NULL,
+  is_ordered INTEGER NOT NULL CHECK (is_ordered IN (0, 1)), suite TEXT NOT NULL, sweep TEXT NOT NULL,
+  preamble_body_id INTEGER REFERENCES document_body, source_path TEXT, source_sha256 TEXT, file_keys_json TEXT,
+  loaded_by TEXT NOT NULL REFERENCES actor, note TEXT, created_at INTEGER NOT NULL,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  UNIQUE(plan_id, rev), UNIQUE(plan_id, plan_revision_id)) STRICT;
+
+CREATE TABLE block(block_id INTEGER PRIMARY KEY NOT NULL, plan_id INTEGER NOT NULL REFERENCES plan, key TEXT NOT NULL,
+  status TEXT NOT NULL REFERENCES block_status, created_at INTEGER NOT NULL,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  UNIQUE(plan_id, key), UNIQUE(plan_id, block_id)) STRICT;
+
+CREATE TABLE block_revision(block_id INTEGER NOT NULL REFERENCES block,
+  plan_revision_id INTEGER NOT NULL REFERENCES plan_revision, position INTEGER NOT NULL, title TEXT NOT NULL,
+  mode TEXT NOT NULL REFERENCES block_mode, gate TEXT NOT NULL REFERENCES gate, model TEXT, effort TEXT,
+  test_selector TEXT, depends_on TEXT, body_id INTEGER NOT NULL REFERENCES document_body,
+  tail_body_id INTEGER REFERENCES document_body,
+  PRIMARY KEY(block_id, plan_revision_id), UNIQUE(plan_revision_id, position)) STRICT, WITHOUT ROWID;
+CREATE TRIGGER block_revision_plan_insert BEFORE INSERT ON block_revision
+WHEN (SELECT plan_id FROM block WHERE block_id = NEW.block_id)
+  <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
+BEGIN SELECT RAISE(ABORT, 'block_revision: the block and the revision belong to different plans'); END;
+CREATE TRIGGER block_revision_plan_update BEFORE UPDATE OF block_id, plan_revision_id ON block_revision
+WHEN (SELECT plan_id FROM block WHERE block_id = NEW.block_id)
+  <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
+BEGIN SELECT RAISE(ABORT, 'block_revision: the block and the revision belong to different plans'); END;
+
+CREATE TRIGGER plan_writer_insert BEFORE INSERT ON plan
+WHEN EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.writer_unit_id AND block_id = NEW.writer_block_id)
+  AND NOT EXISTS (SELECT 1 FROM unit_block WHERE unit_id = NEW.writer_unit_id AND block_id = NEW.writer_block_id)
+BEGIN SELECT RAISE(ABORT, 'plan: the writer block is no member of the writer unit'); END;
+CREATE TRIGGER plan_writer_update BEFORE UPDATE OF writer_unit_id, writer_block_id ON plan
+WHEN EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.writer_unit_id AND block_id = NEW.writer_block_id)
+  AND NOT EXISTS (SELECT 1 FROM unit_block WHERE unit_id = NEW.writer_unit_id AND block_id = NEW.writer_block_id)
+BEGIN SELECT RAISE(ABORT, 'plan: the writer block is no member of the writer unit'); END;
+
+CREATE TABLE revision_entry(plan_revision_id INTEGER NOT NULL REFERENCES plan_revision,
+  entry_revision_id INTEGER NOT NULL REFERENCES entry_revision, block_id INTEGER NOT NULL REFERENCES block,
+  position INTEGER NOT NULL,
+  PRIMARY KEY(plan_revision_id, entry_revision_id), UNIQUE(plan_revision_id, block_id, position)) STRICT, WITHOUT ROWID;
+CREATE TRIGGER revision_entry_plan_insert BEFORE INSERT ON revision_entry
+WHEN (SELECT e.plan_id FROM entry_revision er JOIN entry e ON e.entry_id = er.entry_id
+      WHERE er.entry_revision_id = NEW.entry_revision_id)
+    <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
+  OR (SELECT plan_id FROM block WHERE block_id = NEW.block_id)
+    <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
+BEGIN SELECT RAISE(ABORT, 'revision_entry: the entry or the block is not in the plan of the revision'); END;
+CREATE TRIGGER revision_entry_plan_update BEFORE UPDATE OF plan_revision_id, entry_revision_id, block_id
+  ON revision_entry
+WHEN (SELECT e.plan_id FROM entry_revision er JOIN entry e ON e.entry_id = er.entry_id
+      WHERE er.entry_revision_id = NEW.entry_revision_id)
+    <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
+  OR (SELECT plan_id FROM block WHERE block_id = NEW.block_id)
+    <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
+BEGIN SELECT RAISE(ABORT, 'revision_entry: the entry or the block is not in the plan of the revision'); END;
+CREATE TRIGGER revision_entry_once_insert BEFORE INSERT ON revision_entry
+WHEN EXISTS (SELECT 1 FROM revision_entry re JOIN entry_revision held ON held.entry_revision_id = re.entry_revision_id
+    JOIN entry_revision added ON added.entry_revision_id = NEW.entry_revision_id
+  WHERE re.plan_revision_id = NEW.plan_revision_id AND held.entry_id = added.entry_id
+    AND re.entry_revision_id <> NEW.entry_revision_id)
+BEGIN SELECT RAISE(ABORT, 'revision_entry: the revision already holds another revision of this entry'); END;
+CREATE TRIGGER revision_entry_once_update BEFORE UPDATE OF plan_revision_id, entry_revision_id ON revision_entry
+WHEN EXISTS (SELECT 1 FROM revision_entry re JOIN entry_revision held ON held.entry_revision_id = re.entry_revision_id
+    JOIN entry_revision added ON added.entry_revision_id = NEW.entry_revision_id
+  WHERE re.plan_revision_id = NEW.plan_revision_id AND held.entry_id = added.entry_id
+    AND re.entry_revision_id <> NEW.entry_revision_id
+    AND NOT (re.plan_revision_id = OLD.plan_revision_id AND re.entry_revision_id = OLD.entry_revision_id))
+BEGIN SELECT RAISE(ABORT, 'revision_entry: the revision already holds another revision of this entry'); END;
+
+CREATE TABLE launch_plan(launch_id INTEGER NOT NULL REFERENCES launch, plan_id INTEGER NOT NULL REFERENCES plan,
+  read_revision_id INTEGER NOT NULL, written_revision_id INTEGER,
+  PRIMARY KEY(launch_id, plan_id),
+  FOREIGN KEY(plan_id, read_revision_id) REFERENCES plan_revision(plan_id, plan_revision_id),
+  FOREIGN KEY(plan_id, written_revision_id) REFERENCES plan_revision(plan_id, plan_revision_id)) STRICT, WITHOUT ROWID;
+CREATE TRIGGER launch_plan_project_insert BEFORE INSERT ON launch_plan
+WHEN (SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE l.launch_id = NEW.launch_id)
+  <> (SELECT project_id FROM plan WHERE plan_id = NEW.plan_id)
+BEGIN SELECT RAISE(ABORT, 'launch_plan: the launch and the plan belong to different projects'); END;
+CREATE TRIGGER launch_plan_project_update BEFORE UPDATE OF launch_id, plan_id ON launch_plan
+WHEN (SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE l.launch_id = NEW.launch_id)
+  <> (SELECT project_id FROM plan WHERE plan_id = NEW.plan_id)
+BEGIN SELECT RAISE(ABORT, 'launch_plan: the launch and the plan belong to different projects'); END;
+
+-- Entry
+
+CREATE TABLE entry(entry_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NULL REFERENCES project,
+  plan_id INTEGER NOT NULL, block_id INTEGER NOT NULL, key TEXT NOT NULL, original_key TEXT,
+  status TEXT NOT NULL REFERENCES entry_status, decision TEXT NOT NULL REFERENCES entry_decision,
+  kind TEXT REFERENCES entry_kind, source TEXT NOT NULL REFERENCES entry_source, source_ref TEXT, topic TEXT,
+  severity TEXT REFERENCES severity, impact TEXT REFERENCES impact, priority TEXT REFERENCES priority,
+  size TEXT REFERENCES size, lens TEXT, theme TEXT, loc INTEGER, branch TEXT,
+  writer_unit_id INTEGER REFERENCES unit, writer_case TEXT NOT NULL REFERENCES link_case,
+  source_finding_id INTEGER,
+  held_for_block_id INTEGER REFERENCES block, held_case TEXT NOT NULL REFERENCES link_case, hold_note TEXT,
+  closed_by_round_id INTEGER REFERENCES round, closed_by_case TEXT NOT NULL REFERENCES link_case,
+  closed_by_note TEXT, is_placeholder INTEGER NOT NULL CHECK (is_placeholder IN (0, 1)),
+  retired_at_launch_id INTEGER REFERENCES launch, created_at INTEGER NOT NULL,
+  created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
+  source_ordinal INTEGER,
+  FOREIGN KEY(plan_id, block_id) REFERENCES block(plan_id, block_id),
+  FOREIGN KEY(project_id, plan_id) REFERENCES plan(project_id, plan_id),
+  CHECK ((writer_case = 'linked') = (writer_unit_id IS NOT NULL)),
+  CHECK ((held_case = 'linked') = (held_for_block_id IS NOT NULL)),
+  CHECK ((closed_by_case = 'linked') = (closed_by_round_id IS NOT NULL))) STRICT;
+CREATE UNIQUE INDEX entry_key ON entry(project_id, key) WHERE retired_at_launch_id IS NULL;
+
+CREATE TABLE entry_file(entry_id INTEGER NOT NULL REFERENCES entry, position INTEGER NOT NULL,
+  file_path TEXT NOT NULL, line_from INTEGER, line_to INTEGER, PRIMARY KEY(entry_id, position)) STRICT, WITHOUT ROWID;
+
+CREATE TABLE entry_revision(entry_revision_id INTEGER PRIMARY KEY NOT NULL, entry_id INTEGER NOT NULL REFERENCES entry,
+  n INTEGER NOT NULL, title TEXT NOT NULL, what_body_id INTEGER NOT NULL REFERENCES document_body,
+  fix_body_id INTEGER REFERENCES document_body, evidence_body_id INTEGER REFERENCES document_body,
+  options_body_id INTEGER REFERENCES document_body, recommendation_body_id INTEGER REFERENCES document_body,
+  actor TEXT NOT NULL REFERENCES actor, created_at INTEGER NOT NULL, created_by_call_id INTEGER REFERENCES agent_call,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  UNIQUE(entry_id, n), UNIQUE(entry_id, entry_revision_id)) STRICT;
+
+CREATE TABLE entry_origin(entry_origin_id INTEGER PRIMARY KEY NOT NULL, entry_id INTEGER NOT NULL REFERENCES entry,
+  block_id INTEGER REFERENCES block, parked_unit_id INTEGER REFERENCES unit,
+  origin_case TEXT NOT NULL REFERENCES link_case, origin_text TEXT, created_at INTEGER NOT NULL,
+  created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
+  source_ordinal INTEGER,
+  CHECK ((origin_case = 'linked') = (block_id IS NOT NULL))) STRICT;
+
+CREATE TABLE entry_link(from_entry_id INTEGER NOT NULL REFERENCES entry, to_entry_id INTEGER NOT NULL REFERENCES entry,
+  kind TEXT NOT NULL REFERENCES entry_link_kind, PRIMARY KEY(from_entry_id, to_entry_id, kind)) STRICT, WITHOUT ROWID;
+
+CREATE TABLE entry_note(entry_note_id INTEGER PRIMARY KEY NOT NULL, entry_id INTEGER NOT NULL REFERENCES entry,
+  kind TEXT NOT NULL, actor TEXT NOT NULL REFERENCES actor, body_id INTEGER NOT NULL REFERENCES document_body,
+  created_at INTEGER NOT NULL, created_by_call_id INTEGER REFERENCES agent_call,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER) STRICT;
+
+-- Run, launch, unit, round, call
+
+CREATE TABLE run(run_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NULL REFERENCES project,
+  key TEXT NOT NULL UNIQUE, run_id_arg TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER) STRICT;
+
+CREATE TABLE launch(launch_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run, n INTEGER NOT NULL,
+  engine TEXT NOT NULL, kind TEXT, reserve_case TEXT NOT NULL REFERENCES reserve_case, target_repo TEXT NOT NULL,
+  base_commit TEXT, key_secret TEXT NOT NULL, reserved_at INTEGER NOT NULL, created_at INTEGER NOT NULL,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  UNIQUE(run_id, n)) STRICT;
+
+CREATE TABLE workflow_run(workflow_run_id INTEGER PRIMARY KEY NOT NULL, launch_id INTEGER NOT NULL REFERENCES launch,
+  wf_id TEXT NOT NULL UNIQUE, session_id TEXT, is_replay INTEGER NOT NULL CHECK (is_replay IN (0, 1)),
+  engine_version TEXT, change_policy TEXT, delivery TEXT, args_json TEXT, status TEXT, outcome TEXT, halt_kind TEXT,
+  halt_reason TEXT, started_at INTEGER, ended_at INTEGER, result_json TEXT,
+  raw_record_document_id INTEGER REFERENCES document, journal_document_id INTEGER REFERENCES document,
+  ingested_at INTEGER, ingest_version TEXT, folded_at INTEGER, created_at INTEGER NOT NULL,
+  UNIQUE(launch_id, workflow_run_id)) STRICT;
+CREATE UNIQUE INDEX workflow_run_first ON workflow_run(launch_id) WHERE is_replay = 0;
+
+CREATE TABLE launch_input(launch_id INTEGER NOT NULL REFERENCES launch, name TEXT NOT NULL,
+  document_id INTEGER NOT NULL REFERENCES document, PRIMARY KEY(launch_id, name)) STRICT, WITHOUT ROWID;
+
+CREATE TABLE unit(unit_id INTEGER PRIMARY KEY NOT NULL, launch_id INTEGER NOT NULL REFERENCES launch, key TEXT NOT NULL,
+  kind TEXT NOT NULL REFERENCES unit_kind, model TEXT, effort TEXT, outcome TEXT, halt_kind TEXT,
+  reported_rounds INTEGER, reported_closing_pass INTEGER, reported_regression INTEGER, reported_json TEXT,
+  created_at INTEGER NOT NULL, import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  UNIQUE(launch_id, key), UNIQUE(launch_id, unit_id)) STRICT;
+
+CREATE TABLE unit_block(unit_id INTEGER NOT NULL REFERENCES unit, block_id INTEGER NOT NULL REFERENCES block,
+  PRIMARY KEY(unit_id, block_id)) STRICT, WITHOUT ROWID;
+CREATE TRIGGER unit_block_project_insert BEFORE INSERT ON unit_block
+WHEN (SELECT r.project_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id
+      WHERE u.unit_id = NEW.unit_id)
+  <> (SELECT p.project_id FROM block b JOIN plan p ON p.plan_id = b.plan_id WHERE b.block_id = NEW.block_id)
+BEGIN SELECT RAISE(ABORT, 'unit_block: the unit and the block belong to different projects'); END;
+CREATE TRIGGER unit_block_project_update BEFORE UPDATE OF unit_id, block_id ON unit_block
+WHEN (SELECT r.project_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id
+      WHERE u.unit_id = NEW.unit_id)
+  <> (SELECT p.project_id FROM block b JOIN plan p ON p.plan_id = b.plan_id WHERE b.block_id = NEW.block_id)
+BEGIN SELECT RAISE(ABORT, 'unit_block: the unit and the block belong to different projects'); END;
+
+CREATE TABLE unit_entry(unit_id INTEGER NOT NULL REFERENCES unit, entry_id INTEGER NOT NULL,
+  via TEXT NOT NULL REFERENCES pull_via, entry_revision_id INTEGER NOT NULL,
+  PRIMARY KEY(unit_id, entry_id, via),
+  FOREIGN KEY(entry_id, entry_revision_id) REFERENCES entry_revision(entry_id, entry_revision_id)) STRICT, WITHOUT ROWID;
+
+CREATE TABLE round(round_id INTEGER PRIMARY KEY NOT NULL, unit_id INTEGER NOT NULL REFERENCES unit, n INTEGER NOT NULL,
+  is_closing INTEGER NOT NULL CHECK (is_closing IN (0, 1)), is_nit_only INTEGER CHECK (is_nit_only IN (0, 1)),
+  reported_build_passed INTEGER, reported_test_outcome TEXT, reported_tests_run INTEGER,
+  reported_suite_outcome TEXT, reported_review_needed INTEGER, reported_risk_snapshot TEXT,
+  reported_issue_count INTEGER, reported_defect_count INTEGER, reported_gap_count INTEGER,
+  reported_acceptance_passed INTEGER, reported_risk_misclassified INTEGER, reported_json TEXT,
+  created_at INTEGER NOT NULL, import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  UNIQUE(unit_id, n), UNIQUE(unit_id, round_id)) STRICT;
+
+CREATE TABLE round_entry(round_id INTEGER NOT NULL REFERENCES round, entry_id INTEGER NOT NULL REFERENCES entry,
+  report_status TEXT NOT NULL REFERENCES report_status, is_confirmed INTEGER CHECK (is_confirmed IN (0, 1)),
+  PRIMARY KEY(round_id, entry_id)) STRICT, WITHOUT ROWID;
+
+CREATE TABLE agent_call(agent_call_id INTEGER PRIMARY KEY NOT NULL, launch_id INTEGER NOT NULL REFERENCES launch,
+  unit_id INTEGER, round_id INTEGER, role TEXT NOT NULL, part TEXT NOT NULL,
+  scope_case TEXT NOT NULL REFERENCES scope_case, first_seen_at INTEGER, last_seen_at INTEGER,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY(launch_id, unit_id) REFERENCES unit(launch_id, unit_id),
+  FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL)) STRICT;
+CREATE UNIQUE INDEX agent_call_key ON agent_call(launch_id, ifnull(unit_id, 0), ifnull(round_id, 0), role, part);
+
+CREATE TABLE agent_execution(agent_execution_id INTEGER PRIMARY KEY NOT NULL,
+  agent_call_id INTEGER NOT NULL REFERENCES agent_call, workflow_run_id INTEGER NOT NULL REFERENCES workflow_run,
+  progress_index INTEGER NOT NULL, runtime_agent_id TEXT, label TEXT NOT NULL, phase TEXT, model_requested TEXT,
+  model_resolved TEXT, effort TEXT, state TEXT NOT NULL, is_cached INTEGER NOT NULL CHECK (is_cached IN (0, 1)),
+  error TEXT, queued_at INTEGER, started_at INTEGER, ended_at INTEGER, tool_calls INTEGER, context_tokens INTEGER,
+  input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_write_tokens INTEGER, turns INTEGER,
+  return_json TEXT, created_at INTEGER NOT NULL,
+  UNIQUE(workflow_run_id, progress_index)) STRICT;
+CREATE TRIGGER agent_execution_launch_insert BEFORE INSERT ON agent_execution
+WHEN (SELECT launch_id FROM agent_call WHERE agent_call_id = NEW.agent_call_id)
+  <> (SELECT launch_id FROM workflow_run WHERE workflow_run_id = NEW.workflow_run_id)
+BEGIN SELECT RAISE(ABORT, 'agent_execution: the call and the workflow run belong to different launches'); END;
+CREATE TRIGGER agent_execution_launch_update BEFORE UPDATE OF agent_call_id, workflow_run_id ON agent_execution
+WHEN (SELECT launch_id FROM agent_call WHERE agent_call_id = NEW.agent_call_id)
+  <> (SELECT launch_id FROM workflow_run WHERE workflow_run_id = NEW.workflow_run_id)
+BEGIN SELECT RAISE(ABORT, 'agent_execution: the call and the workflow run belong to different launches'); END;
+
+-- Documents
+
+CREATE TABLE document(document_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NULL REFERENCES project,
+  launch_id INTEGER REFERENCES launch, unit_id INTEGER, round_id INTEGER, part TEXT NOT NULL, kind TEXT NOT NULL,
+  seq INTEGER NOT NULL, title TEXT, format TEXT NOT NULL, body_id INTEGER NOT NULL REFERENCES document_body,
+  replaces_document_id INTEGER REFERENCES document, is_current INTEGER NOT NULL CHECK (is_current IN (0, 1)),
+  scope_case TEXT NOT NULL REFERENCES scope_case, created_at INTEGER NOT NULL,
+  created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
+  source_ordinal INTEGER,
+  FOREIGN KEY(launch_id, unit_id) REFERENCES unit(launch_id, unit_id),
+  FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL), CHECK (unit_id IS NULL OR launch_id IS NOT NULL)) STRICT;
+CREATE UNIQUE INDEX document_key ON document(project_id, ifnull(launch_id, 0), ifnull(unit_id, 0),
+  ifnull(round_id, 0), part, kind, seq) WHERE is_current = 1;
+CREATE TRIGGER document_project_insert BEFORE INSERT ON document
+WHEN NEW.launch_id IS NOT NULL AND (SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id
+  WHERE l.launch_id = NEW.launch_id) <> NEW.project_id
+BEGIN SELECT RAISE(ABORT, 'document: the launch belongs to another project'); END;
+CREATE TRIGGER document_project_update BEFORE UPDATE OF project_id, launch_id ON document
+WHEN NEW.launch_id IS NOT NULL AND (SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id
+  WHERE l.launch_id = NEW.launch_id) <> NEW.project_id
+BEGIN SELECT RAISE(ABORT, 'document: the launch belongs to another project'); END;
+
+-- Review records. content_key is the hash the store computes from the fields that make two rows one record.
+
+CREATE TABLE dismissal(dismissal_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run,
+  unit_id INTEGER REFERENCES unit, round_id INTEGER, block_id INTEGER REFERENCES block, domain TEXT NOT NULL,
+  kind TEXT NOT NULL REFERENCES dismissal_kind, file_path TEXT, line_from INTEGER, line_to INTEGER,
+  place_class TEXT, gist TEXT NOT NULL, reason TEXT, later_case TEXT REFERENCES later_case, cited_path TEXT,
+  cited_line INTEGER, question_id INTEGER REFERENCES question, retired_at_launch_id INTEGER REFERENCES launch,
+  retired_by_call_id INTEGER REFERENCES agent_call, content_key TEXT NOT NULL, created_at INTEGER NOT NULL,
+  created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
+  source_ordinal INTEGER,
+  FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL), UNIQUE(run_id, content_key)) STRICT;
+
+CREATE TABLE decision(decision_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run,
+  unit_id INTEGER REFERENCES unit, round_id INTEGER, block_id INTEGER REFERENCES block, kind TEXT NOT NULL,
+  policy TEXT, file_path TEXT, line_from INTEGER, what_body_id INTEGER NOT NULL REFERENCES document_body,
+  why_body_id INTEGER REFERENCES document_body, entry_id INTEGER REFERENCES entry,
+  dismissal_id INTEGER REFERENCES dismissal, retired_at_launch_id INTEGER REFERENCES launch,
+  content_key TEXT NOT NULL, created_at INTEGER NOT NULL, created_by_call_id INTEGER REFERENCES agent_call,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL), UNIQUE(run_id, content_key)) STRICT;
+
+CREATE TABLE amendment(amendment_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run,
+  unit_id INTEGER REFERENCES unit, round_id INTEGER, round_case TEXT NOT NULL REFERENCES link_case,
+  block_id INTEGER REFERENCES block, clause_body_id INTEGER NOT NULL REFERENCES document_body,
+  defect_path TEXT NOT NULL, defect_line INTEGER, defect_why_body_id INTEGER NOT NULL REFERENCES document_body,
+  built_body_id INTEGER NOT NULL REFERENCES document_body, retired_at_launch_id INTEGER REFERENCES launch,
+  folded_revision_id INTEGER REFERENCES plan_revision, folded_entry_revision_id INTEGER REFERENCES entry_revision,
+  content_key TEXT NOT NULL, created_at INTEGER NOT NULL, created_by_call_id INTEGER REFERENCES agent_call,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL),
+  CHECK ((round_case = 'linked') = (round_id IS NOT NULL)), UNIQUE(run_id, content_key)) STRICT;
+
+CREATE TABLE question(question_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run,
+  unit_id INTEGER REFERENCES unit, round_id INTEGER, block_id INTEGER REFERENCES block, finding_id INTEGER,
+  entry_id INTEGER REFERENCES entry, body_id INTEGER NOT NULL REFERENCES document_body,
+  state TEXT NOT NULL REFERENCES question_state, answer_body_id INTEGER REFERENCES document_body,
+  answered_at INTEGER, answered_by TEXT REFERENCES actor, content_key TEXT NOT NULL, created_at INTEGER NOT NULL,
+  created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
+  source_ordinal INTEGER,
+  FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL), UNIQUE(run_id, content_key)) STRICT;
+
+CREATE TRIGGER dismissal_run_insert BEFORE INSERT ON dismissal
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'dismissal: the unit belongs to another run, or the block is no member of the unit'); END;
+CREATE TRIGGER dismissal_run_update BEFORE UPDATE OF run_id, unit_id, block_id ON dismissal
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'dismissal: the unit belongs to another run, or the block is no member of the unit'); END;
+CREATE TRIGGER decision_run_insert BEFORE INSERT ON decision
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'decision: the unit belongs to another run, or the block is no member of the unit'); END;
+CREATE TRIGGER decision_run_update BEFORE UPDATE OF run_id, unit_id, block_id ON decision
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'decision: the unit belongs to another run, or the block is no member of the unit'); END;
+CREATE TRIGGER amendment_run_insert BEFORE INSERT ON amendment
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'amendment: the unit belongs to another run, or the block is no member of the unit'); END;
+CREATE TRIGGER amendment_run_update BEFORE UPDATE OF run_id, unit_id, block_id ON amendment
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'amendment: the unit belongs to another run, or the block is no member of the unit'); END;
+CREATE TRIGGER question_run_insert BEFORE INSERT ON question
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'question: the unit belongs to another run, or the block is no member of the unit'); END;
+CREATE TRIGGER question_run_update BEFORE UPDATE OF run_id, unit_id, block_id ON question
+WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id
+        WHERE u.unit_id = NEW.unit_id) <> NEW.run_id)
+  OR (EXISTS (SELECT 1 FROM unit, block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id) AND NOT EXISTS
+        (SELECT 1 FROM unit_block WHERE unit_id = NEW.unit_id AND block_id = NEW.block_id))
+BEGIN SELECT RAISE(ABORT, 'question: the unit belongs to another run, or the block is no member of the unit'); END;
+
+-- Status changes
+
+CREATE TABLE covered_field(subject_table TEXT NOT NULL, field TEXT NOT NULL, PRIMARY KEY(subject_table, field))
+  STRICT, WITHOUT ROWID;
+INSERT INTO covered_field(subject_table, field) VALUES ('block', 'status'), ('entry', 'status'),
+  ('entry', 'decision'), ('entry', 'kind'), ('entry', 'severity'), ('entry', 'impact'), ('entry', 'priority'),
+  ('entry', 'plan_id'), ('entry', 'block_id'), ('entry', 'held_for_block_id'), ('entry', 'held_case'),
+  ('entry', 'closed_by_round_id'), ('entry', 'closed_by_case'), ('entry', 'retired_at_launch_id'),
+  ('plan', 'state'), ('question', 'state'), ('dismissal', 'retired_at_launch_id'),
+  ('decision', 'retired_at_launch_id'), ('amendment', 'retired_at_launch_id');
+
+CREATE TABLE status_edit(status_edit_id INTEGER PRIMARY KEY NOT NULL, launch_id INTEGER NOT NULL,
+  workflow_run_id INTEGER NOT NULL, ordinal INTEGER NOT NULL, subject_table TEXT NOT NULL,
+  subject_id INTEGER NOT NULL, field TEXT NOT NULL, value TEXT, guard_json TEXT, applied_at INTEGER,
+  skipped_reason TEXT, created_at INTEGER NOT NULL,
+  FOREIGN KEY(launch_id, workflow_run_id) REFERENCES workflow_run(launch_id, workflow_run_id),
+  FOREIGN KEY(subject_table, field) REFERENCES covered_field(subject_table, field),
+  UNIQUE(launch_id, subject_table, subject_id, field), UNIQUE(workflow_run_id, ordinal)) STRICT;
+
+CREATE TABLE status_event(status_event_id INTEGER PRIMARY KEY NOT NULL, at INTEGER NOT NULL,
+  effective_at INTEGER NOT NULL, subject_table TEXT NOT NULL, subject_id INTEGER NOT NULL, field TEXT NOT NULL,
+  old_value TEXT, new_value TEXT, actor TEXT NOT NULL REFERENCES actor,
+  cause_workflow_run_id INTEGER REFERENCES workflow_run, cause_call_id INTEGER REFERENCES agent_call, note TEXT,
+  FOREIGN KEY(subject_table, field) REFERENCES covered_field(subject_table, field)) STRICT;
+CREATE INDEX status_event_subject ON status_event(subject_table, subject_id, field, effective_at);
+CREATE TRIGGER status_event_no_update BEFORE UPDATE ON status_event
+BEGIN SELECT RAISE(ABORT, 'status_event: rows are append-only'); END;
+CREATE TRIGGER status_event_no_delete BEFORE DELETE ON status_event
+BEGIN SELECT RAISE(ABORT, 'status_event: rows are append-only'); END;
+
+-- Git and survey
+
+CREATE TABLE commit_link(commit_link_id INTEGER PRIMARY KEY NOT NULL, unit_id INTEGER NOT NULL REFERENCES unit,
+  sha TEXT NOT NULL, kind TEXT NOT NULL REFERENCES commit_link_kind, created_at INTEGER NOT NULL,
+  UNIQUE(unit_id, sha, kind)) STRICT;
+
+CREATE TABLE survey_question(survey_question_id INTEGER PRIMARY KEY NOT NULL, survey_version INTEGER NOT NULL,
+  n INTEGER NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL, UNIQUE(survey_version, n)) STRICT;
+CREATE TABLE survey_answer(survey_answer_id INTEGER PRIMARY KEY NOT NULL,
+  survey_question_id INTEGER NOT NULL REFERENCES survey_question,
+  agent_execution_id INTEGER NOT NULL REFERENCES agent_execution, is_none INTEGER NOT NULL CHECK (is_none IN (0, 1)),
+  body_id INTEGER NOT NULL REFERENCES document_body, created_at INTEGER NOT NULL,
+  UNIQUE(survey_question_id, agent_execution_id)) STRICT;
