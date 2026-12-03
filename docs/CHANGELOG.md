@@ -42,6 +42,9 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **The state store's admin command, on the `dev` branch.** `tools/store-admin.mjs` creates the store,
   checks it, backs it up, restores a backup, and dumps and loads it as JSON Lines. An operator runs it, and
   its row in `tools/CLAUDE.md` lists the verbs and exit codes.
+- **`store-admin migrate`, on the `dev` branch.** It applies numbered migrations, each in one transaction, and
+  takes a backup first. Every other verb but `restore` refuses a store whose applied migrations differ from the
+  tool's list. The repo holds no migration yet, since the schema is unreleased.
 
 ### 2026-12-01
 
