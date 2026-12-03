@@ -396,6 +396,19 @@ section('dump writes every table as JSON Lines and a manifest, and load builds a
   // Past the 1 MiB chunk a dump file is written in, so document_body.jsonl takes more than one write.
   const bigDb = storeDb.openStore(storePath);
   storeDb.withWrite(bigDb, (d) => storeDb.storeBody(d, 'long body line '.repeat(80_000)));
+  // Rows that fill the launch, workflow run, execution, document and import columns, so each one round-trips.
+  storeDb.withWrite(bigDb, (d) => {
+    const body = storeDb.storeBody(d, 'an imported file').body_id;
+    insert(d, 'import_source', { import_source_id: 1, path: 'backlog/a.md', sha256: 'aa', body_id: body, imported_at: T, importer_version: 'i1' });
+    insert(d, 'launch', { launch_id: 2, run_id: 1, n: 0, reserve_case: 'imported', created_at: T });
+    insert(d, 'workflow_run', { workflow_run_id: 1, launch_id: 2, wf_id: 'wf-1', engine: 'develop', target_repo: 'E:/repo', was_resumed: 1, record_sha256: 'bb', ingest_fault: 'f', created_at: T });
+    insert(d, 'workflow_run', { workflow_run_id: 2, launch_id: 2, wf_id: 'wf-2', engine: 'refine', was_resumed: 0, created_at: T });
+    insert(d, 'agent_call', { agent_call_id: 1, launch_id: 2, role: 'developer', part: '', scope_case: 'launch', created_at: T });
+    insert(d, 'agent_execution', { agent_execution_id: 1, agent_call_id: 1, workflow_run_id: 1, runtime_agent_id: 'agent-a', label: 'dev', speed: 'mixed', service_tier: 'standard', state: 'done', is_cached: 0, usage_source: 'transcript', input_tokens: 1, output_tokens: 2, cache_read_tokens: 3, cache_write_5m_tokens: 4, cache_write_1h_tokens: 5, thinking_tokens: 1, web_search_requests: 0, web_fetch_requests: 1, turns: 2, partial_messages: 1, created_at: T });
+    insert(d, 'agent_execution', { agent_execution_id: 2, agent_call_id: 1, workflow_run_id: 1, progress_index: 4, label: 'dev', state: 'start', is_cached: 0, usage_source: 'none', created_at: T });
+    insert(d, 'document', { document_id: 1, project_id: 1, run_id: 1, part: '', kind: 'ledger', seq: 1, format: 'md', body_id: body, is_current: 1, scope_case: 'run', created_at: T });
+    d.exec(`UPDATE entry SET keys_json = '{"category":"bug"}' WHERE entry_id = 1`);
+  });
   bigDb.close();
   const dumpFolder = join(tempFolder(), 'dump');
   const run = cli(['dump', dumpFolder, '--root', root]);
@@ -405,7 +418,7 @@ section('dump writes every table as JSON Lines and a manifest, and load builds a
   const tableCount = raw(storePath, (db) => db.prepare("SELECT count(*) AS n FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite%'").get().n);
   eq(Object.keys(manifest.tables).length, tableCount, '...and a row count for every table');
   ok(Object.keys(manifest.tables).every((table) => existsSync(join(dumpFolder, `${table}.jsonl`))), '...and every table has its JSON Lines file');
-  eq(manifest.tables.launch, 1, '...and the launch count is 1');
+  eq(manifest.tables.launch, 2, '...and the launch count is 2');
   ok(readFileSync(join(dumpFolder, 'launch.jsonl'), 'utf8').includes('"key_secret":"secret-7f3a"'), 'launch.jsonl holds key_secret');
 
   const loadRoot = tempFolder();
@@ -415,7 +428,8 @@ section('dump writes every table as JSON Lines and a manifest, and load builds a
   const before = allRows(storePath);
   const after = allRows(join(loadRoot, 'aipg-store.db'));
   eq(after.length, before.length, 'the loaded store has as many tables');
-  for (const table of ['project', 'run', 'launch', 'document_body', 'status_event', 'store_meta', 'block_status']) {
+  for (const table of ['project', 'run', 'launch', 'document_body', 'status_event', 'store_meta', 'block_status', 'import_source',
+    'workflow_run', 'agent_execution', 'document', 'entry', 'usage_source', 'scope_case']) {
     eq(after.find((line) => line.startsWith(`${table}: `)), before.find((line) => line.startsWith(`${table}: `)), `...and the same ${table} rows`);
   }
   ok(after.join('\n') === before.join('\n'), '...and every table\'s rows are equal');
@@ -761,14 +775,14 @@ section('a rebuild refuses while a reserved launch has no workflow run or a newe
 
   const ended = seededRoot();
   resultOf(() => admin.migrateStore(ended.root, { schema: V1 }));
-  raw(ended.storePath, (db) => insert(db, 'workflow_run', { workflow_run_id: 1, launch_id: 1, wf_id: 'wf-1', is_replay: 0, ended_at: T, created_at: T }));
+  raw(ended.storePath, (db) => insert(db, 'workflow_run', { workflow_run_id: 1, launch_id: 1, wf_id: 'wf-1', was_resumed: 0, ended_at: T, created_at: T }));
   eq(cliWith(V2_FILE, ['migrate', '--root', ended.root]).code, 0, 'a launch whose workflow run ended does not hold a rebuild back');
 
   const replay = seededRoot();
   resultOf(() => admin.migrateStore(replay.root, { schema: V1 }));
   raw(replay.storePath, (db) => {
-    insert(db, 'workflow_run', { workflow_run_id: 1, launch_id: 1, wf_id: 'wf-1', is_replay: 0, ended_at: T, created_at: T });
-    insert(db, 'workflow_run', { workflow_run_id: 2, launch_id: 1, wf_id: 'wf-2', is_replay: 1, created_at: T });
+    insert(db, 'workflow_run', { workflow_run_id: 1, launch_id: 1, wf_id: 'wf-1', was_resumed: 0, ended_at: T, created_at: T });
+    insert(db, 'workflow_run', { workflow_run_id: 2, launch_id: 1, wf_id: 'wf-2', was_resumed: 0, created_at: T });
   });
   const replayRun = cliWith(V2_FILE, ['migrate', '--root', replay.root]);
   eq(replayRun.code, 1, `a launch whose first run ended and whose replay has not ended holds a rebuild back (${replayRun.stderr.trim()})`);
@@ -777,8 +791,8 @@ section('a rebuild refuses while a reserved launch has no workflow run or a newe
   const crashed = seededRoot();
   resultOf(() => admin.migrateStore(crashed.root, { schema: V1 }));
   raw(crashed.storePath, (db) => {
-    insert(db, 'workflow_run', { workflow_run_id: 1, launch_id: 1, wf_id: 'wf-1', is_replay: 0, created_at: T });
-    insert(db, 'workflow_run', { workflow_run_id: 2, launch_id: 1, wf_id: 'wf-2', is_replay: 1, ended_at: T, created_at: T });
+    insert(db, 'workflow_run', { workflow_run_id: 1, launch_id: 1, wf_id: 'wf-1', was_resumed: 0, created_at: T });
+    insert(db, 'workflow_run', { workflow_run_id: 2, launch_id: 1, wf_id: 'wf-2', was_resumed: 0, ended_at: T, created_at: T });
   });
   eq(cliWith(V2_FILE, ['migrate', '--root', crashed.root]).code, 0, 'a launch whose first run never ended and whose newest run, a replay, ended does not hold a rebuild back');
 

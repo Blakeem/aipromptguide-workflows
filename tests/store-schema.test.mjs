@@ -42,11 +42,12 @@ const DOMAINS = {
   actor: ['engine', 'agent', 'operator', 'owner', 'tool', 'import'],
   link_case: ['linked', 'none', 'unresolved'],
   reserve_case: ['reserved', 'unreserved', 'imported'],
-  scope_case: ['launch', 'unit', 'round'],
+  scope_case: ['project', 'run', 'launch', 'unit', 'round'],
   unit_kind: ['block', 'pass', 'audit-unit', 'main'],
   pull_via: ['block', 'pulled'],
   entry_link_kind: ['supersedes', 'carries-pulled', 'reopens', 'duplicate-of', 'split-from'],
   commit_link_kind: ['block-commit', 'park-commit', 'kept-branch'],
+  usage_source: ['transcript', 'none'],
 };
 
 // [table, column, domain, the rows the refused UPDATE touches]. status_event refuses every UPDATE, so it is an INSERT.
@@ -60,8 +61,9 @@ const DOMAIN_COLUMNS = [
   ['entry', 'held_case', 'link_case'], ['entry', 'closed_by_case', 'link_case'],
   ['entry_revision', 'actor', 'actor'], ['entry_origin', 'origin_case', 'link_case'],
   ['entry_link', 'kind', 'entry_link_kind'], ['entry_note', 'actor', 'actor'],
-  ['launch', 'reserve_case', 'reserve_case'], ['unit', 'kind', 'unit_kind'], ['unit_entry', 'via', 'pull_via'],
+  ['launch', 'reserve_case', 'reserve_case', "reserve_case = 'imported'"], ['unit', 'kind', 'unit_kind'], ['unit_entry', 'via', 'pull_via'],
   ['round_entry', 'report_status', 'report_status'], ['agent_call', 'scope_case', 'scope_case'],
+  ['agent_execution', 'usage_source', 'usage_source'],
   ['document', 'scope_case', 'scope_case'], ['dismissal', 'kind', 'dismissal_kind'],
   ['dismissal', 'later_case', 'later_case'], ['amendment', 'round_case', 'link_case', 'round_id IS NULL'],
   ['question', 'state', 'question_state'], ['question', 'answered_by', 'actor'], ['status_event', 'actor', 'actor'],
@@ -153,7 +155,7 @@ function seededRows(db) {
 function seed(db) {
   const body = store.storeBody(db, 'seed body').body_id;
   const base = { created_at: T };
-  insert(db, 'import_source', { import_source_id: 1, path: 'backlog/a.md', sha256: 'aa', imported_at: T, importer_version: 'i1' });
+  insert(db, 'import_source', { import_source_id: 1, path: 'backlog/a.md', sha256: 'aa', body_id: body, imported_at: T, importer_version: 'i1' });
   insert(db, 'known_value', { domain: 'model', value: 'opus' });
   insert(db, 'migration', { version: 1, name: 'fixture', source_sha256: 'bb', applied_at: T, tool_version: 't1' });
   for (const [id, key] of [[1, 'p1'], [2, 'p2']]) insert(db, 'project', { project_id: id, key, name: key, settings_json: '{}', ...base });
@@ -171,8 +173,9 @@ function seed(db) {
   for (const [id, projectId, key] of [[1, 1, 'run-a'], [2, 1, 'run-b'], [3, 2, 'run-c']]) {
     insert(db, 'run', { run_id: id, project_id: projectId, key, run_id_arg: key, ...base });
     insert(db, 'launch', { launch_id: id, run_id: id, n: 1, engine: 'develop', reserve_case: 'reserved', target_repo: 'E:/wt', key_secret: 's', reserved_at: T, ...base });
-    insert(db, 'workflow_run', { workflow_run_id: id, launch_id: id, wf_id: `wf_${id}`, is_replay: 0, ...base });
+    insert(db, 'workflow_run', { workflow_run_id: id, launch_id: id, wf_id: `wf_${id}`, was_resumed: 0, ...base });
   }
+  insert(db, 'launch', { launch_id: 4, run_id: 2, n: 2, reserve_case: 'imported', ...base });
   insert(db, 'unit', { unit_id: 1, launch_id: 1, key: 'blk-a', kind: 'block', ...base });
   insert(db, 'unit', { unit_id: 2, launch_id: 2, key: 'blk-c', kind: 'block', ...base });
   insert(db, 'unit_block', { unit_id: 1, block_id: 1 });
@@ -200,10 +203,13 @@ function seed(db) {
   insert(db, 'agent_call', { agent_call_id: 1, launch_id: 1, unit_id: 1, round_id: 1, role: 'developer', part: '', scope_case: 'round', ...base });
   insert(db, 'agent_call', { agent_call_id: 2, launch_id: 1, role: 'final-reviewer', part: '', scope_case: 'launch', ...base });
   insert(db, 'agent_call', { agent_call_id: 3, launch_id: 2, unit_id: 2, round_id: 2, role: 'developer', part: '', scope_case: 'round', ...base });
-  insert(db, 'agent_execution', { agent_execution_id: 1, agent_call_id: 1, workflow_run_id: 1, progress_index: 0, label: 'dev', state: 'done', is_cached: 0, ...base });
+  const execution = { agent_call_id: 1, workflow_run_id: 1, progress_index: 0, label: 'dev', state: 'done', is_cached: 0, ...base };
+  insert(db, 'agent_execution', { agent_execution_id: 1, usage_source: 'none', ...execution });
+  insert(db, 'agent_execution', { agent_execution_id: 2, runtime_agent_id: 'agent-a', usage_source: 'transcript', input_tokens: 10, ...execution });
   const document = { part: '', seq: 1, format: 'md', body_id: body, is_current: 1, ...base };
   insert(db, 'document', { document_id: 1, project_id: 1, launch_id: 1, unit_id: 1, round_id: 1, kind: 'review', scope_case: 'round', ...document });
   insert(db, 'document', { document_id: 2, project_id: 1, kind: 'digest', scope_case: 'launch', ...document });
+  insert(db, 'document', { document_id: 3, project_id: 1, run_id: 1, kind: 'ledger', scope_case: 'run', ...document });
   insert(db, 'launch_input', { launch_id: 1, name: 'brief', document_id: 1 });
   const scoped = { run_id: 1, unit_id: 1, round_id: 1, block_id: 1, content_key: 'k1', ...base };
   insert(db, 'dismissal', { dismissal_id: 1, domain: 'code', kind: 'later', later_case: 'prescribed', gist: 'g', ...scoped });
@@ -489,7 +495,9 @@ section('each domain column refuses a value outside its domain');
     const message = table === 'status_event'
       ? attempt(db, copyStep(db, 'status_event', 'status_event_id = 1', { actor: 'not-a-value' }))
       : attempt(db, [`UPDATE ${table} SET ${column} = 'not-a-value'${where ? ` WHERE ${where}` : ''}`]);
-    ok(/FOREIGN KEY constraint failed/.test(message), `${table}.${column} refuses a value outside ${domain} (${message || 'accepted'})`);
+    // agent_call takes three of the scope_case values, by a CHECK that refuses before the foreign key does.
+    const refusal = table === 'agent_call' ? /CHECK constraint failed: scope_case IN/ : /FOREIGN KEY constraint failed/;
+    ok(refusal.test(message), `${table}.${column} refuses a value outside ${domain} (${message || 'accepted'})`);
   }
   db.close();
 }
@@ -508,15 +516,16 @@ section('each natural key refuses a second row, also where a key column is null,
     ['entry (project, key) among rows not retired', 'entry', 'entry_id = 1', {}, 'entry.project_id, entry.key'],
     ['run key', 'run', 'run_id = 1', {}, 'run.key'],
     ['launch (run, n)', 'launch', 'launch_id = 1', {}, 'launch.run_id, launch.n'],
-    ['workflow run wf_id', 'workflow_run', 'workflow_run_id = 1', { is_replay: 1 }, 'workflow_run.wf_id'],
-    ['one first workflow run per launch', 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_other' }, 'workflow_run.launch_id'],
+    ['workflow run wf_id', 'workflow_run', 'workflow_run_id = 1', {}, 'workflow_run.wf_id'],
     ['unit (launch, key)', 'unit', 'unit_id = 1', {}, 'unit.launch_id, unit.key'],
     ['round (unit, n)', 'round', 'round_id = 1', {}, 'round.unit_id, round.n'],
     ['agent call (launch, unit, round, role, part)', 'agent_call', 'agent_call_id = 1', {}, "index 'agent_call_key'"],
     ['agent call with a null unit and round', 'agent_call', 'agent_call_id = 2', {}, "index 'agent_call_key'"],
-    ['agent execution (workflow run, progress index)', 'agent_execution', 'agent_execution_id = 1', {}, 'agent_execution.workflow_run_id, agent_execution.progress_index'],
+    ['agent execution (workflow run, progress index) with no agent id', 'agent_execution', 'agent_execution_id = 1', {}, 'agent_execution.workflow_run_id, agent_execution.progress_index'],
+    ['agent execution (workflow run, runtime agent id)', 'agent_execution', 'agent_execution_id = 2', { progress_index: 5 }, 'agent_execution.workflow_run_id, agent_execution.runtime_agent_id'],
     ['document among current rows', 'document', 'document_id = 1', {}, "index 'document_key'"],
     ['document with a null launch, unit and round', 'document', 'document_id = 2', {}, "index 'document_key'"],
+    ['document of a run', 'document', 'document_id = 3', {}, "index 'document_key'"],
     ['store_meta key', 'store_meta', "key = 'released'", {}, 'store_meta.key'],
     ['migration version', 'migration', 'version = 1', {}, 'migration.version'],
     ['import source (path, sha256)', 'import_source', 'import_source_id = 1', {}, 'import_source.path, import_source.sha256'],
@@ -541,7 +550,13 @@ section('each natural key refuses a second row, also where a key column is null,
     'an entry key held only by a retired entry is free');
   eq(attempt(db, ['UPDATE document SET is_current = 0 WHERE document_id = 1'], copyStep(db, 'document', 'document_id = 1', { is_current: 1 })), '',
     'a document key held only by a replaced document is free');
-  eq(attempt(db, copyStep(db, 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_replay', is_replay: 1 })), '', 'a launch takes any number of replays');
+  eq(attempt(db, copyStep(db, 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_second' }), copyStep(db, 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_third' })), '',
+    'two workflow runs on one launch are accepted, and a third too');
+  eq(attempt(db, copyStep(db, 'agent_execution', 'agent_execution_id = 2', { runtime_agent_id: 'agent-b' })), '',
+    'two executions of one workflow run with different agent ids may share a progress index, which an execution with no agent id holds too');
+  eq(attempt(db, copyStep(db, 'agent_execution', 'agent_execution_id = 1', { progress_index: 1 })), '',
+    'two executions of one workflow run with no agent id and different progress indexes are accepted');
+  eq(attempt(db, copyStep(db, 'document', 'document_id = 3', { run_id: 2 })), '', 'a document key held by a document of another run is free');
   db.close();
 }
 
@@ -611,7 +626,7 @@ section('each pair of columns that the schema ties together is kept in agreement
   refused(FK, attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 1', { role: 'r', unit_id: 2, round_id: 2 })), 'agent_call: an insert whose unit belongs to another launch is refused');
   refused(FK, attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 1', { role: 'r', round_id: 2 })), '...and one whose round belongs to another unit');
   refused(CHECK, attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 1', { role: 'r', unit_id: null })), '...and one with a round and no unit');
-  refused(FK, attempt(db, ['UPDATE agent_call SET launch_id = 2 WHERE agent_call_id = 1']), '...and an update to another launch');
+  refused(FK, attempt(db, ['UPDATE agent_call SET unit_id = 2, round_id = 2 WHERE agent_call_id = 1']), '...and an update to a unit of another launch');
 
   const documentPair = /document: the launch belongs to another project/;
   refused(FK, attempt(db, copyStep(db, 'document', 'document_id = 1', { seq: 2, unit_id: 2, round_id: 2 })), 'document: an insert whose unit belongs to another launch is refused');
@@ -622,6 +637,13 @@ section('each pair of columns that the schema ties together is kept in agreement
   refused(documentPair, attempt(db, ['UPDATE document SET project_id = 2 WHERE document_id = 1']), '...an update of the project too');
   refused(documentPair, attempt(db, ['UPDATE document SET launch_id = 3 WHERE document_id = 2']), '...and an update to a launch of another project too');
   eq(attempt(db, ['UPDATE document SET launch_id = 1 WHERE document_id = 2']), '', '...while a launch of its own project is accepted');
+  refused(/CHECK constraint failed: run_id IS NULL OR launch_id IS NULL/, attempt(db, copyStep(db, 'document', 'document_id = 1', { seq: 2, run_id: 1 })), '...and a document with a run and a launch is refused');
+  eq(attempt(db, copyStep(db, 'document', 'document_id = 3', { seq: 2 })), '', '...while a document with a run and no launch is accepted');
+  const documentRunPair = /document: the run belongs to another project/;
+  refused(documentRunPair, attempt(db, copyStep(db, 'document', 'document_id = 3', { seq: 2, run_id: 3 })), 'document: an insert whose run belongs to another project is refused');
+  refused(documentRunPair, attempt(db, ['UPDATE document SET run_id = 3 WHERE document_id = 3']), '...an update to a run of another project too');
+  refused(documentRunPair, attempt(db, ['UPDATE document SET project_id = 2 WHERE document_id = 3']), '...and an update of the project too');
+  eq(attempt(db, ['UPDATE document SET run_id = 2 WHERE document_id = 3']), '', '...while a run of its own project is accepted');
 
   refused(FK, attempt(db, copyStep(db, 'status_edit', 'status_edit_id = 1', { workflow_run_id: 2, ordinal: 2, subject_id: 2 })), 'status_edit: an insert whose workflow run belongs to another launch is refused');
   refused(FK, attempt(db, ['UPDATE status_edit SET workflow_run_id = 2']), '...and so is such an update');
@@ -647,6 +669,7 @@ section('each pair of columns that the schema ties together is kept in agreement
     ['revision_entry', ['INSERT INTO revision_entry VALUES (1, 99, 1, 2)'], ['UPDATE revision_entry SET block_id = 99']],
     ['agent_execution', copyStep(db, 'agent_execution', 'agent_execution_id = 1', { agent_call_id: 99, progress_index: 9 }), ['UPDATE agent_execution SET workflow_run_id = 99']],
     ['document', copyStep(db, 'document', 'document_id = 1', { seq: 2, launch_id: 99, unit_id: null, round_id: null }), ['UPDATE document SET launch_id = 99 WHERE document_id = 2']],
+    ['document run', copyStep(db, 'document', 'document_id = 3', { seq: 2, run_id: 99 }), ['UPDATE document SET run_id = 99 WHERE document_id = 3']],
     ['plan', copyStep(db, 'plan', 'plan_id = 2', { name: 'plan-w', writer_unit_id: 99, writer_block_id: 1, writer_case: 'linked' }), ["UPDATE plan SET writer_unit_id = 1, writer_block_id = 99, writer_case = 'linked' WHERE plan_id = 2"]],
     ['launch_plan', ['INSERT INTO launch_plan(launch_id, plan_id, read_revision_id) VALUES (99, 1, 1)'], ['UPDATE launch_plan SET launch_id = 99']],
     ['unit_block', ['INSERT INTO unit_block VALUES (99, 1)'], ['UPDATE unit_block SET block_id = 99 WHERE unit_id = 1']],
@@ -682,6 +705,78 @@ section('each link case agrees with its link, and a status change names a covere
   }
   ok(/FOREIGN KEY/.test(attempt(db, copyStep(db, 'status_edit', 'status_edit_id = 1', { ordinal: 2, field: 'title' }))), 'a status edit of a field that covered_field lacks is refused');
   ok(/FOREIGN KEY/.test(attempt(db, copyStep(db, 'status_event', 'status_event_id = 1', { field: 'title' }))), '...and so is a status event of one');
+  db.close();
+}
+
+section('a launch holds a secret and a reserve time only when reserved, and an execution and a workflow run hold the facts of a runtime record');
+{
+  const db = open(newStorePath());
+  store.withWrite(db, seed);
+  const CHECK = /CHECK constraint failed/;
+  const refused = (pattern, message, what) => ok(pattern.test(message), `${what} (${message || 'accepted'})`);
+  const secretRule = /CHECK constraint failed: \(reserve_case = 'reserved'\) = \(key_secret IS NOT NULL\)/;
+  const timeRule = /CHECK constraint failed: \(reserve_case = 'reserved'\) = \(reserved_at IS NOT NULL\)/;
+  const launchCopy = (overrides) => copyStep(db, 'launch', 'launch_id = 1', { n: 2, ...overrides });
+  refused(secretRule, attempt(db, launchCopy({ reserve_case: 'imported', reserved_at: null })), 'launch: a launch of case imported with a secret is refused');
+  refused(timeRule, attempt(db, launchCopy({ reserve_case: 'unreserved', key_secret: null })), '...and one of case unreserved with a reserve time');
+  refused(secretRule, attempt(db, launchCopy({ key_secret: null })), '...and a reserved one with no secret');
+  refused(timeRule, attempt(db, launchCopy({ reserved_at: null })), '...and a reserved one with no reserve time');
+  eq(attempt(db, launchCopy({ reserve_case: 'imported', key_secret: null, reserved_at: null, engine: null, target_repo: null })), '',
+    '...while an imported launch with no secret, reserve time, engine or repo is accepted');
+  eq(attempt(db, launchCopy({ reserve_case: 'unreserved', key_secret: null, reserved_at: null })), '', '...and so is an unreserved one');
+
+  refused(/NOT NULL constraint failed: workflow_run.was_resumed/, attempt(db, copyStep(db, 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_x', was_resumed: null })), 'workflow_run: a run with no was_resumed is refused');
+  refused(CHECK, attempt(db, ['UPDATE workflow_run SET was_resumed = 2 WHERE workflow_run_id = 1']), '...and so is a was_resumed other than 0 or 1');
+  refused(/NOT NULL constraint failed: workflow_run.launch_id/, attempt(db, copyStep(db, 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_x', launch_id: null })), '...and a run with no launch');
+  eq(attempt(db, ["UPDATE workflow_run SET was_resumed = 1, engine = 'develop', target_repo = 'E:/repo', record_sha256 = 'cc', ingest_fault = 'f' WHERE workflow_run_id = 1"]), '',
+    '...while a resumed run with its engine, repo, record hash and ingest fault is accepted');
+
+  refused(/CHECK constraint failed: runtime_agent_id IS NOT NULL OR progress_index IS NOT NULL/, attempt(db, copyStep(db, 'agent_execution', 'agent_execution_id = 1', { progress_index: null })),
+    'agent_execution: an execution with neither an agent id nor a progress index is refused');
+  eq(attempt(db, copyStep(db, 'agent_execution', 'agent_execution_id = 2', { runtime_agent_id: 'agent-c', progress_index: null })), '', '...while one with an agent id and no progress index is accepted');
+
+  const spendColumns = ['input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_5m_tokens', 'cache_write_1h_tokens',
+    'thinking_tokens', 'web_search_requests', 'web_fetch_requests', 'partial_messages'];
+  const noSpendRule = /CHECK constraint failed: usage_source <> 'none'/;
+  for (const column of spendColumns) {
+    refused(noSpendRule, attempt(db, [`UPDATE agent_execution SET ${column} = 1 WHERE agent_execution_id = 1`]), `agent_execution: ${column} is refused while usage_source is none`);
+    eq(attempt(db, [`UPDATE agent_execution SET ${column} = 1 WHERE agent_execution_id = 2`]), '', `...and ${column} is accepted while usage_source is transcript`);
+  }
+  refused(noSpendRule, attempt(db, ["UPDATE agent_execution SET usage_source = 'none' WHERE agent_execution_id = 2"]), '...and an execution with spend cannot become one with none');
+  refused(/NOT NULL constraint failed: agent_execution.usage_source/, attempt(db, copyStep(db, 'agent_execution', 'agent_execution_id = 1', { progress_index: 7, usage_source: null })), '...and an execution with no usage_source is refused');
+  eq(attempt(db, ["UPDATE agent_execution SET turns = 3, speed = 'fast', service_tier = 'standard' WHERE agent_execution_id = 1"]), '',
+    '...while turns, speed and service tier stay open to one with none');
+
+  refused(/CHECK constraint failed: scope_case IN/, attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 2', { role: 'r', scope_case: 'run' })), 'agent_call: a call of scope run is refused');
+  refused(/CHECK constraint failed: scope_case IN/, attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 2', { role: 'r', scope_case: 'project' })), '...and one of scope project');
+  eq(attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 2', { role: 'r', scope_case: 'launch' })), '', '...while one of scope launch is accepted');
+  eq(attempt(db, copyStep(db, 'document', 'document_id = 2', { seq: 2, scope_case: 'project' })), '', 'document: a document of scope project is accepted');
+
+  refused(/NOT NULL constraint failed: import_source.body_id/, attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc', body_id: null })), 'import_source: a source with no body is refused');
+  refused(/FOREIGN KEY constraint failed/, attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc', body_id: 99 })), '...and one whose body is missing');
+  eq(attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc' })), '', '...while one with its body is accepted');
+  eq(attempt(db, [`UPDATE entry SET keys_json = '{"category":"bug"}' WHERE entry_id = 1`]), '', 'entry: keys_json is accepted');
+  db.close();
+}
+
+section('a link that is identity refuses an UPDATE to another value, and accepts one that keeps it');
+{
+  const db = open(newStorePath());
+  store.withWrite(db, seed);
+  // [table, column, the row, another value of the column that names an existing row]
+  const links = [
+    ['launch', 'run_id', 'launch_id = 1', 2], ['unit', 'launch_id', 'unit_id = 1', 2], ['round', 'unit_id', 'round_id = 1', 2],
+    ['workflow_run', 'launch_id', 'workflow_run_id = 1', 2], ['agent_call', 'launch_id', 'agent_call_id = 2', 2],
+    ['block', 'plan_id', 'block_id = 2', 2], ['plan_revision', 'plan_id', 'plan_revision_id = 1', 3],
+    ['entry_revision', 'entry_id', 'entry_revision_id = 3', 2],
+    ['plan', 'project_id', 'plan_id = 3', 1], ['run', 'project_id', 'run_id = 3', 1],
+  ];
+  for (const [table, column, where, other] of links) {
+    const message = attempt(db, [`UPDATE ${table} SET ${column} = ? WHERE ${where}`, other]);
+    eq(message, `${table}.${column} is identity and cannot change`, `${table}.${column}: an UPDATE to another value is refused with a message that names the table and the column`);
+    eq(attempt(db, [`UPDATE ${table} SET ${column} = ${column}`]), '', `...while an UPDATE of ${table}.${column} that keeps the value of every row is accepted`);
+  }
+  eq(attempt(db, ['UPDATE unit SET launch_id = 1, key = key, kind = kind WHERE unit_id = 1']), '', 'an UPDATE of unit.launch_id to the same launch, in a write of the row, is accepted');
   db.close();
 }
 

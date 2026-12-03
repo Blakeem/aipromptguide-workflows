@@ -36,6 +36,7 @@ CREATE TABLE unit_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT N
 CREATE TABLE pull_via(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
 CREATE TABLE entry_link_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
 CREATE TABLE commit_link_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE usage_source(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
 
 INSERT INTO block_status(value) VALUES ('todo'), ('done'), ('skip'), ('backlogged'), ('blocked'), ('parked');
 INSERT INTO block_mode(value) VALUES ('feature'), ('section'), ('fix');
@@ -61,18 +62,20 @@ INSERT INTO report_status(value) VALUES ('FIXED'), ('STALE'), ('SKIPPED'), ('FAI
 INSERT INTO actor(value) VALUES ('engine'), ('agent'), ('operator'), ('owner'), ('tool'), ('import');
 INSERT INTO link_case(value) VALUES ('linked'), ('none'), ('unresolved');
 INSERT INTO reserve_case(value) VALUES ('reserved'), ('unreserved'), ('imported');
-INSERT INTO scope_case(value) VALUES ('launch'), ('unit'), ('round');
+INSERT INTO scope_case(value) VALUES ('project'), ('run'), ('launch'), ('unit'), ('round');
 INSERT INTO unit_kind(value) VALUES ('block'), ('pass'), ('audit-unit'), ('main');
 INSERT INTO pull_via(value) VALUES ('block'), ('pulled');
 INSERT INTO entry_link_kind(value) VALUES ('supersedes'), ('carries-pulled'), ('reopens'), ('duplicate-of'),
   ('split-from');
 INSERT INTO commit_link_kind(value) VALUES ('block-commit'), ('park-commit'), ('kept-branch');
+INSERT INTO usage_source(value) VALUES ('transcript'), ('none');
 
 CREATE TABLE known_value(domain TEXT NOT NULL, value TEXT NOT NULL, note TEXT, PRIMARY KEY(domain, value))
   STRICT, WITHOUT ROWID;
 
 CREATE TABLE import_source(import_source_id INTEGER PRIMARY KEY NOT NULL, path TEXT NOT NULL, sha256 TEXT NOT NULL,
-  imported_at INTEGER NOT NULL, importer_version TEXT NOT NULL, UNIQUE(path, sha256)) STRICT;
+  body_id INTEGER NOT NULL REFERENCES document_body, imported_at INTEGER NOT NULL, importer_version TEXT NOT NULL,
+  UNIQUE(path, sha256)) STRICT;
 
 -- Prose
 
@@ -190,7 +193,7 @@ CREATE TABLE entry(entry_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT
   held_for_block_id INTEGER REFERENCES block, held_case TEXT NOT NULL REFERENCES link_case, hold_note TEXT,
   closed_by_round_id INTEGER REFERENCES round, closed_by_case TEXT NOT NULL REFERENCES link_case,
   closed_by_note TEXT, is_placeholder INTEGER NOT NULL CHECK (is_placeholder IN (0, 1)),
-  retired_at_launch_id INTEGER REFERENCES launch, created_at INTEGER NOT NULL,
+  retired_at_launch_id INTEGER REFERENCES launch, keys_json TEXT, created_at INTEGER NOT NULL,
   created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
   source_ordinal INTEGER,
   FOREIGN KEY(plan_id, block_id) REFERENCES block(plan_id, block_id),
@@ -233,19 +236,23 @@ CREATE TABLE run(run_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NUL
   import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER) STRICT;
 
 CREATE TABLE launch(launch_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run, n INTEGER NOT NULL,
-  engine TEXT NOT NULL, kind TEXT, reserve_case TEXT NOT NULL REFERENCES reserve_case, target_repo TEXT NOT NULL,
-  base_commit TEXT, key_secret TEXT NOT NULL, reserved_at INTEGER NOT NULL, created_at INTEGER NOT NULL,
+  engine TEXT, kind TEXT, reserve_case TEXT NOT NULL REFERENCES reserve_case, target_repo TEXT,
+  base_commit TEXT, key_secret TEXT, reserved_at INTEGER, created_at INTEGER NOT NULL,
   import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
-  UNIQUE(run_id, n)) STRICT;
+  UNIQUE(run_id, n),
+  CHECK ((reserve_case = 'reserved') = (key_secret IS NOT NULL)),
+  CHECK ((reserve_case = 'reserved') = (reserved_at IS NOT NULL))) STRICT;
 
+-- engine and target_repo hold what the runtime record states, so they may differ from the launch's copies.
 CREATE TABLE workflow_run(workflow_run_id INTEGER PRIMARY KEY NOT NULL, launch_id INTEGER NOT NULL REFERENCES launch,
-  wf_id TEXT NOT NULL UNIQUE, session_id TEXT, is_replay INTEGER NOT NULL CHECK (is_replay IN (0, 1)),
+  wf_id TEXT NOT NULL UNIQUE, session_id TEXT, engine TEXT, target_repo TEXT,
+  was_resumed INTEGER NOT NULL CHECK (was_resumed IN (0, 1)),
   engine_version TEXT, change_policy TEXT, delivery TEXT, args_json TEXT, status TEXT, outcome TEXT, halt_kind TEXT,
   halt_reason TEXT, started_at INTEGER, ended_at INTEGER, result_json TEXT,
   raw_record_document_id INTEGER REFERENCES document, journal_document_id INTEGER REFERENCES document,
-  ingested_at INTEGER, ingest_version TEXT, folded_at INTEGER, created_at INTEGER NOT NULL,
+  record_sha256 TEXT, ingested_at INTEGER, ingest_version TEXT, ingest_fault TEXT, folded_at INTEGER,
+  created_at INTEGER NOT NULL,
   UNIQUE(launch_id, workflow_run_id)) STRICT;
-CREATE UNIQUE INDEX workflow_run_first ON workflow_run(launch_id) WHERE is_replay = 0;
 
 CREATE TABLE launch_input(launch_id INTEGER NOT NULL REFERENCES launch, name TEXT NOT NULL,
   document_id INTEGER NOT NULL REFERENCES document, PRIMARY KEY(launch_id, name)) STRICT, WITHOUT ROWID;
@@ -293,17 +300,27 @@ CREATE TABLE agent_call(agent_call_id INTEGER PRIMARY KEY NOT NULL, launch_id IN
   created_at INTEGER NOT NULL,
   FOREIGN KEY(launch_id, unit_id) REFERENCES unit(launch_id, unit_id),
   FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
-  CHECK (round_id IS NULL OR unit_id IS NOT NULL)) STRICT;
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL), CHECK (scope_case IN ('launch', 'unit', 'round'))) STRICT;
 CREATE UNIQUE INDEX agent_call_key ON agent_call(launch_id, ifnull(unit_id, 0), ifnull(round_id, 0), role, part);
 
 CREATE TABLE agent_execution(agent_execution_id INTEGER PRIMARY KEY NOT NULL,
   agent_call_id INTEGER NOT NULL REFERENCES agent_call, workflow_run_id INTEGER NOT NULL REFERENCES workflow_run,
-  progress_index INTEGER NOT NULL, runtime_agent_id TEXT, label TEXT NOT NULL, phase TEXT, model_requested TEXT,
-  model_resolved TEXT, effort TEXT, state TEXT NOT NULL, is_cached INTEGER NOT NULL CHECK (is_cached IN (0, 1)),
-  error TEXT, queued_at INTEGER, started_at INTEGER, ended_at INTEGER, tool_calls INTEGER, context_tokens INTEGER,
-  input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_write_tokens INTEGER, turns INTEGER,
-  return_json TEXT, created_at INTEGER NOT NULL,
-  UNIQUE(workflow_run_id, progress_index)) STRICT;
+  runtime_agent_id TEXT, progress_index INTEGER, label TEXT NOT NULL, phase TEXT, model_requested TEXT,
+  model_resolved TEXT, effort TEXT, speed TEXT, service_tier TEXT, state TEXT NOT NULL,
+  is_cached INTEGER NOT NULL CHECK (is_cached IN (0, 1)), error TEXT, queued_at INTEGER, started_at INTEGER,
+  ended_at INTEGER, tool_calls INTEGER, context_tokens INTEGER, usage_source TEXT NOT NULL REFERENCES usage_source,
+  input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_write_5m_tokens INTEGER,
+  cache_write_1h_tokens INTEGER, thinking_tokens INTEGER, web_search_requests INTEGER, web_fetch_requests INTEGER,
+  turns INTEGER, partial_messages INTEGER, return_json TEXT, created_at INTEGER NOT NULL,
+  CHECK (runtime_agent_id IS NOT NULL OR progress_index IS NOT NULL),
+  CHECK (usage_source <> 'none' OR (input_tokens IS NULL AND output_tokens IS NULL AND cache_read_tokens IS NULL
+    AND cache_write_5m_tokens IS NULL AND cache_write_1h_tokens IS NULL AND thinking_tokens IS NULL
+    AND web_search_requests IS NULL AND web_fetch_requests IS NULL AND partial_messages IS NULL))) STRICT;
+CREATE UNIQUE INDEX agent_execution_agent ON agent_execution(workflow_run_id, runtime_agent_id)
+  WHERE runtime_agent_id IS NOT NULL;
+-- A resume rewrites the record and gives an index to another execution, so the index is a key only without an agent id.
+CREATE UNIQUE INDEX agent_execution_progress ON agent_execution(workflow_run_id, progress_index)
+  WHERE runtime_agent_id IS NULL;
 CREATE TRIGGER agent_execution_launch_insert BEFORE INSERT ON agent_execution
 WHEN (SELECT launch_id FROM agent_call WHERE agent_call_id = NEW.agent_call_id)
   <> (SELECT launch_id FROM workflow_run WHERE workflow_run_id = NEW.workflow_run_id)
@@ -316,7 +333,8 @@ BEGIN SELECT RAISE(ABORT, 'agent_execution: the call and the workflow run belong
 -- Documents
 
 CREATE TABLE document(document_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NULL REFERENCES project,
-  launch_id INTEGER REFERENCES launch, unit_id INTEGER, round_id INTEGER, part TEXT NOT NULL, kind TEXT NOT NULL,
+  run_id INTEGER REFERENCES run, launch_id INTEGER REFERENCES launch, unit_id INTEGER, round_id INTEGER,
+  part TEXT NOT NULL, kind TEXT NOT NULL,
   seq INTEGER NOT NULL, title TEXT, format TEXT NOT NULL, body_id INTEGER NOT NULL REFERENCES document_body,
   replaces_document_id INTEGER REFERENCES document, is_current INTEGER NOT NULL CHECK (is_current IN (0, 1)),
   scope_case TEXT NOT NULL REFERENCES scope_case, created_at INTEGER NOT NULL,
@@ -324,8 +342,9 @@ CREATE TABLE document(document_id INTEGER PRIMARY KEY NOT NULL, project_id INTEG
   source_ordinal INTEGER,
   FOREIGN KEY(launch_id, unit_id) REFERENCES unit(launch_id, unit_id),
   FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
-  CHECK (round_id IS NULL OR unit_id IS NOT NULL), CHECK (unit_id IS NULL OR launch_id IS NOT NULL)) STRICT;
-CREATE UNIQUE INDEX document_key ON document(project_id, ifnull(launch_id, 0), ifnull(unit_id, 0),
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL), CHECK (unit_id IS NULL OR launch_id IS NOT NULL),
+  CHECK (run_id IS NULL OR launch_id IS NULL)) STRICT;
+CREATE UNIQUE INDEX document_key ON document(project_id, ifnull(run_id, 0), ifnull(launch_id, 0), ifnull(unit_id, 0),
   ifnull(round_id, 0), part, kind, seq) WHERE is_current = 1;
 CREATE TRIGGER document_project_insert BEFORE INSERT ON document
 WHEN NEW.launch_id IS NOT NULL AND (SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id
@@ -335,6 +354,42 @@ CREATE TRIGGER document_project_update BEFORE UPDATE OF project_id, launch_id ON
 WHEN NEW.launch_id IS NOT NULL AND (SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id
   WHERE l.launch_id = NEW.launch_id) <> NEW.project_id
 BEGIN SELECT RAISE(ABORT, 'document: the launch belongs to another project'); END;
+CREATE TRIGGER document_run_insert BEFORE INSERT ON document
+WHEN NEW.run_id IS NOT NULL AND (SELECT project_id FROM run WHERE run_id = NEW.run_id) <> NEW.project_id
+BEGIN SELECT RAISE(ABORT, 'document: the run belongs to another project'); END;
+CREATE TRIGGER document_run_update BEFORE UPDATE OF project_id, run_id ON document
+WHEN NEW.run_id IS NOT NULL AND (SELECT project_id FROM run WHERE run_id = NEW.run_id) <> NEW.project_id
+BEGIN SELECT RAISE(ABORT, 'document: the run belongs to another project'); END;
+
+-- Links that are identity. A pair trigger checks only the row it guards, so a parent that changed its own link would
+-- leave the pairs of its children unchecked. An UPDATE that keeps the value passes, since a write of a row sets
+-- every column. entry.plan_id is no identity, since a move changes it and an old plan revision keeps the entries it
+-- held.
+
+CREATE TRIGGER launch_run_id_fixed BEFORE UPDATE OF run_id ON launch WHEN NEW.run_id IS NOT OLD.run_id
+BEGIN SELECT RAISE(ABORT, 'launch.run_id is identity and cannot change'); END;
+CREATE TRIGGER unit_launch_id_fixed BEFORE UPDATE OF launch_id ON unit WHEN NEW.launch_id IS NOT OLD.launch_id
+BEGIN SELECT RAISE(ABORT, 'unit.launch_id is identity and cannot change'); END;
+CREATE TRIGGER round_unit_id_fixed BEFORE UPDATE OF unit_id ON round WHEN NEW.unit_id IS NOT OLD.unit_id
+BEGIN SELECT RAISE(ABORT, 'round.unit_id is identity and cannot change'); END;
+CREATE TRIGGER workflow_run_launch_id_fixed BEFORE UPDATE OF launch_id ON workflow_run
+WHEN NEW.launch_id IS NOT OLD.launch_id
+BEGIN SELECT RAISE(ABORT, 'workflow_run.launch_id is identity and cannot change'); END;
+CREATE TRIGGER agent_call_launch_id_fixed BEFORE UPDATE OF launch_id ON agent_call
+WHEN NEW.launch_id IS NOT OLD.launch_id
+BEGIN SELECT RAISE(ABORT, 'agent_call.launch_id is identity and cannot change'); END;
+CREATE TRIGGER block_plan_id_fixed BEFORE UPDATE OF plan_id ON block WHEN NEW.plan_id IS NOT OLD.plan_id
+BEGIN SELECT RAISE(ABORT, 'block.plan_id is identity and cannot change'); END;
+CREATE TRIGGER plan_revision_plan_id_fixed BEFORE UPDATE OF plan_id ON plan_revision
+WHEN NEW.plan_id IS NOT OLD.plan_id
+BEGIN SELECT RAISE(ABORT, 'plan_revision.plan_id is identity and cannot change'); END;
+CREATE TRIGGER entry_revision_entry_id_fixed BEFORE UPDATE OF entry_id ON entry_revision
+WHEN NEW.entry_id IS NOT OLD.entry_id
+BEGIN SELECT RAISE(ABORT, 'entry_revision.entry_id is identity and cannot change'); END;
+CREATE TRIGGER plan_project_id_fixed BEFORE UPDATE OF project_id ON plan WHEN NEW.project_id IS NOT OLD.project_id
+BEGIN SELECT RAISE(ABORT, 'plan.project_id is identity and cannot change'); END;
+CREATE TRIGGER run_project_id_fixed BEFORE UPDATE OF project_id ON run WHEN NEW.project_id IS NOT OLD.project_id
+BEGIN SELECT RAISE(ABORT, 'run.project_id is identity and cannot change'); END;
 
 -- Review records. content_key is the hash the store computes from the fields that make two rows one record.
 
