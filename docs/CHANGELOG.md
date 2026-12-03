@@ -2,6 +2,14 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-03
+
+- **The state store's reader of Workflow run records, on the `dev` branch.** `tools/store-runtime.mjs` lists
+  the Workflow runs that Claude Code recorded in a config folder. It reads one run with its agents, and sums
+  each agent's token spend from its transcript. It also turns an agent's label into its role, unit and round.
+  The schema now holds a resumed run as one row, and an agent's cache writes by lifetime. No command writes
+  these rows yet.
+
 ### 2026-12-02
 
 - **The design principles are a short list of named principles.** `principles/WORKFLOW-PRINCIPLES.md`
