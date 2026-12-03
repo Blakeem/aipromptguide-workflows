@@ -14,6 +14,10 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   record is unchanged, and an agent keeps its stored spend after Claude Code removes its transcript. A run's
   project comes from its backlog folder or its repo path. The file `import-map.json` in the state root names
   the project of a run that those two leave open.
+- **The first read views of the state store, on the `dev` branch.** Seven views named `api_v1_*` give one row
+  per run, launch, Workflow run, unit, round, agent, and unit with member block. Each row holds the keys of
+  its parents up to the project, its times as ISO-8601 text, and the token sums of its agents. A dashboard
+  reads these views. The table layout may still change before the release.
 
 ### 2026-12-02
 
