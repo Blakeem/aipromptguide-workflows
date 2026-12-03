@@ -36,6 +36,9 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   the folder it ran in.
 - **develop: acceptance records the reason behind each `SKIPPED: LATER:` line.** Its review file names
   which case it verified, so the reason stays on record for an audit.
+- **The state store module, on the `dev` branch.** `tools/store-db.mjs` creates and opens one SQLite file
+  per state root from `tools/store-schema.sql`, and runs every write in one transaction. No engine or tool
+  uses the store yet. It needs Node 22.16 or a later Node 22, or Node 24 or later.
 
 ### 2026-12-01
 
