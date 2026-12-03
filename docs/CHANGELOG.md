@@ -7,8 +7,13 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **The state store's reader of Workflow run records, on the `dev` branch.** `tools/store-runtime.mjs` lists
   the Workflow runs that Claude Code recorded in a config folder. It reads one run with its agents, and sums
   each agent's token spend from its transcript. It also turns an agent's label into its role, unit and round.
-  The schema now holds a resumed run as one row, and an agent's cache writes by lifetime. No command writes
-  these rows yet.
+  The schema now holds a resumed run as one row, and an agent's cache writes by lifetime.
+- **`store-admin.mjs ingest` loads those runs into the state store, on the `dev` branch.** The command takes
+  each Workflow run whose record names the store's state root. It writes the run, its launch, units, rounds
+  and agents with their token spend, one transaction per run. A second ingest writes nothing for a run whose
+  record is unchanged, and an agent keeps its stored spend after Claude Code removes its transcript. A run's
+  project comes from its backlog folder or its repo path. The file `import-map.json` in the state root names
+  the project of a run that those two leave open.
 
 ### 2026-12-02
 
