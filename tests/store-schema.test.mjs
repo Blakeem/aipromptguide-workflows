@@ -436,8 +436,8 @@ section('the schema has one source: a new store holds exactly the objects and se
   const sourceObjects = schemaObjects(fromSource);
   const differing = storeObjects.filter((o) => !sourceObjects.includes(o)).concat(sourceObjects.filter((o) => !storeObjects.includes(o)));
   ok(differing.length === 0 && storeObjects.length === sourceObjects.length,
-    `the store's tables, indexes and triggers equal those the source creates${differing.length ? ` (first difference: ${differing[0].split('\n')[0]})` : ''}`);
-  const createStatements = source.match(/^CREATE (?:UNIQUE )?(?:TABLE|INDEX|TRIGGER) /gm) ?? [];
+    `the store's tables, indexes, triggers and views equal those the source creates${differing.length ? ` (first difference: ${differing[0].split('\n')[0]})` : ''}`);
+  const createStatements = source.match(/^CREATE (?:UNIQUE )?(?:TABLE|INDEX|TRIGGER|VIEW) /gm) ?? [];
   eq(storeObjects.length, createStatements.length, 'the store holds one object per CREATE statement of the source');
   ok(seededRows(db).length > 0, 'the source seeds the domain and covered_field rows');
   ok(seededRows(db).join('\n') === seededRows(fromSource).join('\n'), '...and the store holds exactly those rows');
@@ -448,10 +448,11 @@ section('the schema has one source: a new store holds exactly the objects and se
 section('a new store holds exactly the entity, other and domain tables, each STRICT, in its key form');
 {
   const db = open(newStorePath(), { readOnly: true });
-  const tables = db.prepare("SELECT name, strict, wr FROM pragma_table_list WHERE schema = 'main' AND name NOT LIKE 'sqlite_%'").all();
+  const tables = db.prepare("SELECT name, strict, wr FROM pragma_table_list WHERE schema = 'main' AND type = 'table' AND name NOT LIKE 'sqlite_%'").all();
   const expected = [...ENTITY_TABLES, ...OTHER_TABLES, ...Object.keys(DOMAINS)].sort();
   eq(tables.map((t) => t.name).sort().join(','), expected.join(','), 'the tables are exactly ENTITY_TABLES, OTHER_TABLES and the DOMAINS tables');
-  eq(db.prepare("SELECT count(*) AS n FROM sqlite_schema WHERE type = 'view'").get().n, 0, 'the store holds no view');
+  eq(db.prepare("SELECT name FROM sqlite_schema WHERE type = 'view' AND name NOT LIKE 'api\\_v1\\_%' ESCAPE '\\'").all().map((v) => v.name).join(','), '',
+    'every view of the store is an api_v1 read view');
   eq(tables.filter((t) => t.strict !== 1).map((t) => t.name).join(','), '', 'every table is STRICT');
   eq(tables.filter((t) => t.wr === 0).map((t) => t.name).sort().join(','), [...ENTITY_TABLES, 'migration'].sort().join(','),
     'the entity tables and migration keep a rowid, and every link, domain and natural-key table is WITHOUT ROWID');

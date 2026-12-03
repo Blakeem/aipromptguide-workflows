@@ -528,3 +528,124 @@ CREATE TABLE survey_answer(survey_answer_id INTEGER PRIMARY KEY NOT NULL,
   agent_execution_id INTEGER NOT NULL REFERENCES agent_execution, is_none INTEGER NOT NULL CHECK (is_none IN (0, 1)),
   body_id INTEGER NOT NULL REFERENCES document_body, created_at INTEGER NOT NULL,
   UNIQUE(survey_question_id, agent_execution_id)) STRICT;
+
+-- Read views, the only objects an outside reader reads. Each returns one row per thing it names, so each sum and
+-- count is grouped by its parent in a subquery before the join, since a join of two child tables repeats each row.
+-- A time is ISO-8601 text in UTC with milliseconds. A unit's and a round's executions are those whose call names it.
+-- Every sum of tokens is a sum over api_v1_agent_execution, so spent_tokens has one definition.
+-- A parent's end is null while a child that started has no end, since the latest end of the other children would
+-- show unfinished work as ended. A child with neither time, such as a cached execution whose transcript is gone,
+-- leaves the end to the other children.
+
+CREATE VIEW api_v1_agent_execution AS
+SELECT e.agent_execution_id, e.runtime_agent_id, e.progress_index, e.workflow_run_id, w.wf_id, w.launch_id,
+  l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id, p.key AS project_key, c.unit_id, u.key AS unit_key,
+  c.round_id, rd.n AS round_n, e.agent_call_id, c.role, c.part, c.scope_case, e.label, e.phase, e.model_requested,
+  e.model_resolved, e.effort, e.speed, e.service_tier, e.state, e.is_cached, e.usage_source,
+  strftime('%Y-%m-%dT%H:%M:%fZ', e.queued_at / 1000.0, 'unixepoch') AS queued_at,
+  strftime('%Y-%m-%dT%H:%M:%fZ', e.started_at / 1000.0, 'unixepoch') AS started_at,
+  strftime('%Y-%m-%dT%H:%M:%fZ', e.ended_at / 1000.0, 'unixepoch') AS ended_at, e.ended_at - e.started_at AS duration_ms,
+  e.tool_calls, e.context_tokens, e.turns, e.partial_messages, e.input_tokens, e.output_tokens, e.cache_read_tokens,
+  e.cache_write_5m_tokens, e.cache_write_1h_tokens, e.thinking_tokens, e.web_search_requests, e.web_fetch_requests,
+  e.input_tokens + e.output_tokens + e.cache_read_tokens + e.cache_write_5m_tokens + e.cache_write_1h_tokens
+    AS spent_tokens
+FROM agent_execution e JOIN agent_call c ON c.agent_call_id = e.agent_call_id
+  JOIN workflow_run w ON w.workflow_run_id = e.workflow_run_id JOIN launch l ON l.launch_id = w.launch_id
+  JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id
+  LEFT JOIN unit u ON u.unit_id = c.unit_id LEFT JOIN round rd ON rd.round_id = c.round_id;
+
+CREATE VIEW api_v1_run AS
+SELECT r.run_id, r.key AS run_key, r.project_id, p.key AS project_key,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.started_at / 1000.0, 'unixepoch') AS started_at,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.ended_at / 1000.0, 'unixepoch') AS ended_at, t.ended_at - t.started_at AS duration_ms,
+  ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
+  s.input_tokens, s.output_tokens, s.cache_read_tokens, s.cache_write_5m_tokens, s.cache_write_1h_tokens, s.spent_tokens
+FROM run r JOIN project p ON p.project_id = r.project_id
+LEFT JOIN (SELECT l.run_id, min(w.started_at) AS started_at,
+    CASE WHEN count(*) FILTER (WHERE w.started_at IS NOT NULL AND w.ended_at IS NULL) = 0 THEN max(w.ended_at) END
+      AS ended_at
+  FROM workflow_run w JOIN launch l ON l.launch_id = w.launch_id GROUP BY l.run_id) t ON t.run_id = r.run_id
+LEFT JOIN (SELECT run_id, count(*) AS execution_count, count(*) FILTER (WHERE usage_source = 'none') AS usage_none_count,
+    sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, sum(cache_read_tokens) AS cache_read_tokens,
+    sum(cache_write_5m_tokens) AS cache_write_5m_tokens, sum(cache_write_1h_tokens) AS cache_write_1h_tokens,
+    sum(spent_tokens) AS spent_tokens
+  FROM api_v1_agent_execution GROUP BY run_id) s ON s.run_id = r.run_id;
+
+CREATE VIEW api_v1_launch AS
+SELECT l.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id, p.key AS project_key,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.started_at / 1000.0, 'unixepoch') AS started_at,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.ended_at / 1000.0, 'unixepoch') AS ended_at, t.ended_at - t.started_at AS duration_ms,
+  ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
+  s.input_tokens, s.output_tokens, s.cache_read_tokens, s.cache_write_5m_tokens, s.cache_write_1h_tokens, s.spent_tokens
+FROM launch l JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id
+LEFT JOIN (SELECT launch_id, min(started_at) AS started_at,
+    CASE WHEN count(*) FILTER (WHERE started_at IS NOT NULL AND ended_at IS NULL) = 0 THEN max(ended_at) END AS ended_at
+  FROM workflow_run GROUP BY launch_id) t ON t.launch_id = l.launch_id
+LEFT JOIN (SELECT launch_id, count(*) AS execution_count, count(*) FILTER (WHERE usage_source = 'none') AS usage_none_count,
+    sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, sum(cache_read_tokens) AS cache_read_tokens,
+    sum(cache_write_5m_tokens) AS cache_write_5m_tokens, sum(cache_write_1h_tokens) AS cache_write_1h_tokens,
+    sum(spent_tokens) AS spent_tokens
+  FROM api_v1_agent_execution GROUP BY launch_id) s ON s.launch_id = l.launch_id;
+
+CREATE VIEW api_v1_workflow_run AS
+SELECT w.workflow_run_id, w.wf_id, w.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
+  p.key AS project_key, w.engine, w.target_repo, w.status, w.outcome, w.halt_reason, w.was_resumed, w.ingest_fault,
+  strftime('%Y-%m-%dT%H:%M:%fZ', w.started_at / 1000.0, 'unixepoch') AS started_at,
+  strftime('%Y-%m-%dT%H:%M:%fZ', w.ended_at / 1000.0, 'unixepoch') AS ended_at, w.ended_at - w.started_at AS duration_ms,
+  ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
+  s.input_tokens, s.output_tokens, s.cache_read_tokens, s.cache_write_5m_tokens, s.cache_write_1h_tokens, s.spent_tokens
+FROM workflow_run w JOIN launch l ON l.launch_id = w.launch_id JOIN run r ON r.run_id = l.run_id
+  JOIN project p ON p.project_id = r.project_id
+LEFT JOIN (SELECT workflow_run_id, count(*) AS execution_count, count(*) FILTER (WHERE usage_source = 'none') AS usage_none_count,
+    sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, sum(cache_read_tokens) AS cache_read_tokens,
+    sum(cache_write_5m_tokens) AS cache_write_5m_tokens, sum(cache_write_1h_tokens) AS cache_write_1h_tokens,
+    sum(spent_tokens) AS spent_tokens
+  FROM api_v1_agent_execution GROUP BY workflow_run_id) s ON s.workflow_run_id = w.workflow_run_id;
+
+CREATE VIEW api_v1_unit AS
+SELECT u.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
+  p.key AS project_key,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.started_at / 1000.0, 'unixepoch') AS started_at,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.ended_at / 1000.0, 'unixepoch') AS ended_at, t.ended_at - t.started_at AS duration_ms,
+  ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
+  s.input_tokens, s.output_tokens, s.cache_read_tokens, s.cache_write_5m_tokens, s.cache_write_1h_tokens, s.spent_tokens
+FROM unit u JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id
+  JOIN project p ON p.project_id = r.project_id
+LEFT JOIN (SELECT c.unit_id, min(e.started_at) AS started_at,
+    CASE WHEN count(*) FILTER (WHERE e.started_at IS NOT NULL AND e.ended_at IS NULL) = 0 THEN max(e.ended_at) END
+      AS ended_at
+  FROM agent_execution e JOIN agent_call c ON c.agent_call_id = e.agent_call_id GROUP BY c.unit_id) t
+  ON t.unit_id = u.unit_id
+LEFT JOIN (SELECT unit_id, count(*) AS execution_count, count(*) FILTER (WHERE usage_source = 'none') AS usage_none_count,
+    sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, sum(cache_read_tokens) AS cache_read_tokens,
+    sum(cache_write_5m_tokens) AS cache_write_5m_tokens, sum(cache_write_1h_tokens) AS cache_write_1h_tokens,
+    sum(spent_tokens) AS spent_tokens
+  FROM api_v1_agent_execution GROUP BY unit_id) s ON s.unit_id = u.unit_id;
+
+CREATE VIEW api_v1_round AS
+SELECT rd.round_id, rd.n AS round_n, rd.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id,
+  r.key AS run_key, r.project_id, p.key AS project_key,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.started_at / 1000.0, 'unixepoch') AS started_at,
+  strftime('%Y-%m-%dT%H:%M:%fZ', t.ended_at / 1000.0, 'unixepoch') AS ended_at, t.ended_at - t.started_at AS duration_ms,
+  ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
+  s.input_tokens, s.output_tokens, s.cache_read_tokens, s.cache_write_5m_tokens, s.cache_write_1h_tokens, s.spent_tokens
+FROM round rd JOIN unit u ON u.unit_id = rd.unit_id JOIN launch l ON l.launch_id = u.launch_id
+  JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id
+LEFT JOIN (SELECT c.round_id, min(e.started_at) AS started_at,
+    CASE WHEN count(*) FILTER (WHERE e.started_at IS NOT NULL AND e.ended_at IS NULL) = 0 THEN max(e.ended_at) END
+      AS ended_at
+  FROM agent_execution e JOIN agent_call c ON c.agent_call_id = e.agent_call_id GROUP BY c.round_id) t
+  ON t.round_id = rd.round_id
+LEFT JOIN (SELECT round_id, count(*) AS execution_count, count(*) FILTER (WHERE usage_source = 'none') AS usage_none_count,
+    sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, sum(cache_read_tokens) AS cache_read_tokens,
+    sum(cache_write_5m_tokens) AS cache_write_5m_tokens, sum(cache_write_1h_tokens) AS cache_write_1h_tokens,
+    sum(spent_tokens) AS spent_tokens
+  FROM api_v1_agent_execution GROUP BY round_id) s ON s.round_id = rd.round_id;
+
+CREATE VIEW api_v1_unit_block AS
+SELECT ub.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
+  p.key AS project_key, ub.block_id, b.key AS block_key, b.plan_id, pl.name AS plan_name, m.member_count
+FROM unit_block ub JOIN unit u ON u.unit_id = ub.unit_id JOIN launch l ON l.launch_id = u.launch_id
+  JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id
+  JOIN block b ON b.block_id = ub.block_id JOIN plan pl ON pl.plan_id = b.plan_id
+  JOIN (SELECT unit_id, count(*) AS member_count FROM unit_block GROUP BY unit_id) m ON m.unit_id = ub.unit_id;
