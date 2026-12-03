@@ -1,6 +1,7 @@
 // tools/store-runtime.mjs: how it finds the runtime runs under a host config folder and reads one run, its tie to a
-// state folder, its journal and each agent execution with its token spend. Every fixture is a host config folder the
-// test builds in a mkdtemp folder under os.tmpdir(), and no real record is read.
+// state folder, its journal and each agent execution with its token spend, and how it turns the labels of one run into
+// logical calls. Every fixture is a host config folder the test builds in a mkdtemp folder under os.tmpdir(), and no
+// real record is read.
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -500,6 +501,210 @@ section('a transcript is read line by line, across read chunks');
   eq(json([run.faults.length, execOf(run, 'a1').turns, execOf(run, 'a1').inputTokens]), json([0, 400, 403]),
     'a line longer than a read chunk that holds multibyte characters, and 399 more lines, all parse and count');
   ok(execOf(run, 'a1').label === label, 'a multibyte character split across two read chunks comes back unchanged');
+}
+
+// A call as [role, unitKey, unitKind, round, isClosing, part, scope], so one eq names every field a case pins.
+const brief = (call) => json([call.role, call.unitKey, call.unitKind, call.round, call.isClosing, call.part, call.scope]);
+const callsOf = (engine, args, labels) => runtime.callsOfLabels(engine, args, labels);
+const callOfLabel = (engine, args, label) => callsOf(engine, args, [label])[0];
+const call = (role, unitKey, unitKind, round, isClosing, part, scope) => json([role, unitKey, unitKind, round, isClosing, part, scope]);
+
+if (typeof runtime.callsOfLabels !== 'function') {
+  ok(false, 'tools/store-runtime.mjs exports callsOfLabels');
+} else {
+
+section('callsOfLabels: each develop-cycle form gives its role, its plans row unit and its round');
+{
+  const args = { plans: [{ id: 'blk', planPath: 'E:/p/plan.md', mode: 'feature' }] };
+  const blockCalls = callsOf('develop-cycle', args, ['develop blk r2', 'quality blk r2', 'acceptance blk r3', 'park:blk', 'final-sweep']);
+  eq(json(blockCalls.map(brief)), json([
+    call('develop', 'blk', 'block', 2, false, '', 'round'),
+    call('quality', 'blk', 'block', 2, false, '', 'round'),
+    call('acceptance', 'blk', 'block', 3, false, '', 'round'),
+    call('park', 'blk', 'block', null, false, '', 'unit'),
+    call('sweep', null, null, null, false, '', 'launch'),
+  ]), 'develop r<n>, quality r<n>, acceptance r<n>, park:<unit> and final-sweep each parse as their row states');
+  eq(json(blockCalls[0].blocks), json([{ id: 'blk', planPath: 'E:/p/plan.md' }]), 'a block row\'s call holds the block with its plan path');
+  eq(json(blockCalls[4].blocks), json([]), 'final-sweep names no unit and holds no block');
+}
+
+section('callsOfLabels: a pass unit holds its member blocks, and a unit no plans row names is a block with none');
+{
+  const args = {
+    plans: [null, { id: 7 }, {
+      id: 'fix-pass-1', mode: 'fix',
+      blocks: [{ id: 'a-fix', planPath: 'E:/p/issues/a.md', issues: ['i1'] }, { id: 'b-fix', planPath: 'E:/p/issues/b.md', issues: ['i2'] }],
+    }, { id: 'odd-pass', blocks: [1, null, { id: 'x' }, { planPath: 'E:/p/issues/y.md' }] }],
+  };
+  const pass = callOfLabel('develop-cycle', args, 'develop fix-pass-1 r1');
+  eq(brief(pass), call('develop', 'fix-pass-1', 'pass', 1, false, '', 'round'), 'a row with blocks is a pass unit');
+  eq(json(pass.blocks), json([{ id: 'a-fix', planPath: 'E:/p/issues/a.md' }, { id: 'b-fix', planPath: 'E:/p/issues/b.md' }]),
+    'the pass call holds its two member blocks, each with its id and plan path');
+  eq(json(callOfLabel('develop-cycle', args, 'develop odd-pass r1').blocks),
+    json([{ id: 'x', planPath: null }, { id: null, planPath: 'E:/p/issues/y.md' }]),
+    'a pass member that is no object is left out, and a member field that is missing is null');
+  const unnamed = callOfLabel('develop-cycle', args, 'quality other r2');
+  eq(json([brief(unnamed), unnamed.blocks]), json([call('quality', 'other', 'block', 2, false, '', 'round'), []]),
+    'a unit that no plans row names keeps the label\'s key, kind block and no member block');
+  const noArgs = callOfLabel('develop-cycle', undefined, 'develop blk r1');
+  eq(json([brief(noArgs), noArgs.blocks]), json([call('develop', 'blk', 'block', 1, false, '', 'round'), []]),
+    'a run with no args gives the label\'s unit key, kind block and no member block');
+}
+
+section('callsOfLabels: a block\'s plan path comes back the way the develop engine resolves it');
+{
+  const args = {
+    root: 'E:\\state\\',
+    plans: [
+      { id: 'back', planPath: 'E:\\p\\plan.md' },
+      { id: 'rel', planPath: 'plans/x/plan.md' },
+      { id: 'pass', blocks: [{ id: 'm', planPath: 'issues\\m.md' }] },
+    ],
+  };
+  const planPaths = (unitArgs, label) => callOfLabel('develop-cycle', unitArgs, label).blocks.map((b) => b.planPath);
+  eq(json(planPaths(args, 'develop back r1')), json(['E:/p/plan.md']), 'a backslash plan path comes back with forward slashes');
+  eq(json(planPaths(args, 'develop rel r1')), json(['E:/state/plans/x/plan.md']), 'a relative plan path resolves under args.root');
+  eq(json(planPaths(args, 'develop pass r1')), json(['E:/state/issues/m.md']), 'a pass member\'s relative plan path resolves under args.root');
+  eq(json(planPaths({ plans: args.plans }, 'develop rel r1')), json(['plans/x/plan.md']),
+    'with no args.root a relative plan path stays relative');
+}
+
+section('callsOfLabels: the closing pass takes one past the unit\'s highest develop round');
+{
+  const labels = ['develop u r1', 'develop u r2', 'develop u r3', 'develop u r4', 'develop u r5', 'quality u r5',
+    'develop-closing u', 'quality u r6', 'acceptance u r6', 'develop other r9'];
+  const calls = callsOf('develop-cycle', null, labels);
+  eq(calls.map((c) => c.round).join(','), '1,2,3,4,5,5,6,6,6,9', 'a closing pass after rounds 1 to 5 is round 6');
+  eq(calls.map((c) => c.isClosing).join(','), 'false,false,false,false,false,false,true,true,true,false',
+    'each call of the closing round is closing, and no call of an earlier round or another unit is');
+  eq(brief(calls[6]), call('develop', 'u', 'block', 6, true, '', 'round'), 'the closing develop call has role develop at round scope');
+  const lone = callsOf('develop-cycle', null, ['develop-closing solo', 'quality solo r1']);
+  eq(json(lone.map(brief)), json([call('develop', 'solo', 'block', 1, true, '', 'round'), call('quality', 'solo', 'block', 1, true, '', 'round')]),
+    'a closing pass of a unit that no develop r<n> label names is round 1');
+  const parkAfter = callOfLabel('develop-cycle', null, 'park:u');
+  eq(parkAfter.isClosing, false, 'a park call has no round, so it is never closing');
+}
+
+section('callsOfLabels: refine-cycle forms');
+{
+  eq(json(callsOf('refine-cycle', {}, ['plan-critic r1', 'plan-editor r2']).map(brief)), json([
+    call('critic', 'main', 'main', 1, false, '', 'round'),
+    call('editor', 'main', 'main', 2, false, '', 'round'),
+  ]), 'plan-critic r<n> and plan-editor r<n> are critic and editor of the main unit');
+}
+
+section('callsOfLabels: audit defects forms, under the names audit and review');
+{
+  const args = { units: [{ id: 'src' }, { id: 'src/lib/toolkit#p1' }, { id: '_root#p1' }, { id: '_root' }, 'not-a-unit', null] };
+  for (const engine of ['audit', 'review']) {
+    eq(json(callsOf(engine, args, ['review:src/lib/toolkit#p1', 'review:_root#p1/module-parity', 'verify:src/lib/toolkit#p1']).map(brief)), json([
+      call('review', 'src/lib/toolkit#p1', 'audit-unit', null, false, '', 'unit'),
+      call('review', '_root#p1', 'audit-unit', null, false, 'module-parity', 'unit'),
+      call('verify', 'src/lib/toolkit#p1', 'audit-unit', null, false, '', 'unit'),
+    ]), `${engine}: review:<unit>, review:<unit>/<lens> and verify:<unit> resolve through args.units`);
+  }
+  eq(brief(callOfLabel('audit', { kind: 'defects' }, 'review:_root#p1/module-parity')),
+    call('review', '_root#p1', 'audit-unit', null, false, 'module-parity', 'unit'),
+    'with no args.units the unit is the text up to the last / and the lens the text after it');
+  eq(brief(callOfLabel('audit', null, 'review:pkg#p2')), call('review', 'pkg#p2', 'audit-unit', null, false, '', 'unit'),
+    'with no args.units a text with no / is the unit');
+  eq(brief(callOfLabel('audit', { units: [{ id: '_root' }] }, 'review:_root#p1/module-parity')),
+    call('review', '_root#p1', 'audit-unit', null, false, 'module-parity', 'unit'),
+    'a unit id the text starts with that no / follows is no match');
+  eq(brief(callOfLabel('audit', { units: [{ id: 'other' }] }, 'review:a/b#p1/lens-x')),
+    call('review', 'a/b#p1', 'audit-unit', null, false, 'lens-x', 'unit'),
+    'a text that no unit id of args.units starts takes the unit up to the last /');
+  eq(brief(callOfLabel('audit', null, 'review:/lens-x')), call('review', '/lens-x', 'audit-unit', null, false, '', 'unit'),
+    'a text whose only / opens it is the unit, so no unit key is empty');
+  eq(brief(callOfLabel('audit', null, 'verify:a/b#p1')), call('verify', 'a/b#p1', 'audit-unit', null, false, '', 'unit'),
+    'verify:<unit> keeps a unit id that holds / entire, with no args.units');
+  eq(brief(callOfLabel('review', { units: [{ id: 'src/lib#p1' }] }, 'review:src/lib#p1 p2')),
+    call('review', 'src/lib#p1', 'audit-unit', null, false, 'p2', 'unit'),
+    'review: the earlier review:<unit> p<n> form keeps the unit entire and gives the pass as its part');
+  eq(brief(callOfLabel('audit', null, 'review:pkg#p1 p2')), call('review', 'pkg#p1 p2', 'audit-unit', null, false, '', 'unit'),
+    'audit: no form strips a pass, since only the engine named review built one');
+}
+
+section('callsOfLabels: audit enhancements forms, under the name audit with kind enhancements and under enhance-cycle');
+{
+  for (const [engine, args] of [['audit', { kind: 'enhancements' }], ['enhance-cycle', null]]) {
+    eq(json(callsOf(engine, args, ['find:security', 'verify:security+speed']).map(brief)), json([
+      call('find', 'main', 'main', null, false, 'security', 'unit'),
+      call('verify', 'main', 'main', null, false, 'security+speed', 'unit'),
+    ]), `${engine}: find:<lens> and verify:<lens>+<lens> are calls of the main unit with the lens or lens list as part`);
+  }
+  eq(brief(callOfLabel('audit', {}, 'find:security')), call('find', null, null, null, false, 'security', 'launch'),
+    'audit with no kind is the defects kind, which has no find form');
+}
+
+section('callsOfLabels: decide-cycle forms of today and of earlier versions');
+{
+  eq(json(callsOf('decide-cycle', {}, ['investigate i3', 'decide', 'review']).map(brief)), json([
+    call('investigate', 'main', 'main', 3, false, '', 'round'),
+    call('decide', 'main', 'main', null, false, '', 'unit'),
+    call('review', 'main', 'main', null, false, '', 'unit'),
+  ]), 'investigate i<k>, decide and review parse as their rows state');
+  const earlier = ['analyst:cost', 'research:speed', 'decide r2', 'review r2', 'review r3 iss-4', 'check r1', 'check-setup r1',
+    'research-issue r2 iss-9', 'check r3 rerun'];
+  eq(json(callsOf('decide-cycle', {}, earlier).map(brief)), json([
+    call('analyst', 'main', 'main', null, false, 'cost', 'unit'),
+    call('research', 'main', 'main', null, false, 'speed', 'unit'),
+    call('decide', 'main', 'main', 2, false, '', 'round'),
+    call('review', 'main', 'main', 2, false, '', 'round'),
+    call('review', 'main', 'main', 3, false, 'iss-4', 'round'),
+    call('check', 'main', 'main', 1, false, '', 'round'),
+    call('check', 'main', 'main', 1, false, '', 'round'),
+    call('research', 'main', 'main', 2, false, 'iss-9', 'round'),
+    call('check', 'main', 'main', 3, false, 'rerun', 'round'),
+  ]), 'each earlier decide form gives the role key it ran under, the round of its r<n>, the unit main and the rest as its part');
+}
+
+section('callsOfLabels: brainstorm-cycle, investigate-cycle and docs-cycle forms');
+{
+  eq(brief(callOfLabel('brainstorm-cycle', {}, 'generate:minimal')), call('generate', 'main', 'main', null, false, 'minimal', 'unit'),
+    'generate:<lens> is a call of the main unit with the lens as part');
+  eq(json(callsOf('investigate-cycle', {}, ['criteria-critic', 'investigate r2', 'critique r2']).map(brief)), json([
+    call('criteria', 'main', 'main', null, false, '', 'unit'),
+    call('investigate', 'main', 'main', 2, false, '', 'round'),
+    call('critique', 'main', 'main', 2, false, '', 'round'),
+  ]), 'criteria-critic gives its role key criteria, and investigate r<n> and critique r<n> parse as their rows state');
+  eq(json(callsOf('docs-cycle', {}, ['gather:node-api', 'scrub:node-api', 'gather:r2', 'curate:r2']).map(brief)), json([
+    call('gather', 'main', 'main', null, false, 'node-api', 'unit'),
+    call('scrub', 'main', 'main', null, false, 'node-api', 'unit'),
+    call('gather', 'main', 'main', 2, false, '', 'round'),
+    call('curate', 'main', 'main', 2, false, '', 'round'),
+  ]), 'gather:<source>, scrub:<source>, gather:r<n> and curate:r<n> parse as their rows state');
+}
+
+section('callsOfLabels: the usage limit suffix, an unknown engine, an unparsed label and an empty one');
+{
+  eq(brief(callOfLabel('develop-cycle', null, 'develop blk r4 (after usage limit)')), call('develop', 'blk', 'block', 4, false, '', 'round'),
+    'a trailing usage limit suffix is dropped before the parse');
+  eq(brief(callOfLabel('review', null, 'review:a#p1/lens (after usage limit)')), call('review', 'a#p1', 'audit-unit', null, false, 'lens', 'unit'),
+    'the suffix changes no part of an audit label');
+  eq(json(callsOf('swarm-cycle', {}, ['worker:alpha beta', 'scout run 2', 'solo']).map(brief)), json([
+    call('worker', null, null, null, false, 'alpha beta', 'launch'),
+    call('scout', null, null, null, false, 'run 2', 'launch'),
+    call('solo', null, null, null, false, '', 'launch'),
+  ]), 'an unknown engine name gives the role before the first space or colon and the entire rest as part, at launch scope');
+  eq(brief(callOfLabel('develop-cycle', null, 'develop blk')), call('develop', null, null, null, false, 'blk', 'launch'),
+    'a label no form of its engine parses is a call at launch scope');
+  eq(json(callsOf('develop-cycle', null, ['', ' (after usage limit)', ':orphan', null]).map(brief)), json([
+    call('unknown', null, null, null, false, '', 'launch'),
+    call('unknown', null, null, null, false, '', 'launch'),
+    call('unknown', null, null, null, false, 'orphan', 'launch'),
+    call('unknown', null, null, null, false, '', 'launch'),
+  ]), 'an empty label, one that is only the suffix, one with no text before its colon and one that is no text give role unknown');
+  let thrown = null;
+  try {
+    runtime.callsOfLabels('develop-cycle', null, 'develop blk r1');
+  } catch (err) {
+    thrown = err;
+  }
+  ok(thrown instanceof TypeError && /array of labels/.test(thrown.message), 'labels that are no array throw a TypeError that names the cause');
+  eq(json(callsOf('develop-cycle', null, [])), json([]), 'no labels give no calls');
+}
+
 }
 
 }

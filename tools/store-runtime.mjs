@@ -1,15 +1,17 @@
 // tools/store-runtime.mjs: reads the records Claude Code keeps of one Workflow run into plain values for the store.
 //
-//   import { findRuntimeRuns, readRuntimeRun } from './store-runtime.mjs'
+//   import { callsOfLabels, findRuntimeRuns, readRuntimeRun } from './store-runtime.mjs'
 //   findRuntimeRuns(configDir) -> [{ id, sessionId, projectFolder, recordPath, runFolder }], one per runtime run
 //   readRuntimeRun(entry)      -> { ...entry, record, recordSha256, tie, journal, executions, wasResumed, startedAt,
 //                                   faults }
+//   callsOfLabels(record.workflowName, record.args, executions.map((e) => e.label))
+//                              -> [{ role, unitKey, unitKind, round, isClosing, part, scope, blocks }], one per label
 //
 // It knows the host's file formats of a Workflow run, apart from what plan-edit.mjs reads of the run record. They are
 // internal to Claude Code, so it checks each shape it reads. readRuntimeRun returns a fault of a host file as
-// { file, field, line, reason } and never throws for one. findRuntimeRuns throws for a folder it cannot list. It opens
-// no store and writes no file. Every time it computes is in epoch milliseconds, and the record and journal lines it
-// returns keep the host's own values.
+// { file, field, line, reason } and never throws for one. findRuntimeRuns throws for a folder it cannot list.
+// callsOfLabels throws only when its labels are no array. It opens no store and writes no file. Every time it computes
+// is in epoch milliseconds, and the record and journal lines it returns keep the host's own values.
 
 import { createHash } from 'node:crypto';
 import { closeSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
@@ -50,6 +52,11 @@ const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const fault = (file, field, line, reason) => ({ file, field, line, reason });
 const slashed = (path) => String(path).replace(/\\/g, '/').replace(/\/+$/, '');
 const isAbsolutePath = (path) => /^([a-zA-Z]:)?\//.test(path);
+// A path the way the engines resolve it, absUnder of workflows/shared/paths.mjs, with `root` already slashed.
+const pathUnder = (root, path) => {
+  const named = slashed(path);
+  return root && !isAbsolutePath(named) ? `${root}/${named}` : named;
+};
 // The one value the lines that state one share, `mixed` for two or more, and null for none.
 const sharedValue = (values) => (values.size === 0 ? null : values.size === 1 ? [...values][0] : MIXED);
 
@@ -395,8 +402,7 @@ function tieOf(record) {
   if (!record) return null;
 
   if (isText(args?.stateDir)) {
-    const named = slashed(args.stateDir);
-    stateDir = root && !isAbsolutePath(named) ? `${root}/${named}` : named;
+    stateDir = pathUnder(root, args.stateDir);
   } else if (root && isText(args?.runId)) {
     stateDir = `${root}/runs/${args.runId}${suffix}`;
   } else if (launchDir) {
@@ -441,4 +447,183 @@ export function readRuntimeRun(entry) {
     startedAt: starts.length ? Math.min(...starts) : null,
     faults,
   };
+}
+
+// Real records hold labels that end in this, and no engine builds it.
+const USAGE_LIMIT_SUFFIX = ' (after usage limit)';
+const UNKNOWN_ROLE = 'unknown';
+const MAIN_UNIT = 'main';
+const DEVELOP_ROLE = 'develop';
+const UNIT_KINDS = Object.freeze({ block: 'block', pass: 'pass', auditUnit: 'audit-unit', main: 'main' });
+const SCOPES = Object.freeze({ launch: 'launch', unit: 'unit', round: 'round' });
+// How a form's unit resolves: through a develop plans row, as an audit unit and its lens, as an entire audit unit, or
+// as the main unit.
+const UNIT_TYPES = Object.freeze({ plansRow: 'plans-row', auditLens: 'audit-lens', audit: 'audit', main: 'main' });
+const AUDIT_ENGINE = 'audit';
+// The audit engine runs a missing `args.kind` as defects and refuses any kind but these two before an agent runs
+// (workflows/audit/src/entry.js).
+const ENHANCEMENTS_KIND = 'enhancements';
+
+// Each engine's label forms, tried in order. A form's role is its `role`, else its `role` group. A fixed `role` is
+// the role key the engine ran that label under, where the label's prefix differs from it.
+const DEFECTS_FORMS = [
+  { pattern: /^(?<role>review):(?<unit>.+)$/, unit: UNIT_TYPES.auditLens },
+  { pattern: /^(?<role>verify):(?<unit>.+)$/, unit: UNIT_TYPES.audit },
+];
+const ENHANCEMENTS_FORMS = [{ pattern: /^(?<role>find|verify):(?<part>.+)$/, unit: UNIT_TYPES.main }];
+const FORMS_BY_ENGINE = new Map([
+  ['develop-cycle', [
+    { pattern: /^(?<role>develop|quality|acceptance) (?<unit>\S+) r(?<round>\d+)$/, unit: UNIT_TYPES.plansRow },
+    { pattern: /^develop-closing (?<unit>\S+)$/, role: DEVELOP_ROLE, unit: UNIT_TYPES.plansRow, closing: true },
+    { pattern: /^park:(?<unit>\S+)$/, role: 'park', unit: UNIT_TYPES.plansRow },
+    { pattern: /^final-sweep$/, role: 'sweep', unit: null },
+  ]],
+  ['refine-cycle', [
+    { pattern: /^plan-critic r(?<round>\d+)$/, role: 'critic', unit: UNIT_TYPES.main },
+    { pattern: /^plan-editor r(?<round>\d+)$/, role: 'editor', unit: UNIT_TYPES.main },
+  ]],
+  // The names of the audit engine's defects and enhancements kinds in earlier versions, which real records hold.
+  // The engine named review built `review:<unit> p<n>` for a run of several review passes.
+  ['review', [{ pattern: /^(?<role>review):(?<unit>.+) (?<part>p\d+)$/, unit: UNIT_TYPES.audit }, ...DEFECTS_FORMS]],
+  ['enhance-cycle', ENHANCEMENTS_FORMS],
+  ['decide-cycle', [
+    { pattern: /^investigate i(?<round>\d+)$/, role: 'investigate', unit: UNIT_TYPES.main },
+    { pattern: /^(?<role>decide|review)$/, unit: UNIT_TYPES.main },
+    // Forms that only earlier decide versions built, which real records hold.
+    { pattern: /^(?<role>analyst|research):(?<part>.+)$/, unit: UNIT_TYPES.main },
+    { pattern: /^(?<role>decide|review|check) r(?<round>\d+)$/, unit: UNIT_TYPES.main },
+    { pattern: /^check-setup r(?<round>\d+)$/, role: 'check', unit: UNIT_TYPES.main },
+    { pattern: /^(?<role>review|check) r(?<round>\d+) (?<part>.+)$/, unit: UNIT_TYPES.main },
+    { pattern: /^research-issue r(?<round>\d+) (?<part>.+)$/, role: 'research', unit: UNIT_TYPES.main },
+  ]],
+  ['brainstorm-cycle', [{ pattern: /^(?<role>generate):(?<part>.+)$/, unit: UNIT_TYPES.main }]],
+  ['investigate-cycle', [
+    { pattern: /^criteria-critic$/, role: 'criteria', unit: UNIT_TYPES.main },
+    { pattern: /^(?<role>investigate|critique) r(?<round>\d+)$/, unit: UNIT_TYPES.main },
+  ]],
+  ['docs-cycle', [
+    { pattern: /^(?<role>gather|curate):r(?<round>\d+)$/, unit: UNIT_TYPES.main },
+    { pattern: /^(?<role>gather|scrub):(?<part>.+)$/, unit: UNIT_TYPES.main },
+  ]],
+]);
+
+/** The label forms of an engine name, none for a name this module does not know. */
+function formsOf(workflowName, args) {
+  if (workflowName !== AUDIT_ENGINE) return FORMS_BY_ENGINE.get(workflowName) ?? [];
+  return args?.kind === ENHANCEMENTS_KIND ? ENHANCEMENTS_FORMS : DEFECTS_FORMS;
+}
+
+/** A label no form parses: the role before the first space or colon and the rest as the part. */
+function unparsedLabel(text) {
+  const at = text.search(/[ :]/);
+  const role = (at < 0 ? text : text.slice(0, at)) || UNKNOWN_ROLE;
+  return { role, unit: null, round: null, part: at < 0 ? '' : text.slice(at + 1), closing: false };
+}
+
+/** A label as { role, unit: { type, text } or null, round, part, closing }, before its unit is resolved. */
+function parseLabel(label, forms) {
+  const raw = typeof label === 'string' ? label : '';
+  const text = raw.endsWith(USAGE_LIMIT_SUFFIX) ? raw.slice(0, -USAGE_LIMIT_SUFFIX.length) : raw;
+  for (const form of forms) {
+    const match = form.pattern.exec(text);
+    if (!match) continue;
+    const groups = match.groups ?? {};
+    return {
+      role: form.role ?? groups.role,
+      unit: form.unit ? { type: form.unit, text: groups.unit ?? null } : null,
+      round: groups.round === undefined ? null : Number(groups.round),
+      part: groups.part ?? '',
+      closing: form.closing === true,
+    };
+  }
+  return unparsedLabel(text);
+}
+
+/**
+ * The round of each develop unit that has a closing pass: one past the highest round a `develop <unit> r<n>` label
+ * names, since the closing label states none.
+ */
+function closingRoundsOf(parsed) {
+  const highest = new Map();
+  const closing = new Map();
+  for (const { role, unit, round, closing: isClosingLabel } of parsed) {
+    if (unit?.type !== UNIT_TYPES.plansRow || role !== DEVELOP_ROLE) continue;
+    if (isClosingLabel) closing.set(unit.text, null);
+    else highest.set(unit.text, Math.max(highest.get(unit.text) ?? 0, round));
+  }
+  for (const key of closing.keys()) closing.set(key, (highest.get(key) ?? 0) + 1);
+  return closing;
+}
+
+/** A member block of a develop unit as { id, planPath }, its plan path resolved under the run's root. */
+const blockOf = (row, root) => ({ id: firstText(row.id), planPath: isText(row.planPath) ? pathUnder(root, row.planPath) : null });
+
+/** The develop unit a plans row id names: a pass with its member blocks, or one block. */
+function developUnitOf(key, plansById, root) {
+  const row = plansById.get(key);
+  if (!row) return { unitKey: key, unitKind: UNIT_KINDS.block, blocks: [] };
+  if (Array.isArray(row.blocks)) {
+    return { unitKey: key, unitKind: UNIT_KINDS.pass, blocks: row.blocks.filter(isObject).map((block) => blockOf(block, root)) };
+  }
+  return { unitKey: key, unitKind: UNIT_KINDS.block, blocks: [blockOf(row, root)] };
+}
+
+/**
+ * The audit unit a `review:` text names, and the lens after it. A unit id may hold `/`, so the longest unit id of the
+ * args that the text starts with wins, and with none the unit ends at the last `/`.
+ */
+function auditUnitOf(text, unitIds) {
+  const matched = unitIds.filter((id) => text === id || text.startsWith(`${id}/`))
+    .reduce((longest, id) => (longest === null || id.length > longest.length ? id : longest), null);
+  const slash = text.lastIndexOf('/');
+  if (matched !== null) return { unitKey: matched, part: text.slice(matched.length + 1) };
+  if (slash > 0) return { unitKey: text.slice(0, slash), part: text.slice(slash + 1) };
+  return { unitKey: text, part: '' };
+}
+
+/** A parsed label as a call, its unit resolved through the run's args. */
+function callOf(parsed, plansById, unitIds, closingRounds, root) {
+  const { role, unit } = parsed;
+  let resolved = { unitKey: null, unitKind: null, blocks: [] };
+  let part = parsed.part;
+  let round = parsed.round;
+  let isClosing = false;
+
+  if (unit?.type === UNIT_TYPES.plansRow) {
+    resolved = developUnitOf(unit.text, plansById, root);
+    const closingRound = closingRounds.get(unit.text);
+    if (parsed.closing) round = closingRound;
+    isClosing = closingRound !== undefined && round === closingRound;
+  } else if (unit?.type === UNIT_TYPES.auditLens) {
+    const { unitKey, part: lens } = auditUnitOf(unit.text, unitIds);
+    resolved = { unitKey, unitKind: UNIT_KINDS.auditUnit, blocks: [] };
+    part = lens;
+  } else if (unit?.type === UNIT_TYPES.audit) {
+    resolved = { unitKey: unit.text, unitKind: UNIT_KINDS.auditUnit, blocks: [] };
+  } else if (unit?.type === UNIT_TYPES.main) {
+    resolved = { unitKey: MAIN_UNIT, unitKind: UNIT_KINDS.main, blocks: [] };
+  }
+
+  const scope = round !== null ? SCOPES.round : resolved.unitKey !== null ? SCOPES.unit : SCOPES.launch;
+  return { role, unitKey: resolved.unitKey, unitKind: resolved.unitKind, round, isClosing, part, scope, blocks: resolved.blocks };
+}
+
+/**
+ * The logical call each label of one runtime run names, in order, from the record's engine name and args. A develop
+ * unit resolves through `args.plans`, each block's plan path under `args.root`, and an audit unit through
+ * `args.units`. A label no form of its engine parses is a call at launch scope with its role and the rest of the
+ * label as its part.
+ */
+export function callsOfLabels(workflowName, args, labels) {
+  if (!Array.isArray(labels)) throw new TypeError(`callsOfLabels needs an array of labels, got ${typeof labels}`);
+  const runArgs = isObject(args) ? args : {};
+  const root = isText(runArgs.root) ? slashed(runArgs.root) : null;
+  const rows = Array.isArray(runArgs.plans) ? runArgs.plans.filter((row) => isObject(row) && isText(row.id)) : [];
+  const plansById = new Map(rows.map((row) => [row.id, row]));
+  const unitIds = Array.isArray(runArgs.units) ? runArgs.units.filter((u) => isObject(u) && isText(u.id)).map((u) => u.id) : [];
+  const forms = formsOf(workflowName, runArgs);
+
+  const parsed = labels.map((label) => parseLabel(label, forms));
+  const closingRounds = closingRoundsOf(parsed);
+  return parsed.map((p) => callOf(p, plansById, unitIds, closingRounds, root));
 }
