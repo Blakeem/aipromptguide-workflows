@@ -39,6 +39,9 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **The state store module, on the `dev` branch.** `tools/store-db.mjs` creates and opens one SQLite file
   per state root from `tools/store-schema.sql`, and runs every write in one transaction. No engine or tool
   uses the store yet. It needs Node 22.16 or a later Node 22, or Node 24 or later.
+- **The state store's admin command, on the `dev` branch.** `tools/store-admin.mjs` creates the store,
+  checks it, backs it up, restores a backup, and dumps and loads it as JSON Lines. An operator runs it, and
+  its row in `tools/CLAUDE.md` lists the verbs and exit codes.
 
 ### 2026-12-01
 
