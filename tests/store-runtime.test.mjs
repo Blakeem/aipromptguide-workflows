@@ -165,6 +165,27 @@ section('a missing run record: the run with record null, its journal and its exe
   eq(json([goneRun.record, goneRun.faults]), json([null, []]), 'a record path that no longer exists gives record null and no fault');
 }
 
+section('readRuntimeRecord reads the record file alone, and readRuntimeRun builds on its result');
+{
+  const config = configFolder();
+  const path = writeRecord(config, 'wf_h', record('wf_h', { workflowProgress: [agentEntry(1, 'a1')] }));
+  const folder = makeRunFolder(config, 'wf_h');
+  writeLines(join(folder, 'journal.jsonl'), ['not json']);
+  writeLines(join(folder, 'agent-a1.jsonl'), ['not json']);
+  const entry = runtime.findRuntimeRuns(config).find((e) => e.id === 'wf_h');
+  // Read through the namespace, so a tree without the export fails these assertions and not the entire file.
+  const head = typeof runtime.readRuntimeRecord === 'function' ? runtime.readRuntimeRecord(entry) : null;
+  eq(json(head && [head.recordSha256, head.tie, head.faults, 'journal' in head, 'executions' in head]),
+    json([createHash('sha256').update(readFileSync(path)).digest('hex'), { root: 'E:/state', stateDir: 'E:/state/runs/run-a', launchDir: null }, [], false, false]),
+    'readRuntimeRecord gives the hash and tie of the record and no fault for a run whose journal and transcript are no JSON, since it reads no file of the run folder');
+  writeFileSync(path, json(record('wf_h', { args: {} })));
+  const run = head === null ? null : runtime.readRuntimeRun(entry, head);
+  eq(json(run && [run.record.args.runId, run.tie?.root, run.recordSha256 === head.recordSha256]), json(['run-a', 'E:/state', true]),
+    'readRuntimeRun takes the record, hash and tie of the result it is given and does not read the record file again');
+  ok(Boolean(run?.faults.some((f) => f.file === join(folder, 'journal.jsonl'))), '...and adds the faults of the run folder');
+  eq(head?.faults.length, 0, '...and leaves the faults of the result it is given as they were');
+}
+
 section('a run record that holds no JSON object is a fault that names the record file');
 {
   for (const [name, text] of [['not JSON', '{ "runId": '], ['a JSON array', '[1, 2]']]) {

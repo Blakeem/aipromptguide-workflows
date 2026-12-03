@@ -267,7 +267,9 @@ function parseStore(text, path) {
   return store;
 }
 
-function readStore(path) {
+/** The settings store at `path`, or {} when no file is there. Throws an Error naming `path` when the file cannot be
+ *  read or holds no store. */
+export function readStore(path) {
   let text = null;
   try {
     text = readFileSync(path, 'utf8');

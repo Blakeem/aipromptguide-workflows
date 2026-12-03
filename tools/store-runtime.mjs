@@ -1,15 +1,20 @@
 // tools/store-runtime.mjs: reads the records Claude Code keeps of one Workflow run into plain values for the store.
 //
-//   import { callsOfLabels, findRuntimeRuns, readRuntimeRun } from './store-runtime.mjs'
+//   import { callsOfLabels, findRuntimeRuns, readRuntimeRecord, readRuntimeRun } from './store-runtime.mjs'
 //   findRuntimeRuns(configDir) -> [{ id, sessionId, projectFolder, recordPath, runFolder }], one per runtime run
-//   readRuntimeRun(entry)      -> { ...entry, record, recordSha256, tie, journal, executions, wasResumed, startedAt,
+//   readRuntimeRecord(entry)   -> { ...entry, record, recordSha256, tie, faults }, from the record file alone
+//   readRuntimeRun(entry, readRuntimeRecord(entry))
+//                              -> { ...entry, record, recordSha256, tie, journal, executions, wasResumed, startedAt,
 //                                   faults }
 //   callsOfLabels(record.workflowName, record.args, executions.map((e) => e.label))
 //                              -> [{ role, unitKey, unitKind, round, isClosing, part, scope, blocks }], one per label
+//   isObject, isText, slashed  the value checks and the forward-slash path form, which store-admin.mjs shares
+//   SCOPES, USAGE_SOURCES      the values of a call's scope and of an execution's usage source
 //
 // It knows the host's file formats of a Workflow run, apart from what plan-edit.mjs reads of the run record. They are
-// internal to Claude Code, so it checks each shape it reads. readRuntimeRun returns a fault of a host file as
-// { file, field, line, reason } and never throws for one. findRuntimeRuns throws for a folder it cannot list.
+// internal to Claude Code, so it checks each shape it reads. readRuntimeRecord and readRuntimeRun return a fault of a
+// host file as { file, field, line, reason } and never throw for one. findRuntimeRuns throws for a folder it cannot
+// list.
 // callsOfLabels throws only when its labels are no array. It opens no store and writes no file. Every time it computes
 // is in epoch milliseconds, and the record and journal lines it returns keep the host's own values.
 
@@ -28,7 +33,7 @@ const REFINE_ENGINE = 'refine-cycle';
 const REFINE_SUFFIX = '-refine';
 const SYNTHETIC_MODEL = '<synthetic>';
 const MIXED = 'mixed';
-const USAGE_SOURCES = Object.freeze({ transcript: 'transcript', none: 'none' });
+export const USAGE_SOURCES = Object.freeze({ transcript: 'transcript', none: 'none' });
 // An agent id names files in the run folder, so one that could reach outside it is a fault.
 const SAFE_AGENT_ID = /^[A-Za-z0-9_-]+$/;
 const READ_CHUNK = 1 << 16;
@@ -39,18 +44,20 @@ const NO_SPEND = Object.freeze({
   thinkingTokens: null, webSearchRequests: null, webFetchRequests: null, turns: null, partialMessages: null,
 });
 
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isText = (value) => typeof value === 'string' && value !== '';
-const isCount = (value) => Number.isInteger(value) && value >= 0;
+export const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+export const isText = (value) => typeof value === 'string' && value !== '';
+// The store binds each count, time and index to a STRICT INTEGER column, which refuses a fraction and a number past
+// int64, so the reader takes safe integers only.
+const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
+const integerOrNull = (value) => (Number.isSafeInteger(value) ? value : null);
 const isAgentId = (value) => typeof value === 'string' && SAFE_AGENT_ID.test(value);
 // The host writes a failed line with an empty agentId for an agent it never started, which the record lists with
 // no agentId, so that line names no execution and is no fault.
 const isUnspawnedFailure = (line) => line.type === 'failed' && line.agentId === '';
-const numberOrNull = (value) => (Number.isFinite(value) ? value : null);
 const firstText = (...values) => values.find(isText) ?? null;
 const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const fault = (file, field, line, reason) => ({ file, field, line, reason });
-const slashed = (path) => String(path).replace(/\\/g, '/').replace(/\/+$/, '');
+export const slashed = (path) => String(path).replace(/\\/g, '/').replace(/\/+$/, '');
 const isAbsolutePath = (path) => /^([a-zA-Z]:)?\//.test(path);
 // A path the way the engines resolve it, absUnder of workflows/shared/paths.mjs, with `root` already slashed.
 const pathUnder = (root, path) => {
@@ -142,7 +149,7 @@ function recordShapeFaults(record) {
   const found = [];
   const seenAgents = new Set();
   const seenIndexes = new Set();
-  if (!Number.isFinite(record.startTime)) found.push(['startTime', MALFORMED]);
+  if (!Number.isSafeInteger(record.startTime)) found.push(['startTime', MALFORMED]);
   if (record.args !== undefined && record.args !== null && !isObject(record.args)) found.push(['args', MALFORMED]);
   if (!Array.isArray(record.workflowProgress)) return [...found, ['workflowProgress', MALFORMED]];
   record.workflowProgress.forEach((item, i) => {
@@ -152,7 +159,7 @@ function recordShapeFaults(record) {
       return;
     }
     if (item.type !== AGENT_ENTRY) return;
-    if (!Number.isInteger(item.index)) found.push([`${at}.index`, MALFORMED]);
+    if (!Number.isSafeInteger(item.index)) found.push([`${at}.index`, MALFORMED]);
     if (!isText(item.state)) found.push([`${at}.state`, MALFORMED]);
     if (isAgentId(item.agentId)) {
       if (seenAgents.has(item.agentId)) found.push([`${at}.agentId`, 'repeats the agent id of an earlier entry']);
@@ -321,8 +328,8 @@ function executionOf(slot, runFolder, faults) {
   const meta = files ? readMeta(`${files}.meta.json`, faults) : null;
   const transcript = files ? readTranscript(`${files}.jsonl`, faults) : null;
   const cached = entry.cached === true;
-  const recordStart = numberOrNull(entry.startedAt);
-  const recordDuration = numberOrNull(entry.durationMs);
+  const recordStart = integerOrNull(entry.startedAt);
+  const recordDuration = integerOrNull(entry.durationMs);
   // A resume rewrites the record and gives each cached entry the resume's time, so its transcript keeps the real one.
   const startedAt = cached ? transcript?.firstAt ?? null : recordStart;
   const endedAt = cached ? transcript?.lastAt ?? null
@@ -330,7 +337,7 @@ function executionOf(slot, runFolder, faults) {
 
   const execution = {
     agentId: slot.agentId,
-    index: numberOrNull(entry.index),
+    index: integerOrNull(entry.index),
     label: firstText(slot.started?.label, meta?.description, entry.label) ?? '',
     phase: firstText(slot.started?.phase, meta?.workflowPhase, entry.phaseTitle),
     modelRequested: firstText(meta?.model, entry.model),
@@ -341,11 +348,11 @@ function executionOf(slot, runFolder, faults) {
     state: slot.entry ? firstText(entry.state) : journalState(slot),
     cached,
     error: firstText(entry.error),
-    queuedAt: numberOrNull(entry.queuedAt),
+    queuedAt: integerOrNull(entry.queuedAt),
     startedAt,
     endedAt,
-    toolCalls: numberOrNull(entry.toolCalls),
-    contextTokens: numberOrNull(entry.tokens),
+    toolCalls: integerOrNull(entry.toolCalls),
+    contextTokens: integerOrNull(entry.tokens),
     usageSource: transcript ? USAGE_SOURCES.transcript : USAGE_SOURCES.none,
     ...(transcript ? transcript.spend : NO_SPEND),
     result: slot.ended?.type === 'result' ? slot.ended.result ?? null : null,
@@ -415,17 +422,29 @@ function tieOf(record) {
 }
 
 /**
- * One runtime run, from an entry of findRuntimeRuns, as plain values. `record` is null when the run has no readable
- * record object. `wasResumed` is true when a record entry is cached or a transcript starts before the record's
- * startTime, and `startedAt` is the older of the two, since a resume moves the record's startTime.
+ * The record of one runtime run, from an entry of findRuntimeRuns, with its SHA-256, its tie and the faults of the
+ * record file. It reads no file of the run folder, so a caller can skip a run before readRuntimeRun reads its
+ * transcripts.
  */
-export function readRuntimeRun(entry) {
+export function readRuntimeRecord(entry) {
   const faults = [];
   const { record, sha256 } = readRecord(entry.recordPath, faults);
+  return { ...entry, record, recordSha256: sha256, tie: tieOf(record), faults };
+}
+
+/**
+ * One runtime run, from an entry of findRuntimeRuns and the readRuntimeRecord of that entry, as plain values. `record`
+ * is null when the run has no readable record object. `wasResumed` is true when a record entry is cached or a
+ * transcript starts before the record's startTime, and `startedAt` is the older of the two, since a resume moves the
+ * record's startTime.
+ */
+export function readRuntimeRun(entry, head = readRuntimeRecord(entry)) {
+  const faults = [...head.faults];
+  const { record } = head;
   const journal = readJournal(entry.runFolder, faults);
   const executions = [];
   const transcriptStarts = [];
-  const recordStart = numberOrNull(record?.startTime);
+  const recordStart = integerOrNull(record?.startTime);
 
   for (const slot of slotsOf(record, journal)) {
     const { execution, transcriptStart } = executionOf(slot, entry.runFolder, faults);
@@ -437,10 +456,7 @@ export function readRuntimeRun(entry) {
     || (recordStart !== null && transcriptStarts.some((at) => at < recordStart));
 
   return {
-    ...entry,
-    record,
-    recordSha256: sha256,
-    tie: tieOf(record),
+    ...head,
     journal,
     executions,
     wasResumed,
@@ -455,7 +471,7 @@ const UNKNOWN_ROLE = 'unknown';
 const MAIN_UNIT = 'main';
 const DEVELOP_ROLE = 'develop';
 const UNIT_KINDS = Object.freeze({ block: 'block', pass: 'pass', auditUnit: 'audit-unit', main: 'main' });
-const SCOPES = Object.freeze({ launch: 'launch', unit: 'unit', round: 'round' });
+export const SCOPES = Object.freeze({ launch: 'launch', unit: 'unit', round: 'round' });
 // How a form's unit resolves: through a develop plans row, as an audit unit and its lens, as an entire audit unit, or
 // as the main unit.
 const UNIT_TYPES = Object.freeze({ plansRow: 'plans-row', auditLens: 'audit-lens', audit: 'audit', main: 'main' });
@@ -528,10 +544,13 @@ function parseLabel(label, forms) {
     const match = form.pattern.exec(text);
     if (!match) continue;
     const groups = match.groups ?? {};
+    const round = groups.round === undefined ? null : Number(groups.round);
+    // The store's round.n is a STRICT INTEGER column, so a form whose round is no safe integer does not parse the label.
+    if (round !== null && !Number.isSafeInteger(round)) continue;
     return {
       role: form.role ?? groups.role,
       unit: form.unit ? { type: form.unit, text: groups.unit ?? null } : null,
-      round: groups.round === undefined ? null : Number(groups.round),
+      round,
       part: groups.part ?? '',
       closing: form.closing === true,
     };

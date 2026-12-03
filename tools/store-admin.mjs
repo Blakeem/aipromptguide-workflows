@@ -1,9 +1,9 @@
 // tools/store-admin.mjs: the operator's command for the care of the state store <root>/aipg-store.db. It creates the
-// store, checks it, backs it up, restores a backup, dumps the store to JSON Lines and loads a dump into a new store, and
-// applies the migrations the store lacks.
+// store, checks it, backs it up, restores a backup, dumps the store to JSON Lines and loads a dump into a new store,
+// applies the migrations the store lacks, and ingests the runtime runs of its root that store-runtime.mjs reads.
 //
 //   node tools/store-admin.mjs <verb> ... --root <root>     the verbs and exit codes are in USAGE below
-//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore } from './store-admin.mjs'
+//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore } from './store-admin.mjs'
 //
 // An operator runs it and no agent does. Every write of the store goes through store-db.mjs, and every removal of a
 // file the operator owns goes through trash.mjs. An expected failure throws a StoreError, a TrashError or an Error
@@ -15,21 +15,26 @@ import {
   chmodSync, closeSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync,
   readdirSync, realpathSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { STORE_FILE as PROJECTS_FILE, projectName, readStore as readProjects, savedKey } from './project-settings.mjs';
 import {
   STORE_ERRORS, STORE_SCHEMA, StoreError, applyMigration, appliedMigrations, asBusyError, brokenForeignKeys,
   createStore, migrateCloses, migrationDifferences, migrationLabel, migrationRefusal, openStore, placeNewStore,
   prepareStoreCopy, quickCheck, quoteName, refuseBrokenForeignKeys, refuseOpenLaunches, removeOwnTempFiles,
-  requireSameMigrations, sideFiles, storeMigrationDifferences, validateSchema, withWrite,
+  requireSameMigrations, sideFiles, storeBody, storeMigrationDifferences, validateSchema, withWrite,
 } from './store-db.mjs';
-import { trash } from './trash.mjs';
+import {
+  callsOfLabels, findRuntimeRuns, isObject, isText, readRuntimeRecord, readRuntimeRun, SCOPES, slashed, USAGE_SOURCES,
+} from './store-runtime.mjs';
+import { foldsCase, trash } from './trash.mjs';
 
 export const STORE_FILE = 'aipg-store.db';
 export const BACKUP_FOLDER = 'store-backups';
 export const MANIFEST_FILE = 'manifest.json';
+export const IMPORT_MAP_FILE = 'import-map.json';
 export const DAILY_KEEP = 7;
 export const DAILY_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const EXIT = Object.freeze({ ok: 0, failed: 1, problems: 2, busy: 3 });
@@ -37,7 +42,7 @@ const BACKUP_NAME_RE = /^aipg-store-(daily|manual|migrate)-(\d{4})(\d{2})(\d{2})
 // Dump writes and load reads a table file in chunks of about this many characters or bytes, so a table is never one
 // string, which Node caps at about 512 MiB.
 const TABLE_CHUNK_SIZE = 1 << 20;
-const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0 });
+const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0 });
 
 export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
@@ -53,12 +58,25 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         and apply each one it lacks. A rebuild refuses while a reserved launch has no
                                         workflow run or a newest one that has not ended, unless --dead names that
                                         launch
+  ingest --root <root> [--config-dir <dir>] [--map <file>]
+                                        load each runtime run whose record names <root> from Claude Code's records
+                                        under <dir>, by default $CLAUDE_CONFIG_DIR or else ~/.claude. A folder that
+                                        --config-dir or $CLAUDE_CONFIG_DIR names must exist. --map names the project
+                                        map, by default <root>/${IMPORT_MAP_FILE}. The map is the JSON object
+                                        {"runs": {text: project key}, "repos": {text: project key}}. A text of runs
+                                        matches the run key, which is the name of the run's state folder, a text of
+                                        repos matches the repo path, and a text that ends in * matches as a prefix.
+                                        A run the store holds keeps its project. Print one line per run of <root>
+                                        that has a fault or whose project no rule resolves, and the count of each
+                                        state of a run. A record that cannot be read or parsed counts as no root named
   --help                                print this text
+An operator runs store-admin, and no agent does.
 Every verb but migrate and restore refuses a store whose applied migrations differ from this tool's own. migrate
 takes one only when each migration that differs is one it lacks above its schema number, and restore takes any.
 exit: ${EXIT.ok} done, ${EXIT.failed} refused or failed, ${EXIT.problems} check found problems, ${EXIT.busy} the store was busy, so run the same command again`;
 
 const isFile = (file) => existsSync(file) && statSync(file).isFile();
+const isFolder = (folder) => existsSync(folder) && statSync(folder).isDirectory();
 function sameFile(a, b) {
   const [statA, statB] = [statSync(a, { bigint: true }), statSync(b, { bigint: true })];
   return statA.dev === statB.dev && statA.ino === statB.ino;
@@ -608,17 +626,423 @@ export function migrateStore(root, { dead = [], schema = STORE_SCHEMA, now = Dat
   return result;
 }
 
+// ---- ingest
+
+// Raised whenever the rows that ingest derives from the same host files change, so each row names the loader that made it.
+export const INGEST_VERSION = 'ingest-1';
+export const INGEST_STATES = Object.freeze({
+  noRecord: 'no record', noRoot: 'no root named', otherRoot: 'other root', fault: 'fault', noProject: 'no project',
+  written: 'written', unchanged: 'unchanged', updated: 'updated', faultRecorded: 'fault recorded',
+});
+const MAP_SECTIONS = ['runs', 'repos'];
+const MAP_PREFIX_MARK = '*';
+const LAUNCH_FOLDER_RE = /\/launch-(\d+)$/;
+const RECORD_KIND = 'run-record';
+const JOURNAL_KIND = 'journal';
+const FOLDS_CASE = foldsCase(process.platform);
+// The columns an update keeps where a later read gives null, such as the start of a cached execution whose transcript
+// is gone.
+const KEPT_EXECUTION_COLUMNS = [
+  'progress_index', 'phase', 'model_requested', 'error', 'queued_at', 'started_at', 'ended_at', 'tool_calls',
+  'context_tokens', 'return_json',
+];
+// The columns a transcript gives, kept only when the later read has no transcript, since a null that a transcript
+// gives is unknown, such as a thinking sum over a message that lacks its count.
+const TRANSCRIPT_COLUMNS = [
+  'model_resolved', 'effort', 'speed', 'service_tier', 'input_tokens', 'output_tokens', 'cache_read_tokens',
+  'cache_write_5m_tokens', 'cache_write_1h_tokens', 'thinking_tokens', 'web_search_requests', 'web_fetch_requests',
+  'turns', 'partial_messages',
+];
+
+const folded = (text) => (FOLDS_CASE ? text.toLowerCase() : text);
+const lastSegment = (text) => text.slice(text.lastIndexOf('/') + 1);
+// A key of projects.json as repoKey of tools/project-settings.mjs forms it, so a map value names the same project row.
+const keyForm = (key) => key.replace(/\\/g, '/').replace(/([^/:])\/+$/, '$1');
+const jsonOrNull = (value) => (value === undefined || value === null ? null : JSON.stringify(value));
+
+/** The host config folder, as tools/plan-edit.mjs finds it for its run records. */
+export const defaultConfigDir = () => process.env.CLAUDE_CONFIG_DIR || path.join(homedir(), '.claude');
+
+/**
+ * The project map at `file` as { runs, repos }, each a list of [text, project key]. A missing file is an empty map
+ * unless the operator named it.
+ */
+export function readImportMap(file, { named = false } = {}) {
+  const shape = 'It must be a JSON object whose "runs" and "repos" are each an object from a text to a project key.';
+  let data = null;
+  let text = null;
+
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT' && !named) return { runs: [], repos: [] };
+    throw new StoreError(STORE_ERRORS.badInput, `The import map ${file} cannot be read: ${err.message}`, { cause: err });
+  }
+  try {
+    data = JSON.parse(text);
+  } catch (err) {
+    throw new StoreError(STORE_ERRORS.badInput, `The import map ${file} is no JSON: ${err.message}`, { cause: err });
+  }
+  const isMap = isObject(data) && Object.keys(data).every((key) => MAP_SECTIONS.includes(key))
+    && MAP_SECTIONS.every((key) => data[key] === undefined
+      || (isObject(data[key]) && Object.values(data[key]).every(isText)));
+  if (!isMap) throw new StoreError(STORE_ERRORS.badInput, `The import map ${file} holds another shape. ${shape}`);
+  return { runs: Object.entries(data.runs ?? {}), repos: Object.entries(data.repos ?? {}) };
+}
+
+/**
+ * The project key of the map text that `text` matches with the longest stem, or null, with forward slashes and no
+ * trailing slash but a root's. A text that ends in `*` matches as a prefix, its stem is the text without the `*`, and
+ * an exact text wins over a prefix text of the same stem.
+ */
+function mapMatch(entries, text) {
+  const target = folded(slashed(text));
+  let best = null;
+
+  for (const [pattern, key] of entries) {
+    const isPrefix = pattern.endsWith(MAP_PREFIX_MARK);
+    // A prefix stem keeps its trailing slash, so `E:/app/*` matches below E:/app and not E:/app-tools.
+    const stemText = isPrefix ? pattern.slice(0, -MAP_PREFIX_MARK.length).replace(/\\/g, '/') : slashed(pattern);
+    const stem = folded(stemText);
+    const matches = isPrefix ? target.startsWith(stem) : target === stem;
+    const beatsBest = best === null || stem.length > best.stem.length || (stem.length === best.stem.length && best.isPrefix && !isPrefix);
+    if (matches && beatsBest) best = { stem, isPrefix, key };
+  }
+  return best === null ? null : keyForm(best.key);
+}
+
+/**
+ * The project key of a run, or null: the map's for its run key or repo path, else the key whose folder name is the
+ * last folder of `args.backlogDir`, else the longest key that `args.target.repo` is or lies below, else the key whose
+ * folder name is the folder that holds that repo path, as a work tree of tools/wt.mjs. A key that `projects` holds
+ * in another case on a platform that folds case takes the spelling of `projects`.
+ */
+export function runProject(runKey, args, projects, map) {
+  const keys = Object.keys(projects);
+  const repo = isText(args?.target?.repo) ? slashed(args.target.repo) : null;
+  const backlogDir = isText(args?.backlogDir) ? slashed(args.backlogDir) : null;
+  const keyNamed = (name) => keys.find((key) => folded(projectName(key, FOLDS_CASE)) === folded(name)) ?? null;
+  const keyAbove = (repoPath) => keys.filter((key) => {
+    const keyPath = folded(slashed(key));
+    return folded(repoPath) === keyPath || folded(repoPath).startsWith(`${keyPath}/`);
+  }).reduce((longest, key) => (longest === null || key.length > longest.length ? key : longest), null);
+
+  const mapped = mapMatch(map.runs, runKey) ?? (repo === null ? null : mapMatch(map.repos, repo));
+  if (mapped !== null) return savedKey(projects, mapped, FOLDS_CASE) ?? mapped;
+  return (backlogDir === null ? null : keyNamed(lastSegment(backlogDir)))
+    ?? (repo === null ? null : keyAbove(repo) ?? keyNamed(lastSegment(repo.slice(0, repo.lastIndexOf('/')))));
+}
+
+/**
+ * The state of a run that ingest skips before it reads the run folder and the store, from the readRuntimeRecord of the
+ * run: no record, no root named or another root.
+ */
+function skippedState(head, rootPath) {
+  if (head.record === null && head.faults.length === 0) return INGEST_STATES.noRecord;
+  if (head.tie === null) return INGEST_STATES.noRoot;
+  if (head.tie.root === null || folded(head.tie.root) !== folded(rootPath)) return INGEST_STATES.otherRoot;
+  return null;
+}
+
+/** The first fault of a run as one line, and how many more it has. */
+function faultLine(faults) {
+  const [first] = faults;
+  const place = [first.file, first.field, first.line === null ? null : `line ${first.line}`].filter((part) => part !== null).join(' ');
+  return `${place}: ${first.reason}${faults.length > 1 ? ` (and ${faults.length - 1} more)` : ''}`;
+}
+
+/**
+ * Every value of one runtime run that ingest writes, computed before its transaction opens. `projectKey` is null when
+ * no rule resolves the run's project, and its job's `project` is then null.
+ */
+function runJob(run, runKey, projectKey, projects) {
+  const { record } = run;
+  const args = isObject(record.args) ? record.args : null;
+  const result = isObject(record.result) ? record.result : null;
+  const launchMatch = run.tie.launchDir === null ? null : LAUNCH_FOLDER_RE.exec(run.tie.launchDir);
+  const launchN = launchMatch ? Number(launchMatch[1]) : 0;
+  const savedProject = projectKey === null ? null : savedKey(projects, projectKey, FOLDS_CASE);
+  return {
+    wfId: run.id,
+    project: projectKey === null ? null
+      : { key: projectKey, name: projectName(projectKey, FOLDS_CASE), settings: savedProject === null ? {} : projects[savedProject] },
+    runKey,
+    runIdArg: isText(args?.runId) ? args.runId : runKey,
+    // launch.n is a STRICT INTEGER column, which refuses a number past int64, so a launch folder with such a number
+    // counts as none.
+    launchN: Number.isSafeInteger(launchN) ? launchN : 0,
+    workflowRun: {
+      session_id: run.sessionId,
+      engine: record.workflowName,
+      target_repo: isText(args?.target?.repo) ? args.target.repo : null,
+      was_resumed: run.wasResumed ? 1 : 0,
+      change_policy: isText(args?.changePolicy) ? args.changePolicy : null,
+      args_json: jsonOrNull(record.args),
+      status: record.status,
+      outcome: isText(result?.status) ? result.status : null,
+      halt_reason: isText(result?.haltReason) ? result.haltReason : null,
+      started_at: run.startedAt,
+      ended_at: Date.parse(record.timestamp),
+      result_json: jsonOrNull(record.result),
+      record_sha256: run.recordSha256,
+    },
+    recordText: JSON.stringify(record),
+    journalText: run.journal.length === 0 ? null : `${run.journal.map((line) => JSON.stringify(line)).join('\n')}\n`,
+    args: record.args,
+    executions: run.executions,
+  };
+}
+
+/** The `idColumn` of the row that `select` finds, else of the row that `insert` adds. */
+function idOf(db, idColumn, [select, ...selectArgs], [insert, ...insertArgs]) {
+  const found = db.prepare(select).get(...selectArgs);
+  return (found ?? db.prepare(`${insert} RETURNING ${idColumn}`).get(...insertArgs))[idColumn];
+}
+
+/** The current document of `kind` for the workflow run, a new version of it when its text changed. */
+function writeDocument(db, { projectId, launchId, wfId, now }, kind, format, text, previousId) {
+  if (text === null) return previousId;
+  const body = storeBody(db, text);
+  const previous = previousId === null ? null : db.prepare('SELECT document_id, body_id FROM document WHERE document_id = ?').get(previousId);
+  if (previous?.body_id === body.body_id) return previousId;
+  if (previous) db.prepare('UPDATE document SET is_current = 0 WHERE document_id = ?').run(previousId);
+  return db.prepare(`INSERT INTO document(project_id, launch_id, part, kind, seq, format, body_id, replaces_document_id,
+      is_current, scope_case, created_at) VALUES (?, ?, ?, ?, 0, ?, ?, ?, 1, ?, ?) RETURNING document_id`)
+    .get(projectId, launchId, wfId, kind, format, body.body_id, previousId, SCOPES.launch, now).document_id;
+}
+
+/** The unit of a call in the launch, with a unit_block row for each member block the store holds in the run's project. */
+function unitIdOf(db, { launchId, projectId, now }, call) {
+  const unitId = idOf(db, 'unit_id', ['SELECT unit_id FROM unit WHERE launch_id = ? AND key = ?', launchId, call.unitKey],
+    ['INSERT INTO unit(launch_id, key, kind, created_at) VALUES (?, ?, ?, ?)', launchId, call.unitKey, call.unitKind, now]);
+  for (const block of call.blocks) {
+    const held = db.prepare(`SELECT b.block_id FROM block b JOIN plan p ON p.plan_id = b.plan_id
+      WHERE p.project_id = ? AND p.working_path = ? AND b.key = ?`).get(projectId, block.planPath, block.id);
+    if (held) db.prepare('INSERT OR IGNORE INTO unit_block(unit_id, block_id) VALUES (?, ?)').run(unitId, held.block_id);
+  }
+  return unitId;
+}
+
+/** The agent call of a parsed label, with its unit and round, each added when the store lacks it. */
+function callIdOf(db, place, call, unitIds) {
+  const unitKey = call.unitKey;
+  let unitId = null;
+  let roundId = null;
+  if (unitKey !== null) {
+    if (!unitIds.has(unitKey)) unitIds.set(unitKey, unitIdOf(db, place, call));
+    unitId = unitIds.get(unitKey);
+  }
+  if (unitId !== null && call.round !== null) {
+    roundId = idOf(db, 'round_id', ['SELECT round_id FROM round WHERE unit_id = ? AND n = ?', unitId, call.round],
+      ['INSERT INTO round(unit_id, n, is_closing, created_at) VALUES (?, ?, ?, ?)', unitId, call.round, call.isClosing ? 1 : 0, place.now]);
+  }
+  return idOf(db, 'agent_call_id', [
+    'SELECT agent_call_id FROM agent_call WHERE launch_id = ? AND unit_id IS ? AND round_id IS ? AND role = ? AND part = ?',
+    place.launchId, unitId, roundId, call.role, call.part,
+  ], [
+    'INSERT INTO agent_call(launch_id, unit_id, round_id, role, part, scope_case, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    place.launchId, unitId, roundId, call.role, call.part, call.scope, place.now,
+  ]);
+}
+
+/** The agent_execution row of an execution of the reader, as column values. */
+function executionRow(execution) {
+  return {
+    runtime_agent_id: execution.agentId, progress_index: execution.index, label: execution.label, phase: execution.phase,
+    model_requested: execution.modelRequested, model_resolved: execution.modelResolved, effort: execution.effort,
+    speed: execution.speed, service_tier: execution.serviceTier, state: execution.state, is_cached: execution.cached ? 1 : 0,
+    error: execution.error, queued_at: execution.queuedAt, started_at: execution.startedAt, ended_at: execution.endedAt,
+    tool_calls: execution.toolCalls, context_tokens: execution.contextTokens, usage_source: execution.usageSource,
+    input_tokens: execution.inputTokens, output_tokens: execution.outputTokens, cache_read_tokens: execution.cacheReadTokens,
+    cache_write_5m_tokens: execution.cacheWrite5mTokens, cache_write_1h_tokens: execution.cacheWrite1hTokens,
+    thinking_tokens: execution.thinkingTokens, web_search_requests: execution.webSearchRequests,
+    web_fetch_requests: execution.webFetchRequests, turns: execution.turns, partial_messages: execution.partialMessages,
+    return_json: jsonOrNull(execution.result),
+  };
+}
+
+/** The agent_execution row of the workflow run that holds the execution's key, or undefined. */
+const heldExecution = (db, workflowRunId, execution) => (execution.agentId === null
+  ? db.prepare('SELECT * FROM agent_execution WHERE workflow_run_id = ? AND runtime_agent_id IS NULL AND progress_index = ?').get(workflowRunId, execution.index)
+  : db.prepare('SELECT * FROM agent_execution WHERE workflow_run_id = ? AND runtime_agent_id = ?').get(workflowRunId, execution.agentId));
+
+/**
+ * Adds an execution row, or updates `held`, the row of its key. An update keeps each value the store holds where the
+ * new read gives null, a value of a transcript only when the new read has none, and a usage_source of transcript, so an
+ * execution keeps its spend once its transcript is gone.
+ */
+function writeExecution(db, row, held, now) {
+  if (!held) {
+    const columns = [...Object.keys(row), 'created_at'];
+    db.prepare(`INSERT INTO agent_execution(${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).run(...Object.values(row), now);
+    return;
+  }
+  const keptColumns = row.usage_source === USAGE_SOURCES.transcript ? KEPT_EXECUTION_COLUMNS : [...KEPT_EXECUTION_COLUMNS, ...TRANSCRIPT_COLUMNS];
+  for (const column of keptColumns) row[column] ??= held[column];
+  if (held.usage_source === USAGE_SOURCES.transcript) row.usage_source = USAGE_SOURCES.transcript;
+  db.prepare(`UPDATE agent_execution SET ${Object.keys(row).map((column) => `${column} = ?`).join(', ')} WHERE agent_execution_id = ?`)
+    .run(...Object.values(row), held.agent_execution_id);
+}
+
+/** The workflow_run row of a runtime id that decides a run's state, or undefined. */
+const workflowRunOf = (db, wfId) => db.prepare(`SELECT workflow_run_id, launch_id, record_sha256, started_at,
+  raw_record_document_id, journal_document_id, ingest_fault FROM workflow_run WHERE wf_id = ?`).get(wfId);
+
+/** The place of a workflow run the store already holds: its launch and its run's project. */
+const heldPlace = (db, launchId) => ({
+  launchId,
+  projectId: db.prepare('SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE l.launch_id = ?').get(launchId).project_id,
+});
+
+/**
+ * The row of `table` whose key is `key`, or undefined. On a platform that folds case a key that differs only in case
+ * names the same folder, so it matches too.
+ */
+function rowOfKey(db, table, columns, key) {
+  const exact = db.prepare(`SELECT ${columns} FROM ${table} WHERE key = ?`).get(key);
+  if (exact || !FOLDS_CASE) return exact;
+  return db.prepare(`SELECT ${columns}, key FROM ${table}`).all().find((row) => folded(row.key) === folded(key));
+}
+
+/**
+ * Adds the run of a new workflow run with its project, and its launch, when the store lacks them, and returns its
+ * place. A run the store holds keeps its project, so the place is null only when the store lacks the run and the job
+ * has no project.
+ */
+function newPlace(db, job, now) {
+  const { project } = job;
+  const run = rowOfKey(db, 'run', 'run_id, project_id', job.runKey);
+  if (!run && project === null) return null;
+  const projectId = run?.project_id ?? rowOfKey(db, 'project', 'project_id', project.key)?.project_id
+    ?? db.prepare('INSERT INTO project(key, name, settings_json, created_at) VALUES (?, ?, ?, ?) RETURNING project_id')
+      .get(project.key, project.name, JSON.stringify(project.settings), now).project_id;
+  const runId = run?.run_id ?? db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (?, ?, ?, ?) RETURNING run_id')
+    .get(projectId, job.runKey, job.runIdArg, now).run_id;
+  const launchId = idOf(db, 'launch_id', ['SELECT launch_id FROM launch WHERE run_id = ? AND n = ?', runId, job.launchN],
+    ["INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, ?, ?, 'unreserved', ?)", runId, job.launchN, job.workflowRun.engine, now]);
+  return { projectId, launchId };
+}
+
+/** The earlier of two times, either of which may be null. */
+const earliest = (a, b) => (a === null ? b : b === null ? a : Math.min(a, b));
+
+/**
+ * Writes one runtime run inside the transaction that read `existing`, its workflow_run row or undefined, and returns
+ * its state of INGEST_STATES. `job` is null for a run with a fault, whose `fault` line goes on its row when it has one.
+ * A row whose ingest_fault is set is updated even with an unchanged record hash, since the fault may lie in a
+ * transcript, the journal or a meta file, which the record hash does not cover. A job with no project is `no project`
+ * only when the store holds neither its workflow run nor its run.
+ */
+function writeRun(db, existing, { wfId, fault, job }, now) {
+  if (fault !== null) {
+    if (!existing) return INGEST_STATES.fault;
+    db.prepare('UPDATE workflow_run SET ingest_fault = ? WHERE workflow_run_id = ?').run(fault, existing.workflow_run_id);
+    return INGEST_STATES.faultRecorded;
+  }
+  if (existing && existing.record_sha256 === job.workflowRun.record_sha256 && existing.ingest_fault === null) {
+    return INGEST_STATES.unchanged;
+  }
+
+  const place = existing ? heldPlace(db, existing.launch_id) : newPlace(db, job, now);
+  if (place === null) return INGEST_STATES.noProject;
+  const docPlace = { ...place, wfId, now };
+  const row = {
+    ...job.workflowRun,
+    // A resume moves the record's start time, so the earliest time any ingest saw stays.
+    started_at: earliest(existing?.started_at ?? null, job.workflowRun.started_at),
+    raw_record_document_id: writeDocument(db, docPlace, RECORD_KIND, 'json', job.recordText, existing?.raw_record_document_id ?? null),
+    journal_document_id: writeDocument(db, docPlace, JOURNAL_KIND, 'jsonl', job.journalText, existing?.journal_document_id ?? null),
+    ingested_at: now, ingest_version: INGEST_VERSION, ingest_fault: null,
+  };
+  let workflowRunId = existing?.workflow_run_id ?? null;
+  if (existing) {
+    db.prepare(`UPDATE workflow_run SET ${Object.keys(row).map((column) => `${column} = ?`).join(', ')} WHERE workflow_run_id = ?`)
+      .run(...Object.values(row), workflowRunId);
+  } else {
+    const columns = ['launch_id', 'wf_id', ...Object.keys(row), 'created_at'];
+    workflowRunId = db.prepare(`INSERT INTO workflow_run(${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')}) RETURNING workflow_run_id`)
+      .get(place.launchId, wfId, ...Object.values(row), now).workflow_run_id;
+  }
+  // An empty label keeps the stored one, and the calls are parsed from the labels as kept, so the row keeps its call.
+  const held = job.executions.map((execution) => heldExecution(db, workflowRunId, execution));
+  const labels = job.executions.map((execution, i) => (execution.label === '' ? held[i]?.label ?? '' : execution.label));
+  const calls = callsOfLabels(job.workflowRun.engine, job.args, labels);
+  const unitIds = new Map();
+  job.executions.forEach((execution, i) => {
+    const callId = callIdOf(db, { ...place, now }, calls[i], unitIds);
+    writeExecution(db, { agent_call_id: callId, workflow_run_id: workflowRunId, ...executionRow(execution), label: labels[i] }, held[i], now);
+  });
+  return existing ? INGEST_STATES.updated : INGEST_STATES.written;
+}
+
+/**
+ * Loads each runtime run under `configDir` whose tie names `root` into the store, one transaction per run, and
+ * returns { counts, lines }: one line per run of `root` that has a fault, or whose project no rule resolves and whose
+ * run the store lacks, each starting with its runtime id, and then the count of each state of INGEST_STATES. A record
+ * that cannot be read or parsed names no root, so its run is counted as `no root named`. A run it skips as `no record`,
+ * `no root named` or `other root` is read no further than its record. Every host file of another run is read before
+ * its transaction, and the reads of the store that decide its state are inside it. `configDir` is null for
+ * the default host config folder. A folder that `configDir` or $CLAUDE_CONFIG_DIR names must exist, and a missing
+ * ~/.claude holds no run. `mapFile` is null for the default map <root>/import-map.json.
+ */
+export function ingestStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
+  const rootPath = slashed(path.resolve(root));
+  const envConfigDir = process.env.CLAUDE_CONFIG_DIR || null;
+  const namedConfigDir = configDir ?? envConfigDir;
+  const counts = Object.fromEntries(Object.values(INGEST_STATES).map((state) => [state, 0]));
+  const lines = [];
+  const db = openCheckedStore(root, schema);
+
+  try {
+    const projects = readProjects(path.join(path.resolve(root), PROJECTS_FILE));
+    const map = readImportMap(mapFile ?? path.join(path.resolve(root), IMPORT_MAP_FILE), { named: mapFile !== null });
+    if (namedConfigDir !== null && !isFolder(namedConfigDir)) {
+      const source = configDir === null ? ', which $CLAUDE_CONFIG_DIR names,' : '';
+      throw new StoreError(STORE_ERRORS.missing, `The host config folder ${namedConfigDir}${source} does not exist or is no folder.`);
+    }
+    for (const entry of findRuntimeRuns(namedConfigDir ?? defaultConfigDir())) {
+      const head = readRuntimeRecord(entry);
+      const skipped = skippedState(head, rootPath);
+      if (skipped !== null) {
+        counts[skipped] += 1;
+        continue;
+      }
+      const run = readRuntimeRun(entry, head);
+      const fault = run.faults.length > 0 ? faultLine(run.faults) : null;
+      const runKey = lastSegment(run.tie.stateDir);
+      const projectKey = fault === null ? runProject(runKey, run.record.args, projects, map) : null;
+      const work = { wfId: run.id, fault, job: fault === null ? runJob(run, runKey, projectKey, projects) : null };
+      let state = null;
+      try {
+        state = withWrite(db, (conn) => writeRun(conn, workflowRunOf(conn, run.id), work, now), { schemaVersion: schema.version });
+      } catch (err) {
+        if (err.code === STORE_ERRORS.busy) throw err;
+        const code = err instanceof StoreError ? err.code : STORE_ERRORS.badInput;
+        throw new StoreError(code, `The runtime run ${run.id} (${entry.recordPath}) was not ingested, and the runs before it were. Cause: ${err.message}`, { cause: err });
+      }
+      counts[state] += 1;
+      if (state === INGEST_STATES.noProject) lines.push(`${run.id} ${state}: run ${runKey}`);
+      if (fault !== null) lines.push(`${run.id} ${state}: ${fault}`);
+    }
+  } finally {
+    db.close();
+  }
+  return { counts, lines: [...lines, ...Object.entries(counts).map(([state, count]) => `${state}: ${count}`)] };
+}
+
 // ---- CLI
 
 class UsageError extends Error {}
 
-/** Reads argv into { help } or { verb, root, positional, daily, dead }, or throws a UsageError. */
+/** Reads argv into { help } or { verb, root, positional, daily, dead, configDir, mapFile }, or throws a UsageError. */
 export function parseArgs(argv) {
   const [verb, ...rest] = argv;
   const positional = [];
   const dead = [];
   let root = null;
   let daily = false;
+  let configDir = null;
+  let mapFile = null;
 
   if (argv.includes('--help')) return { help: true };
   if (!Object.hasOwn(VERB_POSITIONALS, verb ?? '')) throw new UsageError(verb ? `unknown verb ${verb}` : 'no verb given');
@@ -633,6 +1057,12 @@ export function parseArgs(argv) {
       const id = rest[++i] ?? '';
       if (!/^[1-9]\d*$/.test(id)) throw new UsageError(`--dead needs a launch id, a whole number above 0, and got ${JSON.stringify(id)}`);
       dead.push(Number(id));
+    } else if (arg === '--config-dir' && verb === 'ingest') {
+      configDir = rest[++i] ?? null;
+      if (!configDir || configDir.startsWith('--')) throw new UsageError('--config-dir needs a folder');
+    } else if (arg === '--map' && verb === 'ingest') {
+      mapFile = rest[++i] ?? null;
+      if (!mapFile || mapFile.startsWith('--')) throw new UsageError('--map needs a file');
     } else if (arg.startsWith('--')) {
       throw new UsageError(`unknown argument ${arg} for ${verb}`);
     } else {
@@ -643,7 +1073,7 @@ export function parseArgs(argv) {
   if (positional.length !== VERB_POSITIONALS[verb]) {
     throw new UsageError(`${verb} takes ${VERB_POSITIONALS[verb]} argument${VERB_POSITIONALS[verb] === 1 ? '' : 's'} besides --root, and got ${positional.length}`);
   }
-  return { help: false, verb, root, positional, daily, dead };
+  return { help: false, verb, root, positional, daily, dead, configDir, mapFile };
 }
 
 function migrateLines(root, result) {
@@ -656,8 +1086,9 @@ function migrateLines(root, result) {
 }
 
 /** Runs one verb with `schema` and returns { lines, exit }. */
-function runVerb({ verb, root, positional, daily, dead }, schema) {
+function runVerb({ verb, root, positional, daily, dead, configDir, mapFile }, schema) {
   if (verb === 'init') return { lines: [initStore(root, { schema })], exit: EXIT.ok };
+  if (verb === 'ingest') return { lines: ingestStore(root, { configDir, mapFile, schema }).lines, exit: EXIT.ok };
   if (verb === 'check') {
     const problems = checkStore(root, { schema });
     if (problems.length > 0) return { lines: problems, exit: EXIT.problems };
