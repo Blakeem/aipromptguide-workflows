@@ -17,6 +17,18 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   file of any kind older than 24 hours to the trash. `ingest` ties a run record to the state folder that holds
   its launch folder. `import` reads a ledger line written as a list item. It stores the id of a block with no
   title as its title. Its report lists a plan file whose sweep needs a goal the file lacks.
+- **The state store's schema refuses four more kinds of row, on the `dev` branch.** A question's answer must
+  agree with its state. The scope of an agent call and of a document must name its most specific parent. A
+  document body holds a hash unless it is redacted. `store-admin.mjs check` gained two parts. The part `pair`
+  reports a row that breaks a pair a trigger keeps. The part `link` reports a row whose link ties two projects
+  or two runs. A store that holds an entry moved to another plan now loads.
+- **Sixteen more read views, on the `dev` branch.** The store now has one view per plan, plan revision, block
+  and plan of a launch. It has one per backlog entry and per note, origin, link and pull of an entry. It has
+  one per declined finding, decision, plan amendment, question, document and status event. A view row holds
+  the id and the key of each parent up to the project, so a query needs no join for them.
+- **Two fixes of `store-admin.mjs import`, on the `dev` branch.** A refine state folder that no run record
+  names is stored under its run id without the `-refine` suffix. A retired decision line written as a list
+  item is read as retired.
 
 ### 2026-12-03
 
