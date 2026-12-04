@@ -10,6 +10,13 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   and question of a run's ledgers as a row, and one status event per state. The report gained three sections.
   They count the rows that break each rule and link that a later schema may enforce. A file that is no UTF-8
   text is left out and listed.
+- **The read views of launches, units and rounds hold their state, on the `dev` branch.** `api_v1_launch` gained
+  the engine, the kind and the reserve case. `api_v1_unit` gained the kind, the outcome and the halt kind.
+  `api_v1_round` gained the closing flag, and `api_v1_workflow_run` the halt kind.
+- **Fixes of the state store's commands, on the `dev` branch.** `backup --daily` now also moves an empty backup
+  file of any kind older than 24 hours to the trash. `ingest` ties a run record to the state folder that holds
+  its launch folder. `import` reads a ledger line written as a list item. It stores the id of a block with no
+  title as its title. Its report lists a plan file whose sweep needs a goal the file lacks.
 
 ### 2026-12-03
 
