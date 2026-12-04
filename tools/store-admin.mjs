@@ -16,10 +16,11 @@ import {
   chmodSync, closeSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync,
   readdirSync, realpathSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { defaultConfigDir } from './plugin-access.mjs';
 import { STORE_FILE as PROJECTS_FILE, projectName, readStore as readProjects, savedKey } from './project-settings.mjs';
 import {
   STORE_ERRORS, STORE_SCHEMA, StoreError, applyMigration, appliedMigrations, asBusyError, brokenForeignKeys,
@@ -28,7 +29,8 @@ import {
   requireSameMigrations, sideFiles, storeBody, storeMigrationDifferences, validateSchema, withWrite,
 } from './store-db.mjs';
 import {
-  callsOfLabels, findRuntimeRuns, isObject, isText, readRuntimeRecord, readRuntimeRun, SCOPES, slashed, USAGE_SOURCES,
+  callsOfLabels, findRuntimeRuns, isObject, isText, readRuntimeRecord, readRuntimeRun, runIdArgOf, SCOPES, slashed,
+  USAGE_SOURCES,
 } from './store-runtime.mjs';
 import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs imports this module back, so no top-level line here reads its bindings apart from the entry call,
@@ -53,7 +55,9 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
   check --root <root>                   print one line per problem, and exit 0 only when there is none
   backup --root <root> [--daily]        copy the store into <root>/${BACKUP_FOLDER}/. With --daily, only when the
-                                        newest daily backup is older than 24 hours, and keep the ${DAILY_KEEP} newest
+                                        newest daily backup is older than 24 hours, then keep the ${DAILY_KEEP} newest and
+                                        move each empty backup file older than 24 hours, which a backup that never
+                                        finished left, to the trash
   restore <backup file> --root <root>   move the store to the trash and put the backup in its place. Stop every
                                         run and tool that has the store open first
   dump <folder> --root <root>           write every table as JSON Lines and ${MANIFEST_FILE} into an empty folder
@@ -243,29 +247,33 @@ export function checkStore(root, { schema = STORE_SCHEMA } = {}) {
 const backupStamp = (now) => new Date(now).toISOString().replace(/[-:.]/g, '');
 
 /**
- * The files under a daily backup name in `folder`, oldest first. An `empty` one is a name that a running backup, or one
- * that never finished, reserved.
+ * The files under a backup name of any kind in `folder`, oldest first. An `empty` one is a name that a running backup,
+ * or one that never finished, reserved.
  */
-function dailyBackups(folder) {
+function backupFiles(folder) {
   const backups = [];
   if (!existsSync(folder)) return backups;
   for (const name of readdirSync(folder)) {
     const match = BACKUP_NAME_RE.exec(name);
     const file = path.join(folder, name);
-    if (!match || match[1] !== 'daily' || !isFile(file)) continue;
+    if (!match || !isFile(file)) continue;
     const [year, month, day, hour, minute, second, ms] = match.slice(2, 9).map(Number);
     const time = Date.UTC(year, month - 1, day, hour, minute, second, ms);
-    backups.push({ file, time, n: Number(match[9] ?? 0), empty: statSync(file).size === 0 });
+    backups.push({ file, kind: match[1], time, n: Number(match[9] ?? 0), empty: statSync(file).size === 0 });
   }
   return backups.sort((a, b) => a.time - b.time || a.n - b.n);
 }
 
-/** The daily backups the --daily rule moves to the trash: all but the DAILY_KEEP newest, and each stale empty one. */
-function prunableDailyBackups(folder, now) {
-  const backups = dailyBackups(folder);
-  const complete = backups.filter((backup) => !backup.empty);
+const completeDailyBackups = (backups) => backups.filter((backup) => backup.kind === 'daily' && !backup.empty);
+
+/**
+ * The backup files the --daily rule moves to the trash: all complete daily backups but the DAILY_KEEP newest, and each
+ * empty file of any kind older than DAILY_INTERVAL_MS.
+ */
+function prunableBackups(folder, now) {
+  const backups = backupFiles(folder);
   const staleEmpty = backups.filter((backup) => backup.empty && now - backup.time > DAILY_INTERVAL_MS);
-  return [...complete.slice(0, -DAILY_KEEP), ...staleEmpty];
+  return [...completeDailyBackups(backups).slice(0, -DAILY_KEEP), ...staleEmpty];
 }
 
 /** Creates an empty file under a backup name that holds the time, with a counter when the name is taken, and returns it. */
@@ -300,7 +308,7 @@ function writeBackup(db, folder, kind, now) {
 /**
  * Writes a consistent copy of the store with VACUUM INTO and returns { written, skippedFor, trashed }. With `daily`
  * it writes one only when the newest daily backup is older than DAILY_INTERVAL_MS, and then moves every daily backup
- * but the DAILY_KEEP newest, and each empty daily file older than DAILY_INTERVAL_MS, to the trash.
+ * but the DAILY_KEEP newest, and each empty backup file of any kind older than DAILY_INTERVAL_MS, to the trash.
  */
 export function backupStore(root, { daily = false, now = Date.now(), schema = STORE_SCHEMA } = {}) {
   const folder = path.join(path.resolve(root), BACKUP_FOLDER);
@@ -309,18 +317,19 @@ export function backupStore(root, { daily = false, now = Date.now(), schema = ST
   let written = null;
 
   try {
-    const newest = daily ? dailyBackups(folder).filter((backup) => !backup.empty).at(-1) : null;
+    const newest = daily ? completeDailyBackups(backupFiles(folder)).at(-1) : null;
     if (newest && now - newest.time <= DAILY_INTERVAL_MS) return { written, skippedFor: newest.file, trashed };
     written = writeBackup(db, folder, daily ? 'daily' : 'manual', now);
   } finally {
     db.close();
   }
   if (!daily) return { written, skippedFor: null, trashed };
-  for (const old of prunableDailyBackups(folder, now)) {
+  for (const old of prunableBackups(folder, now)) {
     try {
       trash(old.file);
     } catch (err) {
-      throw new Error(`The backup ${written} was written, and the old daily backup ${old.file} could not be moved to the trash: ${err.message}`, { cause: err });
+      const what = old.empty ? `the empty ${old.kind} backup file` : 'the old daily backup';
+      throw new Error(`The backup ${written} was written, and ${what} ${old.file} could not be moved to the trash: ${err.message}`, { cause: err });
     }
     trashed.push(old.file);
   }
@@ -687,9 +696,6 @@ export const lastSegment = (text) => text.slice(text.lastIndexOf('/') + 1);
 export const keyForm = (key) => key.replace(/\\/g, '/').replace(/([^/:])\/+$/, '$1');
 const jsonOrNull = (value) => (value === undefined || value === null ? null : JSON.stringify(value));
 
-/** The host config folder, as tools/plan-edit.mjs finds it for its run records. */
-export const defaultConfigDir = () => process.env.CLAUDE_CONFIG_DIR || path.join(homedir(), '.claude');
-
 /**
  * The host config folder that `configDir`, else $CLAUDE_CONFIG_DIR, names, else the default one. A named folder must
  * exist, and a missing ~/.claude holds no run.
@@ -807,7 +813,7 @@ function runJob(run, runKey, projectKey, projects) {
     project: projectKey === null ? null
       : { key: projectKey, name: projectName(projectKey, FOLDS_CASE), settings: savedProject === null ? {} : projects[savedProject] },
     runKey,
-    runIdArg: isText(args?.runId) ? args.runId : runKey,
+    runIdArg: runIdArgOf(record, runKey),
     // launch.n is a STRICT INTEGER column, which refuses a number past int64, so a launch folder with such a number
     // counts as none.
     launchN: Number.isSafeInteger(launchN) ? launchN : 0,

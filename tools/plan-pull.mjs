@@ -13,9 +13,9 @@
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
 import { realpathSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { defaultConfigDir } from './plugin-access.mjs';
 import { entryPath, findRunRecords, foldBacklog, isBacklogBlock, isReady, keyOf, readRunRecord, repoPath } from './plan-edit.mjs';
 
 const USAGE = `usage:
@@ -51,8 +51,7 @@ function runPullable(argv, note) {
   const files = new Set(listOf(flags['--files']).map(repoPath));
   if (!flags['--backlog'] || !files.size) throw new Error(USAGE);
   const excluded = listOf(flags['--exclude']).map((path) => ({ path }));
-  const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
-  const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);
+  const records = findRunRecords(defaultConfigDir()).map(readRunRecord).filter(Boolean);
 
   // Process — the fold runs in memory, and only a chosen file is one `args --backlog` would build. The fold's
   // notes say "applied", so each is marked, since this tool writes nothing.

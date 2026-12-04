@@ -66,13 +66,15 @@ function seededRoot() {
       insert(d, 'run', { run_id: 1, project_id: 1, key: 'run-a', run_id_arg: 'run-a', created_at: T });
       insert(d, 'run', { run_id: 2, project_id: 2, key: 'run-b', run_id_arg: 'run-b', created_at: T });
       insert(d, 'run', { run_id: 3, project_id: 2, key: 'run-c', run_id_arg: 'run-c', created_at: T });
-      for (const [launchId, runId, n] of [[1, 1, 1], [2, 1, 2], [3, 2, 1], [4, 3, 1]]) {
+      insert(d, 'launch', { launch_id: 1, run_id: 1, n: 1, engine: 'develop', kind: 'develop', reserve_case: 'imported', created_at: T });
+      insert(d, 'launch', { launch_id: 2, run_id: 1, n: 2, reserve_case: 'reserved', key_secret: 'secret', reserved_at: T, created_at: T });
+      for (const [launchId, runId, n] of [[3, 2, 1], [4, 3, 1]]) {
         insert(d, 'launch', { launch_id: launchId, run_id: runId, n, reserve_case: 'imported', created_at: T });
       }
       insert(d, 'workflow_run', { workflow_run_id: 1, launch_id: 1, wf_id: 'wf_a1', engine: 'develop', target_repo: 'E:/repo',
         was_resumed: 0, status: 'completed', outcome: 'landed', halt_reason: null, started_at: T, ended_at: T + 5500, created_at: T });
       insert(d, 'workflow_run', { workflow_run_id: 2, launch_id: 1, wf_id: 'wf_a2', engine: 'develop', target_repo: 'E:/repo',
-        was_resumed: 1, status: 'failed', outcome: 'halted', halt_reason: 'gate red', ingest_fault: 'journal line 3: no type',
+        was_resumed: 1, status: 'failed', outcome: 'halted', halt_kind: 'gate', halt_reason: 'gate red', ingest_fault: 'journal line 3: no type',
         started_at: T + 5800, ended_at: T + 13000, created_at: T });
       insert(d, 'workflow_run', { workflow_run_id: 3, launch_id: 2, wf_id: 'wf_a3', was_resumed: 0, started_at: T + 19000, created_at: T });
       insert(d, 'workflow_run', { workflow_run_id: 4, launch_id: 3, wf_id: 'wf_b1', was_resumed: 0, started_at: T + 30000,
@@ -84,10 +86,10 @@ function seededRoot() {
       for (const [blockId, key] of [[1, 'b-one'], [2, 'b-two'], [3, 'b-three']]) {
         insert(d, 'block', { block_id: blockId, plan_id: 1, key, status: 'todo', created_at: T });
       }
-      insert(d, 'unit', { unit_id: 1, launch_id: 1, key: 'u-one', kind: 'block', created_at: T });
-      insert(d, 'unit', { unit_id: 2, launch_id: 2, key: 'u-two', kind: 'block', created_at: T });
+      insert(d, 'unit', { unit_id: 1, launch_id: 1, key: 'u-one', kind: 'block', outcome: 'landed', created_at: T });
+      insert(d, 'unit', { unit_id: 2, launch_id: 2, key: 'u-two', kind: 'block', outcome: 'parked', halt_kind: 'agent-dead', created_at: T });
       for (const [unitId, blockId] of [[1, 1], [1, 2], [2, 3]]) insert(d, 'unit_block', { unit_id: unitId, block_id: blockId });
-      for (const n of [1, 2, 3]) insert(d, 'round', { round_id: n, unit_id: 1, n, is_closing: 0, created_at: T });
+      for (const n of [1, 2, 3]) insert(d, 'round', { round_id: n, unit_id: 1, n, is_closing: n === 3 ? 1 : 0, created_at: T });
       insert(d, 'round', { round_id: 4, unit_id: 2, n: 1, is_closing: 0, created_at: T });
       const calls = [
         [1, 1, null, null, 'main', 'setup', 'launch'], [2, 1, 1, null, 'park', 'u-one', 'unit'],
@@ -202,23 +204,23 @@ section('api_v1_run and api_v1_launch hold their keys, the span of their workflo
   eq(json(byId('api_v1_run', 'run_id', 3)), json({ run_id: 3, run_key: 'run-c', project_id: 2, project_key: 'p-two',
     ...totals({ execution_count: 0, usage_none_count: 0 }, NO_SUMS, TIMES_NONE) }), 'a run with no workflow run has null times, zero counts and null sums');
   eq(json(byId('api_v1_launch', 'launch_id', 1)), json({ launch_id: 1, launch_n: 1, run_id: 1, run_key: 'run-a', project_id: 1,
-    project_key: 'p-one', ...totals({ execution_count: 6, usage_none_count: 2 }, [1111, 2222, 3333, 4444, 5555, 16665], span(0, 13000)) }),
-  'a launch with two workflow runs sums the executions of both, the one at launch scope included');
+    project_key: 'p-one', engine: 'develop', kind: 'develop', reserve_case: 'imported', ...totals({ execution_count: 6, usage_none_count: 2 }, [1111, 2222, 3333, 4444, 5555, 16665], span(0, 13000)) }),
+  'a launch with two workflow runs sums the executions of both, the one at launch scope included, and holds its engine, kind and reserve case');
   eq(json(byId('api_v1_launch', 'launch_id', 2)), json({ launch_id: 2, launch_n: 2, run_id: 1, run_key: 'run-a', project_id: 1,
-    project_key: 'p-one', ...totals({ execution_count: 2, usage_none_count: 2 }, NO_SUMS, span(15000, null)) }),
-  'a launch with an ended workflow run and one that has not ended has a null end, and null sums when no execution has a transcript');
+    project_key: 'p-one', engine: null, kind: null, reserve_case: 'reserved', ...totals({ execution_count: 2, usage_none_count: 2 }, NO_SUMS, span(15000, null)) }),
+  'a launch with an ended workflow run and one that has not ended has a null end, and null sums when no execution has a transcript, and a reserved launch shows no key_secret');
   eq(json(byId('api_v1_launch', 'launch_id', 3)), json({ launch_id: 3, launch_n: 1, run_id: 2, run_key: 'run-b', project_id: 2,
-    project_key: 'p-two', ...totals({ execution_count: 1, usage_none_count: 0 }, [7, 7, 7, 7, 7, 35], span(30000, 31000)) }),
+    project_key: 'p-two', engine: null, kind: null, reserve_case: 'imported', ...totals({ execution_count: 1, usage_none_count: 0 }, [7, 7, 7, 7, 7, 35], span(30000, 31000)) }),
   'a launch whose other workflow run has neither time takes its end from the one that ended');
   eq(json(byId('api_v1_launch', 'launch_id', 4)), json({ launch_id: 4, launch_n: 1, run_id: 3, run_key: 'run-c', project_id: 2,
-    project_key: 'p-two', ...totals({ execution_count: 0, usage_none_count: 0 }, NO_SUMS, TIMES_NONE) }), 'a launch with no workflow run has null times');
+    project_key: 'p-two', engine: null, kind: null, reserve_case: 'imported', ...totals({ execution_count: 0, usage_none_count: 0 }, NO_SUMS, TIMES_NONE) }), 'a launch with no workflow run has null times');
 }
 
 section('api_v1_workflow_run holds its keys, its own fields and times, and the counts and sums of its executions');
 {
   eq(json(byId('api_v1_workflow_run', 'workflow_run_id', 2)), json({ workflow_run_id: 2, wf_id: 'wf_a2', launch_id: 1, launch_n: 1,
     run_id: 1, run_key: 'run-a', project_id: 1, project_key: 'p-one', engine: 'develop', target_repo: 'E:/repo', status: 'failed',
-    outcome: 'halted', halt_reason: 'gate red', was_resumed: 1, ingest_fault: 'journal line 3: no type',
+    outcome: 'halted', halt_kind: 'gate', halt_reason: 'gate red', was_resumed: 1, ingest_fault: 'journal line 3: no type',
     ...totals({ execution_count: 4, usage_none_count: 2 }, [1100, 2200, 3300, 4400, 5500, 16500], span(5800, 13000)) }),
   'a workflow run with cached and usage-less executions counts and sums all four');
 }
@@ -226,22 +228,24 @@ section('api_v1_workflow_run holds its keys, its own fields and times, and the c
 section('api_v1_unit and api_v1_round sum the executions whose call names them, and a call at launch scope counts for neither');
 {
   eq(json(byId('api_v1_unit', 'unit_id', 1)), json({ unit_id: 1, unit_key: 'u-one', launch_id: 1, launch_n: 1, run_id: 1, run_key: 'run-a',
-    project_id: 1, project_key: 'p-one', ...totals({ execution_count: 5, usage_none_count: 2 }, [1101, 2202, 3303, 4404, 5505, 16515], span(2000, 12000)) }),
-  'a unit sums its executions at unit and at round scope over two workflow runs, and spans their earliest start and latest end');
+    project_id: 1, project_key: 'p-one', kind: 'block', outcome: 'landed', halt_kind: null,
+    ...totals({ execution_count: 5, usage_none_count: 2 }, [1101, 2202, 3303, 4404, 5505, 16515], span(2000, 12000)) }),
+  'a unit sums its executions at unit and at round scope over two workflow runs, spans their earliest start and latest end, and holds its kind and outcome');
   eq(json(byId('api_v1_unit', 'unit_id', 2)), json({ unit_id: 2, unit_key: 'u-two', launch_id: 2, launch_n: 2, run_id: 1, run_key: 'run-a',
-    project_id: 1, project_key: 'p-one', ...totals({ execution_count: 2, usage_none_count: 2 }, NO_SUMS, span(19500, null)) }),
-  'a unit with only executions of usage source none has null sums, and a null end while one of them has not ended');
+    project_id: 1, project_key: 'p-one', kind: 'block', outcome: 'parked', halt_kind: 'agent-dead',
+    ...totals({ execution_count: 2, usage_none_count: 2 }, NO_SUMS, span(19500, null)) }),
+  'a unit with only executions of usage source none has null sums, and a null end while one of them has not ended, and holds its halt kind');
   const roundKeys = { unit_id: 1, unit_key: 'u-one', launch_id: 1, launch_n: 1, run_id: 1, run_key: 'run-a', project_id: 1, project_key: 'p-one' };
-  eq(json(byId('api_v1_round', 'round_id', 1)), json({ round_id: 1, round_n: 1, ...roundKeys,
+  eq(json(byId('api_v1_round', 'round_id', 1)), json({ round_id: 1, round_n: 1, ...roundKeys, is_closing: 0,
     ...totals({ execution_count: 2, usage_none_count: 0 }, [1100, 2200, 3300, 4400, 5500, 16500], span(6000, 9000)) }),
   'a round with two executions of one call has one row that sums both');
-  eq(json(byId('api_v1_round', 'round_id', 2)), json({ round_id: 2, round_n: 2, ...roundKeys,
+  eq(json(byId('api_v1_round', 'round_id', 2)), json({ round_id: 2, round_n: 2, ...roundKeys, is_closing: 0,
     ...totals({ execution_count: 2, usage_none_count: 2 }, NO_SUMS, span(10000, 12000)) }),
   'a round with only usage-less executions has null sums, and a cached one with neither time leaves its end to the other');
-  eq(json(byId('api_v1_round', 'round_id', 3)), json({ round_id: 3, round_n: 3, ...roundKeys,
-    ...totals({ execution_count: 0, usage_none_count: 0 }, NO_SUMS, TIMES_NONE) }), 'a round with no execution has zero counts, null sums and null times');
+  eq(json(byId('api_v1_round', 'round_id', 3)), json({ round_id: 3, round_n: 3, ...roundKeys, is_closing: 1,
+    ...totals({ execution_count: 0, usage_none_count: 0 }, NO_SUMS, TIMES_NONE) }), 'a round with no execution has zero counts, null sums and null times, and a closing round has is_closing 1');
   eq(json(byId('api_v1_round', 'round_id', 4)), json({ round_id: 4, round_n: 1, unit_id: 2, unit_key: 'u-two', launch_id: 2, launch_n: 2,
-    run_id: 1, run_key: 'run-a', project_id: 1, project_key: 'p-one',
+    run_id: 1, run_key: 'run-a', project_id: 1, project_key: 'p-one', is_closing: 0,
     ...totals({ execution_count: 2, usage_none_count: 2 }, NO_SUMS, span(19500, null)) }), 'a round has a null end while one of its executions has not ended');
 }
 

@@ -14,7 +14,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import {
-  FILE_DEFAULTS, KEBAB_RE, SECTION_FILE_DEFAULTS, fenceState, parseBlocks, parseFileKeys, validate,
+  KEBAB_RE, blockTitle, fenceState, fileHead, frontmatterFence, headRefusal, parseBlocks, parseFileKeys, validate,
+  withoutBom,
 } from './plan-block.mjs';
 import { PARKED_WITH, WRITER_TITLE, isPlaceholderLine } from './plan-edit.mjs';
 import { cutSlug, hashedSlug } from '../workflows/shared/slug.mjs';
@@ -59,7 +60,8 @@ const LEFT_OUT = Object.freeze({
   notText: 'run folder file or launch input that is no UTF-8 text',
 });
 const UNFIT = Object.freeze({
-  noGate: 'block with no gate line', noMarker: 'line under no marker', otherLabel: 'line with a label that is no marker',
+  noGate: 'block with no gate line', goallessSweep: 'plan file that plan-block refuses for a goal-coverage sweep with no goal',
+  noMarker: 'line under no marker', otherLabel: 'line with a label that is no marker',
   repeated: 'repeated marker whose text no row holds', absoluteFile: 'entry file path that is absolute',
   noTarget: 'link id that names no entry', sharedTarget: 'link id that other entries hold as original_key',
   otherFile: 'run folder file of no form, kept as a document of kind other',
@@ -94,7 +96,6 @@ const PLAN_EXTENSION = '.md';
 const KEPT_FOLDER = 'kept';
 const DEVELOP_ENGINE = 'develop-cycle';
 const FIX_MODE = 'fix';
-const SECTION_MODE = 'section';
 const DEFAULT_GATE = 'green';
 const DEFAULT_STATUS = 'todo';
 // plan-entry.mjs reads an entry with no status line as open.
@@ -102,12 +103,9 @@ const DEFAULT_ENTRY_STATUS = 'open';
 const IMPORT_ACTOR = 'import';
 const OPERATOR_ACTOR = 'operator';
 const LINK_CASES = Object.freeze({ linked: 'linked', none: 'none', unresolved: 'unresolved' });
-const FRONTMATTER_FENCE = '---';
 const FRONTMATTER_KEY_RE = /^([^\s:#][^:]*):[ \t]*(.*)$/;
 // The report line of a refused file starts with its path, so validate's messages name the file this way.
 const VALIDATE_LABEL = 'this file';
-const BOM = '\uFEFF';   // escaped: the character itself is invisible in an editor
-const withoutBom = (text) => (text.startsWith(BOM) ? text.slice(BOM.length) : text);
 // plan-block.mjs refuses the entry key `- effort:`, which was renamed to `size`. The rewrite keeps the line's length,
 // so every position the parser returns on the rewritten text points at the same character of the file.
 const EFFORT_LINE_RE = /^- effort:/gm;
@@ -417,12 +415,11 @@ function keptReason(parsed) {
 
 /** The `key: value` lines of a `---` frontmatter fence that opens `text`, or null when it has none. */
 function frontmatterKeys(text) {
-  const lines = withoutBom(text).split(/\r?\n/);
-  const end = lines.indexOf(FRONTMATTER_FENCE, 1);
+  const fence = frontmatterFence(withoutBom(text));
   const keys = {};
 
-  if (lines[0] !== FRONTMATTER_FENCE || end === -1) return null;
-  for (const line of lines.slice(1, end)) {
+  if (fence === null) return null;
+  for (const line of fence.lines) {
     const match = FRONTMATTER_KEY_RE.exec(line);
     if (match) keys[match[1].trim()] = match[2].trim();
   }
@@ -451,22 +448,21 @@ function blockTexts(text, block) {
 
 /** The values of one plan_revision and its block_revision rows, from a parsed plan text of kind `kind`. */
 function revisionOf(source, parsed, kind) {
-  const values = parsed.fileKeys.values;
-  const defaults = parsed.blocks.some((block) => block.mode === SECTION_MODE) ? { ...FILE_DEFAULTS, ...SECTION_FILE_DEFAULTS } : FILE_DEFAULTS;
-  const ordered = values.ordered === undefined ? defaults.ordered : values.ordered === 'true';
+  const head = fileHead(parsed.blocks, parsed.fileKeys);
   return {
     kind,
     source,
-    goal: values.goal ?? defaults.goal,
-    isOrdered: ordered ? 1 : 0,
-    suite: values.suite ?? defaults.suite,
-    sweep: values.sweep ?? defaults.sweep,
+    goal: head.goal,
+    isOrdered: head.ordered ? 1 : 0,
+    suite: head.suite,
+    sweep: head.sweep,
+    headRefusal: headRefusal(head, VALIDATE_LABEL),
     preamble: source.text.slice(0, parsed.blocks[0].start) || null,
     fileKeysJson: fileKeysJson(source.text, parsed.fileKeys),
-    synced: safeTime(Date.parse(values.synced)),
+    synced: safeTime(Date.parse(parsed.fileKeys.values.synced)),
     blocks: parsed.blocks.map((block) => ({
       key: block.id,
-      title: block.title,
+      title: blockTitle(block),
       mode: block.mode,
       gate: block.preamble.values.gate ?? null,
       status: block.preamble.values.status ?? null,
@@ -874,6 +870,10 @@ function planBusWork(rootPath, index, projects, map, report) {
       for (const block of revision.blocks.filter((b) => b.gate === null)) {
         report.unfit[UNFIT.noGate] += 1;
         report.listed.push({ section: SECTIONS.unfit, path: revision.source.path, reason: `block ${block.key} has no gate line and takes gate ${DEFAULT_GATE}` });
+      }
+      if (revision.headRefusal !== null) {
+        report.unfit[UNFIT.goallessSweep] += 1;
+        report.listed.push({ section: SECTIONS.unfit, path: revision.source.path, reason: revision.headRefusal });
       }
     }
   }
@@ -1592,6 +1592,8 @@ function writeRunFolders(db, work, report, now) {
 const LEDGER_TABLES = ['dismissal', 'decision', 'amendment', 'question', 'unit_entry'];
 const RETIRED_RE = /^RETIRED launch (\d+): /;
 const DEVELOP_SEPARATOR = ' — ';
+// A develop ledger line written as a markdown list item holds a `- ` marker before its retired mark or before its place.
+const LIST_MARKER_RE = /^- /;
 // The marks of a develop ledger line, longest first, since `SKIPPED:` opens three of them.
 const DEVELOP_MARKS = [
   ['SKIPPED: ESCALATED:', 'escalated'], ['SKIPPED: LATER:', 'later'], ['SKIPPED: SPEC:', 'legacy-spec'], ['ESCALATED:', 'escalated'], ['SKIPPED:', 'skipped'],
@@ -1668,7 +1670,8 @@ function placeColumns(place) {
 function developDismissal(body) {
   const placeEnd = body.indexOf(DEVELOP_SEPARATOR);
   const rest = placeEnd === -1 ? '' : body.slice(placeEnd + DEVELOP_SEPARATOR.length);
-  if (placeEnd === -1 || isBlank(body.slice(0, placeEnd))) return null;
+  const place = placeEnd === -1 ? '' : body.slice(0, placeEnd).replace(LIST_MARKER_RE, '');
+  if (placeEnd === -1 || isBlank(place)) return null;
   for (let at = rest.indexOf(DEVELOP_SEPARATOR); at !== -1; at = rest.indexOf(DEVELOP_SEPARATOR, at + 1)) {
     const after = rest.slice(at + DEVELOP_SEPARATOR.length);
     const mark = DEVELOP_MARKS.find(([text]) => after.startsWith(text));
@@ -1678,7 +1681,7 @@ function developDismissal(body) {
     const cited = CITING_KINDS.has(mark[1]) && reason !== null ? CITED_RE.exec(reason) : null;
     const citedLine = cited === null ? null : safeNumber(cited[2]);
     return {
-      ...placeColumns(body.slice(0, placeEnd)), gist: rest.slice(0, at), kind: mark[1], reason, blockKey: null,
+      ...placeColumns(place), gist: rest.slice(0, at), kind: mark[1], reason, blockKey: null,
       citedPath: citedLine === null ? null : cited[1], citedLine,
     };
   }
@@ -1699,9 +1702,10 @@ function refineDismissal(body) {
 function parseDismissals(text, domain) {
   const rows = [];
   const unfit = [];
+  const isDevelop = domain === DOMAINS.develop;
   for (const line of linesOf(text).filter((held) => !isBlank(held.text))) {
-    const { retired, body } = retiredPrefix(line.text);
-    const columns = domain === DOMAINS.develop ? developDismissal(body) : refineDismissal(body);
+    const { retired, body } = retiredPrefix(isDevelop ? line.text.replace(LIST_MARKER_RE, '') : line.text);
+    const columns = isDevelop ? developDismissal(body) : refineDismissal(body);
     if (columns === null) unfit.push({ n: line.n, reason: `a line that fits no form of a ${domain} ledger line` });
     else rows.push({ n: line.n, text: line.text, retired, ...columns });
   }

@@ -6,9 +6,9 @@
 // tools/CLAUDE.md holds the metadata grammar, bare plan-name resolution and the loud-failure list.
 
 import { readFileSync, realpathSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { defaultConfigDir } from './plugin-access.mjs';
 
 // `id — title`: the separator needs surrounding space, so a kebab id keeps its own hyphens.
 export const TITLE_SPLIT_RE = /[ \t]+[—–-][ \t]+/;
@@ -87,11 +87,11 @@ const MODE_GATES = {
   section: ['green', 'red-baseline', 'build-only'],
   fix: ['green'],
 };
-export const FILE_DEFAULTS = Object.freeze({ goal: '', ordered: false, suite: 'green', sweep: 'none' });
+const FILE_DEFAULTS = Object.freeze({ goal: '', ordered: false, suite: 'green', sweep: 'none' });
 // A file carrying a section-mode block is a migration: its units run in order, the goal is swept at the
 // end, and a test-first unit may leave the rest of the suite red. Only the DEFAULTS flip — an explicit
 // file key still wins.
-export const SECTION_FILE_DEFAULTS = Object.freeze({ ordered: true, suite: 'scoped', sweep: 'goal-coverage' });
+const SECTION_FILE_DEFAULTS = Object.freeze({ ordered: true, suite: 'scoped', sweep: 'goal-coverage' });
 
 const KEY_LINE_RE = /^([a-z_]+):[ \t]/;
 const ISSUE_KEY_LINE_RE = /^- ([a-z_]+):[ \t]/;
@@ -104,6 +104,8 @@ function stripBom(rawText) {
   const has = rawText.startsWith(BOM);
   return { text: has ? rawText.slice(BOM.length) : rawText, shift: has ? BOM.length : 0 };
 }
+
+export const withoutBom = (rawText) => stripBom(rawText).text;
 
 /**
  * Lines of `text` from `from`, as `{ text, start, end }`. `end` excludes CR and LF, so a slice of the
@@ -208,17 +210,25 @@ function shiftRun(run, shift) {
   return { values: run.values, keys: run.keys.map(move), start: run.start + shift, end: run.end + shift };
 }
 
-/** Where the file keys begin: after a `--- ... ---` frontmatter fence, which is skipped without reading. */
-function afterFrontmatter(text) {
+/**
+ * The `--- ... ---` frontmatter fence that opens `text`, a text with no BOM, as { lines, end }: the lines inside it and
+ * where the text after it starts. Null when `text` has none.
+ */
+export function frontmatterFence(text) {
   const it = eachLine(text, 0);
   const first = it.next().value;
-  if (!first || first.text !== '---') return 0;
+  const lines = [];
+  if (!first || first.text !== '---') return null;
 
   for (const line of it) {
-    if (line.text === '---') return nextLineStart(text, line.end);
+    if (line.text === '---') return { lines, end: nextLineStart(text, line.end) };
+    lines.push(line.text);
   }
-  return 0;   // never closed, so it is not frontmatter — the file keys start at the top
+  return null;   // never closed, so it is not frontmatter
 }
+
+/** Where the file keys begin: after a frontmatter fence, which is skipped without reading, else at the top. */
+const afterFrontmatter = (text) => frontmatterFence(text)?.end ?? 0;
 
 // The one block-header prefix. `parseBlocks` builds `headerRe` and `emptyIdRe` from it, so the stray-key scan
 // stops at the line `parseBlocks` treats as the first block.
@@ -462,8 +472,7 @@ function validateMetadata(block, source, seen) {
 export function resolveRoadmap(arg) {
   if (/[\\/]/.test(arg) || arg.endsWith('.md')) return isAbsolute(arg) ? arg : resolve(arg);
 
-  const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
-  return join(configDir, 'plans', `${arg}.md`);
+  return join(defaultConfigDir(), 'plans', `${arg}.md`);
 }
 
 function readPlanFile(path) {
@@ -488,8 +497,36 @@ export function emitBlock(blocks, id, source) {
   return block.text;
 }
 
+/** A block's title, its id when its header has none. */
+export const blockTitle = (block) => block.title || block.id;
+
 /**
- * The plan file's control object: the file keys with their defaults applied, then one row per block.
+ * The file head `{ goal, ordered, suite, sweep }`: the file keys with their defaults applied. `fileKeys` is optional,
+ * so a caller with only the blocks (the test suite) gets the documented defaults.
+ */
+export function fileHead(blocks, fileKeys = null) {
+  // A section-mode block anywhere in the file moves the DEFAULTS only; an explicit file key still wins.
+  const defaults = blocks.some((b) => b.mode === 'section') ? { ...FILE_DEFAULTS, ...SECTION_FILE_DEFAULTS } : FILE_DEFAULTS;
+  const values = fileKeys?.values ?? {};
+  return {
+    goal: values.goal ?? defaults.goal,
+    ordered: values.ordered === undefined ? defaults.ordered : values.ordered === 'true',
+    suite: values.suite ?? defaults.suite,
+    sweep: values.sweep ?? defaults.sweep,
+  };
+}
+
+/** The message `--list` refuses a file head of `source` with, or null when the head is fit. */
+export function headRefusal(head, source) {
+  // The sweep re-derives the surface from the goal, so a goalless sweep would audit nothing it can name.
+  if (head.sweep === 'goal-coverage' && !head.goal.trim()) {
+    return `sweep is goal-coverage but no goal is set in ${source} — add a "goal:" file key, or "sweep: none" to skip the sweep`;
+  }
+  return null;
+}
+
+/**
+ * The plan file's control object: the file head, then one row per block.
  * `fileKeys` is optional — a caller with only the blocks (the test suite) gets the documented defaults.
  */
 export function listObject(blocks, source, fileKeys = null) {
@@ -503,7 +540,7 @@ export function listObject(blocks, source, fileKeys = null) {
     if (!gate) missing.push(`${block.id} (mode ${block.mode})`);
     else if (!gates.includes(gate)) bad.push(`${block.id} (${gate}, mode ${block.mode})`);
     const { status = 'todo', model, effort } = block.preamble.values;
-    return { id: block.id, title: block.title || block.id, mode: block.mode, gate, status, ...(model ? { model } : {}), ...(effort ? { effort } : {}) };
+    return { id: block.id, title: blockTitle(block), mode: block.mode, gate, status, ...(model ? { model } : {}), ...(effort ? { effort } : {}) };
   });
 
   if (missing.length) {
@@ -518,19 +555,9 @@ export function listObject(blocks, source, fileKeys = null) {
     throw new Error(`no issue entry in todo fix block(s): ${emptyFix.map((r) => r.id).join(', ')} in ${source} — a todo fix block needs at least one "### [<id>]" entry: add one, delete the block, or set its "status:" to skip`);
   }
 
-  // A section-mode block anywhere in the file moves the DEFAULTS only; an explicit file key still wins.
-  const defaults = blocks.some((b) => b.mode === 'section') ? { ...FILE_DEFAULTS, ...SECTION_FILE_DEFAULTS } : FILE_DEFAULTS;
-  const values = fileKeys?.values ?? {};
-  const head = {
-    goal: values.goal ?? defaults.goal,
-    ordered: values.ordered === undefined ? defaults.ordered : values.ordered === 'true',
-    suite: values.suite ?? defaults.suite,
-    sweep: values.sweep ?? defaults.sweep,
-  };
-  // The sweep re-derives the surface from the goal, so a goalless sweep would audit nothing it can name.
-  if (head.sweep === 'goal-coverage' && !head.goal.trim()) {
-    throw new Error(`sweep is goal-coverage but no goal is set in ${source} — add a "goal:" file key, or "sweep: none" to skip the sweep`);
-  }
+  const head = fileHead(blocks, fileKeys);
+  const refusal = headRefusal(head, source);
+  if (refusal !== null) throw new Error(refusal);
   return { ...head, blocks: rows };
 }
 

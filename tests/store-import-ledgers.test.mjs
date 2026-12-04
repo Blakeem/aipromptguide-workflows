@@ -120,6 +120,8 @@ const DEV_DISMISSED = [
   '# A heading',
   '',
   dismissed('tools/a.mjs:12', 'gist one', 'SKIPPED: not real.'),
+  dismissed('- tools/h.mjs:4', 'list gist', 'SKIPPED: listed.'),
+  dismissed('- ', 'markerless gist', 'SKIPPED: z.'),
 ].join('\n');
 const AMENDED = [
   `# AMENDED ${EM} blk-a`, '', 'Stray text before.', '',
@@ -251,16 +253,18 @@ section('import reads each ledger and question file into rows, links the entries
     'skipped|develop|tools/f.mjs|2|||retired gist|old.|||1|blk-a',
     'skipped|develop|tools/f.mjs|2|||retired gist|old.||||blk-a',
     'skipped|develop|tools/g.mjs|1|||g gist|x.||||blk-a',
+    'skipped|develop|tools/h.mjs|4|||list gist|listed.||||blk-a',
     'skipped|develop|x.mjs|1|||g|y||||', 'skipped|develop|y.mjs|1|||g|y||||',
   ].join('\n'),
-  'a develop ledger line gives one row: its place as a file with lines or a class, the gist up to the first separator before a mark, the longest mark as its kind, a LATER or SPEC reason\'s cited place, and the one member block of the units its slug names, none for no unit or two members');
+  'a develop ledger line gives one row: its place as a file with lines or a class, a list item\'s place after its marker, the gist up to the first separator before a mark, the longest mark as its kind, a LATER or SPEC reason\'s cited place, and the one member block of the units its slug names, none for no unit or two members');
   ok(lines.includes('unfit: retired mark that names a launch its run lacks: 1') && lines.includes(`unfit: ${dev}/gate/DISMISSED-blk-a.md: line 10: RETIRED launch 7: retired mark that names a launch its run lacks`),
     `...a retired mark whose launch the run lacks leaves retired_at_launch_id null and is counted and listed (${lines.filter((line) => line.includes('retired mark')).join(' | ')})`);
   for (const line of [
     `unfit: ${dev}/gate/DISMISSED-blk-a.md: line 11: a line that fits no form of a develop ledger line`,
     `unfit: ${dev}/gate/DISMISSED-blk-a.md: line 12: a line that fits no form of a develop ledger line`,
+    `unfit: ${dev}/gate/DISMISSED-blk-a.md: line 16: a line that fits no form of a develop ledger line`,
     'unfit: ledger record whose content key a row of its run holds: 1',
-  ]) ok(lines.includes(line), `...a line with ' - ' separators and a heading are listed as unfit, and a repeated line is counted as a repeated record: "${line}"`);
+  ]) ok(lines.includes(line), `...a line with ' - ' separators, a heading and a list marker with no place are listed as unfit, and a repeated line is counted as a repeated record: "${line}"`);
 
   eq(dismissalsOf(s, 'run-ref-refine').join('\n'), [
     'declined|refine|||||a gap|out of scope||||r1', 'part-dropped|refine|||||a part|later||||r1',
@@ -344,12 +348,12 @@ section('import reads each ledger and question file into rows, links the entries
   ok(!lines.some((line) => line.includes('PULLED-blk-a.md: line 1:')), '...and the byte order mark before the first id is no part of that id');
 
   for (const line of [
-    'written: dismissal: 16', 'written: dismissal of kind skipped: 8', 'written: dismissal of kind escalated: 2', 'written: dismissal of kind later: 1',
+    'written: dismissal: 17', 'written: dismissal of kind skipped: 9', 'written: dismissal of kind escalated: 2', 'written: dismissal of kind later: 1',
     'written: dismissal of kind legacy-spec: 1', 'written: dismissal of kind declined: 2', 'written: dismissal of kind part-dropped: 1', 'written: dismissal of kind user-ruled: 1',
     'written: decision: 6', 'written: decision of kind amendment-pointer: 1', 'written: amendment: 8', 'written: amendment of round_case linked: 5',
     'written: amendment of round_case unresolved: 2', 'written: amendment of round_case none: 1', 'written: question: 5', 'written: question of state answered: 2',
     'written: question of state open: 3', 'written: unit_entry: 2', 'written: plan.writer_case linked: 2', 'written: plan.writer_case unresolved: 1',
-    'written: entry.closed_by_case linked: 1', 'written: entry.held_case linked: 1', 'written: entry.writer_case linked: 10', 'unfit: ledger line or section of no form: 9',
+    'written: entry.closed_by_case linked: 1', 'written: entry.held_case linked: 1', 'written: entry.writer_case linked: 10', 'unfit: ledger line or section of no form: 10',
   ]) ok(lines.includes(line), `the report counts "${line}" (${lines.filter((held) => held.startsWith(line.slice(0, line.lastIndexOf(':')))).join(' | ')})`);
 
   const events = rows(s.storePath, 'SELECT subject_table, field, new_value, actor, effective_at, note FROM status_event WHERE subject_table IN (\'dismissal\', \'decision\', \'amendment\', \'question\') ORDER BY subject_table, field, new_value');
@@ -387,6 +391,22 @@ section('a ledger line declined again after its retirement is no repeated record
   eq(json(one(s.storePath, "SELECT effective_at > 0 AS timed, note FROM status_event WHERE subject_table = 'dismissal'")), json({ timed: 1, note: "effective time from the file's modification time" }),
     '...and a run with no record dates the retirement event by the file\'s modification time, with a note');
   eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('a retired develop ledger line written as a list item is retired with its file place, in either order of mark and marker');
+{
+  const s = setup();
+  writeFile(s.root, 'import-map.json', json({ runs: { 'run-l': REPO } }));
+  writeFile(s.root, 'runs/run-l/launch-1/risk-blk-l-r1.md', 'Risk.\n');
+  writeFile(s.root, 'runs/run-l/gate/DISMISSED-blk-l.md', [
+    `- RETIRED launch 1: ${dismissed('tools/i.mjs:5', 'marker first', 'SKIPPED: i.')}`,
+    `RETIRED launch 1: ${dismissed('- tools/j.mjs:6', 'mark first', 'SKIPPED: j.')}`,
+  ].join('\n'));
+  const run = importCli(s);
+  eq(run.code, 0, `import exits 0 (${run.stderr.trim()})`);
+  eq(rows(s.storePath, 'SELECT file_path, line_from, place_class, gist, retired_at_launch_id IS NOT NULL AS retired FROM dismissal ORDER BY source_ordinal')
+    .map((d) => [d.file_path, d.line_from, d.place_class, d.gist, d.retired].join('|')).join(','),
+  'tools/i.mjs|5||marker first|1,tools/j.mjs|6||mark first|1', 'each line is retired and keeps its file and line, with no place class');
 }
 
 section('edge inputs: a number past the safe range binds null, a blank place or gist fits no form, and a gist may hold the separator');

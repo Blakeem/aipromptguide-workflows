@@ -541,11 +541,37 @@ section('a plan file not named plan.md takes the copy its launch keeps under the
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
-section('plan-block exports its file defaults as frozen objects, and --help and tools/CLAUDE.md name import');
+section('a block with no header title takes its id as its title, and a goal-coverage sweep with no goal is listed as unfit with the plan tool\'s refusal');
 {
-  eq(json(planBlock.FILE_DEFAULTS), json({ goal: '', ordered: false, suite: 'green', sweep: 'none' }), 'FILE_DEFAULTS holds the defaults of a file');
-  eq(json(planBlock.SECTION_FILE_DEFAULTS), json({ ordered: true, suite: 'scoped', sweep: 'goal-coverage' }), 'SECTION_FILE_DEFAULTS holds those a section block flips');
-  ok(Object.isFrozen(planBlock.FILE_DEFAULTS) && Object.isFrozen(planBlock.SECTION_FILE_DEFAULTS), '...and both are frozen');
+  const s = smallFixture();
+  writeFile(s.root, 'plans/n/plan.md', block('n1', 'mode: feature\ngate: green\nstatus: todo', ''));
+  writeFile(s.root, 'plans/q/plan.md', `# Q\n\n${block('q1', 'mode: section\ngate: green')}`);
+  writeRun(s.config, 'wf_n', record(s.root, { runId: 'run-n', planPath: 'plans/n/plan.md' }));
+  writeRun(s.config, 'wf_q', record(s.root, { runId: 'run-q', planPath: 'plans/q/plan.md' }));
+  const run = importCli(s);
+  const lines = run.stdout.trim().split('\n');
+  eq(run.code, 0, `import of a block with no title and a goalless sweep exits 0 (${run.stderr.trim()})`);
+  eq(one(s.storePath, "SELECT r.title FROM block_revision r JOIN block b USING (block_id) WHERE b.key = 'n1'").title, 'n1',
+    'a block with no header title is stored with its id as its title, as plan-block --list gives it');
+  eq(json(one(s.storePath, "SELECT r.goal, r.sweep FROM plan_revision r JOIN plan p USING (plan_id) WHERE p.name = 'plans/q/plan'")),
+    json({ goal: '', sweep: 'goal-coverage' }), 'a section plan with no goal is imported with sweep goal-coverage and an empty goal');
+  ok(lines.includes('unfit: plan file that plan-block refuses for a goal-coverage sweep with no goal: 1')
+    && lines.includes(`unfit: ${s.root}/plans/q/plan.md: sweep is goal-coverage but no goal is set in this file — add a "goal:" file key, or "sweep: none" to skip the sweep`),
+  `...and the report counts and lists it with the refusal of plan-block --list (${lines.filter((line) => line.startsWith('unfit')).join(' | ')})`);
+  ok(!lines.some((line) => line.startsWith(`unfit: ${s.root}/plans/n/plan.md`) || line.startsWith(`unfit: ${s.root}/plans/p/plan.md`)), '...and lists no plan whose head is fit');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('plan-block exports the file head with its defaults, and --help and tools/CLAUDE.md name import');
+{
+  eq(json(planBlock.fileHead?.([{ mode: 'feature' }])), json({ goal: '', ordered: false, suite: 'green', sweep: 'none' }), 'fileHead gives the defaults of a file with no section block and no file key');
+  eq(json(planBlock.fileHead?.([{ mode: 'section' }], { values: { goal: 'G', ordered: 'false' } })), json({ goal: 'G', ordered: false, suite: 'scoped', sweep: 'goal-coverage' }),
+    'fileHead takes a stated file key over the section defaults, and a section default for each key the file leaves out');
+  ok(typeof planBlock.headRefusal === 'function' && planBlock.headRefusal({ goal: ' ', sweep: 'goal-coverage' }, 'f') !== null
+    && planBlock.headRefusal({ goal: 'G', sweep: 'goal-coverage' }, 'f') === null && planBlock.headRefusal({ goal: '', sweep: 'none' }, 'f') === null,
+  'headRefusal refuses a goal-coverage sweep with a blank goal and no other head');
+  eq(json(planBlock.frontmatterFence?.('---\na: 1\n---\nrest')), json({ lines: ['a: 1'], end: 13 }), 'frontmatterFence gives the lines inside a fence and where the text after it starts');
+  eq(planBlock.frontmatterFence?.('---\na: 1\nrest'), null, '...and null for a fence that never closes');
   const help = cli(['--help']).stdout;
   ok(help.includes('import --root <root> [--config-dir <dir>] [--map <file>]'), '--help names import with its arguments');
   ok(help.includes('fill a store that holds no plan, no run and no import_source row') && help.includes('"plans": {text: project key}') && help.includes("the map's plans section"), '...says it fills a store that holds no plan, no run and no import_source row, and names the map\'s plans section');

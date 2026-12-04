@@ -115,9 +115,12 @@ export function orphanRefusal(pluginRoot) {
     + `longer the installed version. ${remedy} Nothing was written.`;
 }
 
+/** The host config folder: $CLAUDE_CONFIG_DIR, else ~/.claude. */
+export const defaultConfigDir = () => process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
+
 /** The user settings file: <$CLAUDE_CONFIG_DIR or ~/.claude>/settings.json. */
 export function settingsPath() {
-  return join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'settings.json');
+  return join(defaultConfigDir(), 'settings.json');
 }
 
 /** The parsed settings at `path`, `{}` when the file is missing. Throws naming the cause when it does not parse. */

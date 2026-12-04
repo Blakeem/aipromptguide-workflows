@@ -296,17 +296,31 @@ section('backup --daily writes one only when the newest daily backup is older th
   const failure = thrown(() => admin.backupStore(refusing.root, { daily: true, now: T }));
   process.env.XDG_DATA_HOME = xdgHome;
   ok(/was written, and the old daily backup .* could not be moved to the trash/.test(String(failure?.message)), `a trash refusal while it prunes names the written backup and the one left (${failure?.message})`);
+  const refusingEmpty = seededRoot();
+  const refusingEmptyFolder = join(refusingEmpty.root, 'store-backups');
+  mkdirSync(refusingEmptyFolder);
+  writeFileSync(join(refusingEmptyFolder, `aipg-store-manual-${stamp(T - 2 * DAY)}.db`), '');
+  process.env.XDG_DATA_HOME = notAFolder;
+  const emptyFailure = thrown(() => admin.backupStore(refusingEmpty.root, { daily: true, now: T }));
+  process.env.XDG_DATA_HOME = xdgHome;
+  ok(/was written, and the empty manual backup file .* could not be moved to the trash/.test(String(emptyFailure?.message)), `...and a refusal for an empty file names its kind (${emptyFailure?.message})`);
 
   const crashed = seededRoot();
   const crashedFolder = join(crashed.root, 'store-backups');
   mkdirSync(crashedFolder);
+  const staleManual = join(crashedFolder, `aipg-store-manual-${stamp(T - 3 * DAY)}.db`);
+  const staleMigrate = join(crashedFolder, `aipg-store-migrate-${stamp(T - 2 * DAY)}.db`);
   const staleEmpty = join(crashedFolder, `aipg-store-daily-${stamp(T - DAY - 1)}.db`);
   const freshEmpty = join(crashedFolder, `aipg-store-daily-${stamp(T - DAY)}.db`);
-  writeFileSync(staleEmpty, '');
-  writeFileSync(freshEmpty, '');
+  const freshManual = join(crashedFolder, `aipg-store-manual-${stamp(T - DAY)}.db`);
+  const completeMigrate = join(crashedFolder, `aipg-store-migrate-${stamp(T - 5 * DAY)}.db`);
+  for (const file of [staleManual, staleMigrate, staleEmpty, freshEmpty, freshManual]) writeFileSync(file, '');
+  writeFileSync(completeMigrate, 'x');
   const pruned = admin.backupStore(crashed.root, { daily: true, now: T });
-  eq(pruned.trashed.join(','), staleEmpty, 'an empty daily file that an unfinished backup left goes to the trash once it is older than 24 hours');
-  ok(existsSync(freshEmpty) && existsSync(pruned.written), '...and a newer empty one and the new backup stay');
+  eq(pruned.trashed.join(','), [staleManual, staleMigrate, staleEmpty].join(','), 'an empty file of each kind that an unfinished backup left goes to the trash once it is older than 24 hours');
+  ok([freshEmpty, freshManual, completeMigrate, pruned.written].every((file) => existsSync(file)), '...and a newer empty one, a complete migrate backup and the new backup stay');
+  const manualOnly = admin.backupStore(crashed.root, { now: T + 3 * DAY });
+  eq(manualOnly.trashed.join(','), '', 'a backup without --daily moves no file to the trash');
 }
 
 section('restore replaces the store with a backup, beside a stale -wal file, and the store then opens, passes check and is in WAL mode');

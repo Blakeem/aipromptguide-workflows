@@ -572,8 +572,10 @@ LEFT JOIN (SELECT run_id, count(*) AS execution_count, count(*) FILTER (WHERE us
     sum(spent_tokens) AS spent_tokens
   FROM api_v1_agent_execution GROUP BY run_id) s ON s.run_id = r.run_id;
 
+-- key_secret stays out of api_v1_launch, since an outside reader has no use for a launch's secret.
 CREATE VIEW api_v1_launch AS
-SELECT l.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id, p.key AS project_key,
+SELECT l.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id, p.key AS project_key, l.engine, l.kind,
+  l.reserve_case,
   strftime('%Y-%m-%dT%H:%M:%fZ', t.started_at / 1000.0, 'unixepoch') AS started_at,
   strftime('%Y-%m-%dT%H:%M:%fZ', t.ended_at / 1000.0, 'unixepoch') AS ended_at, t.ended_at - t.started_at AS duration_ms,
   ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
@@ -590,7 +592,8 @@ LEFT JOIN (SELECT launch_id, count(*) AS execution_count, count(*) FILTER (WHERE
 
 CREATE VIEW api_v1_workflow_run AS
 SELECT w.workflow_run_id, w.wf_id, w.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
-  p.key AS project_key, w.engine, w.target_repo, w.status, w.outcome, w.halt_reason, w.was_resumed, w.ingest_fault,
+  p.key AS project_key, w.engine, w.target_repo, w.status, w.outcome, w.halt_kind, w.halt_reason, w.was_resumed,
+  w.ingest_fault,
   strftime('%Y-%m-%dT%H:%M:%fZ', w.started_at / 1000.0, 'unixepoch') AS started_at,
   strftime('%Y-%m-%dT%H:%M:%fZ', w.ended_at / 1000.0, 'unixepoch') AS ended_at, w.ended_at - w.started_at AS duration_ms,
   ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
@@ -605,7 +608,7 @@ LEFT JOIN (SELECT workflow_run_id, count(*) AS execution_count, count(*) FILTER 
 
 CREATE VIEW api_v1_unit AS
 SELECT u.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
-  p.key AS project_key,
+  p.key AS project_key, u.kind, u.outcome, u.halt_kind,
   strftime('%Y-%m-%dT%H:%M:%fZ', t.started_at / 1000.0, 'unixepoch') AS started_at,
   strftime('%Y-%m-%dT%H:%M:%fZ', t.ended_at / 1000.0, 'unixepoch') AS ended_at, t.ended_at - t.started_at AS duration_ms,
   ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,
@@ -625,7 +628,7 @@ LEFT JOIN (SELECT unit_id, count(*) AS execution_count, count(*) FILTER (WHERE u
 
 CREATE VIEW api_v1_round AS
 SELECT rd.round_id, rd.n AS round_n, rd.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id,
-  r.key AS run_key, r.project_id, p.key AS project_key,
+  r.key AS run_key, r.project_id, p.key AS project_key, rd.is_closing,
   strftime('%Y-%m-%dT%H:%M:%fZ', t.started_at / 1000.0, 'unixepoch') AS started_at,
   strftime('%Y-%m-%dT%H:%M:%fZ', t.ended_at / 1000.0, 'unixepoch') AS ended_at, t.ended_at - t.started_at AS duration_ms,
   ifnull(s.execution_count, 0) AS execution_count, ifnull(s.usage_none_count, 0) AS usage_none_count,

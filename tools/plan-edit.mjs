@@ -30,11 +30,10 @@
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { reserve } from './launch.mjs';
-import { PLUGIN_ROOT, orphanRefusal } from './plugin-access.mjs';
+import { PLUGIN_ROOT, defaultConfigDir, orphanRefusal } from './plugin-access.mjs';
 import { RUN_KEYS, TITLE_SPLIT_RE, listObject, parseBlocks, parseFileKeys, resolveRoadmap, validate } from './plan-block.mjs';
 
 const USAGE = `usage:
@@ -1063,7 +1062,7 @@ function runArgs(argv, note, invokedScript) {
     throw new Error(`--reserve needs an absolute stateDir, since develop compares launchDir with its own absolute stateDir. Got ${JSON.stringify(stateDir)}.`);
   }
   const expect = flags['--expect'] ?? null;
-  const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
+  const configDir = defaultConfigDir();
   const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);
   const plans = paths.map(loadPlan);
   const blockTool = blockToolPath(invokedScript);

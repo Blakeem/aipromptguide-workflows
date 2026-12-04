@@ -504,6 +504,22 @@ section('the run key and run_id_arg, launch 0, and a launch the store already ho
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
+section('run_id_arg of a run that a launch folder or args.stateDir ties');
+{
+  const s = setup();
+  const refine = { workflowName: 'refine-cycle' };
+  writeRun(s.config, 'wf_refused', { record: record(s.root, { runId: 'run-q-refine', launchDir: `${s.root}/runs/run-q-refine/launch-1` }, { ...refine, status: 'failed' }) });
+  writeRun(s.config, 'wf_relaunch', { record: record(s.root, { runId: 'run-q', launchDir: `${s.root}/runs/run-q-refine/launch-2` }, refine) });
+  writeRun(s.config, 'wf_state', { record: record(s.root, { runId: 'run-s', stateDir: `${s.root}/runs/state-s` }, refine) });
+  writeRun(s.config, 'wf_case', { record: record(s.root, { runId: 'Run-C', launchDir: `${s.root}/runs/run-c/launch-1` }) });
+  writeRun(s.config, 'wf_bare', { record: record(s.root, { runId: 'run-b', launchDir: `${s.root}/runs/-refine/launch-1` }, refine) });
+  eq(countsText(ingest(s)), 'written 5', 'the five runs are written');
+  eq(rows(s.storePath, 'SELECT key, run_id_arg FROM run ORDER BY key').map((r) => `${r.key}=${r.run_id_arg}`).join(','),
+    `-refine=-refine,run-c=${FOLDS ? 'Run-C' : 'run-c'},run-q-refine=run-q,state-s=run-s`,
+    'a refine run whose first record names a runId with the suffix stores the runId without it, a record that names args.stateDir keeps args.runId, a runId that names its launch folder in another case keeps its spelling where case folds, and a run key that is the suffix alone stays whole');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
 section('two records of one launch folder give one launch with two workflow runs, and two engines with no launch folder share launch 0');
 {
   const s = setup();
@@ -713,7 +729,7 @@ section('a missing store is refused with one line, and --help and the usage erro
   }
   const saved = process.env.CLAUDE_CONFIG_DIR;
   delete process.env.CLAUDE_CONFIG_DIR;
-  eq(admin.defaultConfigDir(), join(homedir(), '.claude'), 'with no CLAUDE_CONFIG_DIR the config folder is ~/.claude');
+  eq(admin.hostConfigDir(null), join(homedir(), '.claude'), 'with no --config-dir and no CLAUDE_CONFIG_DIR the config folder is ~/.claude');
   if (saved !== undefined) process.env.CLAUDE_CONFIG_DIR = saved;
 }
 

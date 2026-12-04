@@ -8,11 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { foldsCase } from '../tools/trash.mjs';
 
 // Imported at run time, so a tree without the module fails one assertion and not the entire file.
 const runtime = await import(pathToFileURL(join(REPO_ROOT, 'tools/store-runtime.mjs')).href).catch((err) => ({ loadError: err }));
 
 const T = 1_790_000_000_000;
+const FOLDS = foldsCase(process.platform);
 const SCRIPT_TEXT = 'export const meta = { name: "engine source text that no returned value may hold" };';
 const tempRoots = [];
 
@@ -485,6 +487,24 @@ section('the tie of a run: state root, state folder and launch folder, with forw
     json({ root: 'E:/state', stateDir: 'E:/state/runs/run-a', launchDir: 'E:/state/runs/run-a/launch-2' }), 'root and runId give the state folder, and launchDir the launch folder');
   eq(json(tieFor({ workflowName: 'refine-cycle', args: { root: 'E:/state', runId: 'plan-x' } })),
     json({ root: 'E:/state', stateDir: 'E:/state/runs/plan-x-refine', launchDir: null }), 'a record of engine name refine-cycle has a tie that ends in -refine');
+  eq(json(tieFor({ workflowName: 'refine-cycle', args: { root: 'E:/state', runId: 'plan-y-refine', launchDir: 'E:/state/runs/plan-y-refine/launch-1' } })),
+    json({ root: 'E:/state', stateDir: 'E:/state/runs/plan-y-refine', launchDir: 'E:/state/runs/plan-y-refine/launch-1' }),
+    'a refine record whose runId ends in -refine takes the state folder of its launch folder, not one with a second suffix');
+  eq(json(tieFor({ args: { root: 'E:/state', runId: 'run-e', launchDir: 'E:/state/runs/run-e/launch-3' } })),
+    json({ root: 'E:/state', stateDir: 'E:/state/runs/run-e', launchDir: 'E:/state/runs/run-e/launch-3' }),
+    'a develop record whose launch folder lies in its run folder keeps that run folder');
+  eq(json(tieFor({ args: { root: 'E:/state', runId: 'run-f', launchDir: 'E:/elsewhere/run-f/launch-1' } })),
+    json({ root: 'E:/state', stateDir: 'E:/state/runs/run-f', launchDir: 'E:/elsewhere/run-f/launch-1' }),
+    'a launch folder outside <root>/runs/ leaves the state folder to the runId');
+  eq(json(tieFor({ workflowName: 'refine-cycle', args: { root: 'E:/State', runId: 'plan-z-refine', launchDir: 'e:/state/runs/plan-z-refine/launch-2' } })),
+    json({ root: 'E:/State', stateDir: FOLDS ? 'e:/state/runs/plan-z-refine' : 'E:/State/runs/plan-z-refine-refine', launchDir: 'e:/state/runs/plan-z-refine/launch-2' }),
+    'a launch folder spelled in another case names the state folder only where the platform folds case');
+  for (const name of ['..', '.', '']) {
+    const launchDir = `E:/state/runs/${name}/launch-1`;
+    eq(json(tieFor({ workflowName: 'refine-cycle', args: { root: 'E:/state', runId: 'plan-a', launchDir } })),
+      json({ root: 'E:/state', stateDir: 'E:/state/runs/plan-a-refine', launchDir }),
+      `a launch folder whose run segment is ${JSON.stringify(name)} leaves the state folder to the runId`);
+  }
   eq(json(tieFor({ args: { root: 'E:/state', runId: 'run-a', stateDir: 'elsewhere/s' } })),
     json({ root: 'E:/state', stateDir: 'E:/state/elsewhere/s', launchDir: null }), 'args.stateDir names the folder, a relative one under the root');
   eq(json(tieFor({ args: { root: 'E:/state', runId: 'run-a', stateDir: '/abs/s' } })),

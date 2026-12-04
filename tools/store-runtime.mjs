@@ -10,6 +10,7 @@
 //                              -> [{ role, unitKey, unitKind, round, isClosing, part, scope, blocks }], one per label
 //   developUnitBlocks(record.args, unitKey)
 //                              -> [{ id, planPath }], the blocks of a develop unit's call, which store-import.mjs reads
+//   runIdArgOf(record, runKey) the runId the run row of a record stores, which store-admin.mjs reads
 //   isObject, isText, slashed  the value checks and the forward-slash path form, which store-admin.mjs and
 //                              store-import.mjs share
 //   pathUnder, isAbsolutePath  the engines' path resolution and absolute test, which store-import.mjs shares
@@ -27,6 +28,7 @@ import { closeSync, openSync, readdirSync, readFileSync, readSync } from 'node:f
 import { basename, dirname, join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import { envelopeFaults, findRunRecords } from './plan-edit.mjs';
+import { foldsCase } from './trash.mjs';
 
 const RUN_PREFIX = 'wf_';
 const JOURNAL_NAME = 'journal.jsonl';
@@ -35,6 +37,7 @@ const AGENT_LINE_TYPES = ['started', 'result', 'failed'];
 // The refine engine keeps its state folder beside develop's under the same runId (workflows/refine/src/entry.js).
 const REFINE_ENGINE = 'refine-cycle';
 const REFINE_SUFFIX = '-refine';
+const FOLDS_CASE = foldsCase(process.platform);
 const SYNTHETIC_MODEL = '<synthetic>';
 const MIXED = 'mixed';
 export const USAGE_SOURCES = Object.freeze({ transcript: 'transcript', none: 'none' });
@@ -400,6 +403,18 @@ function rootOf(stateDir) {
   return parent.endsWith('/runs') ? parent.slice(0, -'/runs'.length) : null;
 }
 
+const caseFolded = (text) => (FOLDS_CASE ? text.toLowerCase() : text);
+
+/**
+ * Whether `folder` is a named folder directly in `<root>/runs/`, compared with case folded where the platform folds
+ * case. An empty, `.` or `..` name names no run, as launchDirOf of workflows/shared/launch-dir.mjs drops it.
+ */
+function isRunsChild(folder, root) {
+  const cut = folder.lastIndexOf('/');
+  const name = folder.slice(cut + 1);
+  return !['', '.', '..'].includes(name) && caseFolded(folder.slice(0, cut)) === caseFolded(`${root}/runs`);
+}
+
 /**
  * The state root, state folder and launch folder the record names, with forward slashes, the way the engines resolve
  * them in workflows/shared/paths.mjs, or null when the record names no absolute state folder.
@@ -408,21 +423,39 @@ function tieOf(record) {
   const args = isObject(record?.args) ? record.args : null;
   const root = isText(args?.root) ? slashed(args.root) : null;
   const launchDir = isText(args?.launchDir) ? slashed(args.launchDir.trim()) || null : null;
+  const launchParent = launchDir === null ? null : launchDir.slice(0, launchDir.lastIndexOf('/'));
   const suffix = record?.workflowName === REFINE_ENGINE ? REFINE_SUFFIX : '';
   let stateDir = null;
   if (!record) return null;
 
   if (isText(args?.stateDir)) {
     stateDir = pathUnder(root, args.stateDir);
+  // A launch refused for a runId that already ends in -refine has its launch folder in the run's state folder, which
+  // the runId and the suffix miss.
+  } else if (root && launchParent && isAbsolutePath(launchDir) && isRunsChild(launchParent, root)) {
+    stateDir = launchParent;
   } else if (root && isText(args?.runId)) {
     stateDir = `${root}/runs/${args.runId}${suffix}`;
   } else if (launchDir) {
-    stateDir = launchDir.slice(0, launchDir.lastIndexOf('/'));
+    stateDir = launchParent;
   } else if (!args && isText(record.result?.stateDir)) {
     stateDir = slashed(record.result.stateDir);
   }
   if (!stateDir || !isAbsolutePath(stateDir)) return null;
   return { root: root ?? rootOf(stateDir), stateDir, launchDir };
+}
+
+/**
+ * The runId the run row of a record stores: `args.runId` when it names the run's state folder `runKey` or the record
+ * names its state folder in `args.stateDir`, else `runKey` without the refine suffix of a refine record, since tieOf
+ * takes the state folder of such a record from its launch folder.
+ */
+export function runIdArgOf(record, runKey) {
+  const args = isObject(record?.args) ? record.args : null;
+  const suffix = record?.workflowName === REFINE_ENGINE ? REFINE_SUFFIX : '';
+  if (!isText(args?.runId)) return runKey;
+  if (isText(args.stateDir) || caseFolded(`${args.runId}${suffix}`) === caseFolded(runKey)) return args.runId;
+  return suffix && runKey.length > suffix.length && caseFolded(runKey).endsWith(suffix) ? runKey.slice(0, -suffix.length) : runKey;
 }
 
 /**
