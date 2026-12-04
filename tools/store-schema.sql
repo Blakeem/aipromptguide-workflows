@@ -540,7 +540,14 @@ CREATE TABLE survey_answer(survey_answer_id INTEGER PRIMARY KEY NOT NULL,
 
 -- Read views, the only objects an outside reader reads. Each returns one row per thing it names, so each sum and
 -- count is grouped by its parent in a subquery before the join, since a join of two child tables repeats each row.
--- A time is ISO-8601 text in UTC with milliseconds. A unit's and a round's executions are those whose call names it.
+-- A row holds the id and the key of each parent up to the project. A row's own key, name or number takes its table's
+-- name as a prefix, such as run_key, launch_n, plan_name and block_key. Any other column of the row's own table, or of
+-- the newest revision of its own thing, keeps its name. A column of a parent or a linked row takes that row's or that
+-- link's name as a prefix, such as plan_kind or writer_unit_key, and the columns of an empty link are null.
+-- api_v1_agent_execution keeps the names role, part and scope_case of its call, and api_v1_plan_revision keeps rev.
+-- A time is ISO-8601 text in UTC with milliseconds in a column that ends in _at, and null where the table holds null.
+-- A count is 0 when the thing has no such child, and a sum is null when no child holds a value. The newest revision
+-- of a plan is the one with the highest rev. A unit's and a round's executions are those whose call names it.
 -- Every sum of tokens is a sum over api_v1_agent_execution, so spent_tokens has one definition.
 -- A parent's end is null while a child that started has no end, since the latest end of the other children would
 -- show unfinished work as ended. A child with neither time, such as a cached execution whose transcript is gone,
@@ -661,3 +668,80 @@ FROM unit_block ub JOIN unit u ON u.unit_id = ub.unit_id JOIN launch l ON l.laun
   JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id
   JOIN block b ON b.block_id = ub.block_id JOIN plan pl ON pl.plan_id = b.plan_id
   JOIN (SELECT unit_id, count(*) AS member_count FROM unit_block GROUP BY unit_id) m ON m.unit_id = ub.unit_id;
+
+-- spent_tokens_even_split gives each member block of a unit an equal share of the unit's spent_tokens. It divides as
+-- a real number, so the shares of one unit add up to its spent_tokens. The entry_count and open_entry_count of a plan
+-- and of a block count only the entries that no launch retired.
+CREATE VIEW api_v1_plan AS
+SELECT pl.plan_id, pl.name AS plan_name, pl.project_id, p.key AS project_key, pl.kind, pl.state, pl.working_path,
+  strftime('%Y-%m-%dT%H:%M:%fZ', pl.created_at / 1000.0, 'unixepoch') AS created_at, pl.writer_case,
+  pl.writer_unit_id, wu.key AS writer_unit_key, wu.launch_id AS writer_launch_id, wl.n AS writer_launch_n,
+  wl.run_id AS writer_run_id, wr.key AS writer_run_key, pl.writer_block_id, wb.key AS writer_block_key,
+  ifnull(rv.revision_count, 0) AS revision_count, nv.plan_revision_id AS newest_revision_id, nv.rev AS newest_rev,
+  nv.title, nv.goal, nv.is_ordered, nv.suite, nv.sweep, ifnull(bc.block_count, 0) AS block_count,
+  ifnull(bc.done_block_count, 0) AS done_block_count, ifnull(ec.entry_count, 0) AS entry_count,
+  ifnull(ec.open_entry_count, 0) AS open_entry_count, ifnull(lc.launch_count, 0) AS launch_count,
+  ifnull(sp.unit_count, 0) AS unit_count, sp.spent_tokens_even_split
+FROM plan pl JOIN project p ON p.project_id = pl.project_id
+LEFT JOIN unit wu ON wu.unit_id = pl.writer_unit_id LEFT JOIN launch wl ON wl.launch_id = wu.launch_id
+  LEFT JOIN run wr ON wr.run_id = wl.run_id LEFT JOIN block wb ON wb.block_id = pl.writer_block_id
+LEFT JOIN (SELECT plan_id, count(*) AS revision_count, max(rev) AS newest_rev FROM plan_revision GROUP BY plan_id) rv
+  ON rv.plan_id = pl.plan_id
+LEFT JOIN plan_revision nv ON nv.plan_id = pl.plan_id AND nv.rev = rv.newest_rev
+LEFT JOIN (SELECT plan_id, count(*) AS block_count, count(*) FILTER (WHERE status = 'done') AS done_block_count
+  FROM block GROUP BY plan_id) bc ON bc.plan_id = pl.plan_id
+LEFT JOIN (SELECT plan_id, count(*) AS entry_count,
+    count(*) FILTER (WHERE status IN ('open', 'needs-attention')) AS open_entry_count
+  FROM entry WHERE retired_at_launch_id IS NULL GROUP BY plan_id) ec ON ec.plan_id = pl.plan_id
+LEFT JOIN (SELECT plan_id, count(*) AS launch_count FROM launch_plan GROUP BY plan_id) lc ON lc.plan_id = pl.plan_id
+LEFT JOIN (SELECT ub.plan_id, count(DISTINCT ub.unit_id) AS unit_count,
+    sum(u.spent_tokens * 1.0 / ub.member_count) AS spent_tokens_even_split
+  FROM api_v1_unit_block ub JOIN api_v1_unit u ON u.unit_id = ub.unit_id GROUP BY ub.plan_id) sp
+  ON sp.plan_id = pl.plan_id;
+
+CREATE VIEW api_v1_plan_revision AS
+SELECT v.plan_revision_id, v.rev, v.kind, v.plan_id, pl.name AS plan_name, pl.kind AS plan_kind, pl.project_id,
+  p.key AS project_key, v.title, v.goal, v.is_ordered, v.suite, v.sweep, v.source_path, v.source_sha256, v.loaded_by,
+  v.note, strftime('%Y-%m-%dT%H:%M:%fZ', v.created_at / 1000.0, 'unixepoch') AS created_at,
+  ifnull(bc.block_count, 0) AS block_count, ifnull(ec.entry_count, 0) AS entry_count,
+  ifnull(rl.read_launch_count, 0) AS read_launch_count, ifnull(wl.written_launch_count, 0) AS written_launch_count
+FROM plan_revision v JOIN plan pl ON pl.plan_id = v.plan_id JOIN project p ON p.project_id = pl.project_id
+LEFT JOIN (SELECT plan_revision_id, count(*) AS block_count FROM block_revision GROUP BY plan_revision_id) bc
+  ON bc.plan_revision_id = v.plan_revision_id
+LEFT JOIN (SELECT plan_revision_id, count(*) AS entry_count FROM revision_entry GROUP BY plan_revision_id) ec
+  ON ec.plan_revision_id = v.plan_revision_id
+LEFT JOIN (SELECT read_revision_id, count(*) AS read_launch_count FROM launch_plan GROUP BY read_revision_id) rl
+  ON rl.read_revision_id = v.plan_revision_id
+LEFT JOIN (SELECT written_revision_id, count(*) AS written_launch_count FROM launch_plan GROUP BY written_revision_id) wl
+  ON wl.written_revision_id = v.plan_revision_id;
+
+CREATE VIEW api_v1_block AS
+SELECT b.block_id, b.key AS block_key, b.plan_id, pl.name AS plan_name, pl.kind AS plan_kind, pl.project_id,
+  p.key AS project_key, b.status, strftime('%Y-%m-%dT%H:%M:%fZ', b.created_at / 1000.0, 'unixepoch') AS created_at,
+  ifnull(rv.revision_count, 0) AS revision_count, nv.plan_revision_id AS newest_revision_id, nv.rev AS newest_rev,
+  br.position, br.title, br.mode, br.gate, br.model, br.effort, br.test_selector, br.depends_on,
+  CASE WHEN nv.rev IS NULL THEN NULL WHEN nv.rev = pn.newest_rev THEN 1 ELSE 0 END AS is_in_newest_revision,
+  ifnull(ec.entry_count, 0) AS entry_count, ifnull(ec.open_entry_count, 0) AS open_entry_count,
+  ifnull(sp.unit_count, 0) AS unit_count, sp.spent_tokens_even_split
+FROM block b JOIN plan pl ON pl.plan_id = b.plan_id JOIN project p ON p.project_id = pl.project_id
+LEFT JOIN (SELECT br.block_id, count(*) AS revision_count, max(v.rev) AS newest_rev FROM block_revision br
+    JOIN plan_revision v ON v.plan_revision_id = br.plan_revision_id GROUP BY br.block_id) rv ON rv.block_id = b.block_id
+LEFT JOIN plan_revision nv ON nv.plan_id = b.plan_id AND nv.rev = rv.newest_rev
+LEFT JOIN block_revision br ON br.block_id = b.block_id AND br.plan_revision_id = nv.plan_revision_id
+LEFT JOIN (SELECT plan_id, max(rev) AS newest_rev FROM plan_revision GROUP BY plan_id) pn ON pn.plan_id = b.plan_id
+LEFT JOIN (SELECT block_id, count(*) AS entry_count,
+    count(*) FILTER (WHERE status IN ('open', 'needs-attention')) AS open_entry_count
+  FROM entry WHERE retired_at_launch_id IS NULL GROUP BY block_id) ec ON ec.block_id = b.block_id
+LEFT JOIN (SELECT ub.block_id, count(*) AS unit_count,
+    sum(u.spent_tokens * 1.0 / ub.member_count) AS spent_tokens_even_split
+  FROM api_v1_unit_block ub JOIN api_v1_unit u ON u.unit_id = ub.unit_id GROUP BY ub.block_id) sp
+  ON sp.block_id = b.block_id;
+
+CREATE VIEW api_v1_launch_plan AS
+SELECT lp.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id, p.key AS project_key, lp.plan_id,
+  pl.name AS plan_name, pl.kind AS plan_kind, lp.read_revision_id, rv.rev AS read_rev, lp.written_revision_id,
+  wv.rev AS written_rev
+FROM launch_plan lp JOIN launch l ON l.launch_id = lp.launch_id JOIN run r ON r.run_id = l.run_id
+  JOIN project p ON p.project_id = r.project_id JOIN plan pl ON pl.plan_id = lp.plan_id
+  LEFT JOIN plan_revision rv ON rv.plan_revision_id = lp.read_revision_id
+  LEFT JOIN plan_revision wv ON wv.plan_revision_id = lp.written_revision_id;
