@@ -3,10 +3,11 @@
 //
 //   import { importStore, importReport } from './store-import.mjs'
 //
-// The import reads every file of the plan bus phase before its first write, then writes in this order: the plan bus
-// phase in one transaction, the ingest phase through ingestStore of store-admin.mjs, and the history step in one
-// transaction. On `dev` a store is created again whenever the schema or the importer changes, so no import matches a
-// file to a row an earlier import made, and a failure after the first commit asks for a new store.
+// The import reads every file of the plan bus phase and of the run folder phase before its first write, then writes in
+// this order: the plan bus phase in one transaction, the ingest phase through ingestStore of store-admin.mjs, the run
+// folder phase in one transaction, and the history step in one transaction. On `dev` a store is created again whenever
+// the schema or the importer changes, so no import matches a file to a row an earlier import made, and a failure after
+// the first commit asks for a new store.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -15,6 +16,7 @@ import {
   FILE_DEFAULTS, KEBAB_RE, SECTION_FILE_DEFAULTS, fenceState, parseBlocks, parseFileKeys, validate,
 } from './plan-block.mjs';
 import { WRITER_TITLE, isPlaceholderLine } from './plan-edit.mjs';
+import { cutSlug, hashedSlug } from '../workflows/shared/slug.mjs';
 import { STORE_FILE as PROJECTS_FILE, projectName, readStore as readProjects, savedKey } from './project-settings.mjs';
 // store-admin.mjs imports this module back, so no top-level line here reads one of its bindings.
 import {
@@ -28,10 +30,11 @@ import {
 
 // Raised whenever the rows that the import derives from the same files change, so each import_source row names it.
 const IMPORTER_VERSION = 'import-1';
-const PHASES = Object.freeze({ planBus: 'plan bus', ingest: 'ingest', history: 'history' });
+const PHASES = Object.freeze({ planBus: 'plan bus', ingest: 'ingest', runFolder: 'run folder', history: 'history' });
 const READ_KINDS = Object.freeze({
   planFile: 'plan file', backlogFile: 'backlog file', issueFile: 'audit issue file', keptCopy: 'kept copy',
   projects: PROJECTS_FILE, map: 'import map', record: 'runtime record in the record index',
+  stateFolder: 'state folder', launchPlace: 'launch place', notesFolder: 'notes folder',
 });
 // The family of a plan bus file, named by the folder that holds it.
 const FAMILIES = Object.freeze({ plans: 'plans', backlog: 'backlog', issues: 'issues' });
@@ -45,16 +48,27 @@ const LEFT_OUT = Object.freeze({
   noProject: 'no project', manyProjects: 'records of two or more projects', keptOfLeftOut: 'kept copy of a plan left out',
   keptNoBlock: 'kept copy with no plan block', keptFix: 'kept copy that holds a fix block',
   keptRefused: 'kept copy the parser refuses', keptShared: 'kept copy of a launch that names two or more plans of its name',
+  runsFile: 'file directly in runs/', runScratch: 'scratch folder in a run folder',
+  runScripts: 'scripts folder in a state or launch folder', runLink: 'link or other entry that is no file or folder, in a run folder',
+  noRunFolder: 'state folder with no run and no project', badLaunch: 'launch folder whose number is no safe integer',
+  noRunNotes: 'notes folder with no run and no project', inputMissing: 'launch input file that is missing',
+  inputSameName: 'launch input whose base name another input of its launch holds',
+  inputUnheld: 'file of a launch plan path that is no launch input and no plan the store holds',
+  inputNoRun: 'file of a launch plan path that only records with no workflow run name',
+  notText: 'run folder file or launch input that is no UTF-8 text',
 });
 const UNFIT = Object.freeze({
   noGate: 'block with no gate line', noMarker: 'line under no marker', otherLabel: 'line with a label that is no marker',
   repeated: 'repeated marker whose text no row holds', absoluteFile: 'entry file path that is absolute',
   noTarget: 'link id that names no entry', sharedTarget: 'link id that other entries hold as original_key',
+  otherFile: 'run folder file of no form, kept as a document of kind other',
 });
 export const UNLINKED_UNITS = 'develop unit with no unit_block row whose record names a held plan';
 const DUP_KEYS = 'key with a -dup-<n> suffix';
 const MTIME_NOTE = "effective time from the file's modification time";
-const SECTIONS = Object.freeze({ read: 'read', written: 'written', leftOut: 'left out', unfit: 'unfit', ingest: 'ingest' });
+const SECTIONS = Object.freeze({ read: 'read', written: 'written', leftOut: 'left out', unfit: 'unfit', pair: 'pair', ingest: 'ingest' });
+// The pair triggers of tools/store-schema.sql a row of the run folder phase may break, so the phase checks the pair first.
+const PAIR_TRIGGERS = Object.freeze({ unitBlock: 'unit_block_project_insert', launchPlan: 'launch_plan_project_insert' });
 // The tables the plan bus phase writes, in the order the report counts them.
 const PLAN_BUS_TABLES = [
   'project', 'document_body', 'import_source', 'plan', 'plan_revision', 'block', 'block_revision', 'entry', 'entry_revision',
@@ -129,6 +143,84 @@ const PARK_CATEGORY = 'unfinished';
 const SURVEY_FILE_PREFIX = 'survey-';
 const SURVEY_TITLE_TEXT = 'exit survey';
 
+// ---- run folder phase constants
+const NOTES_FOLDER_RE = /-notes(-|$)/;
+const LAUNCH_FOLDER_RE = /^launch-(\d+)$/;
+const SCRIPTS_FOLDER = 'scripts';
+const MAIN_UNIT = 'main';
+const UNIT_KINDS = Object.freeze({ block: 'block', pass: 'pass', auditUnit: 'audit-unit', main: 'main' });
+// tools/plan-edit.mjs names a pass `<id>-plus-<k>`.
+const PASS_SLUG_RE = /-plus-\d+$/;
+// The develop engine named a round file by the first 60 characters of the slug before commit 7513539.
+const CUT_SLUG_LENGTH = 60;
+const KEPT_KIND = 'kept copy';
+// How a round-scope form finds its unit: by a slug, the unit main, an audit review file's unit part, or none for a file
+// of the launch.
+const UNIT_FORMS = Object.freeze({ slug: 'slug', main: 'main', audit: 'audit', launch: 'launch' });
+// The forms of a round-scope file by its path below its launch place, tried in order. A `round` group is a round, and a
+// `lens` group the document's part.
+const ROUND_FORMS = [
+  { re: /^gate\/quality-review-(?<slug>[^/]+)-r(?<round>\d+)\.md$/, kind: 'quality-review', unit: UNIT_FORMS.slug },
+  { re: /^acceptance-review-r(?<round>\d+)\.md$/, kind: 'investigate-acceptance', unit: UNIT_FORMS.main },
+  { re: /^acceptance-review-(?<slug>[^/]+)-r(?<round>\d+)\.md$/, kind: 'acceptance-review', unit: UNIT_FORMS.slug },
+  { re: /^risk-(?<slug>[^/]+)-r(?<round>\d+)\.md$/, kind: 'risk', unit: UNIT_FORMS.slug },
+  { re: /^commit-(?<slug>[^/]+)\.txt$/, kind: 'commit-message', unit: UNIT_FORMS.slug },
+  { re: /^PULLED-(?<slug>[^/]+)\.md$/, kind: 'pulled-list', unit: UNIT_FORMS.slug },
+  { re: /^SWEEP\.md$/, kind: 'sweep-report', unit: UNIT_FORMS.launch },
+  { re: /^plan-critique-(?<round>\d+)\.md$/, kind: 'critique', unit: UNIT_FORMS.main },
+  { re: /^investigations\/i(?<round>\d+)\.md$/, kind: 'investigation', unit: UNIT_FORMS.main },
+  { re: /^decision-r(?<round>\d+)\.md$/, kind: 'decision', unit: UNIT_FORMS.main },
+  { re: /^decision-review-r(?<round>\d+)(?:-(?<lens>[^/]+))?\.md$/, kind: 'decide-review', unit: UNIT_FORMS.main },
+  { re: /^decision\.md$/, kind: 'decision', unit: UNIT_FORMS.main },
+  { re: /^review\.md$/, kind: 'decide-review', unit: UNIT_FORMS.main },
+  { re: /^DETERMINATION\.md$/, kind: 'determination', unit: UNIT_FORMS.main },
+  { re: /^candidates\/(?<lens>[^/]+)\.md$/, kind: 'candidates', unit: UNIT_FORMS.main },
+  { re: /^lenses\/(?<lens>[^/]+)\.md$/, kind: 'lens-report', unit: UNIT_FORMS.main },
+  { re: /^variations\/(?<lens>[^/]+)\/.+$/, kind: 'variation', unit: UNIT_FORMS.main },
+  // fileSafe of the audit engine writes no `-`, so the first `-` ends the unit part.
+  { re: /^reviews\/(?<unitPart>[^/-]+)-(?<lensPart>[^/]+)\.md$/, kind: 'audit-review', unit: UNIT_FORMS.audit },
+];
+const KEPT_FORM_RE = /^kept\/[^/]+$/;
+// The ledger and question files, by their path below the state folder, which the run folder phase keeps only as sources.
+const LEDGER_FORMS = [/^gate\/DISMISSED-[^/]+\.md$/, /^DISMISSED-PLAN\.md$/, /^AMENDED-[^/]+\.md$/, /^DECISIONS\.md$/, /^NEEDS-USER\.md$/, /^question-[^/]+\.md$/];
+const ISSUE_FORM_RE = /^issues\/[^/]+\.md$/;
+// The run-scope forms by their path below the state folder, tried in order. A `lens` group is the document's part.
+const RUN_FORMS = [
+  { re: /^proposals\/(?<lens>[^/]+)\.md$/, kind: 'proposals' },
+  { re: /^(?:manifest|args|units|lens)\.json$/, kind: 'audit-input' },
+  { re: /^(?:DISQUALIFIED|SEARCHED)\.md$/, kind: 'investigate-ledger' },
+  { re: /^docs\/./, kind: 'docs-capture' },
+  { re: /^(?:OBS-[^/]+|OBSERVATIONS)\.md$/, kind: 'observation' },
+  { re: /^(?:workflow-notes|notes)\/./, kind: 'notes' },
+  { re: /^parked-[^/]+-reviews\/./, kind: 'legacy-parked-review' },
+  { re: /^parked-[^/]+\.patch$/, kind: 'legacy-park-patch' },
+  { re: /^develop-result\.json$/, kind: 'saved-return' },
+  { re: /^gate\/[^/]+\.txt$/, kind: 'gate-text' },
+];
+const DOC_KINDS = Object.freeze({ issueFile: 'issue-file', other: 'other', surveyDigest: 'survey-digest', surveyAnswers: 'survey-answers', notes: 'notes', launchInput: 'launch-input' });
+const SURVEY_DIGEST_FILE = 'SURVEY.md';
+const SURVEY_ANSWER_RE = /^Q\d+:/m;
+// The file kinds that name the engine of a launch the run folder phase makes.
+const ENGINE_KINDS = Object.freeze({
+  'develop-cycle': ['quality-review', 'acceptance-review', 'risk', 'commit-message', 'pulled-list', 'sweep-report'],
+  'refine-cycle': ['critique', KEPT_KIND],
+  audit: ['audit-review', 'candidates'],
+  'decide-cycle': ['investigation', 'decision', 'decide-review', 'lens-report'],
+  'brainstorm-cycle': ['variation'],
+  'investigate-cycle': ['determination', 'investigate-acceptance'],
+});
+const ALL_DOC_KINDS = [...new Set([...ROUND_FORMS, ...RUN_FORMS].map((form) => form.kind).concat(Object.values(DOC_KINDS)))];
+const FORMATS = ['md', 'json', 'txt', 'patch'];
+const DEFAULT_FORMAT = 'text';
+const SCOPES = Object.freeze({ round: 'round', unit: 'unit', launch: 'launch', run: 'run', project: 'project' });
+const RUN_FOLDER_WRITTEN = Object.freeze({
+  run: 'run from a state folder', launch: 'launch from a launch place', unit: 'unit from a round file', round: 'round from a round file',
+  unitBlock: 'unit_block from a round file', source: 'import_source from the run folder phase', seq: 'document with seq above 0',
+  planKept: 'launch_plan read from the kept copy', planNewest: 'launch_plan read from the newest revision', input: 'launch_input',
+});
+const IMPORTED_CASE = 'imported';
+const REVIEW_ROLE = 'review';
+
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const safeTime = (value) => (Number.isSafeInteger(value) ? value : null);
 const isFile = (file) => existsSync(file) && statSync(file).isFile();
@@ -158,8 +250,8 @@ function readSource(file) {
 
 /**
  * The plan paths that the args of a record name, each resolved under `args.root` the way callsOfLabels of
- * store-runtime.mjs resolves one: `named` holds each folded path, and `launchPlan` is the folded path of
- * `args.planPath`, which `launchPlanPath` holds unfolded.
+ * store-runtime.mjs resolves one: `named` holds each folded path, `spellings` each path as the args spell it, and
+ * `launchPlan` is the folded path of `args.planPath`, which `launchPlanPath` holds unfolded.
  */
 function namedPlanPaths(args) {
   const root = isText(args?.root) ? slashed(args.root) : null;
@@ -167,15 +259,16 @@ function namedPlanPaths(args) {
   const members = rows.flatMap((row) => (Array.isArray(row.blocks) ? row.blocks.filter(isObject) : []));
   const launchPlanPath = isText(args?.planPath) ? pathUnder(root, args.planPath) : null;
   const launchPlan = launchPlanPath === null ? null : folded(launchPlanPath);
-  const spellings = [...rows, ...members].filter((row) => isText(row.planPath)).map((row) => pathUnder(root, row.planPath));
-  const named = new Set(spellings.concat(launchPlanPath ?? []).map(folded));
-  return { named, launchPlan, launchPlanPath };
+  const spellings = [...rows, ...members].filter((row) => isText(row.planPath)).map((row) => pathUnder(root, row.planPath))
+    .concat(launchPlanPath ?? []);
+  return { named: new Set(spellings.map(folded)), spellings: [...new Set(spellings)], launchPlan, launchPlanPath };
 }
 
 /**
  * The record index: each runtime run under `configDir` whose record ingest would not skip and that has no fault, with
- * its run key, engine name, start and end time, project, the plan paths its args name and the path of the kept copy
- * of its args.planPath in its launch folder.
+ * its runtime id, run key, engine name, start and end time, project, the plan paths its args name, folded and as
+ * spelled, its args.planPath, the path of the kept copy of that plan in its launch folder, and the resolved, folded path
+ * of its args.notes.dir.
  */
 function recordIndex(configDir, rootPath, projects, map) {
   const index = [];
@@ -184,17 +277,23 @@ function recordIndex(configDir, rootPath, projects, map) {
     if (skippedState(head, rootPath) !== null || head.faults.length > 0) continue;
     const args = isObject(head.record.args) ? head.record.args : null;
     const runKey = lastSegment(head.tie.stateDir);
-    const { named, launchPlan, launchPlanPath } = namedPlanPaths(args);
+    const { named, spellings, launchPlan, launchPlanPath } = namedPlanPaths(args);
     const launchDir = head.tie.launchDir !== null && isAbsolutePath(head.tie.launchDir) ? head.tie.launchDir : null;
+    // notesArg of workflows/shared/exit-survey.mjs takes only an absolute dir, after a trim.
+    const notesDir = isObject(args?.notes) && isText(args.notes.dir) ? slashed(args.notes.dir.trim()) : null;
     index.push({
+      wfId: head.id,
       runKey,
       engine: head.record.workflowName,
       startTime: safeTime(head.record.startTime),
       endTime: safeTime(Date.parse(head.record.timestamp)),
       project: runProject(runKey, args, projects, map),
       planPaths: named,
+      planSpellings: spellings,
       launchPlan,
+      launchPlanPath,
       keptFile: launchDir === null || launchPlan === null ? null : `${launchDir}/${KEPT_FOLDER}/${path.posix.basename(launchPlanPath)}`,
+      notesDir: notesDir !== null && isAbsolutePath(notesDir) ? resolvedKey(notesDir) : null,
     });
   }
   return index;
@@ -969,6 +1068,506 @@ function unlinkedDevelopUnits(db) {
   return counted.size;
 }
 
+// ---- run folder phase
+
+// fileSafe of workflows/audit/src/entry.js, which no module exports, so a review file name maps back to its unit and lens.
+const fileSafe = (id) => String(id).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+const docLabel = (kind) => `document of kind ${kind}`;
+const filesText = (count) => `${count} ${count === 1 ? 'file' : 'files'}`;
+const resolvedKey = (file) => folded(slashed(path.resolve(file)));
+// A document body is text, so bytes that no UTF-8 decode gives back would be stored as a body that differs from its hash.
+const isUtf8Text = (source) => sha256(Buffer.from(source.text, 'utf8')) === source.sha256;
+
+/** The source of `file`, or a refusal that names it, since the import reads every file before its first write. */
+function readImportFile(file) {
+  try {
+    return readSource(file);
+  } catch (err) {
+    throw new StoreError(STORE_ERRORS.badInput, `The file ${slashed(file)} cannot be read, and the import wrote nothing: ${err.message}`, { cause: err });
+  }
+}
+
+/**
+ * The files of the folder runs/<name> as { rel, source } in the order of their paths below it, and the names of its
+ * launch folders when it is a state folder. A scratch folder, a scripts folder directly in a state folder or a launch
+ * folder, a file that is no UTF-8 text, and a link or other entry that is no file or folder are counted in `report` as
+ * left out, apart from a link at or directly in issues/, which the plan bus phase counts.
+ */
+function folderFiles(rootPath, name, isState, report) {
+  const files = [];
+  const launchFolders = [];
+  const walk = (rel) => {
+    const folder = `${rootPath}/${RUNS_FOLDER}/${name}${rel === '' ? '' : `/${rel}`}`;
+    const inPlace = isState && (rel === '' || LAUNCH_FOLDER_RE.test(rel));
+    for (const dirent of readdirSync(folder, { withFileTypes: true })) {
+      const child = rel === '' ? dirent.name : `${rel}/${dirent.name}`;
+      const parts = child.split('/');
+      if (dirent.isDirectory() && folded(dirent.name) === SCRATCH_FOLDER) report.leftOut[LEFT_OUT.runScratch] += 1;
+      else if (dirent.isDirectory() && inPlace && folded(dirent.name) === SCRIPTS_FOLDER) report.leftOut[LEFT_OUT.runScripts] += 1;
+      else if (dirent.isDirectory()) {
+        if (isState && rel === '' && LAUNCH_FOLDER_RE.test(dirent.name)) launchFolders.push(dirent.name);
+        walk(child);
+      } else if (dirent.isFile()) {
+        const source = readImportFile(`${folder}/${dirent.name}`);
+        if (isUtf8Text(source)) files.push({ rel: child, source });
+        else {
+          report.leftOut[LEFT_OUT.notText] += 1;
+          report.listed.push({ section: SECTIONS.leftOut, path: `${folder}/${dirent.name}`, reason: LEFT_OUT.notText });
+        }
+      } else if (!(dirent.isSymbolicLink() && parts[0] === ISSUES_FOLDER && parts.length <= 2)) {
+        report.leftOut[LEFT_OUT.runLink] += 1;
+        report.listed.push({ section: SECTIONS.leftOut, path: `${folder}/${dirent.name}`, reason: LEFT_OUT.runLink });
+      }
+    }
+  };
+
+  walk('');
+  return { files: files.sort((a, b) => compareText(a.rel, b.rel)), launchFolders: launchFolders.sort(compareText) };
+}
+
+/**
+ * The round-scope form of a file at `relPlace` below its launch place as { kind, unit, slug, round, lens, unitPart,
+ * lensPart }, or null. A form whose round is no safe integer does not fit, since round.n is a STRICT INTEGER column.
+ */
+function roundFormOf(relPlace, source, keptFiles) {
+  if (KEPT_FORM_RE.test(relPlace) && keptFiles.has(folded(source.path))) return { kind: KEPT_KIND };
+  for (const form of ROUND_FORMS) {
+    const match = form.re.exec(relPlace);
+    const groups = match?.groups ?? {};
+    const round = groups.round === undefined ? null : Number(groups.round);
+    if (!match || (round !== null && !Number.isSafeInteger(round))) continue;
+    return {
+      kind: form.kind, unit: form.unit, slug: groups.slug ?? null, round, lens: groups.lens ?? null,
+      unitPart: groups.unitPart ?? null, lensPart: groups.lensPart ?? null,
+    };
+  }
+  return null;
+}
+
+/**
+ * The run-scope form of a file at `rel` below its state folder as { kind, part }, kind null for a ledger or question
+ * file, which is kept only as a source, or null for an audit issue file with a plan block, which is the plan bus
+ * phase's.
+ */
+function runFormOf(rel, source) {
+  if (LEDGER_FORMS.some((re) => re.test(rel))) return { kind: null, part: null };
+  if (ISSUE_FORM_RE.test(rel)) {
+    const parsed = parsePlan(source);
+    return parsed.error === null && parsed.blocks.length === 0 ? { kind: DOC_KINDS.issueFile, part: rel } : null;
+  }
+  for (const form of RUN_FORMS) {
+    const match = form.re.exec(rel);
+    if (match) return { kind: form.kind, part: match.groups?.lens ?? rel };
+  }
+  return { kind: DOC_KINDS.other, part: rel };
+}
+
+/** The one engine whose file kinds the round-scope files hold, else null. */
+function engineOf(files) {
+  const kinds = new Set(files.map((file) => file.kind));
+  const engines = Object.keys(ENGINE_KINDS).filter((engine) => ENGINE_KINDS[engine].some((kind) => kinds.has(kind)));
+  return engines.length === 1 ? engines[0] : null;
+}
+
+/**
+ * A state folder as { name, fileCount, placeCount, places, badLaunches, runFiles }: each launch place that makes a
+ * launch with its number, engine and round-scope files, each launch folder whose number is no safe integer with the
+ * count of its files, and each other file with its run-scope form.
+ */
+function stateFolderWork(name, files, launchFolders, keptFiles) {
+  const numbers = new Map(launchFolders.map((folder) => [folder, Number(LAUNCH_FOLDER_RE.exec(folder)[1])]));
+  const safe = launchFolders.filter((folder) => Number.isSafeInteger(numbers.get(folder)));
+  const places = new Map((launchFolders.length === 0 ? [''] : safe).map((folder) => [folder, []]));
+  const badCounts = new Map(launchFolders.filter((folder) => !safe.includes(folder)).map((folder) => [folder, 0]));
+  const runFiles = [];
+
+  for (const file of files) {
+    const [first, ...rest] = file.rel.split('/');
+    const inLaunch = numbers.has(first) && rest.length > 0;
+    const placeName = inLaunch ? first : launchFolders.length === 0 ? '' : null;
+    const form = placeName === null || !places.has(placeName) ? null : roundFormOf(inLaunch ? rest.join('/') : file.rel, file.source, keptFiles);
+    const runForm = form === null && !badCounts.has(placeName) ? runFormOf(file.rel, file.source) : null;
+    if (badCounts.has(placeName)) badCounts.set(placeName, badCounts.get(placeName) + 1);
+    else if (form !== null) places.get(placeName).push({ ...form, rel: file.rel, source: file.source });
+    else if (runForm !== null) runFiles.push({ ...runForm, rel: file.rel, source: file.source });
+  }
+  return {
+    name,
+    fileCount: files.length,
+    placeCount: places.size,
+    places: [...places].filter(([folder, placeFiles]) => folder !== '' || placeFiles.length > 0)
+      .map(([folder, placeFiles]) => ({ n: folder === '' ? 0 : numbers.get(folder), engine: engineOf(placeFiles), files: placeFiles })),
+    badLaunches: [...badCounts].map(([folder, count]) => ({ folder, count })),
+    runFiles,
+  };
+}
+
+/** The state folder a notes folder serves by its name, or null when its name names none. */
+function servedFolderOf(name) {
+  const served = name.endsWith('-notes-refine') ? `${name.slice(0, -'-notes-refine'.length)}-refine` : name.replace(/-notes(?:-\d+|-dev)?$/, '');
+  return served === name ? null : served;
+}
+
+/**
+ * A notes folder as { name, runKeys, fileCount, files }: runKeys the run keys of the records that name it in
+ * args.notes.dir, in key order, else the state folder its name serves, and each file with its kind and its path below
+ * runs/ as its part.
+ */
+function notesFolderWork(name, files, namedBy) {
+  const served = servedFolderOf(name);
+  const kindOf = (file) => {
+    if (file.rel === SURVEY_DIGEST_FILE) return DOC_KINDS.surveyDigest;
+    return !file.rel.includes('/') && SURVEY_ANSWER_RE.test(file.source.text) ? DOC_KINDS.surveyAnswers : DOC_KINDS.notes;
+  };
+  return {
+    name, runKeys: namedBy.length > 0 ? namedBy : served === null ? [] : [served], fileCount: files.length,
+    files: files.map((file) => ({ ...file, kind: kindOf(file), part: `${name}/${file.rel}` })),
+  };
+}
+
+/**
+ * Each file that a record names in args.planPath, by folded path, as { path, source, isInput }: source null for a file
+ * that is missing or is no UTF-8 text, which `report` counts and lists, and isInput true for a file that holds no plan
+ * block.
+ */
+function launchInputSources(index, report) {
+  const inputs = new Map();
+  for (const entry of index) {
+    const file = entry.launchPlanPath;
+    if (file === null || inputs.has(folded(file))) continue;
+    if (!isAbsolutePath(file) || !isFile(file)) {
+      inputs.set(folded(file), { path: file, source: null, isInput: false });
+      report.leftOut[LEFT_OUT.inputMissing] += 1;
+      report.listed.push({ section: SECTIONS.leftOut, path: file, reason: LEFT_OUT.inputMissing });
+      continue;
+    }
+    const source = readImportFile(file);
+    if (!isUtf8Text(source)) {
+      inputs.set(folded(file), { path: file, source: null, isInput: false });
+      report.leftOut[LEFT_OUT.notText] += 1;
+      report.listed.push({ section: SECTIONS.leftOut, path: file, reason: LEFT_OUT.notText });
+      continue;
+    }
+    const parsed = parsePlan(source);
+    inputs.set(folded(file), { path: file, source, isInput: parsed.error === null && parsed.blocks.length === 0 });
+  }
+  return inputs;
+}
+
+/**
+ * Everything the run folder phase reads, before the plan bus phase: each state folder and notes folder under runs/ in
+ * name order, and each file a record names in args.planPath. A folder whose name ends like a notes folder's is a state
+ * folder when a record names it as one, since a run id may end in `-notes`. A notes folder that a record names in
+ * args.notes.dir serves that record's run, since a refine run's state folder is `<runId>-refine` and its notes folder is
+ * free text. It counts in `report` what it reads and leaves out. A link directly in runs/ is the plan bus phase's to
+ * count.
+ */
+function runFolderWork(rootPath, index, report) {
+  const keptFiles = new Set(index.filter((entry) => entry.keptFile !== null).map((entry) => resolvedKey(entry.keptFile)));
+  const recordRunKeys = new Set(index.map((entry) => folded(entry.runKey)));
+  const notesRunKeys = new Map();
+  for (const entry of index.filter((held) => held.notesDir !== null)) notesRunKeys.set(entry.notesDir, [...(notesRunKeys.get(entry.notesDir) ?? []), entry.runKey]);
+  const states = [];
+  const notes = [];
+  const items = folderItems(rootPath, RUNS_FOLDER).sort((a, b) => compareText(a.dirent.name, b.dirent.name));
+
+  for (const { dirent } of items) {
+    const isNotes = NOTES_FOLDER_RE.test(dirent.name) && !recordRunKeys.has(folded(dirent.name));
+    if (dirent.isSymbolicLink()) continue;
+    if (!dirent.isDirectory()) {
+      report.leftOut[LEFT_OUT.runsFile] += 1;
+      report.listed.push({ section: SECTIONS.leftOut, path: `${rootPath}/${RUNS_FOLDER}/${dirent.name}`, reason: LEFT_OUT.runsFile });
+      continue;
+    }
+    const { files, launchFolders } = folderFiles(rootPath, dirent.name, !isNotes, report);
+    if (isNotes) {
+      report.read[READ_KINDS.notesFolder] += 1;
+      const namedBy = notesRunKeys.get(resolvedKey(`${rootPath}/${RUNS_FOLDER}/${dirent.name}`)) ?? [];
+      notes.push(notesFolderWork(dirent.name, files, [...new Set(namedBy)].sort(compareText)));
+      continue;
+    }
+    const state = stateFolderWork(dirent.name, files, launchFolders, keptFiles);
+    report.read[READ_KINDS.stateFolder] += 1;
+    report.read[READ_KINDS.launchPlace] += state.placeCount;
+    states.push(state);
+  }
+  return { states, notes, inputs: launchInputSources(index, report) };
+}
+
+/** The run whose key equals `name` once folded has folded both, the first in key order, or undefined. */
+const heldRunOf = (db, name) => db.prepare('SELECT run_id, project_id, key FROM run ORDER BY key').all().find((run) => folded(run.key) === folded(name));
+
+/** The id of the project that the map's runs text gives `name`, added when the store lacks it, or null. */
+function mappedProjectId(ctx, name) {
+  const mapped = mapMatch(ctx.map.runs, name);
+  if (mapped === null) return null;
+  const key = savedKey(ctx.projects, mapped, FOLDS_CASE) ?? mapped;
+  return writeProjects(ctx.db, [key], ctx.projects, ctx.now).get(folded(key));
+}
+
+/** The import_source row of a source, added when the store lacks its path and hash. */
+function sourceIdOf(ctx, source) {
+  const held = ctx.db.prepare('SELECT import_source_id FROM import_source WHERE path = ? AND sha256 = ?').get(source.path, source.sha256);
+  if (held) return held.import_source_id;
+  ctx.report.written[RUN_FOLDER_WRITTEN.source] += 1;
+  return ctx.db.prepare(`INSERT INTO import_source(path, sha256, body_id, imported_at, importer_version)
+    VALUES (?, ?, ?, ?, ?) RETURNING import_source_id`).get(source.path, source.sha256, storeBody(ctx.db, source.text).body_id, ctx.now, IMPORTER_VERSION).import_source_id;
+}
+
+/**
+ * Writes one current document of `place` { projectId, runId?, launchId?, unitId?, roundId? } from a source, with the
+ * next free seq of its key, and returns its id. Its scope is the most specific column it sets.
+ */
+function writeRunDocument(ctx, place, kind, part, source, title) {
+  const { projectId, runId = null, launchId = null, unitId = null, roundId = null } = place;
+  const scope = roundId !== null ? SCOPES.round : unitId !== null ? SCOPES.unit : launchId !== null ? SCOPES.launch : runId !== null ? SCOPES.run : SCOPES.project;
+  const extension = path.posix.extname(title).slice(1).toLowerCase();
+  // The expressions of the document_key index, so the query reads that index.
+  const seq = ctx.db.prepare(`SELECT coalesce(max(seq) + 1, 0) AS seq FROM document WHERE project_id = ? AND ifnull(run_id, 0) = ?
+    AND ifnull(launch_id, 0) = ? AND ifnull(unit_id, 0) = ? AND ifnull(round_id, 0) = ? AND part = ? AND kind = ? AND is_current = 1`)
+    .get(projectId, runId ?? 0, launchId ?? 0, unitId ?? 0, roundId ?? 0, part, kind).seq;
+  const documentId = ctx.db.prepare(`INSERT INTO document(project_id, run_id, launch_id, unit_id, round_id, part, kind, seq, title, format,
+      body_id, is_current, scope_case, created_at, import_source_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?) RETURNING document_id`)
+    .get(projectId, runId, launchId, unitId, roundId, part, kind, seq, title, FORMATS.includes(extension) ? extension : DEFAULT_FORMAT,
+      storeBody(ctx.db, source.text).body_id, scope, ctx.now, sourceIdOf(ctx, source)).document_id;
+  ctx.report.written[docLabel(kind)] += 1;
+  if (seq > 0) ctx.report.written[RUN_FOLDER_WRITTEN.seq] += 1;
+  return documentId;
+}
+
+/** The units of a launch as { unit_id, key } in key order, read once and kept up to date as the phase adds units. */
+function launchUnits(ctx, launchId) {
+  if (!ctx.units.has(launchId)) ctx.units.set(launchId, ctx.db.prepare('SELECT unit_id, key FROM unit WHERE launch_id = ? ORDER BY key').all(launchId));
+  return ctx.units.get(launchId);
+}
+
+/** The unit of `key` in the launch, added with `kind` when the launch lacks it. */
+function unitIdOf(ctx, launchId, key, kind) {
+  const units = launchUnits(ctx, launchId);
+  const held = units.find((unit) => unit.key === key);
+  if (held) return held.unit_id;
+  const unitId = ctx.db.prepare('INSERT INTO unit(launch_id, key, kind, created_at) VALUES (?, ?, ?, ?) RETURNING unit_id').get(launchId, key, kind, ctx.now).unit_id;
+  units.push({ unit_id: unitId, key });
+  ctx.report.written[RUN_FOLDER_WRITTEN.unit] += 1;
+  return unitId;
+}
+
+/**
+ * The blocks a slug of a run may name, as { block_id, key, project_id }: those of the plans its records name, then
+ * those of the plans under plans/<run key>/, each plan in name order and each block in key order.
+ */
+function runBlocks(ctx, run) {
+  if (ctx.blocks.has(run.run_id)) return ctx.blocks.get(run.run_id);
+  const spellings = ctx.index.filter((entry) => folded(entry.runKey) === folded(run.key)).flatMap((entry) => entry.planSpellings);
+  const named = new Set(spellings.map((spelling) => heldPlanOf(ctx.db, spelling)?.plan_id).filter((id) => id !== undefined));
+  const stem = folded(`${ctx.rootPath}/${PLANS_FOLDER}/${run.key}/`);
+  const plans = ctx.db.prepare('SELECT plan_id, project_id, working_path FROM plan ORDER BY name').all();
+  const inFolder = plans.filter((plan) => !named.has(plan.plan_id) && plan.working_path !== null && folded(plan.working_path).startsWith(stem));
+  const selectBlocks = ctx.db.prepare('SELECT block_id, key FROM block WHERE plan_id = ? ORDER BY key');
+  const blocks = [...plans.filter((plan) => named.has(plan.plan_id)), ...inFolder]
+    .flatMap((plan) => selectBlocks.all(plan.plan_id).map((block) => ({ ...block, project_id: plan.project_id })));
+  ctx.blocks.set(run.run_id, blocks);
+  return blocks;
+}
+
+/**
+ * The unit a slug names in the launch: the unit whose key gives it by hashedSlug, else by the cut form, else a new
+ * unit keyed by the block id of the first block of the run that gives it, with its unit_block row when the pair rule
+ * holds, else a new unit keyed by the slug.
+ */
+function slugUnitId(ctx, run, launchId, slug) {
+  const units = launchUnits(ctx, launchId);
+  const gives = (key) => hashedSlug(key) === slug || cutSlug(key, CUT_SLUG_LENGTH) === slug;
+  const unit = units.find((held) => hashedSlug(held.key) === slug) ?? units.find((held) => cutSlug(held.key, CUT_SLUG_LENGTH) === slug);
+  if (unit) return unit.unit_id;
+  const block = runBlocks(ctx, run).find((held) => gives(held.key));
+  if (block === undefined) return unitIdOf(ctx, launchId, slug, PASS_SLUG_RE.test(slug) ? UNIT_KINDS.pass : UNIT_KINDS.block);
+  const unitId = unitIdOf(ctx, launchId, block.key, UNIT_KINDS.block);
+  if (block.project_id !== run.project_id) {
+    ctx.report.pair[PAIR_TRIGGERS.unitBlock] += 1;
+    return unitId;
+  }
+  ctx.report.written[RUN_FOLDER_WRITTEN.unitBlock] += Number(ctx.db.prepare('INSERT OR IGNORE INTO unit_block(unit_id, block_id) VALUES (?, ?)').run(unitId, block.block_id).changes);
+  return unitId;
+}
+
+/** The round `n` of a unit, added as no closing round when the unit lacks it. */
+function roundIdOf(ctx, unitId, n) {
+  const held = ctx.db.prepare('SELECT round_id FROM round WHERE unit_id = ? AND n = ?').get(unitId, n);
+  if (held) return held.round_id;
+  ctx.report.written[RUN_FOLDER_WRITTEN.round] += 1;
+  return ctx.db.prepare('INSERT INTO round(unit_id, n, is_closing, created_at) VALUES (?, ?, 0, ?) RETURNING round_id').get(unitId, n, ctx.now).round_id;
+}
+
+/** Writes the document of a round-scope file in its launch, with the unit and round its form names. A kept copy gives none. */
+function writeRoundFile(ctx, run, launchId, file, title) {
+  let unitId = null;
+  let part = file.lens ?? '';
+  if (file.kind === KEPT_KIND) return;
+  if (file.unit === UNIT_FORMS.slug) unitId = slugUnitId(ctx, run, launchId, file.slug);
+  else if (file.unit === UNIT_FORMS.main) unitId = unitIdOf(ctx, launchId, MAIN_UNIT, UNIT_KINDS.main);
+  else if (file.unit === UNIT_FORMS.audit) {
+    const unit = launchUnits(ctx, launchId).find((held) => fileSafe(held.key) === file.unitPart);
+    unitId = unit?.unit_id ?? unitIdOf(ctx, launchId, file.unitPart, UNIT_KINDS.auditUnit);
+    const parts = ctx.db.prepare('SELECT DISTINCT part FROM agent_call WHERE unit_id = ? AND role = ? ORDER BY part').all(unitId, REVIEW_ROLE);
+    part = parts.map((row) => row.part).find((held) => fileSafe(held) === file.lensPart) ?? file.lensPart;
+  }
+  const roundId = unitId !== null && file.round !== null ? roundIdOf(ctx, unitId, file.round) : null;
+  writeRunDocument(ctx, { projectId: run.project_id, launchId, unitId, roundId }, file.kind, part, file.source, title);
+}
+
+/** The launch `n` of a run, added as imported with `engine` when the run lacks it. */
+function launchIdOf(ctx, run, n, engine) {
+  const held = ctx.db.prepare('SELECT launch_id FROM launch WHERE run_id = ? AND n = ?').get(run.run_id, n);
+  if (held) return held.launch_id;
+  ctx.report.written[RUN_FOLDER_WRITTEN.launch] += 1;
+  return ctx.db.prepare('INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, ?, ?, ?, ?) RETURNING launch_id')
+    .get(run.run_id, n, engine, IMPORTED_CASE, ctx.now).launch_id;
+}
+
+/**
+ * Writes the rows of one state folder: its run, or a new run of the project the map gives it, else nothing and a
+ * listed line, then each launch place's launch, units, rounds and documents, each run-scope file's document or source,
+ * and reserve_case imported on every launch of the run.
+ */
+function writeStateFolder(ctx, state) {
+  const folder = `${ctx.rootPath}/${RUNS_FOLDER}/${state.name}`;
+  const held = heldRunOf(ctx.db, state.name);
+  const projectId = held ? null : mappedProjectId(ctx, state.name);
+  const listed = (where, reason, count) => ctx.report.listed.push({ section: SECTIONS.leftOut, path: where, reason: `${reason}, ${filesText(count)}` });
+  let run = held;
+
+  if (!run && projectId === null) {
+    ctx.report.leftOut[LEFT_OUT.noRunFolder] += 1;
+    listed(folder, LEFT_OUT.noRunFolder, state.fileCount);
+    return;
+  }
+  if (!run) {
+    run = ctx.db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (?, ?, ?, ?) RETURNING run_id, project_id, key')
+      .get(projectId, state.name, state.name, ctx.now);
+    ctx.report.written[RUN_FOLDER_WRITTEN.run] += 1;
+  }
+  for (const bad of state.badLaunches) {
+    ctx.report.leftOut[LEFT_OUT.badLaunch] += 1;
+    listed(`${folder}/${bad.folder}`, LEFT_OUT.badLaunch, bad.count);
+  }
+  for (const place of state.places) {
+    const launchId = launchIdOf(ctx, run, place.n, place.engine);
+    for (const file of place.files) writeRoundFile(ctx, run, launchId, file, `${RUNS_FOLDER}/${state.name}/${file.rel}`);
+  }
+  for (const file of state.runFiles) {
+    if (file.kind === null) {
+      sourceIdOf(ctx, file.source);
+      continue;
+    }
+    if (file.kind === DOC_KINDS.other) {
+      ctx.report.unfit[UNFIT.otherFile] += 1;
+      ctx.report.listed.push({ section: SECTIONS.unfit, path: `${folder}/${file.rel}`, reason: UNFIT.otherFile });
+    }
+    writeRunDocument(ctx, { projectId: run.project_id, runId: run.run_id }, file.kind, file.part, file.source, `${RUNS_FOLDER}/${state.name}/${file.rel}`);
+  }
+  ctx.db.prepare('UPDATE launch SET reserve_case = ? WHERE run_id = ?').run(IMPORTED_CASE, run.run_id);
+}
+
+/** Writes the documents of a notes folder on the first held run of its run keys, else on the project the map gives it. */
+function writeNotesFolder(ctx, notes) {
+  const run = notes.runKeys.map((key) => heldRunOf(ctx.db, key)).find((held) => held !== undefined);
+  const projectId = run?.project_id ?? mappedProjectId(ctx, notes.name);
+  if (projectId === null) {
+    ctx.report.leftOut[LEFT_OUT.noRunNotes] += 1;
+    ctx.report.listed.push({ section: SECTIONS.leftOut, path: `${ctx.rootPath}/${RUNS_FOLDER}/${notes.name}`, reason: `${LEFT_OUT.noRunNotes}, ${filesText(notes.fileCount)}` });
+    return;
+  }
+  for (const file of notes.files) {
+    writeRunDocument(ctx, { projectId, runId: run?.run_id ?? null }, file.kind, file.part, file.source, `${RUNS_FOLDER}/${notes.name}/${file.rel}`);
+  }
+}
+
+/**
+ * Writes one launch_plan row per plan the store holds for a plan path the launch's records name, apart from a plan of
+ * another project, which the report counts. It reads the snapshot of the launch's kept copy, else the newest revision.
+ */
+function writeLaunchPlans(ctx, launchId, projectId, entries) {
+  const kept = new Set(entries.filter((entry) => entry.keptFile !== null).map((entry) => resolvedKey(entry.keptFile)));
+  const plans = new Map();
+  const insert = ctx.db.prepare('INSERT INTO launch_plan(launch_id, plan_id, read_revision_id) VALUES (?, ?, ?)');
+  for (const plan of entries.flatMap((entry) => entry.planSpellings).map((spelling) => heldPlanOf(ctx.db, spelling))) {
+    if (plan !== null) plans.set(plan.plan_id, plan);
+  }
+  for (const plan of plans.values()) {
+    if (plan.project_id !== projectId) {
+      ctx.report.pair[PAIR_TRIGGERS.launchPlan] += 1;
+      continue;
+    }
+    const snapshot = ctx.db.prepare("SELECT plan_revision_id, source_path FROM plan_revision WHERE plan_id = ? AND kind = 'launch-snapshot' ORDER BY rev")
+      .all(plan.plan_id).find((revision) => kept.has(folded(revision.source_path)));
+    const newest = ctx.db.prepare('SELECT plan_revision_id FROM plan_revision WHERE plan_id = ? ORDER BY rev DESC LIMIT 1').get(plan.plan_id);
+    insert.run(launchId, plan.plan_id, (snapshot ?? newest).plan_revision_id);
+    ctx.report.written[snapshot ? RUN_FOLDER_WRITTEN.planKept : RUN_FOLDER_WRITTEN.planNewest] += 1;
+  }
+}
+
+/**
+ * Writes one launch-input document and launch_input row per file with no plan block that a record of the launch names
+ * in args.planPath, named by its base name. A second file of one base name in the launch gives none and is listed.
+ */
+function writeLaunchInputs(ctx, launchId, projectId, entries, inputs) {
+  const names = new Map();
+  const rootStem = `${folded(ctx.rootPath)}/`;
+  for (const entry of entries) {
+    const input = entry.launchPlanPath === null ? undefined : inputs.get(folded(entry.launchPlanPath));
+    if (!input?.isInput) continue;
+    const name = path.posix.basename(input.path);
+    const heldPath = names.get(folded(name));
+    if (heldPath === folded(input.path)) continue;
+    if (heldPath !== undefined) {
+      ctx.report.leftOut[LEFT_OUT.inputSameName] += 1;
+      ctx.report.listed.push({ section: SECTIONS.leftOut, path: input.path, reason: LEFT_OUT.inputSameName });
+      continue;
+    }
+    names.set(folded(name), folded(input.path));
+    const part = folded(input.path).startsWith(rootStem) ? input.path.slice(rootStem.length) : input.path;
+    const documentId = writeRunDocument(ctx, { projectId, launchId }, DOC_KINDS.launchInput, part, input.source, part);
+    ctx.db.prepare('INSERT INTO launch_input(launch_id, name, document_id) VALUES (?, ?, ?)').run(launchId, name, documentId);
+    ctx.report.written[RUN_FOLDER_WRITTEN.input] += 1;
+  }
+}
+
+/**
+ * The run folder phase, inside withWrite: the rows of each state folder, then of each notes folder, then the
+ * launch_plan and launch_input rows of each launch whose records the record index holds. It counts in `report` what it
+ * writes, leaves out and lists, a launch plan path whose file gives neither row included, such as a file that only
+ * records with no workflow run name.
+ */
+function writeRunFolders(db, work, report, now) {
+  const ctx = { db, now, report, rootPath: work.rootPath, index: work.index, map: work.map, projects: work.projects, units: new Map(), blocks: new Map() };
+  const launchOfRun = new Map(db.prepare('SELECT wf_id, launch_id FROM workflow_run').all().map((row) => [row.wf_id, row.launch_id]));
+  const byLaunch = new Map();
+
+  for (const label of [...Object.values(RUN_FOLDER_WRITTEN), ...ALL_DOC_KINDS.map(docLabel)]) report.written[label] = 0;
+  for (const state of work.states) writeStateFolder(ctx, state);
+  for (const notes of work.notes) writeNotesFolder(ctx, notes);
+  for (const entry of work.index.filter((held) => launchOfRun.has(held.wfId))) {
+    const launchId = launchOfRun.get(entry.wfId);
+    byLaunch.set(launchId, [...(byLaunch.get(launchId) ?? []), entry]);
+  }
+  for (const [launchId, entries] of [...byLaunch].sort(([a], [b]) => a - b)) {
+    const { project_id: projectId } = db.prepare('SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE l.launch_id = ?').get(launchId);
+    writeLaunchPlans(ctx, launchId, projectId, entries);
+    writeLaunchInputs(ctx, launchId, projectId, entries, work.inputs);
+  }
+  const withRun = new Set([...byLaunch.values()].flat().map((entry) => entry.launchPlan).filter((key) => key !== null));
+  for (const [key, input] of work.inputs) {
+    let reason = null;
+    if (input.source === null) continue;
+    if (!withRun.has(key)) reason = LEFT_OUT.inputNoRun;
+    else if (!input.isInput && heldPlanOf(db, input.path) === null) reason = LEFT_OUT.inputUnheld;
+    if (reason === null) continue;
+    report.leftOut[reason] += 1;
+    report.listed.push({ section: SECTIONS.leftOut, path: input.path, reason });
+  }
+}
+
 /** The sources of projects.json and the map file, those that exist, counting each as read. */
 function settingsSources(projectsPath, mapPath, report) {
   const sources = [];
@@ -988,9 +1587,10 @@ function phaseFailure(phase, committed, storePath, err) {
 
 /**
  * Imports the state root `root` into its store, which must hold no plan, no run and no import_source row, and returns
- * the report as { read, written, leftOut, unfit, listed, ingest }. `configDir` and `mapFile` are those of ingestStore.
- * It reads the map, projects.json, the record index and every plan bus file before the plan bus phase, which writes
- * nothing on a refusal, and throws one error that names the failed phase once a phase has committed.
+ * the report as { read, written, leftOut, unfit, pair, listed, ingest }. `configDir` and `mapFile` are those of
+ * ingestStore. It reads the map, projects.json, the record index, every plan bus file and every file of the run folder
+ * phase before the plan bus phase, which writes nothing on a refusal, and throws one error that names the failed phase
+ * once a phase has committed.
  */
 export function importStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
   const rootFolder = path.resolve(root);
@@ -1001,6 +1601,7 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     written: {},
     leftOut: Object.fromEntries(Object.values(LEFT_OUT).map((reason) => [reason, 0])),
     unfit: Object.fromEntries(Object.values(UNFIT).map((kind) => [kind, 0])),
+    pair: Object.fromEntries(Object.values(PAIR_TRIGGERS).map((trigger) => [trigger, 0])),
     listed: [],
     ingest: [],
   };
@@ -1016,6 +1617,7 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     // The root as the command names it and not its real path, since the records of the index name this root and ingest
     // finds a plan by the path a record spells under it.
     const work = planBusWork(slashed(rootFolder), index, projects, map, report);
+    const folderWork = { ...runFolderWork(slashed(rootFolder), index, report), rootPath: slashed(rootFolder), index, map, projects };
     const input = {
       ...work, sources: [...settingsSources(projectsPath, mapPath, report), ...work.sources], projects, projectKeys: projectKeysOf(projects, map), storePath,
     };
@@ -1025,6 +1627,9 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     committed.push(phase);
     phase = PHASES.ingest;
     report.ingest = ingestStore(root, { configDir, mapFile, schema, now }).lines;
+    committed.push(phase);
+    phase = PHASES.runFolder;
+    withWrite(db, (conn) => writeRunFolders(conn, folderWork, report, now), { schemaVersion: schema.version });
     committed.push(phase);
     phase = PHASES.history;
     // The unlinked count reads inside the history transaction, so no step after the last commit can fail.
@@ -1044,8 +1649,8 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
 }
 
 /**
- * The lines of an import report: per section `<section>: <label>: <count>`, then `<section>: <path>: <reason>`, and last
- * the lines ingestStore returned, each after `ingest: `.
+ * The lines of an import report: per section `<section>: <label>: <count>`, then `<section>: <path>: <reason>`, the
+ * `pair` section's `pair: <trigger>: <count>`, and last the lines ingestStore returned, each after `ingest: `.
  */
 export function importReport(report) {
   const counts = (section, values) => Object.entries(values).map(([label, count]) => `${section}: ${label}: ${count}`);
@@ -1057,6 +1662,7 @@ export function importReport(report) {
     ...listed(SECTIONS.leftOut),
     ...counts(SECTIONS.unfit, report.unfit),
     ...listed(SECTIONS.unfit),
+    ...counts(SECTIONS.pair, report.pair),
     ...report.ingest.map((line) => `${SECTIONS.ingest}: ${line}`),
   ];
 }

@@ -274,8 +274,9 @@ section('a file of a refused state gives no row and no entry');
     'the refused file, the entries with no decision or no What, the backlog folder with no key, the run with no project and the clean marker give no plan');
   eq(rows(s.storePath, "SELECT key FROM entry WHERE key IN ('bad-one', 'nd-one', 'nw-one', 'k-one', 'z-one')").length, 0, '...and no entry');
   const kept = rows(s.storePath, 'SELECT path FROM import_source').map((r) => r.path.replace(`${s.root}/`, '').replace(/^backlog\/[^/]+\//, 'backlog/'));
-  ok(['backlog/bad.md', 'backlog/nodecision.md', 'backlog/nowhat.md'].every((p) => kept.includes(p)) && !kept.some((p) => /k\.md$|run-z|clean_unit/.test(p)),
-    `a refused file and a file with an unfit entry keep their text in import_source, and the files with no project or no block do not (${kept.join(', ')})`);
+  ok(['backlog/bad.md', 'backlog/nodecision.md', 'backlog/nowhat.md'].every((p) => kept.includes(p)) && !kept.some((p) => /k\.md$|run-z/.test(p)),
+    `a refused file and a file with an unfit entry keep their text in import_source, and the files with no project do not (${kept.join(', ')})`);
+  ok(kept.includes('runs/run-a/issues/clean_unit.md'), '...and an audit issue file with no block keeps its text through the run folder phase');
   eq(checkText(s.root), '', 'the store passes check');
 }
 
