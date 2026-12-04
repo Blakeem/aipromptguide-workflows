@@ -69,7 +69,9 @@ const UNFIT = Object.freeze({
 export const UNLINKED_UNITS = 'develop unit with no unit_block row whose record names a held plan';
 const DUP_KEYS = 'key with a -dup-<n> suffix';
 const MTIME_NOTE = "effective time from the file's modification time";
-const SECTIONS = Object.freeze({ read: 'read', written: 'written', leftOut: 'left out', unfit: 'unfit', pair: 'pair', ingest: 'ingest' });
+const SECTIONS = Object.freeze({
+  read: 'read', written: 'written', leftOut: 'left out', unfit: 'unfit', pair: 'pair', rule: 'rule', link: 'link', ingest: 'ingest',
+});
 // The pair triggers of tools/store-schema.sql a row of the run folder phase may break, so the phase checks the pair first.
 const PAIR_TRIGGERS = Object.freeze({ unitBlock: 'unit_block_project_insert', launchPlan: 'launch_plan_project_insert' });
 // The tables the plan bus phase writes, in the order the report counts them.
@@ -2146,6 +2148,217 @@ function settingsSources(projectsPath, mapPath, report) {
   return sources;
 }
 
+// The project and the run of the row an id expression names, as SQL. Each is null when that row is missing, so a
+// count skips the row, as a pair trigger stays silent. A kind with no run has no `run`.
+const ENDS = Object.freeze({
+  entry: (id) => ({ project: `(SELECT project_id FROM entry WHERE entry_id = ${id})` }),
+  plan: (id) => ({ project: `(SELECT project_id FROM plan WHERE plan_id = ${id})` }),
+  block: (id) => ({ project: `(SELECT p.project_id FROM block b JOIN plan p ON p.plan_id = b.plan_id WHERE b.block_id = ${id})` }),
+  planRevision: (id) => ({
+    project: `(SELECT p.project_id FROM plan_revision v JOIN plan p ON p.plan_id = v.plan_id WHERE v.plan_revision_id = ${id})`,
+  }),
+  entryRevision: (id) => ({
+    project: `(SELECT e.project_id FROM entry_revision v JOIN entry e ON e.entry_id = v.entry_id WHERE v.entry_revision_id = ${id})`,
+  }),
+  run: (id) => ({ project: `(SELECT project_id FROM run WHERE run_id = ${id})`, run: id }),
+  launch: (id) => ({
+    project: `(SELECT r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE l.launch_id = ${id})`,
+    run: `(SELECT run_id FROM launch WHERE launch_id = ${id})`,
+  }),
+  unit: (id) => ({
+    project: `(SELECT r.project_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id WHERE u.unit_id = ${id})`,
+    run: `(SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE u.unit_id = ${id})`,
+  }),
+  round: (id) => ({
+    project: `(SELECT r.project_id FROM round o JOIN unit u ON u.unit_id = o.unit_id JOIN launch l ON l.launch_id = u.launch_id
+      JOIN run r ON r.run_id = l.run_id WHERE o.round_id = ${id})`,
+    run: `(SELECT l.run_id FROM round o JOIN unit u ON u.unit_id = o.unit_id JOIN launch l ON l.launch_id = u.launch_id WHERE o.round_id = ${id})`,
+  }),
+  document: (id) => ({
+    project: `(SELECT project_id FROM document WHERE document_id = ${id})`,
+    run: `(SELECT coalesce(d.run_id, l.run_id) FROM document d LEFT JOIN launch l ON l.launch_id = d.launch_id WHERE d.document_id = ${id})`,
+  }),
+  dismissal: (id) => ({
+    project: `(SELECT r.project_id FROM dismissal d JOIN run r ON r.run_id = d.run_id WHERE d.dismissal_id = ${id})`,
+    run: `(SELECT run_id FROM dismissal WHERE dismissal_id = ${id})`,
+  }),
+  question: (id) => ({
+    project: `(SELECT r.project_id FROM question q JOIN run r ON r.run_id = q.run_id WHERE q.question_id = ${id})`,
+    run: `(SELECT run_id FROM question WHERE question_id = ${id})`,
+  }),
+});
+// The links between rows of a project or a run that no project or run rule of the schema checks, each as [table, link
+// column, kind of the end it names, kind and column of the row's own end, the rows it covers]. A ledger row with a unit
+// has its block checked by a trigger. A link to an agent call, the cause run of a status_event and the subject of a
+// status_edit are left out, since no tool fills one yet.
+const UNCHECKED_LINKS = [
+  ['unit_entry', 'entry_id', 'entry', 'unit', 'unit_id'], ['round_entry', 'entry_id', 'entry', 'round', 'round_id'],
+  ['launch_input', 'document_id', 'document', 'launch', 'launch_id'], ['entry_link', 'to_entry_id', 'entry', 'entry', 'from_entry_id'],
+  ['entry_origin', 'block_id', 'block', 'entry', 'entry_id'], ['entry_origin', 'parked_unit_id', 'unit', 'entry', 'entry_id'],
+  ['entry', 'writer_unit_id', 'unit', 'entry', 'entry_id'], ['entry', 'held_for_block_id', 'block', 'entry', 'entry_id'],
+  ['entry', 'closed_by_round_id', 'round', 'entry', 'entry_id'],
+  ['plan', 'writer_unit_id', 'unit', 'plan', 'plan_id'], ['plan', 'writer_block_id', 'block', 'plan', 'plan_id'],
+  ...['dismissal', 'decision', 'amendment', 'question'].map((table) => [table, 'block_id', 'block', 'run', 'run_id', 't.unit_id IS NULL']),
+  ['decision', 'entry_id', 'entry', 'run', 'run_id'], ['question', 'entry_id', 'entry', 'run', 'run_id'],
+  ['decision', 'dismissal_id', 'dismissal', 'run', 'run_id'], ['dismissal', 'question_id', 'question', 'run', 'run_id'],
+  ['amendment', 'folded_revision_id', 'planRevision', 'run', 'run_id'], ['amendment', 'folded_entry_revision_id', 'entryRevision', 'run', 'run_id'],
+  ['workflow_run', 'raw_record_document_id', 'document', 'launch', 'launch_id'], ['workflow_run', 'journal_document_id', 'document', 'launch', 'launch_id'],
+  ['entry', 'retired_at_launch_id', 'launch', 'entry', 'entry_id'],
+  ...['dismissal', 'decision', 'amendment'].map((table) => [table, 'retired_at_launch_id', 'launch', 'run', 'run_id']),
+  ['document', 'replaces_document_id', 'document', 'document', 'document_id'],
+];
+const notMember = (unit, block) => `(EXISTS (SELECT 1 FROM unit u, block b WHERE u.unit_id = ${unit} AND b.block_id = ${block})
+  AND NOT EXISTS (SELECT 1 FROM unit_block ub WHERE ub.unit_id = ${unit} AND ub.block_id = ${block}))`;
+const ledgerPair = (table) => ({
+  section: SECTIONS.pair, label: `${table}_run_insert`,
+  sql: `SELECT count(*) AS n FROM ${table} t WHERE (t.unit_id IS NOT NULL AND ${ENDS.unit('t.unit_id').run} <> t.run_id) OR ${notMember('t.unit_id', 't.block_id')}`,
+});
+const scopeOf = (columns, otherwise) => `CASE ${columns.map(([column, scope]) => `WHEN ${column} IS NOT NULL THEN '${scope}'`).join(' ')} ELSE '${otherwise}' END`;
+// The mode of a block is the mode of the newest plan revision that holds it.
+const BLOCK_MODE = `(SELECT br.mode FROM block_revision br JOIN plan_revision v ON v.plan_revision_id = br.plan_revision_id
+  WHERE br.block_id = b.block_id ORDER BY v.rev DESC LIMIT 1)`;
+
+/** The link rows of one unchecked link: the projects count, and the runs count when both its ends sit in runs. */
+function linkRules([table, column, farKind, ownKind, ownColumn, where = null]) {
+  const own = ENDS[ownKind](`t.${ownColumn}`);
+  const far = ENDS[farKind](`t.${column}`);
+  const from = `FROM ${table} t${where ? ` WHERE ${where}` : ''}`;
+  const rule = (scope, left, right) => ({
+    section: SECTIONS.link, label: `${table}.${column}: ${scope}`,
+    sql: `SELECT count(*) FILTER (WHERE t.${column} IS NOT NULL) AS filled, count(*) FILTER (WHERE ${left} <> ${right}) AS n ${from}`,
+  });
+  return [rule('projects', own.project, far.project), ...(own.run && far.run ? [rule('runs', own.run, far.run)] : [])];
+}
+
+/**
+ * The rules the import report counts, each as { section, label, sql }, in the order the report prints them: per pair
+ * trigger of tools/store-schema.sql the rows that break its condition, per rule over the columns of one row or of joined
+ * rows that may become a CHECK or a trigger the rows that break it, and per link of UNCHECKED_LINKS the rows whose two
+ * ends lie in two projects or runs. A query returns one row with the count `n`, and a link's query also the count
+ * `filled` of rows that fill the link. A query whose rows hold a `label` prints one line per row under that label.
+ */
+export const REPORT_RULES = Object.freeze([
+  {
+    section: SECTIONS.pair, label: 'block_revision_plan_insert',
+    sql: `SELECT count(*) AS n FROM block_revision t WHERE (SELECT plan_id FROM block WHERE block_id = t.block_id)
+      <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = t.plan_revision_id)`,
+  },
+  { section: SECTIONS.pair, label: 'plan_writer_insert', sql: `SELECT count(*) AS n FROM plan t WHERE ${notMember('t.writer_unit_id', 't.writer_block_id')}` },
+  {
+    section: SECTIONS.pair, label: 'revision_entry_plan_insert',
+    sql: `SELECT count(*) AS n FROM revision_entry t WHERE (SELECT e.plan_id FROM entry_revision er JOIN entry e ON e.entry_id = er.entry_id
+        WHERE er.entry_revision_id = t.entry_revision_id) <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = t.plan_revision_id)
+      OR (SELECT plan_id FROM block WHERE block_id = t.block_id) <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = t.plan_revision_id)`,
+  },
+  // Only a row after the first of its entry counts, the row the trigger refuses, so two rows of one entry count once.
+  {
+    section: SECTIONS.pair, label: 'revision_entry_once_insert',
+    sql: `SELECT count(*) AS n FROM revision_entry t WHERE EXISTS (SELECT 1 FROM revision_entry re
+      JOIN entry_revision held ON held.entry_revision_id = re.entry_revision_id JOIN entry_revision added ON added.entry_revision_id = t.entry_revision_id
+      WHERE re.plan_revision_id = t.plan_revision_id AND held.entry_id = added.entry_id AND re.entry_revision_id < t.entry_revision_id)`,
+  },
+  {
+    section: SECTIONS.pair, label: 'launch_plan_project_insert',
+    sql: `SELECT count(*) AS n FROM launch_plan t WHERE ${ENDS.launch('t.launch_id').project} <> ${ENDS.plan('t.plan_id').project}`,
+  },
+  {
+    section: SECTIONS.pair, label: 'unit_block_project_insert',
+    sql: `SELECT count(*) AS n FROM unit_block t WHERE ${ENDS.unit('t.unit_id').project} <> ${ENDS.block('t.block_id').project}`,
+  },
+  {
+    section: SECTIONS.pair, label: 'agent_execution_launch_insert',
+    sql: `SELECT count(*) AS n FROM agent_execution t WHERE (SELECT launch_id FROM agent_call WHERE agent_call_id = t.agent_call_id)
+      <> (SELECT launch_id FROM workflow_run WHERE workflow_run_id = t.workflow_run_id)`,
+  },
+  {
+    section: SECTIONS.pair, label: 'document_project_insert',
+    sql: `SELECT count(*) AS n FROM document t WHERE t.launch_id IS NOT NULL AND ${ENDS.launch('t.launch_id').project} <> t.project_id`,
+  },
+  {
+    section: SECTIONS.pair, label: 'document_run_insert',
+    sql: `SELECT count(*) AS n FROM document t WHERE t.run_id IS NOT NULL AND ${ENDS.run('t.run_id').project} <> t.project_id`,
+  },
+  ...['dismissal', 'decision', 'amendment', 'question'].map(ledgerPair),
+  { section: SECTIONS.rule, label: 'entry: severity on a set kind other than defect', sql: "SELECT count(*) AS n FROM entry WHERE severity IS NOT NULL AND kind <> 'defect'" },
+  { section: SECTIONS.rule, label: 'entry: severity nit or critical', sql: "SELECT count(*) AS n FROM entry WHERE severity IN ('nit', 'critical')" },
+  {
+    section: SECTIONS.rule, label: 'entry: impact on a null kind or a kind other than enhancement or feature',
+    sql: "SELECT count(*) AS n FROM entry WHERE impact IS NOT NULL AND (kind IS NULL OR kind NOT IN ('enhancement', 'feature'))",
+  },
+  {
+    section: SECTIONS.rule, label: 'entry: decision SKIP with a status other than dropped, fixed or stale',
+    sql: "SELECT count(*) AS n FROM entry WHERE decision = 'SKIP' AND status NOT IN ('dropped', 'fixed', 'stale')",
+  },
+  { section: SECTIONS.rule, label: 'entry: status dropped with a decision other than SKIP', sql: "SELECT count(*) AS n FROM entry WHERE status = 'dropped' AND decision <> 'SKIP'" },
+  {
+    section: SECTIONS.rule, label: 'entry: rows of each status and decision',
+    sql: "SELECT 'entry: rows of status ' || status || ' and decision ' || decision AS label, count(*) AS n FROM entry GROUP BY status, decision ORDER BY status, decision",
+  },
+  {
+    section: SECTIONS.rule, label: 'block: done fix block with an open or needs-attention entry',
+    sql: `SELECT count(*) AS n FROM block b WHERE b.status = 'done' AND ${BLOCK_MODE} = 'fix'
+      AND EXISTS (SELECT 1 FROM entry e WHERE e.block_id = b.block_id AND e.status IN ('open', 'needs-attention'))`,
+  },
+  { section: SECTIONS.rule, label: 'dismissal: kind later and a set later_case disagree', sql: "SELECT count(*) AS n FROM dismissal WHERE (kind = 'later') <> (later_case IS NOT NULL)" },
+  {
+    section: SECTIONS.rule, label: 'question: state answered and a set answer_body_id disagree',
+    sql: "SELECT count(*) AS n FROM question WHERE (state = 'answered') <> (answer_body_id IS NOT NULL)",
+  },
+  {
+    section: SECTIONS.rule, label: 'agent_call: scope_case other than its most specific set column',
+    sql: `SELECT count(*) AS n FROM agent_call WHERE scope_case <> ${scopeOf([['round_id', 'round'], ['unit_id', 'unit']], 'launch')}`,
+  },
+  {
+    section: SECTIONS.rule, label: 'document: scope_case other than its most specific set column',
+    sql: `SELECT count(*) AS n FROM document WHERE scope_case
+      <> ${scopeOf([['round_id', 'round'], ['unit_id', 'unit'], ['launch_id', 'launch'], ['run_id', 'run']], 'project')}`,
+  },
+  {
+    section: SECTIONS.rule, label: 'document_body: a null redacted_at and a set sha256 disagree',
+    sql: 'SELECT count(*) AS n FROM document_body WHERE (redacted_at IS NULL) <> (sha256 IS NOT NULL)',
+  },
+  // The entry half of the pair line revision_entry_plan_insert, counted alone to show which half a moved entry breaks.
+  {
+    section: SECTIONS.rule, label: 'revision_entry: entry of another plan',
+    sql: `SELECT count(*) AS n FROM revision_entry re JOIN entry_revision er ON er.entry_revision_id = re.entry_revision_id
+      JOIN entry e ON e.entry_id = er.entry_id JOIN plan_revision v ON v.plan_revision_id = re.plan_revision_id WHERE e.plan_id <> v.plan_id`,
+  },
+  // substr and not LIKE, since LIKE folds case and reads `_` in a block id as a wildcard.
+  {
+    section: SECTIONS.rule, label: 'entry: moved from another file',
+    sql: `SELECT count(*) AS n FROM entry e JOIN plan p ON p.plan_id = e.plan_id JOIN block b ON b.block_id = e.block_id
+      WHERE p.kind = 'backlog' AND substr(e.key, 1, length(b.key) + 1) <> b.key || '-'`,
+  },
+  ...UNCHECKED_LINKS.flatMap(linkRules),
+]);
+const EMPTY_LINK = 'empty';
+
+/**
+ * The lines of REPORT_RULES over the store `db` as { section, label, value }. A pair line's value also counts the rows
+ * the phases left out for its trigger, from `leftOut`. A query that fails gives one line with its error, so one broken
+ * rule hides no other.
+ */
+export function ruleReport(db, leftOut) {
+  const lines = [];
+
+  for (const rule of REPORT_RULES) {
+    const isPair = rule.section === SECTIONS.pair;
+    const prefix = isPair ? `${leftOut[rule.label] ?? 0} left out, ` : '';
+    let rows = [];
+    try {
+      rows = db.prepare(rule.sql).all();
+    } catch (err) {
+      lines.push({ section: rule.section, label: rule.label, value: `${prefix}query failed: ${err.message}` });
+      continue;
+    }
+    for (const row of rows) {
+      const count = row.filled === 0 ? EMPTY_LINK : row.n;
+      lines.push({ section: rule.section, label: row.label ?? rule.label, value: isPair ? `${prefix}${count} in the store` : `${count}` });
+    }
+  }
+  return lines;
+}
+
 /** The one error of a failure after the plan bus phase committed: the phase that failed and the phases that committed. */
 function phaseFailure(phase, committed, storePath, err) {
   const phases = `${joinNames(committed)} ${committed.length === 1 ? 'phase' : 'phases'}`;
@@ -2154,10 +2367,10 @@ function phaseFailure(phase, committed, storePath, err) {
 
 /**
  * Imports the state root `root` into its store, which must hold no plan, no run and no import_source row, and returns
- * the report as { read, written, leftOut, unfit, pair, listed, ingest }. `configDir` and `mapFile` are those of
+ * the report as { read, written, leftOut, unfit, pair, listed, rules, ingest }. `configDir` and `mapFile` are those of
  * ingestStore. It reads the map, projects.json, the record index, every plan bus file and every file of the run folder
  * phase before the plan bus phase, which writes nothing on a refusal, and throws one error that names the failed phase
- * once a phase has committed.
+ * once a phase has committed. After the last commit it reads the lines of ruleReport from the filled store.
  */
 export function importStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
   const rootFolder = path.resolve(root);
@@ -2170,6 +2383,7 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     unfit: Object.fromEntries(Object.values(UNFIT).map((kind) => [kind, 0])),
     pair: Object.fromEntries(Object.values(PAIR_TRIGGERS).map((trigger) => [trigger, 0])),
     listed: [],
+    rules: [],
     ingest: [],
   };
   const storePath = storePathOf(root);
@@ -2211,6 +2425,7 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     }), { schemaVersion: schema.version });
     report.written.status_event = history.events;
     report.written[UNLINKED_UNITS] = history.unlinked;
+    report.rules = ruleReport(db, report.pair);
   } catch (err) {
     if (committed.length === 0) throw err;
     throw phaseFailure(phase, committed, storePath, err);
@@ -2222,7 +2437,8 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
 
 /**
  * The lines of an import report: per section `<section>: <label>: <count>`, then `<section>: <path>: <reason>`, the
- * `pair` section's `pair: <trigger>: <count>`, and last the lines ingestStore returned, each after `ingest: `.
+ * lines of ruleReport in the sections `pair`, `rule` and `link` as `<section>: <label>: <value>`, and last the lines
+ * ingestStore returned, each after `ingest: `.
  */
 export function importReport(report) {
   const counts = (section, values) => Object.entries(values).map(([label, count]) => `${section}: ${label}: ${count}`);
@@ -2234,7 +2450,7 @@ export function importReport(report) {
     ...listed(SECTIONS.leftOut),
     ...counts(SECTIONS.unfit, report.unfit),
     ...listed(SECTIONS.unfit),
-    ...counts(SECTIONS.pair, report.pair),
+    ...report.rules.map(({ section, label, value }) => `${section}: ${label}: ${value}`),
     ...report.ingest.map((line) => `${SECTIONS.ingest}: ${line}`),
   ];
 }

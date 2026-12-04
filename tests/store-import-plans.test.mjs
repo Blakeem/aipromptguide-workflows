@@ -199,7 +199,7 @@ section('import fills a new store: the plan bus phase, the ingest phase, the his
   const lines = run.stdout.trim().split('\n');
   const now = Number(one(s.storePath, 'SELECT imported_at FROM import_source LIMIT 1').imported_at);
   eq(run.code, 0, `import of the main fixture exits 0 (${run.stderr.trim()})`);
-  ok(lines.every((line) => /^(read|written|left out|unfit|pair|ingest): .+: .+$/.test(line)), `every report line is <section>: <label or path>: <count or reason> (${lines.find((line) => !/^(read|written|left out|unfit|pair|ingest): .+: .+$/.test(line))})`);
+  ok(lines.every((line) => /^(read|written|left out|unfit|pair|rule|link|ingest): .+: .+$/.test(line)), `every report line is <section>: <label or path>: <count or reason> (${lines.find((line) => !/^(read|written|left out|unfit|pair|rule|link|ingest): .+: .+$/.test(line))})`);
   for (const line of [
     'read: plan file: 9', 'read: kept copy: 5', 'read: projects.json: 1', 'read: import map: 1', 'read: runtime record in the record index: 8',
     'written: project: 4', 'written: import_source: 10', 'written: plan: 3', 'written: plan_revision: 5', 'written: block: 5',

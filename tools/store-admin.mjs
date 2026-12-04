@@ -93,7 +93,9 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         it, a backlog file the key whose folder name is <folder>, and an audit
                                         issue file the project of the records of <run>, else the map's runs text
                                         for <run>. Print the report of what was read, written, left out, unfit
-                                        and left out for a pair rule
+                                        and left out for a pair rule, then per pair trigger, cross-column or
+                                        cross-table rule and unchecked link of the schema the rows of the store
+                                        that break it
   --help                                print this text
 An operator runs store-admin, and no agent does.
 Every verb but migrate and restore refuses a store whose applied migrations differ from this tool's own. migrate

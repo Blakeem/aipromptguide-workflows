@@ -235,10 +235,10 @@ section('import ties the files of each run folder to its run, launch, unit and r
     'unfit: run folder file of no form, kept as a document of kind other: 3', `unfit: ${s.root}/runs/run-dev/stray.md: run folder file of no form, kept as a document of kind other`,
     `unfit: ${s.root}/runs/run-ref-refine/launch-1/kept/notes.md: run folder file of no form, kept as a document of kind other`,
     `unfit: ${s.root}/runs/run-dev/risk-blk-a-r${BIG}.md: run folder file of no form, kept as a document of kind other`,
-    'pair: unit_block_project_insert: 1', 'pair: launch_plan_project_insert: 1',
+    'pair: unit_block_project_insert: 1 left out, 0 in the store', 'pair: launch_plan_project_insert: 1 left out, 0 in the store',
   ]) ok(lines.includes(line), `the report holds "${line}"`);
-  ok(lines.indexOf('unfit: run folder file of no form, kept as a document of kind other: 3') < lines.indexOf('pair: unit_block_project_insert: 1')
-    && lines.indexOf('pair: launch_plan_project_insert: 1') < lines.findIndex((line) => line.startsWith('ingest: ')), 'the pair section comes after unfit and before ingest');
+  ok(lines.indexOf('unfit: run folder file of no form, kept as a document of kind other: 3') < lines.indexOf('pair: unit_block_project_insert: 1 left out, 0 in the store')
+    && lines.indexOf('pair: launch_plan_project_insert: 1 left out, 0 in the store') < lines.findIndex((line) => line.startsWith('ingest: ')), 'the pair section comes after unfit and before ingest');
   if (s.linked) {
     ok(lines.includes('left out: a link the import does not follow: 1') && lines.includes(`left out: ${s.root}/runs/run-linked: a link the import does not follow`),
       `a link directly in runs/ is the plan bus phase's link and no file directly in runs/ (${lines.filter((line) => line.includes('link')).join(' | ')})`);
