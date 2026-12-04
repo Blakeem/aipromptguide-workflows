@@ -2,6 +2,15 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-04
+
+- **`store-admin.mjs import` loads the rest of a state root, on the `dev` branch.** The command now also
+  writes each backlog file, hand inventory and audit issue file with its entries. It ties the files of each
+  run folder to their run, launch, unit and round. It writes each declined finding, decision, plan amendment
+  and question of a run's ledgers as a row, and one status event per state. The report gained three sections.
+  They count the rows that break each rule and link that a later schema may enforce. A file that is no UTF-8
+  text is left out and listed.
+
 ### 2026-12-03
 
 - **The state store's reader of Workflow run records, on the `dev` branch.** `tools/store-runtime.mjs` lists
