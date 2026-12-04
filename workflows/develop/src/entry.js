@@ -1661,6 +1661,8 @@ if (!pending.length) {
     status: 'nothing to run (no todo blocks)',
     halted: false,
     haltReason: '',
+    haltKind: null,
+    outcome: 'nothing-to-run',
     regression: false,
     contestedDismissals: 0,
     stateDir: STATE_DIR,
@@ -1832,7 +1834,7 @@ for (const p of pending) {
   const devModel = p.model ?? M.develop;
   const devEffort = p.effort ?? EF.develop;
   logLine(`▶ block ${p.id} [mode=${p.mode}, gate=${p.gate}${p.model ? `, model=${p.model}` : ''}${p.effort ? `, effort=${p.effort}` : ''}]${p.blocks ? ` packing ${p.blocks.map((b) => b.id).join(', ')}` : ''}`);
-  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], heldPark: false, backlogged: false, commit: null, pulled: [], pulledOnBranch: [], nitReviews: [] };
+  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', outcome: null, haltKind: null, rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], heldPark: false, backlogged: false, commit: null, pulled: [], pulledOnBranch: [], nitReviews: [] };
   const fix = p.mode === 'fix' ? fixTracker(p, logLine) : null;
   const pulled = pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine });
   const files = fileTracker();
@@ -1881,6 +1883,8 @@ for (const p of pending) {
   let escalated = false;
   // The escalation's kind when it parks without halting the run (needs-user in an unordered run).
   let parkKind = '';
+  // The kind that stopped this block, for its ledger row. Every halt ends the loop, so a set haltKind is this block's.
+  const stopKind = () => haltKind || parkKind || fixTerminal || (rec.parked ? 'parked' : null);
   let round = 0;
 
   while (round < MAX_ROUNDS || closingDue) {
@@ -1921,6 +1925,7 @@ for (const p of pending) {
       haltKind = 'agent-dead';
       haltReason = `Developer for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — no work can be assumed either way. ${deadAgentRecovery(p)}`;
       rec.status = 'BLOCKED (agent died)';
+      rec.outcome = 'blocked';
       // It may have appended a backlog entry before it died.
       backlogUnknown = true;
       logLine(`  ✋ ${p.id} r${round}: developer returned nothing (agent skipped or died) → halting before any review agent`);
@@ -1938,6 +1943,7 @@ for (const p of pending) {
     if (dev.relayed_request === true) {
       halted = true;
       rec.status = 'BLOCKED (relayed request)';
+      rec.outcome = 'blocked';
       haltKind = 'relayed-request';
       haltReason = `Developer for block ${p.id} held a user request that the harness relayed ahead of its task (${roundName(round)}). ${RELAY_CAUSE}, so no agent of this launch can be trusted. Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. The developer may have changed ${REPO} before it returned, and this run did not review or park that work. Inspect \`git -C ${REPO} status --porcelain\`, since the relaunch halts on a dirty baseline otherwise. When it lists any change, ${SET_ASIDE_STEPS} ${RELAUNCH_STEPS('the tree')}`;
       logLine(`  ✋ ${p.id} r${round}: the developer's context held a relayed user request, so the run was launched inside a user turn → halting before any review agent (relaunch from a notification turn)`);
@@ -1956,6 +1962,7 @@ for (const p of pending) {
       } else if (dirty > 0) {
         halted = true;
         rec.status = 'BLOCKED (dirty baseline)';
+        rec.outcome = 'blocked';
         haltKind = 'dirty-baseline';
         haltReason = `Block ${p.id} was not started: ${dirty} file(s) in ${REPO} already held UNSTAGED or untracked work. The unstaged tree IS the reviewers' scope, so this run would review and judge that work as its own. Inspect it (git -C ${REPO} status --porcelain). ${REPO} is the run worktree, and the user's own edits stay in the user's checkout, so this dirt is never the user's work. Never \`git add -A\` it or commit it, since wt close would land it on the user's branch with no reviewer having read it. ${SET_ASIDE_STEPS} Nothing was built. ${RELAUNCH_STEPS('the tree')}`;
         logLine(`  ✋ ${p.id}: ${dirty} pre-existing unstaged/untracked file(s) in ${REPO} → halting before any review agent (run-worktree dirt is never the user's work, so never ${COMMIT ? 'commit' : 'git add -A'} it; set it aside as a git diff --binary patch, never git stash, which takes the index too — steps in the halt reason)`);
@@ -1970,6 +1977,7 @@ for (const p of pending) {
         } else if (stagedCount > 0) {
           halted = true;
           rec.status = 'BLOCKED (staged baseline)';
+          rec.outcome = 'blocked';
           haltKind = 'staged-baseline';
           haltReason = `Block ${p.id} was not started: ${stagedCount} file(s) in ${REPO} were already STAGED. This run commits each accepted block, so the next commit would carry staged work that no reviewer passed. Inspect them (\`git -C ${REPO} diff --cached --stat\`), then commit them when they are your own reviewed work, or unstage them with \`git -C ${REPO} restore --staged -- <files>\`. Nothing was built. ${RELAUNCH_STEPS('the index')}`;
           logLine(`  ✋ ${p.id}: ${stagedCount} file(s) already staged in ${REPO} → halting before any review agent (commit or unstage them — git -C ${REPO} diff --cached --stat)`);
@@ -1995,6 +2003,7 @@ for (const p of pending) {
       haltKind = 'plan-unreadable';
       haltReason = `Developer for block ${p.id} could not obtain its plan (${roundName(round)}). ${planCommandsLine(p)}. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, or the command not permitted in this environment). Nothing was built from a guess.`;
       rec.status = 'BLOCKED (plan unreadable)';
+      rec.outcome = 'blocked';
       logLine(`  ✋ ${p.id} r${round}: developer never got its plan → halting before any review agent`);
       break;
     }
@@ -2019,12 +2028,14 @@ for (const p of pending) {
         haltReason += ` The developer also escalated a user-only decision (see ${questionFile(p.id)}).`;
       }
       rec.status = 'BLOCKED (staging unconfirmed)';
+      rec.outcome = 'blocked';
       logLine(`  ✋ ${p.id} r${round}: developer did not confirm its work stayed UNSTAGED → halting before any review agent (inspect ${stagedSinceView()})`);
       break;
     }
     if (dev?.needs_user === true) {
       escalated = true;   // real work may be in the tree → park it below rather than abandoning it there
       rec.status = 'BLOCKED (needs user)';
+      rec.outcome = 'blocked';
       rec.needsUser = true;
       // No later block depends on this one in an unordered run, so only an ordered run stops.
       if (ORDERED) {
@@ -2045,6 +2056,7 @@ for (const p of pending) {
       fixTerminal = 'restore-failed';
       rec.restoreError = restoreError;
       rec.status = 'blocked (an unfinished branch did not apply)';
+      rec.outcome = 'blocked';
       logLine(`  ✋ ${p.id}: an unfinished branch did not apply onto the accepted baseline (${restoreError.slice(0, 300)}) → the block is blocked and every branch stays as it was`);
       if (ORDERED) {
         halted = true;
@@ -2121,6 +2133,7 @@ for (const p of pending) {
         fixTerminal = 'no-changes';
         noChangeIds.push(p.id);
         rec.status = 'no-changes (the fix block closed no issue: every entry was skipped or none was reported)';
+        rec.outcome = 'no-changes';
         logLine(`  ⚠ ${p.id}: no changes produced — ${results.length ? 'every entry was skipped' : 'the developer reported no entries at all'}; the block is NOT done and its issues stay open`);
         if (ORDERED) {
           halted = true;
@@ -2148,6 +2161,7 @@ for (const p of pending) {
         haltKind = 'agent-dead';
         haltReason = `Quality reviewer for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — that is NOT a clean review. ${deadAgentRecovery(p)}`;
         rec.status = 'BLOCKED (agent died)';
+        rec.outcome = 'blocked';
         logLine(`  ✋ ${p.id} r${round}: quality reviewer returned nothing (agent skipped or died) → halting`);
         break;
       }
@@ -2181,6 +2195,7 @@ for (const p of pending) {
           haltKind = 'review-unwritten';
           haltReason = `Quality reviewer for block ${p.id} reported findings in ${roundName(round)} but did not confirm writing ${qualityFile(p.id, round)}, so there is no review file for the next stage to read. Check whether that file exists before resuming.`;
           rec.status = 'BLOCKED (review file not written)';
+          rec.outcome = 'blocked';
           logLine(`  ✋ ${p.id} r${round}: quality reviewer did not confirm writing ${qualityFile(p.id, round)} → halting`);
           break;
         }
@@ -2230,6 +2245,7 @@ for (const p of pending) {
       haltKind = 'agent-dead';
       haltReason = `Acceptance verifier for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — that is NOT a gap verdict. ${deadAcceptanceCheck(p)} ${deadAgentRecovery(p)}`;
       rec.status = 'BLOCKED (agent died)';
+      rec.outcome = 'blocked';
       // A fix verifier or the closing acceptance may have appended a backlog entry before it died.
       if (fix || closing) backlogUnknown = true;
       logLine(`  ✋ ${p.id} r${round}: acceptance verifier returned nothing (agent skipped or died) → halting`);
@@ -2242,6 +2258,7 @@ for (const p of pending) {
       haltKind = 'plan-unreadable';
       haltReason = `Acceptance verifier for block ${p.id} could not obtain its plan (${roundName(round)}), so it had no criteria to judge. ${planCommandsLine(p)}. A non-zero exit names the cause.`;
       rec.status = 'BLOCKED (plan unreadable)';
+      rec.outcome = 'blocked';
       logLine(`  ✋ ${p.id} r${round}: acceptance never got its plan → halting`);
       break;
     }
@@ -2265,6 +2282,7 @@ for (const p of pending) {
       haltKind = 'staging-unconfirmed';
       haltReason = `Acceptance for block ${p.id} found in ${roundName(round)} that the staged index ${changed}, so work that no reviewer read may sit in the accepted baseline (${acceptanceCite(acc, p.id, round)}). ${landedNote} Inspect \`${stagedSinceView()}\` and unstage what no acceptance staged before resuming.${unlandedCommitsNote()}`;
       rec.status = 'BLOCKED (the index changed outside acceptance)';
+      rec.outcome = 'blocked';
       logLine(`  ✋ ${p.id} r${round}: acceptance found the staged index changed outside acceptance → halting (inspect ${stagedSinceView()})`);
       break;
     }
@@ -2318,6 +2336,7 @@ for (const p of pending) {
         if (landing) landingStates.set(p.id, landing.state);
         const landedStatus = landing ? LANDED_STATUS[landing.state] : 'done (staged)';
         rec.status = closing ? landedStatus.replace(/\)$/, `, and ${closingEntriesNote(acc.backlog_entries)})`) : landedStatus;
+        rec.outcome = 'done';
         logLine(`  ✓ ${p.id}: acceptance PASSED${scoreNote} — ${landedNote(landing)} (${verdict.reachNote}gate=${acc?.suite_result || 'n/a'})${thinNote}${contraNote}`);
         // Halt, not re-round (the next blind diff cannot see accepted work) and not park (park never
         // touches the baseline). The block stays "done".
@@ -2341,6 +2360,7 @@ for (const p of pending) {
         escalated = true;   // park saves the unstaged work and clears the tree
         haltKind = 'passed-regression';
         rec.status = 'BLOCKED (acceptance passed a flagged regression and staged nothing)';
+        rec.outcome = 'blocked';
         if (isAttested(acc, 'wrote_file')) reviewPath = acceptanceFile(p.id, round);
         haltReason = `Acceptance PASSED block ${p.id} in ${roundName(round)} but flagged a regression and staged nothing (${acceptanceCite(acc, p.id, round)}). Its work was left UNSTAGED and is flagged as a regression, so never stage it as it is.`;
         logLine(`  ✋ ${p.id} r${round}: acceptance passed but flagged a REGRESSION and staged nothing → parking its work, halting${contraNote}`);
@@ -2350,6 +2370,7 @@ for (const p of pending) {
       // this block's unstaged work. Do NOT advance; halt for manual staging, then relaunch.
       halted = true;
       rec.status = 'done-unstaged (verifier passed but did NOT stage)';
+      rec.outcome = 'done-unstaged';
       // The operator stages this pass by hand, so its nit-only review stays as open as a staged pass's.
       rec.nitReviews = roundNitPath ? [roundNitPath] : [];
       haltKind = 'passed-unstaged';
@@ -2371,6 +2392,7 @@ for (const p of pending) {
         ? `Acceptance REJECTED block ${p.id} in ${roundName(round)} but reported commit ${landedSha || JSON.stringify(acc.commit_sha)} (${accCite}), so work it failed may now sit in the accepted baseline. Inspect \`${commitView}\` and ${commitRevert} before resuming.`
         : `Acceptance REJECTED block ${p.id} in ${roundName(round)} but reported staged=true (${accCite}), so work it failed may now sit in the accepted baseline. Inspect \`${stagedSinceView()}\` and unstage this block's files before resuming.`;
       rec.status = committedRejected ? 'BLOCKED (acceptance committed a rejected block)' : 'BLOCKED (acceptance staged a rejected block)';
+      rec.outcome = 'blocked';
       if (!isAttested(acc, 'wrote_file')) logLine(`  ⚠ ${p.id} r${round}: acceptance verifier did not confirm writing ${acceptanceFile(p.id, round)}`);
       logLine(`  ✋ ${p.id} r${round}: acceptance failed the block but ${committedRejected ? `committed it → halting (inspect ${commitView})` : `staged it → halting (inspect ${stagedSinceView()})`}`);
       break;
@@ -2381,6 +2403,7 @@ for (const p of pending) {
       haltKind = 'review-unwritten';
       haltReason = `Acceptance verifier for block ${p.id} failed the block in ${roundName(round)} but did not confirm writing ${acceptanceFile(p.id, round)}, so there is no review file for the next stage to read. Check whether that file exists before resuming.`;
       rec.status = 'BLOCKED (review file not written)';
+      rec.outcome = 'blocked';
       logLine(`  ✋ ${p.id} r${round}: acceptance verifier did not confirm writing ${acceptanceFile(p.id, round)} → halting`);
       break;
     }
@@ -2410,6 +2433,7 @@ for (const p of pending) {
     // Accepted while self-reporting a regression, or with a commit that did not land as asked: the work IS in
     // the baseline or the index, but the operator must inspect it before anything builds on it, so the plan
     // file says blocked, never done.
+    rec.haltKind = stopKind();
     finishBlock(p, rec, INSPECT_LANDING.has(haltKind) ? 'blocked' : 'done', fix, pulled);
     continue;
   }
@@ -2417,6 +2441,7 @@ for (const p of pending) {
   // Neither fix-mode round-1 terminal (no-changes, restore-failed) parks: the developer changed nothing, so
   // there is no work to save and nothing to clear. It never counts done, and in an ORDERED run it has already halted.
   if (fixTerminal) {
+    rec.haltKind = stopKind();
     finishBlock(p, rec, 'blocked', fix, pulled);
     if (halted) break;
     continue;
@@ -2528,13 +2553,20 @@ for (const p of pending) {
   rec.backlogged = backlogged;
   if (rec.parked && !escalated) {
     rec.status = backlogged ? 'backlogged (not accepted within round budget)' : 'blocked (not accepted within round budget, and its park needs the operator)';
+    rec.outcome = backlogged ? 'backlogged' : 'blocked';
   } else if (backlogged) {
+    // Every escalation that parks sets a BLOCKED status, so the swap always applies.
     rec.status = rec.status.replace(/^BLOCKED/, 'backlogged');
+    rec.outcome = 'backlogged';
   }
   // Guards a future exit that sets no status: a leaked 'pending' reads as "still working".
-  if (rec.status === 'pending') rec.status = 'BLOCKED (engine bug: block finished with no status set)';
+  if (rec.status === 'pending') {
+    rec.status = 'BLOCKED (engine bug: block finished with no status set)';
+    rec.outcome = 'blocked';
+  }
   let blockStatus = backlogged ? 'backlogged' : 'blocked';
   if (haltKind === 'passed-unstaged') blockStatus = 'done';
+  rec.haltKind = stopKind();
   finishBlock(p, rec, blockStatus, fix, pulled, superseded);
   if (halted) break;      // escalation / ordered park / unsafe tree stops the run; an unordered park carries on
 }
@@ -2677,11 +2709,24 @@ const COMMIT_HALT_STATUS = {
   'acceptance-regression': 'BLOCKED (a block staged or committed while self-reporting a regression)',
   'rejected-staged': 'BLOCKED (acceptance failed a block but staged or committed it)',
 };
+// The token at the head of each halt's status, by kind, so the outcome never reads the status text.
+const HALT_OUTCOME = {
+  'needs-user': 'blocked', 'dirty-baseline': 'blocked', 'staged-baseline': 'blocked', 'plan-unreadable': 'blocked',
+  'relayed-request': 'blocked', 'no-changes': 'halted', 'restore-failed': 'halted', 'agent-dead': 'blocked',
+  'staging-unconfirmed': 'blocked', 'passed-unstaged': 'blocked', 'passed-regression': 'blocked',
+  'acceptance-regression': 'blocked', 'rejected-staged': 'blocked', 'commit-unverified': 'blocked',
+  'review-unwritten': 'blocked', 'parked': 'halted', 'park-unsafe': 'blocked', 'budget': 'stopped', 'log-cap': 'stopped',
+};
+const outcome = halted
+  ? (HALT_OUTCOME[haltKind] ?? 'halted')
+  : allDone
+    ? 'done'
+    : parkedPlans.length || blockedPlans.length ? 'run-complete' : 'partial-slice';
 const status = halted
   ? ((COMMIT && COMMIT_HALT_STATUS[haltKind]) || HALT_STATUS[haltKind] || 'halted (a block needs attention)')
-  : allDone
+  : outcome === 'done'
     ? `done (all blocks ${COMMIT ? 'committed' : 'staged'})`
-    : parkedPlans.length || blockedPlans.length
+    : outcome === 'run-complete'
       ? `run complete (${[
         parkedPlans.length ? `${parkedPlans.length} block(s) parked` : '',
         blockedPlans.length ? `${blockedPlans.length} block(s) blocked` : '',
@@ -2707,6 +2752,8 @@ return {
   status,
   halted,
   haltReason: halted ? haltReason : '',
+  haltKind: halted ? haltKind : null,
+  outcome,
   regression: ledger.some((r) => r.regression),
   contestedDismissals: contestedTotal,
   stateDir: STATE_DIR,

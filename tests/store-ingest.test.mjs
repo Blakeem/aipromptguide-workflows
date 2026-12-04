@@ -536,6 +536,113 @@ section('two records of one launch folder give one launch with two workflow runs
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
+// The outcome columns of a workflow run and of the units it reports on.
+const runOutcome = (storePath, wfId) => one(storePath, 'SELECT outcome, halt_kind FROM workflow_run WHERE wf_id = ?', wfId);
+const unitOutcomes = (storePath, runKey) => rows(storePath, `SELECT u.key, u.kind, u.outcome, u.halt_kind, u.reported_rounds, u.reported_closing_pass,
+  u.reported_regression, u.reported_json FROM unit u JOIN launch l USING (launch_id) JOIN run r USING (run_id) WHERE r.key = ? ORDER BY u.key`, runKey);
+const unitLine = (u) => `${u.key}:${u.outcome}:${u.halt_kind}:${u.reported_rounds}:${u.reported_closing_pass}:${u.reported_regression}`;
+const ledgerRow = (id, extra) => ({ id, status: 'done (staged)', outcome: 'done', haltKind: null, rounds: 2, closingPass: false, regression: false, ...extra });
+
+section('a develop or refine record with the outcome fields writes them to its workflow run and to each unit it reports on');
+{
+  const s = setup();
+  seedPlan(s);
+  const ledger = [ledgerRow('blk', { status: 'BLOCKED (agent died)', outcome: 'blocked', haltKind: 'agent-dead', rounds: 3, closingPass: true, regression: true }), ledgerRow('pass-1')];
+  writeDevRun(s, 'wf_dev', { agents: [], overrides: { result: { status: 'BLOCKED (x)', outcome: 'blocked', haltKind: 'agent-dead', haltReason: 'died', ledger } } });
+  const refineResult = { status: 'needs-answers (x)', outcome: 'needs-answers', haltKind: 'needs-answers', halted: true, rounds: 2, nextStep: 'ask the user' };
+  writeRun(s.config, 'wf_refine', { record: record(s.root, { runId: 'run-r' }, { workflowName: 'refine-cycle', result: refineResult }) });
+  writeRun(s.config, 'wf_review', { record: record(s.root, { runId: 'run-v' }, { workflowName: 'review', result: { status: 'done (x)', outcome: 'other', haltKind: 'k' } }) });
+  eq(countsText(ingest(s)), 'written 3', 'the runs are written');
+  eq(json(runOutcome(s.storePath, 'wf_dev')), json({ outcome: 'blocked', halt_kind: 'agent-dead' }), 'a develop run takes outcome and halt_kind from the fields');
+  eq(json(runOutcome(s.storePath, 'wf_refine')), json({ outcome: 'needs-answers', halt_kind: 'needs-answers' }), '...and so does a refine run');
+  eq(json(runOutcome(s.storePath, 'wf_review')), json({ outcome: 'done (x)', halt_kind: null }), 'a record of another engine keeps its status as its outcome and gets no halt kind');
+  const dev = unitOutcomes(s.storePath, 'run-a');
+  eq(dev.map((u) => `${u.kind}:${unitLine(u)}`).join(','), 'block:blk:blocked:agent-dead:3:1:1,pass:pass-1:done:null:2:0:0',
+    'a ledger with two rows gives each its unit\'s outcome, halt kind, rounds, closing pass and regression, adding a block and a pass unit the launch lacks');
+  eq(dev.map((u) => JSON.parse(u.reported_json ?? '{}').id).join(','), 'blk,pass-1', '...and the entire row as reported_json');
+  eq(rows(s.storePath, 'SELECT u.key, b.key AS block FROM unit_block ub JOIN unit u USING (unit_id) JOIN block b USING (block_id) ORDER BY b.key').map((r) => `${r.key}:${r.block}`).join(','),
+    'pass-1:b1,pass-1:b2', '...and a pass unit it adds gets its unit_block rows');
+  const main = unitOutcomes(s.storePath, 'run-r-refine');
+  eq(main.map((u) => `${u.kind}:${unitLine(u)}`).join(','), 'main:main:needs-answers:needs-answers:2:null:null', 'a refine run gives its main unit the run\'s outcome and halt kind and its rounds');
+  eq(json(JSON.parse(main[0]?.reported_json ?? '{}')), json({ status: 'needs-answers (x)', outcome: 'needs-answers', haltKind: 'needs-answers', halted: true, rounds: 2 }), '...and the result without nextStep as reported_json');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('a develop or refine record with no outcome field takes the token of the longest phrase its status starts with');
+{
+  const s = setup();
+  const statuses = [
+    ['develop-cycle', 'done (all blocks staged)', 'done'], ['develop-cycle', 'run complete (1 block(s) parked)', 'run-complete'],
+    ['develop-cycle', 'partial slice complete (x)', 'partial-slice'], ['develop-cycle', 'nothing to run (no todo blocks)', 'nothing-to-run'],
+    ['develop-cycle', 'BLOCKED (x)', 'blocked'], ['develop-cycle', 'halted (x)', 'halted'], ['develop-cycle', 'stopped on token budget (x)', 'stopped'],
+    ['develop-cycle', 'run complete with more words', 'run-complete'], ['develop-cycle', 'pending (x)', null], ['develop-cycle', undefined, null],
+    ['refine-cycle', 'converged (x)', 'converged'], ['refine-cycle', 'needs-answers (x)', 'needs-answers'],
+    ['refine-cycle', 'dismissal-contested (x)', 'dismissal-contested'], ['refine-cycle', 'rounds-exhausted (x)', 'rounds-exhausted'],
+    ['refine-cycle', 'BLOCKED (x)', 'blocked'], ['refine-cycle', 'halted (x)', 'halted'], ['refine-cycle', 'done (x)', null],
+  ];
+  statuses.forEach(([engine, status], i) => {
+    writeRun(s.config, `wf_s${String(i).padStart(2, '0')}`, { record: record(s.root, { runId: `run-${i}` }, { workflowName: engine, result: status === undefined ? { haltReason: '' } : { status } }) });
+  });
+  const ledgerStatuses = ['done (staged)', 'done-unstaged (x)', 'no-changes (x)', 'BLOCKED (x)', 'blocked (x)', 'backlogged (x)', 'parked (x)', 'pending (x)'];
+  const ledger = ledgerStatuses.map((status, i) => ({ id: `u${i}`, status, rounds: 1 }));
+  writeRun(s.config, 'wf_ledger', { record: record(s.root, { runId: 'run-ledger' }, { result: { status: 'done (x)', ledger } }) });
+  ingest(s);
+  statuses.forEach(([engine, status, expected], i) => {
+    eq(json(runOutcome(s.storePath, `wf_s${String(i).padStart(2, '0')}`)), json({ outcome: expected, halt_kind: null }), `${engine} status ${JSON.stringify(status)} gives the outcome ${expected} and no halt kind`);
+  });
+  eq(unitOutcomes(s.storePath, 'run-ledger').map((u) => `${u.key}:${u.outcome}:${u.halt_kind}`).join(','),
+    'u0:done:null,u1:done-unstaged:null,u2:no-changes:null,u3:blocked:null,u4:blocked:null,u5:backlogged:null,u6:parked:null,u7:null:null',
+    'a ledger row with no outcome field takes the token of its status, and a status no phrase starts gives null');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('two workflow runs of one launch that report on one unit: the later ended_at gives its values, in either order of ingest');
+{
+  const launchDir = (s) => `${s.root}/runs/run-a/launch-1`;
+  const devRecord = (s, at, status) => record(s.root, { launchDir: launchDir(s), plans: DEV_PLANS }, {
+    timestamp: iso(at), result: { status: 'done (x)', outcome: 'done', haltKind: null, ledger: [ledgerRow('blk', { status: `${status} (x)`, outcome: status })] },
+  });
+  for (const order of [['wf_early', 'wf_late'], ['wf_late', 'wf_early']]) {
+    const s = setup();
+    const records = { wf_early: devRecord(s, 1_000, 'blocked'), wf_late: devRecord(s, 2_000, 'done') };
+    for (const wfId of order) {
+      writeRun(s.config, wfId, { record: records[wfId] });
+      ingest(s);
+    }
+    eq(unitOutcomes(s.storePath, 'run-a').map((u) => `${u.key}:${u.outcome}`).join(','), 'blk:done', `ingested ${order.join(' then ')}, the run that ended later gives the unit its values`);
+  }
+  const s = setup();
+  writeRun(s.config, 'wf_b', { record: devRecord(s, 1_000, 'blocked') });
+  writeRun(s.config, 'wf_a', { record: devRecord(s, 1_000, 'done') });
+  ingest(s);
+  eq(unitOutcomes(s.storePath, 'run-a').map((u) => `${u.key}:${u.outcome}`).join(','), 'blk:blocked', 'with equal ended_at, the run with the higher workflow_run_id gives the values');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('a replayed record replaces the outcome values, a row of an older ingest version is written again, and an unchanged record changes nothing');
+{
+  const s = setup();
+  const result = (status, ledger) => ({ status: `${status} (x)`, outcome: status, haltKind: null, ledger });
+  writeDevRun(s, 'wf_dev', { overrides: { result: result('done', [ledgerRow('blk'), ledgerRow('pass-1')]) } });
+  ingest(s);
+  writeDevRun(s, 'wf_dev', { overrides: { result: { ...result('halted', [ledgerRow('blk', { status: 'backlogged (x)', outcome: 'backlogged', haltKind: 'parked', rounds: 5 })]), haltKind: 'parked' } } });
+  eq(countsText(ingest(s)), 'updated 1', 'a replayed record with other values is updated');
+  eq(json(runOutcome(s.storePath, 'wf_dev')), json({ outcome: 'halted', halt_kind: 'parked' }), '...and its workflow run takes the new outcome and halt kind');
+  eq(unitOutcomes(s.storePath, 'run-a').map(unitLine).join(','), 'blk:backlogged:parked:5:0:0,pass-1:null:null:null:null:null',
+    '...and each unit the new ledger names takes its values, and a unit it no longer names holds null');
+
+  raw(s.storePath, (db) => db.exec("UPDATE workflow_run SET ingest_version = 'ingest-1', outcome = 'halted (x)', halt_kind = NULL; UPDATE unit SET outcome = NULL"));
+  eq(countsText(ingest(s)), 'updated 1', 'a row whose ingest_version is older is written again, though its record hash is unchanged');
+  eq(json({ ...runOutcome(s.storePath, 'wf_dev'), version: one(s.storePath, 'SELECT ingest_version FROM workflow_run').ingest_version }),
+    json({ outcome: 'halted', halt_kind: 'parked', version: admin.INGEST_VERSION }), '...and takes the outcome columns and the current version');
+  eq(unitOutcomes(s.storePath, 'run-a').map((u) => `${u.key}:${u.outcome}`).join(','), 'blk:backlogged,pass-1:null', '...and its units take their values again');
+
+  const before = allRows(s.storePath);
+  eq(countsText(ingest(s)), 'unchanged 1', 'the unchanged record a second time is unchanged');
+  ok(allRows(s.storePath) === before, '...and every table holds the same rows');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
 section('a resumed run ingested before and after its resume is one workflow run with the first executions and their spend, and the new ones');
 {
   const s = setup();

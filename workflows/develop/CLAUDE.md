@@ -1177,12 +1177,17 @@ dwfb builds into `develop-cycle.mjs`).
 - **File keys:** `ordered` (boolean) · `suite` (`green|scoped`) · `sweep` (`goal-coverage|none`) ·
   `goal` (string). Typed illegal values **throw** — spread what `args` prints. `sweep: goal-coverage`
   with an empty `goal` **throws**.
-- **Return:** `status` · `halted`/`haltReason` · `regression` (true when any block's ledger entry
+- **Return:** `status` · `halted`/`haltReason` · `haltKind` (the kind of the halt, null when `halted`
+  is false) · `outcome` (the head of `status` as one token: `done`, `run-complete`, `partial-slice`,
+  `nothing-to-run`, `blocked`, `halted` or `stopped`) · `regression` (true when any block's ledger entry
   reads true. An entry follows the last acceptance verdict that reports the field, and a passing
   verdict that omits the field sets it false) · `plansDone` · `parked` (per parked block, its
   `branch`, null when the park made no commit, its `backlogFile`, and `entryWritten`, false when the
   park did not confirm its entry) · `ledger` (per block, with a status of the form
-  `<token> (<meaning>)`, the developer `model` and `effort` it ran on, `rounds`, `closingPass` (true
+  `<token> (<meaning>)`, `outcome` (that token lowercased: `done`, `done-unstaged`, `no-changes`,
+  `blocked` or `backlogged`), `haltKind` (the run's halt kind when it was set while the block ran, else
+  the block's park kind, else its fix terminal, else `parked` for a parked block, else null), the
+  developer `model` and `effort` it ran on, `rounds`, `closingPass` (true
   when the block ran its closing pass, §6), `commit` (the sha of the block's commit, null in stage
   mode, on a no-op pass, when the commit did not land or failed the unverified sha check, and on a
   block acceptance rejected, whose commit the halt reason names), per-issue `results` in fix

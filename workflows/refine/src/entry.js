@@ -325,6 +325,13 @@ const HALT_STATUS = {
 // No silent fallback string: an unmapped haltKind is an engine bug, and reporting it as a plausible
 // terminal state is precisely the collapse this table exists to prevent.
 const status = HALT_STATUS[haltKind] || `halted (unmapped terminal state "${haltKind}" - engine bug)`;
+// The token at the head of each terminal state's status, so the outcome never reads the status text.
+const OUTCOME = {
+  'converged': 'converged', 'needs-answers': 'needs-answers', 'dismissal-contested': 'dismissal-contested',
+  'rounds': 'rounds-exhausted', 'agent-dead': 'blocked', 'critique-unwritten': 'blocked', 'fold-unattested': 'blocked',
+  'plan-broken': 'blocked', 'relayed-request': 'blocked',
+};
+const outcome = OUTCOME[haltKind] ?? 'halted';
 const halted = haltKind !== 'converged' && haltKind !== 'rounds';
 log(`refine: ${status} after ${round} round(s) in ${LAUNCH_DIR} - ${openGaps} open gap(s), ${questions} question(s), ${dismissedCount} declined`);
 
@@ -356,6 +363,8 @@ return {
   status,
   halted,
   haltReason: halted ? haltReason : '',
+  haltKind: halted ? haltKind : null,
+  outcome,
   runId: RUN_ID,
   rounds: round,
   // The LAST round's counts. On rounds-exhausted these are the confirm round's gaps, which no editor folded.

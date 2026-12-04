@@ -870,3 +870,18 @@ section('every prompt that writes a file says to Read a file an interrupted atte
   pinFileWriteNote(sites);
   ok(!prompt('plan-critic').includes("earlier launch's text"), 'and no prompt says a file may hold an earlier launch\'s text');
 }
+
+section('the return carries an outcome token for each terminal state, and the halt kind only of a halt');
+{
+  const cases = [
+    ['a clean round', { 'plan-critic': CLEAN }, baseArgs, 'converged:null'],
+    ['a critic question', { 'plan-critic': QUESTIONS }, baseArgs, 'needs-answers:needs-answers'],
+    ['an escalated dismissal', { 'plan-critic': firstRound(GAPS, CLEAN), 'plan-editor': { ...FOLD_OK, needs_user: true } }, baseArgs, 'dismissal-contested:dismissal-contested'],
+    ['a confirm round with gaps', { 'plan-critic': GAPS }, { ...baseArgs, maxRounds: 1 }, 'rounds-exhausted:null'],
+    ['an unwritten critique', { 'plan-critic': UNWRITTEN }, baseArgs, 'blocked:critique-unwritten'],
+  ];
+  for (const [name, respond, args, expected] of cases) {
+    const { out } = await run(respond, args);
+    eq(`${out.outcome}:${out.haltKind}`, expected, `${name}: the outcome and halt kind`);
+  }
+}

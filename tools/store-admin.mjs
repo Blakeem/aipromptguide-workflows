@@ -29,8 +29,8 @@ import {
   requireSameMigrations, sideFiles, storeBody, storeMigrationDifferences, validateSchema, withWrite,
 } from './store-db.mjs';
 import {
-  callsOfLabels, findRuntimeRuns, isObject, isText, readRuntimeRecord, readRuntimeRun, runIdArgOf, SCOPES, slashed,
-  USAGE_SOURCES,
+  callsOfLabels, developUnit, findRuntimeRuns, isObject, isText, mainUnit, readRuntimeRecord, readRuntimeRun, runIdArgOf,
+  SCOPES, slashed, USAGE_SOURCES,
 } from './store-runtime.mjs';
 import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs imports this module back, so no top-level line here reads its bindings apart from the entry call,
@@ -687,8 +687,9 @@ export function migrateStore(root, { dead = [], schema = STORE_SCHEMA, now = Dat
 
 // ---- ingest
 
-// Raised whenever the rows that ingest derives from the same host files change, so each row names the loader that made it.
-export const INGEST_VERSION = 'ingest-1';
+// Raised whenever the rows that ingest derives from the same host files change, so each row names the loader that made it
+// and a row of another version is written again.
+export const INGEST_VERSION = 'ingest-2';
 export const INGEST_STATES = Object.freeze({
   noRecord: 'no record', noRoot: 'no root named', otherRoot: 'other root', fault: 'fault', noProject: 'no project',
   written: 'written', unchanged: 'unchanged', updated: 'updated', faultRecorded: 'fault recorded',
@@ -712,6 +713,20 @@ const TRANSCRIPT_COLUMNS = [
   'cache_write_5m_tokens', 'cache_write_1h_tokens', 'thinking_tokens', 'web_search_requests', 'web_fetch_requests',
   'turns', 'partial_messages',
 ];
+const DEVELOP_ENGINE = 'develop-cycle';
+const REFINE_ENGINE = 'refine-cycle';
+// The outcome token of a status that starts with each phrase, for a record of an engine version that returned no
+// `outcome`. The longest phrase a status starts with wins, so a `done-unstaged` row is no `done` row.
+const RUN_OUTCOME_PHRASES = new Map([
+  [DEVELOP_ENGINE, [['done', 'done'], ['run complete', 'run-complete'], ['partial slice complete', 'partial-slice'],
+    ['nothing to run', 'nothing-to-run'], ['BLOCKED', 'blocked'], ['halted', 'halted'], ['stopped on', 'stopped']]],
+  [REFINE_ENGINE, [['converged', 'converged'], ['needs-answers', 'needs-answers'], ['dismissal-contested', 'dismissal-contested'],
+    ['rounds-exhausted', 'rounds-exhausted'], ['BLOCKED', 'blocked'], ['halted', 'halted']]],
+]);
+// Only a record of an older develop engine holds a `parked` row.
+const LEDGER_OUTCOME_PHRASES = [['done', 'done'], ['done-unstaged', 'done-unstaged'], ['no-changes', 'no-changes'],
+  ['BLOCKED', 'blocked'], ['blocked', 'blocked'], ['backlogged', 'backlogged'], ['parked', 'parked']];
+const UNIT_OUTCOME_COLUMNS = ['outcome', 'halt_kind', 'reported_rounds', 'reported_closing_pass', 'reported_regression', 'reported_json'];
 
 export const folded = (text) => (FOLDS_CASE ? text.toLowerCase() : text);
 export const lastSegment = (text) => text.slice(text.lastIndexOf('/') + 1);
@@ -820,6 +835,62 @@ function faultLine(faults) {
   return `${place}: ${first.reason}${faults.length > 1 ? ` (and ${faults.length - 1} more)` : ''}`;
 }
 
+/** The token of the longest phrase of `phrases` that `status` starts with, or null. */
+function phraseToken(phrases, status) {
+  let best = null;
+  for (const [phrase, token] of phrases) {
+    if (status.startsWith(phrase) && (best === null || phrase.length > best.phrase.length)) best = { phrase, token };
+  }
+  return best === null ? null : best.token;
+}
+
+/**
+ * A run's outcome and halt kind as { outcome, haltKind }. A develop or refine result gives its `outcome` and `haltKind`,
+ * and one with no `outcome` gives the token of its status by its engine's phrases and no halt kind. The result of
+ * another engine gives its status as the outcome.
+ */
+export function runOutcomeOf(engine, result) {
+  const status = isText(result?.status) ? result.status : null;
+  const phrases = RUN_OUTCOME_PHRASES.get(engine);
+  if (phrases === undefined) return { outcome: status, haltKind: null };
+  if (isText(result?.outcome)) return { outcome: result.outcome, haltKind: isText(result.haltKind) ? result.haltKind : null };
+  return { outcome: status === null ? null : phraseToken(phrases, status), haltKind: null };
+}
+
+/** A develop ledger row's outcome: its `outcome`, else the token of its status, else null. */
+export function ledgerOutcomeOf(row) {
+  if (isText(row?.outcome)) return row.outcome;
+  return isText(row?.status) ? phraseToken(LEDGER_OUTCOME_PHRASES, row.status) : null;
+}
+
+const integerOrNull = (value) => (Number.isSafeInteger(value) ? value : null);
+const flagOrNull = (value) => (typeof value === 'boolean' ? Number(value) : null);
+
+/**
+ * The units one workflow run reports on, as [{ call, values }] with `values` keyed by UNIT_OUTCOME_COLUMNS: one per
+ * row of a develop ledger, the last row of an id winning, and the main unit of a refine result. A field a row lacks
+ * gives null.
+ */
+function unitReports(engine, args, result) {
+  if (!isObject(result)) return [];
+  if (engine === REFINE_ENGINE) {
+    const { outcome, haltKind } = runOutcomeOf(engine, result);
+    // nextStep is the operator's instruction text, which no outcome query reads.
+    const reported = Object.fromEntries(Object.entries(result).filter(([key]) => key !== 'nextStep'));
+    return [{ call: mainUnit(), values: {
+      outcome, halt_kind: haltKind, reported_rounds: integerOrNull(result.rounds), reported_closing_pass: null,
+      reported_regression: null, reported_json: JSON.stringify(reported),
+    } }];
+  }
+  if (engine !== DEVELOP_ENGINE || !Array.isArray(result.ledger)) return [];
+  const rows = new Map(result.ledger.filter((row) => isObject(row) && isText(row.id)).map((row) => [row.id, row]));
+  return [...rows.values()].map((row) => ({ call: developUnit(args, row.id), values: {
+    outcome: ledgerOutcomeOf(row), halt_kind: isText(row.haltKind) ? row.haltKind : null,
+    reported_rounds: integerOrNull(row.rounds), reported_closing_pass: flagOrNull(row.closingPass),
+    reported_regression: flagOrNull(row.regression), reported_json: JSON.stringify(row),
+  } }));
+}
+
 /**
  * Every value of one runtime run that ingest writes, computed before its transaction opens. `projectKey` is null when
  * no rule resolves the run's project, and its job's `project` is then null.
@@ -831,6 +902,7 @@ function runJob(run, runKey, projectKey, projects) {
   const launchMatch = run.tie.launchDir === null ? null : LAUNCH_FOLDER_RE.exec(run.tie.launchDir);
   const launchN = launchMatch ? Number(launchMatch[1]) : 0;
   const savedProject = projectKey === null ? null : savedKey(projects, projectKey, FOLDS_CASE);
+  const { outcome, haltKind } = runOutcomeOf(record.workflowName, result);
   return {
     wfId: run.id,
     project: projectKey === null ? null
@@ -848,7 +920,8 @@ function runJob(run, runKey, projectKey, projects) {
       change_policy: isText(args?.changePolicy) ? args.changePolicy : null,
       args_json: jsonOrNull(record.args),
       status: record.status,
-      outcome: isText(result?.status) ? result.status : null,
+      outcome,
+      halt_kind: haltKind,
       halt_reason: isText(result?.haltReason) ? result.haltReason : null,
       started_at: run.startedAt,
       ended_at: Date.parse(record.timestamp),
@@ -904,6 +977,27 @@ function unitIdOf(db, { launchId, projectId, now }, call) {
     if (held) db.prepare('INSERT OR IGNORE INTO unit_block(unit_id, block_id) VALUES (?, ?)').run(unitId, held.block_id);
   }
   return unitId;
+}
+
+/**
+ * Writes the outcome columns of every unit of the launch from the results of its workflow runs, and adds a unit a
+ * report names that the launch lacks. The run with the later ended_at, then the higher workflow_run_id, gives a unit's
+ * values, so the order of ingests does not change them, and a unit no run reports on holds null.
+ */
+function writeUnitOutcomes(db, place) {
+  const runs = db.prepare(`SELECT engine, args_json, result_json FROM workflow_run WHERE launch_id = ?
+    ORDER BY ended_at, workflow_run_id`).all(place.launchId);
+  const latest = new Map();
+  for (const run of runs) {
+    const args = run.args_json === null ? null : JSON.parse(run.args_json);
+    const result = run.result_json === null ? null : JSON.parse(run.result_json);
+    for (const report of unitReports(run.engine, args, result)) latest.set(report.call.unitKey, report);
+  }
+  db.prepare(`UPDATE unit SET ${UNIT_OUTCOME_COLUMNS.map((column) => `${column} = NULL`).join(', ')} WHERE launch_id = ?`).run(place.launchId);
+  const update = db.prepare(`UPDATE unit SET ${UNIT_OUTCOME_COLUMNS.map((column) => `${column} = ?`).join(', ')} WHERE unit_id = ?`);
+  for (const { call, values } of latest.values()) {
+    update.run(...UNIT_OUTCOME_COLUMNS.map((column) => values[column]), unitIdOf(db, place, call));
+  }
 }
 
 /** The agent call of a parsed label, with its unit and round, each added when the store lacks it. */
@@ -969,7 +1063,7 @@ function writeExecution(db, row, held, now) {
 
 /** The workflow_run row of a runtime id that decides a run's state, or undefined. */
 const workflowRunOf = (db, wfId) => db.prepare(`SELECT workflow_run_id, launch_id, record_sha256, started_at,
-  raw_record_document_id, journal_document_id, ingest_fault FROM workflow_run WHERE wf_id = ?`).get(wfId);
+  raw_record_document_id, journal_document_id, ingest_version, ingest_fault FROM workflow_run WHERE wf_id = ?`).get(wfId);
 
 /** The place of a workflow run the store already holds: its launch and its run's project. */
 const heldPlace = (db, launchId) => ({
@@ -1013,8 +1107,9 @@ const earliest = (a, b) => (a === null ? b : b === null ? a : Math.min(a, b));
  * Writes one runtime run inside the transaction that read `existing`, its workflow_run row or undefined, and returns
  * its state of INGEST_STATES. `job` is null for a run with a fault, whose `fault` line goes on its row when it has one.
  * A row whose ingest_fault is set is updated even with an unchanged record hash, since the fault may lie in a
- * transcript, the journal or a meta file, which the record hash does not cover. A job with no project is `no project`
- * only when the store holds neither its workflow run nor its run.
+ * transcript, the journal or a meta file, which the record hash does not cover. A row whose ingest_version is not
+ * INGEST_VERSION is updated too, since that version derived other values from the same files. A job with no project
+ * is `no project` only when the store holds neither its workflow run nor its run.
  */
 function writeRun(db, existing, { wfId, fault, job }, now) {
   if (fault !== null) {
@@ -1022,7 +1117,8 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
     db.prepare('UPDATE workflow_run SET ingest_fault = ? WHERE workflow_run_id = ?').run(fault, existing.workflow_run_id);
     return INGEST_STATES.faultRecorded;
   }
-  if (existing && existing.record_sha256 === job.workflowRun.record_sha256 && existing.ingest_fault === null) {
+  if (existing && existing.record_sha256 === job.workflowRun.record_sha256 && existing.ingest_fault === null
+    && existing.ingest_version === INGEST_VERSION) {
     return INGEST_STATES.unchanged;
   }
 
@@ -1055,6 +1151,7 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
     const callId = callIdOf(db, { ...place, now }, calls[i], unitIds);
     writeExecution(db, { agent_call_id: callId, workflow_run_id: workflowRunId, ...executionRow(execution), label: labels[i] }, held[i], now);
   });
+  writeUnitOutcomes(db, { ...place, now });
   return existing ? INGEST_STATES.updated : INGEST_STATES.written;
 }
 

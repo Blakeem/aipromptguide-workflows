@@ -8,8 +8,12 @@
 //                                   faults }
 //   callsOfLabels(record.workflowName, record.args, executions.map((e) => e.label))
 //                              -> [{ role, unitKey, unitKind, round, isClosing, part, scope, blocks }], one per label
+//   developUnit(record.args, unitKey)
+//                              -> { unitKey, unitKind, blocks }, the unit of a develop unit key, which store-admin.mjs
+//                                 reads for a ledger row
 //   developUnitBlocks(record.args, unitKey)
 //                              -> [{ id, planPath }], the blocks of a develop unit's call, which store-import.mjs reads
+//   mainUnit()                 -> { unitKey, unitKind, blocks }, the main unit of an engine that has one
 //   runIdArgOf(record, runKey) the runId the run row of a record stores, which store-admin.mjs reads
 //   runIdOfKey(engine, runKey) the runId the run row of a state folder no record names stores, which store-import.mjs
 //                              reads
@@ -639,11 +643,17 @@ function plansOf(runArgs) {
   return { root, plansById: new Map(rows.map((row) => [row.id, row])) };
 }
 
-/** The member blocks of the develop unit `unitKey`, as the call of a label of that unit holds them. */
-export function developUnitBlocks(args, unitKey) {
+/** The develop unit `unitKey` as { unitKey, unitKind, blocks }, as the call of a label of that unit holds it. */
+export function developUnit(args, unitKey) {
   const { root, plansById } = plansOf(isObject(args) ? args : {});
-  return developUnitOf(unitKey, plansById, root).blocks;
+  return developUnitOf(unitKey, plansById, root);
 }
+
+/** The member blocks of the develop unit `unitKey`, as the call of a label of that unit holds them. */
+export const developUnitBlocks = (args, unitKey) => developUnit(args, unitKey).blocks;
+
+/** The main unit as { unitKey, unitKind, blocks }, which every call of an engine with no other unit names. */
+export const mainUnit = () => ({ unitKey: MAIN_UNIT, unitKind: UNIT_KINDS.main, blocks: [] });
 
 /**
  * The audit unit a `review:` text names, and the lens after it. A unit id may hold `/`, so the longest unit id of the
@@ -678,7 +688,7 @@ function callOf(parsed, plansById, unitIds, closingRounds, root) {
   } else if (unit?.type === UNIT_TYPES.audit) {
     resolved = { unitKey: unit.text, unitKind: UNIT_KINDS.auditUnit, blocks: [] };
   } else if (unit?.type === UNIT_TYPES.main) {
-    resolved = { unitKey: MAIN_UNIT, unitKind: UNIT_KINDS.main, blocks: [] };
+    resolved = mainUnit();
   }
 
   const scope = round !== null ? SCOPES.round : resolved.unitKey !== null ? SCOPES.unit : SCOPES.launch;

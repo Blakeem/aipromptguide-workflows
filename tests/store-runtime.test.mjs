@@ -603,6 +603,14 @@ section('developUnitBlocks gives the blocks the call of a develop unit holds, th
     eq(unitBlocks(unitKey), json(callOfLabel('develop-cycle', args, `develop ${unitKey} r1`).blocks), `unit ${unitKey}: the blocks equal those of its call`);
   }
   eq(unitBlocks('twice'), json([{ id: 'twice', planPath: 'E:/state/plans/last.md' }]), '...and a duplicated id takes the last row, with its plan path under args.root');
+  const unitOf = (unitKey) => (typeof runtime.developUnit === 'function' ? json(runtime.developUnit(args, unitKey)) : 'no export');
+  for (const unitKey of ['twice', 'pass', 'none']) {
+    const call = callOfLabel('develop-cycle', args, `develop ${unitKey} r1`);
+    eq(unitOf(unitKey), json({ unitKey: call.unitKey, unitKind: call.unitKind, blocks: call.blocks }), `developUnit of ${unitKey} gives the unit key, kind and blocks of its call`);
+  }
+  const main = callOfLabel('refine-cycle', {}, 'plan-critic r1');
+  eq(typeof runtime.mainUnit === 'function' ? json(runtime.mainUnit()) : 'no export', json({ unitKey: main.unitKey, unitKind: main.unitKind, blocks: main.blocks }),
+    'mainUnit gives the unit key, kind and blocks of a main unit call');
 }
 
 section('callsOfLabels: a block\'s plan path comes back the way the develop engine resolves it');

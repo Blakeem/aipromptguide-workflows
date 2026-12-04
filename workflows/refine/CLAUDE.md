@@ -246,7 +246,10 @@ dwfb builds into `refine-cycle.mjs`).
   A `notes` arg without both paths, or with a `dir` inside `target.repo`, **throws**. Once the run ends, run
   `node <survey's folder>/survey.mjs <dir>` and report the themes of the `SURVEY.md` it writes to the user.
 - **Return:** `status` · `halted` (true on `needs-answers`, `dismissal-contested` and every
-  `BLOCKED` halt) · `haltReason` (empty when `halted` is false) · `nextStep` (§2) · `failed` (always
+  `BLOCKED` halt) · `haltReason` (empty when `halted` is false) · `haltKind` (the kind of the halt,
+  null when `halted` is false) · `outcome` (the head of `status` as one token: `converged`,
+  `needs-answers`, `dismissal-contested`, `rounds-exhausted`, `blocked`, or `halted` for an unmapped
+  terminal state) · `nextStep` (§2) · `failed` (always
   empty: both roles are solo, so a dead critic throws and a dead editor halts) · `rounds` (this launch's
   critic rounds) · `openGaps`/`questions` (the LAST round's counts — on `rounds-exhausted` they are the
   confirm round's, open in the plan) · `belowFloor` (the LAST round's FYI item count, written only in a

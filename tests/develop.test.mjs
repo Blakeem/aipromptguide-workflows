@@ -5990,3 +5990,48 @@ section('a fix block whose entries continue no parked work skips the park-contin
     ok(/plan continues value\(s\) \[/.test(msg) && /is not a boolean|are not a boolean/.test(msg), `a non-boolean continues on ${label} throws naming it: ${msg.slice(0, 90)}`);
   }
 }
+
+section('the return and each ledger row carry an outcome token and the kind that stopped them, set beside each status');
+// The run's halt while a block ran wins, then the block's park kind, then its fix terminal, then a plain park.
+{
+  const rowsOf = (out) => out.ledger.map((r) => `${r.id}:${r.outcome}:${r.haltKind}`).join(',');
+  const runOf = (out) => `${out.outcome}:${out.haltKind}`;
+  const FAILED = { restore_failed: 'aipg-unfinished/x: error: patch failed: src/a.js:3' };
+  const userDev = (label) => (label.startsWith('develop block-a') ? { ...DEV_OK, needs_user: true } : DEV_OK);
+  const cases = [
+    ['an ordered halt', { ...GREEN_RUN, develop: { ...DEV_OK, baseline_dirty_files: 1 } }, { ...baseArgs, ordered: true },
+      'block-a:blocked:dirty-baseline', 'blocked:dirty-baseline'],
+    ['an ordered block that is not accepted', { ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK }, { ...baseArgs, ordered: true },
+      'block-a:backlogged:parked', 'halted:parked'],
+    ['an unordered park for a user-only decision', { ...GREEN_RUN, develop: userDev, park: PARK_OK }, baseArgs,
+      'block-a:backlogged:needs-user,block-b:done:null', 'run-complete:null'],
+    ['the same park when it leaves the tree unsafe', { ...GREEN_RUN, develop: userDev, park: { ...PARK_OK, cleared: false } }, baseArgs,
+      'block-a:blocked:park-unsafe', 'blocked:park-unsafe'],
+    ['an unordered block that is not accepted', { ...GREEN_RUN, 'acceptance block-a': ACC_FAIL, park: PARK_OK }, baseArgs,
+      'block-a:backlogged:parked,block-b:done:null', 'run-complete:null'],
+    ['a held park', { ...GREEN_RUN, quality: null, park: PARK_OK }, ONE_BLOCK, 'block-a:blocked:agent-dead', 'blocked:agent-dead'],
+    ['a fix block that closed no issue in an unordered run', { develop: fixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) }, FIX_ONE,
+      'fix-a:no-changes:no-changes', 'run-complete:null'],
+    ['a fix block whose branch did not apply in an unordered run', { develop: fixDev([], FAILED) }, FIX_ONE,
+      'fix-a:blocked:restore-failed', 'run-complete:null'],
+    ['a block that passed and was not staged', { ...GREEN_RUN, acceptance: { ...ACC_PASS, staged: false } }, ONE_BLOCK,
+      'block-a:done-unstaged:passed-unstaged', 'blocked:passed-unstaged'],
+    ['a block that landed and flagged a regression', { ...GREEN_RUN, acceptance: { ...ACC_PASS, regression: true } }, ONE_BLOCK,
+      'block-a:done:acceptance-regression', 'blocked:acceptance-regression'],
+    ['a packed pass', { develop: passDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'FIXED' }, { issue_id: 'i-3', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_PASS },
+      PASS_ARGS, 'fix-a-plus-1:done:null', 'done:null'],
+  ];
+  for (const [name, respond, args, rows, runEnd] of cases) {
+    const { out } = await run(respond, args);
+    eq(rowsOf(out), rows, `${name}: each ledger row's outcome and halt kind`);
+    eq(runOf(out), runEnd, `${name}: the run's outcome and halt kind`);
+  }
+  const regression = await run({ ...GREEN_RUN, acceptance: { ...ACC_PASS, regression: true } }, ONE_BLOCK);
+  eq(syncOf(regression.out), 'block-a=blocked', 'a block that landed and then halted the run holds done in its row while its plan status is blocked');
+
+  let budgetReads = 0;
+  const budget = await run(GREEN_RUN, baseArgs, { total: 400_000, spent: () => 0, remaining: () => (budgetReads++ === 0 ? 400_000 : 40_000) });
+  eq(rowsOf(budget.out), 'block-a:done:null', 'a halt on the token budget, set before the next block\'s row exists, gives no row a kind');
+  eq(runOf(budget.out), 'stopped:budget', '...and the run its kind');
+  eq(runOf((await run({}, { ...baseArgs, plans: BLOCKS.map((b) => ({ ...b, status: 'done' })) })).out), 'nothing-to-run:null', 'a run with no todo block returns nothing-to-run and no kind');
+}
