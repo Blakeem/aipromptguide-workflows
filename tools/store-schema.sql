@@ -542,14 +542,16 @@ CREATE TABLE survey_answer(survey_answer_id INTEGER PRIMARY KEY NOT NULL,
 -- count is grouped by its parent in a subquery before the join, since a join of two child tables repeats each row.
 -- A row holds the id and the key of each parent up to the project. A row's own key, name or number takes its table's
 -- name as a prefix, such as run_key, launch_n, plan_name and block_key. Any other column of the row's own table, of
--- the newest revision of its own thing, or of its first path, keeps its name. A column of a parent or a linked row
--- takes that row's or that link's name as a prefix, such as plan_kind or writer_unit_key, and the columns of an empty
--- link are null. An own column whose name the id or key column of a parent takes gets a prefix that names its
--- link, such as origin_block_id.
+-- the newest revision of its own thing, of its first path, or of a document's body keeps its name. A column of a
+-- parent or a linked row takes that row's or that link's name as a prefix, such as plan_kind, writer_unit_key or
+-- retired_at_launch_n, and the columns of an empty link are null. An own column whose name the id or key column of a
+-- parent takes gets a prefix that names its link, such as origin_block_id.
 -- api_v1_agent_execution keeps the names role, part and scope_case of its call, and api_v1_plan_revision keeps rev.
--- A time is ISO-8601 text in UTC with milliseconds in a column that ends in _at, and null where the table holds null.
--- A column that ends in _text or is named text holds the text of a body, and is null when the row names no body.
--- origin_text of api_v1_entry_origin is the one exception, an own column of entry_origin that keeps its value.
+-- A time is ISO-8601 text in UTC with milliseconds in a column that is named at or ends in _at, and null where the
+-- table holds null. A column that ends in _text or is named text holds the text of a body, and is null when the row
+-- names no body. origin_text of api_v1_entry_origin is the one exception, an own column of entry_origin that keeps its
+-- value. source_path is the path of the import_source the row names, and null when the row names none, apart from
+-- that of api_v1_plan_revision, its revision's own column.
 -- A count is 0 when the thing has no such child, and a sum is null when no child holds a value. The newest revision
 -- of a plan is the one with the highest rev, and that of an entry the one with the highest n. The first path of an
 -- entry is its entry_file row with the lowest position. A unit's and a round's executions are those whose call
@@ -833,3 +835,115 @@ FROM unit_entry ue JOIN unit u ON u.unit_id = ue.unit_id JOIN launch l ON l.laun
   JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id JOIN entry e ON e.entry_id = ue.entry_id
   JOIN plan pl ON pl.plan_id = e.plan_id JOIN block b ON b.block_id = e.block_id
   JOIN entry_revision er ON er.entry_revision_id = ue.entry_revision_id;
+
+CREATE VIEW api_v1_dismissal AS
+SELECT d.dismissal_id, d.run_id, r.key AS run_key, r.project_id, p.key AS project_key, d.unit_id, u.key AS unit_key,
+  u.launch_id, l.n AS launch_n, d.round_id, rd.n AS round_n, d.block_id, b.key AS block_key, b.plan_id,
+  pl.name AS plan_name, d.domain, d.kind, d.file_path, d.line_from, d.line_to, d.place_class, d.gist, d.reason,
+  d.later_case, d.cited_path, d.cited_line, d.question_id, d.retired_at_launch_id IS NOT NULL AS is_retired,
+  d.retired_at_launch_id, xl.n AS retired_at_launch_n,
+  strftime('%Y-%m-%dT%H:%M:%fZ', d.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path
+FROM dismissal d JOIN run r ON r.run_id = d.run_id JOIN project p ON p.project_id = r.project_id
+LEFT JOIN unit u ON u.unit_id = d.unit_id LEFT JOIN launch l ON l.launch_id = u.launch_id
+  LEFT JOIN round rd ON rd.round_id = d.round_id
+LEFT JOIN block b ON b.block_id = d.block_id LEFT JOIN plan pl ON pl.plan_id = b.plan_id
+LEFT JOIN launch xl ON xl.launch_id = d.retired_at_launch_id
+LEFT JOIN import_source s ON s.import_source_id = d.import_source_id;
+
+CREATE VIEW api_v1_decision AS
+SELECT d.decision_id, d.run_id, r.key AS run_key, r.project_id, p.key AS project_key, d.unit_id, u.key AS unit_key,
+  u.launch_id, l.n AS launch_n, d.round_id, rd.n AS round_n, d.block_id, b.key AS block_key, b.plan_id,
+  pl.name AS plan_name, d.kind, d.policy, d.file_path, d.line_from, wt.text AS what_text, yt.text AS why_text,
+  d.entry_id, e.key AS entry_key, CASE WHEN e.entry_id IS NOT NULL THEN e.retired_at_launch_id IS NOT NULL END
+    AS entry_is_retired, d.dismissal_id, d.retired_at_launch_id IS NOT NULL AS is_retired,
+  d.retired_at_launch_id, xl.n AS retired_at_launch_n,
+  strftime('%Y-%m-%dT%H:%M:%fZ', d.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path
+FROM decision d JOIN run r ON r.run_id = d.run_id JOIN project p ON p.project_id = r.project_id
+LEFT JOIN unit u ON u.unit_id = d.unit_id LEFT JOIN launch l ON l.launch_id = u.launch_id
+  LEFT JOIN round rd ON rd.round_id = d.round_id
+LEFT JOIN block b ON b.block_id = d.block_id LEFT JOIN plan pl ON pl.plan_id = b.plan_id
+LEFT JOIN document_body wt ON wt.body_id = d.what_body_id LEFT JOIN document_body yt ON yt.body_id = d.why_body_id
+LEFT JOIN entry e ON e.entry_id = d.entry_id
+LEFT JOIN launch xl ON xl.launch_id = d.retired_at_launch_id
+LEFT JOIN import_source s ON s.import_source_id = d.import_source_id;
+
+CREATE VIEW api_v1_amendment AS
+SELECT a.amendment_id, a.run_id, r.key AS run_key, r.project_id, p.key AS project_key, a.unit_id, u.key AS unit_key,
+  u.launch_id, l.n AS launch_n, a.round_id, rd.n AS round_n, a.block_id, b.key AS block_key, b.plan_id,
+  pl.name AS plan_name, a.round_case, bt.text, ct.text AS clause_text, a.defect_path, a.defect_line,
+  dt.text AS defect_why_text, ut.text AS built_text, a.folded_revision_id, a.folded_entry_revision_id,
+  a.retired_at_launch_id IS NOT NULL AS is_retired, a.retired_at_launch_id, xl.n AS retired_at_launch_n,
+  strftime('%Y-%m-%dT%H:%M:%fZ', a.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path
+FROM amendment a JOIN run r ON r.run_id = a.run_id JOIN project p ON p.project_id = r.project_id
+LEFT JOIN unit u ON u.unit_id = a.unit_id LEFT JOIN launch l ON l.launch_id = u.launch_id
+  LEFT JOIN round rd ON rd.round_id = a.round_id
+LEFT JOIN block b ON b.block_id = a.block_id LEFT JOIN plan pl ON pl.plan_id = b.plan_id
+LEFT JOIN document_body bt ON bt.body_id = a.body_id LEFT JOIN document_body ct ON ct.body_id = a.clause_body_id
+  LEFT JOIN document_body dt ON dt.body_id = a.defect_why_body_id LEFT JOIN document_body ut ON ut.body_id = a.built_body_id
+LEFT JOIN launch xl ON xl.launch_id = a.retired_at_launch_id
+LEFT JOIN import_source s ON s.import_source_id = a.import_source_id;
+
+CREATE VIEW api_v1_question AS
+SELECT q.question_id, q.run_id, r.key AS run_key, r.project_id, p.key AS project_key, q.unit_id, u.key AS unit_key,
+  u.launch_id, l.n AS launch_n, q.round_id, rd.n AS round_n, q.block_id, b.key AS block_key, b.plan_id,
+  pl.name AS plan_name, q.entry_id, e.key AS entry_key,
+  CASE WHEN e.entry_id IS NOT NULL THEN e.retired_at_launch_id IS NOT NULL END AS entry_is_retired, q.state, bt.text,
+  nt.text AS answer_text,
+  strftime('%Y-%m-%dT%H:%M:%fZ', q.answered_at / 1000.0, 'unixepoch') AS answered_at, q.answered_by,
+  strftime('%Y-%m-%dT%H:%M:%fZ', q.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path
+FROM question q JOIN run r ON r.run_id = q.run_id JOIN project p ON p.project_id = r.project_id
+LEFT JOIN unit u ON u.unit_id = q.unit_id LEFT JOIN launch l ON l.launch_id = u.launch_id
+  LEFT JOIN round rd ON rd.round_id = q.round_id
+LEFT JOIN block b ON b.block_id = q.block_id LEFT JOIN plan pl ON pl.plan_id = b.plan_id
+LEFT JOIN entry e ON e.entry_id = q.entry_id
+LEFT JOIN document_body bt ON bt.body_id = q.body_id LEFT JOIN document_body nt ON nt.body_id = q.answer_body_id
+LEFT JOIN import_source s ON s.import_source_id = q.import_source_id;
+
+-- A document with a launch holds no run_id, so its run is the run of its launch.
+CREATE VIEW api_v1_document AS
+SELECT d.document_id, d.project_id, p.key AS project_key, coalesce(d.run_id, l.run_id) AS run_id, r.key AS run_key,
+  d.launch_id, l.n AS launch_n, d.unit_id, u.key AS unit_key, d.round_id, rd.n AS round_n, d.scope_case, d.kind,
+  d.part, d.seq, d.title, d.format, d.is_current, d.replaces_document_id, d.body_id, bd.bytes, bd.sha256,
+  bd.redacted_at IS NOT NULL AS is_redacted,
+  strftime('%Y-%m-%dT%H:%M:%fZ', d.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path
+FROM document d JOIN project p ON p.project_id = d.project_id JOIN document_body bd ON bd.body_id = d.body_id
+LEFT JOIN launch l ON l.launch_id = d.launch_id LEFT JOIN run r ON r.run_id = coalesce(d.run_id, l.run_id)
+LEFT JOIN unit u ON u.unit_id = d.unit_id LEFT JOIN round rd ON rd.round_id = d.round_id
+LEFT JOIN import_source s ON s.import_source_id = d.import_source_id;
+
+-- api_v1_document_text holds only document_id and the text, and its parents are those of api_v1_document, so a reader
+-- that lists documents reads no body.
+CREATE VIEW api_v1_document_text AS
+SELECT d.document_id, bd.text FROM document d JOIN document_body bd ON bd.body_id = d.body_id;
+
+-- The project of an event is the project of its subject, which a block reaches through its plan and a question,
+-- dismissal, decision or amendment through its run. subject_key is the key of a block or an entry and the name of a
+-- plan. seq numbers the events of one subject and field from 1 by effective_at, then by id, and is_newest is 1 on the
+-- last of them.
+CREATE VIEW api_v1_status_event AS
+SELECT v.status_event_id, v.project_id, p.key AS project_key, v.subject_table, v.subject_id, v.subject_key, v.field,
+  v.old_value, v.new_value, v.actor, v.at, v.effective_at, v.note, v.cause_workflow_run_id, v.cause_wf_id,
+  v.cause_call_id, v.seq, v.is_newest
+FROM (SELECT e.status_event_id, e.subject_table, e.subject_id, e.field, e.old_value, e.new_value, e.actor,
+    strftime('%Y-%m-%dT%H:%M:%fZ', e.at / 1000.0, 'unixepoch') AS at,
+    strftime('%Y-%m-%dT%H:%M:%fZ', e.effective_at / 1000.0, 'unixepoch') AS effective_at, e.note,
+    e.cause_workflow_run_id, w.wf_id AS cause_wf_id, e.cause_call_id,
+    CASE e.subject_table
+      WHEN 'block' THEN (SELECT pl.project_id FROM block b JOIN plan pl ON pl.plan_id = b.plan_id WHERE b.block_id = e.subject_id)
+      WHEN 'plan' THEN (SELECT project_id FROM plan WHERE plan_id = e.subject_id)
+      WHEN 'entry' THEN (SELECT project_id FROM entry WHERE entry_id = e.subject_id)
+      WHEN 'question' THEN (SELECT r.project_id FROM question t JOIN run r ON r.run_id = t.run_id WHERE t.question_id = e.subject_id)
+      WHEN 'dismissal' THEN (SELECT r.project_id FROM dismissal t JOIN run r ON r.run_id = t.run_id WHERE t.dismissal_id = e.subject_id)
+      WHEN 'decision' THEN (SELECT r.project_id FROM decision t JOIN run r ON r.run_id = t.run_id WHERE t.decision_id = e.subject_id)
+      WHEN 'amendment' THEN (SELECT r.project_id FROM amendment t JOIN run r ON r.run_id = t.run_id WHERE t.amendment_id = e.subject_id)
+    END AS project_id,
+    CASE e.subject_table
+      WHEN 'block' THEN (SELECT key FROM block WHERE block_id = e.subject_id)
+      WHEN 'entry' THEN (SELECT key FROM entry WHERE entry_id = e.subject_id)
+      WHEN 'plan' THEN (SELECT name FROM plan WHERE plan_id = e.subject_id)
+    END AS subject_key,
+    row_number() OVER subject AS seq,
+    row_number() OVER subject = count(*) OVER (PARTITION BY e.subject_table, e.subject_id, e.field) AS is_newest
+  FROM status_event e LEFT JOIN workflow_run w ON w.workflow_run_id = e.cause_workflow_run_id
+  WINDOW subject AS (PARTITION BY e.subject_table, e.subject_id, e.field ORDER BY e.effective_at, e.status_event_id)) v
+LEFT JOIN project p ON p.project_id = v.project_id;
