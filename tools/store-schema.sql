@@ -541,13 +541,19 @@ CREATE TABLE survey_answer(survey_answer_id INTEGER PRIMARY KEY NOT NULL,
 -- Read views, the only objects an outside reader reads. Each returns one row per thing it names, so each sum and
 -- count is grouped by its parent in a subquery before the join, since a join of two child tables repeats each row.
 -- A row holds the id and the key of each parent up to the project. A row's own key, name or number takes its table's
--- name as a prefix, such as run_key, launch_n, plan_name and block_key. Any other column of the row's own table, or of
--- the newest revision of its own thing, keeps its name. A column of a parent or a linked row takes that row's or that
--- link's name as a prefix, such as plan_kind or writer_unit_key, and the columns of an empty link are null.
+-- name as a prefix, such as run_key, launch_n, plan_name and block_key. Any other column of the row's own table, of
+-- the newest revision of its own thing, or of its first path, keeps its name. A column of a parent or a linked row
+-- takes that row's or that link's name as a prefix, such as plan_kind or writer_unit_key, and the columns of an empty
+-- link are null. An own column whose name the id or key column of a parent takes gets a prefix that names its
+-- link, such as origin_block_id.
 -- api_v1_agent_execution keeps the names role, part and scope_case of its call, and api_v1_plan_revision keeps rev.
 -- A time is ISO-8601 text in UTC with milliseconds in a column that ends in _at, and null where the table holds null.
+-- A column that ends in _text or is named text holds the text of a body, and is null when the row names no body.
+-- origin_text of api_v1_entry_origin is the one exception, an own column of entry_origin that keeps its value.
 -- A count is 0 when the thing has no such child, and a sum is null when no child holds a value. The newest revision
--- of a plan is the one with the highest rev. A unit's and a round's executions are those whose call names it.
+-- of a plan is the one with the highest rev, and that of an entry the one with the highest n. The first path of an
+-- entry is its entry_file row with the lowest position. A unit's and a round's executions are those whose call
+-- names it.
 -- Every sum of tokens is a sum over api_v1_agent_execution, so spent_tokens has one definition.
 -- A parent's end is null while a child that started has no end, since the latest end of the other children would
 -- show unfinished work as ended. A child with neither time, such as a cached execution whose transcript is gone,
@@ -745,3 +751,85 @@ FROM launch_plan lp JOIN launch l ON l.launch_id = lp.launch_id JOIN run r ON r.
   JOIN project p ON p.project_id = r.project_id JOIN plan pl ON pl.plan_id = lp.plan_id
   LEFT JOIN plan_revision rv ON rv.plan_revision_id = lp.read_revision_id
   LEFT JOIN plan_revision wv ON wv.plan_revision_id = lp.written_revision_id;
+
+-- api_v1_entry holds only the entries that no launch retired. The other entry views hold every row of their table and
+-- flag a retired entry in entry_is_retired, or in from_entry_is_retired and to_entry_is_retired for a link.
+-- link_count counts a link from an entry to itself once.
+CREATE VIEW api_v1_entry AS
+SELECT e.entry_id, e.key AS entry_key, e.original_key, e.project_id, p.key AS project_key, e.plan_id, pl.name AS plan_name,
+  pl.kind AS plan_kind, e.block_id, b.key AS block_key, e.status, e.decision, e.kind, e.source, e.source_ref, e.topic,
+  e.severity, e.impact, e.priority, e.size, e.lens, e.theme, e.loc, e.branch, e.is_placeholder, e.keys_json,
+  strftime('%Y-%m-%dT%H:%M:%fZ', e.created_at / 1000.0, 'unixepoch') AS created_at,
+  ifnull(rv.revision_count, 0) AS revision_count, nv.entry_revision_id AS newest_entry_revision_id, nv.title,
+  wt.text AS what_text, ft.text AS fix_text, ef.file_path, ef.line_from, ef.line_to, ifnull(fc.file_count, 0) AS file_count,
+  e.writer_case, e.writer_unit_id, wu.key AS writer_unit_key, wu.launch_id AS writer_launch_id, wl.n AS writer_launch_n,
+  wl.run_id AS writer_run_id, wr.key AS writer_run_key, e.held_case, e.held_for_block_id, hb.key AS held_for_block_key,
+  hb.plan_id AS held_for_plan_id, hp.name AS held_for_plan_name, e.hold_note, e.closed_by_case, e.closed_by_round_id,
+  cd.n AS closed_by_round_n, cd.unit_id AS closed_by_unit_id, cu.key AS closed_by_unit_key,
+  cu.launch_id AS closed_by_launch_id, cl.n AS closed_by_launch_n, cl.run_id AS closed_by_run_id,
+  cr.key AS closed_by_run_key, e.closed_by_note, ifnull(nc.note_count, 0) AS note_count,
+  ifnull(oc.origin_count, 0) AS origin_count, ifnull(uc.pull_count, 0) AS pull_count, ifnull(lc.link_count, 0) AS link_count
+FROM entry e JOIN project p ON p.project_id = e.project_id JOIN plan pl ON pl.plan_id = e.plan_id
+  JOIN block b ON b.block_id = e.block_id
+LEFT JOIN (SELECT entry_id, count(*) AS revision_count, max(n) AS newest_n FROM entry_revision GROUP BY entry_id) rv
+  ON rv.entry_id = e.entry_id
+LEFT JOIN entry_revision nv ON nv.entry_id = e.entry_id AND nv.n = rv.newest_n
+LEFT JOIN document_body wt ON wt.body_id = nv.what_body_id LEFT JOIN document_body ft ON ft.body_id = nv.fix_body_id
+LEFT JOIN (SELECT entry_id, count(*) AS file_count, min(position) AS first_position FROM entry_file GROUP BY entry_id) fc
+  ON fc.entry_id = e.entry_id
+LEFT JOIN entry_file ef ON ef.entry_id = e.entry_id AND ef.position = fc.first_position
+LEFT JOIN unit wu ON wu.unit_id = e.writer_unit_id LEFT JOIN launch wl ON wl.launch_id = wu.launch_id
+  LEFT JOIN run wr ON wr.run_id = wl.run_id
+LEFT JOIN block hb ON hb.block_id = e.held_for_block_id LEFT JOIN plan hp ON hp.plan_id = hb.plan_id
+LEFT JOIN round cd ON cd.round_id = e.closed_by_round_id LEFT JOIN unit cu ON cu.unit_id = cd.unit_id
+  LEFT JOIN launch cl ON cl.launch_id = cu.launch_id LEFT JOIN run cr ON cr.run_id = cl.run_id
+LEFT JOIN (SELECT entry_id, count(*) AS note_count FROM entry_note GROUP BY entry_id) nc ON nc.entry_id = e.entry_id
+LEFT JOIN (SELECT entry_id, count(*) AS origin_count FROM entry_origin GROUP BY entry_id) oc ON oc.entry_id = e.entry_id
+LEFT JOIN (SELECT entry_id, count(*) AS pull_count FROM unit_entry GROUP BY entry_id) uc ON uc.entry_id = e.entry_id
+LEFT JOIN (SELECT entry_id, count(*) AS link_count
+    FROM (SELECT from_entry_id AS entry_id FROM entry_link
+      UNION ALL SELECT to_entry_id FROM entry_link WHERE to_entry_id <> from_entry_id)
+  GROUP BY entry_id) lc ON lc.entry_id = e.entry_id
+WHERE e.retired_at_launch_id IS NULL;
+
+CREATE VIEW api_v1_entry_note AS
+SELECT nt.entry_note_id, nt.entry_id, e.key AS entry_key, e.plan_id, pl.name AS plan_name, e.block_id, b.key AS block_key,
+  e.project_id, p.key AS project_key, e.retired_at_launch_id IS NOT NULL AS entry_is_retired, nt.kind, nt.actor,
+  bd.text, strftime('%Y-%m-%dT%H:%M:%fZ', nt.created_at / 1000.0, 'unixepoch') AS created_at
+FROM entry_note nt JOIN entry e ON e.entry_id = nt.entry_id JOIN plan pl ON pl.plan_id = e.plan_id
+  JOIN block b ON b.block_id = e.block_id JOIN project p ON p.project_id = e.project_id
+  JOIN document_body bd ON bd.body_id = nt.body_id;
+
+CREATE VIEW api_v1_entry_origin AS
+SELECT o.entry_origin_id, o.entry_id, e.key AS entry_key, e.plan_id, pl.name AS plan_name, e.block_id, b.key AS block_key,
+  e.project_id, p.key AS project_key, e.retired_at_launch_id IS NOT NULL AS entry_is_retired, o.origin_case,
+  o.origin_text, o.block_id AS origin_block_id, ob.key AS origin_block_key, ob.plan_id AS origin_plan_id,
+  op.name AS origin_plan_name, o.parked_unit_id, pu.key AS parked_unit_key, pu.launch_id AS parked_launch_id,
+  ul.n AS parked_launch_n, ul.run_id AS parked_run_id, ur.key AS parked_run_key,
+  strftime('%Y-%m-%dT%H:%M:%fZ', o.created_at / 1000.0, 'unixepoch') AS created_at
+FROM entry_origin o JOIN entry e ON e.entry_id = o.entry_id JOIN plan pl ON pl.plan_id = e.plan_id
+  JOIN block b ON b.block_id = e.block_id JOIN project p ON p.project_id = e.project_id
+LEFT JOIN block ob ON ob.block_id = o.block_id LEFT JOIN plan op ON op.plan_id = ob.plan_id
+LEFT JOIN unit pu ON pu.unit_id = o.parked_unit_id LEFT JOIN launch ul ON ul.launch_id = pu.launch_id
+  LEFT JOIN run ur ON ur.run_id = ul.run_id;
+
+-- The project of a link is the project of its from end.
+CREATE VIEW api_v1_entry_link AS
+SELECT k.kind, fe.project_id, p.key AS project_key, k.from_entry_id, fe.key AS from_entry_key, fe.plan_id AS from_plan_id,
+  fp.name AS from_plan_name, fe.block_id AS from_block_id, fb.key AS from_block_key,
+  fe.retired_at_launch_id IS NOT NULL AS from_entry_is_retired, k.to_entry_id, te.key AS to_entry_key,
+  te.plan_id AS to_plan_id, tp.name AS to_plan_name, te.block_id AS to_block_id, tb.key AS to_block_key,
+  te.retired_at_launch_id IS NOT NULL AS to_entry_is_retired
+FROM entry_link k JOIN entry fe ON fe.entry_id = k.from_entry_id JOIN project p ON p.project_id = fe.project_id
+  JOIN plan fp ON fp.plan_id = fe.plan_id JOIN block fb ON fb.block_id = fe.block_id
+  JOIN entry te ON te.entry_id = k.to_entry_id JOIN plan tp ON tp.plan_id = te.plan_id JOIN block tb ON tb.block_id = te.block_id;
+
+-- The project of a pull is the project of its unit.
+CREATE VIEW api_v1_unit_entry AS
+SELECT ue.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
+  p.key AS project_key, ue.entry_id, e.key AS entry_key, e.plan_id, pl.name AS plan_name, e.block_id, b.key AS block_key,
+  e.retired_at_launch_id IS NOT NULL AS entry_is_retired, ue.via, ue.entry_revision_id, er.n AS entry_revision_n
+FROM unit_entry ue JOIN unit u ON u.unit_id = ue.unit_id JOIN launch l ON l.launch_id = u.launch_id
+  JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id JOIN entry e ON e.entry_id = ue.entry_id
+  JOIN plan pl ON pl.plan_id = e.plan_id JOIN block b ON b.block_id = e.block_id
+  JOIN entry_revision er ON er.entry_revision_id = ue.entry_revision_id;
