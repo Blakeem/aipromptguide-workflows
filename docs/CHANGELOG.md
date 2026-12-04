@@ -29,6 +29,10 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **Two fixes of `store-admin.mjs import`, on the `dev` branch.** A refine state folder that no run record
   names is stored under its run id without the `-refine` suffix. A retired decision line written as a list
   item is read as retired.
+- **Develop and refine return a halt kind and an outcome token, on the `dev` branch.** Each return gained
+  `haltKind` and `outcome`, such as `done`, `blocked` or `converged`. Each ledger row of a develop run gained
+  both too. `store-admin.mjs ingest` writes them to the run and unit rows. For a record of an older engine
+  it derives the token from the status text. The next ingest fills these columns for every stored run.
 
 ### 2026-12-03
 
