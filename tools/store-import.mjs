@@ -27,7 +27,7 @@ import {
 } from './store-admin.mjs';
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, storeBody, withWrite } from './store-db.mjs';
 import {
-  developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder, readRuntimeRecord, slashed,
+  developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder, readRuntimeRecord, runIdOfKey, slashed,
 } from './store-runtime.mjs';
 
 // Raised whenever the rows that the import derives from the same files change, so each import_source row names it.
@@ -1462,8 +1462,9 @@ function writeStateFolder(ctx, state) {
     return;
   }
   if (!run) {
+    const engine = engineOf(state.places.flatMap((place) => place.files));
     run = ctx.db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (?, ?, ?, ?) RETURNING run_id, project_id, key')
-      .get(projectId, state.name, state.name, ctx.now);
+      .get(projectId, state.name, runIdOfKey(engine, state.name), ctx.now);
     ctx.report.written[RUN_FOLDER_WRITTEN.run] += 1;
   }
   for (const bad of state.badLaunches) {
@@ -1592,7 +1593,8 @@ function writeRunFolders(db, work, report, now) {
 const LEDGER_TABLES = ['dismissal', 'decision', 'amendment', 'question', 'unit_entry'];
 const RETIRED_RE = /^RETIRED launch (\d+): /;
 const DEVELOP_SEPARATOR = ' — ';
-// A develop ledger line written as a markdown list item holds a `- ` marker before its retired mark or before its place.
+// A develop ledger line or a decision line written as a markdown list item holds a `- ` marker before its retired mark
+// or before its place or tag.
 const LIST_MARKER_RE = /^- /;
 // The marks of a develop ledger line, longest first, since `SKIPPED:` opens three of them.
 const DEVELOP_MARKS = [
@@ -1714,7 +1716,8 @@ function parseDismissals(text, domain) {
 
 /** The kind and retired launch of a line that starts a decision record, or null for a line that continues one. */
 function decisionStart(line) {
-  const { retired, body } = retiredPrefix(line);
+  const unmarked = line.replace(LIST_MARKER_RE, '');
+  const { retired, body } = retiredPrefix(RETIRED_RE.test(unmarked) ? unmarked : line);
   const tag = DECISION_TAG_RE.exec(body)?.[1];
   const kind = tag ? tag.toLowerCase().replaceAll(' ', '-') : MARKDOWN_HEADING_RE.test(body) ? 'heading' : UNTAGGED_RE.test(body) ? 'untagged' : null;
   return kind === null ? null : { kind, retired };

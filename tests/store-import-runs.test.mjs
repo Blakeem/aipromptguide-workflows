@@ -490,6 +490,25 @@ section('a failure in the run folder phase names it and the committed phases, an
     '...and the rows of ingest stay while the phase writes none');
 }
 
+section('a refine state folder no record names stores its runId without the refine suffix as run_id_arg');
+{
+  const s = setup();
+  writeFile(s.root, 'runs/run-nr-refine/launch-1/plan-critique-1.md');
+  writeFile(s.root, 'runs/run-nr-refine/launch-2/plan-critique-1.md');
+  writeFile(s.root, 'runs/run-nd-refine/gate/quality-review-x-r1.md');
+  writeFile(s.root, 'runs/run-ns/plan-critique-1.md');
+  writeFile(s.root, 'runs/run-nm-refine/plan-critique-1.md');
+  writeFile(s.root, 'runs/run-nm-refine/risk-x-r1.md');
+  writeFile(s.root, 'runs/-refine/plan-critique-1.md');
+  writeFile(s.root, admin.IMPORT_MAP_FILE, json({ runs: { 'run-n*': REPO, '-refine': REPO } }));
+  const run = importCli(s);
+  eq(run.code, 0, `import exits 0 (${run.stderr.trim()})`);
+  eq(rows(s.storePath, 'SELECT key, run_id_arg FROM run ORDER BY key').map((r) => `${r.key}=${r.run_id_arg}`).join(','),
+    '-refine=-refine,run-nd-refine=run-nd-refine,run-nm-refine=run-nm-refine,run-nr-refine=run-nr,run-ns=run-ns',
+    'a folder whose launches hold refine files only drops the suffix, and a develop, mixed or unsuffixed folder and the bare suffix keep the folder name');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
 section('on a platform that folds case, a state folder whose name differs in case from the key of its run attaches to that run');
 if (FOLDS) {
   const s = setup();

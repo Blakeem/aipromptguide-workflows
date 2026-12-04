@@ -140,6 +140,7 @@ const DECISIONS = [
   `FOCUSED blk-a: tools/a.mjs:1 ${EM} changed ${EM} why`,
   '- AMEND pointer: blk-a r1, launch 1, defect tools/x.mjs:12, AMENDED-blk-a.md',
   'RETIRED launch 1: AMENDMENT POINTER blk-a r2, launch 1, tools/y.mjs:3, AMENDED-blk-a.md',
+  '- RETIRED launch 1: AMENDMENT POINTER blk-a r3, launch 1, tools/z.mjs:4, AMENDED-blk-a.md',
   'ESCALATED blk-a r1: the default', '- Options: one, two', '- Default taken: one', '```bash', '# run the gate', 'blk-a r3 in a fence', '```', '',
   '## A heading record', 'Its text.',
   'blk-a r2 picked the cheap path',
@@ -275,11 +276,13 @@ section('import reads each ledger and question file into rows, links the entries
   const decisions = rows(s.storePath, `SELECT d.kind, d.unit_id, d.round_id, d.block_id, l.n AS retired, b.text FROM decision d JOIN run r ON r.run_id = d.run_id
     LEFT JOIN launch l ON l.launch_id = d.retired_at_launch_id JOIN document_body b ON b.body_id = d.what_body_id WHERE r.key = 'run-dev' ORDER BY d.source_ordinal`);
   eq(decisions.map((d) => `${d.kind}|${d.retired}|${d.unit_id}|${d.round_id}|${d.block_id}`).join(','),
-    'focused|null|null|null|null,amend-pointer|null|null|null|null,amendment-pointer|1|null|null|null,escalated|null|null|null|null,heading|null|null|null|null,untagged|null|null|null|null',
-    'a decision record starts at a tag, plain or after "- ", at a heading or at "<block id> r<N>", a retired pointer line takes its launch, and no record takes a unit, round or block');
-  eq(decisions[3]?.text, 'ESCALATED blk-a r1: the default\n- Options: one, two\n- Default taken: one\n```bash\n# run the gate\nblk-a r3 in a fence\n```',
+    'focused|null|null|null|null,amend-pointer|null|null|null|null,amendment-pointer|1|null|null|null,amendment-pointer|1|null|null|null,escalated|null|null|null|null,heading|null|null|null|null,untagged|null|null|null|null',
+    'a decision record starts at a tag, plain or after "- ", at a heading or at "<block id> r<N>", a retired pointer line takes its launch, plain or after "- ", and no record takes a unit, round or block');
+  eq(decisions[2]?.text, 'RETIRED launch 1: AMENDMENT POINTER blk-a r2, launch 1, tools/y.mjs:3, AMENDED-blk-a.md',
+    '...a retired pointer line written as a list item starts its own record, so the record before it holds none of it');
+  eq(decisions[4]?.text, 'ESCALATED blk-a r1: the default\n- Options: one, two\n- Default taken: one\n```bash\n# run the gate\nblk-a r3 in a fence\n```',
     '...a record holds its "- Options:" and "- Default taken:" continuation lines, and a heading or record start inside a fence starts no record');
-  eq(decisions[4]?.text, '## A heading record\nIts text.', '...and a heading record its text');
+  eq(decisions[5]?.text, '## A heading record\nIts text.', '...and a heading record its text');
   ok(lines.includes(`unfit: ${dev}/DECISIONS.md: line 1: a line before the first decision record`), '...and a line before the first record is listed as unfit');
 
   eq(amendmentsOf(s, 'run-dev').join('\n'), [
@@ -350,7 +353,7 @@ section('import reads each ledger and question file into rows, links the entries
   for (const line of [
     'written: dismissal: 17', 'written: dismissal of kind skipped: 9', 'written: dismissal of kind escalated: 2', 'written: dismissal of kind later: 1',
     'written: dismissal of kind legacy-spec: 1', 'written: dismissal of kind declined: 2', 'written: dismissal of kind part-dropped: 1', 'written: dismissal of kind user-ruled: 1',
-    'written: decision: 6', 'written: decision of kind amendment-pointer: 1', 'written: amendment: 8', 'written: amendment of round_case linked: 5',
+    'written: decision: 7', 'written: decision of kind amendment-pointer: 2', 'written: amendment: 8', 'written: amendment of round_case linked: 5',
     'written: amendment of round_case unresolved: 2', 'written: amendment of round_case none: 1', 'written: question: 5', 'written: question of state answered: 2',
     'written: question of state open: 3', 'written: unit_entry: 2', 'written: plan.writer_case linked: 2', 'written: plan.writer_case unresolved: 1',
     'written: entry.closed_by_case linked: 1', 'written: entry.held_case linked: 1', 'written: entry.writer_case linked: 10', 'unfit: ledger line or section of no form: 10',
@@ -359,7 +362,7 @@ section('import reads each ledger and question file into rows, links the entries
   const events = rows(s.storePath, 'SELECT subject_table, field, new_value, actor, effective_at, note FROM status_event WHERE subject_table IN (\'dismissal\', \'decision\', \'amendment\', \'question\') ORDER BY subject_table, field, new_value');
   eq(events.map((e) => `${e.subject_table}.${e.field}=${e.new_value}`).join(','),
     `amendment.retired_at_launch_id=${one(s.storePath, "SELECT l.launch_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE r.key = 'run-dev' AND l.n = 1").launch_id},`
-    + `decision.retired_at_launch_id=${one(s.storePath, "SELECT l.launch_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE r.key = 'run-dev' AND l.n = 1").launch_id},`
+    + `decision.retired_at_launch_id=${one(s.storePath, "SELECT l.launch_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE r.key = 'run-dev' AND l.n = 1").launch_id},`.repeat(2)
     + `dismissal.retired_at_launch_id=${one(s.storePath, "SELECT l.launch_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE r.key = 'run-dev' AND l.n = 1").launch_id},`
     + 'question.state=answered,question.state=answered,question.state=open,question.state=open,question.state=open',
   'the history step writes the event of each question state and of each retirement the phase set');

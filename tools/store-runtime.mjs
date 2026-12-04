@@ -11,6 +11,8 @@
 //   developUnitBlocks(record.args, unitKey)
 //                              -> [{ id, planPath }], the blocks of a develop unit's call, which store-import.mjs reads
 //   runIdArgOf(record, runKey) the runId the run row of a record stores, which store-admin.mjs reads
+//   runIdOfKey(engine, runKey) the runId the run row of a state folder no record names stores, which store-import.mjs
+//                              reads
 //   isObject, isText, slashed  the value checks and the forward-slash path form, which store-admin.mjs and
 //                              store-import.mjs share
 //   pathUnder, isAbsolutePath  the engines' path resolution and absolute test, which store-import.mjs shares
@@ -455,6 +457,12 @@ export function runIdArgOf(record, runKey) {
   const suffix = record?.workflowName === REFINE_ENGINE ? REFINE_SUFFIX : '';
   if (!isText(args?.runId)) return runKey;
   if (isText(args.stateDir) || caseFolded(`${args.runId}${suffix}`) === caseFolded(runKey)) return args.runId;
+  return runIdOfKey(record.workflowName, runKey);
+}
+
+/** The runId whose state folder `runKey` names for `engine`: `runKey` without the refine suffix of a refine run. */
+export function runIdOfKey(engine, runKey) {
+  const suffix = engine === REFINE_ENGINE ? REFINE_SUFFIX : '';
   return suffix && runKey.length > suffix.length && caseFolded(runKey).endsWith(suffix) ? runKey.slice(0, -suffix.length) : runKey;
 }
 
