@@ -19,11 +19,18 @@
 // The static readers at the bottom answer questions about an engine WITHOUT running it.
 
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { readFileSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
+
+/**
+ * The session's path with every folder that holds `aipg-plan-block` left out, since the session that runs the gate may
+ * hold an enabled plugin's bin/ folder, and a test that reads `toolForm` puts its own launchers first.
+ */
+export const pathWithoutLaunchers = () => (process.env.PATH ?? '').split(delimiter)
+  .filter((dir) => !existsSync(join(dir || '.', 'aipg-plan-block'))).join(delimiter);
 
 // Every Workflow engine. gen-units.mjs is NOT here — it is ordinary Node (real imports, run directly),
 // so it gets a real `node --check` in static.test.mjs instead.

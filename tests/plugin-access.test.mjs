@@ -9,9 +9,11 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, delimiter, join } from 'node:path';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import * as access from '../tools/plugin-access.mjs';
 import { grantDir, orphanRefusal, ruleFor, withRule } from '../tools/plugin-access.mjs';
+import { foldsCase } from '../tools/trash.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plugin-access.mjs');
 
@@ -176,7 +178,7 @@ section('a plugin path through a link grants both the invoked spelling and the r
     mkdirSync(join(real, 'tools'), { recursive: true });
     mkdirSync(join(real, '.claude-plugin'));
     mkdirSync(configDir);
-    copyFileSync(CLI, join(real, 'tools', 'plugin-access.mjs'));
+    for (const name of ['plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(real, 'tools', name));
     copyFileSync(join(REPO_ROOT, '.claude-plugin', 'plugin.json'), join(real, '.claude-plugin', 'plugin.json'));
     try {
       symlinkSync(real, link, process.platform === 'win32' ? 'junction' : 'dir');
@@ -250,6 +252,76 @@ section('an orphaned plugin copy refuses with the installed sibling named, and w
     }
     eq(existsSync(join(configDir, 'settings.json')), false, 'and neither wrote the user settings');
     eq(cliAt(join(fresh, 'tools', 'plugin-access.mjs'), configDir, 'check').code, 0, 'a copy with no marker still checks as before');
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+section('launchersOnPath is true only when the first folder on the path with aipg-plan-block is <plugin root>/bin with every launcher');
+{
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'aipg-launchers-')));
+  const launchers = access.LAUNCHERS ?? [];
+  /** A plugin root under `dir` whose bin/ folder holds the launchers named `commands`. */
+  const pluginWith = (name, commands) => {
+    const root = join(dir, name);
+    mkdirSync(join(root, 'bin'), { recursive: true });
+    for (const command of commands) writeFileSync(join(root, 'bin', command), '#!/bin/sh\n');
+    return root;
+  };
+  /** launchersOnPath of `root` under `env`, or `threw: <message>` when it throws. */
+  const onPath = (root, env) => {
+    try {
+      return access.launchersOnPath?.(root, env);
+    } catch (e) { return `threw: ${e.message}`; }
+  };
+  const path = (...dirs) => dirs.join(delimiter);
+  try {
+    eq(launchers.map((l) => `${l.tool}=${l.command}`).join(','),
+      'plan-block.mjs=aipg-plan-block,plan-entry.mjs=aipg-plan-entry,risk-check.mjs=aipg-risk-check,plan-pull.mjs=aipg-plan-pull',
+      'LAUNCHERS names the four agent tools and their commands');
+    ok(Object.isFrozen(launchers) && launchers.every((l) => Object.isFrozen(l)), 'and the list and each entry are frozen');
+
+    const commands = launchers.map((l) => l.command);
+    const plugin = pluginWith('plugin', commands);
+    const bin = join(plugin, 'bin');
+    const other = join(pluginWith('other', commands.slice(0, 1)), 'bin');
+    const missing = join(dir, 'missing');
+    eq(onPath(plugin, { PATH: path(bin, other) }), true, 'its bin/ first on the path gives true');
+    eq(onPath(plugin, { PATH: path(other, bin) }), false, 'another folder with aipg-plan-block earlier on the path gives false');
+    const partial = pluginWith('partial', commands.slice(0, -1));
+    eq(onPath(partial, { PATH: join(partial, 'bin') }), false, 'a bin/ with one launcher missing gives false');
+    eq(onPath(plugin, {}), false, 'no path key gives false');
+    eq(onPath(plugin, { PATH: '' }), false, 'an empty path gives false');
+    eq(onPath(plugin, { PATH: path(missing, bin) }), true, 'an entry that does not exist before the right one is passed over');
+    eq(onPath(missing, { PATH: bin }), false, 'a plugin root that does not exist gives false and throws nothing');
+    const startDir = process.cwd();
+    try {
+      process.chdir(bin);
+      eq(onPath(plugin, { PATH: path('', other) }), true, 'an empty path entry names the working folder');
+    } finally {
+      process.chdir(startDir);
+    }
+
+    const link = join(dir, 'link');
+    let isLinked = false;
+    try {
+      symlinkSync(plugin, link, process.platform === 'win32' ? 'junction' : 'dir');
+      isLinked = true;
+    } catch { isLinked = false; }
+    if (isLinked) {
+      eq(onPath(link, { PATH: bin }), true, 'the plugin root reached through a link matches its real bin/');
+      eq(onPath(plugin, { PATH: join(link, 'bin') }), true, 'and a path entry through the link matches too');
+    } else {
+      ok(true, 'skipped: this machine cannot create a link');
+    }
+
+    if (foldsCase(process.platform)) {
+      eq(onPath(plugin, { PATH: bin.toUpperCase() }), true, 'the entry in another letter case matches where the platform folds case');
+    }
+    if (process.platform === 'win32') {
+      eq(onPath(plugin, { Path: bin }), true, 'on Windows an environment whose only path key is Path is read');
+      eq(onPath(plugin, { Path: bin, PATH: other }), false, 'and of two path keys the one that sorts first, PATH, is read');
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }

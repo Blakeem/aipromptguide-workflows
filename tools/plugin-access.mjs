@@ -14,14 +14,18 @@
 // text and the verbs above exit 1 without a write.
 //
 // The user settings are <$CLAUDE_CONFIG_DIR or ~/.claude>/settings.json. Ordinary Node: `node --check` applies.
+//
+// It also holds the launch-arg rules `blockToolPath`, `LAUNCHERS`, `launchersOnPath` and `toolForm`, so that
+// `plan-edit.mjs args` and `launch.mjs tools` print `blockTool` and `toolForm` from one copy.
 
 import {
   chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync,
   statSync, writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { foldsCase } from './trash.mjs';
 
 const USAGE = 'usage: node tools/plugin-access.mjs check|grant';
 const VERBS = ['check', 'grant'];
@@ -32,6 +36,59 @@ const DRIVE_RE = /^([A-Za-z]):\//;
 
 const toPosix = (p) => p.replace(/\\/g, '/').replace(/(.)\/+$/, '$1');
 export const isJsonObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+// The agent tools and their launchers in bin/, which Claude Code puts on the Bash tool's path for an enabled plugin.
+export const LAUNCHERS = Object.freeze(['plan-block', 'plan-entry', 'risk-check', 'plan-pull']
+  .map((name) => Object.freeze({ tool: `${name}.mjs`, command: `aipg-${name}` })));
+const LAUNCHER_DIR = 'bin';
+// The launcher whose first folder on the path decides the form, since every run's agents call plan-block.mjs.
+const PROBE_COMMAND = LAUNCHERS[0].command;
+
+/**
+ * The plan-block.mjs a launch names, spelled as the caller ran the tool `invokedScript`. A link to that FILE leaves no
+ * plan-block.mjs beside that spelling, so the path then falls back to the folder this module's import resolved from.
+ */
+export function blockToolPath(invokedScript) {
+  const invokedDir = dirname(resolve(invokedScript));
+  const toolDir = existsSync(join(invokedDir, 'plan-block.mjs')) ? invokedDir : dirname(fileURLToPath(import.meta.url));
+  return join(toolDir, 'plan-block.mjs').replace(/\\/g, '/');
+}
+
+/** The path text of `env`. On Windows a key matches in any case, and Node passes a child the key that sorts first. */
+function pathText(env, platform) {
+  if (platform !== 'win32') return env.PATH;
+  const [key] = Object.keys(env).filter((name) => name.toUpperCase() === 'PATH').sort();
+  return key === undefined ? undefined : env[key];
+}
+
+const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() === true;
+
+/**
+ * Whether a shell started with `env` runs the launchers of `pluginRoot` as bare commands: the first folder on the path
+ * that holds `aipg-plan-block` is `<pluginRoot>/bin` after links, and it holds every launcher. Never throws.
+ */
+export function launchersOnPath(pluginRoot, env = process.env) {
+  // Input
+  const fold = foldsCase(process.platform) ? (p) => p.toLowerCase() : (p) => p;
+  let text = null;
+  let found = null;
+
+  // Process
+  try {
+    text = pathText(env ?? {}, process.platform);
+    if (typeof text !== 'string' || !text) return false;
+    // An empty entry names the working folder to a POSIX shell.
+    found = text.split(delimiter).map((dir) => dir || '.').find((dir) => isFile(join(dir, PROBE_COMMAND)));
+    if (!found) return false;
+    const sameFolder = fold(realpathSync(found)) === fold(realpathSync(join(pluginRoot, LAUNCHER_DIR)));
+
+    // Output
+    return sameFolder && LAUNCHERS.every(({ command }) => isFile(join(found, command)));
+  } catch { return false; }
+}
+
+/** `command` when a shell started with `env` runs the launchers of `pluginRoot` as bare commands, else `path`. */
+export const toolForm = (pluginRoot, env = process.env) => (launchersOnPath(pluginRoot, env) ? 'command' : 'path');
 
 /** The folder to grant. A cache install sits at <cache>/<marketplace>/<plugin>/<version>, and the
  *  version folder changes on every update, so the rule covers the plugin folder above it. */

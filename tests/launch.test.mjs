@@ -4,9 +4,9 @@ import { execFile, execFileSync } from 'node:child_process';
 import fs, { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, parse, resolve } from 'node:path';
+import { delimiter, dirname, join, parse, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
 import { reserve } from '../tools/launch.mjs';
 
 const dirs = [];
@@ -14,10 +14,10 @@ const tmpDir = () => { const d = mkdtempSync(join(tmpdir(), 'aipg-launch-')); di
 const slashed = (p) => p.replace(/\\/g, '/');
 const TOOL = join(REPO_ROOT, 'tools', 'launch.mjs');
 
-/** Runs the CLI of `script` in the folder `cwd` and returns its exit code, stdout and stderr. */
-const cli = (argv, script = TOOL, cwd = tmpdir()) => {
+/** Runs the CLI of `script` in the folder `cwd` under `env` and returns its exit code, stdout and stderr. */
+const cli = (argv, script = TOOL, cwd = tmpdir(), env = process.env) => {
   try {
-    return { code: 0, stderr: '', stdout: execFileSync(process.execPath, [script, ...argv], { encoding: 'utf8', stdio: 'pipe', cwd }) };
+    return { code: 0, stderr: '', stdout: execFileSync(process.execPath, [script, ...argv], { encoding: 'utf8', stdio: 'pipe', cwd, env }) };
   } catch (e) { return { code: e.status ?? 1, stderr: String(e.stderr || ''), stdout: String(e.stdout || '') }; }
 };
 
@@ -212,7 +212,7 @@ try {
   {
     const dir = tmpDir();
     mkdirSync(join(dir, 'tools'));
-    for (const name of ['launch.mjs', 'plugin-access.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(dir, 'tools', name));
+    for (const name of ['launch.mjs', 'plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(dir, 'tools', name));
     const script = join(dir, 'tools', 'launch.mjs');
     const state = join(dir, 'state');
     eq(cli(['reserve', state], script).code, 0, 'a copy with no marker reserves as before');
@@ -221,6 +221,49 @@ try {
     eq(r.code, 1, 'the orphaned copy exits 1');
     ok(r.stderr.startsWith('launch: ') && r.stderr.includes('orphaned plugin copy'), 'and prints the refusal on stderr');
     ok(!existsSync(join(state, 'launch-2')), 'and reserves no folder');
+    const tools = cli(['tools'], script);
+    eq(tools.code, 1, 'tools from the orphaned copy exits 1');
+    ok(tools.stderr.includes('orphaned plugin copy') && tools.stdout === '', 'and prints only the refusal');
+  }
+
+  section('tools prints blockTool and toolForm on one JSON line and writes nothing');
+  {
+    const clean = pathWithoutLaunchers();
+    const envWith = (pathText) => ({ ...process.env, PATH: pathText });
+    const base = tmpDir();
+    const pathForm = cli(['tools'], TOOL, base, envWith(clean));
+    eq(pathForm.code, 0, 'tools exits 0');
+    eq(pathForm.stdout, `${JSON.stringify({ blockTool: slashed(join(REPO_ROOT, 'tools', 'plan-block.mjs')), toolForm: 'path' })}\n`,
+      'with no launcher on the path it prints the plan-block.mjs beside it and path, on one line');
+    const commandForm = cli(['tools'], TOOL, base, envWith([join(REPO_ROOT, 'bin'), clean].join(delimiter)));
+    eq(commandForm.stdout.match(/"toolForm":"(\w+)"/)?.[1], 'command',
+      'with this plugin\'s bin/ first on the path it prints command');
+    eq(readdirSync(base).length, 0, 'and neither call creates a folder');
+
+    const extra = cli(['tools', base], TOOL, base, envWith(clean));
+    eq(extra.code, 1, 'an argument after the verb exits 1');
+    ok(extra.stderr.startsWith('launch: ') && extra.stderr.includes('tools takes no argument'), `and names the cause: ${extra.stderr.trim().slice(0, 90)}`);
+    eq(extra.stdout, '', 'and prints nothing on stdout');
+
+    // A copy behind a folder link keeps the caller's spelling, as plan-edit.mjs args does.
+    const real = join(tmpDir(), 'real');
+    const link = join(dirname(real), 'link');
+    mkdirSync(join(real, 'tools'), { recursive: true });
+    mkdirSync(join(real, 'bin'));
+    for (const name of ['launch.mjs', 'plugin-access.mjs', 'trash.mjs', 'plan-block.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(real, 'tools', name));
+    for (const name of readdirSync(join(REPO_ROOT, 'bin'))) copyFileSync(join(REPO_ROOT, 'bin', name), join(real, 'bin', name));
+    let isLinked = false;
+    try {
+      symlinkSync(real, link, process.platform === 'win32' ? 'junction' : 'dir');
+      isLinked = true;
+    } catch { isLinked = false; }
+    if (isLinked) {
+      const viaLink = cli(['tools'], join(link, 'tools', 'launch.mjs'), base, envWith([join(link, 'bin'), clean].join(delimiter)));
+      eq(viaLink.stdout, `${JSON.stringify({ blockTool: slashed(join(link, 'tools', 'plan-block.mjs')), toolForm: 'command' })}\n`,
+        'a run through a folder link names plan-block.mjs in the link spelling, and its bin/ through the link counts');
+    } else {
+      ok(true, 'skipped: this machine cannot create a link');
+    }
   }
 } finally {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });

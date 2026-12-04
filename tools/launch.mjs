@@ -17,14 +17,21 @@
 // another `--keep`.
 // A copy that fails exits 1 and names the launch folder it reserved, which no later reserve returns.
 //
+//   node tools/launch.mjs tools
+//
+// `tools` writes nothing and prints one JSON line, `{"blockTool":"<path>","toolForm":"command|path"}`.
+// `blockTool` is the plan-block.mjs beside this tool, spelled as the caller ran this tool. `toolForm` is
+// `command` when the path of this process runs the plugin's `bin/` launchers as bare commands, else `path`.
+// An argument after the verb is a usage error.
+//
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
 import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PLUGIN_ROOT, orphanRefusal } from './plugin-access.mjs';
+import { PLUGIN_ROOT, blockToolPath, orphanRefusal, toolForm } from './plugin-access.mjs';
 
-const USAGE = 'usage: node tools/launch.mjs reserve <stateDir> [--keep <path>]...';
+const USAGE = 'usage: node tools/launch.mjs reserve <stateDir> [--keep <path>]... | node tools/launch.mjs tools';
 const LAUNCH_DIR_NAME = /^launch-([1-9]\d*)$/;
 const KEPT_DIR = 'kept';
 
@@ -147,13 +154,20 @@ export function reserve(stateDir, keepPaths = []) {
   return { launchDir: `${printedRoot}/launch-${next}`, kept };
 }
 
-/** Runs one CLI call and returns its stdout text. Throws with the reason on any usage error. */
-function run(argv) {
+/**
+ * Runs one CLI call and returns its stdout text. Throws with the reason on any usage error. `invokedScript` is the
+ * path this tool ran as, whose spelling `blockTool` keeps, and `env` the environment whose path decides `toolForm`.
+ */
+function run(argv, invokedScript, env) {
   // Input
   const [verb, ...rest] = argv;
   const positional = [];
   const keepPaths = [];
 
+  if (verb === 'tools') {
+    if (rest.length) throw new Error(`tools takes no argument, got ${rest.length}. ${USAGE}`);
+    return `${JSON.stringify({ blockTool: blockToolPath(invokedScript), toolForm: toolForm(PLUGIN_ROOT, env) })}\n`;
+  }
   if (verb !== 'reserve') throw new Error(verb === undefined ? `no verb given. ${USAGE}` : `unknown verb ${JSON.stringify(verb)}. ${USAGE}`);
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i];
@@ -186,7 +200,7 @@ if (invokedDirectly) {
   try {
     const refusal = orphanRefusal(PLUGIN_ROOT);
     if (refusal) throw new Error(refusal);
-    process.stdout.write(run(process.argv.slice(2)));
+    process.stdout.write(run(process.argv.slice(2), process.argv[1], process.env));
   } catch (err) {
     process.stderr.write(`launch: ${err.message}\n`);
     process.exit(1);

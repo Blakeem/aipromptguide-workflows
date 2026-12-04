@@ -221,9 +221,10 @@ reason the code shows.
    text.
 3. **Derive the args with `node <plan-edit.mjs> args <planPath> [<planPath> ...]`, never by hand.**
    It first folds every finished develop run's statuses into the plan files (below), then prints
-   `{ goal, ordered, suite, sweep, plans, blockTool }`, each `plans` row carrying its own `planPath`,
-   and `blockTool` naming the `plan-block.mjs` beside the `plan-edit.mjs` that ran. The pre-launch run
-   of step 4 adds `--reserve <stateDir>`, and a run in the foreground leaves it out. With that flag the
+   `{ goal, ordered, suite, sweep, plans, blockTool, toolForm }`, each `plans` row carrying its own
+   `planPath`, `blockTool` naming the `plan-block.mjs` beside the `plan-edit.mjs` that ran, and `toolForm`
+   saying `command` when that run's path runs the plugin's `bin/` launchers, else `path`. The pre-launch
+   run of step 4 adds `--reserve <stateDir>`, and a run in the foreground leaves it out. With that flag the
    command also reserves the next `<stateDir>/launch-<n>/` folder once it has the args, and adds it to
    the object as `launchDir`, the launch folder §8 describes. It reserves no folder when it fails or exits
    `nothing to build`. `<stateDir>` is `<root>/runs/<runId>` unless the launch sets that arg. Spread
