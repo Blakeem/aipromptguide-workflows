@@ -20,7 +20,7 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   reads these views. The table layout may still change before the release.
 - **`store-admin.mjs import` loads the authored plans of a state root, on the `dev` branch.** The command
   fills a new store. It writes each plan file under `plans/` as a plan with its blocks. Each plan copy that a
-  launch kept becomes an earlier revision of that plan. It then runs `ingest`, so each develop unit links to
+  launch kept is stored as an earlier revision of that plan. It then runs `ingest`, so each develop unit links to
   the blocks it built. A report lists every file the command left out, with the reason. `ingest` now finds a
   plan by its path in any letter case on Windows and macOS. The import of backlog entries, run folders and
   ledgers is not built yet.
