@@ -78,13 +78,16 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         that cannot be read or parsed counts as no root named
   import --root <root> [--config-dir <dir>] [--map <file>]
                                         fill a store that holds no plan, no run and no import_source row: first
-                                        each plan file under <root>/plans/ that holds no fix block and lies outside
-                                        a scratch folder, with the kept copies of its launches, then the runtime
-                                        runs as ingest loads them.
+                                        each plan file under <root>/plans/ outside a scratch folder, with the kept
+                                        copies of its launches, each backlog file under <root>/backlog/<folder>/
+                                        and each audit issue file under <root>/runs/<run>/issues/, with their
+                                        entries, then the runtime runs as ingest loads them.
                                         A plan name is the file's path below <root> without .md, such as
                                         plans/<run>/plan, and the map's plans section maps it to a project key,
-                                        else the plan takes the one project of the records that name it. Print the
-                                        report of what was read, written and left out
+                                        else a plan under plans/ takes the one project of the records that name
+                                        it, a backlog file the key whose folder name is <folder>, and an audit
+                                        issue file the project of the records of <run>, else the map's runs text
+                                        for <run>. Print the report of what was read, written, left out and unfit
   --help                                print this text
 An operator runs store-admin, and no agent does.
 Every verb but migrate and restore refuses a store whose applied migrations differ from this tool's own. migrate

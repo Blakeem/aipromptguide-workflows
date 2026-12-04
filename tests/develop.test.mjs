@@ -1128,7 +1128,7 @@ section('a block rebuilt from a backlog file keeps its base name and one hash at
 
 section('the engine\'s and this test\'s copies of WRITER_TITLE equal plan-edit\'s');
 {
-  const writerTitleOf = (rel) => readFileSync(join(REPO_ROOT, rel), 'utf8').match(/^const WRITER_TITLE += (\/.+\/);$/m)?.[1] ?? null;
+  const writerTitleOf = (rel) => readFileSync(join(REPO_ROOT, rel), 'utf8').match(/^(?:export )?const WRITER_TITLE += (\/.+\/);$/m)?.[1] ?? null;
   const reference = writerTitleOf('tools/plan-edit.mjs');
   ok(reference !== null, 'plan-edit.mjs holds WRITER_TITLE');
   eq(writerTitleOf(ENGINE), reference, 'the engine holds plan-edit\'s WRITER_TITLE');

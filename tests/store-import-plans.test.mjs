@@ -202,12 +202,12 @@ section('import fills a new store: the plan bus phase, the ingest phase, the his
   ok(lines.every((line) => /^(read|written|left out|unfit|ingest): .+: .+$/.test(line)), `every report line is <section>: <label or path>: <count or reason> (${lines.find((line) => !/^(read|written|left out|unfit|ingest): .+: .+$/.test(line))})`);
   for (const line of [
     'read: plan file: 9', 'read: kept copy: 5', 'read: projects.json: 1', 'read: import map: 1', 'read: runtime record in the record index: 8',
-    'written: project: 4', 'written: import_source: 9', 'written: plan: 3', 'written: plan_revision: 5', 'written: block: 5',
+    'written: project: 4', 'written: import_source: 10', 'written: plan: 3', 'written: plan_revision: 5', 'written: block: 5',
     'written: block_revision: 8', 'written: status_event: 8', `written: ${importer.UNLINKED_UNITS}: 1`,
-    'left out: in a scratch folder: 1', 'left out: no plan block: 1', 'left out: holds a fix block: 1', 'left out: the parser refuses it: 2',
+    'left out: in a scratch folder: 1', 'left out: no plan block: 1', 'left out: an entry with no decision line or no What text: 1', 'left out: the parser refuses it: 2',
     'left out: no project: 1', 'left out: records of two or more projects: 1', 'left out: kept copy of a plan left out: 1',
     'left out: kept copy with no plan block: 1', 'left out: kept copy that holds a fix block: 1', 'left out: kept copy the parser refuses: 1',
-    `left out: ${s.root}/plans/delta/plan.md: no project`, 'unfit: block with no gate line: 1',
+    `left out: ${s.root}/plans/delta/plan.md: no project`, `left out: ${s.root}/plans/fix/plan.md: entry f1-one has no decision line`, 'unfit: block with no gate line: 1',
     `unfit: ${s.root}/${ALPHA}: block a2 has no gate line and takes gate green`, 'ingest: written: 8',
   ]) ok(lines.includes(line), `the report holds "${line}"`);
   ok(lines.some((line) => line.startsWith(`left out: ${s.root}/runs/run-z-refine/launch-2/kept/plan.md: malformed "## Plan:" header(s)`)), 'the report lists a kept copy the parser refuses, with the message');
@@ -260,9 +260,9 @@ section('import fills a new store: the plan bus phase, the ingest phase, the his
     '...with the header title, mode, model, effort, test_selector, depends_on and the text after the header line as body');
 
   eq(rows(s.storePath, 'SELECT path, importer_version, imported_at FROM import_source ORDER BY path').map((r) => `${r.path.replace(`${s.root}/`, '')}|${r.importer_version}`).join(','),
-    [admin.IMPORT_MAP_FILE, 'plans/alpha/plan.md', 'plans/bad/plan.md', 'plans/beta/plan.md', 'plans/dup/plan.md', 'plans/zeta/plan.md', 'projects.json',
+    [admin.IMPORT_MAP_FILE, 'plans/alpha/plan.md', 'plans/bad/plan.md', 'plans/beta/plan.md', 'plans/dup/plan.md', 'plans/fix/plan.md', 'plans/zeta/plan.md', 'projects.json',
       'runs/run-r-refine/launch-1/kept/plan.md', 'runs/run-r-refine/launch-2/kept/plan.md'].map((path) => `${path}|import-1`).join(','),
-    'an import_source row for each imported plan file, each plan file the parser refuses, each kept copy that gives a revision, projects.json and the map');
+    'an import_source row for each imported plan file, each plan file the parser refuses or whose entry lacks a decision line, each kept copy that gives a revision, projects.json and the map');
   eq(one(s.storePath, 'SELECT b.text FROM import_source s JOIN document_body b USING (body_id) WHERE s.path = ?', `${s.root}/plans/bad/plan.md`).text, `${block('ok')}## Plan bad-header\n\nText.\n`, '...with the file\'s text as its body');
   ok(Number.isSafeInteger(now) && rows(s.storePath, 'SELECT imported_at FROM import_source').every((r) => r.imported_at === now), '...and the one import time');
 

@@ -685,7 +685,7 @@ function reopenDone(plan) {
 
 // The title plan-entry.mjs writes into a backlog file's header. A block id is a kebab slug, so the first
 // " of run " ends it. develop-cycle.mjs holds a copy, which a test pins equal.
-const WRITER_TITLE = /^backlog from block ([a-z0-9]+(?:-[a-z0-9]+)*) of run (.+)$/;
+export const WRITER_TITLE = /^backlog from block ([a-z0-9]+(?:-[a-z0-9]+)*) of run (.+)$/;
 // A relaunch of the writing block may still append to its file, so develop works the file only after these.
 const WRITER_FINISHED = ['done', 'skip', 'backlogged'];
 // A block status edit, as against an issue's: the two status sets share no value.
