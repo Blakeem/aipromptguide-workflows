@@ -416,9 +416,10 @@ CREATE TABLE decision(decision_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER N
 
 CREATE TABLE amendment(amendment_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run,
   unit_id INTEGER REFERENCES unit, round_id INTEGER, round_case TEXT NOT NULL REFERENCES link_case,
-  block_id INTEGER REFERENCES block, clause_body_id INTEGER NOT NULL REFERENCES document_body,
-  defect_path TEXT NOT NULL, defect_line INTEGER, defect_why_body_id INTEGER NOT NULL REFERENCES document_body,
-  built_body_id INTEGER NOT NULL REFERENCES document_body, retired_at_launch_id INTEGER REFERENCES launch,
+  block_id INTEGER REFERENCES block, body_id INTEGER NOT NULL REFERENCES document_body,
+  clause_body_id INTEGER REFERENCES document_body, defect_path TEXT, defect_line INTEGER,
+  defect_why_body_id INTEGER REFERENCES document_body, built_body_id INTEGER REFERENCES document_body,
+  retired_at_launch_id INTEGER REFERENCES launch,
   folded_revision_id INTEGER REFERENCES plan_revision, folded_entry_revision_id INTEGER REFERENCES entry_revision,
   content_key TEXT NOT NULL, created_at INTEGER NOT NULL, created_by_call_id INTEGER REFERENCES agent_call,
   import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,

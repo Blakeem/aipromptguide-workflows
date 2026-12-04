@@ -383,7 +383,7 @@ section('a busy store before the plan bus phase commits exits 3 and writes nothi
 
 section('a failure after the plan bus phase committed names the failed phase and the committed phases, and says to move the store to the trash and create it again');
 {
-  for (const [phase, committed, table] of [['ingest', 'plan bus phase', 'workflow_run'], ['history', 'plan bus, ingest and run folder phases', 'status_event']]) {
+  for (const [phase, committed, table] of [['ingest', 'plan bus phase', 'workflow_run'], ['history', 'plan bus, ingest, run folder and ledger phases', 'status_event']]) {
     const s = smallFixture();
     raw(s.storePath, (db) => db.exec(`CREATE TRIGGER test_refusal BEFORE INSERT ON ${table} BEGIN SELECT RAISE(ABORT, 'refused by the test'); END`));
     const run = importCli(s);

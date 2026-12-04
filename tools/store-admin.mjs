@@ -83,8 +83,10 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         and each audit issue file under <root>/runs/<run>/issues/, with their
                                         entries, then the runtime runs as ingest loads them, then the files of
                                         each folder under <root>/runs/ outside a scratch folder as documents of
-                                        their run, launch, unit and round. A state folder no record names takes
-                                        the map's runs text for its name.
+                                        their run, launch, unit and round, then the writer, closing round and
+                                        held block of each entry, the entries each unit pulled, and the declined
+                                        findings, decisions, amendments and questions of each state folder. A
+                                        state folder no record names takes the map's runs text for its name.
                                         A plan name is the file's path below <root> without .md, such as
                                         plans/<run>/plan, and the map's plans section maps it to a project key,
                                         else a plan under plans/ takes the one project of the records that name

@@ -3,9 +3,10 @@
 //
 //   import { importStore, importReport } from './store-import.mjs'
 //
-// The import reads every file of the plan bus phase and of the run folder phase before its first write, then writes in
-// this order: the plan bus phase in one transaction, the ingest phase through ingestStore of store-admin.mjs, the run
-// folder phase in one transaction, and the history step in one transaction. On `dev` a store is created again whenever
+// The import reads every file of the plan bus phase, the run folder phase and the ledger phase before its first write,
+// then writes in this order: the plan bus phase in one transaction, the ingest phase through ingestStore of
+// store-admin.mjs, the run folder phase in one transaction, the ledger phase in one transaction, and the history step in
+// one transaction. On `dev` a store is created again whenever
 // the schema or the importer changes, so no import matches a file to a row an earlier import made, and a failure after
 // the first commit asks for a new store.
 
@@ -15,7 +16,7 @@ import path from 'node:path';
 import {
   FILE_DEFAULTS, KEBAB_RE, SECTION_FILE_DEFAULTS, fenceState, parseBlocks, parseFileKeys, validate,
 } from './plan-block.mjs';
-import { WRITER_TITLE, isPlaceholderLine } from './plan-edit.mjs';
+import { PARKED_WITH, WRITER_TITLE, isPlaceholderLine } from './plan-edit.mjs';
 import { cutSlug, hashedSlug } from '../workflows/shared/slug.mjs';
 import { STORE_FILE as PROJECTS_FILE, projectName, readStore as readProjects, savedKey } from './project-settings.mjs';
 // store-admin.mjs imports this module back, so no top-level line here reads one of its bindings.
@@ -30,7 +31,7 @@ import {
 
 // Raised whenever the rows that the import derives from the same files change, so each import_source row names it.
 const IMPORTER_VERSION = 'import-1';
-const PHASES = Object.freeze({ planBus: 'plan bus', ingest: 'ingest', runFolder: 'run folder', history: 'history' });
+const PHASES = Object.freeze({ planBus: 'plan bus', ingest: 'ingest', runFolder: 'run folder', ledger: 'ledger', history: 'history' });
 const READ_KINDS = Object.freeze({
   planFile: 'plan file', backlogFile: 'backlog file', issueFile: 'audit issue file', keptCopy: 'kept copy',
   projects: PROJECTS_FILE, map: 'import map', record: 'runtime record in the record index',
@@ -62,6 +63,8 @@ const UNFIT = Object.freeze({
   repeated: 'repeated marker whose text no row holds', absoluteFile: 'entry file path that is absolute',
   noTarget: 'link id that names no entry', sharedTarget: 'link id that other entries hold as original_key',
   otherFile: 'run folder file of no form, kept as a document of kind other',
+  ledgerForm: 'ledger line or section of no form', repeatedRecord: 'ledger record whose content key a row of its run holds',
+  retiredNoLaunch: 'retired mark that names a launch its run lacks',
 });
 export const UNLINKED_UNITS = 'develop unit with no unit_block row whose record names a held plan';
 const DUP_KEYS = 'key with a -dup-<n> suffix';
@@ -102,6 +105,7 @@ const FRONTMATTER_KEY_RE = /^([^\s:#][^:]*):[ \t]*(.*)$/;
 // The report line of a refused file starts with its path, so validate's messages name the file this way.
 const VALIDATE_LABEL = 'this file';
 const BOM = '\uFEFF';   // escaped: the character itself is invisible in an editor
+const withoutBom = (text) => (text.startsWith(BOM) ? text.slice(BOM.length) : text);
 // plan-block.mjs refuses the entry key `- effort:`, which was renamed to `size`. The rewrite keeps the line's length,
 // so every position the parser returns on the rewritten text points at the same character of the file.
 const EFFORT_LINE_RE = /^- effort:/gm;
@@ -154,6 +158,7 @@ const PASS_SLUG_RE = /-plus-\d+$/;
 // The develop engine named a round file by the first 60 characters of the slug before commit 7513539.
 const CUT_SLUG_LENGTH = 60;
 const KEPT_KIND = 'kept copy';
+const PULLED_KIND = 'pulled-list';
 // How a round-scope form finds its unit: by a slug, the unit main, an audit review file's unit part, or none for a file
 // of the launch.
 const UNIT_FORMS = Object.freeze({ slug: 'slug', main: 'main', audit: 'audit', launch: 'launch' });
@@ -165,7 +170,7 @@ const ROUND_FORMS = [
   { re: /^acceptance-review-(?<slug>[^/]+)-r(?<round>\d+)\.md$/, kind: 'acceptance-review', unit: UNIT_FORMS.slug },
   { re: /^risk-(?<slug>[^/]+)-r(?<round>\d+)\.md$/, kind: 'risk', unit: UNIT_FORMS.slug },
   { re: /^commit-(?<slug>[^/]+)\.txt$/, kind: 'commit-message', unit: UNIT_FORMS.slug },
-  { re: /^PULLED-(?<slug>[^/]+)\.md$/, kind: 'pulled-list', unit: UNIT_FORMS.slug },
+  { re: /^PULLED-(?<slug>[^/]+)\.md$/, kind: PULLED_KIND, unit: UNIT_FORMS.slug },
   { re: /^SWEEP\.md$/, kind: 'sweep-report', unit: UNIT_FORMS.launch },
   { re: /^plan-critique-(?<round>\d+)\.md$/, kind: 'critique', unit: UNIT_FORMS.main },
   { re: /^investigations\/i(?<round>\d+)\.md$/, kind: 'investigation', unit: UNIT_FORMS.main },
@@ -181,8 +186,16 @@ const ROUND_FORMS = [
   { re: /^reviews\/(?<unitPart>[^/-]+)-(?<lensPart>[^/]+)\.md$/, kind: 'audit-review', unit: UNIT_FORMS.audit },
 ];
 const KEPT_FORM_RE = /^kept\/[^/]+$/;
-// The ledger and question files, by their path below the state folder, which the run folder phase keeps only as sources.
-const LEDGER_FORMS = [/^gate\/DISMISSED-[^/]+\.md$/, /^DISMISSED-PLAN\.md$/, /^AMENDED-[^/]+\.md$/, /^DECISIONS\.md$/, /^NEEDS-USER\.md$/, /^question-[^/]+\.md$/];
+// The ledger and question files, by their path below the state folder, which the run folder phase keeps only as sources
+// and the ledger phase reads into rows of `table`. A `slug` group names the file in its rows' content keys.
+const DOMAINS = Object.freeze({ develop: 'develop', refine: 'refine' });
+const LEDGER_FILES = [
+  { re: /^gate\/DISMISSED-(?<slug>[^/]+)\.md$/, table: 'dismissal', domain: DOMAINS.develop },
+  { re: /^DISMISSED-PLAN\.md$/, table: 'dismissal', domain: DOMAINS.refine },
+  { re: /^AMENDED-(?<slug>[^/]+)\.md$/, table: 'amendment' },
+  { re: /^DECISIONS\.md$/, table: 'decision' },
+  { re: /^(?:NEEDS-USER|question-(?<slug>[^/]+))\.md$/, table: 'question' },
+];
 const ISSUE_FORM_RE = /^issues\/[^/]+\.md$/;
 // The run-scope forms by their path below the state folder, tried in order. A `lens` group is the document's part.
 const RUN_FORMS = [
@@ -202,7 +215,7 @@ const SURVEY_DIGEST_FILE = 'SURVEY.md';
 const SURVEY_ANSWER_RE = /^Q\d+:/m;
 // The file kinds that name the engine of a launch the run folder phase makes.
 const ENGINE_KINDS = Object.freeze({
-  'develop-cycle': ['quality-review', 'acceptance-review', 'risk', 'commit-message', 'pulled-list', 'sweep-report'],
+  'develop-cycle': ['quality-review', 'acceptance-review', 'risk', 'commit-message', PULLED_KIND, 'sweep-report'],
   'refine-cycle': ['critique', KEPT_KIND],
   audit: ['audit-review', 'candidates'],
   'decide-cycle': ['investigation', 'decision', 'decide-review', 'lens-report'],
@@ -402,7 +415,7 @@ function keptReason(parsed) {
 
 /** The `key: value` lines of a `---` frontmatter fence that opens `text`, or null when it has none. */
 function frontmatterKeys(text) {
-  const lines = (text.startsWith(BOM) ? text.slice(BOM.length) : text).split(/\r?\n/);
+  const lines = withoutBom(text).split(/\r?\n/);
   const end = lines.indexOf(FRONTMATTER_FENCE, 1);
   const keys = {};
 
@@ -1020,7 +1033,8 @@ function entryEvents(db, entries) {
 /**
  * The plan bus phase, inside withWrite: it refuses a store whose `held` count of HELD_TABLES, read in the same
  * transaction, is not zero, then writes the projects, the import sources, the plans with their entries, the entry
- * origins and the entry links, and returns the rows written per table and the status events of the history step.
+ * origins and the entry links, and returns the rows written per table, the status events of the plans and blocks, and
+ * the written entries, whose events the history step reads once the ledger phase has linked them.
  */
 function writePlanBus(db, work, held, now) {
   const before = countRows(db, PLAN_BUS_TABLES);
@@ -1042,12 +1056,11 @@ function writePlanBus(db, work, held, now) {
   const insertLink = db.prepare('INSERT INTO entry_link(from_entry_id, to_entry_id, kind) VALUES (?, ?, ?)');
   writeOrigins(db, entries, now);
   for (const link of work.links) insertLink.run(entryIds.get(link.from), entryIds.get(link.to), link.kind);
-  events.push(...entryEvents(db, entries));
   const after = countRows(db, PLAN_BUS_TABLES);
-  return { written: Object.fromEntries(PLAN_BUS_TABLES.map((table) => [table, after[table] - before[table]])), events };
+  return { written: Object.fromEntries(PLAN_BUS_TABLES.map((table) => [table, after[table] - before[table]])), events, entries };
 }
 
-/** The history step, inside withWrite: one status_event per covered value the plan bus phase wrote. */
+/** The history step, inside withWrite: one status_event per event the plan bus and ledger phases return. */
 function writeHistory(db, events, now) {
   const insert = db.prepare(`INSERT INTO status_event(at, effective_at, subject_table, subject_id, field, old_value,
     new_value, actor, note) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)`);
@@ -1146,11 +1159,11 @@ function roundFormOf(relPlace, source, keptFiles) {
 
 /**
  * The run-scope form of a file at `rel` below its state folder as { kind, part }, kind null for a ledger or question
- * file, which is kept only as a source, or null for an audit issue file with a plan block, which is the plan bus
- * phase's.
+ * file, which the run folder phase keeps as a source and the ledger phase reads into rows, or null for an audit issue
+ * file with a plan block, which is the plan bus phase's.
  */
 function runFormOf(rel, source) {
-  if (LEDGER_FORMS.some((re) => re.test(rel))) return { kind: null, part: null };
+  if (LEDGER_FILES.some((form) => form.re.test(rel))) return { kind: null, part: null };
   if (ISSUE_FORM_RE.test(rel)) {
     const parsed = parsePlan(source);
     return parsed.error === null && parsed.blocks.length === 0 ? { kind: DOC_KINDS.issueFile, part: rel } : null;
@@ -1370,6 +1383,11 @@ function runBlocks(ctx, run) {
   return blocks;
 }
 
+/** Whether a unit or block key gives a file slug, by hashedSlug or by the cut form. */
+function slugGives(key, slug) {
+  return hashedSlug(key) === slug || cutSlug(key, CUT_SLUG_LENGTH) === slug;
+}
+
 /**
  * The unit a slug names in the launch: the unit whose key gives it by hashedSlug, else by the cut form, else a new
  * unit keyed by the block id of the first block of the run that gives it, with its unit_block row when the pair rule
@@ -1377,10 +1395,9 @@ function runBlocks(ctx, run) {
  */
 function slugUnitId(ctx, run, launchId, slug) {
   const units = launchUnits(ctx, launchId);
-  const gives = (key) => hashedSlug(key) === slug || cutSlug(key, CUT_SLUG_LENGTH) === slug;
   const unit = units.find((held) => hashedSlug(held.key) === slug) ?? units.find((held) => cutSlug(held.key, CUT_SLUG_LENGTH) === slug);
   if (unit) return unit.unit_id;
-  const block = runBlocks(ctx, run).find((held) => gives(held.key));
+  const block = runBlocks(ctx, run).find((held) => slugGives(held.key, slug));
   if (block === undefined) return unitIdOf(ctx, launchId, slug, PASS_SLUG_RE.test(slug) ? UNIT_KINDS.pass : UNIT_KINDS.block);
   const unitId = unitIdOf(ctx, launchId, block.key, UNIT_KINDS.block);
   if (block.project_id !== run.project_id) {
@@ -1568,6 +1585,556 @@ function writeRunFolders(db, work, report, now) {
   }
 }
 
+// ---- ledger phase
+
+const LEDGER_TABLES = ['dismissal', 'decision', 'amendment', 'question', 'unit_entry'];
+const RETIRED_RE = /^RETIRED launch (\d+): /;
+const DEVELOP_SEPARATOR = ' — ';
+// The marks of a develop ledger line, longest first, since `SKIPPED:` opens three of them.
+const DEVELOP_MARKS = [
+  ['SKIPPED: ESCALATED:', 'escalated'], ['SKIPPED: LATER:', 'later'], ['SKIPPED: SPEC:', 'legacy-spec'], ['ESCALATED:', 'escalated'], ['SKIPPED:', 'skipped'],
+];
+// The kinds whose reason cites the code that settles it, since `SKIPPED: SPEC:` is the old mark of `SKIPPED: LATER:`.
+const CITING_KINDS = new Set(['later', 'legacy-spec']);
+const REFINE_LINE_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*) - (.+?) - (DECLINED|PART-DROPPED|USER-RULED):[ \t]*(.*)$/;
+const REFINE_KINDS = Object.freeze({ DECLINED: 'declined', 'PART-DROPPED': 'part-dropped', 'USER-RULED': 'user-ruled' });
+const DISMISSAL_KINDS = [...new Set([...DEVELOP_MARKS.map(([, kind]) => kind), ...Object.values(REFINE_KINDS)])];
+const CITED_RE = /^([^\s`]+?):(\d+)(?!\d)/;
+// Longest first where one tag opens another, so AMENDMENT POINTER is no AMENDMENT record.
+const DECISION_TAGS = [
+  'PROACTIVE', 'FOCUSED', 'AMENDMENT POINTER', 'AMEND pointer', 'Amendment pointer', 'AMENDMENT', 'AMENDED', 'AMEND', 'ESCALATED',
+  'ESCALATE', 'DECISION', 'DEFAULT', 'LOSS CHECK', 'PROBE',
+];
+const DECISION_TAG_RE = new RegExp(`^(?:- )?(${DECISION_TAGS.join('|')})\\b`);
+const MARKDOWN_HEADING_RE = /^#{1,6} /;
+const UNTAGGED_RE = /^(?:- )?[a-z0-9]+(?:-[a-z0-9]+)* r\d+\b/;
+const DECISION_KINDS = [...new Set([...DECISION_TAGS.map((tag) => tag.toLowerCase().replaceAll(' ', '-')), 'heading', 'untagged'])];
+// Level 2 only, since a level-1 file title such as `# AMENDED — <slug>` opens no amendment.
+const AMENDMENT_SECTION_RE = /^## (.*)$/;
+const AMENDMENT_HEADING_RE = /^Plan amendment: ([^\s,]+) r(\d+)(?:, launch (\d+))?$/;
+const PART_LABELS = Object.freeze({
+  clause: ['Clause overridden', 'Clauses overridden', 'Plan clause overridden', 'Plan clauses overridden', 'Overridden clause', 'Plan clause', 'Overrode', 'Clause'],
+  defect: ['Defect', 'Defect found', 'The defect'],
+  built: ['Built instead', 'What was built instead'],
+});
+const PART_OF_LABEL = new Map(Object.entries(PART_LABELS).flatMap(([part, labels]) => labels.map((label) => [label, part])));
+// Longest first, so a label that opens another, such as Defect, never cuts it short.
+const PART_RE = new RegExp(`^(?:- )?(?:#{1,3}\\s*)?(?:\\*\\*)?(${[...PART_OF_LABEL.keys()].sort((a, b) => b.length - a.length).join('|')})(?![A-Za-z])`);
+// The punctuation a label ends on, such as `**Defect:**` or `**The defect.**`, where a `.` that opens `./<path>` is no end.
+const DEFECT_REF_RE = /^(?:[\s:*`]|[.,](?=[\s*`]))*([^\s`]+?):(\d+)(?!\d)/;
+const QUESTION_SECTION_RE = /^## (.*)$/;
+// The question headings of refine's critic and editor and of investigate's investigator and critic.
+const MAIN_QUESTION_RE = /^launch (\d+) r(\d+) (?:critic|editor|investigator)$/;
+const OLD_REFINE_QUESTION_RE = /^r(\d+) critic$/;
+const DEVELOP_QUESTION_RE = /^Question: ([^\s,]+) r(\d+), launch (\d+)$/;
+const ANSWER_RE = /^launch (\d+) r(\d+) answer\b/;
+const QUESTION_STATES = Object.freeze({ open: 'open', answered: 'answered' });
+// The run id may hold a space, since `closedByLine` of plan-entry.mjs writes any run id the develop engine passes.
+const CLOSED_BY_RE = /^\*\*Closed by:\*\* block ([a-z0-9]+(?:-[a-z0-9]+)*) r(\d+) of run (.+?)\.(?:\s|$)/;
+// The link columns the report counts per case once the link step has run.
+const LINK_COLUMNS = [['plan', 'writer_case'], ['entry', 'writer_case'], ['entry', 'closed_by_case'], ['entry', 'held_case']];
+const PULLED_VIA = 'pulled';
+
+// A number bound to a STRICT INTEGER column, which refuses a number past the safe range as REAL.
+const safeNumber = (text) => (Number.isSafeInteger(Number(text)) ? Number(text) : null);
+const oneOf = (ids) => (ids.length === 1 ? ids[0] : null);
+const contentKeyOf = (table, name, text) => sha256(JSON.stringify([table, name, text]));
+
+/** Each line of `text` as { at, n, text }, without its line ending. */
+function linesOf(text) {
+  const lines = [];
+  for (let at = 0, n = 1; at < text.length; at = nextLineStart(text, at), n += 1) {
+    lines.push({ at, n, text: text.slice(at, nextLineStart(text, at)).replace(/\r?\n$/, '') });
+  }
+  return lines;
+}
+
+/** The launch number of a `RETIRED launch <n>: ` prefix of `text` as text, or null, and the text after the prefix. */
+function retiredPrefix(text) {
+  const match = RETIRED_RE.exec(text);
+  return match === null ? { retired: null, body: text } : { retired: match[1], body: text.slice(match[0].length) };
+}
+
+/** The file columns of a dismissal place: a place with no space is a file path with its lines, and any other a class. */
+function placeColumns(place) {
+  if (/\s/.test(place)) return { filePath: null, lineFrom: null, lineTo: null, placeClass: place };
+  const ref = fileRefOf(place);
+  return { filePath: ref.path, lineFrom: ref.lineFrom, lineTo: ref.lineTo, placeClass: null };
+}
+
+/** The columns of a develop ledger line `<place> <em dash> <gist> <em dash> <mark> <reason>`, or null when it fits no form. */
+function developDismissal(body) {
+  const placeEnd = body.indexOf(DEVELOP_SEPARATOR);
+  const rest = placeEnd === -1 ? '' : body.slice(placeEnd + DEVELOP_SEPARATOR.length);
+  if (placeEnd === -1 || isBlank(body.slice(0, placeEnd))) return null;
+  for (let at = rest.indexOf(DEVELOP_SEPARATOR); at !== -1; at = rest.indexOf(DEVELOP_SEPARATOR, at + 1)) {
+    const after = rest.slice(at + DEVELOP_SEPARATOR.length);
+    const mark = DEVELOP_MARKS.find(([text]) => after.startsWith(text));
+    if (mark === undefined) continue;
+    if (isBlank(rest.slice(0, at))) return null;
+    const reason = after.slice(mark[0].length).trim() || null;
+    const cited = CITING_KINDS.has(mark[1]) && reason !== null ? CITED_RE.exec(reason) : null;
+    const citedLine = cited === null ? null : safeNumber(cited[2]);
+    return {
+      ...placeColumns(body.slice(0, placeEnd)), gist: rest.slice(0, at), kind: mark[1], reason, blockKey: null,
+      citedPath: citedLine === null ? null : cited[1], citedLine,
+    };
+  }
+  return null;
+}
+
+/** The columns of a refine ledger line `<block id> - <gist> - <MARK>: <reason>`, or null when it fits no form. */
+function refineDismissal(body) {
+  const match = REFINE_LINE_RE.exec(body);
+  if (match === null) return null;
+  return {
+    filePath: null, lineFrom: null, lineTo: null, placeClass: null, gist: match[2], kind: REFINE_KINDS[match[3]],
+    reason: match[4].trim() || null, blockKey: match[1], citedPath: null, citedLine: null,
+  };
+}
+
+/** The dismissal rows of a ledger of `domain`, one per line that fits its form, and each other filled line as unfit. */
+function parseDismissals(text, domain) {
+  const rows = [];
+  const unfit = [];
+  for (const line of linesOf(text).filter((held) => !isBlank(held.text))) {
+    const { retired, body } = retiredPrefix(line.text);
+    const columns = domain === DOMAINS.develop ? developDismissal(body) : refineDismissal(body);
+    if (columns === null) unfit.push({ n: line.n, reason: `a line that fits no form of a ${domain} ledger line` });
+    else rows.push({ n: line.n, text: line.text, retired, ...columns });
+  }
+  return { rows, unfit };
+}
+
+/** The kind and retired launch of a line that starts a decision record, or null for a line that continues one. */
+function decisionStart(line) {
+  const { retired, body } = retiredPrefix(line);
+  const tag = DECISION_TAG_RE.exec(body)?.[1];
+  const kind = tag ? tag.toLowerCase().replaceAll(' ', '-') : MARKDOWN_HEADING_RE.test(body) ? 'heading' : UNTAGGED_RE.test(body) ? 'untagged' : null;
+  return kind === null ? null : { kind, retired };
+}
+
+/** The decision records of a decision log, each its start line outside a fence and every line up to the next start. */
+function parseDecisions(text) {
+  const starts = [];
+  const unfit = [];
+  let fence = '';
+  for (const line of linesOf(text).filter((held) => !isBlank(held.text))) {
+    const wasFenced = fence;
+    fence = fenceState(line.text, fence);
+    const start = wasFenced || fence ? null : decisionStart(line.text);
+    if (start !== null) starts.push({ ...line, ...start });
+    else if (starts.length === 0) unfit.push({ n: line.n, reason: 'a line before the first decision record' });
+  }
+  const rows = starts.map((start, i) => ({ n: start.n, kind: start.kind, retired: start.retired, text: text.slice(start.at, starts[i + 1]?.at ?? text.length).trimEnd() }));
+  return { rows, unfit };
+}
+
+/**
+ * The sections of `text` that start at each line outside a fence for which `headingOf` returns a value, as { n, head,
+ * text }, and the first filled line before the first section as `before`, else null.
+ */
+function sectionsOf(text, headingOf) {
+  const lines = linesOf(text);
+  const starts = [];
+  let fence = '';
+  for (const line of lines) {
+    const wasFenced = fence;
+    fence = fenceState(line.text, fence);
+    const head = wasFenced || fence ? null : headingOf(line.text);
+    if (head !== null) starts.push({ ...line, head });
+  }
+  const firstAt = starts[0]?.at ?? text.length;
+  return {
+    sections: starts.map((start, i) => ({ n: start.n, head: start.head, text: text.slice(start.at, starts[i + 1]?.at ?? text.length).trimEnd() })),
+    before: lines.find((line) => line.at < firstAt && !isBlank(line.text)) ?? null,
+  };
+}
+
+/**
+ * The heading of an amendment section, a heading of level 2 that holds the word amendment or AMENDED, as
+ * { retired, blockKey, round, launch }, blockKey null for a heading that is no `Plan amendment: <id> r<N>[, launch <n>]`.
+ */
+function amendmentHeading(line) {
+  const heading = AMENDMENT_SECTION_RE.exec(line);
+  const { retired, body } = retiredPrefix(heading?.[1] ?? '');
+  const form = AMENDMENT_HEADING_RE.exec(body.trimEnd());
+  if (heading === null || (!/\bamendment\b/i.test(body) && !/\bAMENDED\b/.test(body))) return null;
+  return { retired, blockKey: form?.[1] ?? null, round: form === null ? null : Number(form[2]), launch: form?.[3] === undefined ? null : Number(form[3]) };
+}
+
+/**
+ * The clause, defect and built parts of an amendment section, each its first part that starts outside a fence, and the
+ * `<path>:<line>` of its defect.
+ */
+function amendmentParts(sectionText) {
+  const starts = [];
+  const parts = { clause: null, defect: null, built: null };
+  let defectRef = null;
+  let fence = '';
+
+  for (const line of linesOf(sectionText).slice(1)) {
+    const wasFenced = fence;
+    fence = fenceState(line.text, fence);
+    const match = wasFenced || fence ? null : PART_RE.exec(line.text);
+    if (match !== null) starts.push({ ...line, match });
+  }
+
+  starts.forEach((start, i) => {
+    const part = PART_OF_LABEL.get(start.match[1]);
+    if (parts[part] !== null) return;
+    parts[part] = sectionText.slice(start.at, starts[i + 1]?.at ?? sectionText.length).trimEnd();
+    if (part === 'defect') defectRef = DEFECT_REF_RE.exec(start.text.slice(start.match[0].length));
+  });
+  const defectLine = defectRef === null ? null : safeNumber(defectRef[2]);
+  return { ...parts, defectPath: defectLine === null ? null : defectRef[1], defectLine };
+}
+
+/** The amendment rows of an amendment file, one per section, and the text before its first section as unfit. */
+function parseAmendments(text) {
+  const { sections, before } = sectionsOf(text, amendmentHeading);
+  return {
+    rows: sections.map((section) => ({ n: section.n, text: section.text, retired: section.head.retired, head: section.head, ...amendmentParts(section.text) })),
+    unfit: before === null ? [] : [{ n: before.n, reason: 'text before the first amendment heading' }],
+  };
+}
+
+/**
+ * The form of a question file's section heading as { kind, unitKey, launch, round }: a question of refine or
+ * investigate, whose unit is main, or of develop, an answer, or null for any other heading. A launch or round only finds
+ * rows, so it may be no safe integer.
+ */
+function questionHeading(heading) {
+  const main = MAIN_QUESTION_RE.exec(heading);
+  const old = OLD_REFINE_QUESTION_RE.exec(heading);
+  const develop = DEVELOP_QUESTION_RE.exec(heading);
+  const answer = ANSWER_RE.exec(heading);
+  if (main) return { kind: 'question', unitKey: MAIN_UNIT, launch: Number(main[1]), round: Number(main[2]) };
+  if (old) return { kind: 'question', unitKey: MAIN_UNIT, launch: null, round: Number(old[1]) };
+  if (develop) return { kind: 'question', unitKey: develop[1], launch: Number(develop[3]), round: Number(develop[2]) };
+  return answer ? { kind: 'answer', unitKey: null, launch: Number(answer[1]), round: Number(answer[2]) } : null;
+}
+
+/**
+ * The question rows of a question file, one per question section with the first later answer section of its launch and
+ * round, and as unfit the text before the first section, each section of no form and each answer no question takes.
+ */
+function parseQuestions(text) {
+  const { sections, before } = sectionsOf(text, (line) => QUESTION_SECTION_RE.exec(line)?.[1].trimEnd() ?? null);
+  const heads = sections.map((section) => ({ ...section, form: questionHeading(section.head) }));
+  const used = new Set();
+  const rows = [];
+  const unfit = before === null ? [] : [{ n: before.n, reason: 'text before the first section' }];
+
+  heads.forEach((section, i) => {
+    if (section.form === null) unfit.push({ n: section.n, reason: 'a section that is no question and no answer' });
+    if (section.form?.kind !== 'question') return;
+    const answer = heads.slice(i + 1).find((later) => later.form?.kind === 'answer' && later.form.launch === section.form.launch && later.form.round === section.form.round);
+    if (answer) used.add(answer);
+    rows.push({
+      n: section.n, text: section.text, retired: null, form: section.form, answer: answer?.text ?? null,
+      state: answer ? QUESTION_STATES.answered : QUESTION_STATES.open,
+    });
+  });
+  for (const section of heads.filter((held) => held.form?.kind === 'answer' && !used.has(held))) {
+    unfit.push({ n: section.n, reason: 'an answer section that answers no question above it of its launch and round' });
+  }
+  return { rows, unfit: unfit.sort((a, b) => a.n - b.n) };
+}
+
+const LEDGER_PARSERS = Object.freeze({ dismissal: parseDismissals, decision: parseDecisions, amendment: parseAmendments, question: parseQuestions });
+
+/**
+ * Every ledger and question file of the state folders, parsed before the first write: its state folder, table, domain,
+ * the slug or name its content keys hold, and its rows and unfit lines.
+ */
+function ledgerWork(states) {
+  return states.flatMap((state) => state.runFiles.filter((file) => file.kind === null).map((file) => {
+    const form = LEDGER_FILES.find((held) => held.re.test(file.rel));
+    const slug = form.re.exec(file.rel).groups?.slug ?? null;
+    return {
+      state: state.name, source: file.source, table: form.table, domain: form.domain ?? null, slug,
+      name: slug ?? path.posix.basename(file.rel), ...LEDGER_PARSERS[form.table](withoutBom(file.source.text), form.domain),
+    };
+  }));
+}
+
+/** The statements the ledger phase runs per row, each prepared once. */
+function ledgerStatements(db) {
+  return {
+    launchByN: db.prepare('SELECT launch_id FROM launch WHERE run_id = ? AND n = ?'),
+    memberBlocks: db.prepare('SELECT b.block_id FROM unit_block ub JOIN block b ON b.block_id = ub.block_id WHERE ub.unit_id = ? AND b.key = ? ORDER BY b.block_id'),
+    unitInLaunchByKey: db.prepare('SELECT unit_id FROM unit WHERE launch_id = ? AND key = ?'),
+    unitsInLaunchByMember: db.prepare(`SELECT DISTINCT u.unit_id FROM unit u JOIN unit_block ub ON ub.unit_id = u.unit_id
+      JOIN block b ON b.block_id = ub.block_id WHERE u.launch_id = ? AND b.key = ?`),
+    unitOfRunByKey: db.prepare(`SELECT u.unit_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE l.run_id = ? AND u.key = ?
+      ORDER BY l.n DESC LIMIT 1`),
+    unitOfRunByMember: db.prepare(`SELECT u.unit_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id JOIN unit_block ub ON ub.unit_id = u.unit_id
+      JOIN block b ON b.block_id = ub.block_id WHERE l.run_id = ? AND b.key = ? ORDER BY l.n DESC, u.key LIMIT 1`),
+    roundByN: db.prepare('SELECT round_id FROM round WHERE unit_id = ? AND n = ?'),
+    roundOfRunByKey: db.prepare(`SELECT o.round_id FROM round o JOIN unit u ON u.unit_id = o.unit_id JOIN launch l ON l.launch_id = u.launch_id
+      WHERE l.run_id = ? AND u.key = ? AND o.n = ? ORDER BY l.n DESC LIMIT 1`),
+    roundOfRunByMember: db.prepare(`SELECT o.round_id FROM round o JOIN unit u ON u.unit_id = o.unit_id JOIN launch l ON l.launch_id = u.launch_id
+      JOIN unit_block ub ON ub.unit_id = u.unit_id JOIN block b ON b.block_id = ub.block_id WHERE l.run_id = ? AND b.key = ? AND o.n = ?
+      ORDER BY l.n DESC, u.key LIMIT 1`),
+    unitsOfRun: db.prepare('SELECT u.unit_id, u.key FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE l.run_id = ?'),
+    unitBlocks: db.prepare('SELECT block_id FROM unit_block WHERE unit_id = ?'),
+    blockOfKey: db.prepare('SELECT block_id FROM block WHERE plan_id = ? AND key = ?'),
+    held: Object.fromEntries(Object.keys(LEDGER_PARSERS).map((table) => [table, db.prepare(`SELECT 1 FROM ${table} WHERE run_id = ? AND content_key = ?`)])),
+    insert: {
+      dismissal: db.prepare(`INSERT INTO dismissal(run_id, block_id, domain, kind, file_path, line_from, line_to, place_class, gist, reason,
+          cited_path, cited_line, retired_at_launch_id, content_key, created_at, import_source_id, source_ordinal)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING dismissal_id AS id`),
+      decision: db.prepare(`INSERT INTO decision(run_id, kind, what_body_id, retired_at_launch_id, content_key, created_at, import_source_id,
+          source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING decision_id AS id`),
+      amendment: db.prepare(`INSERT INTO amendment(run_id, unit_id, round_id, round_case, block_id, body_id, clause_body_id, defect_path,
+          defect_line, defect_why_body_id, built_body_id, retired_at_launch_id, content_key, created_at, import_source_id, source_ordinal)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING amendment_id AS id`),
+      question: db.prepare(`INSERT INTO question(run_id, unit_id, round_id, body_id, state, answer_body_id, answered_by, content_key, created_at,
+          import_source_id, source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING question_id AS id`),
+    },
+  };
+}
+
+/** The launch `n` of a run, or null when the run lacks it or `n` is null. */
+function launchIdByN(ctx, runId, n) {
+  return n === null ? null : ctx.sql.launchByN.get(runId, n)?.launch_id ?? null;
+}
+
+/** The ids of the member blocks of key `key` of a unit. */
+function memberBlocks(ctx, unitId, key) {
+  return ctx.sql.memberBlocks.all(unitId, key).map((row) => row.block_id);
+}
+
+/** The unit of a launch whose key is `key`, else the one unit of the launch that holds a member block of key `key`, else null. */
+function unitInLaunch(ctx, launchId, key) {
+  const byKey = ctx.sql.unitInLaunchByKey.get(launchId, key);
+  if (byKey) return byKey.unit_id;
+  return oneOf(ctx.sql.unitsInLaunchByMember.all(launchId, key).map((row) => row.unit_id));
+}
+
+/**
+ * The unit of a run whose key is `key`, else with `members` the first unit by key that holds a member block of key
+ * `key`, each the newest launch first, else null.
+ */
+function unitOfRun(ctx, runId, key, { members = true } = {}) {
+  const byKey = ctx.sql.unitOfRunByKey.get(runId, key);
+  if (byKey || !members) return byKey?.unit_id ?? null;
+  return ctx.sql.unitOfRunByMember.get(runId, key)?.unit_id ?? null;
+}
+
+const roundIdByN = (ctx, unitId, n) => ctx.sql.roundByN.get(unitId, n)?.round_id ?? null;
+
+/**
+ * Round `n` of a unit of a run whose key is `key`, else of a unit that holds a member block of key `key`, each from the
+ * newest launch that holds such a round, else null. Round numbers restart in each launch, so an older launch may hold
+ * the round a newer one lacks.
+ */
+function roundOfRun(ctx, runId, key, n) {
+  const byKey = ctx.sql.roundOfRunByKey.get(runId, key, n);
+  if (byKey) return byKey.round_id;
+  return ctx.sql.roundOfRunByMember.get(runId, key, n)?.round_id ?? null;
+}
+
+/** Links the writer of each backlog plan whose title names one, and its entries, and the writer of each audit issue file's entries. */
+function linkWriters(ctx) {
+  const { db } = ctx;
+  const titles = db.prepare(`SELECT br.title FROM block_revision br JOIN plan_revision pr ON pr.plan_revision_id = br.plan_revision_id
+    WHERE pr.plan_id = ? ORDER BY pr.rev DESC, br.position`);
+  const linkEntries = db.prepare("UPDATE entry SET writer_case = 'linked', writer_unit_id = ? WHERE plan_id = ? AND writer_case = 'unresolved'");
+  const keysOf = db.prepare('SELECT file_keys_json FROM plan_revision WHERE plan_id = ? ORDER BY rev DESC LIMIT 1');
+  const linkPlan = db.prepare("UPDATE plan SET writer_case = 'linked', writer_unit_id = ?, writer_block_id = ? WHERE plan_id = ?");
+
+  for (const { plan_id: planId } of db.prepare("SELECT plan_id FROM plan WHERE writer_case = 'unresolved' ORDER BY plan_id").all()) {
+    const writer = titles.all(planId).map((row) => WRITER_TITLE.exec(row.title)).find((match) => match !== null);
+    const run = writer === undefined ? undefined : heldRunOf(db, writer[2]);
+    const unitId = run === undefined ? null : unitOfRun(ctx, run.run_id, writer[1]);
+    if (unitId === null) continue;
+    linkPlan.run(unitId, oneOf(memberBlocks(ctx, unitId, writer[1])), planId);
+    linkEntries.run(unitId, planId);
+  }
+  // An audit issue file's plan name is `runs/<run>/issues/<file>`.
+  for (const plan of db.prepare("SELECT plan_id, name FROM plan WHERE kind = 'audit-issues' ORDER BY plan_id").all()) {
+    const runName = plan.name.split('/')[1];
+    const unitKey = JSON.parse(keysOf.get(plan.plan_id)?.file_keys_json ?? 'null')?.frontmatter?.unit;
+    const run = isText(unitKey) ? heldRunOf(db, runName) : undefined;
+    const unitId = run === undefined ? null : unitOfRun(ctx, run.run_id, unitKey, { members: false });
+    if (unitId !== null) linkEntries.run(unitId, plan.plan_id);
+  }
+}
+
+/** Links the round of each entry's closing line of the tool form, and the block of each `**Parked with:**` line. */
+function linkClosedAndHeld(ctx) {
+  const { db } = ctx;
+  const blocksOfKey = db.prepare('SELECT b.block_id FROM block b JOIN plan p ON p.plan_id = b.plan_id WHERE p.project_id = ? AND b.key = ? ORDER BY b.block_id');
+  const linkClosed = db.prepare("UPDATE entry SET closed_by_case = 'linked', closed_by_round_id = ?, closed_by_note = NULL WHERE entry_id = ?");
+  const linkHeld = db.prepare("UPDATE entry SET held_case = 'linked', held_for_block_id = ?, hold_note = NULL WHERE entry_id = ?");
+  for (const entry of db.prepare("SELECT entry_id, closed_by_note FROM entry WHERE closed_by_case = 'unresolved' ORDER BY entry_id").all()) {
+    const closed = CLOSED_BY_RE.exec(entry.closed_by_note ?? '');
+    const run = closed === null ? undefined : heldRunOf(db, closed[3]);
+    const roundId = run === undefined ? null : roundOfRun(ctx, run.run_id, closed[1], safeNumber(closed[2]));
+    if (roundId !== null) linkClosed.run(roundId, entry.entry_id);
+  }
+  for (const entry of db.prepare("SELECT entry_id, project_id, hold_note FROM entry WHERE held_case = 'unresolved' ORDER BY entry_id").all()) {
+    const blockKey = PARKED_WITH.exec(entry.hold_note ?? '')?.[1];
+    const blockId = blockKey === undefined ? null : oneOf(blocksOfKey.all(entry.project_id, blockKey).map((row) => row.block_id));
+    if (blockId !== null) linkHeld.run(blockId, entry.entry_id);
+  }
+}
+
+/**
+ * Writes one unit_entry row of via pulled per id of each pulled list the run folder phase wrote as a document of its
+ * unit, for the entry of that key in the run's project at its newest revision. It lists each id that names no entry,
+ * which gives no row, and each id that other entries hold as original_key.
+ */
+function writePulled(ctx) {
+  const { db } = ctx;
+  const lists = db.prepare(`SELECT d.unit_id, b.text, s.path, r.project_id FROM document d JOIN document_body b ON b.body_id = d.body_id
+    JOIN import_source s ON s.import_source_id = d.import_source_id JOIN unit u ON u.unit_id = d.unit_id
+    JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id WHERE d.kind = ? ORDER BY d.document_id`).all(PULLED_KIND);
+  const entryOfKey = db.prepare('SELECT entry_id FROM entry WHERE project_id = ? AND key = ? AND retired_at_launch_id IS NULL');
+  const sharedKey = db.prepare('SELECT 1 FROM entry WHERE project_id = ? AND original_key = ?');
+  const newest = db.prepare('SELECT entry_revision_id FROM entry_revision WHERE entry_id = ? ORDER BY n DESC LIMIT 1');
+  const insert = db.prepare('INSERT OR IGNORE INTO unit_entry(unit_id, entry_id, via, entry_revision_id) VALUES (?, ?, ?, ?)');
+  const list = (pulled, line, id, kind) => {
+    ctx.report.unfit[kind] += 1;
+    ctx.report.listed.push({ section: SECTIONS.unfit, path: pulled.path, reason: `line ${line.n}: pulled ${id}: ${kind}` });
+  };
+
+  for (const pulled of lists) {
+    for (const line of linesOf(pulled.text).filter((held) => !isBlank(held.text))) {
+      // trim also drops a byte order mark before the first id.
+      const id = line.text.trim();
+      const entry = entryOfKey.get(pulled.project_id, id);
+      if (entry === undefined) {
+        list(pulled, line, id, UNFIT.noTarget);
+        continue;
+      }
+      if (sharedKey.get(pulled.project_id, id)) list(pulled, line, id, UNFIT.sharedTarget);
+      insert.run(pulled.unit_id, entry.entry_id, PULLED_VIA, newest.get(entry.entry_id).entry_revision_id);
+    }
+  }
+}
+
+/**
+ * The block of each line of a ledger file by its block key or slug: for a develop ledger the one member block of the
+ * units of the run whose key gives the file's slug, for a refine ledger the one block of that key in the plans that the
+ * run's records name in args.planPath, else null.
+ */
+function ledgerBlockOf(ctx, run, file) {
+  if (file.table !== 'dismissal') return () => null;
+  if (file.domain === DOMAINS.develop) {
+    const units = ctx.sql.unitsOfRun.all(run.run_id).filter((unit) => slugGives(unit.key, file.slug));
+    const ids = new Set(units.flatMap((unit) => ctx.sql.unitBlocks.all(unit.unit_id).map((row) => row.block_id)));
+    const blockId = oneOf([...ids]);
+    return () => blockId;
+  }
+  const planIds = new Set(ctx.index.filter((entry) => folded(entry.runKey) === folded(run.key) && entry.launchPlanPath !== null)
+    .map((entry) => heldPlanOf(ctx.db, entry.launchPlanPath)?.plan_id).filter((id) => id !== undefined));
+  return (row) => oneOf([...planIds].map((planId) => ctx.sql.blockOfKey.get(planId, row.blockKey)?.block_id).filter((id) => id !== undefined));
+}
+
+/** The effective time of a ledger row's events: the latest end of its run's records, else its file's modification time with a note. */
+function ledgerTime(ctx, run, source) {
+  const ends = ctx.index.filter((entry) => entry.endTime !== null && folded(entry.runKey) === folded(run.key)).map((entry) => entry.endTime);
+  return ends.length > 0 ? { effectiveAt: Math.max(...ends), note: null } : { effectiveAt: source.mtime, note: MTIME_NOTE };
+}
+
+/** The unit, round and round case of a heading that names a block or unit key, a launch and a round. */
+function headingPlace(ctx, run, { unitKey, launch, round }) {
+  const launchId = launchIdByN(ctx, run.run_id, launch ?? 0);
+  const unitId = launchId === null ? null : unitInLaunch(ctx, launchId, unitKey);
+  const roundId = unitId === null ? null : roundIdByN(ctx, unitId, round);
+  return { unitId, roundId, roundCase: roundId === null ? LINK_CASES.unresolved : LINK_CASES.linked };
+}
+
+/** Inserts the row of one ledger line or section and returns its id. */
+function insertLedgerRow(ctx, run, file, row, common) {
+  const { db, sql } = ctx;
+  const values = [common.contentKey, ctx.now, common.sourceId, row.n];
+  if (file.table === 'dismissal') {
+    return sql.insert.dismissal.get(run.run_id, common.blockId, file.domain, row.kind, row.filePath, row.lineFrom, row.lineTo, row.placeClass, row.gist, row.reason,
+        row.citedPath, row.citedLine, common.retiredId, ...values).id;
+  }
+  if (file.table === 'decision') {
+    return sql.insert.decision.get(run.run_id, row.kind, storeBody(db, row.text).body_id, common.retiredId, ...values).id;
+  }
+  if (file.table === 'amendment') {
+    const place = row.head.blockKey === null ? { unitId: null, roundId: null, roundCase: LINK_CASES.none }
+      : headingPlace(ctx, run, { unitKey: row.head.blockKey, launch: row.head.launch, round: row.head.round });
+    const blockId = place.unitId === null ? null : oneOf(memberBlocks(ctx, place.unitId, row.head.blockKey));
+    ctx.report.written[`amendment of round_case ${place.roundCase}`] += 1;
+    return sql.insert.amendment.get(run.run_id, place.unitId, place.roundId, place.roundCase, blockId, storeBody(db, row.text).body_id, bodyIdOf(db, row.clause),
+        row.defectPath, row.defectLine, bodyIdOf(db, row.defect), bodyIdOf(db, row.built), common.retiredId, ...values).id;
+  }
+  const place = headingPlace(ctx, run, row.form);
+  ctx.report.written[`question of state ${row.state}`] += 1;
+  return sql.insert.question.get(run.run_id, place.unitId, place.roundId, storeBody(db, row.text).body_id, row.state, bodyIdOf(db, row.answer),
+      row.answer === null ? null : OPERATOR_ACTOR, ...values).id;
+}
+
+/**
+ * Writes the rows of one ledger or question file of a run: one per line or section that fits its form and whose content
+ * key no row of the run holds, with the launch its retired mark names. It counts and lists the rest in `report`, and
+ * adds the status events of question state and of each retirement to ctx.events.
+ */
+function writeLedgerFile(ctx, run, file) {
+  const sourceId = sourceIdOf(ctx, file.source);
+  const blockOf = ledgerBlockOf(ctx, run, file);
+  const time = ledgerTime(ctx, run, file.source);
+  const held = ctx.sql.held[file.table];
+  const listUnfit = (n, kind, reason) => {
+    ctx.report.unfit[kind] += 1;
+    ctx.report.listed.push({ section: SECTIONS.unfit, path: file.source.path, reason: `line ${n}: ${reason}` });
+  };
+
+  for (const line of file.unfit) listUnfit(line.n, UNFIT.ledgerForm, line.reason);
+  for (const row of file.rows) {
+    const contentKey = contentKeyOf(file.table, file.name, row.text);
+    if (held.get(run.run_id, contentKey)) {
+      ctx.report.unfit[UNFIT.repeatedRecord] += 1;
+      continue;
+    }
+    const retiredId = row.retired === null ? null : launchIdByN(ctx, run.run_id, Number(row.retired));
+    if (row.retired !== null && retiredId === null) listUnfit(row.n, UNFIT.retiredNoLaunch, `RETIRED launch ${row.retired}: ${UNFIT.retiredNoLaunch}`);
+    const id = insertLedgerRow(ctx, run, file, row, { contentKey, sourceId, retiredId, blockId: blockOf(row) });
+    ctx.report.written[file.table] += 1;
+    if (file.table === 'dismissal') ctx.report.written[`dismissal of kind ${row.kind}`] += 1;
+    if (file.table === 'decision') ctx.report.written[`decision of kind ${row.kind}`] += 1;
+    if (retiredId !== null) ctx.events.push({ table: file.table, id, field: 'retired_at_launch_id', value: String(retiredId), ...time });
+    if (file.table === 'question') ctx.events.push({ table: 'question', id, field: 'state', value: row.state, ...time });
+  }
+}
+
+/**
+ * The ledger phase, inside withWrite: the link step, which links the writers, closing rounds and held blocks of the
+ * entries and writes the unit_entry rows of the pulled lists, then the rows of each ledger and question file of a state
+ * folder that got a run. It counts in `report` the rows per table and kind and the links per case, and returns the
+ * status events of the history step.
+ */
+function writeLedgers(db, work, report, now) {
+  const ctx = { db, sql: ledgerStatements(db), now, report, index: work.index, events: [] };
+  const labels = [
+    ...LEDGER_TABLES, ...DISMISSAL_KINDS.map((kind) => `dismissal of kind ${kind}`), ...DECISION_KINDS.map((kind) => `decision of kind ${kind}`),
+    ...Object.values(LINK_CASES).map((linkCase) => `amendment of round_case ${linkCase}`), ...Object.values(QUESTION_STATES).map((state) => `question of state ${state}`),
+  ];
+  for (const label of labels) report.written[label] = 0;
+  linkWriters(ctx);
+  linkClosedAndHeld(ctx);
+  writePulled(ctx);
+  report.written.unit_entry = db.prepare('SELECT count(*) AS n FROM unit_entry WHERE via = ?').get(PULLED_VIA).n;
+  for (const file of work.ledgerFiles) {
+    const run = heldRunOf(db, file.state);
+    if (run !== undefined) writeLedgerFile(ctx, run, file);
+  }
+  for (const [table, column] of LINK_COLUMNS) {
+    for (const linkCase of Object.values(LINK_CASES)) {
+      report.written[`${table}.${column} ${linkCase}`] = db.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${column} = ?`).get(linkCase).n;
+    }
+  }
+  return ctx.events;
+}
+
 /** The sources of projects.json and the map file, those that exist, counting each as read. */
 function settingsSources(projectsPath, mapPath, report) {
   const sources = [];
@@ -1618,6 +2185,7 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     // finds a plan by the path a record spells under it.
     const work = planBusWork(slashed(rootFolder), index, projects, map, report);
     const folderWork = { ...runFolderWork(slashed(rootFolder), index, report), rootPath: slashed(rootFolder), index, map, projects };
+    const ledgerFiles = ledgerWork(folderWork.states);
     const input = {
       ...work, sources: [...settingsSources(projectsPath, mapPath, report), ...work.sources], projects, projectKeys: projectKeysOf(projects, map), storePath,
     };
@@ -1631,10 +2199,14 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     phase = PHASES.runFolder;
     withWrite(db, (conn) => writeRunFolders(conn, folderWork, report, now), { schemaVersion: schema.version });
     committed.push(phase);
+    phase = PHASES.ledger;
+    const ledgerEvents = withWrite(db, (conn) => writeLedgers(conn, { ...folderWork, ledgerFiles }, report, now), { schemaVersion: schema.version });
+    committed.push(phase);
     phase = PHASES.history;
-    // The unlinked count reads inside the history transaction, so no step after the last commit can fail.
+    // The unlinked count reads inside the history transaction, so no step after the last commit can fail. The entry
+    // events read each entry after the ledger phase linked it, so each event holds the value the row keeps.
     const history = withWrite(db, (conn) => ({
-      events: writeHistory(conn, planBus.events, now),
+      events: writeHistory(conn, [...planBus.events, ...entryEvents(conn, planBus.entries), ...ledgerEvents], now),
       unlinked: unlinkedDevelopUnits(conn),
     }), { schemaVersion: schema.version });
     report.written.status_event = history.events;

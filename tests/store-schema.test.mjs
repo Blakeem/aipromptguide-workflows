@@ -214,7 +214,7 @@ function seed(db) {
   const scoped = { run_id: 1, unit_id: 1, round_id: 1, block_id: 1, content_key: 'k1', ...base };
   insert(db, 'dismissal', { dismissal_id: 1, domain: 'code', kind: 'later', later_case: 'prescribed', gist: 'g', ...scoped });
   insert(db, 'decision', { decision_id: 1, kind: 'focused', what_body_id: body, ...scoped });
-  const amendment = { clause_body_id: body, defect_path: 'tools/x.mjs', defect_why_body_id: body, built_body_id: body };
+  const amendment = { body_id: body, clause_body_id: body, defect_path: 'tools/x.mjs', defect_why_body_id: body, built_body_id: body };
   insert(db, 'amendment', { amendment_id: 1, round_case: 'linked', ...amendment, ...scoped });
   insert(db, 'amendment', { amendment_id: 2, round_case: 'none', ...amendment, ...scoped, round_id: null, content_key: 'k2' });
   insert(db, 'question', { question_id: 1, body_id: body, state: 'answered', answered_by: 'owner', ...scoped });
@@ -757,6 +757,9 @@ section('a launch holds a secret and a reserve time only when reserved, and an e
   refused(/FOREIGN KEY constraint failed/, attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc', body_id: 99 })), '...and one whose body is missing');
   eq(attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc' })), '', '...while one with its body is accepted');
   eq(attempt(db, [`UPDATE entry SET keys_json = '{"category":"bug"}' WHERE entry_id = 1`]), '', 'entry: keys_json is accepted');
+  const noParts = { clause_body_id: null, defect_path: null, defect_line: null, defect_why_body_id: null, built_body_id: null, content_key: 'k3' };
+  eq(attempt(db, copyStep(db, 'amendment', 'amendment_id = 2', noParts)), '', 'amendment: a row with its section text and no clause, defect or built text is accepted');
+  refused(/NOT NULL constraint failed: amendment.body_id/, attempt(db, copyStep(db, 'amendment', 'amendment_id = 2', { ...noParts, body_id: null })), '...and one with no body_id is refused');
   db.close();
 }
 
