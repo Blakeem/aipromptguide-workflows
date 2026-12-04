@@ -2217,7 +2217,6 @@ const ledgerPair = (table) => ({
   section: SECTIONS.pair, label: `${table}_run_insert`,
   sql: `SELECT count(*) AS n FROM ${table} t WHERE (t.unit_id IS NOT NULL AND ${ENDS.unit('t.unit_id').run} <> t.run_id) OR ${notMember('t.unit_id', 't.block_id')}`,
 });
-const scopeOf = (columns, otherwise) => `CASE ${columns.map(([column, scope]) => `WHEN ${column} IS NOT NULL THEN '${scope}'`).join(' ')} ELSE '${otherwise}' END`;
 // The mode of a block is the mode of the newest plan revision that holds it.
 const BLOCK_MODE = `(SELECT br.mode FROM block_revision br JOIN plan_revision v ON v.plan_revision_id = br.plan_revision_id
   WHERE br.block_id = b.block_id ORDER BY v.rev DESC LIMIT 1)`;
@@ -2228,7 +2227,7 @@ function linkRules([table, column, farKind, ownKind, ownColumn, where = null]) {
   const far = ENDS[farKind](`t.${column}`);
   const from = `FROM ${table} t${where ? ` WHERE ${where}` : ''}`;
   const rule = (scope, left, right) => ({
-    section: SECTIONS.link, label: `${table}.${column}: ${scope}`,
+    section: SECTIONS.link, label: `${table}.${column}: ${scope}`, link: `${table}.${column}`, scope,
     sql: `SELECT count(*) FILTER (WHERE t.${column} IS NOT NULL) AS filled, count(*) FILTER (WHERE ${left} <> ${right}) AS n ${from}`,
   });
   return [rule('projects', own.project, far.project), ...(own.run && far.run ? [rule('runs', own.run, far.run)] : [])];
@@ -2238,7 +2237,8 @@ function linkRules([table, column, farKind, ownKind, ownColumn, where = null]) {
  * The rules the import report counts, each as { section, label, sql }, in the order the report prints them: per pair
  * trigger of tools/store-schema.sql the rows that break its condition, per rule over the columns of one row or of joined
  * rows that may become a CHECK or a trigger the rows that break it, and per link of UNCHECKED_LINKS the rows whose two
- * ends lie in two projects or runs. A query returns one row with the count `n`, and a link's query also the count
+ * ends lie in two projects or runs. A link rule also holds its `link`, `<table>.<column>`, and its `scope`, `projects` or
+ * `runs`, which `store-admin check` prints. A query returns one row with the count `n`, and a link's query also the count
  * `filled` of rows that fill the link. A query whose rows hold a `label` prints one line per row under that label.
  */
 export const REPORT_RULES = Object.freeze([
@@ -2248,11 +2248,11 @@ export const REPORT_RULES = Object.freeze([
       <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = t.plan_revision_id)`,
   },
   { section: SECTIONS.pair, label: 'plan_writer_insert', sql: `SELECT count(*) AS n FROM plan t WHERE ${notMember('t.writer_unit_id', 't.writer_block_id')}` },
+  // The block half alone, since a move of an entry breaks the entry half of a stored row, which the update trigger allows.
   {
     section: SECTIONS.pair, label: 'revision_entry_plan_insert',
-    sql: `SELECT count(*) AS n FROM revision_entry t WHERE (SELECT e.plan_id FROM entry_revision er JOIN entry e ON e.entry_id = er.entry_id
-        WHERE er.entry_revision_id = t.entry_revision_id) <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = t.plan_revision_id)
-      OR (SELECT plan_id FROM block WHERE block_id = t.block_id) <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = t.plan_revision_id)`,
+    sql: `SELECT count(*) AS n FROM revision_entry t
+      WHERE (SELECT plan_id FROM block WHERE block_id = t.block_id) <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = t.plan_revision_id)`,
   },
   // Only a row after the first of its entry counts, the row the trigger refuses, so two rows of one entry count once.
   {
@@ -2304,24 +2304,7 @@ export const REPORT_RULES = Object.freeze([
       AND EXISTS (SELECT 1 FROM entry e WHERE e.block_id = b.block_id AND e.status IN ('open', 'needs-attention'))`,
   },
   { section: SECTIONS.rule, label: 'dismissal: kind later and a set later_case disagree', sql: "SELECT count(*) AS n FROM dismissal WHERE (kind = 'later') <> (later_case IS NOT NULL)" },
-  {
-    section: SECTIONS.rule, label: 'question: state answered and a set answer_body_id disagree',
-    sql: "SELECT count(*) AS n FROM question WHERE (state = 'answered') <> (answer_body_id IS NOT NULL)",
-  },
-  {
-    section: SECTIONS.rule, label: 'agent_call: scope_case other than its most specific set column',
-    sql: `SELECT count(*) AS n FROM agent_call WHERE scope_case <> ${scopeOf([['round_id', 'round'], ['unit_id', 'unit']], 'launch')}`,
-  },
-  {
-    section: SECTIONS.rule, label: 'document: scope_case other than its most specific set column',
-    sql: `SELECT count(*) AS n FROM document WHERE scope_case
-      <> ${scopeOf([['round_id', 'round'], ['unit_id', 'unit'], ['launch_id', 'launch'], ['run_id', 'run']], 'project')}`,
-  },
-  {
-    section: SECTIONS.rule, label: 'document_body: a null redacted_at and a set sha256 disagree',
-    sql: 'SELECT count(*) AS n FROM document_body WHERE (redacted_at IS NULL) <> (sha256 IS NOT NULL)',
-  },
-  // The entry half of the pair line revision_entry_plan_insert, counted alone to show which half a moved entry breaks.
+  // The entry half of the trigger revision_entry_plan_insert, which a moved entry breaks and the pair line leaves out.
   {
     section: SECTIONS.rule, label: 'revision_entry: entry of another plan',
     sql: `SELECT count(*) AS n FROM revision_entry re JOIN entry_revision er ON er.entry_revision_id = re.entry_revision_id

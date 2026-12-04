@@ -233,6 +233,78 @@ section('check reports a covered column that differs from its newest event, newe
   ok(admin.checkStore(unnamed.root).includes('history: the covered field project.no_such_column names no column of the store'), 'a covered field that names no column is reported');
 }
 
+section('check reports each pair a trigger keeps and each link between two projects or two runs that the rows break');
+{
+  const pairOrLink = (lines) => lines.filter((line) => /^(pair|link): /.test(line)).join(' | ');
+  // A second project with a plan, a block, a run, a launch and a launch document, for rows of project 1 to point at.
+  const otherProject = (db) => db.exec(`
+    INSERT INTO project(project_id, key, name, settings_json, created_at) VALUES (2, 'other', 'Other', '{}', ${T});
+    INSERT INTO plan(plan_id, project_id, name, kind, state, writer_case, created_at) VALUES (2, 2, 'plan-2', 'authored', 'draft', 'none', ${T});
+    INSERT INTO block(block_id, plan_id, key, status, created_at) VALUES (2, 2, 'b2', 'todo', ${T});
+    INSERT INTO run(run_id, project_id, key, run_id_arg, created_at) VALUES (2, 2, 'run-2', 'run-2', ${T});
+    INSERT INTO launch(launch_id, run_id, n, reserve_case, created_at) VALUES (2, 2, 1, 'imported', ${T});
+    INSERT INTO document_body(body_id, sha256, bytes, text, created_at) VALUES (99, 'dd', 0, '', ${T});
+    INSERT INTO document(document_id, project_id, launch_id, part, kind, seq, format, body_id, is_current, scope_case, created_at)
+      VALUES (2, 2, 2, '', 'digest', 1, 'md', 99, 1, 'launch', ${T});`);
+
+  const clean = seededRoot();
+  raw(clean.storePath, otherProject);
+  eq(pairOrLink(admin.checkStore(clean.root)), '', 'a store whose links no row fills across projects or runs has no pair or link line');
+
+  const pair = seededRoot();
+  raw(pair.storePath, (db) => {
+    otherProject(db);
+    const trigger = db.prepare("SELECT sql FROM sqlite_schema WHERE type = 'trigger' AND name = 'unit_block_project_insert'").get().sql;
+    db.exec('DROP TRIGGER unit_block_project_insert; INSERT INTO unit_block(unit_id, block_id) VALUES (1, 2)');
+    db.exec(trigger);
+  });
+  eq(admin.checkStore(pair.root).join(' | '), 'pair: unit_block_project_insert: 1 row breaks the pair', 'a row that breaks the pair of a trigger made again after it gives one pair line');
+
+  const link = seededRoot();
+  raw(link.storePath, (db) => {
+    otherProject(db);
+    db.exec("INSERT INTO launch_input(launch_id, name, document_id) VALUES (1, 'a', 2), (1, 'b', 2)");
+  });
+  eq(admin.checkStore(link.root).join(' | '), 'link: launch_input.document_id: 2 rows tie two projects | link: launch_input.document_id: 2 rows tie two runs',
+    'rows that link two projects and two runs give the projects line and the runs line of their link');
+  const linkRun = cli(['check', '--root', link.root]);
+  eq(linkRun.code, 2, '...and check exits 2');
+
+  const held = seededRoot();
+  raw(held.storePath, (db) => {
+    otherProject(db);
+    db.exec("UPDATE entry SET held_for_block_id = 2, held_case = 'linked' WHERE entry_id = 1");
+  });
+  eq(admin.checkStore(held.root).join(' | '), 'link: entry.held_for_block_id: 1 row ties two projects', 'one row that links two projects gives one line of one row');
+
+  const noPairTable = seededRoot();
+  raw(noPairTable.storePath, (db) => db.exec('DROP TABLE unit_block'));
+  ok(admin.checkStore(noPairTable.root).includes('pair: the check could not run: no such table: unit_block'), 'a pair query that fails gives one line of the pair part');
+  const noLinkTable = seededRoot();
+  raw(noLinkTable.storePath, (db) => db.exec('DROP TABLE launch_input'));
+  ok(admin.checkStore(noLinkTable.root).includes('link: the check could not run: no such table: launch_input'), '...and a link query that fails one line of the link part');
+}
+
+section('load takes the dump of a store whose revision holds an entry that moved to another plan');
+{
+  const { root, storePath } = seededRoot();
+  raw(storePath, (db) => db.exec(`
+    INSERT INTO plan(plan_id, project_id, name, kind, state, writer_case, created_at) VALUES (2, 1, 'plan-2', 'authored', 'draft', 'none', ${T});
+    INSERT INTO block(block_id, plan_id, key, status, created_at) VALUES (2, 2, 'b2', 'todo', ${T});
+    INSERT INTO entry_revision(entry_revision_id, entry_id, n, title, what_body_id, actor, created_at) VALUES (1, 1, 1, 't', 1, 'tool', ${T});
+    INSERT INTO revision_entry(plan_revision_id, entry_revision_id, block_id, position) VALUES (1, 1, 1, 1);
+    UPDATE entry SET plan_id = 2, block_id = 2 WHERE entry_id = 1;
+    INSERT INTO status_event(status_event_id, at, effective_at, subject_table, subject_id, field, old_value, new_value, actor)
+      VALUES (3, ${T + 1}, ${T + 1}, 'entry', 1, 'plan_id', '1', '2', 'tool');`));
+  const dumpFolder = join(tempFolder(), 'dump');
+  admin.dumpStore(root, dumpFolder);
+  const loadRoot = tempFolder();
+  const load = cli(['load', dumpFolder, '--root', loadRoot]);
+  eq(load.code, 0, `load exits 0 (${load.stderr.trim()})`);
+  const loaded = resultOf(() => admin.checkStore(loadRoot));
+  eq(Array.isArray(loaded) ? loaded.join(' | ') : loaded.message, '', '...and the loaded store passes check');
+}
+
 section('backup writes a consistent copy with VACUUM INTO under a name that holds the time, and two backups in one millisecond give two files');
 {
   const { root, storePath } = seededRoot();

@@ -80,7 +80,8 @@ CREATE TABLE import_source(import_source_id INTEGER PRIMARY KEY NOT NULL, path T
 -- Prose
 
 CREATE TABLE document_body(body_id INTEGER PRIMARY KEY NOT NULL, sha256 TEXT UNIQUE, bytes INTEGER NOT NULL,
-  text TEXT NOT NULL, redacted_at INTEGER, created_at INTEGER NOT NULL) STRICT;
+  text TEXT NOT NULL, redacted_at INTEGER, created_at INTEGER NOT NULL,
+  CHECK ((redacted_at IS NULL) = (sha256 IS NOT NULL))) STRICT;
 
 -- Project and plan
 
@@ -144,11 +145,14 @@ WHEN (SELECT e.plan_id FROM entry_revision er JOIN entry e ON e.entry_id = er.en
   OR (SELECT plan_id FROM block WHERE block_id = NEW.block_id)
     <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
 BEGIN SELECT RAISE(ABORT, 'revision_entry: the entry or the block is not in the plan of the revision'); END;
+-- A move changes entry.plan_id while an old plan revision keeps the entry, so an update checks the entry half only
+-- when it changes the entry revision or the plan revision.
 CREATE TRIGGER revision_entry_plan_update BEFORE UPDATE OF plan_revision_id, entry_revision_id, block_id
   ON revision_entry
-WHEN (SELECT e.plan_id FROM entry_revision er JOIN entry e ON e.entry_id = er.entry_id
+WHEN ((NEW.entry_revision_id IS NOT OLD.entry_revision_id OR NEW.plan_revision_id IS NOT OLD.plan_revision_id)
+    AND (SELECT e.plan_id FROM entry_revision er JOIN entry e ON e.entry_id = er.entry_id
       WHERE er.entry_revision_id = NEW.entry_revision_id)
-    <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
+    <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id))
   OR (SELECT plan_id FROM block WHERE block_id = NEW.block_id)
     <> (SELECT plan_id FROM plan_revision WHERE plan_revision_id = NEW.plan_revision_id)
 BEGIN SELECT RAISE(ABORT, 'revision_entry: the entry or the block is not in the plan of the revision'); END;
@@ -300,7 +304,8 @@ CREATE TABLE agent_call(agent_call_id INTEGER PRIMARY KEY NOT NULL, launch_id IN
   created_at INTEGER NOT NULL,
   FOREIGN KEY(launch_id, unit_id) REFERENCES unit(launch_id, unit_id),
   FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
-  CHECK (round_id IS NULL OR unit_id IS NOT NULL), CHECK (scope_case IN ('launch', 'unit', 'round'))) STRICT;
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL),
+  CHECK (scope_case = CASE WHEN round_id IS NOT NULL THEN 'round' WHEN unit_id IS NOT NULL THEN 'unit' ELSE 'launch' END)) STRICT;
 CREATE UNIQUE INDEX agent_call_key ON agent_call(launch_id, ifnull(unit_id, 0), ifnull(round_id, 0), role, part);
 
 CREATE TABLE agent_execution(agent_execution_id INTEGER PRIMARY KEY NOT NULL,
@@ -343,7 +348,9 @@ CREATE TABLE document(document_id INTEGER PRIMARY KEY NOT NULL, project_id INTEG
   FOREIGN KEY(launch_id, unit_id) REFERENCES unit(launch_id, unit_id),
   FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
   CHECK (round_id IS NULL OR unit_id IS NOT NULL), CHECK (unit_id IS NULL OR launch_id IS NOT NULL),
-  CHECK (run_id IS NULL OR launch_id IS NULL)) STRICT;
+  CHECK (run_id IS NULL OR launch_id IS NULL),
+  CHECK (scope_case = CASE WHEN round_id IS NOT NULL THEN 'round' WHEN unit_id IS NOT NULL THEN 'unit'
+    WHEN launch_id IS NOT NULL THEN 'launch' WHEN run_id IS NOT NULL THEN 'run' ELSE 'project' END)) STRICT;
 CREATE UNIQUE INDEX document_key ON document(project_id, ifnull(run_id, 0), ifnull(launch_id, 0), ifnull(unit_id, 0),
   ifnull(round_id, 0), part, kind, seq) WHERE is_current = 1;
 CREATE TRIGGER document_project_insert BEFORE INSERT ON document
@@ -435,7 +442,8 @@ CREATE TABLE question(question_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER N
   created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
   source_ordinal INTEGER,
   FOREIGN KEY(unit_id, round_id) REFERENCES round(unit_id, round_id),
-  CHECK (round_id IS NULL OR unit_id IS NOT NULL), UNIQUE(run_id, content_key)) STRICT;
+  CHECK (round_id IS NULL OR unit_id IS NOT NULL), CHECK ((state = 'answered') = (answer_body_id IS NOT NULL)),
+  UNIQUE(run_id, content_key)) STRICT;
 
 CREATE TRIGGER dismissal_run_insert BEFORE INSERT ON dismissal
 WHEN (NEW.unit_id IS NOT NULL AND (SELECT l.run_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id

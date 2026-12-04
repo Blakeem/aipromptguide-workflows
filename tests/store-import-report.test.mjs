@@ -133,10 +133,6 @@ const BREAKS = {
   'rule: entry: status dropped with a decision other than SKIP': { sql: "UPDATE entry SET status = 'dropped' WHERE entry_id = 1" },
   'rule: block: done fix block with an open or needs-attention entry': { sql: "UPDATE block SET status = 'done' WHERE block_id = 1" },
   'rule: dismissal: kind later and a set later_case disagree': { sql: "UPDATE dismissal SET kind = 'later' WHERE dismissal_id = 1" },
-  'rule: question: state answered and a set answer_body_id disagree': { sql: "UPDATE question SET state = 'answered' WHERE question_id = 1" },
-  'rule: agent_call: scope_case other than its most specific set column': { sql: "UPDATE agent_call SET scope_case = 'unit' WHERE agent_call_id = 1" },
-  'rule: document: scope_case other than its most specific set column': { sql: "UPDATE document SET scope_case = 'launch' WHERE document_id = 1" },
-  'rule: document_body: a null redacted_at and a set sha256 disagree': { sql: 'UPDATE document_body SET redacted_at = 1 WHERE body_id = 1' },
   'rule: revision_entry: entry of another plan': { drop: ['revision_entry_plan_update'], sql: 'UPDATE revision_entry SET entry_revision_id = 2 WHERE plan_revision_id = 1' },
   'rule: entry: moved from another file': { sql: "UPDATE entry SET key = 'other-1' WHERE entry_id = 1" },
   'link: unit_entry.entry_id: projects': { sql: 'UPDATE unit_entry SET entry_id = 2, entry_revision_id = 2 WHERE unit_id = 1' },
@@ -236,6 +232,9 @@ section('each query counts 0 over clean rows and 1 over one breaking row');
   const sameProject = linesAfter(db, { sql: 'UPDATE launch_input SET document_id = 3 WHERE launch_id = 1' });
   eq(`${valueAt(sameProject, 'link: launch_input.document_id: projects')} ${valueAt(sameProject, 'link: launch_input.document_id: runs')}`, '0 1',
     'a link to a document of another run of the same project counts under runs and not under projects');
+  const entryHalf = linesAfter(db, BREAKS['rule: revision_entry: entry of another plan']);
+  eq(`${valueAt(entryHalf, 'pair: revision_entry_plan_insert')} | ${valueAt(entryHalf, 'rule: revision_entry: entry of another plan')}`, '0 left out, 0 in the store | 1',
+    'a row whose entry is of another plan counts under the entry rule and not under the pair line, which counts the block half alone');
   const withUnit = linesAfter(db, { drop: ['dismissal_run_update'], sql: 'UPDATE dismissal SET unit_id = 1, block_id = 2 WHERE dismissal_id = 1' });
   eq(`${valueAt(withUnit, 'link: dismissal.block_id: projects')} | ${valueAt(withUnit, 'pair: dismissal_run_insert')}`, '0 | 0 left out, 1 in the store',
     'a ledger row with a unit has its block counted under its pair trigger and not under the link');
@@ -263,9 +262,9 @@ section('a query that fails prints one line that names its rule and the error, a
 {
   const db = cleanStore();
   const clean = importer.ruleReport(db, {});
-  const lines = linesAfter(db, { sql: 'ALTER TABLE unit_block RENAME TO unit_block_gone; ALTER TABLE document_body RENAME COLUMN redacted_at TO redacted_gone' }, { unit_block_project_insert: 2 });
+  const lines = linesAfter(db, { sql: 'ALTER TABLE unit_block RENAME TO unit_block_gone; ALTER TABLE dismissal RENAME COLUMN later_case TO later_gone' }, { unit_block_project_insert: 2 });
   eq(valueAt(lines, 'pair: unit_block_project_insert'), '2 left out, query failed: no such table: unit_block', 'a pair line keeps its left out count and names the error');
-  eq(valueAt(lines, 'rule: document_body: a null redacted_at and a set sha256 disagree'), 'query failed: no such column: redacted_at', 'a rule line names the error');
+  eq(valueAt(lines, 'rule: dismissal: kind later and a set later_case disagree'), 'query failed: no such column: later_case', 'a rule line names the error');
   eq(lines.length, clean.length, '...and every other rule still prints one line');
   eq(valueAt(lines, 'rule: entry: severity nit or critical'), '0', '...with its count');
   db.close();
@@ -295,7 +294,6 @@ section('import prints the pair, rule and link sections over the store it filled
   for (const line of [
     'rule: entry: decision SKIP with a status other than dropped, fixed or stale: 1',
     'rule: entry: severity on a set kind other than defect: 0',
-    'rule: question: state answered and a set answer_body_id disagree: 0',
     'rule: entry: rows of status open and decision ACTIONABLE: 1', 'rule: entry: rows of status open and decision SKIP: 1',
     'link: entry_link.to_entry_id: projects: empty',
     'pair: unit_block_project_insert: 0 left out, 0 in the store',

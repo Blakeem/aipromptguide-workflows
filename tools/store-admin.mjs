@@ -35,7 +35,7 @@ import {
 import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs imports this module back, so no top-level line here reads its bindings apart from the entry call,
 // which runs only after store-import.mjs has loaded.
-import { importStore, importReport } from './store-import.mjs';
+import { importStore, importReport, REPORT_RULES } from './store-import.mjs';
 
 export const STORE_FILE = 'aipg-store.db';
 export const BACKUP_FOLDER = 'store-backups';
@@ -53,7 +53,9 @@ const RUNTIME_VERBS = Object.freeze(['ingest', 'import']);
 
 export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
-  check --root <root>                   print one line per problem, and exit 0 only when there is none
+  check --root <root>                   print one line per problem, and exit 0 only when there is none. A row that
+                                        breaks a pair a trigger keeps, and a row whose link ties two projects or
+                                        two runs, is a problem
   backup --root <root> [--daily]        copy the store into <root>/${BACKUP_FOLDER}/. With --daily, only when the
                                         newest daily backup is older than 24 hours, then keep the ${DAILY_KEEP} newest and
                                         move each empty backup file older than 24 hours, which a backup that never
@@ -207,6 +209,24 @@ function historyProblems(db) {
   return problems;
 }
 
+const rowsText = (n, one, many) => (n === 1 ? `1 row ${one}` : `${n} rows ${many}`);
+
+/**
+ * One line from `lineOf(rule, n)` per query of REPORT_RULES in `section` whose count `n` of stored rows is above 0. A
+ * trigger checks only the row it writes, so a later change of a row it read can break a pair, and no trigger guards a link.
+ */
+function ruleProblems(db, section, lineOf) {
+  const problems = [];
+  for (const rule of REPORT_RULES.filter((held) => held.section === section)) {
+    const { n } = db.prepare(rule.sql).get();
+    if (n > 0) problems.push(lineOf(rule, n));
+  }
+  return problems;
+}
+
+const pairLine = (rule, n) => `pair: ${rule.label}: ${rowsText(n, 'breaks', 'break')} the pair`;
+const linkLine = (rule, n) => `link: ${rule.link}: ${rowsText(n, 'ties', 'tie')} two ${rule.scope}`;
+
 /**
  * The problems one part of check finds, or one problem line when a damaged store makes that part throw. Exported so
  * a test reaches its busy rethrow, which the busy store's open stops before any part runs.
@@ -236,6 +256,8 @@ export function checkStore(root, { schema = STORE_SCHEMA } = {}) {
       ...checkPart('foreign key', () => foreignKeyProblems(db)),
       ...checkPart('schema', () => schemaProblems(db, schema)),
       ...checkPart('history', () => historyProblems(db)),
+      ...checkPart('pair', () => ruleProblems(db, 'pair', pairLine)),
+      ...checkPart('link', () => ruleProblems(db, 'link', linkLine)),
     ];
   } finally {
     db.close();
@@ -545,7 +567,8 @@ function insertTableRows(db, folder, table, expectedCount) {
 /**
  * Fires each pair trigger of the schema once on the loaded rows, since an insert trigger that reads a table load has
  * not filled yet is silent. Each `<name>_update` trigger with an `<name>_insert` twin repeats the twin's check, so an
- * UPDATE that sets each column the update trigger names to itself runs that check on every row.
+ * UPDATE that sets each column the update trigger names to itself runs that check on every row. revision_entry_plan_update
+ * checks its entry half only on a changed value, so a row whose entry moved to another plan loads.
  */
 function checkTriggerPairs(db, folder) {
   const triggers = db.prepare("SELECT name, tbl_name AS tableName, sql FROM sqlite_schema WHERE type = 'trigger'").all();

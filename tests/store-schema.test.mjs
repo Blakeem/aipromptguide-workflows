@@ -208,7 +208,7 @@ function seed(db) {
   insert(db, 'agent_execution', { agent_execution_id: 2, runtime_agent_id: 'agent-a', usage_source: 'transcript', input_tokens: 10, ...execution });
   const document = { part: '', seq: 1, format: 'md', body_id: body, is_current: 1, ...base };
   insert(db, 'document', { document_id: 1, project_id: 1, launch_id: 1, unit_id: 1, round_id: 1, kind: 'review', scope_case: 'round', ...document });
-  insert(db, 'document', { document_id: 2, project_id: 1, kind: 'digest', scope_case: 'launch', ...document });
+  insert(db, 'document', { document_id: 2, project_id: 1, kind: 'digest', scope_case: 'project', ...document });
   insert(db, 'document', { document_id: 3, project_id: 1, run_id: 1, kind: 'ledger', scope_case: 'run', ...document });
   insert(db, 'launch_input', { launch_id: 1, name: 'brief', document_id: 1 });
   const scoped = { run_id: 1, unit_id: 1, round_id: 1, block_id: 1, content_key: 'k1', ...base };
@@ -217,7 +217,7 @@ function seed(db) {
   const amendment = { body_id: body, clause_body_id: body, defect_path: 'tools/x.mjs', defect_why_body_id: body, built_body_id: body };
   insert(db, 'amendment', { amendment_id: 1, round_case: 'linked', ...amendment, ...scoped });
   insert(db, 'amendment', { amendment_id: 2, round_case: 'none', ...amendment, ...scoped, round_id: null, content_key: 'k2' });
-  insert(db, 'question', { question_id: 1, body_id: body, state: 'answered', answered_by: 'owner', ...scoped });
+  insert(db, 'question', { question_id: 1, body_id: body, state: 'open', ...scoped });
   insert(db, 'status_edit', { status_edit_id: 1, launch_id: 1, workflow_run_id: 1, ordinal: 1, subject_table: 'entry', subject_id: 1, field: 'status', value: 'fixed', ...base });
   insert(db, 'status_event', { status_event_id: 1, at: T, effective_at: T, subject_table: 'entry', subject_id: 1, field: 'status', old_value: 'open', new_value: 'fixed', actor: 'engine' });
   insert(db, 'commit_link', { commit_link_id: 1, unit_id: 1, sha: 'abc123', kind: 'block-commit', ...base });
@@ -496,8 +496,8 @@ section('each domain column refuses a value outside its domain');
     const message = table === 'status_event'
       ? attempt(db, copyStep(db, 'status_event', 'status_event_id = 1', { actor: 'not-a-value' }))
       : attempt(db, [`UPDATE ${table} SET ${column} = 'not-a-value'${where ? ` WHERE ${where}` : ''}`]);
-    // agent_call takes three of the scope_case values, by a CHECK that refuses before the foreign key does.
-    const refusal = table === 'agent_call' ? /CHECK constraint failed: scope_case IN/ : /FOREIGN KEY constraint failed/;
+    // A scope_case must name the most specific set column, by a CHECK that refuses before the foreign key does.
+    const refusal = column === 'scope_case' ? /CHECK constraint failed: scope_case = CASE/ : /FOREIGN KEY constraint failed/;
     ok(refusal.test(message), `${table}.${column} refuses a value outside ${domain} (${message || 'accepted'})`);
   }
   db.close();
@@ -582,6 +582,13 @@ section('each pair of columns that the schema ties together is kept in agreement
   refused(revisionEntryPair, attempt(db, ['UPDATE revision_entry SET entry_revision_id = 2']), '...an update of the entry revision too');
   refused(revisionEntryPair, attempt(db, ['UPDATE revision_entry SET block_id = 3']), '...and an update of the block too');
   eq(attempt(db, ['DELETE FROM revision_entry'], ['INSERT INTO revision_entry VALUES (1, 3, 2, 1)']), '', '...while an entry and a block of the revision\'s plan are accepted');
+  const moved = ['UPDATE entry SET plan_id = 2, block_id = 3 WHERE entry_id = 1'];
+  eq(attempt(db, moved, ['UPDATE revision_entry SET block_id = block_id']), '', 'revision_entry: an update that keeps the row of an entry that moved to another plan is accepted');
+  refused(revisionEntryPair, attempt(db, moved, ['UPDATE revision_entry SET entry_revision_id = 3']), '...while an update of its entry revision checks the entry half');
+  refused(revisionEntryPair, attempt(db, moved, ['UPDATE revision_entry SET block_id = 3']), '...and an update of its block checks the block half');
+  refused(revisionEntryPair, attempt(db, moved, copyStep(db, 'plan_revision', 'plan_revision_id = 1', { rev: 2 }),
+    ['UPDATE revision_entry SET plan_revision_id = (SELECT max(plan_revision_id) FROM plan_revision)']),
+    '...and an update of its plan revision, to another revision of its first plan, checks the entry half');
 
   const onceRule = /revision_entry: the revision already holds another revision of this entry/;
   const secondEntry = [
@@ -636,8 +643,8 @@ section('each pair of columns that the schema ties together is kept in agreement
   refused(CHECK, attempt(db, copyStep(db, 'document', 'document_id = 1', { seq: 2, unit_id: null })), '...and one with a round and no unit');
   refused(documentPair, attempt(db, copyStep(db, 'document', 'document_id = 1', { seq: 2, project_id: 2 })), '...and one whose launch belongs to another project');
   refused(documentPair, attempt(db, ['UPDATE document SET project_id = 2 WHERE document_id = 1']), '...an update of the project too');
-  refused(documentPair, attempt(db, ['UPDATE document SET launch_id = 3 WHERE document_id = 2']), '...and an update to a launch of another project too');
-  eq(attempt(db, ['UPDATE document SET launch_id = 1 WHERE document_id = 2']), '', '...while a launch of its own project is accepted');
+  refused(documentPair, attempt(db, ["UPDATE document SET launch_id = 3, scope_case = 'launch' WHERE document_id = 2"]), '...and an update to a launch of another project too');
+  eq(attempt(db, ["UPDATE document SET launch_id = 1, scope_case = 'launch' WHERE document_id = 2"]), '', '...while a launch of its own project is accepted');
   refused(/CHECK constraint failed: run_id IS NULL OR launch_id IS NULL/, attempt(db, copyStep(db, 'document', 'document_id = 1', { seq: 2, run_id: 1 })), '...and a document with a run and a launch is refused');
   eq(attempt(db, copyStep(db, 'document', 'document_id = 3', { seq: 2 })), '', '...while a document with a run and no launch is accepted');
   const documentRunPair = /document: the run belongs to another project/;
@@ -669,7 +676,8 @@ section('each pair of columns that the schema ties together is kept in agreement
     ['block_revision', ["INSERT INTO block_revision(block_id, plan_revision_id, position, title, mode, gate, body_id) VALUES (99, 1, 2, 'X', 'fix', 'green', 1)"], ['UPDATE block_revision SET plan_revision_id = 99']],
     ['revision_entry', ['INSERT INTO revision_entry VALUES (1, 99, 1, 2)'], ['UPDATE revision_entry SET block_id = 99']],
     ['agent_execution', copyStep(db, 'agent_execution', 'agent_execution_id = 1', { agent_call_id: 99, progress_index: 9 }), ['UPDATE agent_execution SET workflow_run_id = 99']],
-    ['document', copyStep(db, 'document', 'document_id = 1', { seq: 2, launch_id: 99, unit_id: null, round_id: null }), ['UPDATE document SET launch_id = 99 WHERE document_id = 2']],
+    ['document', copyStep(db, 'document', 'document_id = 1', { seq: 2, launch_id: 99, unit_id: null, round_id: null, scope_case: 'launch' }),
+      ["UPDATE document SET launch_id = 99, scope_case = 'launch' WHERE document_id = 2"]],
     ['document run', copyStep(db, 'document', 'document_id = 3', { seq: 2, run_id: 99 }), ['UPDATE document SET run_id = 99 WHERE document_id = 3']],
     ['plan', copyStep(db, 'plan', 'plan_id = 2', { name: 'plan-w', writer_unit_id: 99, writer_block_id: 1, writer_case: 'linked' }), ["UPDATE plan SET writer_unit_id = 1, writer_block_id = 99, writer_case = 'linked' WHERE plan_id = 2"]],
     ['launch_plan', ['INSERT INTO launch_plan(launch_id, plan_id, read_revision_id) VALUES (99, 1, 1)'], ['UPDATE launch_plan SET launch_id = 99']],
@@ -748,11 +756,6 @@ section('a launch holds a secret and a reserve time only when reserved, and an e
   eq(attempt(db, ["UPDATE agent_execution SET turns = 3, speed = 'fast', service_tier = 'standard' WHERE agent_execution_id = 1"]), '',
     '...while turns, speed and service tier stay open to one with none');
 
-  refused(/CHECK constraint failed: scope_case IN/, attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 2', { role: 'r', scope_case: 'run' })), 'agent_call: a call of scope run is refused');
-  refused(/CHECK constraint failed: scope_case IN/, attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 2', { role: 'r', scope_case: 'project' })), '...and one of scope project');
-  eq(attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 2', { role: 'r', scope_case: 'launch' })), '', '...while one of scope launch is accepted');
-  eq(attempt(db, copyStep(db, 'document', 'document_id = 2', { seq: 2, scope_case: 'project' })), '', 'document: a document of scope project is accepted');
-
   refused(/NOT NULL constraint failed: import_source.body_id/, attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc', body_id: null })), 'import_source: a source with no body is refused');
   refused(/FOREIGN KEY constraint failed/, attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc', body_id: 99 })), '...and one whose body is missing');
   eq(attempt(db, copyStep(db, 'import_source', 'import_source_id = 1', { sha256: 'cc' })), '', '...while one with its body is accepted');
@@ -760,6 +763,55 @@ section('a launch holds a secret and a reserve time only when reserved, and an e
   const noParts = { clause_body_id: null, defect_path: null, defect_line: null, defect_why_body_id: null, built_body_id: null, content_key: 'k3' };
   eq(attempt(db, copyStep(db, 'amendment', 'amendment_id = 2', noParts)), '', 'amendment: a row with its section text and no clause, defect or built text is accepted');
   refused(/NOT NULL constraint failed: amendment.body_id/, attempt(db, copyStep(db, 'amendment', 'amendment_id = 2', { ...noParts, body_id: null })), '...and one with no body_id is refused');
+  db.close();
+}
+
+section('a question holds an answer only when answered, a call and a document take the scope of their most specific set column, and a body holds a hash only when not redacted');
+{
+  const db = open(newStorePath());
+  store.withWrite(db, seed);
+  const refused = (pattern, message, what) => ok(pattern.test(message), `${what} (${message || 'accepted'})`);
+  const bodyId = db.prepare('SELECT min(body_id) AS id FROM document_body').get().id;
+
+  const answerRule = /CHECK constraint failed: \(state = 'answered'\) = \(answer_body_id IS NOT NULL\)/;
+  const question = (overrides) => attempt(db, copyStep(db, 'question', 'question_id = 1', { content_key: 'k9', ...overrides }));
+  refused(answerRule, question({ state: 'answered' }), 'question: an answered question with no answer_body_id is refused');
+  refused(answerRule, question({ answer_body_id: bodyId }), '...and an open one with an answer_body_id');
+  refused(answerRule, question({ state: 'moot', answer_body_id: bodyId }), '...and a moot one with an answer_body_id');
+  eq(question({ state: 'answered', answer_body_id: bodyId }), '', '...while an answered one with an answer_body_id is accepted');
+  eq(question({}), '', '...and an open one with none');
+  eq(question({ state: 'moot' }), '', '...and a moot one with none');
+
+  const scopeRule = /CHECK constraint failed: scope_case = CASE/;
+  const call = (overrides) => attempt(db, copyStep(db, 'agent_call', 'agent_call_id = 1', { role: 'r', ...overrides }));
+  refused(scopeRule, call({ scope_case: 'unit' }), 'agent_call: a call with a round and scope unit is refused');
+  refused(scopeRule, call({ round_id: null }), '...and one with a unit, no round and scope round');
+  refused(scopeRule, call({ round_id: null, scope_case: 'launch' }), '...and one with a unit, no round and scope launch');
+  refused(scopeRule, call({ unit_id: null, round_id: null }), '...and one with no unit and scope round');
+  refused(scopeRule, call({ unit_id: null, round_id: null, scope_case: 'run' }), '...and one with no unit and scope run');
+  refused(scopeRule, call({ unit_id: null, round_id: null, scope_case: 'project' }), '...and one with no unit and scope project');
+  eq(call({}), '', '...while one with a round and scope round is accepted');
+  eq(call({ round_id: null, scope_case: 'unit' }), '', '...and one with a unit, no round and scope unit');
+  eq(call({ unit_id: null, round_id: null, scope_case: 'launch' }), '', '...and one with no unit and scope launch');
+
+  const doc = (where, overrides) => attempt(db, copyStep(db, 'document', where, { seq: 2, ...overrides }));
+  refused(scopeRule, doc('document_id = 1', { scope_case: 'unit' }), 'document: a document with a round and scope unit is refused');
+  refused(scopeRule, doc('document_id = 1', { round_id: null }), '...and one with a unit, no round and scope round');
+  refused(scopeRule, doc('document_id = 1', { round_id: null, unit_id: null, scope_case: 'unit' }), '...and one with a launch, no unit and scope unit');
+  refused(scopeRule, doc('document_id = 3', { scope_case: 'project' }), '...and one with a run and scope project');
+  refused(scopeRule, doc('document_id = 2', { scope_case: 'run' }), '...and one with no run or launch and scope run');
+  eq(doc('document_id = 1', {}), '', '...while one with a round and scope round is accepted');
+  eq(doc('document_id = 1', { round_id: null, scope_case: 'unit' }), '', '...and one with a unit, no round and scope unit');
+  eq(doc('document_id = 1', { round_id: null, unit_id: null, scope_case: 'launch' }), '', '...and one with a launch, no unit and scope launch');
+  eq(doc('document_id = 3', {}), '', '...and one with a run and scope run');
+  eq(doc('document_id = 2', {}), '', '...and one with no run or launch and scope project');
+
+  const hashRule = /CHECK constraint failed: \(redacted_at IS NULL\) = \(sha256 IS NOT NULL\)/;
+  const body = (overrides) => attempt(db, copyStep(db, 'document_body', `body_id = ${bodyId}`, { sha256: 'cc', ...overrides }));
+  refused(hashRule, body({ redacted_at: T }), 'document_body: a body with a sha256 and a redacted_at is refused');
+  refused(hashRule, body({ sha256: null }), '...and one with neither');
+  eq(body({}), '', '...while one with a sha256 and no redacted_at is accepted');
+  eq(body({ sha256: null, redacted_at: T }), '', '...and a redacted one with no sha256');
   db.close();
 }
 
