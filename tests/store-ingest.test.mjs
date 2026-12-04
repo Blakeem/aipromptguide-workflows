@@ -349,6 +349,36 @@ section('the rows of a new develop run: run, launch, workflow run, documents, un
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
+section('heldPlanOf finds a plan by its path with case folded where case folds, so a develop record that spells the plan path in another case links its unit');
+{
+  const OTHER_REPO = 'E:/repos/other';
+  const SPELLED = 'Plans/P/Plan.md';
+  const spelledPlans = DEV_PLANS.map((row) => ({ ...row, planPath: row.planPath && SPELLED, blocks: row.blocks?.map((b) => ({ ...b, planPath: SPELLED })) }));
+  const s = setup({ [REPO]: {}, [OTHER_REPO]: {} });
+  seedPlan(s);
+  writeDevRun(s, 'wf_dev', { args: { plans: spelledPlans } });
+  writeDevRun(s, 'wf_other', { args: { runId: 'run-o', target: { repo: OTHER_REPO }, plans: spelledPlans, launchDir: `${s.root}/runs/run-o/launch-1` } });
+  eq(countsText(ingest(s)), 'written 2', 'both develop runs are written');
+  eq(rows(s.storePath, "SELECT b.key FROM unit_block ub JOIN unit u USING (unit_id) JOIN launch l USING (launch_id) JOIN run r USING (run_id) JOIN block b USING (block_id) WHERE r.key = 'run-a' ORDER BY b.key").map((r) => r.key).join(','),
+    FOLDS ? 'b1,b2' : '', `the pass whose record spells the plan path in another case ${FOLDS ? 'gets both unit_block rows' : 'gets none'} on ${process.platform}`);
+  eq(countOf(s.storePath, "unit_block ub JOIN unit u USING (unit_id) JOIN launch l USING (launch_id) JOIN run r USING (run_id) WHERE r.key = 'run-o'"), 0,
+    '...and a run of another project that names the same path gets none');
+  eq(checkText(s.root), '', '...and the store passes check');
+
+  const exact = `${s.root}/${PLAN_PATH}`;
+  raw(s.storePath, (d) => d.prepare("INSERT INTO plan(plan_id, project_id, name, kind, state, working_path, writer_case, created_at) VALUES (2, 1, 'plans/p/upper', 'authored', 'draft', ?, 'none', ?)").run(exact.toUpperCase(), T));
+  const db = storeDb.openStore(s.storePath, { readOnly: true });
+  try {
+    const held = (planPath) => json(admin.heldPlanOf?.(db, planPath));
+    eq(held(exact), json({ plan_id: 1, project_id: 1 }), 'heldPlanOf gives the plan whose working_path is the path');
+    eq(held(exact.toUpperCase()), json({ plan_id: 2, project_id: 1 }), '...and the exact text wins over a path that folds equal');
+    eq(held(`${s.root}/${SPELLED}`), json(null), '...and a third spelling that two plans fold equal to gives none');
+    eq(held(null), json(null), '...and a path that is no text gives none');
+  } finally {
+    db.close();
+  }
+}
+
 section('the project row: its name from projectName and its settings from projects.json, or {} for a key from the map that file lacks');
 {
   const s = setup();
@@ -439,10 +469,10 @@ section('the map file: a missing default is empty, and a named missing file, no 
   const bad = cli(['ingest', '--root', s.root, '--config-dir', s.config, '--map', badFile]);
   eq(bad.code, 1, 'a map that is no JSON is refused');
   ok(/^store-admin: The import map .*bad\.json is no JSON: /.test(bad.stderr) && bad.stderr.trim().split('\n').length === 1, `...with one line (${bad.stderr.trim()})`);
-  for (const [label, value] of [['an array', []], ['an unknown section', { plans: {} }], ['a value that is no text', { runs: { a: 5 } }], ['a section that is no object', { repos: ['x'] }], ['an empty value', { runs: { a: '' } }]]) {
+  for (const [label, value] of [['an array', []], ['an unknown section', { other: {} }], ['a value that is no text', { runs: { a: 5 } }], ['a section that is no object', { repos: ['x'] }], ['an empty value', { runs: { a: '' } }]]) {
     writeFileSync(badFile, json(value));
     const refusal = ingest(s, { mapFile: badFile });
-    ok(/holds another shape\. It must be a JSON object whose "runs" and "repos"/.test(String(refusal?.message)), `a map with ${label} is refused (${refusal?.message})`);
+    ok(/holds another shape\. It must be a JSON object whose "runs", "repos" and "plans"/.test(String(refusal?.message)), `a map with ${label} is refused (${refusal?.message})`);
   }
   eq(countOf(s.storePath, 'run'), 0, '...and a refused map writes nothing');
   writeFileSync(join(s.root, 'projects.json'), '[');

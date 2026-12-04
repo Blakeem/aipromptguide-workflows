@@ -1,6 +1,7 @@
 // tools/store-admin.mjs: the operator's command for the care of the state store <root>/aipg-store.db. It creates the
 // store, checks it, backs it up, restores a backup, dumps the store to JSON Lines and loads a dump into a new store,
-// applies the migrations the store lacks, and ingests the runtime runs of its root that store-runtime.mjs reads.
+// applies the migrations the store lacks, ingests the runtime runs of its root that store-runtime.mjs reads, and runs
+// the import of store-import.mjs.
 //
 //   node tools/store-admin.mjs <verb> ... --root <root>     the verbs and exit codes are in USAGE below
 //   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore } from './store-admin.mjs'
@@ -30,6 +31,9 @@ import {
   callsOfLabels, findRuntimeRuns, isObject, isText, readRuntimeRecord, readRuntimeRun, SCOPES, slashed, USAGE_SOURCES,
 } from './store-runtime.mjs';
 import { foldsCase, trash } from './trash.mjs';
+// store-import.mjs imports this module back, so no top-level line here reads its bindings apart from the entry call,
+// which runs only after store-import.mjs has loaded.
+import { importStore, importReport } from './store-import.mjs';
 
 export const STORE_FILE = 'aipg-store.db';
 export const BACKUP_FOLDER = 'store-backups';
@@ -42,7 +46,8 @@ const BACKUP_NAME_RE = /^aipg-store-(daily|manual|migrate)-(\d{4})(\d{2})(\d{2})
 // Dump writes and load reads a table file in chunks of about this many characters or bytes, so a table is never one
 // string, which Node caps at about 512 MiB.
 const TABLE_CHUNK_SIZE = 1 << 20;
-const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0 });
+const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0 });
+const RUNTIME_VERBS = Object.freeze(['ingest', 'import']);
 
 export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
@@ -63,12 +68,23 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         under <dir>, by default $CLAUDE_CONFIG_DIR or else ~/.claude. A folder that
                                         --config-dir or $CLAUDE_CONFIG_DIR names must exist. --map names the project
                                         map, by default <root>/${IMPORT_MAP_FILE}. The map is the JSON object
-                                        {"runs": {text: project key}, "repos": {text: project key}}. A text of runs
-                                        matches the run key, which is the name of the run's state folder, a text of
-                                        repos matches the repo path, and a text that ends in * matches as a prefix.
-                                        A run the store holds keeps its project. Print one line per run of <root>
-                                        that has a fault or whose project no rule resolves, and the count of each
-                                        state of a run. A record that cannot be read or parsed counts as no root named
+                                        {"runs": {text: project key}, "repos": {text: project key},
+                                        "plans": {text: project key}}. A text of runs matches the run key, which is
+                                        the name of the run's state folder, a text of repos matches the repo path, a
+                                        text of plans matches a plan name, which import reads and ingest does not,
+                                        and a text that ends in * matches as a prefix. A run the store holds keeps
+                                        its project. Print one line per run of <root> that has a fault or whose
+                                        project no rule resolves, and the count of each state of a run. A record
+                                        that cannot be read or parsed counts as no root named
+  import --root <root> [--config-dir <dir>] [--map <file>]
+                                        fill a store that holds no plan, no run and no import_source row: first
+                                        each plan file under <root>/plans/ that holds no fix block and lies outside
+                                        a scratch folder, with the kept copies of its launches, then the runtime
+                                        runs as ingest loads them.
+                                        A plan name is the file's path below <root> without .md, such as
+                                        plans/<run>/plan, and the map's plans section maps it to a project key,
+                                        else the plan takes the one project of the records that name it. Print the
+                                        report of what was read, written and left out
   --help                                print this text
 An operator runs store-admin, and no agent does.
 Every verb but migrate and restore refuses a store whose applied migrations differ from this tool's own. migrate
@@ -90,7 +106,7 @@ export function storeToolVersion(schema = STORE_SCHEMA) {
 }
 
 /** Opens the store under `root` and refuses it when its applied migrations differ from those of `schema`. */
-function openCheckedStore(root, schema, { readOnly = false } = {}) {
+export function openCheckedStore(root, schema, { readOnly = false } = {}) {
   const db = openStore(storePathOf(root), { readOnly });
   try {
     requireSameMigrations(db, schema.migrations);
@@ -634,12 +650,12 @@ export const INGEST_STATES = Object.freeze({
   noRecord: 'no record', noRoot: 'no root named', otherRoot: 'other root', fault: 'fault', noProject: 'no project',
   written: 'written', unchanged: 'unchanged', updated: 'updated', faultRecorded: 'fault recorded',
 });
-const MAP_SECTIONS = ['runs', 'repos'];
+const MAP_SECTIONS = ['runs', 'repos', 'plans'];
 const MAP_PREFIX_MARK = '*';
 const LAUNCH_FOLDER_RE = /\/launch-(\d+)$/;
 const RECORD_KIND = 'run-record';
 const JOURNAL_KIND = 'journal';
-const FOLDS_CASE = foldsCase(process.platform);
+export const FOLDS_CASE = foldsCase(process.platform);
 // The columns an update keeps where a later read gives null, such as the start of a cached execution whose transcript
 // is gone.
 const KEPT_EXECUTION_COLUMNS = [
@@ -654,28 +670,41 @@ const TRANSCRIPT_COLUMNS = [
   'turns', 'partial_messages',
 ];
 
-const folded = (text) => (FOLDS_CASE ? text.toLowerCase() : text);
-const lastSegment = (text) => text.slice(text.lastIndexOf('/') + 1);
+export const folded = (text) => (FOLDS_CASE ? text.toLowerCase() : text);
+export const lastSegment = (text) => text.slice(text.lastIndexOf('/') + 1);
 // A key of projects.json as repoKey of tools/project-settings.mjs forms it, so a map value names the same project row.
-const keyForm = (key) => key.replace(/\\/g, '/').replace(/([^/:])\/+$/, '$1');
+export const keyForm = (key) => key.replace(/\\/g, '/').replace(/([^/:])\/+$/, '$1');
 const jsonOrNull = (value) => (value === undefined || value === null ? null : JSON.stringify(value));
 
 /** The host config folder, as tools/plan-edit.mjs finds it for its run records. */
 export const defaultConfigDir = () => process.env.CLAUDE_CONFIG_DIR || path.join(homedir(), '.claude');
 
 /**
- * The project map at `file` as { runs, repos }, each a list of [text, project key]. A missing file is an empty map
- * unless the operator named it.
+ * The host config folder that `configDir`, else $CLAUDE_CONFIG_DIR, names, else the default one. A named folder must
+ * exist, and a missing ~/.claude holds no run.
+ */
+export function hostConfigDir(configDir) {
+  const named = configDir ?? (process.env.CLAUDE_CONFIG_DIR || null);
+  if (named !== null && !isFolder(named)) {
+    const source = configDir === null ? ', which $CLAUDE_CONFIG_DIR names,' : '';
+    throw new StoreError(STORE_ERRORS.missing, `The host config folder ${named}${source} does not exist or is no folder.`);
+  }
+  return named ?? defaultConfigDir();
+}
+
+/**
+ * The project map at `file` as { runs, repos, plans }, each a list of [text, project key]. A missing file is an empty
+ * map unless the operator named it.
  */
 export function readImportMap(file, { named = false } = {}) {
-  const shape = 'It must be a JSON object whose "runs" and "repos" are each an object from a text to a project key.';
+  const shape = 'It must be a JSON object whose "runs", "repos" and "plans" are each an object from a text to a project key.';
   let data = null;
   let text = null;
 
   try {
     text = readFileSync(file, 'utf8');
   } catch (err) {
-    if (err.code === 'ENOENT' && !named) return { runs: [], repos: [] };
+    if (err.code === 'ENOENT' && !named) return { runs: [], repos: [], plans: [] };
     throw new StoreError(STORE_ERRORS.badInput, `The import map ${file} cannot be read: ${err.message}`, { cause: err });
   }
   try {
@@ -687,7 +716,7 @@ export function readImportMap(file, { named = false } = {}) {
     && MAP_SECTIONS.every((key) => data[key] === undefined
       || (isObject(data[key]) && Object.values(data[key]).every(isText)));
   if (!isMap) throw new StoreError(STORE_ERRORS.badInput, `The import map ${file} holds another shape. ${shape}`);
-  return { runs: Object.entries(data.runs ?? {}), repos: Object.entries(data.repos ?? {}) };
+  return { runs: Object.entries(data.runs ?? {}), repos: Object.entries(data.repos ?? {}), plans: Object.entries(data.plans ?? {}) };
 }
 
 /**
@@ -695,7 +724,7 @@ export function readImportMap(file, { named = false } = {}) {
  * trailing slash but a root's. A text that ends in `*` matches as a prefix, its stem is the text without the `*`, and
  * an exact text wins over a prefix text of the same stem.
  */
-function mapMatch(entries, text) {
+export function mapMatch(entries, text) {
   const target = folded(slashed(text));
   let best = null;
 
@@ -737,7 +766,7 @@ export function runProject(runKey, args, projects, map) {
  * The state of a run that ingest skips before it reads the run folder and the store, from the readRuntimeRecord of the
  * run: no record, no root named or another root.
  */
-function skippedState(head, rootPath) {
+export function skippedState(head, rootPath) {
   if (head.record === null && head.faults.length === 0) return INGEST_STATES.noRecord;
   if (head.tie === null) return INGEST_STATES.noRoot;
   if (head.tie.root === null || folded(head.tie.root) !== folded(rootPath)) return INGEST_STATES.otherRoot;
@@ -811,13 +840,27 @@ function writeDocument(db, { projectId, launchId, wfId, now }, kind, format, tex
     .get(projectId, launchId, wfId, kind, format, body.body_id, previousId, SCOPES.launch, now).document_id;
 }
 
+/**
+ * The plan the store holds for `planPath` as { plan_id, project_id }: the one whose working_path equals it once folded
+ * has folded both, the exact text winning when two fold equal, else null. A record may spell a path in any case.
+ */
+export function heldPlanOf(db, planPath) {
+  if (!isText(planPath)) return null;
+  const target = folded(planPath);
+  const matches = db.prepare('SELECT plan_id, project_id, working_path FROM plan WHERE working_path IS NOT NULL').all()
+    .filter((plan) => folded(plan.working_path) === target);
+  const plan = matches.find((match) => match.working_path === planPath) ?? (matches.length === 1 ? matches[0] : null);
+  return plan === null ? null : { plan_id: plan.plan_id, project_id: plan.project_id };
+}
+
 /** The unit of a call in the launch, with a unit_block row for each member block the store holds in the run's project. */
 function unitIdOf(db, { launchId, projectId, now }, call) {
   const unitId = idOf(db, 'unit_id', ['SELECT unit_id FROM unit WHERE launch_id = ? AND key = ?', launchId, call.unitKey],
     ['INSERT INTO unit(launch_id, key, kind, created_at) VALUES (?, ?, ?, ?)', launchId, call.unitKey, call.unitKind, now]);
   for (const block of call.blocks) {
-    const held = db.prepare(`SELECT b.block_id FROM block b JOIN plan p ON p.plan_id = b.plan_id
-      WHERE p.project_id = ? AND p.working_path = ? AND b.key = ?`).get(projectId, block.planPath, block.id);
+    const plan = heldPlanOf(db, block.planPath);
+    const held = plan?.project_id === projectId
+      ? db.prepare('SELECT block_id FROM block WHERE plan_id = ? AND key = ?').get(plan.plan_id, block.id) : undefined;
     if (held) db.prepare('INSERT OR IGNORE INTO unit_block(unit_id, block_id) VALUES (?, ?)').run(unitId, held.block_id);
   }
   return unitId;
@@ -987,8 +1030,6 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
  */
 export function ingestStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
   const rootPath = slashed(path.resolve(root));
-  const envConfigDir = process.env.CLAUDE_CONFIG_DIR || null;
-  const namedConfigDir = configDir ?? envConfigDir;
   const counts = Object.fromEntries(Object.values(INGEST_STATES).map((state) => [state, 0]));
   const lines = [];
   const db = openCheckedStore(root, schema);
@@ -996,11 +1037,7 @@ export function ingestStore(root, { configDir = null, mapFile = null, schema = S
   try {
     const projects = readProjects(path.join(path.resolve(root), PROJECTS_FILE));
     const map = readImportMap(mapFile ?? path.join(path.resolve(root), IMPORT_MAP_FILE), { named: mapFile !== null });
-    if (namedConfigDir !== null && !isFolder(namedConfigDir)) {
-      const source = configDir === null ? ', which $CLAUDE_CONFIG_DIR names,' : '';
-      throw new StoreError(STORE_ERRORS.missing, `The host config folder ${namedConfigDir}${source} does not exist or is no folder.`);
-    }
-    for (const entry of findRuntimeRuns(namedConfigDir ?? defaultConfigDir())) {
+    for (const entry of findRuntimeRuns(hostConfigDir(configDir))) {
       const head = readRuntimeRecord(entry);
       const skipped = skippedState(head, rootPath);
       if (skipped !== null) {
@@ -1057,10 +1094,10 @@ export function parseArgs(argv) {
       const id = rest[++i] ?? '';
       if (!/^[1-9]\d*$/.test(id)) throw new UsageError(`--dead needs a launch id, a whole number above 0, and got ${JSON.stringify(id)}`);
       dead.push(Number(id));
-    } else if (arg === '--config-dir' && verb === 'ingest') {
+    } else if (arg === '--config-dir' && RUNTIME_VERBS.includes(verb)) {
       configDir = rest[++i] ?? null;
       if (!configDir || configDir.startsWith('--')) throw new UsageError('--config-dir needs a folder');
-    } else if (arg === '--map' && verb === 'ingest') {
+    } else if (arg === '--map' && RUNTIME_VERBS.includes(verb)) {
       mapFile = rest[++i] ?? null;
       if (!mapFile || mapFile.startsWith('--')) throw new UsageError('--map needs a file');
     } else if (arg.startsWith('--')) {
@@ -1089,6 +1126,7 @@ function migrateLines(root, result) {
 function runVerb({ verb, root, positional, daily, dead, configDir, mapFile }, schema) {
   if (verb === 'init') return { lines: [initStore(root, { schema })], exit: EXIT.ok };
   if (verb === 'ingest') return { lines: ingestStore(root, { configDir, mapFile, schema }).lines, exit: EXIT.ok };
+  if (verb === 'import') return { lines: importReport(importStore(root, { configDir, mapFile, schema })), exit: EXIT.ok };
   if (verb === 'check') {
     const problems = checkStore(root, { schema });
     if (problems.length > 0) return { lines: problems, exit: EXIT.problems };

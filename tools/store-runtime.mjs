@@ -8,7 +8,11 @@
 //                                   faults }
 //   callsOfLabels(record.workflowName, record.args, executions.map((e) => e.label))
 //                              -> [{ role, unitKey, unitKind, round, isClosing, part, scope, blocks }], one per label
-//   isObject, isText, slashed  the value checks and the forward-slash path form, which store-admin.mjs shares
+//   developUnitBlocks(record.args, unitKey)
+//                              -> [{ id, planPath }], the blocks of a develop unit's call, which store-import.mjs reads
+//   isObject, isText, slashed  the value checks and the forward-slash path form, which store-admin.mjs and
+//                              store-import.mjs share
+//   pathUnder, isAbsolutePath  the engines' path resolution and absolute test, which store-import.mjs shares
 //   SCOPES, USAGE_SOURCES      the values of a call's scope and of an execution's usage source
 //
 // It knows the host's file formats of a Workflow run, apart from what plan-edit.mjs reads of the run record. They are
@@ -58,9 +62,9 @@ const firstText = (...values) => values.find(isText) ?? null;
 const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const fault = (file, field, line, reason) => ({ file, field, line, reason });
 export const slashed = (path) => String(path).replace(/\\/g, '/').replace(/\/+$/, '');
-const isAbsolutePath = (path) => /^([a-zA-Z]:)?\//.test(path);
+export const isAbsolutePath = (path) => /^([a-zA-Z]:)?\//.test(path);
 // A path the way the engines resolve it, absUnder of workflows/shared/paths.mjs, with `root` already slashed.
-const pathUnder = (root, path) => {
+export const pathUnder = (root, path) => {
   const named = slashed(path);
   return root && !isAbsolutePath(named) ? `${root}/${named}` : named;
 };
@@ -587,6 +591,19 @@ function developUnitOf(key, plansById, root) {
   return { unitKey: key, unitKind: UNIT_KINDS.block, blocks: [blockOf(row, root)] };
 }
 
+/** The run's root, slashed, and its plans rows by id, the last row of an id winning, from args that are an object. */
+function plansOf(runArgs) {
+  const root = isText(runArgs.root) ? slashed(runArgs.root) : null;
+  const rows = Array.isArray(runArgs.plans) ? runArgs.plans.filter((row) => isObject(row) && isText(row.id)) : [];
+  return { root, plansById: new Map(rows.map((row) => [row.id, row])) };
+}
+
+/** The member blocks of the develop unit `unitKey`, as the call of a label of that unit holds them. */
+export function developUnitBlocks(args, unitKey) {
+  const { root, plansById } = plansOf(isObject(args) ? args : {});
+  return developUnitOf(unitKey, plansById, root).blocks;
+}
+
 /**
  * The audit unit a `review:` text names, and the lens after it. A unit id may hold `/`, so the longest unit id of the
  * args that the text starts with wins, and with none the unit ends at the last `/`.
@@ -636,9 +653,7 @@ function callOf(parsed, plansById, unitIds, closingRounds, root) {
 export function callsOfLabels(workflowName, args, labels) {
   if (!Array.isArray(labels)) throw new TypeError(`callsOfLabels needs an array of labels, got ${typeof labels}`);
   const runArgs = isObject(args) ? args : {};
-  const root = isText(runArgs.root) ? slashed(runArgs.root) : null;
-  const rows = Array.isArray(runArgs.plans) ? runArgs.plans.filter((row) => isObject(row) && isText(row.id)) : [];
-  const plansById = new Map(rows.map((row) => [row.id, row]));
+  const { root, plansById } = plansOf(runArgs);
   const unitIds = Array.isArray(runArgs.units) ? runArgs.units.filter((u) => isObject(u) && isText(u.id)).map((u) => u.id) : [];
   const forms = formsOf(workflowName, runArgs);
 

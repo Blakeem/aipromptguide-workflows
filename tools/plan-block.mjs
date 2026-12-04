@@ -87,11 +87,11 @@ const MODE_GATES = {
   section: ['green', 'red-baseline', 'build-only'],
   fix: ['green'],
 };
-const FILE_DEFAULTS = { goal: '', ordered: false, suite: 'green', sweep: 'none' };
+export const FILE_DEFAULTS = Object.freeze({ goal: '', ordered: false, suite: 'green', sweep: 'none' });
 // A file carrying a section-mode block is a migration: its units run in order, the goal is swept at the
 // end, and a test-first unit may leave the rest of the suite red. Only the DEFAULTS flip — an explicit
 // file key still wins.
-const SECTION_FILE_DEFAULTS = { ordered: true, suite: 'scoped', sweep: 'goal-coverage' };
+export const SECTION_FILE_DEFAULTS = Object.freeze({ ordered: true, suite: 'scoped', sweep: 'goal-coverage' });
 
 const KEY_LINE_RE = /^([a-z_]+):[ \t]/;
 const ISSUE_KEY_LINE_RE = /^- ([a-z_]+):[ \t]/;

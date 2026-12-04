@@ -572,6 +572,19 @@ section('callsOfLabels: a pass unit holds its member blocks, and a unit no plans
     'a run with no args gives the label\'s unit key, kind block and no member block');
 }
 
+section('developUnitBlocks gives the blocks the call of a develop unit holds, the last plans row of an id included');
+{
+  const args = {
+    root: 'E:/state',
+    plans: [{ id: 'twice', planPath: 'plans/first.md' }, { id: 'pass', blocks: [{ id: 'm1', planPath: 'plans/m.md' }] }, { id: 'twice', planPath: 'plans/last.md' }],
+  };
+  const unitBlocks = (unitKey) => (typeof runtime.developUnitBlocks === 'function' ? json(runtime.developUnitBlocks(args, unitKey)) : 'no export');
+  for (const unitKey of ['twice', 'pass', 'none']) {
+    eq(unitBlocks(unitKey), json(callOfLabel('develop-cycle', args, `develop ${unitKey} r1`).blocks), `unit ${unitKey}: the blocks equal those of its call`);
+  }
+  eq(unitBlocks('twice'), json([{ id: 'twice', planPath: 'E:/state/plans/last.md' }]), '...and a duplicated id takes the last row, with its plan path under args.root');
+}
+
 section('callsOfLabels: a block\'s plan path comes back the way the develop engine resolves it');
 {
   const args = {
