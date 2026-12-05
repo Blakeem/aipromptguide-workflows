@@ -37,6 +37,7 @@ CREATE TABLE pull_via(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NU
 CREATE TABLE entry_link_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
 CREATE TABLE commit_link_kind(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
 CREATE TABLE usage_source(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
+CREATE TABLE plan_source(value TEXT PRIMARY KEY NOT NULL, is_retired INTEGER NOT NULL DEFAULT 0 CHECK (is_retired IN (0, 1)), note TEXT) STRICT, WITHOUT ROWID;
 
 INSERT INTO block_status(value) VALUES ('todo'), ('done'), ('skip'), ('backlogged'), ('blocked'), ('parked');
 INSERT INTO block_mode(value) VALUES ('feature'), ('section'), ('fix');
@@ -69,6 +70,7 @@ INSERT INTO entry_link_kind(value) VALUES ('supersedes'), ('carries-pulled'), ('
   ('split-from');
 INSERT INTO commit_link_kind(value) VALUES ('block-commit'), ('park-commit'), ('kept-branch');
 INSERT INTO usage_source(value) VALUES ('transcript'), ('none');
+INSERT INTO plan_source(value) VALUES ('store'), ('file');
 
 CREATE TABLE known_value(domain TEXT NOT NULL, value TEXT NOT NULL, note TEXT, PRIMARY KEY(domain, value))
   STRICT, WITHOUT ROWID;
@@ -90,7 +92,9 @@ CREATE TABLE project(project_id INTEGER PRIMARY KEY NOT NULL, key TEXT NOT NULL 
 
 CREATE TABLE plan(plan_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NULL REFERENCES project,
   name TEXT NOT NULL, kind TEXT NOT NULL REFERENCES plan_kind, state TEXT NOT NULL REFERENCES plan_state,
-  working_path TEXT, writer_unit_id INTEGER REFERENCES unit, writer_block_id INTEGER REFERENCES block,
+  working_path TEXT, source TEXT NOT NULL DEFAULT 'file' REFERENCES plan_source,
+  working_body_id INTEGER REFERENCES document_body, file_synced_at INTEGER,
+  writer_unit_id INTEGER REFERENCES unit, writer_block_id INTEGER REFERENCES block,
   writer_case TEXT NOT NULL REFERENCES link_case, created_at INTEGER NOT NULL,
   import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
   UNIQUE(project_id, name), UNIQUE(project_id, plan_id),
@@ -100,7 +104,8 @@ CREATE UNIQUE INDEX plan_working_path ON plan(working_path) WHERE working_path I
 CREATE TABLE plan_revision(plan_revision_id INTEGER PRIMARY KEY NOT NULL, plan_id INTEGER NOT NULL REFERENCES plan,
   rev INTEGER NOT NULL, kind TEXT NOT NULL REFERENCES revision_kind, title TEXT, goal TEXT NOT NULL,
   is_ordered INTEGER NOT NULL CHECK (is_ordered IN (0, 1)), suite TEXT NOT NULL, sweep TEXT NOT NULL,
-  preamble_body_id INTEGER REFERENCES document_body, source_path TEXT, source_sha256 TEXT, file_keys_json TEXT,
+  preamble_body_id INTEGER REFERENCES document_body, source_path TEXT, source_sha256 TEXT,
+  source_body_id INTEGER REFERENCES document_body, file_keys_json TEXT,
   loaded_by TEXT NOT NULL REFERENCES actor, note TEXT, created_at INTEGER NOT NULL,
   import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
   UNIQUE(plan_id, rev), UNIQUE(plan_id, plan_revision_id)) STRICT;
@@ -241,7 +246,7 @@ CREATE TABLE run(run_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT NUL
 
 CREATE TABLE launch(launch_id INTEGER PRIMARY KEY NOT NULL, run_id INTEGER NOT NULL REFERENCES run, n INTEGER NOT NULL,
   engine TEXT, kind TEXT, reserve_case TEXT NOT NULL REFERENCES reserve_case, target_repo TEXT,
-  base_commit TEXT, key_secret TEXT, reserved_at INTEGER, created_at INTEGER NOT NULL,
+  base_commit TEXT, key_secret TEXT, reserved_at INTEGER, launch_dir TEXT, created_at INTEGER NOT NULL,
   import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
   UNIQUE(run_id, n),
   CHECK ((reserve_case = 'reserved') = (key_secret IS NOT NULL)),
@@ -523,6 +528,13 @@ CREATE TRIGGER status_event_no_update BEFORE UPDATE ON status_event
 BEGIN SELECT RAISE(ABORT, 'status_event: rows are append-only'); END;
 CREATE TRIGGER status_event_no_delete BEFORE DELETE ON status_event
 BEGIN SELECT RAISE(ABORT, 'status_event: rows are append-only'); END;
+
+-- plan_path is in the form canonicalPath of tools/store-mode.mjs gives, so two spellings of one existing plan file share
+-- a hold. The index compares exact text, so a missing file spelled in two cases gives two paths.
+CREATE TABLE fold_hold(fold_hold_id INTEGER PRIMARY KEY NOT NULL,
+  workflow_run_id INTEGER NOT NULL REFERENCES workflow_run, plan_path TEXT NOT NULL, unread_text TEXT NOT NULL,
+  created_at INTEGER NOT NULL, cleared_at INTEGER) STRICT;
+CREATE UNIQUE INDEX fold_hold_open ON fold_hold(workflow_run_id, plan_path) WHERE cleared_at IS NULL;
 
 -- Git and survey
 

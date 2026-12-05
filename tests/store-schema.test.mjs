@@ -48,11 +48,12 @@ const DOMAINS = {
   entry_link_kind: ['supersedes', 'carries-pulled', 'reopens', 'duplicate-of', 'split-from'],
   commit_link_kind: ['block-commit', 'park-commit', 'kept-branch'],
   usage_source: ['transcript', 'none'],
+  plan_source: ['store', 'file'],
 };
 
 // [table, column, domain, the rows the refused UPDATE touches]. status_event refuses every UPDATE, so it is an INSERT.
 const DOMAIN_COLUMNS = [
-  ['plan', 'kind', 'plan_kind'], ['plan', 'state', 'plan_state'], ['plan', 'writer_case', 'link_case'],
+  ['plan', 'kind', 'plan_kind'], ['plan', 'state', 'plan_state'], ['plan', 'writer_case', 'link_case'], ['plan', 'source', 'plan_source'],
   ['plan_revision', 'kind', 'revision_kind'], ['plan_revision', 'loaded_by', 'actor'],
   ['block', 'status', 'block_status'], ['block_revision', 'mode', 'block_mode'], ['block_revision', 'gate', 'gate'],
   ['entry', 'status', 'entry_status'], ['entry', 'decision', 'entry_decision'], ['entry', 'kind', 'entry_kind'],
@@ -74,7 +75,7 @@ const ENTITY_TABLES = [
   'import_source', 'document_body', 'project', 'plan', 'plan_revision', 'block', 'entry', 'entry_revision',
   'entry_origin', 'entry_note', 'run', 'launch', 'workflow_run', 'unit', 'round', 'agent_call', 'agent_execution',
   'document', 'dismissal', 'decision', 'amendment', 'question', 'status_edit', 'status_event', 'commit_link',
-  'survey_question', 'survey_answer',
+  'survey_question', 'survey_answer', 'fold_hold',
 ];
 // The finding, finding_resolution, entry_pull, label, entry_label, landing, item and verdict tables are left to the
 // stage that first writes them, so neither list holds them.
@@ -223,6 +224,7 @@ function seed(db) {
   insert(db, 'commit_link', { commit_link_id: 1, unit_id: 1, sha: 'abc123', kind: 'block-commit', ...base });
   insert(db, 'survey_question', { survey_question_id: 1, survey_version: 1, n: 1, text: 'q', ...base });
   insert(db, 'survey_answer', { survey_answer_id: 1, survey_question_id: 1, agent_execution_id: 1, is_none: 0, body_id: body, ...base });
+  insert(db, 'fold_hold', { fold_hold_id: 1, workflow_run_id: 1, plan_path: 'E:/state/plans/a/plan.md', unread_text: 'u', ...base });
 }
 
 /** Runs `code` as an ES module in a new Node process. Resolves { code, stdout, stderr }. */
@@ -541,6 +543,7 @@ section('each natural key refuses a second row, also where a key column is null,
     ['question content key in its run', 'question', 'question_id = 1', {}, 'question.run_id, question.content_key'],
     ['survey question (version, n)', 'survey_question', 'survey_question_id = 1', {}, 'survey_question.survey_version, survey_question.n'],
     ['survey answer (question, execution)', 'survey_answer', 'survey_answer_id = 1', {}, 'survey_answer.survey_question_id, survey_answer.agent_execution_id'],
+    ['fold hold (workflow run, plan path) among open holds', 'fold_hold', 'fold_hold_id = 1', {}, 'fold_hold.workflow_run_id, fold_hold.plan_path'],
   ];
   for (const [name, table, where, overrides, names] of keys) {
     const message = attempt(db, copyStep(db, table, where, overrides));
@@ -558,6 +561,8 @@ section('each natural key refuses a second row, also where a key column is null,
   eq(attempt(db, copyStep(db, 'agent_execution', 'agent_execution_id = 1', { progress_index: 1 })), '',
     'two executions of one workflow run with no agent id and different progress indexes are accepted');
   eq(attempt(db, copyStep(db, 'document', 'document_id = 3', { run_id: 2 })), '', 'a document key held by a document of another run is free');
+  eq(attempt(db, ['UPDATE fold_hold SET cleared_at = 1 WHERE fold_hold_id = 1'], copyStep(db, 'fold_hold', 'fold_hold_id = 1', { cleared_at: null })), '',
+    'a fold hold key held only by a cleared hold is free');
   db.close();
 }
 

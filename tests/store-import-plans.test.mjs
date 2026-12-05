@@ -463,6 +463,29 @@ if (FOLDS) {
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
+section('records that spell the plan path with a `..` segment name the plan the way ingest finds it, so it is approved and takes its kept copy');
+{
+  const s = setup({ [REPO]: {} });
+  const spelled = 'plans/x/../p/plan.md';
+  const launchDir = `${s.root}/runs/run-d-refine/launch-1`;
+  writeFile(s.root, 'plans/p/plan.md', `${block('p1')}${block('p2')}`);
+  writeFile(s.root, 'runs/run-d-refine/launch-1/kept/plan.md', block('p1'));
+  writeRun(s.config, 'wf_dots_refine', record(s.root, { runId: 'run-d', planPath: spelled, launchDir }));
+  writeRun(s.config, 'wf_dots', record(s.root, {
+    runId: 'run-e', plans: [{ id: 'pass-1', blocks: [{ id: 'p1', planPath: spelled }, { id: 'p2', planPath: spelled }] }],
+  }, { workflowName: 'develop-cycle' }), [{ id: 'e1', index: 1, label: 'develop pass-1 r1' }]);
+  const run = importCli(s);
+  eq(run.code, 0, `import of a plan whose records spell its path with a \`..\` segment exits 0 (${run.stderr.trim()})`);
+  eq(json(one(s.storePath, 'SELECT working_path, state FROM plan')), json({ working_path: `${s.root}/plans/p/plan.md`, state: 'approved' }),
+    '...and the develop record makes the plan approved');
+  eq(rows(s.storePath, 'SELECT rev, kind FROM plan_revision ORDER BY rev').map((r) => `${r.rev}:${r.kind}`).join(','), '1:launch-snapshot,2:approved',
+    '...and the refine record\'s kept copy is its first revision');
+  ok(run.stdout.includes('left out: file of a launch plan path that only records with no workflow run name: 0'),
+    `...and the report counts the file of the refine record's launch plan path as named by a run (${run.stdout.trim().split('\n').join(' | ')})`);
+  eq(countOf(s.storePath, 'unit_block'), 2, '...and ingest links the develop pass to both blocks');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
 section('a root typed in another case on a platform that folds case gives the plan path the typed spelling, and ingest links the develop units');
 if (FOLDS) {
   const s = setup({ [REPO]: {} });

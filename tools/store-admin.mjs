@@ -32,6 +32,7 @@ import {
   callsOfLabels, developUnit, findRuntimeRuns, isObject, isText, mainUnit, readRuntimeRecord, readRuntimeRun, runIdArgOf,
   SCOPES, slashed, USAGE_SOURCES,
 } from './store-runtime.mjs';
+import { PLANS_ON_STORE_KEY, canonicalPath, readMarker, samePath } from './store-mode.mjs';
 import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs imports this module back, so no top-level line here reads its bindings apart from the entry call,
 // which runs only after store-import.mjs has loaded.
@@ -227,6 +228,16 @@ function ruleProblems(db, section, lineOf) {
 const pairLine = (rule, n) => `pair: ${rule.label}: ${rowsText(n, 'breaks', 'break')} the pair`;
 const linkLine = (rule, n) => `link: ${rule.link}: ${rowsText(n, 'ties', 'tie')} two ${rule.scope}`;
 
+/** One line when the root's marker and the store's plans_on_store key disagree on whether the plans live in the store. */
+function modeProblems(db, root) {
+  const marked = readMarker(root) !== null;
+  const keyed = db.prepare('SELECT 1 FROM store_meta WHERE key = ?').get(PLANS_ON_STORE_KEY) !== undefined;
+
+  if (marked && !keyed) return [`mode: the root holds the marker and the store holds no store_meta key ${PLANS_ON_STORE_KEY}`];
+  if (keyed && !marked) return [`mode: the store holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker`];
+  return [];
+}
+
 /**
  * The problems one part of check finds, or one problem line when a damaged store makes that part throw. Exported so
  * a test reaches its busy rethrow, which the busy store's open stops before any part runs.
@@ -258,6 +269,7 @@ export function checkStore(root, { schema = STORE_SCHEMA } = {}) {
       ...checkPart('history', () => historyProblems(db)),
       ...checkPart('pair', () => ruleProblems(db, 'pair', pairLine)),
       ...checkPart('link', () => ruleProblems(db, 'link', linkLine)),
+      ...checkPart('mode', () => modeProblems(db, root)),
     ];
   } finally {
     db.close();
@@ -953,16 +965,49 @@ function writeDocument(db, { projectId, launchId, wfId, now }, kind, format, tex
     .get(projectId, launchId, wfId, kind, format, body.body_id, previousId, SCOPES.launch, now).document_id;
 }
 
+// The canonical form of each path text per connection, since an import asks heldPlanOf thousands of times over hundreds
+// of plans, and each canonicalPath reads the disk.
+const canonicalForms = new WeakMap();
+
+// A path whose real path cannot be read, such as one on an unreachable share, compares by its resolved text, so one
+// such path fails no lookup and no import.
+function canonicalOrResolved(text) {
+  try {
+    return canonicalPath(text);
+  } catch {
+    return path.resolve(text).split(path.sep).join('/');
+  }
+}
+
+function canonicalOf(db, text) {
+  let forms = canonicalForms.get(db);
+  if (forms === undefined) {
+    forms = new Map();
+    canonicalForms.set(db, forms);
+  }
+  if (!forms.has(text)) forms.set(text, canonicalOrResolved(text));
+  return forms.get(text);
+}
+
 /**
- * The plan the store holds for `planPath` as { plan_id, project_id }: the one whose working_path equals it once folded
- * has folded both, the exact text winning when two fold equal, else null. A record may spell a path in any case.
+ * The text under which two spellings of one plan path are equal by the rule heldPlanOf compares them with: the folded
+ * canonical form of an absolute path. A relative path keys as its folded text, since heldPlanOf finds no plan for it.
+ */
+export const planPathKey = (text) => folded(path.isAbsolute(text) ? canonicalOrResolved(text) : text);
+
+/**
+ * The plan the store holds for `planPath` as { plan_id, project_id }: the one whose working_path names one file with
+ * it once canonicalPath has put both in canonical form, else null. When two match, the one whose stored text is the
+ * canonical form of the path wins, else none is given. A record may spell a path with backslashes, a `..` segment or a
+ * link, and in another case where the platform folds case. A relative path gives none, and a stored working_path that
+ * is empty or relative matches none, since the working directory would decide what it names.
  */
 export function heldPlanOf(db, planPath) {
-  if (!isText(planPath)) return null;
-  const target = folded(planPath);
+  if (!isText(planPath) || !path.isAbsolute(planPath)) return null;
+  const target = canonicalOf(db, planPath);
   const matches = db.prepare('SELECT plan_id, project_id, working_path FROM plan WHERE working_path IS NOT NULL').all()
-    .filter((plan) => folded(plan.working_path) === target);
-  const plan = matches.find((match) => match.working_path === planPath) ?? (matches.length === 1 ? matches[0] : null);
+    .filter((plan) => path.isAbsolute(plan.working_path) && samePath(canonicalOf(db, plan.working_path), target));
+  const plan = matches.length === 1 ? matches[0] : (matches.find((match) => match.working_path === target) ?? null);
   return plan === null ? null : { plan_id: plan.plan_id, project_id: plan.project_id };
 }
 

@@ -23,7 +23,7 @@ import { STORE_FILE as PROJECTS_FILE, projectName, readStore as readProjects, sa
 // store-admin.mjs imports this module back, so no top-level line here reads one of its bindings.
 import {
   FOLDS_CASE, IMPORT_MAP_FILE, folded, heldPlanOf, hostConfigDir, ingestStore, keyForm, lastSegment, mapMatch,
-  openCheckedStore, readImportMap, runProject, skippedState, storePathOf,
+  openCheckedStore, planPathKey, readImportMap, runProject, skippedState, storePathOf,
 } from './store-admin.mjs';
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, storeBody, withWrite } from './store-db.mjs';
 import {
@@ -97,6 +97,7 @@ const KEPT_FOLDER = 'kept';
 const DEVELOP_ENGINE = 'develop-cycle';
 const FIX_MODE = 'fix';
 const DEFAULT_GATE = 'green';
+const FILE_PLAN_SOURCE = 'file';
 const DEFAULT_STATUS = 'todo';
 // plan-entry.mjs reads an entry with no status line as open.
 const DEFAULT_ENTRY_STATUS = 'open';
@@ -263,23 +264,23 @@ function readSource(file) {
 
 /**
  * The plan paths that the args of a record name, each resolved under `args.root` the way callsOfLabels of
- * store-runtime.mjs resolves one: `named` holds each folded path, `spellings` each path as the args spell it, and
- * `launchPlan` is the folded path of `args.planPath`, which `launchPlanPath` holds unfolded.
+ * store-runtime.mjs resolves one: `named` holds the planPathKey of each path, `spellings` each path as the args spell
+ * it, and `launchPlan` is the planPathKey of `args.planPath`, which `launchPlanPath` holds as spelled.
  */
 function namedPlanPaths(args) {
   const root = isText(args?.root) ? slashed(args.root) : null;
   const rows = Array.isArray(args?.plans) ? args.plans.filter(isObject) : [];
   const members = rows.flatMap((row) => (Array.isArray(row.blocks) ? row.blocks.filter(isObject) : []));
   const launchPlanPath = isText(args?.planPath) ? pathUnder(root, args.planPath) : null;
-  const launchPlan = launchPlanPath === null ? null : folded(launchPlanPath);
-  const spellings = [...rows, ...members].filter((row) => isText(row.planPath)).map((row) => pathUnder(root, row.planPath))
-    .concat(launchPlanPath ?? []);
-  return { named: new Set(spellings.map(folded)), spellings: [...new Set(spellings)], launchPlan, launchPlanPath };
+  const launchPlan = launchPlanPath === null ? null : planPathKey(launchPlanPath);
+  const spellings = [...new Set([...rows, ...members].filter((row) => isText(row.planPath))
+    .map((row) => pathUnder(root, row.planPath)).concat(launchPlanPath ?? []))];
+  return { named: new Set(spellings.map(planPathKey)), spellings, launchPlan, launchPlanPath };
 }
 
 /**
  * The record index: each runtime run under `configDir` whose record ingest would not skip and that has no fault, with
- * its runtime id, run key, engine name, start and end time, project, the plan paths its args name, folded and as
+ * its runtime id, run key, engine name, start and end time, project, the plan paths its args name, by planPathKey and as
  * spelled, its args.planPath, the path of the kept copy of that plan in its launch folder, and the resolved, folded path
  * of its args.notes.dir.
  */
@@ -829,7 +830,7 @@ function planBusWork(rootPath, index, projects, map, report) {
     const parsed = parsePlan(source);
     const reason = leftOutReason(parsed, file.family);
     const work = reason === null ? fileEntries(source, parsed) : null;
-    const planKey = folded(source.path);
+    const planKey = planPathKey(source.path);
     const projectKeys = reason === null && work.missing === null ? fileProjects(file, planKey, index, projects, map) : [];
     const kind = work === null ? null : planKindOf(file.family, parsed.blocks);
     report.read[FAMILY_READ_KINDS[file.family]] += 1;
@@ -968,19 +969,22 @@ function writeEntries(db, plan, projectId, planId, revisionId, blockIds, sourceI
 function writePlan(db, plan, projectId, sourceIds, now) {
   const blockIds = new Map();
   const insertRevision = db.prepare(`INSERT INTO plan_revision(plan_id, rev, kind, title, goal, is_ordered, suite, sweep,
-      preamble_body_id, source_path, source_sha256, file_keys_json, loaded_by, created_at, import_source_id, source_ordinal)
-    VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING plan_revision_id`);
+      preamble_body_id, source_path, source_sha256, source_body_id, file_keys_json, loaded_by, created_at, import_source_id,
+      source_ordinal) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING plan_revision_id`);
   const insertBlock = db.prepare(`INSERT INTO block(plan_id, key, status, created_at, import_source_id, source_ordinal)
     VALUES (?, ?, ?, ?, ?, ?) RETURNING block_id`);
   const insertBlockRevision = db.prepare(`INSERT INTO block_revision(block_id, plan_revision_id, position, title, mode, gate,
       model, effort, test_selector, depends_on, body_id, tail_body_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  const planId = db.prepare(`INSERT INTO plan(project_id, name, kind, state, working_path, writer_case, created_at,
-      import_source_id, source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING plan_id`)
-    .get(projectId, plan.name, plan.kind, plan.state, plan.source.path, plan.writerCase, now, sourceIds.get(sourceKey(plan.source))).plan_id;
+  const planId = db.prepare(`INSERT INTO plan(project_id, name, kind, state, working_path, source, working_body_id,
+      file_synced_at, writer_case, created_at, import_source_id, source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    RETURNING plan_id`)
+    .get(projectId, plan.name, plan.kind, plan.state, plan.source.path, FILE_PLAN_SOURCE, storeBody(db, plan.source.text).body_id,
+      plan.revisions.at(-1).synced, plan.writerCase, now, sourceIds.get(sourceKey(plan.source))).plan_id;
   const revisionIds = plan.revisions.map((revision, i) => insertRevision
     .get(planId, i + 1, revision.kind, revision.goal, revision.isOrdered, revision.suite, revision.sweep,
       revision.preamble === null ? null : storeBody(db, revision.preamble).body_id, revision.source.path,
-      revision.source.sha256, revision.fileKeysJson, IMPORT_ACTOR, now, sourceIds.get(sourceKey(revision.source))).plan_revision_id);
+      revision.source.sha256, storeBody(db, revision.source.text).body_id, revision.fileKeysJson, IMPORT_ACTOR, now,
+      sourceIds.get(sourceKey(revision.source))).plan_revision_id);
 
   for (const block of plan.blocks) {
     blockIds.set(block.key, insertBlock.get(planId, block.key, block.status, now, sourceIds.get(sourceKey(block.source)), block.line).block_id);
@@ -1241,30 +1245,31 @@ function notesFolderWork(name, files, namedBy) {
 }
 
 /**
- * Each file that a record names in args.planPath, by folded path, as { path, source, isInput }: source null for a file
- * that is missing or is no UTF-8 text, which `report` counts and lists, and isInput true for a file that holds no plan
- * block.
+ * Each file that a record names in args.planPath, by its launchPlan key, as { path, source, isInput }: source null for
+ * a file that is missing or is no UTF-8 text, which `report` counts and lists, and isInput true for a file that holds no
+ * plan block.
  */
 function launchInputSources(index, report) {
   const inputs = new Map();
   for (const entry of index) {
     const file = entry.launchPlanPath;
-    if (file === null || inputs.has(folded(file))) continue;
+    const key = entry.launchPlan;
+    if (file === null || inputs.has(key)) continue;
     if (!isAbsolutePath(file) || !isFile(file)) {
-      inputs.set(folded(file), { path: file, source: null, isInput: false });
+      inputs.set(key, { path: file, source: null, isInput: false });
       report.leftOut[LEFT_OUT.inputMissing] += 1;
       report.listed.push({ section: SECTIONS.leftOut, path: file, reason: LEFT_OUT.inputMissing });
       continue;
     }
     const source = readImportFile(file);
     if (!isUtf8Text(source)) {
-      inputs.set(folded(file), { path: file, source: null, isInput: false });
+      inputs.set(key, { path: file, source: null, isInput: false });
       report.leftOut[LEFT_OUT.notText] += 1;
       report.listed.push({ section: SECTIONS.leftOut, path: file, reason: LEFT_OUT.notText });
       continue;
     }
     const parsed = parsePlan(source);
-    inputs.set(folded(file), { path: file, source, isInput: parsed.error === null && parsed.blocks.length === 0 });
+    inputs.set(key, { path: file, source, isInput: parsed.error === null && parsed.blocks.length === 0 });
   }
   return inputs;
 }
@@ -1535,7 +1540,7 @@ function writeLaunchInputs(ctx, launchId, projectId, entries, inputs) {
   const names = new Map();
   const rootStem = `${folded(ctx.rootPath)}/`;
   for (const entry of entries) {
-    const input = entry.launchPlanPath === null ? undefined : inputs.get(folded(entry.launchPlanPath));
+    const input = entry.launchPlan === null ? undefined : inputs.get(entry.launchPlan);
     if (!input?.isInput) continue;
     const name = path.posix.basename(input.path);
     const heldPath = names.get(folded(name));
@@ -2385,8 +2390,8 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     const map = readImportMap(mapPath, { named: mapFile !== null });
     const projects = readProjects(projectsPath);
     const index = recordIndex(hostConfigDir(configDir), slashed(rootFolder), projects, map);
-    // The root as the command names it and not its real path, since the records of the index name this root and ingest
-    // finds a plan by the path a record spells under it.
+    // The root as the command names it and not its real path, so each stored path keeps the spelling the command gives. A
+    // record's spelling of a plan path matches it by canonical form, through heldPlanOf and planPathKey.
     const work = planBusWork(slashed(rootFolder), index, projects, map, report);
     const folderWork = { ...runFolderWork(slashed(rootFolder), index, report), rootPath: slashed(rootFolder), index, map, projects };
     const ledgerFiles = ledgerWork(folderWork.states);

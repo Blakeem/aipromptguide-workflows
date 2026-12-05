@@ -494,6 +494,10 @@ section('dump writes every table as JSON Lines and a manifest, and load builds a
     insert(d, 'agent_execution', { agent_execution_id: 2, agent_call_id: 1, workflow_run_id: 1, progress_index: 4, label: 'dev', state: 'start', is_cached: 0, usage_source: 'none', created_at: T });
     insert(d, 'document', { document_id: 1, project_id: 1, run_id: 1, part: '', kind: 'ledger', seq: 1, format: 'md', body_id: body, is_current: 1, scope_case: 'run', created_at: T });
     d.exec(`UPDATE entry SET keys_json = '{"category":"bug"}' WHERE entry_id = 1`);
+    d.prepare("UPDATE plan SET source = 'store', working_body_id = ?, file_synced_at = ? WHERE plan_id = 1").run(body, T);
+    d.prepare('UPDATE plan_revision SET source_body_id = ? WHERE plan_revision_id = 1').run(body);
+    d.exec("UPDATE launch SET launch_dir = 'E:/state/runs/run-1/launch-1' WHERE launch_id = 1");
+    insert(d, 'fold_hold', { fold_hold_id: 1, workflow_run_id: 1, plan_path: 'E:/state/plans/p/plan.md', unread_text: 'an unread item', created_at: T, cleared_at: T + 1 });
   });
   bigDb.close();
   const dumpFolder = join(tempFolder(), 'dump');
@@ -514,8 +518,15 @@ section('dump writes every table as JSON Lines and a manifest, and load builds a
   const before = allRows(storePath);
   const after = allRows(join(loadRoot, 'aipg-store.db'));
   eq(after.length, before.length, 'the loaded store has as many tables');
+  const modeColumns = raw(join(loadRoot, 'aipg-store.db'), (db) => db.prepare(`SELECT p.source, p.file_synced_at, w.text AS working,
+      r.text AS revision, l.launch_dir, h.unread_text, h.cleared_at FROM plan p JOIN document_body w ON w.body_id = p.working_body_id
+      JOIN plan_revision pr ON pr.plan_id = p.plan_id JOIN document_body r ON r.body_id = pr.source_body_id
+      JOIN launch l ON l.launch_id = 1 JOIN fold_hold h ON h.fold_hold_id = 1`).get());
+  eq(JSON.stringify(modeColumns ?? {}), JSON.stringify({ source: 'store', file_synced_at: T, working: 'an imported file', revision: 'an imported file',
+    launch_dir: 'E:/state/runs/run-1/launch-1', unread_text: 'an unread item', cleared_at: T + 1 }),
+  'the loaded store holds the value of each plan, plan_revision and launch column the mode of a root adds, and the fold_hold row');
   for (const table of ['project', 'run', 'launch', 'document_body', 'status_event', 'store_meta', 'block_status', 'import_source',
-    'workflow_run', 'agent_execution', 'document', 'entry', 'usage_source', 'scope_case']) {
+    'workflow_run', 'agent_execution', 'document', 'entry', 'usage_source', 'scope_case', 'plan', 'plan_revision', 'fold_hold']) {
     eq(after.find((line) => line.startsWith(`${table}: `)), before.find((line) => line.startsWith(`${table}: `)), `...and the same ${table} rows`);
   }
   ok(after.join('\n') === before.join('\n'), '...and every table\'s rows are equal');

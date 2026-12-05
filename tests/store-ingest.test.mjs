@@ -17,6 +17,7 @@ const CLI = join(REPO_ROOT, 'tools/store-admin.mjs');
 const admin = await import(pathToFileURL(CLI).href).catch((err) => ({ loadError: err }));
 const storeDb = await import(pathToFileURL(join(REPO_ROOT, 'tools/store-db.mjs')).href).catch((err) => ({ loadError: err }));
 const settings = await import(pathToFileURL(join(REPO_ROOT, 'tools/project-settings.mjs')).href).catch((err) => ({ loadError: err }));
+const mode = await import(pathToFileURL(join(REPO_ROOT, 'tools/store-mode.mjs')).href).catch((err) => ({ loadError: err }));
 
 const T = 1_790_000_000_000;
 const REPO = 'E:/repos/app';
@@ -365,18 +366,29 @@ section('heldPlanOf finds a plan by its path with case folded where case folds, 
     '...and a run of another project that names the same path gets none');
   eq(checkText(s.root), '', '...and the store passes check');
 
-  const exact = `${s.root}/${PLAN_PATH}`;
-  raw(s.storePath, (d) => d.prepare("INSERT INTO plan(plan_id, project_id, name, kind, state, working_path, writer_case, created_at) VALUES (2, 1, 'plans/p/upper', 'authored', 'draft', ?, 'none', ?)").run(exact.toUpperCase(), T));
-  const db = storeDb.openStore(s.storePath, { readOnly: true });
-  try {
-    const held = (planPath) => json(admin.heldPlanOf?.(db, planPath));
-    eq(held(exact), json({ plan_id: 1, project_id: 1 }), 'heldPlanOf gives the plan whose working_path is the path');
-    eq(held(exact.toUpperCase()), json({ plan_id: 2, project_id: 1 }), '...and the exact text wins over a path that folds equal');
-    eq(held(`${s.root}/${SPELLED}`), json(null), '...and a third spelling that two plans fold equal to gives none');
-    eq(held(null), json(null), '...and a path that is no text gives none');
-  } finally {
-    db.close();
-  }
+  // The file exists, so the canonical form of each spelling takes the case on disk. The canonical form stands for the
+  // seeded path, since the root's text may differ from its real path, such as by a short name.
+  mkdirSync(join(s.root, 'plans', 'p'), { recursive: true });
+  writeFileSync(join(s.root, PLAN_PATH), 'plan');
+  const exact = mode.canonicalPath?.(`${s.root}/${PLAN_PATH}`) ?? `${s.root}/${PLAN_PATH}`;
+  raw(s.storePath, (d) => {
+    d.prepare('UPDATE plan SET working_path = ? WHERE plan_id = 1').run(exact);
+    d.prepare("INSERT INTO plan(plan_id, project_id, name, kind, state, working_path, writer_case, created_at) VALUES (2, 1, 'plans/p/upper', 'authored', 'draft', ?, 'none', ?)").run(exact.toUpperCase(), T);
+  });
+  const held = (planPath) => {
+    const db = storeDb.openStore(s.storePath, { readOnly: true });
+    try { return json(admin.heldPlanOf?.(db, planPath)); } finally { db.close(); }
+  };
+  const [one, two] = [json({ plan_id: 1, project_id: 1 }), json({ plan_id: 2, project_id: 1 })];
+  eq(held(exact), one, 'heldPlanOf gives the plan whose working_path is the canonical form of the path');
+  eq(held(exact.toUpperCase()), FOLDS ? one : two, FOLDS
+    ? `...and on ${process.platform}, where the two rows name one file, the row whose text is the canonical form wins over the exact text`
+    : `...and on ${process.platform}, where case does not fold, the other spelling is another file`);
+  raw(s.storePath, (d) => d.prepare('UPDATE plan SET working_path = ? WHERE plan_id = 1').run(exact.replace('/plans/p/', '/plans/./p/')));
+  eq(held(exact), FOLDS ? json(null) : one, FOLDS
+    ? '...and when no row that names the file holds its canonical form, two rows give none'
+    : '...and a path with a . segment still finds its one row');
+  eq(held(null), json(null), '...and a path that is no text gives none');
 }
 
 section('the project row: its name from projectName and its settings from projects.json, or {} for a key from the map that file lacks');
