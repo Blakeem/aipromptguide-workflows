@@ -14,6 +14,17 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   plugin's commands are on the path, and `path` otherwise. Develop and refine take it as an arg. A checkout
   that is not loaded as a plugin keeps the `node '<path>'` call. For a refine launch, `launch.mjs tools` also
   prints `blockTool`, so the operator no longer spells that path by hand.
+- **The gate wait loop of a develop agent fits the shell limit.** The prompt states the bound as 45 checks
+  10 seconds apart. The old bound of 9 minutes ran past the 10-minute limit once the checks themselves took
+  time, so the shell tool moved the loop to the background and the agent started a second one.
+- **A plan or backlog file that is not UTF-8 text is refused.** `plan-edit.mjs` and the `new` and `closed-by`
+  verbs of `plan-entry.mjs` used to write such a file back with each unreadable byte replaced. They now leave
+  the file as it was and say to save it as UTF-8.
+- **A docs source whose id reads like a round label is renamed.** A source id such as `R1` becomes
+  `source-r1`, since `gather:r1` is the label of a follow-up round and both agents wrote one notes file.
+- **Small fixes of the store tools, on the `dev` branch.** A path below a file resolves alike on Windows,
+  Linux and macOS. A first load names the actor `import` on every event it writes. The schema hash and the
+  engine names each have one copy, and a test fails when a halt kind lacks an outcome token.
 - **A state root can say that its plans live in the store, on the `dev` branch.** The marker file
   `aipg-store.mode` beside the store sets store mode. No command writes it yet, so every root stays in file
   mode. The schema gained what store mode needs: the source of a plan, the text a plan file was loaded

@@ -460,10 +460,16 @@ const B_REF       = PLAN_PATH ? `the brief at ${PLAN_PATH} (read it verbatim —
 // Sources — the doc sets to pull, one gatherer each. Accept strings (treated as web sources) or
 // { id, kind, focus }. kind ∈ web | repo | files ("docs"/"source" accepted as legacy aliases).
 const normKind = (k) => { const v = k === 'docs' ? 'files' : k; return ['web', 'repo', 'files'].includes(v) ? v : 'web'; };
+// A gap-fill round's gatherer takes the label gather:r<n>, so a source id that slugs to that form is renamed.
+const sourceId = (raw, i) => {
+  const id = slug(raw);
+  if (/^r\d+$/.test(id)) return `source-${id}`;
+  return id || `source-${i + 1}`;
+};
 const SOURCES = (Array.isArray(A.sources) ? A.sources : []).map((s, i) => {
-  if (typeof s === 'string') return { id: slug(s) || `source-${i + 1}`, kind: 'web', focus: s };
+  if (typeof s === 'string') return { id: sourceId(s, i), kind: 'web', focus: s };
   const focus = s.focus || s.id || '';
-  return { id: slug(s.id || focus) || `source-${i + 1}`, kind: normKind(s.kind ?? s.source), focus };
+  return { id: sourceId(s.id || focus, i), kind: normKind(s.kind ?? s.source), focus };
 }).filter((s) => s.focus);
 if (!SOURCES.length) {
   throw new Error('args.sources is required: a non-empty array of doc sets to pull — strings (web sources) or { id, kind: "web"|"repo"|"files", focus }. The main agent frames these with the user beforehand.');

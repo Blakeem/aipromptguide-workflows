@@ -173,9 +173,10 @@ No mid-run questions — frame it with the user first:
 ## 4. Sources — the doc sets to pull
 
 Each source is one gatherer: `{ id, kind, focus }` (a bare string = a web source); ids that collide
-after slugging throw, since two gatherers would write into the same `<outDir>/<id>/`. If **every** source
-reports zero files in round 1 the engine throws — nothing was captured, so check the sources/brief (and
-web access for `web` sources) and re-run.
+after slugging throw, since two gatherers would write into the same `<outDir>/<id>/`. An id that slugs to
+`r<n>` becomes `source-r<n>`, since a gap-fill round's gatherer takes the label `gather:r<n>`. If
+**every** source reports zero files in round 1 the engine throws — nothing was captured, so check the
+sources/brief (and web access for `web` sources) and re-run.
 - **`web`** — official documentation pages for the version in scope; an external API means its official
   reference. Prefer primary sources over blogs.
 - **`repo`** — docs/READMEs/reference material inside `target.repo` (read-only, cited by path).

@@ -254,6 +254,19 @@ section('closed-by inserts the closed-by line after the last line of the entry\'
   eq(JSON.stringify({ dir: snapshot(dir), bad: snapshot(bad) }), JSON.stringify(before), 'no refused call wrote a file');
 }
 
+section('new and closed-by refuse a backlog file that is no UTF-8 text, and it keeps its bytes');
+{
+  // A Windows-1252 editor saves é as the one byte 0xE9, which a UTF-8 decode turns into U+FFFD on the write back.
+  const dir = tmpDir();
+  const path = join(dir, 'bk-l.md');
+  const latin1 = Buffer.from(backlogText('bk-l', [{ id: 'bk-l-1', status: 'open', file: 'a.js:1', fix: [`**Fix:** caf${String.fromCharCode(0xe9)}`] }]), 'latin1');
+  writeFileSync(path, latin1);
+  const refusal = /^the plan file .*bk-l\.md is no UTF-8 text, so it is left as it was\. Save it as UTF-8, then run this again$/;
+  ok(refusal.test(throwsWith(() => newEntry(path))), 'new refuses the file and names it');
+  ok(refusal.test(throwsWith(() => run(['closed-by', '--dir', dir, '--entry', 'bk-l-1', '--block', 'blk-a', '--round', '2', '--run', 'r']))), 'closed-by refuses it');
+  ok(readFileSync(path).equals(latin1), 'the file keeps each byte');
+}
+
 section('list and closed-by read a linked backlog file, as args --backlog does');
 {
   const dir = tmpDir();
