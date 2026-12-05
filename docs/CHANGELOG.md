@@ -2,6 +2,19 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-05
+
+- **A plugin update needs no new allow rule.** The plugin ships a `bin/` folder with one command per agent
+  tool: `aipg-plan-block`, `aipg-plan-entry`, `aipg-risk-check` and `aipg-plan-pull`. Claude Code puts that
+  folder on the path of an installed plugin, and develop and refine agents then call the bare command. Its
+  allow rule, such as `Bash(aipg-plan-block:*)`, names no folder. The access question of the first run adds
+  the four command rules beside the Read rule. A user who already holds the Read rule is asked once more.
+  Until now each rule named the tool's path in the version folder, so every update needed four new rules.
+- **`plan-edit.mjs args` and the new `launch.mjs tools` print `toolForm`.** The value is `command` when the
+  plugin's commands are on the path, and `path` otherwise. Develop and refine take it as an arg. A checkout
+  that is not loaded as a plugin keeps the `node '<path>'` call. For a refine launch, `launch.mjs tools` also
+  prints `blockTool`, so the operator no longer spells that path by hand.
+
 ### 2026-12-02
 
 - **The design principles are a short list of named principles.** `principles/WORKFLOW-PRINCIPLES.md`
