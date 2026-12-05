@@ -2,6 +2,20 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-05
+
+- **A state root can say that its plans live in the store, on the `dev` branch.** The marker file
+  `aipg-store.mode` beside the store sets store mode. No command writes it yet, so every root stays in file
+  mode. The schema gained what store mode needs: the source of a plan, the text a plan file was loaded
+  from, the launch folder of a launch, and a table of holds. `store-admin.mjs check` gained the part `mode`.
+- **New module `tools/store-plan.mjs`, on the `dev` branch.** It loads a plan file into the store as a
+  revision, judges each status line against the store status, and writes the statuses back to the file. A
+  status line that the owner changed by hand is refused, with the two ways on.
+- **New command `store-admin.mjs fold`, on the `dev` branch.** It ingests the run records and applies the
+  status edits of each ended run to the plans in the store, in the order the runs ended. A status item it
+  cannot read puts a hold on that plan, and `--clear` lifts it. `ingest` now also stores a run whose
+  transcript, journal or meta file has a fault, with the fault in the row.
+
 ### 2026-12-04
 
 - **`store-admin.mjs import` loads the rest of a state root, on the `dev` branch.** The command now also
