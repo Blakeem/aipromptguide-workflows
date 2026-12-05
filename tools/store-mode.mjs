@@ -2,7 +2,7 @@
 // two spellings of a path compare. A root is in store mode when it holds the marker MODE_FILE beside its store file.
 //
 //   import { MODE_FILE, PLANS_ON_STORE_KEY, canonicalPath, samePath, rootOf, oneRootOf, writeMarker, readMarker,
-//     checkMarker } from './store-mode.mjs'
+//     checkMarker, schemaHash } from './store-mode.mjs'
 //
 // It loads no node:sqlite, so a tool asks it about a root without opening the store, and a tool on a root in file mode
 // cannot fail on a store fault. An expected failure throws an Error whose message names its cause.
@@ -19,13 +19,14 @@ const SCHEMA_SOURCE = fileURLToPath(new URL('./store-schema.sql', import.meta.ur
 const FOLDS_CASE = foldsCase(process.platform);
 // A trailing slash goes, apart from that of a root such as C:/ or /.
 const TRAILING_SLASH_RE = /([^/:])\/+$/;
-// The errors that mean a marker is absent. A file where a folder belongs gives ENOTDIR on Linux and macOS.
+// The errors that mean a path is absent. A file where a folder belongs gives ENOTDIR on Linux and macOS.
 const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
 const HASH_RE = /^[0-9a-f]{64}$/;
 
 const slashForm = (text) => text.split(path.sep).join('/').replace(TRAILING_SLASH_RE, '$1');
 const markerPath = (root) => path.join(path.resolve(root), MODE_FILE);
-const schemaHash = (schemaPath) => createHash('sha256').update(readFileSync(schemaPath)).digest('hex');
+/** The lower-case hex SHA-256 of the schema source at `schemaPath`, which the marker and a store's tool version hold. */
+export const schemaHash = (schemaPath) => createHash('sha256').update(readFileSync(schemaPath)).digest('hex');
 
 /**
  * The one spelling of `p` that every spelling of its file shares: `path.resolve` of it, so `..` resolves before any
@@ -42,7 +43,7 @@ export function canonicalPath(p) {
     try {
       real = realpathSync.native(ancestor);
     } catch (err) {
-      if (err.code !== 'ENOENT') throw err;
+      if (!ABSENT_CODES.has(err.code)) throw err;
       const parent = path.dirname(ancestor);
       if (parent === ancestor) {
         real = ancestor;

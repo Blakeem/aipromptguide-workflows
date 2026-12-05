@@ -11,7 +11,7 @@
 // whose message names its cause, and the CLI prints it as one line. Each verb takes the schema store-db.mjs names
 // STORE_SCHEMA, and a test passes its own schema and migrations in its place.
 
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import {
   chmodSync, closeSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync,
   readdirSync, realpathSync, rmSync, statSync, writeFileSync,
@@ -29,10 +29,10 @@ import {
   requireSameMigrations, sideFiles, storeBody, storeMigrationDifferences, validateSchema, withWrite,
 } from './store-db.mjs';
 import {
-  callsOfLabels, developUnit, findRuntimeRuns, isObject, isText, mainUnit, readRuntimeRecord, readRuntimeRun, runIdArgOf,
-  SCOPES, slashed, USAGE_SOURCES,
+  DEVELOP_ENGINE, REFINE_ENGINE, callsOfLabels, developUnit, findRuntimeRuns, isObject, isText, mainUnit,
+  readRuntimeRecord, readRuntimeRun, runIdArgOf, SCOPES, slashed, USAGE_SOURCES,
 } from './store-runtime.mjs';
-import { PLANS_ON_STORE_KEY, canonicalPath, readMarker, samePath } from './store-mode.mjs';
+import { PLANS_ON_STORE_KEY, canonicalPath, readMarker, samePath, schemaHash } from './store-mode.mjs';
 import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs and store-fold.mjs import this module back, so no top-level line here reads their bindings apart
 // from the entry call, which runs only after both have loaded.
@@ -141,8 +141,7 @@ export const storePathOf = (root) => path.join(path.resolve(root), STORE_FILE);
 
 /** The tool version a store records: the schema number and the start of the schema source's SHA-256. */
 export function storeToolVersion(schema = STORE_SCHEMA) {
-  const schemaHash = createHash('sha256').update(readFileSync(schema.path)).digest('hex');
-  return `schema-${schema.version}-${schemaHash.slice(0, 12)}`;
+  return `schema-${schema.version}-${schemaHash(schema.path).slice(0, 12)}`;
 }
 
 /** Opens the store under `root` and refuses it when its applied migrations differ from those of `schema`. */
@@ -747,8 +746,6 @@ const TRANSCRIPT_COLUMNS = [
   'cache_write_5m_tokens', 'cache_write_1h_tokens', 'thinking_tokens', 'web_search_requests', 'web_fetch_requests',
   'turns', 'partial_messages',
 ];
-const DEVELOP_ENGINE = 'develop-cycle';
-const REFINE_ENGINE = 'refine-cycle';
 // The outcome token of a status that starts with each phrase, for a record of an engine version that returned no
 // `outcome`. The longest phrase a status starts with wins, so a `done-unstaged` row is no `done` row.
 const RUN_OUTCOME_PHRASES = new Map([
@@ -1235,8 +1232,9 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
  * the count of each state of INGEST_STATES. A record that cannot be read or parsed names no root, so its run is
  * counted as `no root named`. A run it skips as `no record`, `no root named` or `other root` is read no further than
  * its record. Every host file of another run is read before its transaction, and the reads of the store that decide
- * its state are inside it. `configDir` is null for the default host config folder. A folder that `configDir` or $CLAUDE_CONFIG_DIR names must exist, and a missing
- * ~/.claude holds no run. `mapFile` is null for the default map <root>/import-map.json.
+ * its state are inside it. `configDir` is null for the default host config folder. A folder that `configDir` or
+ * $CLAUDE_CONFIG_DIR names must exist, and a missing ~/.claude holds no run. `mapFile` is null for the default map
+ * <root>/import-map.json.
  */
 export function ingestStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
   const rootPath = slashed(path.resolve(root));

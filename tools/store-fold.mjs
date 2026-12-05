@@ -20,10 +20,10 @@ import { checkMarker, samePath } from './store-mode.mjs';
 import {
   STORE_PLAN_ERRORS, StorePlanError, WRITE_BACK, canonicalPathOf, firstLoadIn, newestEvent, setBlockStatus, writeBackIn,
 } from './store-plan.mjs';
+import { DEVELOP_ENGINE } from './store-runtime.mjs';
 
 export const SKIP_REASONS = Object.freeze({ fileFold: 'file-fold', laterEvent: 'later-event' });
 
-const DEVELOP_ENGINE = 'develop-cycle';
 const ENGINE_ACTOR = 'engine';
 const STORE_SOURCE = 'store';
 const STATUS_KEY = 'status';
@@ -310,10 +310,10 @@ function foldRun(db, ctx, workflowRunId) {
  * Folds each workflow run of the store that has ended and holds no folded_at, in the order of ended_at, then of
  * workflow_run_id, one transaction per run. Returns { lines, changedPlans }: one line per edit that the fold leaves out
  * or that replaces a status set by hand, per hold or held earlier run, and per run whose record it cannot read, each
- * starting with the runtime id of its run, and the working path of each store plan whose store status it changed. A run whose fold fails throws an error that holds in `lines` and `changedPlans` those of the runs
- * folded before it, since their transactions committed, and that names the run, apart from a busy store's error, which
- * keeps its own message. Each write checks the store against
- * `schema.version`.
+ * starting with the runtime id of its run, and the working path of each store plan whose store status it changed. A run
+ * whose fold fails throws an error that holds in `lines` and `changedPlans` those of the runs folded before it, since
+ * their transactions committed, and that names the run, apart from a busy store's error, which keeps its own message.
+ * Each write checks the store against `schema.version`.
  */
 export function foldStore(db, root, { now = Date.now(), schema = STORE_SCHEMA } = {}) {
   const lines = [];

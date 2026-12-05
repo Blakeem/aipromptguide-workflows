@@ -27,7 +27,8 @@ import {
 } from './store-admin.mjs';
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, storeBody, withWrite } from './store-db.mjs';
 import {
-  developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder, readRuntimeRecord, runIdOfKey, slashed,
+  DEVELOP_ENGINE, MAIN_UNIT, UNIT_KINDS, developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder,
+  readRuntimeRecord, runIdOfKey, slashed,
 } from './store-runtime.mjs';
 
 // Raised whenever the rows that the import derives from the same files change, so each import_source row names it.
@@ -94,7 +95,6 @@ const SCRATCH_FOLDER = 'scratch';
 export const PLAN_EXTENSION = '.md';
 // launch.mjs --keep copies a plan into this folder of its launch under the plan's own base name.
 const KEPT_FOLDER = 'kept';
-const DEVELOP_ENGINE = 'develop-cycle';
 export const FIX_MODE = 'fix';
 const DEFAULT_GATE = 'green';
 const FILE_PLAN_SOURCE = 'file';
@@ -152,8 +152,6 @@ const SURVEY_TITLE_TEXT = 'exit survey';
 const NOTES_FOLDER_RE = /-notes(-|$)/;
 const LAUNCH_FOLDER_RE = /^launch-(\d+)$/;
 const SCRIPTS_FOLDER = 'scripts';
-const MAIN_UNIT = 'main';
-const UNIT_KINDS = Object.freeze({ block: 'block', pass: 'pass', auditUnit: 'audit-unit', main: 'main' });
 // tools/plan-edit.mjs names a pass `<id>-plus-<k>`.
 const PASS_SLUG_RE = /-plus-\d+$/;
 // The develop engine named a round file by the first 60 characters of the slug before commit 7513539.

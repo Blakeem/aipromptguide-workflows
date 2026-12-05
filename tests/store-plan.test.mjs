@@ -190,13 +190,16 @@ section('a first load of a plan the import wrote makes it a store plan, with no 
 
   writeAt(root, 'plans/alpha.md', `${head()}${block('a1', 'skip')}${block('a2', null)}`);
   utimesSync(file, new Date('2026-08-01T00:00:00.000Z'), new Date('2026-08-01T00:00:00.000Z'));
-  raw(root, (db) => db.prepare("UPDATE plan SET source = 'file'").run());
+  raw(root, (db) => db.prepare("UPDATE plan SET source = 'file', state = 'approved'").run());
   const later = plan.firstLoad(root, file, PROJECT, { now: T + 2000 });
   const a1 = events(root).filter((e) => e.key === 'a1').map(eventLine);
   eq(json(later.statuses), json([{ blockId: 'a1', from: 'done', to: 'skip' }]), 'a first load of an edited file sets the changed status');
   eq(json(a1), json([`a1:null>done:import@${Date.parse(SYNCED)}`, `a1:done>skip:import@${Date.parse(SYNCED)}`]),
     '...and its event, whose modification time is earlier than the import\'s event, takes the time of that event with no note');
   eq(`${later.revision}|${revisions(root).at(-1).kind}`, '2|draft', '...and a changed plan text writes a draft revision');
+  const stateEvent = events(root, 'state').at(-1);
+  eq(`${stateEvent?.old_value}>${stateEvent?.new_value}:${stateEvent?.actor}`, 'approved>draft:import',
+    '...whose plan state event names import as its actor, as its status events do');
   eq(checkLines(root), '', 'the store passes check');
 }
 

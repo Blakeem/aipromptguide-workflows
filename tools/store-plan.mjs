@@ -16,7 +16,6 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
 import { emitBlock, parseBlocks, parseFileKeys, validate, withoutBom } from './plan-block.mjs';
 import { blockStatus, withKeyRemoved, withKeySet } from './plan-edit.mjs';
 import { heldPlanOf, openCheckedStore, rowOfKey } from './store-admin.mjs';
@@ -42,8 +41,7 @@ const FIRST_LOAD_KIND = 'draft';
 // The revision kinds a load writes, each with the plan state it leaves.
 const STATE_AFTER = Object.freeze({ draft: 'draft', refined: 'draft', amended: 'approved' });
 const NEW_PLAN = Object.freeze({ kind: 'authored', state: 'draft', writerCase: 'none' });
-const NOT_A_FOLDER = 'ENOTDIR';
-const ABSENT_CODES = new Set(['ENOENT', NOT_A_FOLDER]);
+const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
 const DEFAULT_STATUS_COMMAND = 'setStatus of tools/store-plan.mjs';
 
 export class StorePlanError extends Error {
@@ -87,23 +85,10 @@ function requirePaths(root, planPath) {
 }
 
 /**
- * canonicalPath of `p`, which walks up past a missing path, with a path below a file walked up the same way: Windows
- * reports that path as ENOENT, and Linux and macOS report it as ENOTDIR, which canonicalPath throws.
+ * canonicalPath of `p` with the trailing slash of a root such as C:/ or / dropped, so a path built on it as
+ * `${canonicalPathOf(root)}/plans/` holds one slash.
  */
-export function canonicalPathOf(p) {
-  const rest = [];
-  let ancestor = path.resolve(p);
-
-  for (;;) {
-    try {
-      return [canonicalPath(ancestor).replace(/\/$/, ''), ...rest].join('/');
-    } catch (err) {
-      if (err.code !== NOT_A_FOLDER || path.dirname(ancestor) === ancestor) throw err;
-      rest.unshift(path.basename(ancestor));
-      ancestor = path.dirname(ancestor);
-    }
-  }
-}
+export const canonicalPathOf = (p) => canonicalPath(p).replace(/\/$/, '');
 
 /**
  * The canonical path of a plan file and its plan name, the path below the root without `.md` with the plans folder
@@ -234,7 +219,7 @@ const needsRevision = (newest, text) => newest === null || newest.source_text ==
 
 /**
  * Writes a revision of kind `kind` from the working file's bytes, with a block_revision row per block, and sets the
- * plan state that kind leaves, with an operator event at `stateTime`. Returns the new revision's rev.
+ * plan state that kind leaves, with an event of the actor `loadedBy` at `stateTime`. Returns the new revision's rev.
  */
 function writeRevision(db, { plan, file, read, parsed, kind, loadedBy, stateTime }) {
   const rev = (db.prepare('SELECT max(rev) AS rev FROM plan_revision WHERE plan_id = ?').get(plan.plan_id).rev ?? 0) + 1;
@@ -247,7 +232,7 @@ function writeRevision(db, { plan, file, read, parsed, kind, loadedBy, stateTime
   insertBlockRevisions(db, revisionId, revision.blocks, blockIds);
   if (plan.state !== state) {
     db.prepare('UPDATE plan SET state = ? WHERE plan_id = ?').run(state, plan.plan_id);
-    addEvent(db, { table: 'plan', id: plan.plan_id, field: 'state', from: plan.state, to: state, actor: OPERATOR_ACTOR, ...stateTime });
+    addEvent(db, { table: 'plan', id: plan.plan_id, field: 'state', from: plan.state, to: state, actor: loadedBy, ...stateTime });
   }
   return rev;
 }

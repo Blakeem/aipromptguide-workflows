@@ -21,6 +21,9 @@
 //                              store-import.mjs share
 //   pathUnder, isAbsolutePath  the engines' path resolution and absolute test, which store-import.mjs shares
 //   SCOPES, USAGE_SOURCES      the values of a call's scope and of an execution's usage source
+//   DEVELOP_ENGINE, REFINE_ENGINE, MAIN_UNIT, UNIT_KINDS
+//                              the engine names, the main unit's key and the unit kinds, which store-admin.mjs,
+//                              store-import.mjs and store-fold.mjs share
 //
 // It knows the host's file formats of a Workflow run, apart from what plan-edit.mjs reads of the run record. They are
 // internal to Claude Code, so it checks each shape it reads. readRuntimeRecord and readRuntimeRun return a fault of a
@@ -40,8 +43,9 @@ const RUN_PREFIX = 'wf_';
 const JOURNAL_NAME = 'journal.jsonl';
 const AGENT_ENTRY = 'workflow_agent';
 const AGENT_LINE_TYPES = ['started', 'result', 'failed'];
+export const DEVELOP_ENGINE = 'develop-cycle';
 // The refine engine keeps its state folder beside develop's under the same runId (workflows/refine/src/entry.js).
-const REFINE_ENGINE = 'refine-cycle';
+export const REFINE_ENGINE = 'refine-cycle';
 const REFINE_SUFFIX = '-refine';
 const FOLDS_CASE = foldsCase(process.platform);
 const SYNTHETIC_MODEL = '<synthetic>';
@@ -517,9 +521,9 @@ export function readRuntimeRun(entry, head = readRuntimeRecord(entry)) {
 // Real records hold labels that end in this, and no engine builds it.
 const USAGE_LIMIT_SUFFIX = ' (after usage limit)';
 const UNKNOWN_ROLE = 'unknown';
-const MAIN_UNIT = 'main';
+export const MAIN_UNIT = 'main';
 const DEVELOP_ROLE = 'develop';
-const UNIT_KINDS = Object.freeze({ block: 'block', pass: 'pass', auditUnit: 'audit-unit', main: 'main' });
+export const UNIT_KINDS = Object.freeze({ block: 'block', pass: 'pass', auditUnit: 'audit-unit', main: 'main' });
 export const SCOPES = Object.freeze({ launch: 'launch', unit: 'unit', round: 'round' });
 // How a form's unit resolves: through a develop plans row, as an audit unit and its lens, as an entire audit unit, or
 // as the main unit.

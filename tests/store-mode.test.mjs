@@ -97,6 +97,21 @@ section('canonicalPath gives every spelling of one file one form: resolved, real
     '...and a .. after a link resolves before the link is followed');
   eq(mode.canonicalPath(`${base}/link/none/plan.md`), `${real}/real/none/plan.md`,
     'a path that does not exist takes the real path of its nearest ancestor that exists, with the rest as given');
+  const belowFile = `${base}/link/sub/plan.md/x.md`;
+  eq(thrown(() => mode.canonicalPath(belowFile))?.code ?? mode.canonicalPath(belowFile), `${plan}/x.md`,
+    `...and so does a path below a file (${process.platform})`);
+  // Windows gives ENOENT below a file, so a stub gives the ENOTDIR of Linux and macOS on every platform.
+  const native = realpathSync.native;
+  realpathSync.native = (p, ...rest) => {
+    if (slashed(p).includes('/plan.md/')) throw Object.assign(new Error(`ENOTDIR: not a directory, realpath '${p}'`), { code: 'ENOTDIR' });
+    return native(p, ...rest);
+  };
+  try {
+    eq(thrown(() => mode.canonicalPath(belowFile))?.code ?? mode.canonicalPath(belowFile), `${plan}/x.md`,
+      '...also where realpath reports that path as ENOTDIR');
+  } finally {
+    realpathSync.native = native;
+  }
   eq(mode.canonicalPath(`${base}/real/sub/`), `${real}/real/sub`, 'a trailing slash goes');
   const root = path.parse(realpathSync.native(base)).root;
   eq(mode.canonicalPath(root), slashed(root), `...apart from that of a root (${slashed(root)})`);
@@ -119,7 +134,7 @@ section('canonicalPath gives every spelling of one file one form: resolved, real
   }
   symlinkSync(join(base, 'loop-b'), join(base, 'loop-a'), 'junction');
   symlinkSync(join(base, 'loop-a'), join(base, 'loop-b'), 'junction');
-  eq(thrown(() => mode.canonicalPath(`${base}/loop-a/plan.md`))?.code, 'ELOOP', 'an ancestor whose real path fails with an error other than ENOENT ends the walk with that error');
+  eq(thrown(() => mode.canonicalPath(`${base}/loop-a/plan.md`))?.code, 'ELOOP', 'an ancestor whose real path fails with an error other than ENOENT or ENOTDIR ends the walk with that error');
   for (const value of ['', null]) {
     ok(/canonicalPath takes a path as text/.test(thrown(() => mode.canonicalPath(value))?.message), `a ${json(value)} path is refused with a message`);
   }
@@ -137,6 +152,8 @@ section('rootOf gives the nearest folder that holds the marker, and oneRootOf th
   mode.writeMarker(outer);
   eq(mode.rootOf(`${base}/outer/plans/q/plan.md`), outer, 'a path under a marked folder gives that folder');
   eq(mode.rootOf(`${base}/outer/inner/plans/p/plan.md`), outer, '...and so does a path in an unmarked folder inside it');
+  const belowFile = `${base}/outer/plans/q/plan.md/x.md`;
+  eq(thrown(() => mode.rootOf(belowFile))?.code ?? mode.rootOf(belowFile), outer, `...and a path below a file in it (${process.platform})`);
   mode.writeMarker(inner);
   eq(mode.rootOf(`${base}/outer/inner/plans/p/plan.md`), inner, 'a path under a marked root inside another marked root gives the inner root');
   eq(mode.rootOf(`${base}/outer`), outer, 'a marked folder is its own root');
@@ -171,6 +188,7 @@ section('the marker holds the hex SHA-256 of the schema source and a line feed, 
   eq(file, join(root, 'aipg-store.mode'), 'writeMarker writes beside the store file and returns the path');
   eq(readFileSync(file, 'utf8'), `${hash}\n`, '...one line, the lower-case hex SHA-256 of the schema source, and a line feed');
   eq(mode.readMarker(root), hash, 'readMarker gives the hash');
+  eq(typeof mode.schemaHash === 'function' ? mode.schemaHash(schemaPath) : 'no export', hash, 'schemaHash gives that hash');
   eq(thrown(() => mode.checkMarker(root)), null, 'checkMarker accepts the marker of this schema');
   const otherSchema = join(tempFolder(), 'other-schema.sql');
   writeFileSync(otherSchema, '-- another schema\n');
@@ -309,7 +327,7 @@ section('heldPlanOf finds a plan by the canonical form of its path, so each spel
   };
   try {
     eq(lookup(path.resolve(relative)), json({ plan_id: 2, project_id: 1 }),
-      'a stored path whose real path fails with an error other than ENOENT fails no lookup of another path');
+      'a stored path whose real path fails with an error other than ENOENT or ENOTDIR fails no lookup of another path');
     eq(lookup(looped), json({ plan_id: 4, project_id: 1 }), '...and its own path finds it by its resolved text');
     eq(lookup(path.resolve(relativeOnly)), 'null', 'a stored working_path that is relative matches no path, also the one the working folder makes it name');
     eq(lookup(process.cwd()), 'null', '...and an empty one matches none, also the working folder');

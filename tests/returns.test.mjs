@@ -1,9 +1,10 @@
 // One return shape lets an operator act on the hand-back of any engine from nextStep alone, so nextStep holds the
 // next action with the files and caveats it needs, and status carries no instruction.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadSpecs } from '../tools/gen-flows.mjs';
-import { REPO_ROOT, runTrace, section, ok } from './harness.mjs';
+import { REPO_ROOT, literalBlock, readHaltStatus, runTrace, section, ok } from './harness.mjs';
 
 // Imported at run time, so a tree without the tool fails its own assertions and not the entire file.
 const admin = await import(pathToFileURL(join(REPO_ROOT, 'tools/store-admin.mjs')).href).catch((err) => ({ loadError: err }));
@@ -14,6 +15,8 @@ const OUTCOMES = {
   develop: ['done', 'run-complete', 'partial-slice', 'nothing-to-run', 'blocked', 'halted', 'stopped'],
   refine: ['converged', 'needs-answers', 'dismissal-contested', 'rounds-exhausted', 'blocked', 'halted'],
 };
+// The table that maps each halt kind to its outcome. A flow scenario traces only some kinds, so the test reads each entire table.
+const OUTCOME_TABLES = { develop: 'HALT_OUTCOME', refine: 'OUTCOME' };
 const ROW_OUTCOMES = ['done', 'done-unstaged', 'no-changes', 'blocked', 'backlogged'];
 const RETIRED_KEYS = ['followups', 'gatherFailed', 'scrubFailed', 'sweepFailed'];
 const STATUS_FORM = /^[^()]+ \(.+\)$/;
@@ -86,4 +89,17 @@ for (const spec of specs) {
   }
 
   ok(returned > 0, `${spec.name}: at least one flow scenario returns, so the rules above ran`);
+
+  const tableName = OUTCOME_TABLES[spec.name];
+  if (!tableName) continue;
+  section(`${spec.name}: ${tableName} gives each halt kind the token at the head of its status`);
+  const src = readFileSync(join(REPO_ROOT, spec.engine), 'utf8');
+  const table = literalBlock(src, tableName) ?? {};
+  const statuses = [...Object.entries(readHaltStatus(src)), ...Object.entries(literalBlock(src, 'COMMIT_HALT_STATUS') ?? {})];
+  ok(statuses.length > 0, `${spec.name}: HALT_STATUS holds at least one halt kind, so the rule below ran`);
+  for (const [kind, status] of statuses) {
+    // The first word of a status is its token, such as BLOCKED for blocked and develop's "stopped on" for stopped.
+    const head = status.split(' ')[0].toLowerCase();
+    ok(table[kind] === head, `${spec.name}: ${tableName} maps ${kind} to ${JSON.stringify(head)}, the head of its status (got ${JSON.stringify(table[kind])})`);
+  }
 }

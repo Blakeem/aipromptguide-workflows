@@ -279,8 +279,8 @@ function leadingLiteral(src, fromIndex) {
 }
 
 /** The named object literal, evaluated. Safe: `meta` purity is gated by static.test.mjs, and
- *  HALT_STATUS is a literal map. Returns null when the engine has no such block. */
-function literalBlock(src, name) {
+ *  HALT_STATUS and the outcome tables are literal maps. Returns null when the engine has no such block. */
+export function literalBlock(src, name) {
   const m = src.match(new RegExp(`(?:export )?const ${name} = (\\{[\\s\\S]*?\\n\\});`));
   return m ? new Function('return (' + m[1] + ')')() : null;
 }
