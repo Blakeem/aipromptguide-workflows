@@ -39,6 +39,18 @@ export function raw(root, fn) {
 
 export const rows = (root, sql, ...args) => raw(root, (db) => db.prepare(sql).all(...args));
 
+/** Writes into `dir` a module for `node --import` that fails every import of node:sqlite, and returns its file URL. */
+export function noSqliteHooks(dir) {
+  const hooks = join(dir, 'no-sqlite.mjs');
+  writeFileSync(hooks, `import { registerHooks } from 'node:module';
+registerHooks({ resolve(specifier, context, next) {
+  if (specifier === 'node:sqlite') throw new Error('node:sqlite is blocked');
+  return next(specifier, context);
+} });
+`);
+  return pathToFileURL(hooks).href;
+}
+
 /** Writes the marker and the store_meta key plans_on_store, which together put the root in store mode. */
 export function markRoot(root) {
   mode.writeMarker(root);

@@ -428,6 +428,13 @@ section('the project row: its name from projectName and its settings from projec
   ok(run.stdout.includes('written: 1'), '...and the run is written through the named map');
   eq(one(s2.storePath, 'SELECT p.key FROM run JOIN project p USING (project_id)').key, REPO, '...under the project the map names');
   eq(checkText(s.root) + checkText(s2.root), '', '...and both stores pass check');
+  const s3 = setup();
+  const rowsText = (storePath) => rows(storePath, 'SELECT key, name, settings_json FROM project ORDER BY key').map((p) => `${p.key}|${p.name}|${p.settings_json}`).join(',');
+  const { projects } = admin.rootProjects?.(s3.root) ?? {};
+  const ids = raw(s3.storePath, (d) => ['E:/mapped/repo', REPO, REPO, FOLDS ? REPO.toLowerCase() : REPO].map((key) => admin.projectIdOf?.(d, key, projects, T)));
+  eq(rowsText(s3.storePath), rowsText(s.storePath), 'projectIdOf adds the project rows ingest adds, with the name and the settings of projects.json');
+  eq(json(ids), json([1, 2, 2, 2]), '...and gives the held row for a key the store holds, also typed in another case where case folds');
+  eq(checkText(s3.root), '', '...and the store passes check');
 }
 
 section('a run the store holds keeps its project, so with no rule that resolves it a fault is cleared, a changed record is updated and a new launch is written');

@@ -4,11 +4,12 @@
 // dangerous cases are the ones that would hand an agent something that LOOKS like a plan: a truncated
 // body, a silently defaulted gate, a duplicate id quietly sharing another plan's review files.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { noSqliteHooks } from './store-fixtures.mjs';
 import { MODE_FILE } from '../tools/store-mode.mjs';
 import { emitList, parseBlocks, parseFileKeys, parseIssues, parsePreamble, readGate, resolveRoadmap, run, validate } from '../tools/plan-block.mjs';
 
@@ -545,6 +546,7 @@ section('where the native realpath fails, a readable file is placed through Node
   let readable = '';
   let marked = '';
   let looped = '';
+  let statCode = '';
   writeFileSync(file, sampleText);
   mkdirSync(dirname(markedFile));
   writeFileSync(markedFile, sampleText);
@@ -553,6 +555,7 @@ section('where the native realpath fails, a readable file is placed through Node
   writeFileSync(loopedFile, sampleText);
   symlinkSync(join(dir, 'loop-y'), join(dir, 'looped', MODE_FILE), 'junction');
   symlinkSync(join(dir, 'looped', MODE_FILE), join(dir, 'loop-y'), 'junction');
+  try { statSync(join(dir, 'looped', MODE_FILE)); } catch (err) { statCode = err.code ?? ''; }
   // A real path that fails with EPERM, as realpathSync.native gives on some Windows drives for a file Node's own realpath places.
   realpathSync.native = (p, ...rest) => {
     if (resolve(p).startsWith(resolve(dir))) throw Object.assign(new Error(`EPERM: operation not permitted, realpath '${p}'`), { code: 'EPERM' });
@@ -570,24 +573,18 @@ section('where the native realpath fails, a readable file is placed through Node
   eq(readable, run([SAMPLE, 'session-store']), 'a readable file under no root prints its block');
   ok(marked.startsWith(`${markedFile} lies under the state root `) && marked.endsWith('Call main(argv), which loads them'),
     `a readable file below a folder that holds a marker lies under that root (${marked})`);
-  ok(looped.startsWith(`cannot tell whether ${loopedFile} lies under a state root in store mode: EPERM`),
-    `a readable file below a marker no stat can read fails naming the realpath cause (${looped})`);
+  ok(statCode !== '' && looped.startsWith(`${statCode}: `),
+    `a readable file below a marker no stat can read fails with the stat's own error, not the realpath's EPERM (${statCode}, ${looped})`);
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
 
 section('the CLI prints a block of a file in file mode in a process where every import of node:sqlite fails');
 {
   const dir = mkdtempSync(join(tmpdir(), 'aipg-plan-block-'));
-  const hooks = join(dir, 'no-sqlite.mjs');
-  writeFileSync(hooks, `import { registerHooks } from 'node:module';
-registerHooks({ resolve(specifier, context, next) {
-  if (specifier === 'node:sqlite') throw new Error('node:sqlite is blocked');
-  return next(specifier, context);
-} });
-`);
-  const blocked = spawnSync(process.execPath, ['--import', pathToFileURL(hooks).href, '--input-type=module', '-e', "await import('node:sqlite')"], { encoding: 'utf8' });
+  const hooks = noSqliteHooks(dir);
+  const blocked = spawnSync(process.execPath, ['--import', hooks, '--input-type=module', '-e', "await import('node:sqlite')"], { encoding: 'utf8' });
   ok(blocked.status !== 0 && blocked.stderr.includes('node:sqlite is blocked'), `the hook fails an import of node:sqlite (${blocked.status})`);
-  const printed = spawnSync(process.execPath, ['--import', pathToFileURL(hooks).href, CLI, SAMPLE, 'session-store'], { encoding: 'utf8' });
+  const printed = spawnSync(process.execPath, ['--import', hooks, CLI, SAMPLE, 'session-store'], { encoding: 'utf8' });
   eq(printed.status, 0, `the CLI exits 0 there (${printed.stderr.trim()})`);
   ok(printed.stdout.startsWith('## Plan: session-store'), '...and prints the block');
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

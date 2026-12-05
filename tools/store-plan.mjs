@@ -3,10 +3,12 @@
 // status change by hand sets one block's status, a render gives the text of a revision with the store statuses, and a
 // write-back writes those statuses into the file.
 //
-//   import { planTextOf, firstLoad, load, setStatus, writeBack, renderOf, renderAt, renderBlockOf } from './store-plan.mjs'
+//   import { planTextOf, firstLoad, load, setStatus, writeBack, renderOf, renderAt, renderBlockOf, placeOf, writeMissingIn, planStateOf } from './store-plan.mjs'
 //
 // firstLoad, load, setStatus and writeBack each open the store of the root and run their form with the suffix In, such
-// as loadIn, in one withWrite transaction. An In form runs inside a transaction that its caller opened. A plan fault
+// as loadIn, in one withWrite transaction. An In form runs inside a transaction that its caller opened. placeOf tells a
+// store plan, a plan file a first load would read and any other path apart, writeMissingIn writes a missing working
+// file from the store, and planStateOf gives a plan's state and newest revision number. A plan fault
 // throws a StorePlanError whose code names its cause and whose message names the way on. A store fault, such as a
 // missing or busy store, throws the StoreError of store-db.mjs, whose code a caller maps as store-admin.mjs maps it. A
 // path or marker that cannot be read throws the node:fs error that store-mode.mjs passes on. store-fold.mjs also imports
@@ -16,6 +18,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { emitBlock, parseBlocks, parseFileKeys, validate, withoutBom } from './plan-block.mjs';
 import { blockStatus, withKeyRemoved, withKeySet } from './plan-edit.mjs';
 import { heldPlanOf, openCheckedStore, rowOfKey } from './store-admin.mjs';
@@ -30,10 +33,16 @@ export const STORE_PLAN_ERRORS = Object.freeze({
   missing: 'missing', unreadable: 'unreadable', notUtf8: 'not-utf8', unparsed: 'unparsed', fixBlock: 'fix-block',
   outside: 'outside', fileMode: 'file-mode', held: 'held', project: 'project', nameTaken: 'name-taken',
   statusLine: 'status-line', noSource: 'no-source', noPlan: 'no-plan', noBlock: 'no-block', noRevision: 'no-revision',
-  badInput: 'bad-input', notPlanFile: 'not-plan-file',
+  badInput: 'bad-input', notPlanFile: 'not-plan-file', exists: 'exists', unwritable: 'unwritable',
 });
 export const LOADED = Object.freeze({ none: 'none', recorded: 'recorded', revision: 'revision' });
 export const WRITE_BACK = Object.freeze({ missing: 'missing', changed: 'changed', same: 'same', written: 'written' });
+export const PLACES = Object.freeze({ store: 'store', unloaded: 'unloaded', file: 'file' });
+// The plan faults that make a path under a root a file plan, which a first load would refuse.
+const FILE_PLACE_CODES = new Set([
+  STORE_PLAN_ERRORS.outside, STORE_PLAN_ERRORS.notPlanFile, STORE_PLAN_ERRORS.missing, STORE_PLAN_ERRORS.unreadable,
+  STORE_PLAN_ERRORS.notUtf8, STORE_PLAN_ERRORS.unparsed, STORE_PLAN_ERRORS.fixBlock,
+]);
 
 const STATUS_KEY = 'status';
 const STORE_SOURCE = 'store';
@@ -130,6 +139,14 @@ function readWorking(file) {
   return { bytes, text: Buffer.from(text, 'utf8').equals(bytes) ? text : null };
 }
 
+/** What `readWorking` reads, refused when no file is there. */
+function existingWorking(file) {
+  const read = readWorking(file);
+
+  if (read === null) throw new StorePlanError(STORE_PLAN_ERRORS.missing, `the plan file ${file} does not exist. Write it, then load it`);
+  return read;
+}
+
 /** The text of a working file that `readWorking` read. */
 function utf8Text(read, file) {
   if (read.text === null) throw new StorePlanError(STORE_PLAN_ERRORS.notUtf8, `the plan file ${file} is no UTF-8 text. Save it as UTF-8, then load it`);
@@ -151,6 +168,9 @@ function parsedPlan(text, file) {
   return parsed;
 }
 
+/** `p` resolved against the working folder, as canonicalPath reads a relative path, since heldPlanOf finds no plan for one. */
+const resolvedOf = (p) => (typeof p === 'string' && p !== '' ? path.resolve(p) : p);
+
 /** The plan row the store holds as a store plan for `file`, compared as heldPlanOf compares paths, else null. */
 function heldStorePlanOf(db, file) {
   const held = heldPlanOf(db, file);
@@ -167,6 +187,27 @@ function storePlanOf(db, file) {
     throw new StorePlanError(STORE_PLAN_ERRORS.noPlan, `the store holds no store plan for ${file}. Run the first load of the plan file first`);
   }
   return plan;
+}
+
+/**
+ * The place of `planPath` under the root `root`, as { place, reason, project }. `place` is a value of PLACES: `store` for
+ * a store plan, whose project row { project_id, key } is `project`, `unloaded` for a plan file under `<root>/plans/` that
+ * a first load would read, and `file` for every other path, with the reason a first load would refuse it as `reason`.
+ */
+export function placeOf(db, root, planPath) {
+  const plan = heldStorePlanOf(db, resolvedOf(planPath));
+
+  if (plan !== null) {
+    return { place: PLACES.store, reason: null, project: db.prepare('SELECT project_id, key FROM project WHERE project_id = ?').get(plan.project_id) };
+  }
+  try {
+    const { file } = placeUnderRoot(root, planPath);
+    parsedPlan(utf8Text(existingWorking(file), file), file);
+  } catch (err) {
+    if (err instanceof StorePlanError && FILE_PLACE_CODES.has(err.code)) return { place: PLACES.file, reason: err.message, project: null };
+    throw err;
+  }
+  return { place: PLACES.unloaded, reason: null, project: null };
 }
 
 /** The project row of `key`, compared as rowOfKey of store-admin.mjs compares a key. */
@@ -261,8 +302,7 @@ function firstLoadTarget(db, root, planPath, projectKey) {
   if (readMarker(root) === null) {
     throw new StorePlanError(STORE_PLAN_ERRORS.fileMode, `the state root ${root} holds no ${MODE_FILE}, so its plans are not in the store. Load a plan of a root in store mode`);
   }
-  const read = readWorking(file);
-  if (read === null) throw new StorePlanError(STORE_PLAN_ERRORS.missing, `the plan file ${file} does not exist. Write it, then load it`);
+  const read = existingWorking(file);
   const parsed = parsedPlan(utf8Text(read, file), file);
   const project = projectOf(db, projectKey);
 
@@ -334,7 +374,8 @@ function statusLineRefusal(db, file, refused, statusCommand) {
 /**
  * The load of a store plan's working file: a revision of `kind` when its plan text changed, the store status of each
  * block the recorded text lacks, and the file's text as the recorded text. A status line that differs from both the
- * store status and the recorded status refuses the load. Returns { loaded, revision, statuses }.
+ * store status and the recorded status refuses the load. It leaves file_synced_at as the first load set it, since the
+ * fold dates the runs the file fold applied by it. Returns { loaded, revision, statuses }.
  */
 export function loadIn(db, root, planPath, kind, { now = Date.now(), statusCommand = DEFAULT_STATUS_COMMAND } = {}) {
   let revision = null;
@@ -370,7 +411,7 @@ export function loadIn(db, root, planPath, kind, { now = Date.now(), statusComma
   if (needsRevision(newestRevision(db, plan.plan_id), read.text)) {
     revision = writeRevision(db, { plan, file, read, parsed, kind, loadedBy: OPERATOR_ACTOR, stateTime: { effectiveAt: now, note: null, now } });
   }
-  db.prepare('UPDATE plan SET file_synced_at = ?, working_body_id = ? WHERE plan_id = ?').run(syncedOf(parsed.fileKeys), storeBody(db, read.text).body_id, plan.plan_id);
+  db.prepare('UPDATE plan SET working_body_id = ? WHERE plan_id = ?').run(storeBody(db, read.text).body_id, plan.plan_id);
   return { loaded: revision === null ? LOADED.recorded : LOADED.revision, revision, statuses };
 }
 
@@ -436,6 +477,17 @@ export function renderAt(db, planPath, rev = null) {
   return { planId: plan.plan_id, planRevisionId: revision.plan_revision_id, rev: revision.rev, kind: revision.kind, text: renderOf(db, revision.plan_revision_id) };
 }
 
+/**
+ * The state of the plan the store holds for `planPath`, of any source, and the number of its newest revision, null
+ * when it has none, as { state, rev }, or null when the store holds no plan for the path. It reads only.
+ */
+export function planStateOf(db, planPath) {
+  const held = heldPlanOf(db, resolvedOf(planPath));
+
+  if (held === null) return null;
+  return db.prepare('SELECT p.state, max(r.rev) AS rev FROM plan p LEFT JOIN plan_revision r USING (plan_id) WHERE p.plan_id = ?').get(held.plan_id);
+}
+
 /** One block of the render of a revision, as emitBlock of plan-block.mjs gives it. */
 export function renderBlockOf(db, planRevisionId, blockId) {
   const blocks = parseBlocks(renderOf(db, planRevisionId));
@@ -470,6 +522,29 @@ export function writeBackIn(db, root, planPath) {
   }
   db.prepare('UPDATE plan SET working_body_id = ? WHERE plan_id = ?').run(storeBody(db, text).body_id, plan.plan_id);
   return WRITE_BACK.written;
+}
+
+/**
+ * Writes the render of the newest revision of a store plan whose working file is missing to that file, and records
+ * that text as the recorded text. It refuses a file that exists, whose edits a load reads. It writes the file before its
+ * transaction commits, as writeBackIn does. Returns the number of the revision it wrote.
+ */
+export function writeMissingIn(db, root, planPath) {
+  requireTransaction(db, 'writeMissingIn');
+  const { file } = placeUnderRoot(root, planPath);
+  const plan = storePlanOf(db, file);
+  if (readWorking(file) !== null) {
+    throw new StorePlanError(STORE_PLAN_ERRORS.exists, `the plan file ${file} exists, and a write writes only a missing plan file. Load the file to read its edits`);
+  }
+  const render = renderAt(db, file);
+
+  try {
+    writeFileSync(file, render.text);
+  } catch (err) {
+    throw new StorePlanError(STORE_PLAN_ERRORS.unwritable, `cannot write the plan file ${file}: ${err.message}`, { cause: err });
+  }
+  db.prepare('UPDATE plan SET working_body_id = ? WHERE plan_id = ?').run(storeBody(db, render.text).body_id, plan.plan_id);
+  return render.rev;
 }
 
 /** Runs `work(db)` in one withWrite transaction on the store of `root`, and closes the store. */

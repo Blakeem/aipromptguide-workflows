@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
 import { RUN_KEYS, parseBlocks, resolveRoadmap, validate, run as planBlock } from '../tools/plan-block.mjs';
 import { PLACEHOLDER, STRENGTH, run } from '../tools/plan-edit.mjs';
+import { noSqliteHooks } from './store-fixtures.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plan-edit.mjs');
 const BOM = '\uFEFF';   // escaped: the character itself is invisible in an editor
@@ -1709,6 +1710,21 @@ section('args --fold-only writes the folds and cuts, sets no done file to todo, 
   ok(!read(released).includes('**Parked with:**') && read(released).includes('**Fix:** fix it.\n'), 'the line of an entry parked with a done block is cut on disk');
   ok(/usage:/.test(argsWith(config, '--backlog', backlog, '--fold-only', '--pack', backlog).err ?? ''), '--fold-only with --pack is a usage error');
   ok(/usage:/.test(argsWith(config, '--fold-only').err ?? ''), 'and so is --fold-only with no plan and no --backlog');
+}
+
+section('the CLI sets a key in a file in file mode in a process where every import of node:sqlite fails');
+{
+  const dir = tmpDir();
+  const hooks = noSqliteHooks(dir);
+  const plan = join(dir, 'plan.md');
+  writeFileSync(plan, PLAN);
+  let out = '';
+  let err = '';
+  try {
+    out = execFileSync(process.execPath, ['--import', hooks, CLI, 'set', plan, 'bus-parser', 'model=opus'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) { err = String(e.stderr || e.message); }
+  eq(`${out}${err}`, `set model on bus-parser in ${plan}\n`, 'the CLI exits 0 and prints the set line');
+  eq(readFileSync(plan, 'utf8'), PLAN.replace('gate: build-only\n', 'gate: build-only\nmodel: opus\n'), '...and the file holds the key');
 }
 
 for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

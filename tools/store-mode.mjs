@@ -29,20 +29,28 @@ const markerPath = (root) => path.join(path.resolve(root), MODE_FILE);
 /** The lower-case hex SHA-256 of the schema source at `schemaPath`, which the marker and a store's tool version hold. */
 export const schemaHash = (schemaPath) => createHash('sha256').update(readFileSync(schemaPath)).digest('hex');
 
+function requirePathText(p) {
+  if (typeof p !== 'string' || p === '') throw new Error(`canonicalPath takes a path as text, and got ${JSON.stringify(p)}`);
+}
+
 /**
  * The one spelling of `p` that every spelling of its file shares: `path.resolve` of it, so `..` resolves before any
  * link is followed, then the real path of its nearest ancestor that exists, with the rest as given, in forward slashes.
  */
 export function canonicalPath(p) {
+  requirePathText(p);
+  return realFormOf(p, realpathSync.native);
+}
+
+/** `path.resolve` of `p` with the real path `realpath` gives of its nearest ancestor that exists, in forward slashes. */
+function realFormOf(p, realpath) {
   const rest = [];
-  let ancestor = null;
+  let ancestor = path.resolve(p);
   let real = null;
 
-  if (typeof p !== 'string' || p === '') throw new Error(`canonicalPath takes a path as text, and got ${JSON.stringify(p)}`);
-  ancestor = path.resolve(p);
   while (real === null) {
     try {
-      real = realpathSync.native(ancestor);
+      real = realpath(ancestor);
     } catch (err) {
       if (!ABSENT_CODES.has(err.code)) throw err;
       const parent = path.dirname(ancestor);
@@ -72,9 +80,30 @@ function isMarkerFile(file) {
 
 const holdsMarker = (folder) => isMarkerFile(path.join(folder, MODE_FILE));
 
-/** The folder `p` names, or its nearest ancestor folder, that holds the marker, in canonical form, else null. */
+/**
+ * The folder `p` names, or its nearest ancestor folder, that holds the marker, in canonical form, else null. Where the
+ * native realpath fails, such as with EPERM on some Windows drives, Node's own realpath places `p`, and when that fails
+ * too it throws, naming the native cause.
+ */
 export function rootOf(p) {
-  let folder = canonicalPath(p);
+  let real = null;
+
+  requirePathText(p);
+  try {
+    real = canonicalPath(p);
+  } catch (nativeErr) {
+    try {
+      real = realFormOf(p, realpathSync);
+    } catch {
+      throw new Error(`cannot tell whether ${p} lies under a state root in store mode: ${nativeErr.message}`, { cause: nativeErr });
+    }
+  }
+  return markedFolderOf(real);
+}
+
+/** `start` or its nearest ancestor folder that holds the marker, else null. */
+function markedFolderOf(start) {
+  let folder = start;
   for (;;) {
     if (holdsMarker(folder)) return slashForm(folder);
     const parent = path.dirname(folder);

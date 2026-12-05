@@ -4,7 +4,7 @@
 // operator set later stands. A status item of a run that cannot be read holds back the run's edits of the plan it names.
 // Ingest stores no record that has a fault of its own, so the fold applies none of that record's edits.
 //
-//   import { SKIP_REASONS, foldStore, openHolds, foldRoot, clearHolds } from './store-fold.mjs'
+//   import { SKIP_REASONS, foldStore, openHolds, holdRecoveries, foldRoot, clearHolds, writeBackLine } from './store-fold.mjs'
 //
 // foldStore runs one withWrite transaction per workflow run on a connection its caller opened. foldRoot is the verb
 // `store-admin.mjs fold`: ingest, the fold, then the write-back of each store plan, and
@@ -79,7 +79,6 @@ function laterSetBlocks(db, run, planId) {
  */
 function writeHold(db, ctx, run, file, { text, cause, laterSet = [] }, out) {
   const open = openHoldsAt(db, file).find((hold) => hold.workflow_run_id === run.workflow_run_id);
-  const keep = laterSet.length === 0 ? '' : `, apart from block(s) ${laterSet.join(', ')}, whose status a later run set`;
   let holdId = open?.fold_hold_id ?? null;
 
   if (open) {
@@ -89,8 +88,28 @@ function writeHold(db, ctx, run, file, { text, cause, laterSet = [] }, out) {
       .get(run.workflow_run_id, file, text, ctx.now).fold_hold_id;
   }
   out.holds.add(holdId);
-  out.lines.push(`${run.wf_id} holds ${file}, since ${cause}, so no status edit of the run is applied to it. `
-    + `Set those statuses by hand${keep}, then run node tools/store-admin.mjs fold --root "${ctx.root}" --clear ${run.wf_id} "${file}"`);
+  out.lines.push(`${run.wf_id} holds ${file}, since ${cause}, so no status edit of the run is applied to it. ${holdRecovery(ctx.root, run.wf_id, file, laterSet)}`);
+}
+
+/** The recovery of the hold of the run `wfId` on `file`, which leaves each block in `laterSet` as a later run set it. */
+function holdRecovery(root, wfId, file, laterSet) {
+  const keep = laterSet.length === 0 ? '' : `, apart from block(s) ${laterSet.join(', ')}, whose status a later run set`;
+  return `Set those statuses by hand${keep}, then run node tools/store-admin.mjs fold --root "${root}" --clear ${wfId} "${file}"`;
+}
+
+/**
+ * The recovery of each open hold on `planPath`, as `For <wf id>: <recovery>`, with the blocks whose status a later run
+ * set as the store holds them now.
+ */
+export function holdRecoveries(db, root, planPath) {
+  const file = canonicalPathOf(planPath);
+  const planId = heldPlanOf(db, file)?.plan_id ?? null;
+  const runOf = db.prepare('SELECT workflow_run_id, wf_id, ended_at FROM workflow_run WHERE workflow_run_id = ?');
+
+  return openHoldsAt(db, file).map((hold) => {
+    const run = runOf.get(hold.workflow_run_id);
+    return `For ${run.wf_id}: ${holdRecovery(root, run.wf_id, hold.plan_path, laterSetBlocks(db, run, planId))}`;
+  });
 }
 
 /**
@@ -340,8 +359,8 @@ export function foldStore(db, root, { now = Date.now(), schema = STORE_SCHEMA } 
   return { lines, changedPlans: [...changed.values()] };
 }
 
-/** The line of a write-back result of a plan whose store status the fold changed, or null when its file took the statuses. */
-function writeBackLine(planPath, result) {
+/** The line of a write-back result of a plan whose store status changed, or null when its file took the statuses. */
+export function writeBackLine(planPath, result) {
   const keptCauses = { [WRITE_BACK.missing]: 'it does not exist', [WRITE_BACK.changed]: 'its text is not the text the store last read or wrote' };
 
   if (result?.failed) return result.failed;

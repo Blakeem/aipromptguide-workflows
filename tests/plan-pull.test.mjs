@@ -4,13 +4,15 @@
 // files a block changes, and that it writes nothing: a developer agent holds its allowlist rule.
 //
 // Fixtures live under os.tmpdir(), never under tests/fixtures/, as in plan-edit.test.mjs.
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { noSqliteHooks } from './store-fixtures.mjs';
 import { PLACEHOLDER } from '../tools/plan-edit.mjs';
 import { run } from '../tools/plan-pull.mjs';
+import { writeMarker } from '../tools/store-mode.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plan-pull.mjs');
 const dirs = [];
@@ -198,6 +200,58 @@ section('the CLI prints the JSON on stdout and exits 1 with the reason on stderr
     execFileSync(process.execPath, [CLI, 'pullable'], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (e) { code = e.status; stderr = String(e.stderr); }
   ok(code === 1 && /^plan-pull: usage:/.test(stderr), `a usage error exits 1 with the reason on stderr (exit ${code})`);
+}
+
+section('pullable refuses a --backlog folder or an --exclude path under a state root in store mode, and loads no store module');
+{
+  const root = tmpDir();
+  writeMarker(root);
+  const backlog = join(root, 'backlog', 'app');
+  mkdirSync(backlog, { recursive: true });
+  backlogFile(backlog, 'ready', 'todo', [{ id: 'ready-1', file: 'a.js:1' }]);
+  const outside = tmpDir();
+  backlogFile(outside, 'ready', 'todo', [{ id: 'ready-1', file: 'a.js:1' }]);
+  const before = snapshot(backlog);
+  const reason = /lies under the state root .+, which is in store mode, and plan-pull\.mjs does not serve a root in store mode in this version$/;
+  const underRoot = pullable(configWith([]), '--backlog', backlog, '--files', 'a.js');
+  ok(reason.test(underRoot.err ?? '') && underRoot.err.startsWith(backlog), `a --backlog folder under the root is refused (${underRoot.err ?? 'no error'})`);
+  const excluded = pullable(configWith([]), '--backlog', outside, '--files', 'a.js', '--exclude', `${join(outside, 'x.md')},${join(root, 'plans', 'p.md')}`);
+  ok(reason.test(excluded.err ?? '') && excluded.err.startsWith(join(root, 'plans', 'p.md')), `an --exclude path under the root is refused (${excluded.err ?? 'no error'})`);
+  eq(JSON.stringify(snapshot(backlog)), JSON.stringify(before), '...and nothing is written');
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: configWith([]) };
+  const blocked = spawnSync(process.execPath, ['--import', noSqliteHooks(tmpDir()), CLI, 'pullable', '--backlog', backlog, '--files', 'a.js'], { env, encoding: 'utf8' });
+  ok(blocked.status === 1 && /^plan-pull: .*does not serve a root in store mode in this version\n$/.test(blocked.stderr),
+    `the CLI refuses in a process where every import of node:sqlite fails (${blocked.status}: ${blocked.stderr.trim()})`);
+}
+
+section('where the native realpath fails, pullable lists a backlog folder under no root and refuses one under a root');
+{
+  const dir = tmpDir();
+  const free = join(dir, 'free');
+  const marked = join(dir, 'marked');
+  const native = realpathSync.native;
+  let listed = null;
+  let missing = null;
+  let refused = null;
+  mkdirSync(free);
+  backlogFile(free, 'ready', 'todo', [{ id: 'ready-1', file: 'a.js:1' }]);
+  mkdirSync(join(marked, 'backlog'), { recursive: true });
+  writeMarker(marked);
+  // A real path that fails with EPERM, as realpathSync.native gives on some Windows drives for a path Node's own realpath places.
+  realpathSync.native = (p, ...rest) => {
+    if (resolve(p).startsWith(resolve(dir))) throw Object.assign(new Error(`EPERM: operation not permitted, realpath '${p}'`), { code: 'EPERM' });
+    return native(p, ...rest);
+  };
+  try {
+    listed = pullable(configWith([]), '--backlog', free, '--files', 'a.js');
+    missing = pullable(configWith([]), '--backlog', join(dir, 'gone'), '--files', 'a.js');
+    refused = pullable(configWith([]), '--backlog', join(marked, 'backlog'), '--files', 'a.js');
+  } finally {
+    realpathSync.native = native;
+  }
+  eq((listed.entries ?? []).map((e) => e.id).join(','), 'ready-1', `a backlog folder under no root is listed (${listed.err ?? ''})`);
+  eq(JSON.stringify(missing.entries), '[]', `a missing backlog folder under no root lists nothing (${missing.err ?? ''})`);
+  ok(/does not serve a root in store mode in this version$/.test(refused.err ?? ''), `a backlog folder under a root is refused (${refused.err ?? 'no error'})`);
 }
 
 for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

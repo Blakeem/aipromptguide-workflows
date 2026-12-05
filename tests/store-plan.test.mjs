@@ -275,7 +275,7 @@ section('a load after each kind of edit: a revision for a changed plan text, the
   eq(planRow(root).file_synced_at, null, 'a file with no synced: key leaves file_synced_at null');
   const syncedText = `${back}Tail 2.\n`.replace(head(), head(SYNCED));
   step(syncedText, 'draft', T + 9100);
-  eq(planRow(root).file_synced_at, Date.parse(SYNCED), '...and a load of a file whose synced: key the owner added sets it');
+  eq(planRow(root).file_synced_at, null, '...and a load of a file whose synced: key the owner added leaves it as the first load left it');
   const latinSave = thrown(() => step(windows1252(syncedText.replace('Tail 2.', `Caf${E_ACUTE}.`)), 'draft', T + 9200));
   eq(`${latinSave?.code}|${planRow(root).recorded === syncedText}|${revisions(root).length}`, 'not-utf8|true|10', 'a save that is no UTF-8 text refuses the load and records nothing');
   writeAt(root, 'plans/alpha.md', syncedText);
@@ -284,6 +284,105 @@ section('a load after each kind of edit: a revision for a changed plan text, the
   eq(json(plan.load(root, file, 'draft', { now: T + 10000 })), json({ loaded: 'none', revision: null, statuses: [] }), 'a missing working file loads nothing and is no error');
   renameSync(`${file}.away`, file);
   eq(thrown(() => plan.load(root, `${root}/plans/none.md`, 'draft'))?.code, 'no-plan', 'a load of a file the store holds no store plan for is no-plan');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('a load of a file whose synced: value differs from the one the first load read leaves file_synced_at');
+{
+  const later = '2026-10-01T00:00:00.000Z';
+  const { root, file, text } = loaded(`${head(SYNCED)}${block('a1', 'done')}`);
+  eq(planRow(root).file_synced_at, Date.parse(SYNCED), 'the first load sets file_synced_at from the synced: key');
+  writeAt(root, 'plans/alpha.md', text.replace(SYNCED, later).replace('Body of a1.', 'Body of a1, edited.'));
+  eq(plan.load(root, file, 'draft', { now: T + 1000 }).revision, 2, 'a load of a changed plan text with another synced: value writes a revision');
+  eq(planRow(root).file_synced_at, Date.parse(SYNCED), '...and leaves file_synced_at as the first load set it');
+  writeAt(root, 'plans/alpha.md', text.replace(`synced: ${SYNCED}\n`, ''));
+  plan.load(root, file, 'draft', { now: T + 2000 });
+  eq(planRow(root).file_synced_at, Date.parse(SYNCED), '...and so does a load of a file whose synced: key the owner removed');
+}
+
+section('placeOf gives store for a store plan, unloaded for a plan file a first load would read, and file with its reason for every other path');
+{
+  const { root, file } = loaded();
+  const fresh = writeAt(root, 'plans/team/beta.md', `${head()}${block('b1')}`);
+  const imported = writeAt(root, 'plans/imported.md', `${head()}${block('i1')}`);
+  raw(root, (d) => d.prepare("INSERT INTO plan(project_id, name, kind, state, working_path, source, writer_case, created_at) VALUES (1, 'plans/imported', 'authored', 'draft', ?, 'file', 'none', ?)").run(imported, T));
+  const cases = [
+    ['a plan file the store holds as a file plan', imported, 'unloaded', null],
+    ['a store plan', file, 'store', null],
+    ...(process.platform === 'win32' ? [['a store plan typed with backslashes', file.replace(/\//g, '\\'), 'store', null]] : []),
+    ...(FOLDS ? [['a store plan typed in upper case', file.toUpperCase(), 'store', null]] : []),
+    ['a plan file the store holds no row for', fresh, 'unloaded', null],
+    ['a plan file with a fix block', writeAt(root, 'plans/fix.md', `${head()}${fixBlock('f1')}`), 'file', 'holds the fix block f1'],
+    ['a file outside the plans folder', writeAt(root, 'backlog/app/b.md', `${head()}${block('c1')}`), 'file', 'does not lie under'],
+    ['a file in a scratch folder', writeAt(root, 'plans/scratch/s.md', `${head()}${block('s1')}`), 'file', 'is no plan file'],
+    ['a file the import does not read by its name', writeAt(root, 'plans/notes.txt', `${head()}${block('n1')}`), 'file', 'is no plan file'],
+    ['a missing file', `${root}/plans/gone.md`, 'file', 'does not exist'],
+    ['a file that does not parse', writeAt(root, 'plans/bad.md', `${head()}${block('d1')}${block('d1')}`), 'file', 'does not parse'],
+    ['a file of no UTF-8 text', writeAt(root, 'plans/latin.md', windows1252(`${head()}${block('l1', null, `Caf${E_ACUTE}.`)}`)), 'file', 'is no UTF-8 text'],
+  ];
+  const db = storeDb.openStore(join(root, 'aipg-store.db'), { readOnly: true });
+  try {
+    for (const [label, path, place, reason] of cases) {
+      const got = (() => { try { return plan.placeOf(db, root, path); } catch (err) { return err; } })();
+      const shown = got instanceof Error ? `error: ${got.message}` : `${got?.place}|${got?.reason ?? ''}`;
+      ok(got?.place === place && (reason === null ? got.reason === null : got.reason?.includes(reason)), `${label}: ${place}${reason === null ? '' : ` with "${reason}"`} (${shown})`);
+    }
+    eq(json(plan.placeOf(db, root, file).project), json({ project_id: 1, key: PROJECT }), 'a store plan gives its project row');
+    eq(plan.placeOf(db, root, fresh).project, null, 'any other place gives no project');
+    const stateOf = (path) => { try { return json(plan.planStateOf(db, path)); } catch (err) { return `error: ${err.message}`; } };
+    eq(stateOf(file), json({ state: 'draft', rev: 1 }), 'planStateOf gives a store plan\'s state and newest revision number');
+    eq(stateOf(imported), json({ state: 'draft', rev: null }), '...a file plan\'s state, with no revision number when it has no revision');
+    eq(stateOf(fresh), 'null', '...and null for a path the store holds no plan for');
+    const cwd = process.cwd();
+    let relativePlace = null;
+    let relativeState = null;
+    try {
+      process.chdir(root);
+      relativePlace = (() => { try { return plan.placeOf(db, root, 'plans/alpha.md').place; } catch (err) { return `error: ${err.message}`; } })();
+      relativeState = stateOf('plans/alpha.md');
+    } finally {
+      process.chdir(cwd);
+    }
+    eq(relativePlace, 'store', 'a store plan typed as a path relative to the working folder is a store plan to placeOf');
+    eq(relativeState, json({ state: 'draft', rev: 1 }), '...and planStateOf gives its state');
+  } finally {
+    db.close();
+  }
+}
+
+section('writeMissingIn writes the render of the newest revision to a missing working file and records it, and refuses every other path');
+{
+  const { root, file, text } = loaded();
+  const edited = text.replace('Body of a2.', 'Body of a2, edited.');
+  writeAt(root, 'plans/alpha.md', edited);
+  plan.load(root, file, 'draft', { now: T + 1000 });
+  plan.setStatus(root, file, 'a3', 'skip', { now: T + 2000 });
+  const expected = render(root);
+  const db = admin.openCheckedStore(root, storeDb.STORE_SCHEMA);
+  const write = (path) => { try { return storeDb.withWrite(db, (conn) => plan.writeMissingIn(conn, root, path)); } catch (err) { return err; } };
+  try {
+    renameSync(file, `${file}.away`);
+    eq(write(file), 2, 'a missing working file gets the newest revision\'s number back');
+    eq(readFileSync(file, 'utf8'), expected, '...holds the render, with the store status of a3');
+    eq(planRow(root).recorded, expected, '...which is the recorded text');
+    eq(json(plan.load(root, file, 'draft', { now: T + 3000 })), json({ loaded: 'none', revision: null, statuses: [] }), '...so a load after it finds nothing to load');
+    const exists = write(file);
+    ok(exists?.code === 'exists' && exists.message.includes(file), `a working file that exists is refused (${exists?.message})`);
+    const fresh = writeAt(root, 'plans/beta.md', `${head()}${block('b1')}`);
+    renameSync(fresh, `${fresh}.away`);
+    eq(write(fresh)?.code, 'no-plan', 'a path that names no store plan is refused');
+    eq(write(`${root}/backlog/app/b.md`)?.code, 'outside', 'a path outside the plans folder is refused');
+    const gamma = writeAt(root, 'plans/sub/gamma.md', `${head()}${block('g1')}`);
+    plan.firstLoad(root, gamma, PROJECT, { now: T });
+    renameSync(join(root, 'plans', 'sub'), join(root, 'plans', 'sub-away'));
+    const unwritable = write(gamma);
+    ok(unwritable?.code === 'unwritable' && unwritable.message.startsWith(`cannot write the plan file ${gamma}: `), `a write that fails names the file and the cause (${unwritable?.message})`);
+    eq(rows(root, 'SELECT b.text FROM plan p JOIN document_body b ON b.body_id = p.working_body_id WHERE p.working_path = ?', gamma)[0]?.text, `${head()}${block('g1')}`,
+      '...and leaves the recorded text as it was');
+    eq(thrown(() => plan.writeMissingIn(db, root, file))?.code, 'bad-input', 'writeMissingIn outside a withWrite transaction is refused');
+  } finally {
+    db.close();
+  }
   eq(checkLines(root), '', 'the store passes check');
 }
 

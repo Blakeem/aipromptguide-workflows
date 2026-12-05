@@ -9,10 +9,10 @@
 // resolution and the loud-failure list.
 
 import { readFileSync, realpathSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defaultConfigDir } from './plugin-access.mjs';
-import { checkMarker, readMarker, rootOf, storeModules } from './store-mode.mjs';
+import { checkMarker, rootOf, storeModules } from './store-mode.mjs';
 
 // `id — title`: the separator needs surrounding space, so a kebab id keeps its own hyphens.
 export const TITLE_SPLIT_RE = /[ \t]+[—–-][ \t]+/;
@@ -624,33 +624,16 @@ function parseArgv(argv) {
   return { path: resolveRoadmap(rawPath), rev, selector };
 }
 
-/** The folder `realPath` names, or its nearest ancestor, that holds the marker, in forward slashes, else null. */
-function markedAncestorOf(realPath) {
-  let folder = realPath;
-  for (;;) {
-    if (readMarker(folder) !== null) return folder.split(sep).join('/');
-    const parent = dirname(folder);
-    if (parent === folder) return null;
-    folder = parent;
-  }
-}
-
 /**
- * The state root in store mode that `path` lies under, or null. Where `rootOf` fails, such as on a drive whose native
- * realpath fails, the root is sought from Node's own realpath of the file, which a readable file has. When that fails
- * too, such as below a folder the user may not read, a read of the file fails first with the message a path under no
- * root gets.
+ * The state root in store mode that `path` lies under, or null. Where `rootOf` cannot place the path, such as below a
+ * folder the user may not read, a read of the file fails first with the message a path under no root gets.
  */
 function rootOfPlan(path) {
   try {
     return rootOf(path);
   } catch (err) {
     readPlanFile(path);
-    try {
-      return markedAncestorOf(realpathSync(path));
-    } catch {
-      throw new Error(`cannot tell whether ${path} lies under a state root in store mode: ${err.message}`, { cause: err });
-    }
+    throw err;
   }
 }
 

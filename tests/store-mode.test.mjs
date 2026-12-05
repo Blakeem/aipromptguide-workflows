@@ -3,7 +3,8 @@
 // rule and the mode part of check. Every root, store, link and host config folder is built under os.tmpdir().
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import path, { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -171,6 +172,27 @@ section('rootOf gives the nearest folder that holds the marker, and oneRootOf th
   symlinkSync(join(base, 'real', 'sub', mode.MODE_FILE), join(base, 'real', 'loop-y'), 'junction');
   eq(thrown(() => mode.rootOf(`${base}/real/sub/plan.md`))?.code, 'ELOOP', 'a marker that cannot be read for a cause other than its absence stops rootOf with that error');
   eq(thrown(() => mode.readMarker(`${base}/real/sub`))?.code, 'ELOOP', '...and readMarker too');
+  const blocked = `${base}/outer/plans/q`;
+  const realpath = fs.realpathSync;
+  const native = realpath.native;
+  const refusing = (which, real) => (p, ...rest) => {
+    if (slashed(path.resolve(p)).startsWith(blocked)) throw Object.assign(new Error(`EPERM: ${which} realpath '${p}'`), { code: 'EPERM' });
+    return real(p, ...rest);
+  };
+  const nativeCause = `EPERM: native realpath '${path.resolve(`${blocked}/plan.md`)}'`;
+  let both = null;
+  // syncBuiltinESMExports carries the stub into store-mode.mjs's named import of realpathSync.
+  fs.realpathSync = Object.assign(refusing('node', realpath), { native: refusing('native', native) });
+  syncBuiltinESMExports();
+  try {
+    both = thrown(() => mode.rootOf(`${blocked}/plan.md`));
+  } finally {
+    fs.realpathSync = realpath;
+    syncBuiltinESMExports();
+  }
+  eq(both?.message, `cannot tell whether ${blocked}/plan.md lies under a state root in store mode: ${nativeCause}`,
+    'a path that neither realpath places stops rootOf with a message that names the native cause');
+  eq(both?.cause?.message, nativeCause, '...and carries that cause');
 }
 
 section('the marker holds the hex SHA-256 of the schema source and a line feed, and checkMarker refuses another hash');

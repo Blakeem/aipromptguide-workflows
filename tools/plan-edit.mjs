@@ -1,6 +1,8 @@
 // tools/plan-edit.mjs — the ONE tool that REWRITES a plan file, apart from the status lines of a store plan
 // that store-plan.mjs writes back: upsert one metadata line, move one issue entry between blocks, or fold
-// finished develop runs into the plans and print the next launch's args.
+// finished develop runs into the plans and print the next launch's args. Under a state root in store mode it
+// also loads a plan file into the store, writes a store plan's missing working file, and sets a store plan's
+// status in the store.
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
@@ -11,6 +13,11 @@
 //   node tools/plan-edit.mjs set <plan.md|plan-name> <id> <key>=<value>
 //   node tools/plan-edit.mjs move <src.md|src-name> <issue-id> <dest.md|dest-name> <block-id>
 //   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>] [--pack <repo> [--loc-cap <n>] | --fold-only] [--reserve <stateDir>]
+//   node tools/plan-edit.mjs load <plan.md|plan-name> [--amended] [--repo <repo>]
+//   node tools/plan-edit.mjs write <plan.md|plan-name>
+//
+// run is synchronous and takes the store modules as its last parameter. main loads them, only for a set, load or
+// write under a state root in store mode, since store-plan.mjs imports this module back, and calls run.
 //
 // It parses nothing of its own. plan-block.mjs locates the metadata runs and reports their positions in the
 // RAW bytes, so a BOM'd or CRLF file splices without corruption, and the edited text goes back through that
@@ -26,21 +33,38 @@
 // edit at all. The one fault validation cannot pre-empt is an I/O error BETWEEN a cross-file move's two
 // writes: the write order leaves the entry duplicated rather than deleted, and the error names the manual
 // cut, since a single-file parse never sees a duplicate across two plans. `args` builds and validates every
-// file's edited text before writing any, and the `synced:` file key keeps a run from applying twice.
+// file's edited text before writing any, and the `synced:` file key keeps a run from applying twice. Under a
+// state root in store mode a set of a key other than status runs its two loads and its file write in one
+// transaction, so a failure leaves the store as it was and puts the file's text back. The write-back of each
+// command commits in a transaction of its own after that, so a failed write-back prints a line at exit 0.
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
-import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { reserve } from './launch.mjs';
 import { PLUGIN_ROOT, blockToolPath, defaultConfigDir, orphanRefusal, toolForm } from './plugin-access.mjs';
 import { RUN_KEYS, TITLE_SPLIT_RE, listObject, parseBlocks, parseFileKeys, resolveRoadmap, validate } from './plan-block.mjs';
+import { checkMarker, oneRootOf, rootOf, storeModules } from './store-mode.mjs';
 
 const USAGE = `usage:
   node tools/plan-edit.mjs set <plan.md|plan-name> <id> <key>=<value>
       upsert ONE metadata line. A plan id targets the block preamble (mode, gate, status,
       test_selector, depends_on, model, effort); an issue id targets that entry's "- key:" run.
+      On a store plan under a state root in store mode, status sets the store status, and any
+      other key loads the file, edits it and loads it again, each load as a draft revision, which
+      returns an approved plan to draft. Both then write the store statuses into the file. A plan
+      file the store does not hold yet is refused until it is loaded.
+  node tools/plan-edit.mjs load <plan.md|plan-name> [--amended] [--repo <repo>]
+      load a plan file under a state root in store mode into the store. A store plan's edits
+      become a draft revision, which returns an approved plan to draft, or with --amended an
+      amended one, which makes the plan approved. It prints the plan state when the load changed
+      it. A plan file under <root>/plans/ that the store does not hold yet becomes a store plan
+      of the project of --repo, which projects.json or the import map names. It then writes the
+      store statuses into the file.
+  node tools/plan-edit.mjs write <plan.md|plan-name>
+      write the missing working file of a store plan from the store's newest revision.
   node tools/plan-edit.mjs move <src.md|src-name> <issue-id> <dest.md|dest-name> <block-id>
       cut one "### [<id>]" entry and append it, verbatim, to the end of a fix-mode block.
   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>]
@@ -68,9 +92,13 @@ const USAGE = `usage:
       --reserve reserves the next launch-<n> folder in the absolute <stateDir> once the args are
       built and written, and adds it to the printed object as launchDir. It reserves nothing when
       the command fails or finds nothing to build, and it refuses --fold-only.
-      All-or-nothing: one bad edit in any file writes no file at all.
+      All-or-nothing: one bad edit in any file writes no file at all. It refuses a plan file or
+      --backlog folder under a state root in store mode.
 
 a bare plan-name resolves to <CLAUDE_CONFIG_DIR | ~/.claude>/plans/<name>.md`;
+
+/** The end of the refusal of a tool or verb that reads plan files as text, under a state root in store mode. */
+export const NOT_SERVED = 'does not serve a root in store mode in this version';
 
 // =============================================================================
 // Bytes — everything here works on the raw text, never on a re-serialized parse
@@ -253,23 +281,32 @@ function findKeyRun(plan, id, key) {
   return { block, entry, keys };
 }
 
-function runSet(argv) {
-  // Input
+/** The plan path, id, key and value of a `set` command's arguments. */
+function parseSet(argv) {
   if (argv.length !== 3) throw new Error(USAGE);
   const [rawPath, id, assignment] = argv;
-  const { key, value } = splitAssignment(assignment);
+  return { path: resolveRoadmap(rawPath), id, ...splitAssignment(assignment) };
+}
 
-  // Process
-  const plan = loadPlan(rawPath);
+/** The plan file at `path` and its text with ONE metadata line upserted, as { plan, next }. */
+function keySetText({ path, id, key, value }) {
+  const plan = loadPlan(path);
   const next = withKeySet(plan, id, key, value);
   // The grammar decides what is legal, not a second copy of it here: the edited text goes back through the
   // parser that reported the positions, so an unknown key, an illegal enum and a gate the block's mode
   // forbids each throw before the write rather than being discovered by the next run.
   validate(parseBlocks(next), plan.path);
+  return { plan, next };
+}
 
-  // Output
+const setLine = ({ key, id }, path) => `set ${key} on ${id} in ${path}\n`;
+
+/** `set` on a plan read and written as a file. */
+function runSet(request) {
+  const { plan, next } = keySetText(request);
+
   writeFileSync(plan.path, next);
-  return `set ${key} on ${id} in ${plan.path}\n`;
+  return setLine(request, plan.path);
 }
 
 // =============================================================================
@@ -1068,6 +1105,8 @@ function runArgs(argv, note, invokedScript, env) {
   if (stateDir !== null && !isAbsolute(stateDir)) {
     throw new Error(`--reserve needs an absolute stateDir, since develop compares launchDir with its own absolute stateDir. Got ${JSON.stringify(stateDir)}.`);
   }
+  const root = oneRootOf([...paths.map(resolveRoadmap), ...(flags['--backlog'] ? [flags['--backlog']] : [])]);
+  if (root !== null) throw new Error(`the plan files and --backlog folder of args lie under the state root ${root}, which is in store mode, and args ${NOT_SERVED}`);
   const expect = flags['--expect'] ?? null;
   const configDir = defaultConfigDir();
   const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);
@@ -1112,6 +1151,230 @@ function runArgs(argv, note, invokedScript, env) {
 }
 
 // =============================================================================
+// Store mode — load, write and set of a plan under a state root in store mode
+// =============================================================================
+
+const STORE_COMMANDS = ['set', 'load', 'write'];
+const STATUS_KEY = 'status';
+
+/** The plan path and flags of a `load` command's arguments. */
+function parseLoad(argv) {
+  const [rawPath, ...flags] = argv;
+  let amended = false;
+  let repo = null;
+
+  if (!rawPath || rawPath.startsWith('--')) throw new Error(USAGE);
+  for (let i = 0; i < flags.length; i++) {
+    const value = flags[i + 1];
+    if (flags[i] === '--amended' && !amended) {
+      amended = true;
+    } else if (flags[i] === '--repo' && repo === null && value && !value.startsWith('--')) {
+      repo = resolve(value);
+      i++;
+    } else {
+      throw new Error(USAGE);
+    }
+  }
+  return { path: resolveRoadmap(rawPath), amended, repo };
+}
+
+/** The plan path of a `write` command's arguments. */
+function parseWrite(argv) {
+  if (argv.length !== 1 || argv[0].startsWith('--')) throw new Error(USAGE);
+  return { path: resolveRoadmap(argv[0]) };
+}
+
+const STORE_PARSERS = { set: parseSet, load: parseLoad, write: parseWrite };
+
+/** Runs `work(db)` on the store of the root, opened for writes, and closes the store. */
+function withStore({ root, store }, work) {
+  const db = store.admin.openCheckedStore(root, store.db.STORE_SCHEMA);
+  try {
+    return work(db);
+  } finally {
+    db.close();
+  }
+}
+
+/** The command that sets a block's store status to `status`, which a refusal names. */
+const statusCommandOf = (path, status = '<file status>') => `node tools/plan-edit.mjs set "${path}" <block id> status=${status}`;
+/** The way on for a store plan whose working file is missing. */
+const writeHintOf = (path) => `Run node tools/plan-edit.mjs write "${path}" to write it from the store`;
+
+/** Throws the recovery the fold's hold line names when the fold holds the plan at `path` for a workflow run. */
+function refuseHeld(ctx, db, path, command) {
+  const recoveries = ctx.store.fold.holdRecoveries(db, ctx.root, path);
+
+  if (recoveries.length === 0) return;
+  throw new Error(`the fold holds ${path} for a workflow run whose status edits it could not read, so ${command} leaves the plan as it is. `
+    + `${statusCommandOf(path, '<status>')} sets a status by hand. ${recoveries.join('. ')}`);
+}
+
+/** The project key of `--repo <repo>` by the rules of ingest, with the content of projects.json, as { key, projects }. */
+function repoProjectOf(ctx, repo) {
+  const { projects, map } = ctx.store.admin.rootProjects(ctx.root);
+  // A load has no run, and a catch-all run rule such as "*" matches the empty run key, so no run rule decides it.
+  const key = ctx.store.admin.runProject('', { target: { repo } }, projects, { ...map, runs: [] });
+
+  if (key === null) {
+    throw new Error(`no key of ${join(ctx.root, 'projects.json')} and no rule of its import map names the project of the repo ${repo}. Add the repo to projects.json, then run this again`);
+  }
+  return { key, projects };
+}
+
+/**
+ * The write-back of the store plan at `path` in a transaction of its own, as the line that says why its file keeps its
+ * old status lines, or null when the file took the store statuses.
+ */
+function writeBackNote(ctx, db, path) {
+  let result = null;
+
+  try {
+    result = ctx.store.db.withWrite(db, (conn) => ctx.store.plan.writeBackIn(conn, ctx.root, path));
+  } catch (err) {
+    result = { failed: `cannot write back the plan file ${path}: ${err.message}` };
+  }
+  if (result === ctx.store.plan.WRITE_BACK.missing) return `the plan file ${path} does not exist. ${writeHintOf(path)}`;
+  return ctx.store.fold.writeBackLine(path, result);
+}
+
+/** The first load of a plan file the store does not hold yet, as a store plan of the project of `--repo`. */
+function firstLoadOf(ctx, db, { path, amended }, repoProject) {
+  let first = null;
+
+  if (amended) throw new Error(`the store holds no store plan for ${path}, and its first load writes no amended revision. Load the file without --amended`);
+  if (repoProject === null) throw new Error(`the store holds no store plan for ${path}, so its first load needs --repo <repo>, a repo of the project the plan belongs to`);
+  ctx.store.admin.projectIdOf(db, repoProject.key, repoProject.projects, ctx.now);
+  first = ctx.store.plan.firstLoadIn(db, ctx.root, path, repoProject.key, { now: ctx.now });
+  return { ...first, loaded: first.revision === null ? ctx.store.plan.LOADED.recorded : ctx.store.plan.LOADED.revision, missing: false };
+}
+
+/** The load of the working file of a store plan of the project `project`, which a missing file skips. */
+function storeLoadOf(ctx, db, { path, amended, repo }, repoProject, project) {
+  const kind = amended ? 'amended' : 'draft';
+
+  refuseHeld(ctx, db, path, 'load');
+  if (repoProject !== null && ctx.store.admin.rowOfKey(db, 'project', 'project_id', repoProject.key)?.project_id !== project.project_id) {
+    throw new Error(`the store holds ${path} in the project ${project.key}, and --repo ${repo} names the project ${repoProject.key}. Leave out --repo, or name a repo of the project ${project.key}`);
+  }
+  if (!existsSync(path)) return { loaded: ctx.store.plan.LOADED.none, revision: null, statuses: [], missing: true };
+  return { ...ctx.store.plan.loadIn(db, ctx.root, path, kind, { now: ctx.now, statusCommand: statusCommandOf(path) }), missing: false };
+}
+
+/** The load of a store plan's working file, or of a plan file the store does not hold yet, inside a transaction. */
+function loadPlace(ctx, db, request, repoProject) {
+  const { place, reason, project } = ctx.store.plan.placeOf(db, ctx.root, request.path);
+  const before = ctx.store.plan.planStateOf(db, request.path);
+  let result = null;
+  let after = null;
+
+  if (place === ctx.store.plan.PLACES.file) throw new Error(`load refuses ${request.path}, since ${reason}`);
+  result = place === ctx.store.plan.PLACES.unloaded ? firstLoadOf(ctx, db, request, repoProject) : storeLoadOf(ctx, db, request, repoProject, project);
+  after = ctx.store.plan.planStateOf(db, request.path);
+  return { ...result, newest: after.rev, state: before === null || before.state === after.state ? null : { from: before.state, to: after.state } };
+}
+
+const statusLineOf = (set) => `status of ${set.blockId}: ${set.from ?? 'none'} -> ${set.to}`;
+
+/** The lines `load` prints for the result of loadPlace and the write-back's line. */
+function loadLines(ctx, path, loaded, kept) {
+  const { LOADED } = ctx.store.plan;
+  const outcomes = {
+    [LOADED.revision]: `wrote revision ${loaded.revision}`,
+    [LOADED.recorded]: 'recorded the text of the file and wrote no revision, since the newest revision holds its plan text',
+    [LOADED.none]: 'found nothing to load, since the file holds the text the store last read or wrote',
+  };
+  const outcome = loaded.missing ? `found no working file to load. ${writeHintOf(path)}` : outcomes[loaded.loaded];
+  const state = loaded.state === null ? [] : [`state of the plan: ${loaded.state.from} -> ${loaded.state.to}`];
+  const statuses = loaded.statuses.map(statusLineOf);
+
+  return `${[`load ${path}: ${outcome}. Its newest revision is ${loaded.newest}`, ...state, ...statuses, ...(kept === null ? [] : [kept])].join('\n')}\n`;
+}
+
+function runLoad(request, ctx) {
+  const repoProject = request.repo === null ? null : repoProjectOf(ctx, request.repo);
+
+  return withStore(ctx, (db) => {
+    const loaded = ctx.store.db.withWrite(db, (conn) => loadPlace(ctx, conn, request, repoProject));
+    const kept = loaded.missing ? null : writeBackNote(ctx, db, request.path);
+    return loadLines(ctx, request.path, loaded, kept);
+  });
+}
+
+function runWrite({ path }, ctx) {
+  return withStore(ctx, (db) => {
+    const rev = ctx.store.db.withWrite(db, (conn) => ctx.store.plan.writeMissingIn(conn, ctx.root, path));
+    return `wrote revision ${rev} of the store plan to ${path}\n`;
+  });
+}
+
+/** A load of a store plan's working file as a draft revision, inside the caller's transaction. */
+const loadDraft = (ctx, conn, path) => ctx.store.plan.loadIn(conn, ctx.root, path, 'draft', { now: ctx.now, statusCommand: statusCommandOf(path) });
+
+/**
+ * `set` of a key other than status on a store plan: a load of the working file, so a refused load leaves the file as
+ * it was, the edit of the file, and a load of the edited file. A failure after the edit puts the file's text back.
+ * Returns a line for the draft revisions the loads wrote and one for each status they set.
+ */
+function setStoreKey(ctx, db, request) {
+  const { path } = request;
+  let loads = [];
+  let edit = null;
+  let edited = false;
+
+  try {
+    // One transaction, so a fold's write-back of the file cannot land between the read of the file and its write.
+    loads = ctx.store.db.withWrite(db, (conn) => {
+      refuseHeld(ctx, conn, path, 'set');
+      if (!existsSync(path)) throw new Error(`the store plan ${path} has no working file to set ${request.key} in. ${writeHintOf(path)}, then run this again`);
+      // A refused key or value throws here, before the first load reads the file's edits as a revision.
+      edit = keySetText(request);
+      const first = loadDraft(ctx, conn, path);
+      writeFileSync(edit.plan.path, edit.next);
+      edited = true;
+      return [first, loadDraft(ctx, conn, path)];
+    });
+  } catch (err) {
+    if (!edited) throw err;
+    writeFileSync(edit.plan.path, edit.plan.text);
+    throw new Error(`the store did not load ${path} with ${request.key} set, so the file holds its text from before the set again: ${err.message}`, { cause: err });
+  }
+
+  const revs = loads.map((loaded) => loaded.revision).filter((rev) => rev !== null);
+  const drafts = revs.length === 0 ? [] : [`wrote the draft revision(s) ${revs.join(', ')}, so the plan's state is draft`];
+  return [...drafts, ...loads.flatMap((loaded) => loaded.statuses).map(statusLineOf)];
+}
+
+/** `set` under a state root in store mode, on a store plan, a plan file the store does not hold yet or a file plan. */
+function runStoreSet(request, ctx) {
+  const { PLACES } = ctx.store.plan;
+  const { path } = request;
+
+  return withStore(ctx, (db) => {
+    const { place } = ctx.store.plan.placeOf(db, ctx.root, path);
+    let keyLines = [];
+    if (place === PLACES.file) return runSet(request);
+    if (place === PLACES.unloaded) {
+      throw new Error(`the store holds no store plan for ${path}, whose statuses the store would hold. Load it first with node tools/plan-edit.mjs load "${path}" --repo <repo>, then run this again`);
+    }
+    if (request.key === STATUS_KEY) {
+      ctx.store.db.withWrite(db, (conn) => ctx.store.plan.setStatusIn(conn, ctx.root, path, request.id, request.value, { now: ctx.now }));
+    } else {
+      keyLines = setStoreKey(ctx, db, request);
+    }
+    const kept = writeBackNote(ctx, db, path);
+    return `${setLine(request, path)}${[...keyLines, ...(kept === null ? [] : [kept])].map((line) => `${line}\n`).join('')}`;
+  });
+}
+
+const STORE_RUNNERS = { set: runStoreSet, load: runLoad, write: runWrite };
+
+/** The state root in store mode that the plan path of a `set`, `load` or `write` command lies under, else null. */
+function storeRootOf([command, rawPath]) {
+  return STORE_COMMANDS.includes(command) && rawPath && !rawPath.startsWith('--') ? rootOf(resolveRoadmap(rawPath)) : null;
+}
+
+// =============================================================================
 // CLI
 // =============================================================================
 
@@ -1120,14 +1383,33 @@ const toStderr = (line) => process.stderr.write(line);
 /**
  * `invokedScript` is the path this tool ran as. The CLI passes argv[1], since Node realpaths the main module, so
  * `blockTool` keeps the spelling of the permission rules the caller wrote (plugin-access.mjs grants both spellings).
- * `env` is the environment whose path decides `toolForm`.
+ * `env` is the environment whose path decides `toolForm`. `store` is what storeModules() of store-mode.mjs resolved
+ * to, which a set, load or write under a state root in store mode needs, so a caller without it calls main. A `now`
+ * it holds dates every row the command writes apart from a document_body row, which keeps the store's own clock.
  */
-export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env) {
+export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env, store = null) {
   const [command, ...rest] = argv;
-  if (command === 'set') return runSet(rest);
   if (command === 'move') return runMove(rest);
   if (command === 'args') return runArgs(rest, note, invokedScript, env);
-  throw new Error(USAGE);
+  if (!STORE_COMMANDS.includes(command)) throw new Error(USAGE);
+  const request = STORE_PARSERS[command](rest);
+  const root = rootOf(request.path);
+
+  if (root === null) {
+    if (command === 'set') return runSet(request);
+    throw new Error(`${command} serves a plan of a state root in store mode, and ${request.path} lies under no state root in store mode`);
+  }
+  if (!store) {
+    throw new Error(`${request.path} lies under the state root ${root}, whose plans are in the store, and run got no store modules. Call main(argv), which loads them`);
+  }
+  checkMarker(root);
+  return STORE_RUNNERS[command](request, { root, store, now: store.now ?? Date.now() });
+}
+
+/** What run returns for `argv`, with the store modules loaded only for a set, load or write under a state root in store mode. */
+export async function main(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env) {
+  const store = storeRootOf(argv) === null ? null : await storeModules();
+  return run(argv, note, invokedScript, env, store);
 }
 
 // Node resolves the MAIN module through realpath by default, so `import.meta.url` is canonical while argv[1]
@@ -1141,13 +1423,19 @@ try {
 } catch { invokedDirectly = false; }
 
 // An orphaned plugin copy refuses before any verb, so a stale copy writes no plan. An import runs no check.
+// A promise chain, not a top-level await: store-plan.mjs imports this module back, so an await here would never settle.
 if (invokedDirectly) {
-  try {
-    const refusal = orphanRefusal(PLUGIN_ROOT);
-    if (refusal) throw new Error(refusal);
-    process.stdout.write(run(process.argv.slice(2), toStderr, process.argv[1]));
-  } catch (err) {
-    process.stderr.write(`plan-edit: ${err.message}\n`);
-    process.exit(1);
-  }
+  Promise.resolve()
+    .then(() => {
+      const refusal = orphanRefusal(PLUGIN_ROOT);
+      if (refusal) throw new Error(refusal);
+      return main(process.argv.slice(2), toStderr, process.argv[1]);
+    })
+    .then(
+      (out) => { process.stdout.write(out); },
+      (err) => {
+        process.stderr.write(`plan-edit: ${err.message}\n`);
+        process.exitCode = 1;
+      },
+    );
 }

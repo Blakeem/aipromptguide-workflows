@@ -923,8 +923,9 @@ function unitReports(engine, args, result) {
 }
 
 /**
- * Every value of one runtime run that ingest writes, computed before its transaction opens. `projectKey` is null when
- * no rule resolves the run's project, and its job's `project` is then null.
+ * Every input of the rows that ingest writes for one runtime run, read before its transaction opens. `projectKey` is null
+ * when no rule resolves the run's project, and `projects` is the content of projects.json, from which newPlace takes a
+ * new project row's settings through projectIdOf, which takes its name from the key.
  */
 function runJob(run, runKey, projectKey, projects) {
   const { record } = run;
@@ -932,12 +933,11 @@ function runJob(run, runKey, projectKey, projects) {
   const result = isObject(record.result) ? record.result : null;
   const launchMatch = run.tie.launchDir === null ? null : LAUNCH_FOLDER_RE.exec(run.tie.launchDir);
   const launchN = launchMatch ? Number(launchMatch[1]) : 0;
-  const savedProject = projectKey === null ? null : savedKey(projects, projectKey, FOLDS_CASE);
   const { outcome, haltKind } = runOutcomeOf(record.workflowName, result);
   return {
     wfId: run.id,
-    project: projectKey === null ? null
-      : { key: projectKey, name: projectName(projectKey, FOLDS_CASE), settings: savedProject === null ? {} : projects[savedProject] },
+    projectKey,
+    projects,
     runKey,
     runIdArg: runIdArgOf(record, runKey),
     // launch.n is a STRICT INTEGER column, which refuses a number past int64, so a launch folder with such a number
@@ -1146,17 +1146,40 @@ export function rowOfKey(db, table, columns, key) {
 }
 
 /**
+ * The project_id of the project row of `projectKey`, compared as rowOfKey compares a key, which it adds when the store
+ * lacks it, with the folder name of the key as its name and the settings `projects`, the content of projects.json,
+ * holds for the key.
+ */
+export function projectIdOf(db, projectKey, projects, now) {
+  const held = rowOfKey(db, 'project', 'project_id', projectKey);
+  if (held) return held.project_id;
+  const savedProject = savedKey(projects, projectKey, FOLDS_CASE);
+  const settings = savedProject === null ? {} : projects[savedProject];
+
+  return db.prepare('INSERT INTO project(key, name, settings_json, created_at) VALUES (?, ?, ?, ?) RETURNING project_id')
+    .get(projectKey, projectName(projectKey, FOLDS_CASE), JSON.stringify(settings), now).project_id;
+}
+
+/**
+ * The content of the root's projects.json and its import map as { projects, map }, the map from `mapFile` when it is
+ * not null, else from <root>/import-map.json, where a missing file is an empty map.
+ */
+export function rootProjects(root, mapFile = null) {
+  return {
+    projects: readProjects(path.join(path.resolve(root), PROJECTS_FILE)),
+    map: readImportMap(mapFile ?? path.join(path.resolve(root), IMPORT_MAP_FILE), { named: mapFile !== null }),
+  };
+}
+
+/**
  * Adds the run of a new workflow run with its project, and its launch, when the store lacks them, and returns its
  * place. A run the store holds keeps its project, so the place is null only when the store lacks the run and the job
  * has no project.
  */
 function newPlace(db, job, now) {
-  const { project } = job;
   const run = rowOfKey(db, 'run', 'run_id, project_id', job.runKey);
-  if (!run && project === null) return null;
-  const projectId = run?.project_id ?? rowOfKey(db, 'project', 'project_id', project.key)?.project_id
-    ?? db.prepare('INSERT INTO project(key, name, settings_json, created_at) VALUES (?, ?, ?, ?) RETURNING project_id')
-      .get(project.key, project.name, JSON.stringify(project.settings), now).project_id;
+  if (!run && job.projectKey === null) return null;
+  const projectId = run?.project_id ?? projectIdOf(db, job.projectKey, job.projects, now);
   const runId = run?.run_id ?? db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (?, ?, ?, ?) RETURNING run_id')
     .get(projectId, job.runKey, job.runIdArg, now).run_id;
   const launchId = idOf(db, 'launch_id', ['SELECT launch_id FROM launch WHERE run_id = ? AND n = ?', runId, job.launchN],
@@ -1243,8 +1266,7 @@ export function ingestStore(root, { configDir = null, mapFile = null, schema = S
   const db = openCheckedStore(root, schema);
 
   try {
-    const projects = readProjects(path.join(path.resolve(root), PROJECTS_FILE));
-    const map = readImportMap(mapFile ?? path.join(path.resolve(root), IMPORT_MAP_FILE), { named: mapFile !== null });
+    const { projects, map } = rootProjects(root, mapFile);
     for (const entry of findRuntimeRuns(hostConfigDir(configDir))) {
       const head = readRuntimeRecord(entry);
       const skipped = skippedState(head, rootPath);

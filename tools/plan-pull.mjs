@@ -8,7 +8,8 @@
 //
 //   node tools/plan-pull.mjs pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]
 //
-// Exit 0 with a JSON array on stdout, exit 1 with the reason on stderr. It writes nothing.
+// Exit 0 with a JSON array on stdout, exit 1 with the reason on stderr. It writes nothing. It refuses a path under a
+// state root in store mode, whose plans and statuses live in the store, and it loads no store module.
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
@@ -16,7 +17,8 @@ import { realpathSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defaultConfigDir } from './plugin-access.mjs';
-import { entryPath, findRunRecords, foldBacklog, isBacklogBlock, isReady, keyOf, readRunRecord, repoPath } from './plan-edit.mjs';
+import { NOT_SERVED, entryPath, findRunRecords, foldBacklog, isBacklogBlock, isReady, keyOf, readRunRecord, repoPath } from './plan-edit.mjs';
+import { rootOf } from './store-mode.mjs';
 
 const USAGE = `usage:
   node tools/plan-pull.mjs pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]
@@ -24,7 +26,8 @@ const USAGE = `usage:
       \`plan-edit.mjs args --backlog <dir>\` launch would build and whose "- file:" line names one
       of the comma-separated repo paths. It also leaves out an entry with a "- branch:" line, an
       entry with a "- pulled:" line, an entry whose id is not its file's name and "-<n>", and every
-      entry of an --exclude file, such as a plan file the current run builds. It writes nothing.`;
+      entry of an --exclude file, such as a plan file the current run builds. It writes nothing.
+      It refuses a --backlog folder or an --exclude path under a state root in store mode.`;
 
 const FLAGS = ['--backlog', '--files', '--exclude'];
 
@@ -51,6 +54,10 @@ function runPullable(argv, note) {
   const files = new Set(listOf(flags['--files']).map(repoPath));
   if (!flags['--backlog'] || !files.size) throw new Error(USAGE);
   const excluded = listOf(flags['--exclude']).map((path) => ({ path }));
+  for (const path of [flags['--backlog'], ...excluded.map((plan) => plan.path)]) {
+    const root = rootOf(path);
+    if (root !== null) throw new Error(`${path} lies under the state root ${root}, which is in store mode, and plan-pull.mjs ${NOT_SERVED}`);
+  }
   const records = findRunRecords(defaultConfigDir()).map(readRunRecord).filter(Boolean);
 
   // Process — the fold runs in memory, and only a chosen file is one `args --backlog` would build. The fold's
