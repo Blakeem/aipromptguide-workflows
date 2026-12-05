@@ -3,9 +3,9 @@
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
-// permission rule allowlists every subcommand of the file it names, so a write subcommand sharing that file
-// would hand every agent in a run the ability to rewrite the approved plan it is building against. This tool
-// is operator-invoked BETWEEN runs and is never given to an agent.
+// permission rule allowlists every subcommand of the tool it names, by its path or by its bin/ launcher, so a
+// write subcommand sharing that file would hand every agent in a run the ability to rewrite the approved plan it
+// is building against. This tool is operator-invoked BETWEEN runs and is never given to an agent.
 //
 //   node tools/plan-edit.mjs set <plan.md|plan-name> <id> <key>=<value>
 //   node tools/plan-edit.mjs move <src.md|src-name> <issue-id> <dest.md|dest-name> <block-id>

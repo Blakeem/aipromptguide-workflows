@@ -21,20 +21,23 @@ condition in parentheses runs only under it.
 3. Choose the other args: `planPath` (that file), `target.repo` and, when wanted, `critiqueSeverity`,
    `maxRounds`, `conventions`, `conventionFiles`, `reference`, `models`, `efforts`, `agentTypes`,
    `stateDir` and `notes` (§1, §5). Output: a value for each arg.
-4. Pre-allowlist `Bash(node '<blockTool>':*)`, with `<blockTool>` the absolute path of the `plan-block.mjs`
-   that step 5 runs (§5). Output: that allow rule in the settings.
+4. Run `node <launch.mjs> tools` in the foreground, where `<launch.mjs>` is this checkout's `launch.mjs`.
+   Pre-allowlist the rule of the `toolForm` it prints when the settings lack it: `Bash(aipg-plan-block:*)`
+   for `command`, which the access grant of `plugin-access.mjs` adds to the user settings, and
+   `Bash(node '<blockTool>':*)` for `path`, with `<blockTool>` the printed path (§5). Output: the printed
+   `blockTool` and `toolForm`, and that allow rule in the settings.
 5. Check that the `MEMORY.md` index this session loaded at its start, and each topic file it points to,
    holds no line on this run's plan or goal, and when one does, remove the line and launch from a new
-   session. Then run `node <plan-block.mjs> <planPath> --list` in the foreground. Once it exits 0, run
-   `node <launch.mjs> reserve <stateDir> --keep <planPath>` with run_in_background, where `<launch.mjs>` is
-   the `launch.mjs` beside `<plan-block.mjs>` and `<planPath>` is absolute, or on a replay run the `--list`
-   check again with run_in_background in its place, then end the turn (§2 step 2, §4, root `CLAUDE.md`,
-   "Launch from a notification turn"). Output: the index checked, and that tool call is the last one of
-   this turn.
+   session. Then run `node '<blockTool>' '<planPath>' --list` in the foreground, with step 4's `blockTool`.
+   Once it exits 0, run `node <launch.mjs> reserve <stateDir> --keep <planPath>` with run_in_background,
+   where `<planPath>` is absolute, or on a replay run the `--list` check again with run_in_background in
+   its place, then end the turn (§2 step 2, §4, root `CLAUDE.md`, "Launch from a notification turn").
+   Output: the index checked, and that tool call is the last one of this turn.
 6. In the turn the notification starts, call Workflow with `scriptPath` set to the absolute path of
-   `refine-cycle.mjs`, the args steps 1 and 3 chose, `blockTool` set to step 4's path and `launchDir` set
-   to the folder the reserve command printed, or on a replay to the replayed launch's `launchDir` (§2 step
-   2, §5, root `CLAUDE.md`, "Launch from a notification turn"). Output: the Workflow run id (`wf_...`).
+   `refine-cycle.mjs`, the args steps 1 and 3 chose, `blockTool` and `toolForm` set to the values step 4
+   printed and `launchDir` set to the folder the reserve command printed, or on a replay to the replayed
+   launch's `launchDir` (§2 step 2, §5, root `CLAUDE.md`, "Launch from a notification turn"). Output: the
+   Workflow run id (`wf_...`).
 
 ### After the run
 
@@ -134,10 +137,10 @@ Four things together — remove any one and the plan grows every round instead o
 ## 2. The flow
 
 1. Author the plan file (plan-bus format, at `<root>/plans/<runId>/`, outside every repo).
-2. Launch refine with `planPath` = that file, `blockTool` = the absolute path of the `plan-block.mjs`
-   that the check `node <plan-block.mjs> <planPath> --list` runs before the pre-launch command, and
-   `launchDir` = the folder that the pre-launch command `node <launch.mjs> reserve <stateDir> --keep
-   <planPath>` prints, from a notification turn (root `CLAUDE.md`, "Launch from a notification turn").
+2. Launch refine with `planPath` = that file, `blockTool` and `toolForm` = the values that
+   `node <launch.mjs> tools` prints (§0 step 4), and `launchDir` = the folder that the pre-launch command
+   `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints, from a notification turn (root
+   `CLAUDE.md`, "Launch from a notification turn").
    A replay passes the replayed launch's `launchDir` and reserves none (§4). Follow the return's
    `nextStep`, which names the files to read and the relaunch or replay for each terminal. The
    `status` token says what the state means:
@@ -215,11 +218,13 @@ Full schema + defaults: the Config block atop `workflows/refine/src/entry.js` (t
 dwfb builds into `refine-cycle.mjs`).
 - **Required:** `runId` · `root` · `planPath` (absolute; no inline plan, no default — an omitted
   path would critique nothing and report a clean plan) · `target.repo` (**throws** if missing — the
-  critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that the check
-  `node <plan-block.mjs> <planPath> --list` runs. In the path form of `toolForm` the editor re-validates
-  through it, and the `plan-broken` log line and `nextStep` name it. **Throws** when missing or blank, and
-  the message names that check. Pre-allowlist
-  `Bash(node '<blockTool>':*)`) · `launchDir` (the absolute path of the `launch-<n>` folder that the
+  critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that `node <launch.mjs> tools`
+  prints and that the check `node <plan-block.mjs> <planPath> --list` runs. In the path form of `toolForm`
+  the editor re-validates through it, and the `plan-broken` log line and `nextStep` name it. **Throws**
+  when missing or blank, and the message names that check. Pre-allowlist the rule of the printed
+  `toolForm` when the settings lack it: `Bash(aipg-plan-block:*)` in the command form, which the access
+  grant of `plugin-access.mjs` adds to the user settings, and `Bash(node '<blockTool>':*)` in the path
+  form) · `launchDir` (the absolute path of the `launch-<n>` folder that the
   pre-launch command `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints, newly reserved for
   every launch but a replay, which passes the replayed launch's own (§4). **Throws** when missing, and
   when it is not a folder named `launch-<n>` directly inside the stateDir. The retired `priorRounds`

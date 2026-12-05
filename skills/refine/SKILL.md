@@ -7,7 +7,7 @@ The user wants to run the **refine-cycle** dynamic workflow on the task below.
 
 First run `node "${CLAUDE_PLUGIN_ROOT}/tools/plugin-access.mjs" check`. The Workflow tool launches only
 engines the session can read. On `missing`, unless the working directory is `${CLAUDE_PLUGIN_ROOT}` or a
-folder above it, ask the user once whether to add the printed Read rule to their user settings. On yes,
+folder above it, ask the user once whether to add the printed rules to their user settings. On yes,
 run the command again with `grant` (settings reload live, no restart). On no, the user can run
 `/add-dir ${CLAUDE_PLUGIN_ROOT}` for this session only.
 When `plugin-access.mjs` exits 1, show the user its message, which names the cause, and run it again
@@ -20,8 +20,9 @@ Use these paths wherever the guide says "this checkout" or "the tool's own direc
 - Engine `scriptPath`: `${CLAUDE_PLUGIN_ROOT}/workflows/refine/refine-cycle.mjs`
 - `root` arg: `${CLAUDE_PLUGIN_DATA}`. Refine state lands in its `runs/<runId>-refine/`, plan files in
   its `plans/<runId>/`. Never the plugin install dir, which is version-swapped on update.
-- `blockTool` arg (the editor's re-validation command): `${CLAUDE_PLUGIN_ROOT}/tools/plan-block.mjs`
-- Launch tool (operator-side, the reserve command of the guide's §0 step 5):
-  `${CLAUDE_PLUGIN_ROOT}/tools/launch.mjs`
+- `blockTool` and `toolForm` args: the launch tool's `tools` command prints both, in the guide's §0 step 4.
+  Pass the values it prints, never values spelled by hand.
+- Launch tool (operator-side, the `tools` command of the guide's §0 step 4 and the reserve command of its
+  step 5): `${CLAUDE_PLUGIN_ROOT}/tools/launch.mjs`
 
 $ARGUMENTS

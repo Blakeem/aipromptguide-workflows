@@ -9,8 +9,9 @@
 //   node tools/plan-entry.mjs closed-by --dir <backlog dir> --entry <entry id> --block <id> --round <n> --run <runId>
 //
 // It is a separate file from plan-edit.mjs because the run-time allowlist rule covers every subcommand of the
-// file it names, and plan-edit.mjs rewrites approved plans. This file writes only into a backlog file: `new`
-// appends an entry, and `closed-by` inserts one fixed line into an entry. tools/CLAUDE.md holds the contract.
+// tool it names, by its path or by its bin/ launcher, and plan-edit.mjs rewrites approved plans. This file
+// writes only into a backlog file: `new` appends an entry, and `closed-by` inserts one fixed line into an entry.
+// tools/CLAUDE.md holds the contract.
 
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';

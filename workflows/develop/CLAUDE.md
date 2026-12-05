@@ -61,8 +61,8 @@ steps 39 to 44.
     turn"). Output: each entry that step takes settled, the step left for a later check and the user told
     why, or the user's answer and step 13 run again.
 16. (when step 13's command printed args, in the turn the notification starts) Pre-allowlist the tool
-    commands every agent runs, built from the `blockTool` the printed args name (§4). Output: each allow
-    rule §4 names is in the settings.
+    commands every agent runs, in the form the printed `toolForm` names (§4). Output: each allow rule §4
+    names for that form is in the settings.
 17. (when step 13's command printed args) Call Workflow with `scriptPath` set to this guide's
     `develop-cycle.mjs`, the printed args, `launchDir` included, and the args steps 2 and 10 chose (§2 step 4,
     root `CLAUDE.md`, "Launch from a notification turn"). Output: the Workflow run id (`wf_...`).
@@ -470,13 +470,17 @@ level other than the run's (§9).
 - **`root` REQUIRED**: the run-state base, outside the target repo. `blockTool`, the
   `plan-block.mjs` every agent reads its block through, is a key of the object `plan-edit.mjs args`
   prints, so the spread args carry it, and the engine throws without it. Never pass it by hand.
-  Pre-allowlist the command exactly as agents run it: `Bash(node '<blockTool>':*)`. Also
+  Pre-allowlist each command exactly as agents run it, in the form the printed `toolForm` names. In the
+  path form that is `Bash(node '<blockTool>':*)`. In the path form also
   pre-allowlist `Bash(node '<plan-entry.mjs>':*)`, where `<plan-entry.mjs>` is the `plan-entry.mjs`
   beside `blockTool`, since every backlog writer runs it (§10), and `Bash(node '<risk-check.mjs>':*)`,
   where `<risk-check.mjs>` is the `risk-check.mjs` beside `blockTool`, since every developer and
-  acceptance runs it (§6). Under
+  acceptance runs it (§6). In the path form under
   `proactive`, also pre-allowlist `Bash(node '<plan-pull.mjs>':*)`, where `<plan-pull.mjs>` is the
-  `plan-pull.mjs` beside `blockTool`, since every round-1 developer runs it (§4).
+  `plan-pull.mjs` beside `blockTool`, since every round-1 developer runs it (§4). In the command form
+  the rules name the same tools' launchers: `Bash(aipg-plan-block:*)`, `Bash(aipg-plan-entry:*)`,
+  `Bash(aipg-risk-check:*)` and, under `proactive`, `Bash(aipg-plan-pull:*)`. The access grant of
+  `plugin-access.mjs` adds these rules to the user settings, so add only a rule the settings lack.
 - **Relaunch vs. new run:** relaunch a halted or parked run with the same `runId` and no
   `resumeFromRunId`, so its ledgers, `NEEDS-USER.md` and `DECISIONS.md` carry over. The relaunch
   reserves a new launch folder (§2 step 4) and numbers its rounds from 1 there, so every review, risk

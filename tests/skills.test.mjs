@@ -96,6 +96,9 @@ for (const name of SKILLS) {
   } else {
     ok(accessCheck >= 0 && accessCheck < handover,
       'body runs the plugin-access check before it hands over to the guide');
+    // The check prints the Read rules and, with the launchers on the path, a command rule per launcher.
+    ok(body.replace(/\s+/g, ' ').includes('On `missing`, unless the working directory is `${CLAUDE_PLUGIN_ROOT}` or a folder above it, ask the user once whether to add the printed rules to their user settings.'),
+      'body asks the user to add the printed rules, unless the working directory holds the plugin folder');
     ok(body.replace(/\s+/g, ' ').includes('When `plugin-access.mjs` exits 1, show the user its message, which names the cause, and run it again once the cause is fixed.'),
       'body shows the user the message of an exit-1 plugin-access check, an orphaned plugin copy included');
     ok(onboardCheck < 0, 'body runs no onboarding check, since this workflow builds no code');

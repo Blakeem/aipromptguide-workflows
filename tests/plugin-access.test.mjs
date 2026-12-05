@@ -1,4 +1,5 @@
-// tools/plugin-access.mjs: the Read rule that lets an installed plugin's skills launch its engines.
+// tools/plugin-access.mjs: the Read rule that lets an installed plugin's skills launch its engines, and the
+// command rules of the agent tools' launchers.
 //
 // The rule spellings `~/...` and `//c/...` were measured against the Workflow tool's scriptPath check
 // (Claude Code 2.1.285). What matters here is that each install layout gets the right folder, and that
@@ -10,24 +11,28 @@ import {
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, delimiter, join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
 import * as access from '../tools/plugin-access.mjs';
 import { grantDir, orphanRefusal, ruleFor, withRule } from '../tools/plugin-access.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plugin-access.mjs');
+// The gate's session may hold an enabled plugin's bin/ folder, so each case names the launchers it puts on the path.
+const CLEAN_PATH = pathWithoutLaunchers();
+const LAUNCHERS_PATH = pathWithLaunchers();
 
-/** The CLI at `script` with its settings in `configDir`: `{ stdout, stderr, code }`, never throwing. */
-function cliAt(script, configDir, ...argv) {
+/** The CLI at `script` under the path `pathText` with its settings in `configDir`: `{ stdout, stderr, code }`, never throwing. */
+function cliWith(pathText, script, configDir, ...argv) {
   try {
     const stdout = execFileSync(process.execPath, [script, ...argv],
-      { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, CLAUDE_CONFIG_DIR: configDir } });
+      { encoding: 'utf8', stdio: 'pipe', env: envWithPath({ ...process.env, CLAUDE_CONFIG_DIR: configDir }, pathText) });
     return { stdout, stderr: '', code: 0 };
   } catch (e) {
     return { stdout: String(e.stdout || ''), stderr: String(e.stderr || ''), code: e.status ?? 1 };
   }
 }
 
+const cliAt = (script, configDir, ...argv) => cliWith(CLEAN_PATH, script, configDir, ...argv);
 const cli = (configDir, ...argv) => cliAt(CLI, configDir, ...argv);
 
 /** The message from a call that should throw, or '' if it wrongly succeeded. */
@@ -324,5 +329,69 @@ section('launchersOnPath is true only when the first folder on the path with aip
     }
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+section('with the launchers on the path, the rules add each launcher\'s command rule after the Read rule');
+{
+  const configDir = mkdtempSync(join(tmpdir(), 'aipg-access-commands-'));
+  const settingsPath = join(configDir, 'settings.json');
+  const readRule = ruleFor(grantDir(REPO_ROOT, 'aipg'), homedir());
+  const every = [readRule, ...COMMAND_RULES];
+  const onPath = (...argv) => cliWith(LAUNCHERS_PATH, CLI, configDir, ...argv);
+  const allow = () => JSON.parse(readFileSync(settingsPath, 'utf8')).permissions.allow;
+  try {
+    eq(onPath('check').stdout, `missing ${every.join(' ')} in ${settingsPath}\n`,
+      'check on empty settings names the Read rule and the four command rules');
+    eq(onPath('grant').stdout, `granted ${every.join(' ')} in ${settingsPath} (added)\n`, 'grant adds and names them');
+    eq(JSON.stringify(allow()), JSON.stringify(every), 'in the order of the Read rule, then LAUNCHERS');
+    eq(onPath('grant').stdout, `granted ${every.join(' ')} in ${settingsPath}\n`, 'a second grant reports every rule present');
+    eq(allow().length, every.length, 'and adds nothing');
+
+    writeFileSync(settingsPath, `${JSON.stringify({ permissions: { allow: [readRule] } })}\n`);
+    eq(onPath('check').stdout, `missing ${COMMAND_RULES.join(' ')} in ${settingsPath}\n`,
+      'settings that hold only the Read rule miss the four command rules alone');
+    eq(onPath('grant').stdout, `granted ${COMMAND_RULES.join(' ')} in ${settingsPath} (added)\n`, 'grant names only the rules it added');
+    eq(JSON.stringify(allow()), JSON.stringify(every), 'and appends them after the Read rule');
+    eq(cli(configDir, 'check').stdout, `granted ${readRule} in ${settingsPath}\n`,
+      'without the launchers on the path check names the Read rule alone');
+  } finally {
+    rmSync(configDir, { recursive: true, force: true });
+  }
+}
+
+section('accessState reports the missing rules and whether every command rule is present');
+{
+  const configDir = mkdtempSync(join(tmpdir(), 'aipg-access-state-'));
+  const savedConfig = process.env.CLAUDE_CONFIG_DIR;
+  const readRule = ruleFor(grantDir(REPO_ROOT, 'aipg'), homedir());
+  /** The fields of accessState under the path `pathText` with `allow` saved, or `threw: <message>`. */
+  const stateWith = (pathText, allow) => {
+    writeFileSync(join(configDir, 'settings.json'), JSON.stringify({ permissions: { allow } }));
+    try {
+      const s = access.accessState(CLI, { PATH: pathText });
+      return JSON.stringify({ rules: s.rules, missing: s.missing, present: s.present, readPresent: s.readPresent,
+        commandPresent: s.commandPresent, granted: s.granted?.permissions?.allow });
+    } catch (e) { return `threw: ${e.message}`; }
+  };
+  const fields = (rules, missing, present, readPresent, commandPresent, granted) =>
+    JSON.stringify({ rules, missing, present, readPresent, commandPresent, granted });
+  try {
+    process.env.CLAUDE_CONFIG_DIR = configDir;
+    const every = [readRule, ...COMMAND_RULES];
+    eq(stateWith(LAUNCHERS_PATH, []), fields(every, every, false, false, false, every),
+      'empty settings miss every rule, a Read rule and a command rule among them');
+    eq(stateWith(LAUNCHERS_PATH, [readRule]), fields(every, COMMAND_RULES, false, true, false, every),
+      'the Read rule alone misses the command rules, and granted holds every rule');
+    eq(stateWith(LAUNCHERS_PATH, COMMAND_RULES), fields(every, [readRule], false, false, true, [...COMMAND_RULES, readRule]),
+      'the command rules alone miss the Read rule, and every command rule is present');
+    eq(stateWith(LAUNCHERS_PATH, every), fields(every, [], true, true, true, every),
+      'settings that hold every rule miss none, and every rule is present');
+    eq(stateWith(CLEAN_PATH, []), fields([readRule], [readRule], false, false, true, [readRule]),
+      'without the launchers on the path the rules are the Read rule');
+  } finally {
+    if (savedConfig === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = savedConfig;
+    rmSync(configDir, { recursive: true, force: true });
   }
 }

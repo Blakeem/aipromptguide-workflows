@@ -32,6 +32,18 @@ export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/
 export const pathWithoutLaunchers = () => (process.env.PATH ?? '').split(delimiter)
   .filter((dir) => !existsSync(join(dir || '.', 'aipg-plan-block'))).join(delimiter);
 
+/** `pathWithoutLaunchers()` with this checkout's bin/ folder first, so the launchers are on it. */
+export const pathWithLaunchers = () => [join(REPO_ROOT, 'bin'), pathWithoutLaunchers()].join(delimiter);
+
+/** The command rule of each launcher in bin/, in the order of `LAUNCHERS` in tools/plugin-access.mjs. */
+export const COMMAND_RULES = ['Bash(aipg-plan-block:*)', 'Bash(aipg-plan-entry:*)', 'Bash(aipg-risk-check:*)', 'Bash(aipg-plan-pull:*)'];
+
+/** `env` with its one PATH key `pathText`. Windows keeps the key in any case, so every other spelling is dropped. */
+export const envWithPath = (env, pathText) => ({
+  ...Object.fromEntries(Object.entries(env).filter(([key]) => key.toUpperCase() !== 'PATH')),
+  PATH: pathText,
+});
+
 // Every Workflow engine. gen-units.mjs is NOT here — it is ordinary Node (real imports, run directly),
 // so it gets a real `node --check` in static.test.mjs instead.
 export const ENGINES = [
