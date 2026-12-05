@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { block } from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/store-admin.mjs');
@@ -100,7 +101,6 @@ function writeRun(config, wfId, root, args, workflowName, labels) {
   writeFileSync(join(folder, 'journal.jsonl'), journal.map((line) => `${json(line)}\n`).join(''));
 }
 
-const block = (id) => `## Plan: ${id} - Title of ${id}\nmode: feature\ngate: green\nstatus: todo\n\nBody of ${id}.\n\n`;
 const fixBlock = (id, title, entries) => `## Plan: ${id} - ${title}\nmode: fix\ngate: green\nstatus: todo\n\nBody of ${id}.\n\n${entries}`;
 const entry = (id, text = '') => `### [${id}] Title of ${id}\n- id: ${id}\n- status: open\n- category: correctness\n- decision: ACTIONABLE\n\n**What:** A what.${text ? `\n\n${text}` : ''}\n\n`;
 const dismissed = (place, gist, mark) => `${place} ${EM} ${gist} ${EM} ${mark}`;

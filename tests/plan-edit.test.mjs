@@ -586,7 +586,7 @@ section('args prints blockTool, the plan-block.mjs beside the plan-edit.mjs that
   const real = join(dir, 'real');
   const link = join(dir, 'link');
   mkdirSync(join(real, 'tools'), { recursive: true });
-  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'launch.mjs', 'plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(real, 'tools', name));
+  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'store-mode.mjs', 'launch.mjs', 'plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(real, 'tools', name));
   const cliArgs = (script) => {
     try {
       const out = execFileSync(process.execPath, [script, 'args', plan], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, CLAUDE_CONFIG_DIR: config } });
@@ -669,7 +669,7 @@ section('an orphaned plugin copy refuses every verb before it runs, and an impor
   const before = read(plan);
   const dir = tmpDir();
   mkdirSync(join(dir, 'tools'), { recursive: true });
-  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'launch.mjs', 'plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(dir, 'tools', name));
+  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'store-mode.mjs', 'launch.mjs', 'plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(dir, 'tools', name));
   const script = join(dir, 'tools', 'plan-edit.mjs');
   const at = (...argv) => {
     try {

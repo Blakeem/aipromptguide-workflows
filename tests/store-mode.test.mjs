@@ -9,6 +9,7 @@ import path, { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { block } from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 const MODE_URL = pathToFileURL(join(REPO_ROOT, 'tools/store-mode.mjs')).href;
@@ -53,9 +54,6 @@ const rows = (storePath, sql, ...args) => raw(storePath, (db) => db.prepare(sql)
 const checkLines = (root) => {
   try { return admin.checkStore(root); } catch (err) { return [err.message]; }
 };
-
-/** A plan block with its header, preamble lines and body. */
-const block = (id) => `## Plan: ${id} - Title of ${id}\nmode: feature\ngate: green\nstatus: todo\n\nBody of ${id}.\n\n`;
 
 /** Writes one refine run's record and an empty journal under the host config folder `config`. */
 function writeRefineRun(config, wfId, root, args) {
@@ -223,12 +221,25 @@ section('store-mode.mjs loads in a process where an import of node:sqlite fails'
       return next(specifier, context);
     } });
     const blocked = await import('node:sqlite').then(() => 'loaded', (err) => err.message);
-    const mode = await import(${json(MODE_URL)}).then((m) => typeof m.rootOf, (err) => err.message);
-    console.log(JSON.stringify({ blocked, mode }));`;
+    const loaded = await import(${json(MODE_URL)}).catch((err) => ({ loadError: err.message }));
+    const mode = loaded.loadError ?? typeof loaded.rootOf;
+    const modules = await Promise.resolve().then(() => loaded.storeModules()).then(() => 'loaded', (err) => err.message);
+    console.log(JSON.stringify({ blocked, mode, modules }));`;
   const child = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' });
   const out = (() => { try { return JSON.parse(child.stdout.trim()); } catch { return {}; } })();
   eq(out.blocked, 'node:sqlite is blocked', `the child process cannot import node:sqlite (${child.stderr.trim()})`);
   eq(out.mode, 'function', '...and store-mode.mjs loads there');
+  eq(out.modules, 'node:sqlite is blocked', '...and storeModules there fails with the import error of node:sqlite');
+}
+
+section('storeModules resolves to the four store modules');
+{
+  const modules = await Promise.resolve().then(() => mode.storeModules()).catch((err) => ({ loadError: err }));
+  const [db, plan, fold] = [storeDb, await load('tools/store-plan.mjs'), await load('tools/store-fold.mjs')];
+  eq(modules.loadError?.message ?? null, null, 'storeModules resolves');
+  eq(Object.keys(modules).join(), 'db,admin,plan,fold', '...to { db, admin, plan, fold }');
+  ok(modules.db === db && modules.admin === admin && modules.plan === plan && modules.fold === fold,
+    '...whose values are the namespaces of store-db.mjs, store-admin.mjs, store-plan.mjs and store-fold.mjs');
 }
 
 section('import fills the plan columns of each plan file: source file, the recorded text and the synced: time, and each revision its source text');

@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { block } from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/store-admin.mjs');
@@ -104,7 +105,6 @@ function record(root, args, workflowName, repo = REPO) {
   };
 }
 
-const block = (id) => `## Plan: ${id} - Title of ${id}\nmode: feature\ngate: green\nstatus: todo\n\nBody of ${id}.\n\n`;
 const AUDIT_FILE = '## Plan: unit-one - Issues of unit one\nmode: fix\ngate: green\nstatus: todo\n\nBody.\n\n### [u-one] One\n- status: open\n- category: correctness\n- decision: ACTIONABLE\n\n**What:** A what.\n\n';
 const DEV_FILES = [
   'gate/quality-review-blk-a-r1.md', 'acceptance-review-blk-a-r2.md', 'risk-blk-a-r1.md', 'commit-blk-a.txt', 'PULLED-blk-a.md', 'SWEEP.md',

@@ -3,7 +3,7 @@
 // status change by hand sets one block's status, a render gives the text of a revision with the store statuses, and a
 // write-back writes those statuses into the file.
 //
-//   import { planTextOf, firstLoad, load, setStatus, writeBack, renderOf, renderBlockOf } from './store-plan.mjs'
+//   import { planTextOf, firstLoad, load, setStatus, writeBack, renderOf, renderAt, renderBlockOf } from './store-plan.mjs'
 //
 // firstLoad, load, setStatus and writeBack each open the store of the root and run their form with the suffix In, such
 // as loadIn, in one withWrite transaction. An In form runs inside a transaction that its caller opened. A plan fault
@@ -151,12 +151,19 @@ function parsedPlan(text, file) {
   return parsed;
 }
 
-/** The plan row the store holds as a store plan for `file`. */
-function storePlanOf(db, file) {
+/** The plan row the store holds as a store plan for `file`, compared as heldPlanOf compares paths, else null. */
+function heldStorePlanOf(db, file) {
   const held = heldPlanOf(db, file);
   const plan = held === null ? null : db.prepare('SELECT * FROM plan WHERE plan_id = ?').get(held.plan_id);
 
-  if (plan?.source !== STORE_SOURCE) {
+  return plan?.source === STORE_SOURCE ? plan : null;
+}
+
+/** The plan row the store holds as a store plan for `file`. */
+function storePlanOf(db, file) {
+  const plan = heldStorePlanOf(db, file);
+
+  if (plan === null) {
     throw new StorePlanError(STORE_PLAN_ERRORS.noPlan, `the store holds no store plan for ${file}. Run the first load of the plan file first`);
   }
   return plan;
@@ -406,6 +413,27 @@ export function renderOf(db, planRevisionId) {
     throw new StorePlanError(STORE_PLAN_ERRORS.noSource, `plan revision ${planRevisionId} holds no text it was read from, so it has no render`);
   }
   return withStoreStatuses(db, revision.plan_id, revision.text, `plan revision ${planRevisionId}`);
+}
+
+/**
+ * The revision `rev` of the store plan at `planPath`, the newest when `rev` is null, as { planId, planRevisionId, rev,
+ * kind, text } with its render as `text`, or null when the path names no store plan. It reads only, in no transaction.
+ */
+export function renderAt(db, planPath, rev = null) {
+  const plan = heldStorePlanOf(db, planPath);
+  let newest = null;
+  let revision = undefined;
+
+  if (plan === null) return null;
+  newest = newestRevision(db, plan.plan_id);
+  if (newest === null) {
+    throw new StorePlanError(STORE_PLAN_ERRORS.noRevision, `the store holds no revision of the plan ${planPath}, so the plan has no text to render`);
+  }
+  revision = db.prepare('SELECT plan_revision_id, rev, kind FROM plan_revision WHERE plan_id = ? AND rev = ?').get(plan.plan_id, rev ?? newest.rev);
+  if (revision === undefined) {
+    throw new StorePlanError(STORE_PLAN_ERRORS.noRevision, `the store holds no revision ${rev} of the plan ${planPath}, whose newest revision is ${newest.rev}. Name a revision the plan holds`);
+  }
+  return { planId: plan.plan_id, planRevisionId: revision.plan_revision_id, rev: revision.rev, kind: revision.kind, text: renderOf(db, revision.plan_revision_id) };
 }
 
 /** One block of the render of a revision, as emitBlock of plan-block.mjs gives it. */

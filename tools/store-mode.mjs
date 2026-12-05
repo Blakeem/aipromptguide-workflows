@@ -2,10 +2,11 @@
 // two spellings of a path compare. A root is in store mode when it holds the marker MODE_FILE beside its store file.
 //
 //   import { MODE_FILE, PLANS_ON_STORE_KEY, canonicalPath, samePath, rootOf, oneRootOf, writeMarker, readMarker,
-//     checkMarker, schemaHash } from './store-mode.mjs'
+//     checkMarker, schemaHash, storeModules } from './store-mode.mjs'
 //
-// It loads no node:sqlite, so a tool asks it about a root without opening the store, and a tool on a root in file mode
-// cannot fail on a store fault. An expected failure throws an Error whose message names its cause.
+// It loads no node:sqlite when it loads, so a tool asks it about a root without opening the store, and a tool on a root
+// in file mode cannot fail on a store fault. storeModules() loads the store modules, and with them node:sqlite, only
+// when a tool calls it. An expected failure throws an Error whose message names its cause.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -126,6 +127,19 @@ export function readMarker(root) {
     if (ABSENT_CODES.has(err.code)) return null;
     throw err;
   }
+}
+
+/**
+ * The store modules as { db, admin, plan, fold }: store-db.mjs, store-admin.mjs, store-plan.mjs and store-fold.mjs.
+ * Each is a dynamic import, since store-db.mjs loads node:sqlite with a top-level await, and a plan tool that store-plan.mjs
+ * imports back would stop with an unsettled top-level await if it awaited them at its own top level.
+ */
+export async function storeModules() {
+  const db = await import('./store-db.mjs');
+  const admin = await import('./store-admin.mjs');
+  const plan = await import('./store-plan.mjs');
+  const fold = await import('./store-fold.mjs');
+  return { db, admin, plan, fold };
 }
 
 /** Throws when `root` holds no marker, a damaged one, or one whose hash is not that of the schema source. */

@@ -1,14 +1,18 @@
 // tools/plan-block.mjs: print ONE unit's block out of a multi-unit plan file, byte-exact.
 //
-//   node tools/plan-block.mjs <plan.md|plan-name> <id>              # that block, verbatim, on stdout
-//   node tools/plan-block.mjs <plan.md|plan-name> --list            # the file's control OBJECT as JSON
+//   node tools/plan-block.mjs <plan.md|plan-name> [--rev <n>] <id>      # that block, verbatim, on stdout
+//   node tools/plan-block.mjs <plan.md|plan-name> [--rev <n>] --list    # the file's control OBJECT as JSON
+//   node tools/plan-block.mjs <plan.md|plan-name> [--rev <n>] --all     # the entire plan
 //
-// tools/CLAUDE.md holds the metadata grammar, bare plan-name resolution and the loud-failure list.
+// A plan the store holds as a store plan, under a state root in store mode, is read from the store, the newest revision
+// or revision <n>, and every other plan from its file. tools/CLAUDE.md holds the metadata grammar, bare plan-name
+// resolution and the loud-failure list.
 
 import { readFileSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defaultConfigDir } from './plugin-access.mjs';
+import { checkMarker, readMarker, rootOf, storeModules } from './store-mode.mjs';
 
 // `id — title`: the separator needs surrounding space, so a kebab id keeps its own hyphens.
 export const TITLE_SPLIT_RE = /[ \t]+[—–-][ \t]+/;
@@ -561,7 +565,8 @@ export function listObject(blocks, source, fileKeys = null) {
   return { ...head, blocks: rows };
 }
 
-export function emitList(blocks, source, fileKeys = null) {
+/** The control object as JSON text, with a `rev` line after the head when `rev`, the revision of a store plan, is set. */
+export function emitList(blocks, source, fileKeys = null, rev = null) {
   const { blocks: rows, ...head } = listObject(blocks, source, fileKeys);
   const model = (r) => (r.model ? `, "model": ${JSON.stringify(r.model)}` : '');
   const effort = (r) => (r.effort ? `, "effort": ${JSON.stringify(r.effort)}` : '');
@@ -569,6 +574,7 @@ export function emitList(blocks, source, fileKeys = null) {
     + `, "mode": ${JSON.stringify(r.mode)}, "gate": ${JSON.stringify(r.gate)}, "status": ${JSON.stringify(r.status)}${model(r)}${effort(r)} }`;
   return `{\n  "goal": ${JSON.stringify(head.goal)}, "ordered": ${head.ordered}`
     + `, "suite": ${JSON.stringify(head.suite)}, "sweep": ${JSON.stringify(head.sweep)},\n`
+    + (rev === null ? '' : `  "rev": ${rev},\n`)
     + `  "blocks": [\n${rows.map(row).join(',\n')}\n  ]\n}\n`;
 }
 
@@ -577,36 +583,143 @@ export function emitList(blocks, source, fileKeys = null) {
 // =============================================================================
 
 const USAGE = `usage:
-  node tools/plan-block.mjs <plan.md|plan-name> <id>       print that block, verbatim
-  node tools/plan-block.mjs <plan.md|plan-name> --list     print the control object as JSON
+  node tools/plan-block.mjs <plan.md|plan-name> [--rev <n>] <id>       print that block, verbatim
+  node tools/plan-block.mjs <plan.md|plan-name> [--rev <n>] --list     print the control object as JSON
+  node tools/plan-block.mjs <plan.md|plan-name> [--rev <n>] --all      print the entire plan
 
   Blocks are "## Plan: <id>", with file keys (goal, ordered, suite, sweep, synced), a block preamble
   (mode, gate, status, test_selector, depends_on, model, effort) and, under a fix-mode block, "### [<id>]"
   issue entries. --list emits { goal, ordered, suite, sweep, blocks: [...] }.
 
+  A plan the store holds as a store plan, under a state root in store mode, is read from the store: its
+  newest revision, or with --rev <n> its revision n, with each block's status from the store, and --list
+  then also emits "rev". Every other plan is read from its file and takes no --rev.
+
 a bare plan-name resolves to <CLAUDE_CONFIG_DIR | ~/.claude>/plans/<name>.md`;
 
 // Refused rather than ignored, so a caller still passing it learns the aliases are gone.
 const RETIRED_KIND = '--kind is retired: the section and component aliases are gone, and every block is now "## Plan: <id>" with a preamble "gate:" line';
+const REV_FLAG = '--rev';
+const REV_RE = /^\d+$/;
+const LIST_SELECTOR = '--list';
+const ALL_SELECTOR = '--all';
 
-export function run(argv) {
-  // Input
+/**
+ * The plan path, the revision number (null for none) and the selector of `argv`. It throws RETIRED_KIND for any
+ * `--kind`, and the usage text for a missing path or selector, a `--rev` in another place, a `--rev=<n>` anywhere or a
+ * `--rev` value that is no integer of 1 or more. It ignores an argument after the selector that is no form of `--rev`.
+ */
+function parseArgv(argv) {
   if (argv.some((a) => a === '--kind' || a.startsWith('--kind='))) throw new Error(RETIRED_KIND);
-  const [rawPath, selector] = argv;
-  if (!rawPath || !selector) throw new Error(USAGE);
+  if (argv.some((a) => a.startsWith(`${REV_FLAG}=`))) throw new Error(USAGE);
+  const [rawPath, ...rest] = argv;
+  const hasRev = rest[0] === REV_FLAG;
+  const revText = hasRev ? rest[1] ?? '' : null;
+  const selector = hasRev ? rest[2] : rest[0];
+  const after = rest.slice(hasRev ? 3 : 1);
+  const rev = hasRev && REV_RE.test(revText) ? Number(revText) : null;
+
+  if (!rawPath || rawPath === REV_FLAG || !selector || selector === REV_FLAG || after.includes(REV_FLAG)) throw new Error(USAGE);
+  if (hasRev && !(Number.isSafeInteger(rev) && rev >= 1)) throw new Error(USAGE);
+  return { path: resolveRoadmap(rawPath), rev, selector };
+}
+
+/** The folder `realPath` names, or its nearest ancestor, that holds the marker, in forward slashes, else null. */
+function markedAncestorOf(realPath) {
+  let folder = realPath;
+  for (;;) {
+    if (readMarker(folder) !== null) return folder.split(sep).join('/');
+    const parent = dirname(folder);
+    if (parent === folder) return null;
+    folder = parent;
+  }
+}
+
+/**
+ * The state root in store mode that `path` lies under, or null. Where `rootOf` fails, such as on a drive whose native
+ * realpath fails, the root is sought from Node's own realpath of the file, which a readable file has. When that fails
+ * too, such as below a folder the user may not read, a read of the file fails first with the message a path under no
+ * root gets.
+ */
+function rootOfPlan(path) {
+  try {
+    return rootOf(path);
+  } catch (err) {
+    readPlanFile(path);
+    try {
+      return markedAncestorOf(realpathSync(path));
+    } catch {
+      throw new Error(`cannot tell whether ${path} lies under a state root in store mode: ${err.message}`, { cause: err });
+    }
+  }
+}
+
+const revRefusal = (path) => new Error(`--rev names a revision of a plan in the store, and ${path} is read from its file, so it takes no --rev`);
+
+/** A plan read from its file, as { text, source, rev }. */
+function fromFile(path, rev) {
+  if (rev !== null) throw revRefusal(path);
+  return { text: readPlanFile(path), source: path, rev: null };
+}
+
+/**
+ * A plan under the store root `root`: a store plan from the read-only store, else the file. A fault of the marker or the
+ * store throws before any file is read, for a file plan too.
+ */
+function fromStoreRoot(store, root, path, rev) {
+  let db = null;
+  let render = null;
+
+  checkMarker(root);
+  db = store.admin.openCheckedStore(root, store.db.STORE_SCHEMA, { readOnly: true });
+  try {
+    render = store.plan.renderAt(db, path, rev);
+  } catch (err) {
+    throw store.db.asBusyError(err);
+  } finally {
+    db.close();
+  }
+  if (render === null) return fromFile(path, rev);
+  return { text: render.text, source: `revision ${render.rev} of ${path}`, rev: render.rev };
+}
+
+/** The text to print for the parsed argv, the state root its path lies under (null for none) and the store modules. */
+function textOf({ path, rev, selector }, root, store) {
+  // Input
+  const plan = root === null ? fromFile(path, rev) : fromStoreRoot(store, root, path, rev);
 
   // Process
-  const path = resolveRoadmap(rawPath);
-  const text = readPlanFile(path);
-  const blocks = validate(parseBlocks(text), path);
+  const blocks = validate(parseBlocks(plan.text), plan.source);
   // Parsed on every selector, not just --list: an unknown file key is a fault in the plan file itself,
   // and a developer fetching one block must not be the only caller that never sees it.
-  const fileKeys = parseFileKeys(text);
+  const fileKeys = parseFileKeys(plan.text);
 
   // Output
-  return selector === '--list'
-    ? emitList(blocks, path, fileKeys)
-    : emitBlock(blocks, selector, path);
+  if (selector === LIST_SELECTOR) return emitList(blocks, plan.source, fileKeys, plan.rev);
+  if (selector === ALL_SELECTOR) return plan.text;
+  return emitBlock(blocks, selector, plan.source);
+}
+
+/**
+ * The text to print for `argv`. `store` is what storeModules() of store-mode.mjs resolves to, which a path under a state
+ * root in store mode needs, so a caller without it calls main(argv).
+ */
+export function run(argv, store = null) {
+  const parsed = parseArgv(argv);
+  const root = rootOfPlan(parsed.path);
+
+  if (root !== null && !store) {
+    throw new Error(`${parsed.path} lies under the state root ${root}, whose plans are read from the store, and run got no store modules. Call main(argv), which loads them`);
+  }
+  return textOf(parsed, root, store);
+}
+
+/** What run returns for `argv`, with the store modules loaded only for a path under a state root in store mode. */
+export async function main(argv) {
+  const parsed = parseArgv(argv);
+  const root = rootOfPlan(parsed.path);
+  const store = root === null ? null : await storeModules();
+  return textOf(parsed, root, store);
 }
 
 // Realpath BOTH sides: a symlink or junction in the script path makes argv[1] differ from import.meta.url,
@@ -617,11 +730,13 @@ try {
     && pathToFileURL(realpathSync(process.argv[1])).href === pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
 } catch { invokedDirectly = false; }
 
+// A promise chain, not a top-level await: store-plan.mjs imports this module back, so an await here would never settle.
 if (invokedDirectly) {
-  try {
-    process.stdout.write(run(process.argv.slice(2)));
-  } catch (err) {
-    process.stderr.write(`plan-block: ${err.message}\n`);
-    process.exit(1);
-  }
+  main(process.argv.slice(2)).then(
+    (out) => { process.stdout.write(out); },
+    (err) => {
+      process.stderr.write(`plan-block: ${err.message}\n`);
+      process.exitCode = 1;
+    },
+  );
 }

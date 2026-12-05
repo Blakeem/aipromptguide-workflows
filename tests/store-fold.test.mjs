@@ -3,12 +3,14 @@
 // and a marker, with run records written as tests/store-ingest.test.mjs writes them, and ends with a store that passes
 // check.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path, { join } from 'node:path';
+import { appendFileSync, chmodSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import {
+  MTIME, OTHER, REPO, T, block, fixBlock, head, planText, raw, removeTempFolders, rows, storeRoot, tempFolder, writeAt,
+} from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 // Imported at run time, so a tree without a tool fails one assertion and not the entire file.
@@ -16,20 +18,14 @@ const load = (rel) => import(pathToFileURL(join(REPO_ROOT, rel)).href).catch((er
 const fold = await load('tools/store-fold.mjs');
 const admin = await load('tools/store-admin.mjs');
 const plan = await load('tools/store-plan.mjs');
-const mode = await load('tools/store-mode.mjs');
 const edit = await load('tools/plan-edit.mjs');
 const grammar = await load('tools/plan-block.mjs');
 const storeDb = await load('tools/store-db.mjs');
 
 const CLI = join(REPO_ROOT, 'tools/store-admin.mjs');
-const T = 1_790_000_000_000;
 // The time each fold and ingest of this file runs at, later than every run's end.
 const NOW = T + 9_000_000;
-const MTIME = T - 60_000;
 const END = T + 600_000;
-const REPO = 'E:/repos/app';
-const OTHER = 'E:/repos/other';
-const tempRoots = [];
 
 const json = (value) => JSON.stringify(value);
 const slashed = (text) => text.replace(/\\/g, '/');
@@ -37,18 +33,6 @@ const iso = (ms) => new Date(ms).toISOString();
 
 eq(fold.loadError?.message ?? null, null, 'tools/store-fold.mjs loads');
 
-function tempFolder() {
-  const folder = mkdtempSync(join(tmpdir(), 'aipg-store-fold-'));
-  tempRoots.push(folder);
-  return folder;
-}
-
-function raw(root, fn) {
-  const db = new DatabaseSync(join(root, 'aipg-store.db'));
-  try { return fn(db); } finally { db.close(); }
-}
-
-const rows = (root, sql, ...args) => raw(root, (db) => db.prepare(sql).all(...args));
 const checkLines = (root) => {
   try { return admin.checkStore(root).join(' | '); } catch (err) { return err.message; }
 };
@@ -58,35 +42,6 @@ function allRows(root) {
   return raw(root, (db) => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite%' ORDER BY name").all()
     .map(({ name }) => `${name}: ${db.prepare(`SELECT * FROM ${name}`).all().map((r) => json(r)).sort().join(' | ')}`).join('\n'));
 }
-
-/** A root under os.tmpdir() with a store, the projects REPO and OTHER, an empty host config folder and, with `marker`, store mode. */
-function storeRoot({ marker = true } = {}) {
-  const root = slashed(realpathSync.native(tempFolder()));
-  const config = join(tempFolder(), 'config');
-  admin.initStore(root);
-  writeFileSync(join(root, 'projects.json'), json({ [REPO]: {}, [OTHER]: {} }));
-  mkdirSync(config);
-  raw(root, (db) => db.prepare("INSERT INTO project(key, name, settings_json, created_at) VALUES (?, 'app', '{}', ?), (?, 'other', '{}', ?)").run(REPO, T, OTHER, T));
-  if (marker) {
-    mode.writeMarker(root);
-    raw(root, (db) => db.prepare("INSERT INTO store_meta(key, value) VALUES ('plans_on_store', '1')").run());
-  }
-  return { root, config };
-}
-
-/** Writes a file below the root with the modification time `mtime`, and returns its path. */
-function writeAt(root, rel, text, mtime = MTIME) {
-  const file = `${root}/${rel}`;
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, text);
-  utimesSync(file, new Date(mtime), new Date(mtime));
-  return file;
-}
-
-const block = (id, status = 'todo') => `## Plan: ${id} - Title of ${id}\nmode: feature\ngate: green\n${status === null ? '' : `status: ${status}\n`}\nBody of ${id}.\n\n`;
-const fixBlock = (id) => `## Plan: ${id} - Fix ${id}\nmode: fix\ngate: green\n\n### [${id}-one] One\n- decision: ACTIONABLE\n\n**What:** w\n\n`;
-const head = (synced = null) => `goal: The goal\n${synced === null ? '' : `synced: ${iso(synced)}\n`}\n# The plan\n\n`;
-const planText = (ids, synced = null) => `${head(synced)}${ids.map((id) => block(id)).join('')}`;
 
 /** A plan file under plans/ that a first load put into the store, as its path. */
 function storePlan(s, name, ids = ['a1', 'a2', 'a3'], { synced = null, project = REPO, mtime = MTIME } = {}) {
@@ -688,4 +643,4 @@ section('store-admin --help names fold, and tools/CLAUDE.md has a row for store-
 
 }
 
-for (const folder of tempRoots) rmSync(folder, { recursive: true, force: true });
+removeTempFolders();

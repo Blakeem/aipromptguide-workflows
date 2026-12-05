@@ -2,31 +2,26 @@
 // the status change by hand, the render of a revision and the write-back of the store statuses into the file. Each case
 // runs on a root under os.tmpdir() with a store and a marker, and ends with a store that passes check.
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path, { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, utimesSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import {
+  MTIME, OTHER, REPO as PROJECT, T, fixBlock, markRoot, raw, removeTempFolders, rows, storeRoot, tempFolder, writeAt,
+} from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 // Imported at run time, so a tree without a tool fails one assertion and not the entire file.
 const load = (rel) => import(pathToFileURL(join(REPO_ROOT, rel)).href).catch((err) => ({ loadError: err }));
 const plan = await load('tools/store-plan.mjs');
-const mode = await load('tools/store-mode.mjs');
 const admin = await load('tools/store-admin.mjs');
 const importer = await load('tools/store-import.mjs');
 const storeDb = await load('tools/store-db.mjs');
 
-const T = 1_790_000_000_000;
-// Every plan file this test writes gets this modification time, so a first load with no synced: key dates its events here.
-const MTIME = T - 60_000;
-const PROJECT = 'E:/repos/app';
 const FOLDS = foldsCase(process.platform);
 const SYNCED = '2026-09-01T00:00:00.000Z';
 const BOM = String.fromCharCode(0xfeff);
 const COMMAND = 'node tools/store-admin.mjs status <plan> <block> <status>';
-const tempRoots = [];
 
 const json = (value) => JSON.stringify(value);
 const slashed = (text) => text.replace(/\\/g, '/');
@@ -38,54 +33,18 @@ const windows1252 = (text) => Buffer.from(text, 'latin1');
 
 eq(plan.loadError?.message ?? null, null, 'tools/store-plan.mjs loads');
 
-function tempFolder() {
-  const folder = mkdtempSync(join(tmpdir(), 'aipg-store-plan-'));
-  tempRoots.push(folder);
-  return folder;
-}
-
 /** The error a call throws, or null, so a refusal is an assertable value. */
 function thrown(fn) {
   try { fn(); return null; } catch (err) { return err; }
 }
 
-function raw(root, fn) {
-  const db = new DatabaseSync(join(root, 'aipg-store.db'));
-  try { return fn(db); } finally { db.close(); }
-}
-
-const rows = (root, sql, ...args) => raw(root, (db) => db.prepare(sql).all(...args));
 const checkLines = (root) => {
   try { return admin.checkStore(root).join(' | '); } catch (err) { return err.message; }
 };
 
-/** Writes a file below the root with the fixed modification time, and returns its path. */
-function writeAt(root, rel, text) {
-  const file = `${root}/${rel}`;
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, text);
-  utimesSync(file, new Date(MTIME), new Date(MTIME));
-  return file;
-}
-
 /** A plan block, with a status line when `status` is not null. */
 const block = (id, status = 'todo', body = `Body of ${id}.`) => `## Plan: ${id} - Title of ${id}\nmode: feature\ngate: green\n${status === null ? '' : `status: ${status}\n`}\n${body}\n\n`;
-const fixBlock = (id) => `## Plan: ${id} - Fix ${id}\nmode: fix\ngate: green\n\n### [${id}-one] One\n- decision: ACTIONABLE\n\n**What:** w\n\n`;
 const head = (synced = null) => `goal: The goal\n${synced === null ? '' : `synced: ${synced}\n`}\n# The plan\n\n`;
-
-/** A root under os.tmpdir() in store mode: a store, the marker and the store_meta key, and with `project` one project row. */
-function storeRoot({ project = true } = {}) {
-  const root = slashed(realpathSync.native(tempFolder()));
-  admin.initStore(root);
-  markRoot(root);
-  if (project) raw(root, (db) => db.prepare("INSERT INTO project(key, name, settings_json, created_at) VALUES (?, 'app', '{}', ?)").run(PROJECT, T));
-  return root;
-}
-
-function markRoot(root) {
-  mode.writeMarker(root);
-  raw(root, (db) => db.prepare("INSERT INTO store_meta(key, value) VALUES ('plans_on_store', '1')").run());
-}
 
 const planRow = (root) => rows(root, `SELECT p.*, b.text AS recorded FROM plan p LEFT JOIN document_body b ON b.body_id = p.working_body_id`)[0];
 const revisions = (root) => rows(root, `SELECT r.*, b.text AS source_text, pb.text AS preamble FROM plan_revision r
@@ -97,7 +56,7 @@ const eventLine = (e) => `${e.key ?? e.subject_table}:${e.old_value}>${e.new_val
 
 /** A store root with one plan file that a first load put into the store, as { root, file, text }. */
 function loaded(text = `${head()}${block('a1', 'done')}${block('a2', null)}${block('a3', 'todo')}`) {
-  const root = storeRoot();
+  const { root } = storeRoot();
   const file = writeAt(root, 'plans/alpha.md', text);
   plan.firstLoad(root, file, PROJECT, { now: T });
   return { root, file, text };
@@ -129,7 +88,7 @@ section('planTextOf drops the byte order mark and the status preamble lines, rea
 
 section('a first load adds the plan row, one draft revision, the store statuses and the import events, and records the text');
 {
-  const root = storeRoot();
+  const { root } = storeRoot();
   const text = `${head(SYNCED)}${block('a1', 'done')}${block('a2', null)}${block('a3', 'skip')}`;
   const file = writeAt(root, 'plans/sub/alpha.md', text);
   const result = plan.firstLoad(root, file, PROJECT, { now: T });
@@ -153,7 +112,7 @@ section('a first load adds the plan row, one draft revision, the store statuses 
     '...each with an import event effective at the synced: value');
   eq(checkLines(root), '', 'the store passes check');
 
-  const plain = storeRoot();
+  const { root: plain } = storeRoot();
   const plainFile = writeAt(plain, 'plans/beta.md', `${head()}${block('b1', 'done')}`);
   plan.firstLoad(plain, plainFile, PROJECT, { now: T });
   eq(`${planRow(plain).file_synced_at}|${json(events(plain).map(eventLine))}`, `null|${json([`b1:null>done:import@${MTIME}:note`])}`,
@@ -161,7 +120,7 @@ section('a first load adds the plan row, one draft revision, the store statuses 
   eq(rows(plain, 'SELECT note FROM status_event').every((e) => e.note === importer.MTIME_NOTE), true, '...the note MTIME_NOTE of store-import.mjs');
   eq(checkLines(plain), '', '...and the store passes check');
 
-  const upper = storeRoot();
+  const { root: upper } = storeRoot();
   const upperFile = writeAt(upper, 'Plans/sub/gamma.md', `${head()}${block('c1', 'done')}`);
   const upperLoad = thrown(() => plan.firstLoad(upper, `${upper}/plans/sub/gamma.md`, PROJECT, { now: T }));
   eq(FOLDS ? `${upperLoad?.message ?? null}|${planRow(upper)?.name}|${planRow(upper)?.working_path}` : upperLoad?.code,
@@ -205,7 +164,7 @@ section('a first load of a plan the import wrote makes it a store plan, with no 
 
 section('a first load refuses, before it writes, each case of its error codes');
 {
-  const root = storeRoot();
+  const { root } = storeRoot();
   const good = writeAt(root, 'plans/good.md', `${head()}${block('g1')}`);
   const code = (fn) => { const err = thrown(fn); return `${err?.name}:${err?.code}`; };
   eq(code(() => plan.firstLoad(root, `${root}/plans/gone.md`, PROJECT)), 'StorePlanError:missing', 'a missing file is missing');
@@ -244,12 +203,9 @@ section('a first load refuses, before it writes, each case of its error codes');
     'no refusal wrote a row');
   plan.firstLoad(root, good, PROJECT, { now: T });
   eq(code(() => plan.firstLoad(root, good, PROJECT)), 'StorePlanError:held', 'a plan the store holds as a store plan is held');
-  raw(root, (db) => {
-    db.prepare("INSERT INTO project(key, name, settings_json, created_at) VALUES ('E:/repos/other', 'other', '{}', ?)").run(T);
-    db.prepare("UPDATE plan SET source = 'file'").run();
-  });
-  const other = thrown(() => plan.firstLoad(root, good, 'E:/repos/other'));
-  ok(other?.code === 'project' && other.message.includes(PROJECT) && other.message.includes('E:/repos/other'), `a project that differs from the held plan's is project, naming both (${other?.message})`);
+  raw(root, (db) => db.prepare("UPDATE plan SET source = 'file'").run());
+  const other = thrown(() => plan.firstLoad(root, good, OTHER));
+  ok(other?.code === 'project' && other.message.includes(PROJECT) && other.message.includes(OTHER), `a project that differs from the held plan's is project, naming both (${other?.message})`);
   eq(thrown(() => plan.load(root, good, 'draft'))?.code, 'no-plan', 'a load of a plan the store holds as a file plan is no-plan');
   const typed = thrown(() => plan.firstLoad(root, good, PROJECT.toLowerCase(), { now: T }));
   eq(typed?.code ?? 'loaded', FOLDS ? 'loaded' : 'project', `a project key typed in another case ${FOLDS ? 'finds its project' : 'is project'} on ${process.platform}`);
@@ -403,7 +359,7 @@ section('a status change by hand sets one block of the newest revision, and writ
 
 section('an event earlier than the newest event of its field takes that event\'s time, so the store status stays the newest');
 {
-  const root = storeRoot();
+  const { root } = storeRoot();
   const file = writeAt(root, 'plans/alpha.md', `${head()}${block('a1', 'done')}`);
   const future = T + 86_400_000;
   utimesSync(file, new Date(future), new Date(future));
@@ -491,7 +447,7 @@ section('a write-back gives each of its five results');
 
 section('a plan file whose folder became a file is missing, also where realpath reports its path as ENOTDIR');
 {
-  const root = storeRoot();
+  const { root } = storeRoot();
   const file = writeAt(root, 'plans/sub/beta.md', `${head()}${block('b1', 'done')}`);
   const below = `${root}/plans/sub/`;
   const native = realpathSync.native;
@@ -546,7 +502,7 @@ section('a write-back whose record a trigger refuses leaves the file written, an
 
 section('firstLoadIn and loadIn run inside the caller\'s withWrite beside another write of the caller');
 {
-  const root = storeRoot();
+  const { root } = storeRoot();
   const file = writeAt(root, 'plans/alpha.md', `${head()}${block('a1', 'done')}`);
   const db = storeDb.openStore(join(root, 'aipg-store.db'));
   try {
@@ -571,6 +527,43 @@ section('firstLoadIn and loadIn run inside the caller\'s withWrite beside anothe
   eq(checkLines(root), '', 'the store passes check');
 }
 
+section('renderAt gives the newest revision or a named one of a store plan, null for a file plan or a path the store lacks, and no-revision for a missing number or a plan with none');
+{
+  const { root, file, text } = loaded();
+  const edited = text.replace('Body of a2.', 'Body of a2, edited.');
+  writeAt(root, 'plans/alpha.md', edited);
+  plan.load(root, file, 'refined', { now: T + 1000 });
+  plan.setStatus(root, file, 'a3', 'skip', { now: T + 2000 });
+  const filePlan = writeAt(root, 'plans/file-plan.md', `${head()}${block('p1')}`);
+  raw(root, (d) => d.prepare("INSERT INTO plan(project_id, name, kind, state, working_path, source, writer_case, created_at) VALUES (1, 'plans/file-plan', 'authored', 'draft', ?, 'file', 'none', ?)").run(filePlan, T));
+  const emptyPlan = writeAt(root, 'plans/empty-plan.md', `${head()}${block('e1')}`);
+  raw(root, (d) => d.prepare("INSERT INTO plan(project_id, name, kind, state, working_path, source, writer_case, created_at) VALUES (1, 'plans/empty-plan', 'authored', 'draft', ?, 'store', 'none', ?)").run(emptyPlan, T));
+  const db = storeDb.openStore(join(root, 'aipg-store.db'), { readOnly: true });
+  try {
+    const at = (rev, path = file) => { try { return plan.renderAt?.(db, path, rev); } catch (err) { return err; } };
+    const newest = at(null);
+    const first = at(1);
+    const [newestId, firstId] = [2, 1].map((rev) => rows(root, 'SELECT plan_revision_id FROM plan_revision WHERE rev = ?', rev)[0].plan_revision_id);
+    eq(json(newest && { ...newest, text: undefined }), json({ planId: 1, planRevisionId: newestId, rev: 2, kind: 'refined' }), 'with no number it gives the newest revision\'s ids, number and kind');
+    eq(newest?.text, plan.renderOf(db, newestId), '...and its render as the text, with the store status of a3');
+    ok(newest?.text?.includes('Body of a2, edited.') && newest.text.includes('status: skip'), `...which holds the edit and the store status (${newest?.text?.length})`);
+    eq(json(first && { ...first, text: undefined }), json({ planId: 1, planRevisionId: firstId, rev: 1, kind: 'draft' }), 'with 1 it gives the first revision');
+    eq(first?.text, plan.renderOf(db, firstId), '...and its render as the text');
+    ok(first?.text?.includes('Body of a2.\n') && first.text.includes('status: skip'), '...which lacks the edit and holds the store status as it is now');
+    const missing = at(9);
+    ok(missing?.code === 'no-revision' && missing.message.includes(file) && missing.message.includes('revision 9') && missing.message.includes('newest revision is 2'),
+      `a number the plan lacks is no-revision, naming the path, the number and the newest number (${missing?.message})`);
+    const empty = at(null, emptyPlan);
+    ok(empty?.code === 'no-revision' && empty.message === `the store holds no revision of the plan ${emptyPlan}, so the plan has no text to render`,
+      `a store plan with no revision is no-revision, naming the path and no newest number (${empty?.message})`);
+    eq(plan.renderAt?.(db, filePlan, null), null, 'a file plan gives null');
+    eq(plan.renderAt?.(db, `${root}/plans/absent.md`, null), null, 'a path the store holds no plan for gives null');
+    eq(plan.renderAt?.(db, 'plans/alpha.md', null), null, '...and so does a relative path');
+  } finally {
+    db.close();
+  }
+}
+
 section('store-import.mjs and plan-edit.mjs export what store-plan.mjs reads, and tools/CLAUDE.md names the module');
 {
   const edit = await load('tools/plan-edit.mjs');
@@ -584,4 +577,4 @@ section('store-import.mjs and plan-edit.mjs export what store-plan.mjs reads, an
 
 }
 
-for (const folder of tempRoots) rmSync(folder, { recursive: true, force: true });
+removeTempFolders();

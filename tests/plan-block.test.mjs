@@ -3,11 +3,13 @@
 // What matters here is the failure paths. A block printed correctly is verified constantly by use; the
 // dangerous cases are the ones that would hand an agent something that LOOKS like a plan: a truncated
 // body, a silently defaulted gate, a duplicate id quietly sharing another plan's review files.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { MODE_FILE } from '../tools/store-mode.mjs';
 import { emitList, parseBlocks, parseFileKeys, parseIssues, parsePreamble, readGate, resolveRoadmap, run, validate } from '../tools/plan-block.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plan-block.mjs');
@@ -495,6 +497,100 @@ section('--kind is retired: any form of it exits 1 naming the one remaining gram
     ok(/--kind is retired/.test(res.stderr) && /"## Plan: <id>" with a preamble "gate:" line/.test(res.stderr),
       `${argv.slice(1).join(' ')}: the reason names the retirement and what replaces it`);
   }
+}
+
+section('--all prints the entire file after the checks a block read runs');
+{
+  const dir = mkdtempSync(join(tmpdir(), 'aipg-plan-block-'));
+  const text = 'goal: g\n\n## Plan: one - first\nmode: feature\ngate: green\n\nBody one.\n\n## Plan: two - second\nmode: feature\ngate: green\n\nBody two.\n';
+  const forms = [['line feeds', text], ['carriage returns', text.replaceAll('\n', '\r\n')], ['a byte order mark', `${String.fromCharCode(0xfeff)}${text.replaceAll('\n', '\r\n')}`]];
+  for (const [label, form] of forms) {
+    const file = join(dir, `${label.replaceAll(' ', '-')}.md`);
+    writeFileSync(file, form);
+    eq(run([file, '--all']), form, `--all of a file with ${label} gives the file's text`);
+    eq(cli(file, '--all').stdout, form, `...and the CLI prints its bytes for a file with ${label}`);
+  }
+  const broken = join(dir, 'broken.md');
+  writeFileSync(broken, '## Plan: one - first\nmode: feature\ngate: green\n\nBody.\n\n## Plan: one - again\nmode: feature\ngate: green\n\nBody.\n');
+  const blockFault = failsWith(broken, 'one');
+  ok(/appears twice/.test(blockFault), `a block read of a file with a duplicate id fails (${blockFault})`);
+  eq(failsWith(broken, '--all'), blockFault, '...and --all of it fails with the same message');
+  const allCli = cli(broken, '--all');
+  eq(`${allCli.code}|${allCli.stdout}`, '1|', '...through the CLI with exit 1 and nothing on stdout');
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+}
+
+section('--rev is refused for a file in file mode, and any other form of it prints the usage');
+{
+  const refused = failsWith(SAMPLE, '--rev', '2', 'session-store');
+  ok(refused.startsWith('--rev names a revision of a plan in the store') && refused.includes(`${SAMPLE} is read from its file`),
+    `--rev 2 on a file in file mode is refused, naming the path (${refused})`);
+  for (const argv of [['--rev', '0', 'session-store'], ['--rev', 'x', 'session-store'], ['--rev'], ['--rev', '2'], ['session-store', '--rev', '2'], ['--list', '--rev', '2'], ['--rev=1', '--list'], ['--list', '--rev=1'], ['session-store', '--rev=1']]) {
+    ok(failsWith(SAMPLE, ...argv).startsWith('usage:'), `${argv.join(' ')} prints the usage`);
+  }
+  const cliUsage = cli(SAMPLE, '--rev', '0', 'session-store');
+  ok(cliUsage.code === 1 && cliUsage.stdout === '' && cliUsage.stderr.startsWith('plan-block: usage:'), `the CLI prints the usage on stderr and exits 1 (${cliUsage.code})`);
+  eq(run([SAMPLE, 'session-store', 'extra']), run([SAMPLE, 'session-store']), 'an argument after the selector that is no form of --rev stays ignored');
+}
+
+section('where the native realpath fails, a readable file is placed through Node\'s own realpath, and a path no realpath places fails as a read of its file does');
+{
+  const dir = mkdtempSync(join(tmpdir(), 'aipg-plan-block-'));
+  const file = join(dir, 'plan.md');
+  const gone = join(dir, 'gone.md');
+  const markedFile = join(dir, 'marked', 'plan.md');
+  const loopedFile = join(dir, 'looped', 'plan.md');
+  const native = realpathSync.native;
+  let missing = '';
+  let readable = '';
+  let marked = '';
+  let looped = '';
+  writeFileSync(file, sampleText);
+  mkdirSync(dirname(markedFile));
+  writeFileSync(markedFile, sampleText);
+  writeFileSync(join(dir, 'marked', MODE_FILE), `${'0'.repeat(64)}\n`);
+  mkdirSync(dirname(loopedFile));
+  writeFileSync(loopedFile, sampleText);
+  symlinkSync(join(dir, 'loop-y'), join(dir, 'looped', MODE_FILE), 'junction');
+  symlinkSync(join(dir, 'looped', MODE_FILE), join(dir, 'loop-y'), 'junction');
+  // A real path that fails with EPERM, as realpathSync.native gives on some Windows drives for a file Node's own realpath places.
+  realpathSync.native = (p, ...rest) => {
+    if (resolve(p).startsWith(resolve(dir))) throw Object.assign(new Error(`EPERM: operation not permitted, realpath '${p}'`), { code: 'EPERM' });
+    return native(p, ...rest);
+  };
+  try {
+    missing = failsWith(gone, 'session-store');
+    readable = run([file, 'session-store']);
+    marked = failsWith(markedFile, 'session-store');
+    looped = failsWith(loopedFile, 'session-store');
+  } finally {
+    realpathSync.native = native;
+  }
+  eq(missing, `no such plan file: ${gone}`, 'a missing file fails with the message of a path under no root');
+  eq(readable, run([SAMPLE, 'session-store']), 'a readable file under no root prints its block');
+  ok(marked.startsWith(`${markedFile} lies under the state root `) && marked.endsWith('Call main(argv), which loads them'),
+    `a readable file below a folder that holds a marker lies under that root (${marked})`);
+  ok(looped.startsWith(`cannot tell whether ${loopedFile} lies under a state root in store mode: EPERM`),
+    `a readable file below a marker no stat can read fails naming the realpath cause (${looped})`);
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+}
+
+section('the CLI prints a block of a file in file mode in a process where every import of node:sqlite fails');
+{
+  const dir = mkdtempSync(join(tmpdir(), 'aipg-plan-block-'));
+  const hooks = join(dir, 'no-sqlite.mjs');
+  writeFileSync(hooks, `import { registerHooks } from 'node:module';
+registerHooks({ resolve(specifier, context, next) {
+  if (specifier === 'node:sqlite') throw new Error('node:sqlite is blocked');
+  return next(specifier, context);
+} });
+`);
+  const blocked = spawnSync(process.execPath, ['--import', pathToFileURL(hooks).href, '--input-type=module', '-e', "await import('node:sqlite')"], { encoding: 'utf8' });
+  ok(blocked.status !== 0 && blocked.stderr.includes('node:sqlite is blocked'), `the hook fails an import of node:sqlite (${blocked.status})`);
+  const printed = spawnSync(process.execPath, ['--import', pathToFileURL(hooks).href, CLI, SAMPLE, 'session-store'], { encoding: 'utf8' });
+  eq(printed.status, 0, `the CLI exits 0 there (${printed.stderr.trim()})`);
+  ok(printed.stdout.startsWith('## Plan: session-store'), '...and prints the block');
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
 
 section('a bare name resolves to the plan-mode directory; a path is left alone');
