@@ -1727,4 +1727,35 @@ section('the CLI sets a key in a file in file mode in a process where every impo
   eq(readFileSync(plan, 'utf8'), PLAN.replace('gate: build-only\n', 'gate: build-only\nmodel: opus\n'), '...and the file holds the key');
 }
 
+section('args with --repo under no store root prints and writes the bytes it does without --repo, and loads no node:sqlite');
+{
+  const dir = tmpDir();
+  const config = tmpDir();
+  const hooks = noSqliteHooks(dir);
+  const plan = join(dir, 'plan.md');
+  writeFileSync(plan, PLAN);
+  const without = argsWith(config, plan);
+  const withRepo = argsWith(config, plan, '--repo', join(dir, 'repo'));
+  ok(!without.err && withRepo.out === without.out && withRepo.notes === without.notes, `--repo changes no byte of the output (${withRepo.err ?? ''})`);
+  eq(read(plan), PLAN, '...and the plan file stays');
+  let out = '';
+  let err = '';
+  try {
+    out = execFileSync(process.execPath, ['--import', hooks, CLI, 'args', plan, '--repo', dir], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, CLAUDE_CONFIG_DIR: config },
+    });
+  } catch (e) { err = String(e.stderr || e.message); }
+  ok(err === '' && out.includes(`"planPath": ${JSON.stringify(plan)}`), `the CLI prints the args in a process where every import of node:sqlite fails (${err})`);
+}
+
+section('args refuses a flag in the place of a flag value, so the flag is not lost');
+{
+  const dir = tmpDir();
+  const plan = join(dir, 'plan.md');
+  writeFileSync(plan, PLAN);
+  ok(/usage:/.test(argsWith(configWith([]), plan, '--repo', '--fold-only').err ?? ''), 'a flag as the --repo value is a usage error');
+  ok(/usage:/.test(argsWith(configWith([]), plan, '--pack', '--fold-only').err ?? ''), '...and so is a flag as the --pack value');
+  eq(read(plan), PLAN, '...and the plan file stays');
+}
+
 for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

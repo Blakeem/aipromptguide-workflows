@@ -1,12 +1,15 @@
 // tools/plan-edit.mjs under a state root in store mode: load, write and set of a store plan and of a plan file the
-// store does not hold yet, the refusal of args, move as in file mode, and the faults of the root's marker. Each root
-// lies under os.tmpdir().
+// store does not hold yet, args with the store fold and the rows of a store plan, the refusals of args, move as in
+// file mode, and the faults of the root's marker. Each root lies under os.tmpdir().
 import { spawnSync } from 'node:child_process';
-import { readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
-import { OTHER as FIXTURE_OTHER, REPO as FIXTURE_REPO, T, block, fixBlock, head, planText, raw, removeTempFolders, rows, storeRoot, tempFolder, writeAt } from './store-fixtures.mjs';
+import {
+  OTHER as FIXTURE_OTHER, REPO as FIXTURE_REPO, T, block, fixBlock, head, planText, raw, record, removeTempFolders, rows, statusEdit, storeRoot,
+  tempFolder, writeAt, writeRun,
+} from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 // Imported at run time, so a tree without a tool fails one assertion and not the entire file.
@@ -54,6 +57,42 @@ const revisions = (root, file) => rows(root, 'SELECT r.rev, r.kind FROM plan_rev
   .map((r) => `${r.rev}:${r.kind}`).join(',');
 const statusesOf = (root, file) => Object.fromEntries(rows(root, 'SELECT b.key, b.status FROM block b JOIN plan p USING (plan_id) WHERE p.working_path = ? ORDER BY b.key', file)
   .map((row) => [row.key, row.status]));
+
+// The end of each run the args cases fold, after every load of this file dates its first events and before NOW.
+const END_AT = T + 10_000;
+const slashed = (text) => text.replace(/\\/g, '/');
+
+/** A develop record of the root of `s` whose result holds `edits`, for the project REPO as this platform spells it. */
+function runRecord(s, options) {
+  const rec = record(s, options);
+  return { ...rec, args: { ...rec.args, target: { repo: REPO } } };
+}
+
+/** What run returns for `args <argv>` under the host config folder `config`, or `error: <message>`, with its notes, as { out, notes }. */
+function argsIn(config, ...argv) {
+  const notes = [];
+  const saved = process.env.CLAUDE_CONFIG_DIR;
+  process.env.CLAUDE_CONFIG_DIR = config;
+  try {
+    return { out: planEdit.run(['args', ...argv], (line) => notes.push(line), undefined, process.env, STORE), notes: notes.join('') };
+  } catch (err) {
+    return { out: `error: ${err.message}`, notes: notes.join('') };
+  } finally {
+    if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = saved;
+  }
+}
+
+/** The rows that args printed as `<id>:<status>[:<rev>]`, or the output itself when it is no JSON. */
+const rowsOf = (out) => {
+  try {
+    return JSON.parse(out).plans.map((r) => `${r.id}:${r.status}${r.rev === undefined ? '' : `:${r.rev}`}`).join(',');
+  } catch { return out; }
+};
+
+/** Every table's rows as sorted JSON, so two states of a store compare as strings. */
+const allRows = (root) => raw(root, (db) => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite%' ORDER BY name").all()
+  .map(({ name }) => `${name}: ${db.prepare(`SELECT * FROM ${name}`).all().map((r) => JSON.stringify(r)).sort().join(' | ')}`).join('\n'));
 
 /** A root in store mode that holds the projects REPO and OTHER, as { root, config }. */
 const hostRoot = () => storeRoot({ project: [REPO, OTHER] });
@@ -334,7 +373,7 @@ section('set on a plan file the store does not hold is refused, and set on a bac
   eq(planRows(s.root).length, 0, '...and the store holds no plan row');
 }
 
-section('args under the root is refused, and move between backlog files works as today under the root and across it');
+section('args with --backlog or --reserve under the root is refused, and move between backlog files works as today under the root and across it');
 {
   const s = hostRoot();
   const file = writeAt(s.root, 'plans/alpha.md', planText(['a1']));
@@ -343,10 +382,16 @@ section('args under the root is refused, and move between backlog files works as
   const outsideDir = tempFolder();
   const outside = join(outsideDir, 'd.md');
   writeFileSync(outside, `${head()}${fixBlock('d1')}`);
-  for (const [label, argv] of [['a plan', ['args', file]], ['a --backlog folder', ['args', '--backlog', `${s.root}/backlog/app`]]]) {
+  const stateDir = `${s.root}/runs/run-r`;
+  for (const [flag, argv] of [['--backlog', ['args', '--backlog', `${s.root}/backlog/app`]], ['--backlog', ['args', file, '--backlog', `${s.root}/backlog/app`]],
+    ['--reserve', ['args', file, '--reserve', stateDir]]]) {
     const out = edit(...argv);
-    ok(out.startsWith('error: ') && out.endsWith('args does not serve a root in store mode in this version'), `args with ${label} under the root is refused (${out})`);
+    ok(out.startsWith(`error: args lies under the state root ${s.root}`) && out.endsWith(`and ${flag} does not serve a root in store mode in this version`),
+      `args ${argv.slice(1).join(' ')} under the root is refused, naming ${flag} (${out})`);
   }
+  ok(!existsSync(stateDir), '...and --reserve makes no folder');
+  const reserveOutside = edit('args', outside, '--reserve', stateDir);
+  ok(reserveOutside.startsWith('error: the plan files lie under a state root and under none'), `a --reserve folder under the root joins the paths of the root test (${reserveOutside})`);
   const mixed = edit('args', file, outside);
   ok(mixed.startsWith('error: the plan files lie under a state root and under none'), `args with a plan under the root and one under none is refused (${mixed})`);
   eq(edit('move', backlog, 'b1-one', other, 'c1'), `moved b1-one to c1 in ${other}\n`, 'move between two backlog files under the root');
@@ -355,9 +400,9 @@ section('args under the root is refused, and move between backlog files works as
   ok(readFileSync(outside, 'utf8').includes('### [b1-one]'), '...moves the entry');
 }
 
-section('a marker of another schema refuses load, write and set before the store opens');
+section('a marker of another schema refuses load, write, set and args before the store opens');
 {
-  const { root, file } = loadedRoot();
+  const { root, config, file } = loadedRoot();
   const before = readFileSync(file, 'utf8');
   writeFileSync(join(root, mode.MODE_FILE), `${'a'.repeat(64)}\n`);
   renameSync(join(root, 'aipg-store.db'), join(root, 'away.db'));
@@ -365,6 +410,8 @@ section('a marker of another schema refuses load, write and set before the store
     const out = edit(...argv);
     ok(out.startsWith('error: ') && out.includes('holds the marker of schema'), `${argv[0]} ${argv.at(-1)} is refused by the marker (${out})`);
   }
+  const args = argsIn(config, file);
+  ok(args.out.startsWith('error: ') && args.out.includes('holds the marker of schema') && args.notes === '', `args is refused by the marker (${args.out})`);
   eq(readFileSync(file, 'utf8'), before, '...and the file stays');
 }
 
@@ -378,6 +425,240 @@ section('run with no store modules refuses a path under a store root and names m
   ok(r.code === 0 && r.stdout === `load ${file}: wrote revision 2. Its newest revision is 2\n` && r.stderr === '', `the CLI loads through main and exits 0 (${r.code}: ${r.stdout}${r.stderr})`);
   const refused = cli('load', `${root}/plans/none.md`, '--repo', REPO);
   ok(refused.code === 1 && refused.stderr.startsWith('plan-edit: load refuses') && refused.stdout === '', `a refusal exits 1 with its reason (${refused.code}: ${refused.stderr.trim()})`);
+  const args = (() => { try { planEdit.run(['args', file]); return ''; } catch (err) { return err.message; } })();
+  ok(args.includes('run got no store modules') && args.includes('main(argv)'), `run names main for args too (${args})`);
+}
+
+section('args folds an ended run into a store plan and prints its rows from the store with its rev, and a second args changes nothing');
+{
+  const { root, config, file } = loadedRoot();
+  writeRun(config, 'wf_1', { record: runRecord({ root }, { end: END_AT, edits: [statusEdit(file, 'a1')] }) });
+  const first = argsIn(config, file);
+  eq(rowsOf(first.out), 'a1:done:1,a2:todo:1', 'each row holds the status the fold set in the store and the plan\'s rev');
+  const keys = (() => { try { return Object.keys(JSON.parse(first.out).plans[0]).join(','); } catch { return first.out; } })();
+  eq(keys, 'id,title,mode,gate,status,planPath,rev', '...with rev after planPath');
+  ok(readFileSync(file, 'utf8').includes(block('a1', 'done')), '...and the working file shows the status');
+  ok(!readFileSync(file, 'utf8').includes('synced:'), '...and gains no synced: key');
+  const before = `${allRows(root)}\n${readFileSync(file, 'utf8')}`;
+  const second = argsIn(config, file);
+  eq(second.out, first.out, 'a second args prints the same object');
+  ok(`${allRows(root)}\n${readFileSync(file, 'utf8')}` === before, '...and writes no row and no file');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('args counts a named store plan as known in the note on an unread status item of a record of another root');
+{
+  const { config, file } = loadedRoot();
+  const unread = `status-sync {"planPath":${JSON.stringify(file)} cut`;
+  const elsewhere = { root: slashed(tempFolder()) };
+  writeRun(config, 'wf_named', { record: runRecord(elsewhere, { logs: [unread] }) });
+  writeRun(config, 'wf_unnamed', { record: runRecord(elsewhere, { runId: 'run-u', logs: ['status-sync {"planPath":"E:/elsewhere/p.md" cut'] }) });
+  const { out, notes } = argsIn(config, file);
+  eq(rowsOf(out), 'a1:todo:1,a2:todo:1', 'args passes');
+  ok(!notes.includes('in run wf_named') && notes.includes('skipped 1 status line(s) that are not JSON in run wf_unnamed'),
+    `...and notes only the item that names no plan given here (${notes})`);
+}
+
+section('args loads an owner\'s edit of plan text as a draft revision, and refuses an owner\'s changed status line until set');
+{
+  const { root, config, file, text } = loadedRoot();
+  writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+  eq(rowsOf(argsIn(config, file).out), 'a1:todo:2,a2:todo:2', 'each row carries the number of the new revision');
+  eq(revisions(root, file), '1:draft,2:draft', '...which is a draft revision');
+  const changed = readFileSync(file, 'utf8').replace('status: todo\n\nBody of a1', 'status: done\n\nBody of a1');
+  writeAt(root, 'plans/alpha.md', changed);
+  const refused = argsIn(config, file).out;
+  ok(refused.startsWith('error: the status lines of') && refused.includes(`node tools/plan-edit.mjs set "${file}" <block id> status=<file status>`),
+    `a changed status line with no run to fold is refused, naming the set command (${refused})`);
+  eq(readFileSync(file, 'utf8'), changed, '...and no file changes');
+  edit('set', file, 'a1', 'status=done');
+  eq(rowsOf(argsIn(config, file).out), 'a1:done:2,a2:todo:2', 'the set command the message names makes the same args pass');
+}
+
+section('args prints a store plan whose working file was deleted from the store, and notes the missing file');
+{
+  const { root, config, file } = loadedRoot();
+  edit('set', file, 'a2', 'status=done');
+  rmSync(file);
+  const { out, notes } = argsIn(config, file);
+  eq(rowsOf(out), 'a1:todo:1,a2:done:1', 'the rows hold the store statuses and the rev');
+  ok(notes.includes(`the plan file ${file} does not exist. Run node tools/plan-edit.mjs write "${file}" to write it from the store\n`), `...and note gets the line of the missing file (${notes})`);
+  ok(!existsSync(file), '...and no file is written');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('args loads an unloaded plan with --repo, or with --pack and no --repo, refuses one with neither, and refuses a --repo of another project');
+{
+  const s = hostRoot();
+  const one = writeAt(s.root, 'plans/one.md', planText(['o1']));
+  eq(rowsOf(argsIn(s.config, one, '--repo', REPO).out), 'o1:todo:1', 'an unloaded plan with --repo is loaded and printed from the store');
+  const unordered = `goal: The goal\nordered: false\n\n# The plan\n\n${block('t1')}`;
+  const two = writeAt(s.root, 'plans/two.md', unordered);
+  eq(rowsOf(argsIn(s.config, two, '--pack', OTHER).out), 't1:todo:1', 'one with --pack and no --repo is loaded too');
+  eq(planRows(s.root).map((p) => `${p.name}|${p.project_key}`).join(','), `plans/one|${REPO},plans/two|${OTHER}`, '...each into the project of its repo');
+  const three = writeAt(s.root, 'plans/three.md', planText(['h1']));
+  const none = argsIn(s.config, three).out;
+  ok(none.startsWith('error: the store holds no store plan for') && none.includes('needs --repo <repo>'), `one with neither is refused, naming --repo (${none})`);
+  eq(planRows(s.root).length, 2, '...and the store holds no row of it');
+  writeAt(s.root, 'plans/one.md', readFileSync(one, 'utf8').replace('Body of o1.', 'Body of o1, edited.'));
+  const other = argsIn(s.config, one, '--repo', OTHER).out;
+  ok(other.startsWith('error: ') && other.includes(`the project ${REPO}`) && other.includes(`names the project ${OTHER}`), `a store plan with a --repo of another project is refused, naming both (${other})`);
+  eq(revisions(s.root, one), '1:draft', '...and loads nothing');
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
+section('args loads all named plans in one transaction, so a refusal of the second leaves the first without a new revision');
+{
+  const { root, config, file, text } = loadedRoot();
+  const beta = writeAt(root, 'plans/beta.md', planText(['b1']));
+  edit('load', beta, '--repo', REPO);
+  writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+  writeAt(root, 'plans/beta.md', planText(['b1']).replace('status: todo', 'status: done'));
+  const out = argsIn(config, file, beta).out;
+  ok(out.startsWith('error: the status lines of'), `the second plan is refused (${out})`);
+  eq(revisions(root, file), '1:draft', '...and the first holds no new revision');
+}
+
+section('args --expect passes for a folded run and fails for an id the store lacks and for a run that has not ended');
+{
+  const { root, config, file } = loadedRoot();
+  writeRun(config, 'wf_1', { record: runRecord({ root }, { end: END_AT, edits: [statusEdit(file, 'a1')] }) });
+  eq(rowsOf(argsIn(config, file, '--expect', 'wf_1').out), 'a1:done:1,a2:todo:1', 'a run the fold folded passes');
+  eq(argsIn(config, file, '--expect', 'wf_none').out,
+    `error: the store of the state root ${root} holds no workflow run wf_none, so --expect fails. The run has not written its record yet, its record names another root or none, or ingest skipped it for a fault or a project no rule resolves, which a line above names`,
+    'an id the store lacks fails, saying so');
+  raw(root, (db) => db.prepare("INSERT INTO workflow_run(launch_id, wf_id, was_resumed, created_at) VALUES ((SELECT launch_id FROM launch LIMIT 1), 'wf_open', 0, ?)").run(T));
+  eq(argsIn(config, file, '--expect', 'wf_open').out,
+    `error: the store of the state root ${root} holds the workflow run wf_open unfolded, since the run has not ended, so --expect fails`,
+    'a run that has not ended fails, saying so');
+}
+
+section('args refuses a store plan with an open hold with its recovery, and passes after set and fold --clear');
+{
+  const { root, config, file } = loadedRoot();
+  holdOn(root, file);
+  const held = argsIn(config, file).out;
+  ok(held.startsWith(`error: the fold holds ${file}`) && held.includes(`For wf_held: Set those statuses by hand, then run node tools/store-admin.mjs fold --root "${root}" --clear wf_held "${file}"`),
+    `a held plan is refused with the recovery of the hold's line (${held})`);
+  ok(argsIn(config, file, '--fold-only').out.startsWith(`error: the fold holds ${file}`), '...also with --fold-only');
+  edit('set', file, 'a1', 'status=done');
+  const cleared = spawnSync(process.execPath, [join(REPO_ROOT, 'tools/store-admin.mjs'), 'fold', '--root', root, '--clear', 'wf_held', file], { encoding: 'utf8' });
+  eq(cleared.status, 0, `fold --clear clears the hold (${cleared.stderr.trim()})`);
+  eq(rowsOf(argsIn(config, file).out), 'a1:done:1,a2:todo:1', '...and the same args passes');
+}
+
+section('a store plan and a file plan with a fix block: the file plan takes the file fold with its synced: key, and the store plan takes none');
+{
+  const { root, config, file } = loadedRoot();
+  const backlog = writeAt(root, 'backlog/app/b.md', `${head()}${fixBlock('b1')}`);
+  writeRun(config, 'wf_1', { record: runRecord({ root }, { end: END_AT, edits: [statusEdit(file, 'a1'), statusEdit(backlog, 'b1-one', 'fixed')] }) });
+  eq(rowsOf(argsIn(config, file, backlog).out), 'a1:done:1,a2:todo:1,b1:todo', 'the rows of the store plan carry rev and those of the file plan do not');
+  ok(readFileSync(backlog, 'utf8').startsWith(`goal: The goal\nsynced: ${new Date(END_AT).toISOString()}\n`) && readFileSync(backlog, 'utf8').includes('- decision: ACTIONABLE\n- status: fixed\n'),
+    'the file plan folds from the records as today, with its synced: key');
+  ok(!readFileSync(file, 'utf8').includes('synced:'), '...and the store plan\'s working file gains no synced: key');
+}
+
+section('args --fold-only runs the fold, loads no plan and prints nothing');
+{
+  const { root, config, file, text } = loadedRoot();
+  writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+  writeRun(config, 'wf_1', { record: runRecord({ root }, { end: END_AT, edits: [statusEdit(file, 'a1')] }) });
+  const { out, notes } = argsIn(config, file, '--fold-only');
+  eq(out, '', 'it prints nothing');
+  eq(statusesOf(root, file).a1, 'done', '...the fold runs');
+  eq(revisions(root, file), '1:draft', '...and no plan is loaded');
+  ok(notes.includes(`the plan file ${file} keeps its old status lines, since its text is not the text the store last read or wrote`), `...and the fold's lines reach note (${notes})`);
+}
+
+section('args --fold-only gives a plan file the store does not hold yet the file fold and loads it into no project');
+{
+  const s = hostRoot();
+  const file = writeAt(s.root, 'plans/fresh.md', planText(['f1']));
+  writeRun(s.config, 'wf_far', { record: runRecord({ root: slashed(tempFolder()) }, { end: END_AT, edits: [statusEdit(file, 'f1')] }) });
+  const { out } = argsIn(s.config, file, '--fold-only');
+  eq(out, '', 'it prints nothing');
+  const text = readFileSync(file, 'utf8');
+  ok(text.includes(block('f1', 'done')) && text.includes(`synced: ${new Date(END_AT).toISOString()}\n`), `...the file gains the status and its synced: key (${text})`);
+  eq(planRows(s.root).length, 0, '...and the store holds no plan row of it');
+}
+
+section('args notes a run that ingest skipped whose record edits a store plan after its synced: time, and no run of the root or before that time');
+{
+  const s = hostRoot();
+  const file = writeAt(s.root, 'plans/alpha.md', planText(['a1', 'a2'], END_AT - 5_000));
+  edit('load', file, '--repo', REPO);
+  const elsewhere = { root: slashed(tempFolder()) };
+  writeRun(s.config, 'wf_old', { record: runRecord(elsewhere, { runId: 'run-o', end: END_AT - 6_000, edits: [statusEdit(file, 'a2')] }) });
+  writeRun(s.config, 'wf_other', { record: runRecord(elsewhere, { runId: 'run-x', end: END_AT, edits: [statusEdit(file, 'a1'), statusEdit(file, 'a2')] }) });
+  writeRun(s.config, 'wf_own', { record: runRecord({ root: s.root }, { runId: 'run-y', end: END_AT + 1_000, edits: [statusEdit(file, 'a2')] }) });
+  const { out, notes } = argsIn(s.config, file);
+  eq(rowsOf(out), 'a1:todo:1,a2:done:1', 'only the run of the root reaches the store');
+  ok(notes.includes(`run wf_other (`) && notes.includes(`holds 1 status edit(s) of ${file}, which no fold applies, since the store holds no workflow run wf_other.`)
+    && notes.includes(`node tools/plan-edit.mjs set "${file}" <block id> status=<status> sets a status by hand\n`),
+    `the run of another root is noted with the set command, and its edit to the status the store holds counts for none (${notes})`);
+  ok(!notes.includes('run wf_old (') && !notes.includes('run wf_own ('), `...and neither the run before the synced: time nor the run of the root is (${notes})`);
+  try { planEdit.run(['set', file, 'a1', 'status=blocked'], () => {}, undefined, process.env, { ...STORE, now: END_AT }); } catch (err) { ok(false, `set at the run's end throws (${err.message})`); }
+  const equal = argsIn(s.config, file);
+  ok(rowsOf(equal.out) === 'a1:blocked:1,a2:done:1' && equal.notes.includes('run wf_other ('),
+    `a set by hand at the time the run ended does not settle the run's edit, as the fold applies it then, so args still notes the run (${equal.out.slice(0, 200)} ${equal.notes})`);
+  edit('set', file, 'a1', 'status=skip');
+  const after = argsIn(s.config, file);
+  eq(rowsOf(after.out), 'a1:skip:1,a2:done:1', 'a set by hand to a status other than the run\'s gives the block that status');
+  ok(!after.notes.includes('run wf_other ('), `...and a later args notes the run no more (${after.notes})`);
+}
+
+section('args builds its rows in the load\'s transaction, so two store plans whose goal keys disagree are refused and load nothing');
+{
+  const { root, config, file, text } = loadedRoot();
+  const beta = writeAt(root, 'plans/beta.md', planText(['b1']).replace('goal: The goal', 'goal: Another goal'));
+  edit('load', beta, '--repo', REPO);
+  writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+  const out = argsIn(config, file, beta).out;
+  ok(out.startsWith('error: ') && out.includes('disagree on goal'), `args is refused (${out})`);
+  eq(revisions(root, file), '1:draft', '...and the first plan holds no new revision');
+}
+
+section('a fold that fails at one run passes its lines so far to note and writes no file plan');
+{
+  const { root, config, file } = loadedRoot();
+  const backlog = writeAt(root, 'backlog/app/b.md', `${head()}${fixBlock('b1')}`);
+  const dup = writeAt(root, 'plans/dup.md', planText(['d1']));
+  raw(root, (db) => db.prepare("INSERT INTO plan(project_id, name, kind, state, working_path, writer_case, created_at) VALUES (1, 'plans/dup', 'authored', 'draft', ?, 'none', ?)").run(`${root}/elsewhere/dup.md`, T));
+  writeRun(config, 'wf_before', { record: runRecord({ root }, { runId: 'run-p', end: END_AT, edits: [statusEdit(file, 'zz'), statusEdit(backlog, 'b1-one', 'fixed')] }) });
+  writeRun(config, 'wf_dup', { record: runRecord({ root }, { runId: 'run-d', end: END_AT + 1_000, edits: [statusEdit(dup, 'd1')] }) });
+  const backlogBefore = readFileSync(backlog, 'utf8');
+  const { out, notes } = argsIn(config, file, backlog);
+  ok(out.startsWith('error: The workflow run wf_dup was not folded, and the runs before it were.'), `args fails with the fold's error (${out})`);
+  eq(notes, `wf_before sets block zz of ${file}, which the plan holds no block of, so the edit is not applied\n`, '...after note gets the lines so far');
+  eq(readFileSync(backlog, 'utf8'), backlogBefore, '...and no file plan is written');
+}
+
+section('args passes with no run when the default host config folder does not exist and $CLAUDE_CONFIG_DIR is unset');
+{
+  const { file } = loadedRoot();
+  const home = tempFolder();
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'CLAUDE_CONFIG_DIR'));
+  const r = spawnSync(process.execPath, [CLI, 'args', file], { encoding: 'utf8', env: { ...env, HOME: home, USERPROFILE: home } });
+  ok(r.status === 0 && rowsOf(r.stdout) === 'a1:todo:1,a2:todo:1', `args exits 0 and prints the rows (${r.status}: ${r.stdout.slice(0, 200)}${r.stderr})`);
+}
+
+section('args typed with a link to the root and with its real path each ingest and fold a run whose record names the root through the link');
+{
+  const { root, config, file } = loadedRoot();
+  const link = join(tempFolder(), 'link');
+  let linked = true;
+  try { symlinkSync(root, link, 'junction'); } catch { linked = false; }
+  if (linked) {
+    const linkRoot = { root: slashed(link) };
+    const viaLink = `${linkRoot.root}/plans/alpha.md`;
+    writeRun(config, 'wf_link_1', { record: runRecord(linkRoot, { end: END_AT, edits: [statusEdit(viaLink, 'a1')] }) });
+    eq(rowsOf(argsIn(config, viaLink).out), 'a1:done:1,a2:todo:1', 'args typed with the link folds the run');
+    writeRun(config, 'wf_link_2', { record: runRecord(linkRoot, { runId: 'run-b', end: END_AT + 1_000, edits: [statusEdit(viaLink, 'a2')] }) });
+    eq(rowsOf(argsIn(config, file).out), 'a1:done:1,a2:done:1', 'args typed with the real path folds the next one');
+    eq(rows(root, 'SELECT wf_id FROM workflow_run ORDER BY wf_id').map((r) => r.wf_id).join(','), 'wf_link_1,wf_link_2', '...and the store holds both runs');
+  } else {
+    ok(true, 'this platform lets the test make no link, so the case is skipped');
+  }
 }
 
 }

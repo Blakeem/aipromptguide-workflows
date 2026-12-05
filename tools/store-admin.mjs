@@ -850,14 +850,20 @@ export function runProject(runKey, args, projects, map) {
 
 /**
  * The state of a run that ingest skips before it reads the run folder and the store, from the readRuntimeRecord of the
- * run: no record, no root named or another root.
+ * run: no record, no root named or another root. The root of the record's tie and `rootPath` compare in canonical form,
+ * so a record that names the root through a link, a junction or a substituted drive is a run of the root. A caller that
+ * tests many runs passes `canonicalRoot`, the canonicalOrResolved form of `rootPath`, so the root is read from disk once.
  */
-export function skippedState(head, rootPath) {
+export function skippedState(head, rootPath, canonicalRoot = canonicalOrResolved(rootPath)) {
   if (head.record === null && head.faults.length === 0) return INGEST_STATES.noRecord;
   if (head.tie === null) return INGEST_STATES.noRoot;
-  if (head.tie.root === null || folded(head.tie.root) !== folded(rootPath)) return INGEST_STATES.otherRoot;
+  if (!namesRoot(head.tie.root, canonicalRoot)) return INGEST_STATES.otherRoot;
   return null;
 }
+
+// A relative root would resolve against the working folder of the command, which the record's run never saw.
+const namesRoot = (tieRoot, canonicalRoot) => tieRoot !== null && path.isAbsolute(tieRoot)
+  && samePath(canonicalOrResolved(tieRoot), canonicalRoot);
 
 /** The first fault of a run as one line, and how many more it has. */
 function faultLine(faults) {
@@ -990,7 +996,7 @@ const canonicalForms = new WeakMap();
 
 // A path whose real path cannot be read, such as one on an unreachable share, compares by its resolved text, so one
 // such path fails no lookup and no import.
-function canonicalOrResolved(text) {
+export function canonicalOrResolved(text) {
   try {
     return canonicalPath(text);
   } catch {
@@ -1261,6 +1267,7 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
  */
 export function ingestStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
   const rootPath = slashed(path.resolve(root));
+  const canonicalRoot = canonicalOrResolved(rootPath);
   const counts = Object.fromEntries(Object.values(INGEST_STATES).map((state) => [state, 0]));
   const lines = [];
   const db = openCheckedStore(root, schema);
@@ -1269,7 +1276,7 @@ export function ingestStore(root, { configDir = null, mapFile = null, schema = S
     const { projects, map } = rootProjects(root, mapFile);
     for (const entry of findRuntimeRuns(hostConfigDir(configDir))) {
       const head = readRuntimeRecord(entry);
-      const skipped = skippedState(head, rootPath);
+      const skipped = skippedState(head, rootPath, canonicalRoot);
       if (skipped !== null) {
         counts[skipped] += 1;
         continue;

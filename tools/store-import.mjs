@@ -22,7 +22,7 @@ import { cutSlug, hashedSlug } from '../workflows/shared/slug.mjs';
 import { STORE_FILE as PROJECTS_FILE, projectName, readStore as readProjects, savedKey } from './project-settings.mjs';
 // store-admin.mjs imports this module back, so no top-level line here reads one of its bindings.
 import {
-  FOLDS_CASE, IMPORT_MAP_FILE, folded, heldPlanOf, hostConfigDir, ingestStore, keyForm, lastSegment, mapMatch,
+  FOLDS_CASE, IMPORT_MAP_FILE, canonicalOrResolved, folded, heldPlanOf, hostConfigDir, ingestStore, keyForm, lastSegment, mapMatch,
   openCheckedStore, planPathKey, readImportMap, runProject, skippedState, storePathOf,
 } from './store-admin.mjs';
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, storeBody, withWrite } from './store-db.mjs';
@@ -279,14 +279,15 @@ function namedPlanPaths(args) {
 /**
  * The record index: each runtime run under `configDir` whose record ingest would not skip and that has no fault, with
  * its runtime id, run key, engine name, start and end time, project, the plan paths its args name, by planPathKey and as
- * spelled, its args.planPath, the path of the kept copy of that plan in its launch folder, and the resolved, folded path
- * of its args.notes.dir.
+ * spelled, its args.planPath, the path of the kept copy of that plan in its launch folder, and the planPathKey of its
+ * args.notes.dir.
  */
 function recordIndex(configDir, rootPath, projects, map) {
   const index = [];
+  const canonicalRoot = canonicalOrResolved(rootPath);
   for (const entry of findRuntimeRuns(configDir)) {
     const head = readRuntimeRecord(entry);
-    if (skippedState(head, rootPath) !== null || head.faults.length > 0) continue;
+    if (skippedState(head, rootPath, canonicalRoot) !== null || head.faults.length > 0) continue;
     const args = isObject(head.record.args) ? head.record.args : null;
     const runKey = lastSegment(head.tie.stateDir);
     const { named, spellings, launchPlan, launchPlanPath } = namedPlanPaths(args);
@@ -305,7 +306,7 @@ function recordIndex(configDir, rootPath, projects, map) {
       launchPlan,
       launchPlanPath,
       keptFile: launchDir === null || launchPlan === null ? null : `${launchDir}/${KEPT_FOLDER}/${path.posix.basename(launchPlanPath)}`,
-      notesDir: notesDir !== null && isAbsolutePath(notesDir) ? resolvedKey(notesDir) : null,
+      notesDir: notesDir !== null && isAbsolutePath(notesDir) ? planPathKey(notesDir) : null,
     });
   }
   return index;
@@ -1179,7 +1180,7 @@ function folderFiles(rootPath, name, isState, report) {
  * lensPart }, or null. A form whose round is no safe integer does not fit, since round.n is a STRICT INTEGER column.
  */
 function roundFormOf(relPlace, source, keptFiles) {
-  if (KEPT_FORM_RE.test(relPlace) && keptFiles.has(folded(source.path))) return { kind: KEPT_KIND };
+  if (KEPT_FORM_RE.test(relPlace) && keptFiles.has(planPathKey(source.path))) return { kind: KEPT_KIND };
   for (const form of ROUND_FORMS) {
     const match = form.re.exec(relPlace);
     const groups = match?.groups ?? {};
@@ -1313,7 +1314,8 @@ function launchInputSources(index, report) {
  * count.
  */
 function runFolderWork(rootPath, index, report) {
-  const keptFiles = new Set(index.filter((entry) => entry.keptFile !== null).map((entry) => resolvedKey(entry.keptFile)));
+  // A record may spell the root through a link that `rootPath` does not, so both sides key by canonical form.
+  const keptFiles = new Set(index.filter((entry) => entry.keptFile !== null).map((entry) => planPathKey(entry.keptFile)));
   const recordRunKeys = new Set(index.map((entry) => folded(entry.runKey)));
   const notesRunKeys = new Map();
   for (const entry of index.filter((held) => held.notesDir !== null)) notesRunKeys.set(entry.notesDir, [...(notesRunKeys.get(entry.notesDir) ?? []), entry.runKey]);
@@ -1332,7 +1334,7 @@ function runFolderWork(rootPath, index, report) {
     const { files, launchFolders } = folderFiles(rootPath, dirent.name, !isNotes, report);
     if (isNotes) {
       report.read[READ_KINDS.notesFolder] += 1;
-      const namedBy = notesRunKeys.get(resolvedKey(`${rootPath}/${RUNS_FOLDER}/${dirent.name}`)) ?? [];
+      const namedBy = notesRunKeys.get(planPathKey(`${rootPath}/${RUNS_FOLDER}/${dirent.name}`)) ?? [];
       notes.push(notesFolderWork(dirent.name, files, [...new Set(namedBy)].sort(compareText)));
       continue;
     }

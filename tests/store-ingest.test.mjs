@@ -4,9 +4,9 @@
 // is read.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, appendFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
@@ -215,6 +215,35 @@ section('each state of a run at ingest: no record, no root named, other root, fa
   eq(countsText(again), 'no record 1, no root named 1, other root 2, fault 1, no project 1, unchanged 1', 'a second ingest of the same files counts the written run as unchanged');
   ok(allRows(s.storePath) === before, '...and every table holds the same rows');
   eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('ingest compares the root of a record with its own root in canonical form, so a link to the root names it and a relative root names none');
+{
+  const s = setup();
+  const link = slashed(join(tempFolder(), 'link'));
+  let linked = true;
+  try { symlinkSync(s.root, link, 'junction'); } catch { linked = false; }
+  if (linked) {
+    writeRun(s.config, 'wf_link', { record: record(link) });
+    writeRun(s.config, 'wf_other', { record: record(slashed(tempFolder()), { runId: 'run-o' }) });
+    // From the folder above the root, the relative root would resolve to the root itself.
+    writeRun(s.config, 'wf_relative', { record: record(basename(s.root), { runId: 'run-r', stateDir: `${s.root}/runs/run-r` }) });
+    const cwd = process.cwd();
+    let viaReal = null;
+    let viaLink = null;
+    try {
+      process.chdir(dirname(s.root));
+      viaReal = ingest(s);
+      viaLink = ingest({ ...s, root: link });
+    } finally {
+      process.chdir(cwd);
+    }
+    eq(countsText(viaReal), 'other root 2, written 1', 'ingest typed with the real path takes the record that names the link, and counts the other root and the relative root as other roots');
+    eq(countsText(viaLink), 'other root 2, unchanged 1', '...and so does ingest typed with the link');
+    eq(rows(s.storePath, 'SELECT wf_id FROM workflow_run').map((r) => r.wf_id).join(','), 'wf_link', '...and the store holds that run alone');
+  } else {
+    ok(true, 'this platform lets the test make no link, so the case is skipped');
+  }
 }
 
 section('a changed record updates its run, and a fault in a transcript of a run the store holds sets ingest_fault and, with the same record, changes nothing else');

@@ -9,7 +9,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
 import {
-  MTIME, OTHER, REPO, T, block, fixBlock, head, planText, raw, removeTempFolders, rows, storeRoot, tempFolder, writeAt,
+  END, MTIME, OTHER, REPO, T, block, fixBlock, head, planText, raw, record, removeTempFolders, rows, statusEdit, storeRoot, tempFolder,
+  writeAt, writeRun,
 } from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
@@ -25,7 +26,6 @@ const storeDb = await load('tools/store-db.mjs');
 const CLI = join(REPO_ROOT, 'tools/store-admin.mjs');
 // The time each fold and ingest of this file runs at, later than every run's end.
 const NOW = T + 9_000_000;
-const END = T + 600_000;
 
 const json = (value) => JSON.stringify(value);
 const slashed = (text) => text.replace(/\\/g, '/');
@@ -49,50 +49,6 @@ function storePlan(s, name, ids = ['a1', 'a2', 'a3'], { synced = null, project =
   plan.firstLoad(s.root, file, project, { now: T });
   return file;
 }
-
-const sessionDir = (config) => join(config, 'projects', 'proj', 'sess');
-
-/** One transcript line of type assistant with some spend. */
-const assistant = (id) => ({
-  type: 'assistant', timestamp: iso(T), effort: 'high',
-  message: {
-    id, model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [],
-    usage: {
-      input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 100, cache_creation_input_tokens: 50,
-      cache_creation: { ephemeral_5m_input_tokens: 20, ephemeral_1h_input_tokens: 30 }, service_tier: 'standard',
-      output_tokens_details: { thinking_tokens: 2 },
-    },
-  },
-});
-
-/** Writes one runtime run as tests/store-ingest.test.mjs writes it: its record, its journal and a transcript per agent. */
-function writeRun(config, wfId, { record, agents = [] }) {
-  const workflows = join(sessionDir(config), 'workflows');
-  const folder = join(sessionDir(config), 'subagents', 'workflows', wfId);
-  const progress = agents.map((agent) => ({
-    type: 'workflow_agent', index: agent.index, label: agent.label, model: 'claude-opus-5-5', state: 'done',
-    agentId: agent.id, startedAt: T, queuedAt: T, durationMs: 4000, tokens: 9000, toolCalls: 3,
-  }));
-  mkdirSync(workflows, { recursive: true });
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(join(workflows, `${wfId}.json`), json({ ...record, runId: wfId, workflowProgress: progress }));
-  writeFileSync(join(folder, 'journal.jsonl'), agents.flatMap((agent) => [
-    { type: 'started', agentId: agent.id, label: agent.label, phase: 'Develop' }, { type: 'result', agentId: agent.id, result: { answer: 'a' } },
-  ]).map(json).join('\n') + '\n');
-  for (const agent of agents) writeFileSync(join(folder, `agent-${agent.id}.jsonl`), `${json(assistant(`m-${agent.id}`))}\n`);
-  return folder;
-}
-
-/** A develop record of `runId` in launch folder launch-<launch>, ended at `end`, whose result holds `edits`, or whose logs hold `logs` when `edits` is null. */
-function record(s, { runId = 'run-a', end = END, edits = null, logs = [], launch = 1, workflowName = 'develop-cycle', status = 'completed' } = {}) {
-  return {
-    timestamp: iso(end), taskId: 't', script: 'engine text', workflowName, status, startTime: T, durationMs: 1000, logs,
-    result: edits === null ? { status: 'halted', haltReason: 'cut' } : { status: 'done', statusSync: edits },
-    args: { root: s.root, runId, target: { repo: REPO }, launchDir: `${s.root}/runs/${runId}/launch-${launch}` },
-  };
-}
-
-const statusEdit = (file, id, value = 'done', extra = {}) => ({ planPath: file, id, key: 'status', value, ...extra });
 
 /** What foldRoot returns, or the error it throws, so a broken case fails its own assertions. */
 function doFold(s) {

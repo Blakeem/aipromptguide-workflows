@@ -7,10 +7,10 @@
 //   import { SKIP_REASONS, foldStore, openHolds, holdRecoveries, foldRoot, clearHolds, writeBackLine } from './store-fold.mjs'
 //
 // foldStore runs one withWrite transaction per workflow run on a connection its caller opened. foldRoot is the verb
-// `store-admin.mjs fold`: ingest, the fold, then the write-back of each store plan, and
-// clearHolds is its `--clear` form. An expected failure throws a StoreError, a StorePlanError or an Error whose message
-// names its cause. This module, store-plan.mjs, store-admin.mjs and store-import.mjs import each other in a cycle, so no
-// top-level line here reads one of their bindings.
+// `store-admin.mjs fold`, which `plan-edit.mjs args` runs too: ingest, the fold, then the write-back of each store
+// plan, and clearHolds is its `--clear` form. An expected failure throws a StoreError, a StorePlanError or an Error
+// whose message names its cause. This module, store-plan.mjs, store-admin.mjs and store-import.mjs import each other in
+// a cycle, so no top-level line here reads one of their bindings.
 
 import { namesPlan, runRecordOf } from './plan-edit.mjs';
 import { folded, heldPlanOf, ingestStore, openCheckedStore } from './store-admin.mjs';

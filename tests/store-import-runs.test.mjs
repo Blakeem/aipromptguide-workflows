@@ -509,6 +509,35 @@ section('a refine state folder no record names stores its runId without the refi
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
+section('a record and an import that spell the root two ways, through a link and its real path, keep the kept copy out of the documents and tie the notes folder to its run');
+for (const linkIn of ['record', 'import']) {
+  const s = setup();
+  const link = slashed(join(tempFolder(), 'link'));
+  const recordRoot = linkIn === 'record' ? link : s.root;
+  let linked = true;
+  try { symlinkSync(s.root, link, 'junction'); } catch { linked = false; }
+  if (linked) {
+    writeFile(s.root, 'plans/ref/plan.md', block('r1'));
+    writeFile(s.root, 'runs/run-ref-refine/launch-1/kept/plan.md', block('r1'));
+    writeFile(s.root, 'runs/run-ref-refine/launch-1/plan-critique-1.md');
+    writeFile(s.root, 'runs/free-notes/SURVEY.md');
+    writeRun(s.config, 'wf_ref', record(recordRoot, {
+      runId: 'run-ref', planPath: 'plans/ref/plan.md', launchDir: `${recordRoot}/runs/run-ref-refine/launch-1`,
+      notes: { dir: `${recordRoot}/runs/free-notes`, survey: `${recordRoot}/EXIT-SURVEY.md` },
+    }, 'refine-cycle'), ['plan-critic r1']);
+    const run = importCli(linkIn === 'import' ? { ...s, root: link } : s);
+    eq(run.code, 0, `with the link in the ${linkIn}, import exits 0 (${run.stderr.trim()})`);
+    eq(`${documentsOf(s, 'run-ref-refine', 1).join(' ; ')} / ${documentsOf(s, 'run-ref-refine').join(' ; ')}`, 'critique|main|1||round|0|launch-1/plan-critique-1.md / ',
+      '...the kept copy gives no document of kind other');
+    eq(countOf(s.storePath, "plan_revision WHERE kind = 'launch-snapshot'"), 1, '...and is the one snapshot revision of its plan');
+    eq(rows(s.storePath, "SELECT r.key FROM document d JOIN run r USING (run_id) WHERE d.kind = 'survey-digest'").map((r) => r.key).join(','), 'run-ref-refine',
+      '...the notes folder serves its run');
+    eq(checkText(s.root), '', '...and the store passes check');
+  } else {
+    ok(true, 'this platform lets the test make no link, so the case is skipped');
+  }
+}
+
 section('on a platform that folds case, a state folder whose name differs in case from the key of its run attaches to that run');
 if (FOLDS) {
   const s = setup();

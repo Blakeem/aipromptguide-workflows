@@ -83,6 +83,52 @@ export function writeAt(root, rel, text, mtime = MTIME) {
   return file;
 }
 
+// The time a run that record() builds ends at by default.
+export const END = T + 600_000;
+const sessionDir = (config) => join(config, 'projects', 'proj', 'sess');
+
+/** One transcript line of type assistant with some spend. */
+const assistant = (id) => ({
+  type: 'assistant', timestamp: iso(T), effort: 'high',
+  message: {
+    id, model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [],
+    usage: {
+      input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 100, cache_creation_input_tokens: 50,
+      cache_creation: { ephemeral_5m_input_tokens: 20, ephemeral_1h_input_tokens: 30 }, service_tier: 'standard',
+      output_tokens_details: { thinking_tokens: 2 },
+    },
+  },
+});
+
+/** Writes one runtime run as tests/store-ingest.test.mjs writes it: its record, its journal and a transcript per agent. */
+export function writeRun(config, wfId, { record, agents = [] }) {
+  const workflows = join(sessionDir(config), 'workflows');
+  const folder = join(sessionDir(config), 'subagents', 'workflows', wfId);
+  const progress = agents.map((agent) => ({
+    type: 'workflow_agent', index: agent.index, label: agent.label, model: 'claude-opus-5-5', state: 'done',
+    agentId: agent.id, startedAt: T, queuedAt: T, durationMs: 4000, tokens: 9000, toolCalls: 3,
+  }));
+  mkdirSync(workflows, { recursive: true });
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(workflows, `${wfId}.json`), JSON.stringify({ ...record, runId: wfId, workflowProgress: progress }));
+  writeFileSync(join(folder, 'journal.jsonl'), agents.flatMap((agent) => [
+    { type: 'started', agentId: agent.id, label: agent.label, phase: 'Develop' }, { type: 'result', agentId: agent.id, result: { answer: 'a' } },
+  ]).map((line) => JSON.stringify(line)).join('\n') + '\n');
+  for (const agent of agents) writeFileSync(join(folder, `agent-${agent.id}.jsonl`), `${JSON.stringify(assistant(`m-${agent.id}`))}\n`);
+  return folder;
+}
+
+/** A develop record of `runId` in launch folder launch-<launch>, ended at `end`, whose result holds `edits`, or whose logs hold `logs` when `edits` is null. */
+export function record(s, { runId = 'run-a', end = END, edits = null, logs = [], launch = 1, workflowName = 'develop-cycle', status = 'completed' } = {}) {
+  return {
+    timestamp: iso(end), taskId: 't', script: 'engine text', workflowName, status, startTime: T, durationMs: 1000, logs,
+    result: edits === null ? { status: 'halted', haltReason: 'cut' } : { status: 'done', statusSync: edits },
+    args: { root: s.root, runId, target: { repo: REPO }, launchDir: `${s.root}/runs/${runId}/launch-${launch}` },
+  };
+}
+
+export const statusEdit = (file, id, value = 'done', extra = {}) => ({ planPath: file, id, key: 'status', value, ...extra });
+
 /** A feature block, with a status line when `status` is not null. */
 export const block = (id, status = 'todo') => `## Plan: ${id} - Title of ${id}\nmode: feature\ngate: green\n${status === null ? '' : `status: ${status}\n`}\nBody of ${id}.\n\n`;
 export const fixBlock = (id) => `## Plan: ${id} - Fix ${id}\nmode: fix\ngate: green\n\n### [${id}-one] One\n- decision: ACTIONABLE\n\n**What:** w\n\n`;

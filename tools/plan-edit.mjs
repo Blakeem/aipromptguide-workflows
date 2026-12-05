@@ -2,7 +2,7 @@
 // that store-plan.mjs writes back: upsert one metadata line, move one issue entry between blocks, or fold
 // finished develop runs into the plans and print the next launch's args. Under a state root in store mode it
 // also loads a plan file into the store, writes a store plan's missing working file, and sets a store plan's
-// status in the store.
+// status in the store, and `args` folds the root's runs into the store and prints a store plan from the store.
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
@@ -12,12 +12,12 @@
 //
 //   node tools/plan-edit.mjs set <plan.md|plan-name> <id> <key>=<value>
 //   node tools/plan-edit.mjs move <src.md|src-name> <issue-id> <dest.md|dest-name> <block-id>
-//   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>] [--pack <repo> [--loc-cap <n>] | --fold-only] [--reserve <stateDir>]
+//   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>] [--pack <repo> [--loc-cap <n>] | --fold-only] [--reserve <stateDir>] [--repo <repo>]
 //   node tools/plan-edit.mjs load <plan.md|plan-name> [--amended] [--repo <repo>]
 //   node tools/plan-edit.mjs write <plan.md|plan-name>
 //
-// run is synchronous and takes the store modules as its last parameter. main loads them, only for a set, load or
-// write under a state root in store mode, since store-plan.mjs imports this module back, and calls run.
+// run is synchronous and takes the store modules as its last parameter. main loads them, only for an args, set, load
+// or write under a state root in store mode, since store-plan.mjs imports this module back, and calls run.
 //
 // It parses nothing of its own. plan-block.mjs locates the metadata runs and reports their positions in the
 // RAW bytes, so a BOM'd or CRLF file splices without corruption, and the edited text goes back through that
@@ -36,7 +36,9 @@
 // file's edited text before writing any, and the `synced:` file key keeps a run from applying twice. Under a
 // state root in store mode a set of a key other than status runs its two loads and its file write in one
 // transaction, so a failure leaves the store as it was and puts the file's text back. The write-back of each
-// command commits in a transaction of its own after that, so a failed write-back prints a line at exit 0.
+// command commits in a transaction of its own after that, so a failed write-back prints a line at exit 0. `args`
+// there first folds the root's runs into the store and writes back the working files of its store plans, which a
+// later refusal keeps.
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
@@ -69,6 +71,7 @@ const USAGE = `usage:
       cut one "### [<id>]" entry and append it, verbatim, to the end of a fix-mode block.
   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>]
                             [--pack <repo> [--loc-cap <lines>] | --fold-only] [--reserve <stateDir>]
+                            [--repo <repo>]
       fold every finished develop run's status edits into the plan files, then print develop's
       args { goal, ordered, suite, sweep, plans, blockTool, toolForm }, where blockTool is the
       plan-block.mjs beside this tool, and toolForm is command when the path of this process runs
@@ -92,8 +95,15 @@ const USAGE = `usage:
       --reserve reserves the next launch-<n> folder in the absolute <stateDir> once the args are
       built and written, and adds it to the printed object as launchDir. It reserves nothing when
       the command fails or finds nothing to build, and it refuses --fold-only.
-      All-or-nothing: one bad edit in any file writes no file at all. It refuses a plan file or
-      --backlog folder under a state root in store mode.
+      All-or-nothing: one bad edit in any file writes no file at all.
+      Under a state root in store mode it first ingests and folds the root's runs into the store
+      as store-admin.mjs fold does, and a later refusal keeps that fold and its write-back, so
+      All-or-nothing holds for the steps after it. --expect then needs that run folded in the
+      store. It loads each store plan's file as a draft revision, and a plan file the store does
+      not hold yet into the project of --repo, else of --pack, and prints a store plan's rows from
+      its newest revision, each with its rev. --fold-only loads nothing. It refuses --backlog and
+      --reserve there.
+      --repo has no effect under no such root.
 
 a bare plan-name resolves to <CLAUDE_CONFIG_DIR | ~/.claude>/plans/<name>.md`;
 
@@ -616,12 +626,13 @@ export function foldRecords(plan, records, note) {
 /**
  * develop's args: one set of file keys, which every plan must agree on, and every block as a row. A backlog
  * file carries no file keys of its own, so it takes the given plans' keys, and the defaults when none is given.
+ * The row of a plan that carries `rev`, the store revision it was rendered from, holds that `rev` after `planPath`.
  */
 function mergeArgs(plans, backlog = []) {
   const headOf = (p) => {
     const head = listObject(p.blocks, p.path, parseFileKeys(p.text));
     const blocks = head.blocks.map((row, i) => (row.mode === 'fix' ? { ...row, continues: continuesPark(p.blocks[i]) } : row));
-    return { path: p.path, ...head, blocks };
+    return { path: p.path, rev: p.rev, ...head, blocks };
   };
   const heads = plans.map(headOf);
   const added = backlog.map(headOf);
@@ -633,7 +644,7 @@ function mergeArgs(plans, backlog = []) {
       }
     }
   }
-  const plansRows = [...heads, ...added].flatMap((h) => h.blocks.map((b) => ({ ...b, planPath: h.path })));
+  const plansRows = [...heads, ...added].flatMap((h) => h.blocks.map((b) => ({ ...b, planPath: h.path, ...(h.rev === undefined ? {} : { rev: h.rev }) })));
   return { goal: first.goal, ordered: first.ordered, suite: first.suite, sweep: first.sweep, plans: plansRows };
 }
 
@@ -1086,14 +1097,14 @@ function packPasses(args, folded, repo, cap, note) {
   return { ...args, plans };
 }
 
-function runArgs(argv, note, invokedScript, env) {
-  // Input — each flag takes the argument after it
+/** The plan paths and flags of an `args` command's arguments, each flag taking the argument after it. */
+function parseArgs(argv) {
   const flags = {};
   const paths = [];
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith('--')) { paths.push(argv[i]); continue; }
     if (argv[i] === '--fold-only') { flags[argv[i]] = true; continue; }
-    if (!['--expect', '--backlog', '--pack', '--loc-cap', '--reserve'].includes(argv[i]) || !argv[i + 1]) throw new Error(USAGE);
+    if (!['--expect', '--backlog', '--pack', '--loc-cap', '--reserve', '--repo'].includes(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(USAGE);
     flags[argv[i]] = argv[++i];
   }
   const cap = flags['--loc-cap'] === undefined ? DEFAULT_LOC_CAP : Number(flags['--loc-cap']);
@@ -1105,28 +1116,54 @@ function runArgs(argv, note, invokedScript, env) {
   if (stateDir !== null && !isAbsolute(stateDir)) {
     throw new Error(`--reserve needs an absolute stateDir, since develop compares launchDir with its own absolute stateDir. Got ${JSON.stringify(stateDir)}.`);
   }
-  const root = oneRootOf([...paths.map(resolveRoadmap), ...(flags['--backlog'] ? [flags['--backlog']] : [])]);
-  if (root !== null) throw new Error(`the plan files and --backlog folder of args lie under the state root ${root}, which is in store mode, and args ${NOT_SERVED}`);
-  const expect = flags['--expect'] ?? null;
-  const configDir = defaultConfigDir();
-  const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);
-  const plans = paths.map(loadPlan);
-  const toolArgs = { blockTool: blockToolPath(invokedScript), toolForm: toolForm(PLUGIN_ROOT, env) };
+  return { paths, flags, cap, foldOnly, stateDir };
+}
 
-  // Process — every file is folded in memory first, so a fault in the LAST file still writes none.
-  if (expect && !records.some((r) => r.runId === expect)) {
-    throw new Error(`no develop run record for ${expect} under ${join(configDir, 'projects')} — the run is still going, or Claude Code moved its run records (update findRunRecords in tools/plan-edit.mjs)`);
-  }
-  const backlog = flags['--backlog'] ? foldBacklog(flags['--backlog'], plans, records, note, { choose: !foldOnly }) : [];
-  const known = [...plans, ...backlog];
+/** The state root in store mode that the plan paths, the --backlog folder and the --reserve folder of `args` lie under, else null. */
+const argsRootOf = ({ paths, flags, stateDir }) => oneRootOf([
+  ...paths.map(resolveRoadmap), ...(flags['--backlog'] ? [flags['--backlog']] : []), ...(stateDir === null ? [] : [stateDir]),
+]);
+
+/** One note per kind of unread status item of each record whose text names none of the plan paths `known`. */
+function noteUnnamed(records, known, note) {
   for (const r of records) {
-    const unnamed = r.unread.filter((item) => !known.some((p) => namesPlan(item.text, p.path)));
+    const unnamed = r.unread.filter((item) => !known.some((path) => namesPlan(item.text, path)));
     for (const [kind, label] of Object.entries(UNREAD_KINDS)) {
       const items = unnamed.filter((item) => item.kind === kind);
       const texts = kind === 'edit' ? `: ${items.map((item) => item.text).join(', ')}` : '';
       if (items.length) note(`skipped ${items.length} ${label} in run ${r.runId} (${r.path}), since their text names no plan given here${texts}\n`);
     }
   }
+}
+
+/** The develop record of every finished run on this machine, which the file fold reads. */
+const developRecords = (configDir) => findRunRecords(configDir).map(readRunRecord).filter(Boolean);
+
+/** The rows of `plans` as develop's args, each `--pack` pass among them. */
+const argsOf = (plans, added, { flags, cap }, note) => {
+  const merged = mergeArgs(plans, added);
+  if (flags['--backlog'] && merged.ordered) throw new Error('--backlog adds fix files that build unordered, so it needs a plan set with ordered: false');
+  return flags['--pack'] ? packPasses(merged, [...plans, ...added], flags['--pack'], cap, note) : merged;
+};
+
+const toolArgsOf = (invokedScript, env) => ({ blockTool: blockToolPath(invokedScript), toolForm: toolForm(PLUGIN_ROOT, env) });
+
+/** `args` on plan files and a --backlog folder that lie under no state root in store mode. */
+function runFileArgs(request, note, invokedScript, env) {
+  // Input
+  const { paths, flags, foldOnly, stateDir } = request;
+  const expect = flags['--expect'] ?? null;
+  const configDir = defaultConfigDir();
+  const records = developRecords(configDir);
+  const plans = paths.map(loadPlan);
+  const toolArgs = toolArgsOf(invokedScript, env);
+
+  // Process — every file is folded in memory first, so a fault in the LAST file still writes none.
+  if (expect && !records.some((r) => r.runId === expect)) {
+    throw new Error(`no develop run record for ${expect} under ${join(configDir, 'projects')} — the run is still going, or Claude Code moved its run records (update findRunRecords in tools/plan-edit.mjs)`);
+  }
+  const backlog = flags['--backlog'] ? foldBacklog(flags['--backlog'], plans, records, note, { choose: !foldOnly }) : [];
+  noteUnnamed(records, [...plans, ...backlog].map((p) => p.path), note);
   const folded = plans.map((p) => foldRecords(p, records, note));
   const added = backlog.filter((f) => f.chosen);
   const writes = [...folded.map((f, i) => ({ f, was: plans[i].text })), ...backlog.map((f) => ({ f, was: f.original }))];
@@ -1139,9 +1176,7 @@ function runArgs(argv, note, invokedScript, env) {
     flush();
     throw new Error(`no backlog file in ${flags['--backlog']} is todo or done and holds an entry with decision ACTIONABLE, status open and no pulled line or held Parked with line, and no ACTIONABLE entry with status needs-attention or an unfilled placeholder, with the block that wrote it done, skip or backlogged, and no ready entry whose file a blocked or parked block names, so there is nothing to build`);
   }
-  const merged = mergeArgs(folded, added);
-  if (flags['--backlog'] && merged.ordered) throw new Error('--backlog adds fix files that build unordered, so it needs a plan set with ordered: false');
-  const args = flags['--pack'] ? packPasses(merged, [...folded, ...added], flags['--pack'], cap, note) : merged;
+  const args = argsOf(folded, added, request, note);
 
   // Output
   flush();
@@ -1150,12 +1185,25 @@ function runArgs(argv, note, invokedScript, env) {
   return `${JSON.stringify({ ...args, ...toolArgs, ...launch }, null, 2)}\n`;
 }
 
+function runArgs(argv, note, invokedScript, env, store) {
+  const request = parseArgs(argv);
+  const root = argsRootOf(request);
+  const unserved = ['--backlog', '--reserve'].find((flag) => request.flags[flag] !== undefined);
+
+  if (root === null) return runFileArgs(request, note, invokedScript, env);
+  if (unserved) throw new Error(`args lies under the state root ${root}, which is in store mode, and ${unserved} ${NOT_SERVED}`);
+  if (!store) throw noStoreModules(resolveRoadmap(request.paths[0]), root);
+  return runStoreArgs(request, { root, store, now: store.now ?? Date.now() }, note, invokedScript, env);
+}
+
 // =============================================================================
-// Store mode — load, write and set of a plan under a state root in store mode
+// Store mode — args, load, write and set of a plan under a state root in store mode
 // =============================================================================
 
 const STORE_COMMANDS = ['set', 'load', 'write'];
 const STATUS_KEY = 'status';
+// OPERATOR_ACTOR of store-import.mjs, which this module loads only under a state root in store mode.
+const STORE_OPERATOR = 'operator';
 
 /** The plan path and flags of a `load` command's arguments. */
 function parseLoad(argv) {
@@ -1253,7 +1301,6 @@ function firstLoadOf(ctx, db, { path, amended }, repoProject) {
 function storeLoadOf(ctx, db, { path, amended, repo }, repoProject, project) {
   const kind = amended ? 'amended' : 'draft';
 
-  refuseHeld(ctx, db, path, 'load');
   if (repoProject !== null && ctx.store.admin.rowOfKey(db, 'project', 'project_id', repoProject.key)?.project_id !== project.project_id) {
     throw new Error(`the store holds ${path} in the project ${project.key}, and --repo ${repo} names the project ${repoProject.key}. Leave out --repo, or name a repo of the project ${project.key}`);
   }
@@ -1269,6 +1316,7 @@ function loadPlace(ctx, db, request, repoProject) {
   let after = null;
 
   if (place === ctx.store.plan.PLACES.file) throw new Error(`load refuses ${request.path}, since ${reason}`);
+  if (place === ctx.store.plan.PLACES.store) refuseHeld(ctx, db, request.path, 'load');
   result = place === ctx.store.plan.PLACES.unloaded ? firstLoadOf(ctx, db, request, repoProject) : storeLoadOf(ctx, db, request, repoProject, project);
   after = ctx.store.plan.planStateOf(db, request.path);
   return { ...result, newest: after.rev, state: before === null || before.state === after.state ? null : { from: before.state, to: after.state } };
@@ -1367,12 +1415,159 @@ function runStoreSet(request, ctx) {
   });
 }
 
+/** The store steps of `args`: ingest and the fold of the root, then the write-back of each store plan, each line to `note`. */
+function foldArgsRoot(ctx, note) {
+  let lines = [];
+
+  try {
+    // configDir null, so the store steps read the host config folder that the file fold reads.
+    lines = ctx.store.fold.foldRoot(ctx.root, { configDir: null, now: ctx.now });
+  } catch (err) {
+    for (const line of err.lines ?? []) note(`${line}\n`);
+    throw err;
+  }
+  for (const line of lines) note(`${line}\n`);
+}
+
+/** Throws unless the store holds the workflow run `wfId` folded, which its end and the fold of `args` give it. */
+function checkExpected(ctx, db, wfId) {
+  const run = db.prepare('SELECT folded_at FROM workflow_run WHERE wf_id = ?').get(wfId);
+
+  if (run === undefined) {
+    throw new Error(`the store of the state root ${ctx.root} holds no workflow run ${wfId}, so --expect fails. The run has not written its record yet, its record names another root or none, or ingest skipped it for a fault or a project no rule resolves, which a line above names`);
+  }
+  if (run.folded_at === null) throw new Error(`the store of the state root ${ctx.root} holds the workflow run ${wfId} unfolded, since the run has not ended, so --expect fails`);
+}
+
+/** The render of the newest revision of the store plan at `path` as a plan, with `rev`, the number of that revision. */
+function renderedPlan(ctx, conn, path) {
+  const { rev, text } = ctx.store.plan.renderAt(conn, path);
+
+  return { path, text, blocks: validate(parseBlocks(text), path), rev };
+}
+
+/**
+ * The plans of `args` under a store root, refused, loaded and read in the caller's transaction, so a refusal of one
+ * path loads none. A store plan with an open hold is refused. Without --fold-only each store plan and each plan file
+ * the store does not hold yet is loaded and rendered from its newest revision. Each path that is no store plan and
+ * is not loaded is read as a file, which the file fold takes. Returns one { path, file, render, loaded } per path, in order.
+ */
+function loadArgsPlans(ctx, conn, { flags, foldOnly }, paths) {
+  const { PLACES } = ctx.store.plan;
+  const placed = paths.map((path) => ({ path, ...ctx.store.plan.placeOf(conn, ctx.root, path) }));
+  // --fold-only loads no plan, so a plan file the store does not hold yet takes the file fold there.
+  const isLoaded = (p) => !foldOnly && p.place !== PLACES.file;
+  const loads = placed.filter(isLoaded);
+  const repoOf = (repo) => (repo === undefined ? null : repoProjectOf(ctx, resolve(repo)));
+  const explicit = loads.length === 0 ? null : repoOf(flags['--repo']);
+  const forFirstLoad = explicit ?? (loads.some((p) => p.place === PLACES.unloaded) ? repoOf(flags['--pack']) : null);
+
+  for (const p of placed.filter((x) => x.place === PLACES.store)) refuseHeld(ctx, conn, p.path, 'args');
+  for (const p of loads) {
+    if (p.place === PLACES.unloaded) firstLoadOf(ctx, conn, { path: p.path, amended: false }, forFirstLoad);
+    else storeLoadOf(ctx, conn, { path: p.path, amended: false, repo: explicit === null ? null : resolve(flags['--repo']) }, explicit, p.project);
+  }
+  return placed.map((p) => ({
+    path: p.path,
+    file: isLoaded(p) || p.place === PLACES.store ? null : loadPlan(p.path),
+    render: isLoaded(p) ? renderedPlan(ctx, conn, p.path) : null,
+    loaded: isLoaded(p),
+  }));
+}
+
+/**
+ * The plans of `args` loaded, the file fold of each file plan and the args, null for --fold-only, as { named, folded,
+ * args }, all in the caller's transaction, so a refusal of the file fold, the merge or the pack also loads no plan.
+ */
+function storeArgsIn(ctx, conn, request, paths, records, note) {
+  const named = loadArgsPlans(ctx, conn, request, paths);
+  let folded = [];
+  let args = null;
+
+  noteUnnamed(records, paths, note);
+  folded = named.map((entry) => (entry.file === null ? null : foldRecords(entry.file, records, note)));
+  if (!request.foldOnly) args = argsOf(named.map((entry, i) => folded[i] ?? entry.render), [], request, note);
+  return { named, folded, args };
+}
+
+/**
+ * One note per develop run whose record edits a store plan of `paths` after the plan's file_synced_at, the time the
+ * file fold had reached at its first load, and whose workflow run the store lacks, since ingest skipped the run, such
+ * as one whose record names another root, so no fold applies its edits. Plan paths compare as heldPlanOf compares them.
+ * A block status edit gives no note once the block holds its value or an operator status event after the record's
+ * time, such as one the `set` the note names writes, as the fold lets only a later operator event win.
+ */
+function noteUnfoldedRuns(ctx, db, records, paths, note) {
+  const planIds = new Map();
+  const planIdOf = (path) => {
+    if (!planIds.has(path)) planIds.set(path, ctx.store.admin.heldPlanOf(db, path)?.plan_id ?? null);
+    return planIds.get(path);
+  };
+  const runHeld = db.prepare('SELECT 1 FROM workflow_run WHERE wf_id = ?');
+  const syncedOf = db.prepare('SELECT file_synced_at FROM plan WHERE plan_id = ?');
+  const blockOf = db.prepare('SELECT block_id, status FROM block WHERE plan_id = ? AND key = ?');
+  const operatorSetSince = db.prepare(`SELECT 1 FROM status_event WHERE subject_table = 'block' AND subject_id = ? AND field = ?
+    AND actor = ? AND effective_at > ?`);
+  const isSettled = (planId, e, time) => {
+    const block = e.key === STATUS_KEY ? blockOf.get(planId, e.id) : undefined;
+    if (block === undefined) return false;
+    return block.status === e.value || operatorSetSince.get(block.block_id, STATUS_KEY, STORE_OPERATOR, time) !== undefined;
+  };
+
+  for (const path of paths) {
+    const planId = planIdOf(path);
+    const synced = planId === null ? null : syncedOf.get(planId).file_synced_at;
+    for (const r of records) {
+      const edits = planId === null ? [] : r.edits.filter((e) => planIdOf(e.planPath) === planId && !isSettled(planId, e, r.time));
+      if (edits.length === 0 || r.time <= (synced ?? 0) || runHeld.get(r.runId) !== undefined) continue;
+      note(`run ${r.runId} (${r.path}) holds ${edits.length} status edit(s) of ${path}, which no fold applies, since the store holds no workflow run ${r.runId}. Ingest skips a run whose record names another root or none, and a run with a fault or a project no rule resolves, which a line above names. ${statusCommandOf(path, '<status>')} sets a status by hand\n`);
+    }
+  }
+}
+
+/**
+ * `args` under a state root in store mode: the store steps, the check of --expect, the load of each plan the store
+ * holds or takes, the file fold of every other plan, then the write of each changed file plan and the write-back of
+ * each loaded store plan. A store plan's rows come from the store, each with its `rev`.
+ */
+function runStoreArgs(request, ctx, note, invokedScript, env) {
+  // Input
+  const paths = request.paths.map(resolveRoadmap);
+  const expect = request.flags['--expect'] ?? null;
+  const toolArgs = toolArgsOf(invokedScript, env);
+  let records = [];
+
+  // Process
+  foldArgsRoot(ctx, note);
+  records = developRecords(defaultConfigDir());
+  return withStore(ctx, (db) => {
+    if (expect !== null) checkExpected(ctx, db, expect);
+    const { named, folded, args } = ctx.store.db.withWrite(db, (conn) => storeArgsIn(ctx, conn, request, paths, records, note));
+    noteUnfoldedRuns(ctx, db, records, named.filter((entry) => entry.file === null).map((entry) => entry.path), note);
+
+    // Output
+    named.forEach((entry, i) => { if (folded[i] !== null && folded[i].text !== entry.file.text) writeFileSync(entry.file.path, folded[i].text); });
+    if (args === null) return '';
+    for (const entry of named.filter((e) => e.loaded)) {
+      const kept = writeBackNote(ctx, db, entry.path);
+      if (kept !== null) note(`${kept}\n`);
+    }
+    return `${JSON.stringify({ ...args, ...toolArgs }, null, 2)}\n`;
+  });
+}
+
 const STORE_RUNNERS = { set: runStoreSet, load: runLoad, write: runWrite };
 
-/** The state root in store mode that the plan path of a `set`, `load` or `write` command lies under, else null. */
-function storeRootOf([command, rawPath]) {
+/** The state root in store mode that the paths of an `args`, `set`, `load` or `write` command lie under, else null. */
+function storeRootOf([command, ...rest]) {
+  const [rawPath] = rest;
+
+  if (command === 'args') return argsRootOf(parseArgs(rest));
   return STORE_COMMANDS.includes(command) && rawPath && !rawPath.startsWith('--') ? rootOf(resolveRoadmap(rawPath)) : null;
 }
+
+/** The refusal of `run` called with no store modules for a command under the state root `root`. */
+const noStoreModules = (path, root) => new Error(`${path} lies under the state root ${root}, whose plans are in the store, and run got no store modules. Call main(argv), which loads them`);
 
 // =============================================================================
 // CLI
@@ -1384,13 +1579,13 @@ const toStderr = (line) => process.stderr.write(line);
  * `invokedScript` is the path this tool ran as. The CLI passes argv[1], since Node realpaths the main module, so
  * `blockTool` keeps the spelling of the permission rules the caller wrote (plugin-access.mjs grants both spellings).
  * `env` is the environment whose path decides `toolForm`. `store` is what storeModules() of store-mode.mjs resolved
- * to, which a set, load or write under a state root in store mode needs, so a caller without it calls main. A `now`
+ * to, which an args, set, load or write under a state root in store mode needs, so a caller without it calls main. A `now`
  * it holds dates every row the command writes apart from a document_body row, which keeps the store's own clock.
  */
 export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env, store = null) {
   const [command, ...rest] = argv;
   if (command === 'move') return runMove(rest);
-  if (command === 'args') return runArgs(rest, note, invokedScript, env);
+  if (command === 'args') return runArgs(rest, note, invokedScript, env, store);
   if (!STORE_COMMANDS.includes(command)) throw new Error(USAGE);
   const request = STORE_PARSERS[command](rest);
   const root = rootOf(request.path);
@@ -1399,14 +1594,12 @@ export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.
     if (command === 'set') return runSet(request);
     throw new Error(`${command} serves a plan of a state root in store mode, and ${request.path} lies under no state root in store mode`);
   }
-  if (!store) {
-    throw new Error(`${request.path} lies under the state root ${root}, whose plans are in the store, and run got no store modules. Call main(argv), which loads them`);
-  }
+  if (!store) throw noStoreModules(request.path, root);
   checkMarker(root);
   return STORE_RUNNERS[command](request, { root, store, now: store.now ?? Date.now() });
 }
 
-/** What run returns for `argv`, with the store modules loaded only for a set, load or write under a state root in store mode. */
+/** What run returns for `argv`, with the store modules loaded only for an args, set, load or write under a state root in store mode. */
 export async function main(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env) {
   const store = storeRootOf(argv) === null ? null : await storeModules();
   return run(argv, note, invokedScript, env, store);
