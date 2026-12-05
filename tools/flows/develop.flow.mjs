@@ -165,6 +165,8 @@ export default {
     { name: 'notes missing a path', when: 'notes lacks dir or survey, or names a relative path', args: { ...base, notes: { dir: 'E:/flow/notes' } } },
     // Every agent reads its block through the plan-block tool, and an installed plugin keeps it apart from root.
     { name: 'no block tool', when: 'blockTool is missing or blank', args: { ...base, blockTool: '' } },
+    // A coerced form would hand every agent a tool call its shell cannot run or its allow rules do not cover.
+    { name: 'unknown tool form', when: 'toolForm is outside path | command', args: { ...base, toolForm: 'bare' } },
     // The developer, fix acceptance and closing acceptance append to the backlog folder, so a run without one
     // has nowhere to record what a block leaves, and a folder inside the repo would join the diff the reviewers judge.
     { name: 'no backlog folder', when: 'backlogDir is missing or relative', args: { ...base, backlogDir: 'backlog' } },

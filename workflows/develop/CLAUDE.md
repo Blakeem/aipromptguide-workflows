@@ -61,8 +61,8 @@ steps 39 to 44.
     turn"). Output: each entry that step takes settled, the step left for a later check and the user told
     why, or the user's answer and step 13 run again.
 16. (when step 13's command printed args, in the turn the notification starts) Pre-allowlist the tool
-    commands every agent runs, built from the `blockTool` the printed args name (§4). Output: each allow
-    rule §4 names is in the settings.
+    commands every agent runs, in the form the printed `toolForm` names (§4). Output: each allow rule §4
+    names for that form is in the settings.
 17. (when step 13's command printed args) Call Workflow with `scriptPath` set to this guide's
     `develop-cycle.mjs`, the printed args, `launchDir` included, and the args steps 2 and 10 chose (§2 step 4,
     root `CLAUDE.md`, "Launch from a notification turn"). Output: the Workflow run id (`wf_...`).
@@ -221,9 +221,10 @@ reason the code shows.
    text.
 3. **Derive the args with `node <plan-edit.mjs> args <planPath> [<planPath> ...]`, never by hand.**
    It first folds every finished develop run's statuses into the plan files (below), then prints
-   `{ goal, ordered, suite, sweep, plans, blockTool }`, each `plans` row carrying its own `planPath`,
-   and `blockTool` naming the `plan-block.mjs` beside the `plan-edit.mjs` that ran. The pre-launch run
-   of step 4 adds `--reserve <stateDir>`, and a run in the foreground leaves it out. With that flag the
+   `{ goal, ordered, suite, sweep, plans, blockTool, toolForm }`, each `plans` row carrying its own
+   `planPath`, `blockTool` naming the `plan-block.mjs` beside the `plan-edit.mjs` that ran, and `toolForm`
+   saying `command` when that run's path runs the plugin's `bin/` launchers, else `path`. The pre-launch
+   run of step 4 adds `--reserve <stateDir>`, and a run in the foreground leaves it out. With that flag the
    command also reserves the next `<stateDir>/launch-<n>/` folder once it has the args, and adds it to
    the object as `launchDir`, the launch folder §8 describes. It reserves no folder when it fails or exits
    `nothing to build`. `<stateDir>` is `<root>/runs/<runId>` unless the launch sets that arg. Spread
@@ -469,13 +470,17 @@ level other than the run's (§9).
 - **`root` REQUIRED**: the run-state base, outside the target repo. `blockTool`, the
   `plan-block.mjs` every agent reads its block through, is a key of the object `plan-edit.mjs args`
   prints, so the spread args carry it, and the engine throws without it. Never pass it by hand.
-  Pre-allowlist the command exactly as agents run it: `Bash(node '<blockTool>':*)`. Also
+  Pre-allowlist each command exactly as agents run it, in the form the printed `toolForm` names. In the
+  path form that is `Bash(node '<blockTool>':*)`. In the path form also
   pre-allowlist `Bash(node '<plan-entry.mjs>':*)`, where `<plan-entry.mjs>` is the `plan-entry.mjs`
   beside `blockTool`, since every backlog writer runs it (§10), and `Bash(node '<risk-check.mjs>':*)`,
   where `<risk-check.mjs>` is the `risk-check.mjs` beside `blockTool`, since every developer and
-  acceptance runs it (§6). Under
+  acceptance runs it (§6). In the path form under
   `proactive`, also pre-allowlist `Bash(node '<plan-pull.mjs>':*)`, where `<plan-pull.mjs>` is the
-  `plan-pull.mjs` beside `blockTool`, since every round-1 developer runs it (§4).
+  `plan-pull.mjs` beside `blockTool`, since every round-1 developer runs it (§4). In the command form
+  the rules name the same tools' launchers: `Bash(aipg-plan-block:*)`, `Bash(aipg-plan-entry:*)`,
+  `Bash(aipg-risk-check:*)` and, under `proactive`, `Bash(aipg-plan-pull:*)`. The access grant of
+  `plugin-access.mjs` adds these rules to the user settings, so add only a rule the settings lack.
 - **Relaunch vs. new run:** relaunch a halted or parked run with the same `runId` and no
   `resumeFromRunId`, so its ledgers, `NEEDS-USER.md` and `DECISIONS.md` carry over. The relaunch
   reserves a new launch folder (§2 step 4) and numbers its rounds from 1 there, so every review, risk
@@ -1214,7 +1219,11 @@ dwfb builds into `develop-cycle.mjs`).
   is not an array of non-empty strings **throws**) · `reference` · `gates.testSetup` ·
   `target.lang`/`framework` · `maxRounds` (1–50, default 5, **throws** on garbage) · `changePolicy`
   (`focused|proactive`, default `focused`, any other value **throws**. §4 defines it and says how to
-  choose it)
+  choose it) · `toolForm` (`path|command`, default `path`, the value `plan-edit.mjs args` prints, any
+  other value **throws** naming that command. `command` renders each call of `plan-block.mjs`,
+  `plan-entry.mjs`, `risk-check.mjs` and `plan-pull.mjs`, in the prompts and the halt reasons, as its
+  `bin/` launcher, such as `aipg-plan-block`, and `path` as `node '<the tool's path>'`. A call of
+  `plan-edit.mjs` or `project-settings.mjs` keeps the path form)
   · `commit` (`true | false`, default `false`, any other value **throws** naming the arg and the
   value. `false` stages each accepted block, and `true` commits it, §6 "Commit mode". In commit mode
   a row's `title`, which `plan-edit.mjs args` prints, is the commit's entire message, a title that

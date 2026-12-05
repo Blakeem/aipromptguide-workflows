@@ -74,13 +74,15 @@ see the root README, "One checkout, many projects".
 `skills/<x>/SKILL.md` → `/aipg:<x>`). Installed, the skills resolve the plugin paths and point `root`
 at the plugin's persistent data dir instead of a checkout. The Workflow tool refuses a `scriptPath`
 the session cannot already read, and an installed plugin's folder is outside every project. So each
-skill first runs `tools/plugin-access.mjs`, which adds one Read rule for the plugin folder once the
-user agrees. The develop and debug skills run `tools/onboard.mjs` in its place, which asks for that
-access together with every other setup answer the repo is missing. Rename an engine, guide,
-`tools/plan-block.mjs`, `tools/plan-edit.mjs`, `tools/launch.mjs`, `tools/plugin-access.mjs`,
+skill first runs `tools/plugin-access.mjs`, which adds the Read rules for the plugin folder and, when the
+plugin's `bin/` launchers are on the path, one rule per launcher command, once the user agrees. These
+rules stay in place when the plugin updates. The develop and debug skills run `tools/onboard.mjs` in its
+place, which asks for that access together with every other setup answer the repo is missing. Rename an
+engine, guide, `tools/plan-block.mjs`, `tools/plan-edit.mjs`, `tools/launch.mjs`, `tools/plugin-access.mjs`,
 `tools/onboard.mjs`, `tools/project-settings.mjs`, `tools/wt.mjs` or `workflows/audit/gen-units.mjs` and the
-matching `skills/<x>/SKILL.md` paths must move with it. The debug and enhance skills both launch
-`workflows/audit/audit.mjs`, each with its kind.
+matching `skills/<x>/SKILL.md` paths must move with it. An agent tool, one of the four that
+`tools/CLAUDE.md` says agents run, is renamed together with its launcher `bin/aipg-<name>`. The debug and
+enhance skills both launch `workflows/audit/audit.mjs`, each with its kind.
 
 **Want to see what a run actually does?** Each workflow ships a generated `FLOW.md` beside its engine
 (`workflows/<x>/FLOW.md`; audit's are `FLOW-defects.md` and `FLOW-enhancements.md`) — every agent, gate,

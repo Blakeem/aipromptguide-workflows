@@ -656,6 +656,40 @@ section('a launch without blockTool throws, naming the check that runs the tool'
     'and a relaunch reserves through the launch.mjs beside it');
 }
 
+section('args.toolForm command renders the plan-block call as its launcher, the launch.mjs call keeps its path, and any other value throws');
+// A run whose agents find the plugin's bin/ launchers on their path calls plan-block.mjs by its command, whose allow
+// rule names no folder. Only the operator runs launch.mjs, which ships no launcher.
+{
+  const COMMAND_ARGS = { ...baseArgs, toolForm: 'command' };
+  const asCommand = (text) => text.replaceAll(LIST, "aipg-plan-block 'E:/plans/bus.md' --list");
+  const BROKEN = { 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, plan_parses: false } };
+  const folded = await run({ 'plan-critic': firstRound(GAPS, QUESTIONS), 'plan-editor': FOLD_OK }, COMMAND_ARGS);
+  ok(folded.prompt('plan-editor').includes(asCommand(LIST)) && !folded.prompt('plan-editor').includes("node 'E:/r/tools/plan-block.mjs'"),
+    'the editor re-validates through the launcher, and its prompt holds no path-form call');
+  const broken = await run(BROKEN, COMMAND_ARGS);
+  ok(String(broken.out.nextStep).includes(asCommand(`Repair E:/plans/bus.md by hand until ${LIST} exits 0, then relaunch.`))
+    && String(broken.out.nextStep).includes(asCommand(`To relaunch, ${LAUNCH}.`))
+    && String(broken.out.nextStep).includes("That pre-launch command is node 'E:/r/tools/launch.mjs' reserve "),
+  'plan-broken: nextStep checks the parse and relaunches through the launcher, and keeps the path form of launch.mjs');
+  ok(broken.logs.some((l) => l.includes(`(${asCommand(LIST)} must exit 0)`)), 'plan-broken: the log line names the launcher');
+  const dead = await run({ 'plan-critic': GAPS, 'plan-editor': null }, COMMAND_ARGS);
+  ok(String(dead.out.nextStep).includes(asCommand(`Run ${LIST} first, since the editor may have partly edited the plan.`))
+    && String(dead.out.nextStep).includes(asCommand(`To replay, ${REPLAY}.`)),
+  'agent-dead: nextStep checks the parse and replays through the launcher');
+  for (const respond of [{ 'plan-critic': CLEAN }, BROKEN]) {
+    const plain = await run(respond);
+    const path = await run(respond, { ...baseArgs, toolForm: 'path' });
+    const texts = (r) => JSON.stringify({ prompts: r.calls.map((c) => [c.label, c.prompt]), out: r.out, logs: r.logs });
+    ok(texts(path) === texts(plain), `toolForm path renders the ${plain.out.status.split(' ')[0]} run as a run without the arg`);
+  }
+  for (const value of ['bare', '', 7]) {
+    const { terminal, calls } = await runTrace(ENGINE, { args: { ...baseArgs, toolForm: value } });
+    ok(terminal.kind === 'throw' && calls.length === 0
+      && terminal.message.startsWith(`Invalid args.toolForm: it must be one of path, command; got ${JSON.stringify(value)}. Pass the toolForm that \`node <launch.mjs> tools\` prints`),
+    `toolForm ${JSON.stringify(value)} throws before any agent, naming both values and the command that prints the arg: ${terminal.message.slice(0, 90)}`);
+  }
+}
+
 // ---------------------------------------------------------------------------------------------
 // The two death policies — deliberately different, and neither reads as a finished round
 // ---------------------------------------------------------------------------------------------

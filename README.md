@@ -86,8 +86,9 @@ The workflows land in the plugin cache, and run state goes to the plugin's persi
 `/aipg:develop add a search_docs MCP tool. Plan it first.`
 
 Since Claude Code only starts a workflow from a folder the session can read, the first run asks if
-Claude can read the plugin folder. Say yes and a Read rule is added to your user settings. It stays in
-place when the plugin updates.
+Claude can read the plugin folder. Say yes and a Read rule is added to your user settings. When Claude
+Code puts the plugin's commands on the path, one rule per agent tool command is added too. These rules
+stay in place when the plugin updates.
 
 ## Install (checkout, for development or driving workflows by path)
 

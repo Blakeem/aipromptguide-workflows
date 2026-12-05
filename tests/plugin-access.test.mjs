@@ -1,4 +1,5 @@
-// tools/plugin-access.mjs: the Read rule that lets an installed plugin's skills launch its engines.
+// tools/plugin-access.mjs: the Read rule that lets an installed plugin's skills launch its engines, and the
+// command rules of the agent tools' launchers.
 //
 // The rule spellings `~/...` and `//c/...` were measured against the Workflow tool's scriptPath check
 // (Claude Code 2.1.285). What matters here is that each install layout gets the right folder, and that
@@ -9,23 +10,29 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { basename, delimiter, join } from 'node:path';
+import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
+import * as access from '../tools/plugin-access.mjs';
 import { grantDir, orphanRefusal, ruleFor, withRule } from '../tools/plugin-access.mjs';
+import { foldsCase } from '../tools/trash.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plugin-access.mjs');
+// The gate's session may hold an enabled plugin's bin/ folder, so each case names the launchers it puts on the path.
+const CLEAN_PATH = pathWithoutLaunchers();
+const LAUNCHERS_PATH = pathWithLaunchers();
 
-/** The CLI at `script` with its settings in `configDir`: `{ stdout, stderr, code }`, never throwing. */
-function cliAt(script, configDir, ...argv) {
+/** The CLI at `script` under the path `pathText` with its settings in `configDir`: `{ stdout, stderr, code }`, never throwing. */
+function cliWith(pathText, script, configDir, ...argv) {
   try {
     const stdout = execFileSync(process.execPath, [script, ...argv],
-      { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, CLAUDE_CONFIG_DIR: configDir } });
+      { encoding: 'utf8', stdio: 'pipe', env: envWithPath({ ...process.env, CLAUDE_CONFIG_DIR: configDir }, pathText) });
     return { stdout, stderr: '', code: 0 };
   } catch (e) {
     return { stdout: String(e.stdout || ''), stderr: String(e.stderr || ''), code: e.status ?? 1 };
   }
 }
 
+const cliAt = (script, configDir, ...argv) => cliWith(CLEAN_PATH, script, configDir, ...argv);
 const cli = (configDir, ...argv) => cliAt(CLI, configDir, ...argv);
 
 /** The message from a call that should throw, or '' if it wrongly succeeded. */
@@ -176,7 +183,7 @@ section('a plugin path through a link grants both the invoked spelling and the r
     mkdirSync(join(real, 'tools'), { recursive: true });
     mkdirSync(join(real, '.claude-plugin'));
     mkdirSync(configDir);
-    copyFileSync(CLI, join(real, 'tools', 'plugin-access.mjs'));
+    for (const name of ['plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(real, 'tools', name));
     copyFileSync(join(REPO_ROOT, '.claude-plugin', 'plugin.json'), join(real, '.claude-plugin', 'plugin.json'));
     try {
       symlinkSync(real, link, process.platform === 'win32' ? 'junction' : 'dir');
@@ -252,5 +259,139 @@ section('an orphaned plugin copy refuses with the installed sibling named, and w
     eq(cliAt(join(fresh, 'tools', 'plugin-access.mjs'), configDir, 'check').code, 0, 'a copy with no marker still checks as before');
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+section('launchersOnPath is true only when the first folder on the path with aipg-plan-block is <plugin root>/bin with every launcher');
+{
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'aipg-launchers-')));
+  const launchers = access.LAUNCHERS ?? [];
+  /** A plugin root under `dir` whose bin/ folder holds the launchers named `commands`. */
+  const pluginWith = (name, commands) => {
+    const root = join(dir, name);
+    mkdirSync(join(root, 'bin'), { recursive: true });
+    for (const command of commands) writeFileSync(join(root, 'bin', command), '#!/bin/sh\n');
+    return root;
+  };
+  /** launchersOnPath of `root` under `env`, or `threw: <message>` when it throws. */
+  const onPath = (root, env) => {
+    try {
+      return access.launchersOnPath?.(root, env);
+    } catch (e) { return `threw: ${e.message}`; }
+  };
+  const path = (...dirs) => dirs.join(delimiter);
+  try {
+    eq(launchers.map((l) => `${l.tool}=${l.command}`).join(','),
+      'plan-block.mjs=aipg-plan-block,plan-entry.mjs=aipg-plan-entry,risk-check.mjs=aipg-risk-check,plan-pull.mjs=aipg-plan-pull',
+      'LAUNCHERS names the four agent tools and their commands');
+    ok(Object.isFrozen(launchers) && launchers.every((l) => Object.isFrozen(l)), 'and the list and each entry are frozen');
+
+    const commands = launchers.map((l) => l.command);
+    const plugin = pluginWith('plugin', commands);
+    const bin = join(plugin, 'bin');
+    const other = join(pluginWith('other', commands.slice(0, 1)), 'bin');
+    const missing = join(dir, 'missing');
+    eq(onPath(plugin, { PATH: path(bin, other) }), true, 'its bin/ first on the path gives true');
+    eq(onPath(plugin, { PATH: path(other, bin) }), false, 'another folder with aipg-plan-block earlier on the path gives false');
+    const partial = pluginWith('partial', commands.slice(0, -1));
+    eq(onPath(partial, { PATH: join(partial, 'bin') }), false, 'a bin/ with one launcher missing gives false');
+    eq(onPath(plugin, {}), false, 'no path key gives false');
+    eq(onPath(plugin, { PATH: '' }), false, 'an empty path gives false');
+    eq(onPath(plugin, { PATH: path(missing, bin) }), true, 'an entry that does not exist before the right one is passed over');
+    eq(onPath(missing, { PATH: bin }), false, 'a plugin root that does not exist gives false and throws nothing');
+    const startDir = process.cwd();
+    try {
+      process.chdir(bin);
+      eq(onPath(plugin, { PATH: path('', other) }), true, 'an empty path entry names the working folder');
+    } finally {
+      process.chdir(startDir);
+    }
+
+    const link = join(dir, 'link');
+    let isLinked = false;
+    try {
+      symlinkSync(plugin, link, process.platform === 'win32' ? 'junction' : 'dir');
+      isLinked = true;
+    } catch { isLinked = false; }
+    if (isLinked) {
+      eq(onPath(link, { PATH: bin }), true, 'the plugin root reached through a link matches its real bin/');
+      eq(onPath(plugin, { PATH: join(link, 'bin') }), true, 'and a path entry through the link matches too');
+    } else {
+      ok(true, 'skipped: this machine cannot create a link');
+    }
+
+    if (foldsCase(process.platform)) {
+      eq(onPath(plugin, { PATH: bin.toUpperCase() }), true, 'the entry in another letter case matches where the platform folds case');
+    }
+    if (process.platform === 'win32') {
+      eq(onPath(plugin, { Path: bin }), true, 'on Windows an environment whose only path key is Path is read');
+      eq(onPath(plugin, { Path: bin, PATH: other }), false, 'and of two path keys the one that sorts first, PATH, is read');
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+section('with the launchers on the path, the rules add each launcher\'s command rule after the Read rule');
+{
+  const configDir = mkdtempSync(join(tmpdir(), 'aipg-access-commands-'));
+  const settingsPath = join(configDir, 'settings.json');
+  const readRule = ruleFor(grantDir(REPO_ROOT, 'aipg'), homedir());
+  const every = [readRule, ...COMMAND_RULES];
+  const onPath = (...argv) => cliWith(LAUNCHERS_PATH, CLI, configDir, ...argv);
+  const allow = () => JSON.parse(readFileSync(settingsPath, 'utf8')).permissions.allow;
+  try {
+    eq(onPath('check').stdout, `missing ${every.join(' ')} in ${settingsPath}\n`,
+      'check on empty settings names the Read rule and the four command rules');
+    eq(onPath('grant').stdout, `granted ${every.join(' ')} in ${settingsPath} (added)\n`, 'grant adds and names them');
+    eq(JSON.stringify(allow()), JSON.stringify(every), 'in the order of the Read rule, then LAUNCHERS');
+    eq(onPath('grant').stdout, `granted ${every.join(' ')} in ${settingsPath}\n`, 'a second grant reports every rule present');
+    eq(allow().length, every.length, 'and adds nothing');
+
+    writeFileSync(settingsPath, `${JSON.stringify({ permissions: { allow: [readRule] } })}\n`);
+    eq(onPath('check').stdout, `missing ${COMMAND_RULES.join(' ')} in ${settingsPath}\n`,
+      'settings that hold only the Read rule miss the four command rules alone');
+    eq(onPath('grant').stdout, `granted ${COMMAND_RULES.join(' ')} in ${settingsPath} (added)\n`, 'grant names only the rules it added');
+    eq(JSON.stringify(allow()), JSON.stringify(every), 'and appends them after the Read rule');
+    eq(cli(configDir, 'check').stdout, `granted ${readRule} in ${settingsPath}\n`,
+      'without the launchers on the path check names the Read rule alone');
+  } finally {
+    rmSync(configDir, { recursive: true, force: true });
+  }
+}
+
+section('accessState reports the missing rules and whether every command rule is present');
+{
+  const configDir = mkdtempSync(join(tmpdir(), 'aipg-access-state-'));
+  const savedConfig = process.env.CLAUDE_CONFIG_DIR;
+  const readRule = ruleFor(grantDir(REPO_ROOT, 'aipg'), homedir());
+  /** The fields of accessState under the path `pathText` with `allow` saved, or `threw: <message>`. */
+  const stateWith = (pathText, allow) => {
+    writeFileSync(join(configDir, 'settings.json'), JSON.stringify({ permissions: { allow } }));
+    try {
+      const s = access.accessState(CLI, { PATH: pathText });
+      return JSON.stringify({ rules: s.rules, missing: s.missing, present: s.present, readPresent: s.readPresent,
+        commandPresent: s.commandPresent, granted: s.granted?.permissions?.allow });
+    } catch (e) { return `threw: ${e.message}`; }
+  };
+  const fields = (rules, missing, present, readPresent, commandPresent, granted) =>
+    JSON.stringify({ rules, missing, present, readPresent, commandPresent, granted });
+  try {
+    process.env.CLAUDE_CONFIG_DIR = configDir;
+    const every = [readRule, ...COMMAND_RULES];
+    eq(stateWith(LAUNCHERS_PATH, []), fields(every, every, false, false, false, every),
+      'empty settings miss every rule, a Read rule and a command rule among them');
+    eq(stateWith(LAUNCHERS_PATH, [readRule]), fields(every, COMMAND_RULES, false, true, false, every),
+      'the Read rule alone misses the command rules, and granted holds every rule');
+    eq(stateWith(LAUNCHERS_PATH, COMMAND_RULES), fields(every, [readRule], false, false, true, [...COMMAND_RULES, readRule]),
+      'the command rules alone miss the Read rule, and every command rule is present');
+    eq(stateWith(LAUNCHERS_PATH, every), fields(every, [], true, true, true, every),
+      'settings that hold every rule miss none, and every rule is present');
+    eq(stateWith(CLEAN_PATH, []), fields([readRule], [readRule], false, false, true, [readRule]),
+      'without the launchers on the path the rules are the Read rule');
+  } finally {
+    if (savedConfig === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = savedConfig;
+    rmSync(configDir, { recursive: true, force: true });
   }
 }

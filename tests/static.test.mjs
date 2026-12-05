@@ -1,10 +1,11 @@
 // Static integrity of every engine. These are the checks a compiler would do if this project had one.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ENGINES, REPO_ROOT, maskNonCode, section, ok, throwsWith } from './harness.mjs';
+import { ENGINES, REPO_ROOT, eq, maskNonCode, section, ok, throwsWith } from './harness.mjs';
+import * as access from '../tools/plugin-access.mjs';
 import DWFB_CONFIG from '../dwfb.config.mjs';
 
 const walk = (dir, skip, extPattern, out = []) => {
@@ -79,6 +80,33 @@ section('no CR — and no other control byte — anywhere in the repo text');
     .filter(([, at]) => at !== -1)
     .map(([p, at]) => `${relToRepo(p)} (byte ${at})`);
   ok(ctrl.length === 0, `${files.length} files scanned${ctrl.length ? ` — control byte in: ${ctrl.join(', ')}` : ''}`);
+}
+
+section('bin/ holds one two-line sh launcher per agent tool, tracked as executable');
+// Claude Code puts an enabled plugin's bin/ folder on the Bash tool's path, so each launcher runs as a bare command.
+{
+  const launchers = access.LAUNCHERS ?? [];
+  const binDir = join(REPO_ROOT, 'bin');
+  const names = existsSync(binDir) ? readdirSync(binDir).sort() : [];
+  eq(names.join(', '), launchers.map((l) => l.command).sort().join(', '), 'bin/ holds exactly the launchers of LAUNCHERS');
+  for (const { tool, command } of launchers) {
+    const file = join(binDir, command);
+    const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    eq(text, `#!/bin/sh\nexec node "$(dirname "$0")/../tools/${tool}" "$@"\n`, `${command} holds the two launcher lines with LF line ends`);
+    ok(existsSync(join(REPO_ROOT, 'tools', tool)), `and the tools/${tool} it runs exists`);
+  }
+  // A red run exports the tree as plain files, which hold no index to read a mode from.
+  let top = '';
+  try {
+    top = execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: 'pipe' }).trim();
+  } catch { top = ''; }
+  if (top && realpathSync.native(top) === realpathSync.native(REPO_ROOT)) {
+    const staged = execFileSync('git', ['-C', REPO_ROOT, 'ls-files', '-s', '--', 'bin'], { encoding: 'utf8', stdio: 'pipe' });
+    const modes = new Map(staged.split('\n').filter(Boolean).map((line) => [line.split('\t')[1], line.split(' ')[0]]));
+    for (const { command } of launchers) eq(modes.get(`bin/${command}`), '100755', `the index holds bin/${command} with mode 100755`);
+  } else {
+    ok(true, 'skipped: the tree is no git work tree, so no index holds the launcher modes');
+  }
 }
 
 section('every engine requires args.root (run-state must never guess its own location)');

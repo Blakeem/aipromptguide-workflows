@@ -4,13 +4,19 @@
 // question and no other, that save writes each answer to its own file, and that a bad argument writes nothing.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
+import { grantDir, ruleFor } from '../tools/plugin-access.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/onboard.mjs');
 const USER = 'me@example.invalid';
 const toPosix = (p) => p.replace(/\\/g, '/');
+// The gate's session may hold an enabled plugin's bin/ folder, so each fixture names the launchers it puts on the
+// path. Both keep node and git reachable, since one environment runs git and the tool.
+const CLEAN_PATH = pathWithoutLaunchers();
+const LAUNCHERS_PATH = pathWithLaunchers();
+const READ_RULE = ruleFor(grantDir(REPO_ROOT, 'aipg'), homedir());
 
 function run(cmd, args, env, cwd) {
   const r = spawnSync(cmd, args, { encoding: 'utf8', stdio: 'pipe', env, cwd });
@@ -18,14 +24,18 @@ function run(cmd, args, env, cwd) {
   return { code: r.status ?? 1, stdout: String(r.stdout ?? ''), stderr: String(r.stderr ?? '') };
 }
 
-/** A repo with one commit by `author`, a state root and a user settings folder, all under one temp folder. */
-function withFixture(author, fn) {
+/**
+ * A repo with one commit by `author`, a state root and a user settings folder, all under one temp folder. The path
+ * holds this checkout's launchers first when `launchersOnPath` is true, and no launcher otherwise.
+ */
+function withFixture(author, fn, launchersOnPath = false) {
   const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'aipg-onboard-')));
   const gitconfig = join(root, 'gitconfig');
   const config = join(root, 'config');
   const state = join(root, 'state');
   const repo = join(root, 'repo');
-  const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: gitconfig, GIT_CEILING_DIRECTORIES: root, CLAUDE_CONFIG_DIR: config };
+  const env = envWithPath({ ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: gitconfig, GIT_CEILING_DIRECTORIES: root, CLAUDE_CONFIG_DIR: config },
+    launchersOnPath ? LAUNCHERS_PATH : CLEAN_PATH);
   const ident = { GIT_AUTHOR_NAME: 'A', GIT_AUTHOR_EMAIL: author, GIT_COMMITTER_NAME: 'A', GIT_COMMITTER_EMAIL: author };
   writeFileSync(gitconfig, `[safe]\n\tdirectory = *\n[user]\n\temail = ${USER}\n`);
   mkdirSync(repo);
@@ -100,6 +110,44 @@ withFixture(USER, (fx) => {
   eq(questionsOf(fx.check(REPO_ROOT).stdout), 'Change policy, Delivery, Attribution', 'a session in the plugin checkout is not asked for access');
 });
 
+section('with the launchers on the path, a session in the plugin folder is still asked for a missing command rule');
+withFixture(USER, (fx) => {
+  const accessLine = (stdout) => stdout.split('\n').find((l) => l.startsWith('Question "Plugin access"')) ?? '';
+  const allowOf = (rules) => writeFileSync(fx.settingsPath, `${JSON.stringify({ permissions: { allow: rules } })}\n`);
+  mkdirSync(join(fx.root, 'config'));
+
+  const fresh = fx.check();
+  eq(questionsOf(fresh.stdout), 'Plugin access, Change policy, Delivery, Attribution', 'outside the plugin folder with every rule missing it asks');
+  ok(accessLine(fresh.stdout).includes(`This adds the rules ${[READ_RULE, ...COMMAND_RULES].join(' ')} to ${fx.settingsPath}.`),
+    `the question names every missing rule: ${accessLine(fresh.stdout)}`);
+  ok(accessLine(fresh.stdout).includes('May every session launch the AIPG workflows and run the AIPG agent tool commands?'),
+    'and asks for both uses');
+  eq(questionsOf(fx.check(REPO_ROOT).stdout), 'Plugin access, Change policy, Delivery, Attribution',
+    'inside the plugin folder with a command rule missing it asks');
+
+  allowOf([READ_RULE]);
+  const readOnly = fx.check();
+  eq(questionsOf(readOnly.stdout).split(', ')[0], 'Plugin access', 'a holder of the Read rule alone is asked once more');
+  ok(accessLine(readOnly.stdout).includes(`This adds the rules ${COMMAND_RULES.join(' ')} to`),
+    'and the question names only the command rules');
+  ok(accessLine(readOnly.stdout).includes('May every session run the AIPG agent tool commands?'),
+    'and asks only to run the agent tool commands');
+  eq(questionsOf(fx.check(REPO_ROOT).stdout).split(', ')[0], 'Plugin access', 'inside the plugin folder too');
+  eq(fx.save('--access', 'session').code, 0, 'save --access session exits 0');
+  eq(JSON.stringify(fx.settings().permissions.allow), JSON.stringify([READ_RULE]), 'and writes nothing');
+  eq(fx.save('--access', 'allow').code, 0, 'save --access allow exits 0');
+  eq(JSON.stringify(fx.settings().permissions.allow), JSON.stringify([READ_RULE, ...COMMAND_RULES]), 'and adds every missing rule');
+  eq(questionsOf(fx.check().stdout), 'Change policy, Delivery, Attribution', 'the next check asks no access question');
+
+  allowOf(COMMAND_RULES);
+  eq(questionsOf(fx.check(REPO_ROOT).stdout), 'Change policy, Delivery, Attribution',
+    'inside the plugin folder with no command rule missing it skips the question');
+  const readMissing = fx.check();
+  eq(questionsOf(readMissing.stdout).split(', ')[0], 'Plugin access', 'outside the plugin folder with the Read rule missing it asks');
+  ok(accessLine(readMissing.stdout).includes(`May every session launch the AIPG workflows? This adds the rules ${READ_RULE} to`),
+    'and asks only to launch the workflows, naming the Read rule alone');
+}, true);
+
 section('a declined access question is settled for the call by --access session, which writes nothing');
 withFixture(USER, (fx) => {
   eq(optionsOf(fx.check().stdout, 'access'), 'allow session', 'the access question offers allow, then the session-only decline');
@@ -147,7 +195,7 @@ withFixture(USER, (fx) => {
   cpSync(join(REPO_ROOT, 'tools'), join(copy, 'tools'), { recursive: true, filter: (src) => basename(src) !== '.cache' });
   copyFileSync(join(REPO_ROOT, '.claude-plugin', 'plugin.json'), join(copy, '.claude-plugin', 'plugin.json'));
   const script = join(copy, 'tools', 'onboard.mjs');
-  const env = { ...process.env, CLAUDE_CONFIG_DIR: join(fx.root, 'config') };
+  const env = envWithPath({ ...process.env, CLAUDE_CONFIG_DIR: join(fx.root, 'config') }, CLEAN_PATH);
   const at = (...argv) => run(process.execPath, [script, ...argv, '--root', fx.state, '--repo', fx.repo], env, fx.root);
 
   eq(at('check').code, 0, 'a copy with no marker checks as before');

@@ -1,27 +1,32 @@
 // tools/plugin-access.mjs: the Read allow rule that lets the Workflow tool launch this plugin's engines,
-// plus a second rule for the resolved folder when the plugin path goes through a link.
+// plus a second rule for the resolved folder when the plugin path goes through a link, and, when the
+// launchers are on the path, the `Bash(<command>:*)` rule of each agent tool's launcher.
 //
 // The Workflow tool takes a scriptPath only when the session may already read it, and an installed
 // plugin's folder sits outside every project. A plugin cannot grant itself access, so each skill runs
 // `check` first and, after the user agrees, `grant`, except the develop and debug skills, whose `onboard.mjs`
 // asks through `accessState` and writes through `writeSettings`. Claude Code reloads settings live, so the next
-// launch in the same session passes.
+// launch in the same session passes. No rule names the version folder, so a plugin update needs no new rule.
 //
-//   node tools/plugin-access.mjs check    # "granted <rules> in <settings>" or "missing <rules> in <settings>"
-//   node tools/plugin-access.mjs grant    # adds the missing rules to the user settings, a no-op when present
+//   node tools/plugin-access.mjs check    # "granted <rules> in <settings>" or "missing <missing> in <settings>"
+//   node tools/plugin-access.mjs grant    # adds the missing rules and names them, a no-op when none is missing
 //
 // A copy whose folder holds `.orphaned_at` is a replaced plugin version, so `accessState` throws `orphanRefusal`'s
 // text and the verbs above exit 1 without a write.
 //
 // The user settings are <$CLAUDE_CONFIG_DIR or ~/.claude>/settings.json. Ordinary Node: `node --check` applies.
+//
+// It also holds the launch-arg rules `blockToolPath`, `LAUNCHERS`, `launchersOnPath` and `toolForm`, so that
+// `plan-edit.mjs args` and `launch.mjs tools` print `blockTool` and `toolForm` from one copy.
 
 import {
   chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync,
   statSync, writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { foldsCase } from './trash.mjs';
 
 const USAGE = 'usage: node tools/plugin-access.mjs check|grant';
 const VERBS = ['check', 'grant'];
@@ -32,6 +37,62 @@ const DRIVE_RE = /^([A-Za-z]):\//;
 
 const toPosix = (p) => p.replace(/\\/g, '/').replace(/(.)\/+$/, '$1');
 export const isJsonObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+// The agent tools and their launchers in bin/, which Claude Code puts on the Bash tool's path for an enabled plugin.
+export const LAUNCHERS = Object.freeze(['plan-block', 'plan-entry', 'risk-check', 'plan-pull']
+  .map((name) => Object.freeze({ tool: `${name}.mjs`, command: `aipg-${name}` })));
+const LAUNCHER_DIR = 'bin';
+// The launcher whose first folder on the path decides the form, since every run's agents call plan-block.mjs.
+const PROBE_COMMAND = LAUNCHERS[0].command;
+
+/**
+ * The plan-block.mjs a launch names, spelled as the caller ran the tool `invokedScript`. A link to that FILE leaves no
+ * plan-block.mjs beside that spelling, so the path then falls back to the folder this module's import resolved from.
+ */
+export function blockToolPath(invokedScript) {
+  const invokedDir = dirname(resolve(invokedScript));
+  const toolDir = existsSync(join(invokedDir, 'plan-block.mjs')) ? invokedDir : dirname(fileURLToPath(import.meta.url));
+  return join(toolDir, 'plan-block.mjs').replace(/\\/g, '/');
+}
+
+/** The path text of `env`. On Windows a key matches in any case, and Node passes a child the key that sorts first. */
+function pathText(env, platform) {
+  if (platform !== 'win32') return env.PATH;
+  const [key] = Object.keys(env).filter((name) => name.toUpperCase() === 'PATH').sort();
+  return key === undefined ? undefined : env[key];
+}
+
+const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() === true;
+
+/**
+ * Whether a shell started with `env` runs the launchers of `pluginRoot` as bare commands: the first folder on the path
+ * that holds `aipg-plan-block` is `<pluginRoot>/bin` after links, and it holds every launcher. Never throws.
+ */
+export function launchersOnPath(pluginRoot, env = process.env) {
+  // Input
+  const fold = foldsCase(process.platform) ? (p) => p.toLowerCase() : (p) => p;
+  let text = null;
+  let found = null;
+
+  // Process
+  try {
+    text = pathText(env ?? {}, process.platform);
+    if (typeof text !== 'string' || !text) return false;
+    // An empty entry names the working folder to a POSIX shell.
+    found = text.split(delimiter).map((dir) => dir || '.').find((dir) => isFile(join(dir, PROBE_COMMAND)));
+    if (!found) return false;
+    const sameFolder = fold(realpathSync(found)) === fold(realpathSync(join(pluginRoot, LAUNCHER_DIR)));
+
+    // Output
+    return sameFolder && LAUNCHERS.every(({ command }) => isFile(join(found, command)));
+  } catch { return false; }
+}
+
+/** `command` when a shell started with `env` runs the launchers of `pluginRoot` as bare commands, else `path`. */
+export const toolForm = (pluginRoot, env = process.env) => (launchersOnPath(pluginRoot, env) ? 'command' : 'path');
+
+/** The allow rule of a launcher command, which names no folder, so it holds across plugin updates. */
+const commandRule = (command) => `Bash(${command}:*)`;
 
 /** The folder to grant. A cache install sits at <cache>/<marketplace>/<plugin>/<version>, and the
  *  version folder changes on every update, so the rule covers the plugin folder above it. */
@@ -153,9 +214,11 @@ export function writeSettings(path, settings) {
   renameSync(temp, target);
 }
 
-/** The plugin's Read rules, the user settings path, the settings as read, whether every rule is present, and the
- *  settings with them added. `invokedScript` is the path the caller ran, a tool in this plugin's `tools/` folder. */
-export function accessState(invokedScript) {
+/** The plugin's rules, the user settings path, the settings as read, the rules they lack, whether every rule, every
+ *  Read rule and every command rule is present, and the settings with every rule added. The rules are the Read rules, then the command rule of each
+ *  launcher when `env` puts the launchers on the path. `invokedScript` is the path the caller ran, a tool in this
+ *  plugin's `tools/` folder. */
+export function accessState(invokedScript, env = process.env) {
   // Input
   // Node realpaths the main module, so only argv[1] keeps the ${CLAUDE_PLUGIN_ROOT} spelling through a link.
   // Whether the scriptPath gate matches that spelling or the resolved one is unmeasured, so both are granted.
@@ -166,33 +229,44 @@ export function accessState(invokedScript) {
   const pluginName = JSON.parse(readFileSync(join(realRoot, '.claude-plugin', 'plugin.json'), 'utf8')).name;
   const userSettings = settingsPath();
   const settings = readSettings(userSettings);
+  const readRules = [...new Set([invokedRoot, realRoot].map((r) => ruleFor(grantDir(r, pluginName), homedir())))];
+  const commandRules = launchersOnPath(realRoot, env) ? LAUNCHERS.map(({ command }) => commandRule(command)) : [];
+  const rules = [...readRules, ...commandRules];
+  const missing = [];
   let granted = settings;
-  let present = true;
 
   // Process
-  const rules = [...new Set([invokedRoot, realRoot].map((r) => ruleFor(grantDir(r, pluginName), homedir())))];
   for (const rule of rules) {
     const folded = withRule(granted, rule);
     granted = folded.settings;
-    present = present && folded.present;
+    if (!folded.present) missing.push(rule);
   }
 
   // Output
-  return { rules, userSettings, settings, present, granted, pluginRoot: realRoot };
+  return {
+    rules,
+    userSettings,
+    settings,
+    missing,
+    present: missing.length === 0,
+    readPresent: !readRules.some((rule) => missing.includes(rule)),
+    commandPresent: !commandRules.some((rule) => missing.includes(rule)),
+    granted,
+    pluginRoot: realRoot,
+  };
 }
 
 function main(argv) {
   // Input
   const [verb] = argv;
   if (argv.length !== 1 || !VERBS.includes(verb)) throw new Error(USAGE);
-  const { rules, userSettings, present, granted } = accessState(process.argv[1]);
-  const spelled = rules.join(' ');
+  const { rules, userSettings, missing, granted } = accessState(process.argv[1]);
 
   // Output
-  if (present) return `granted ${spelled} in ${userSettings}\n`;
-  if (verb === 'check') return `missing ${spelled} in ${userSettings}\n`;
+  if (missing.length === 0) return `granted ${rules.join(' ')} in ${userSettings}\n`;
+  if (verb === 'check') return `missing ${missing.join(' ')} in ${userSettings}\n`;
   writeSettings(userSettings, granted);
-  return `granted ${spelled} in ${userSettings} (added)\n`;
+  return `granted ${missing.join(' ')} in ${userSettings} (added)\n`;
 }
 
 // Realpath both sides, as the other tools do. A link in the script path otherwise makes the CLI a no-op.

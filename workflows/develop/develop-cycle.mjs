@@ -164,6 +164,24 @@ const launchDirOf = (value, stateDir) => {
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/tool-form.mjs
+const __dwfb_shared_tool_form_mjs_9a44726a = Object.freeze(Object.defineProperty((() => {
+const TOOL_FORMS = ['path', 'command'];
+// The launcher of an agent tool in the plugin's bin/ folder, as LAUNCHERS of tools/plugin-access.mjs names it.
+const launcherOf = (file) => `aipg-${file.replace(/\.mjs$/, '')}`;
+// `argsCommand` names the operator command that prints the arg. Static lead clause: gen-flows labels the throw
+// node from it.
+const toolFormOf = (value, argsCommand) => {
+  const form = value ?? 'path';
+  if (!TOOL_FORMS.includes(form)) {
+    throw new Error(`Invalid args.toolForm: it must be one of ${TOOL_FORMS.join(', ')}; got ${JSON.stringify(value)}. Pass the toolForm that ${argsCommand} prints, or omit it for path. It is not coerced, since it decides how every agent calls the plugin's tools.`);
+  }
+  return form;
+};
+// The call of the tool `file` at `toolPath`, before its arguments. A command form call names no folder, so its
+// allow rule holds across plugin updates.
+const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node '${toolPath}'`);
+return { __proto__: null, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -1479,8 +1497,9 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
+;
 ;
 ;
 ;
@@ -1624,9 +1643,14 @@ if (typeof A.blockTool !== 'string' || !A.blockTool.trim()) {
 }
 const BLOCK_TOOL  = abs(A.blockTool);
 const toolPath    = (name) => BLOCK_TOOL.replace(/[^/]*$/, name);
+const TOOL_FORM   = toolFormOf(A.toolForm, '`node <plan-edit.mjs> args`');
+const agentCall   = (name) => toolCall(TOOL_FORM, name, toolPath(name));
+const BLOCK_CALL  = toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL);
+// Only the operator runs these tools, and the plugin ships no launcher for them.
+const operatorCall = (name) => toolCall('path', name, toolPath(name));
 // The project's one backlog folder, shared by every run on the repo, so the operator passes the folder the
 // project-settings tool names rather than one this engine derives.
-const backlogCommand = (root) => `node '${toolPath('project-settings.mjs')}' backlog --root '${root}' --repo '${REPO}'`;
+const backlogCommand = (root) => `${operatorCall('project-settings.mjs')} backlog --root '${root}' --repo '${REPO}'`;
 const BACKLOG_DIR = typeof A.backlogDir === 'string' ? norm(A.backlogDir) : '';
 if (!isAbsolutePath(BACKLOG_DIR)) {
   throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer, fix acceptance and closing acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
@@ -1636,7 +1660,7 @@ if (insideRepo(REPO, BACKLOG_DIR)) {
 }
 // develop reserves its launch folder through its args command, so a missing folder names that command's flag.
 if (typeof A.launchDir !== 'string' || !A.launchDir.trim()) {
-  throw new Error(`Missing args.launchDir: run \`node '${toolPath('plan-edit.mjs')}' args <planPath> --reserve '${STATE_DIR}'\`, with the other flags the develop guide's pre-launch step names, and spread the object it prints, whose launchDir is a newly reserved launch folder. Every launch reserves its own. Got ${JSON.stringify(A.launchDir)}.`);
+  throw new Error(`Missing args.launchDir: run \`${operatorCall('plan-edit.mjs')} args <planPath> --reserve '${STATE_DIR}'\`, with the other flags the develop guide's pre-launch step names, and spread the object it prints, whose launchDir is a newly reserved launch folder. Every launch reserves its own. Got ${JSON.stringify(A.launchDir)}.`);
 }
 // Each launch writes its round files in its own folder, so a relaunch never replaces a review, a risk file or a
 // sweep report that an earlier launch wrote. The ledgers and questions stay in the stateDir across launches.
@@ -1653,7 +1677,7 @@ if (NOTES && insideState(NOTES.dir)) {
   throw new Error(`args.notes.dir is inside the run-state folder. The blind reviewer's prompt names the notes folder, and no run-state path outside ${STATE_DIR}/gate and ${LAUNCH_DIR}/gate may enter it. Got ${NOTES.dir}, inside ${STATE_DIR}. Pass a folder outside it, such as <root>/runs/<runId>-notes.`);
 }
 // The read-only backlog query a proactive round-1 developer runs. It holds no write verb, so its allowlist rule grants none.
-const PULL_TOOL = toolPath('plan-pull.mjs');
+const PULL_CALL = agentCall('plan-pull.mjs');
 // plan-pull.mjs lists only an entry whose id is its file's id and "-<n>", so a pulled entry's id names the file its edits go to.
 const PULLED_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*-\d+$/;
 const pulledEntryBlock = (id) => id.replace(/-\d+$/, '');
@@ -1662,14 +1686,14 @@ const pulledEntryFile = (id) => formatAddress(BACKLOG_DIR, `${pulledEntryBlock(i
 const pulledMark = (blockId) => `${RUN_ID}#${blockId}`;
 const PULLED_STATUSES = ['FIXED', 'STALE', 'FAILED'];
 // The backlog entry writer every backlog writer runs. It holds the entry shape and the id rule, so no prompt does.
-const ENTRY_TOOL = toolPath('plan-entry.mjs');
+const ENTRY_CALL = agentCall('plan-entry.mjs');
 // A run id is free text, so it is quoted for a POSIX shell.
 const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
 // The risk file checker the developer's CLASSIFY phase and acceptance's sweep check run. It holds the risk file
 // format and reruns each sweep search, so no prompt restates the format and no agent reruns a listed search by hand.
-const RISK_TOOL = toolPath('risk-check.mjs');
+const RISK_CALL = agentCall('risk-check.mjs');
 // `base` is the tree the round's diff starts from, or null when the engine holds none, which runs the tool without it.
-const riskCheckCommand = (file, snapshot, base) => `node '${RISK_TOOL}' ${shq(file)} --repo ${shq(REPO)} --snapshot ${snapshot}${base ? ` --base ${base}` : ''}`;
+const riskCheckCommand = (file, snapshot, base) => `${RISK_CALL} ${shq(file)} --repo ${shq(REPO)} --snapshot ${snapshot}${base ? ` --base ${base}` : ''}`;
 // The round before's snapshot, else the accepted baseline's tree, since the diff from that baseline holds every hunk of the round.
 const roundBase = (round, riskSnapshots, indexTree) => (round > 1 && riskSnapshots[round - 1]) || indexTree || null;
 // The round-1 developer reports this tree as baseline_index_tree, and the engine learns it only after the round.
@@ -1834,7 +1858,7 @@ for (const path of PLAN_FILES.filter((planFile) => insideRepo(REPO, planFile))) 
 
 // A parser decides where the block ends: plan bodies use `##` headers, so an agent reading the file by eye
 // can stop at the first `## Feature` and build a truncated spec.
-const blockCommand = (b) => `node '${BLOCK_TOOL}' '${b.planPath}' '${b.id}'`;
+const blockCommand = (b) => `${BLOCK_CALL} '${b.planPath}' '${b.id}'`;
 // The bare command(s) a halt reason names, since the operator runs them, never the agent's instruction text.
 const blockCommands = (p) => (p.blocks ?? [p]).map(blockCommand);
 const quotedCommands = (p) => blockCommands(p).map((c) => `\`${c}\``).join(', ');
@@ -1846,7 +1870,7 @@ const planCommandsLine = (p) => (p.blocks
 const RUN_PLAN_FILES = PLAN_FILES.filter((f, i) => PLAN_FILES.findIndex((g) => pathKey(g) === pathKey(f)) === i);
 const MANY_PLAN_FILES = RUN_PLAN_FILES.length > 1;
 const OWN_PLAN_FILE = MANY_PLAN_FILES ? "This block's plan file" : "This run's plan file";
-const listedPlanFiles = (files) => `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`node '${BLOCK_TOOL}' '<plan file>' --list\` lists`;
+const listedPlanFiles = (files) => `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`;
 const otherPlanFiles = (p) => (MANY_PLAN_FILES ? `, and this run's other plan files are ${listedPlanFiles(RUN_PLAN_FILES.filter((f) => pathKey(f) !== pathKey(p.planPath)))}` : '');
 const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is '${RUN_PLAN_FILES[0]}'.\n`;
 const blockRef = (p) => (p.blocks ? passRef(p) : `the output of:  ${blockCommand(p)}
@@ -2015,7 +2039,7 @@ const acceptanceSchema = (mode, closing) => acceptanceSchemaOf({
 // =============================================================================
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Each launch passes the launch folder its args command reserves.
-const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is node '${toolPath('plan-edit.mjs')}' args with --reserve '${STATE_DIR}' beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
+const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is ${operatorCall('plan-edit.mjs')} args with --reserve '${STATE_DIR}' beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
 const FRESH_ARGS = `fresh \`plan-edit.mjs args\` with \`--reserve '${STATE_DIR}'\``;
 // Each role's wrapper passes its own scratch prefix, so two roles of one round never name a file alike.
 const env = (scratchPrefix) => `${GOAL ? `GOAL (this run's ONE goal, split into the plan file's blocks): ${GOAL}\n` : ''}TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
@@ -2164,11 +2188,11 @@ ${indent}Count it in backlog_entries and name that block in backlog_blocks.`
   : `to ${backlogFile(p.id)} only.
 ${indent}Count it in backlog_entries and name "${p.id}" in backlog_blocks.`;
 // The list output holds the dedup rule, so no prompt keeps a copy of it.
-const BACKLOG_LIST = `Before you append, run \`node '${ENTRY_TOOL}' list --dir ${shq(BACKLOG_DIR)} --path '<the path the new entry names>'\` and do what it prints.`;
+const BACKLOG_LIST = `Before you append, run \`${ENTRY_CALL} list --dir ${shq(BACKLOG_DIR)} --path '<the path the new entry names>'\` and do what it prints.`;
 // `file` and `blockId` arrive shell-quoted, or as a quoted placeholder for a pass member.
-const entryCheck = (file) => `node '${ENTRY_TOOL}' check ${file}`;
-const entryNew = (file, blockId, flags) => `node '${ENTRY_TOOL}' new --file ${file} --block ${blockId} --run ${shq(RUN_ID)} ${flags}`;
-const entryClosedBy = (entry, id, round) => `node '${ENTRY_TOOL}' closed-by --dir ${shq(BACKLOG_DIR)} --entry ${entry} --block ${shq(id)} --round ${round} --run ${shq(RUN_ID)}`;
+const entryCheck = (file) => `${ENTRY_CALL} check ${file}`;
+const entryNew = (file, blockId, flags) => `${ENTRY_CALL} new --file ${file} --block ${blockId} --run ${shq(RUN_ID)} ${flags}`;
+const entryClosedBy = (entry, id, round) => `${ENTRY_CALL} closed-by --dir ${shq(BACKLOG_DIR)} --entry ${entry} --block ${shq(id)} --round ${round} --run ${shq(RUN_ID)}`;
 // `fixText` is a fixed **Fix:** text the engine gives, rendered on its own line.
 const entryFill = (file, { title, what, fix, fixText = '' }, indent) => `${indent}Do what it prints. The entry's title holds ${title},
 ${indent}its **What:** holds ${what} and its **Fix:** holds ${fixText ? `this text:
@@ -2664,7 +2688,7 @@ when its defect no longer exists, FAILED when you reverted its change or could n
 const pullStep = (p) => `PULL READY BACKLOG ENTRIES, in round 1 only. Once you have read your block${p.mode === 'fix' ? ' and restored any unfinished branch' : ''}, and before
 you build, list the files your block will change as repo paths relative to ${REPO}, with forward
 slashes, and run:
-  node '${PULL_TOOL}' pullable --backlog '${BACKLOG_DIR}' --files '<path>,<path>,...' --exclude '${PLAN_FILES.join(',')}'
+  ${PULL_CALL} pullable --backlog '${BACKLOG_DIR}' --files '<path>,<path>,...' --exclude '${PLAN_FILES.join(',')}'
 It writes nothing. It prints, as JSON, each ready backlog entry whose "- file:" line names one of those
 files, with the planPath of the file that holds it. When it exits non-zero or prints [], take no entry.
 For each entry it prints, read the entry in its planPath and check it against the CURRENT code as a fix
@@ -4301,5 +4325,5 @@ return {
       : `This run added ${backlogEntries} entr${backlogEntries === 1 ? 'y' : 'ies'} to the project's backlog folder ${BACKLOG_DIR}/, in: ${[...backlogFiles].sort().join(', ')}.`} Report each added entry's severity, or its category for an entry with no severity line, its title and its decision to the user. Work the backlog as the develop guide's "Working the backlog" says once each file's block is done, skip or backlogged, since a relaunch of a blocked block may still append to its file. `
     : ''}${unparkedPullPlans.length
     ? `These blocks ended without a park that returned, so no status edit closes the "- pulled:" line of an entry that a block's round-1 developer marked and that no report or verdict of this run names. ${unparkedPullPlans.map((r) => `For ${r.id}, grep ${BACKLOG_DIR}/ for the line "- pulled: ${pulledMark(r.id)}" and remove each one ${r.pulled.length ? `on an entry that is not one of ${r.pulled.map((e) => e.issue_id).join(', ')}, the ids its ledger row's \`pulled\` names` : 'you find, since its ledger row\'s `pulled` names no entry'}. `).join('')}`
-    : ''}${acceptedLine}Check that \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} status --porcelain\` lists no \`??\` file. Land the run with \`wt.mjs close\` once the develop guide says the run lands, and report the run's summary to the user: each landed block, each backlog entry named above, and each entry in ${DECISIONS} if it exists, since each is a default the developer took, a plan amendment, or a ${BASELINE_FIX} that the ${CHANGE_POLICY} change policy allowed. Show a ${LOGGED_FIX_TAG} line only after you confirm the landed code still holds its change, since a later round or a park can undo it. Leave out each line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it.${dismissedLine} Then derive the next launch's args with \`node '${toolPath('plan-edit.mjs')}' args <planPath>\`, which first folds this run's statuses into the plan file.${haltKind === 'relayed-request' ? '' : ` To relaunch, ${LAUNCH}.`} ${closingLine}`,
+    : ''}${acceptedLine}Check that \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} status --porcelain\` lists no \`??\` file. Land the run with \`wt.mjs close\` once the develop guide says the run lands, and report the run's summary to the user: each landed block, each backlog entry named above, and each entry in ${DECISIONS} if it exists, since each is a default the developer took, a plan amendment, or a ${BASELINE_FIX} that the ${CHANGE_POLICY} change policy allowed. Show a ${LOGGED_FIX_TAG} line only after you confirm the landed code still holds its change, since a later round or a park can undo it. Leave out each line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it.${dismissedLine} Then derive the next launch's args with \`${operatorCall('plan-edit.mjs')} args <planPath>\`, which first folds this run's statuses into the plan file.${haltKind === 'relayed-request' ? '' : ` To relaunch, ${LAUNCH}.`} ${closingLine}`,
 };

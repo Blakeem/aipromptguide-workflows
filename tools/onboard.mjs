@@ -1,6 +1,6 @@
 // tools/onboard.mjs: every setup answer develop and debug need from the user, asked together once at the start.
 //
-// The answers live where each tool already keeps them: the plugin's Read rules and the attribution setting in the user
+// The answers live where each tool already keeps them: the plugin's allow rules and the attribution setting in the user
 // settings, and the repo's change policy and commit choice in <root>/projects.json. So check reads them every time and
 // prints one `ready` line once nothing is missing, which is what lets a skill call it before every run.
 //
@@ -9,8 +9,9 @@
 //   node tools/onboard.mjs save --root <dir> --repo <dir> [--access allow|session] [--policy focused|proactive|auto]
 //                               [--delivery commit|stage] [--attribution hide|keep]   # then prints what check prints
 //
-// The access question is skipped when the working directory holds the plugin folder, since the session can then read
-// it, and when `--access session` says the user declined it and ran /add-dir for this session, which writes nothing.
+// The access question is skipped when no rule is missing, when the working directory holds the plugin folder and no
+// command rule is missing, since the session can then read it, and when `--access session` says the user declined it
+// and ran /add-dir for this session, which writes nothing.
 // The attribution question rides with the delivery question, so a repo asks it at most once. Every failure exits 1
 // with its cause on stderr. check writes nothing, and save writes each answer idempotently, so a save run again after a
 // failure finishes it. Ordinary Node: `node --check` applies.
@@ -99,7 +100,12 @@ async function report(root, repo, invokedScript, sessionAccess) {
   const access = accessState(invokedScript);
   const { key, settings } = repoSettings(root, repo);
   const sessionReads = isWithin(access.pluginRoot, realpathSync.native(process.cwd()), FOLDS_CASE);
-  const askAccess = !access.present && !sessionReads && !sessionAccess;
+  // A session that reads the plugin folder still needs a missing command rule, which no folder access grants.
+  const askAccess = access.missing.length > 0 && !(sessionReads && access.commandPresent) && !sessionAccess;
+  const accessUses = [
+    access.readPresent ? '' : 'launch the AIPG workflows',
+    access.commandPresent ? '' : 'run the AIPG agent tool commands',
+  ].filter(Boolean).join(' and ');
   const askPolicy = !Object.hasOwn(settings, 'changePolicy');
   const askDelivery = !Object.hasOwn(settings, 'commit');
   const askAttribution = askDelivery && shownKeys(access.settings).length > 0;
@@ -113,8 +119,8 @@ async function report(root, repo, invokedScript, sessionAccess) {
   policyPick = askPolicy || askDelivery ? await recommendedPolicy(repo) : '';
   if (askAccess) {
     questions.push([
-      'Question "Plugin access": May every session launch the AIPG workflows? This adds the Read rules'
-        + ` ${access.rules.join(' ')} to ${access.userSettings}.`,
+      `Question "Plugin access": May every session ${accessUses}? This adds the rules`
+        + ` ${access.missing.join(' ')} to ${access.userSettings}.`,
       '  --access allow: Add the rules. Claude Code reloads settings live, with no restart.',
       `  --access session: The user declines. Tell the user to run /add-dir ${access.pluginRoot}, which allows this session only,`
         + ' and pass --access session to the save and to each later check in this session.',

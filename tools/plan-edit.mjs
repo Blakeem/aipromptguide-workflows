@@ -4,9 +4,9 @@
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
-// permission rule allowlists every subcommand of the file it names, so a write subcommand sharing that file
-// would hand every agent in a run the ability to rewrite the approved plan it is building against. This tool
-// is operator-invoked BETWEEN runs and is never given to an agent.
+// permission rule allowlists every subcommand of the tool it names, by its path or by its bin/ launcher, so a
+// write subcommand sharing that file would hand every agent in a run the ability to rewrite the approved plan it
+// is building against. This tool is operator-invoked BETWEEN runs and is never given to an agent.
 //
 //   node tools/plan-edit.mjs set <plan.md|plan-name> <id> <key>=<value>
 //   node tools/plan-edit.mjs move <src.md|src-name> <issue-id> <dest.md|dest-name> <block-id>
@@ -30,11 +30,11 @@
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
-import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { reserve } from './launch.mjs';
-import { PLUGIN_ROOT, defaultConfigDir, orphanRefusal } from './plugin-access.mjs';
+import { PLUGIN_ROOT, blockToolPath, defaultConfigDir, orphanRefusal, toolForm } from './plugin-access.mjs';
 import { RUN_KEYS, TITLE_SPLIT_RE, listObject, parseBlocks, parseFileKeys, resolveRoadmap, validate } from './plan-block.mjs';
 
 const USAGE = `usage:
@@ -46,8 +46,10 @@ const USAGE = `usage:
   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>]
                             [--pack <repo> [--loc-cap <lines>] | --fold-only] [--reserve <stateDir>]
       fold every finished develop run's status edits into the plan files, then print develop's
-      args { goal, ordered, suite, sweep, plans, blockTool }, where blockTool is the plan-block.mjs
-      beside this tool. --expect fails unless that run's record exists.
+      args { goal, ordered, suite, sweep, plans, blockTool, toolForm }, where blockTool is the
+      plan-block.mjs beside this tool, and toolForm is command when the path of this process runs
+      the plugin's bin/ launchers as bare commands, else path. --expect fails unless that run's
+      record exists.
       --backlog adds each backlog file in <dir> whose status is todo or done and that holds an open
       ACTIONABLE entry with no "- pulled:" or "**Parked with:**" line and no needs-attention
       ACTIONABLE entry or open ACTIONABLE entry that still holds a plan-entry.mjs placeholder,
@@ -1038,17 +1040,7 @@ function packPasses(args, folded, repo, cap, note) {
   return { ...args, plans };
 }
 
-/**
- * The plan-block.mjs the launch args name, spelled as the caller ran this tool. A link to this FILE leaves no
- * plan-block.mjs beside that spelling, so the path then falls back to the folder this module's import resolved from.
- */
-function blockToolPath(invokedScript) {
-  const invokedDir = dirname(resolve(invokedScript));
-  const toolDir = existsSync(join(invokedDir, 'plan-block.mjs')) ? invokedDir : dirname(fileURLToPath(import.meta.url));
-  return join(toolDir, 'plan-block.mjs').replace(/\\/g, '/');
-}
-
-function runArgs(argv, note, invokedScript) {
+function runArgs(argv, note, invokedScript, env) {
   // Input — each flag takes the argument after it
   const flags = {};
   const paths = [];
@@ -1071,7 +1063,7 @@ function runArgs(argv, note, invokedScript) {
   const configDir = defaultConfigDir();
   const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);
   const plans = paths.map(loadPlan);
-  const blockTool = blockToolPath(invokedScript);
+  const toolArgs = { blockTool: blockToolPath(invokedScript), toolForm: toolForm(PLUGIN_ROOT, env) };
 
   // Process — every file is folded in memory first, so a fault in the LAST file still writes none.
   if (expect && !records.some((r) => r.runId === expect)) {
@@ -1107,7 +1099,7 @@ function runArgs(argv, note, invokedScript) {
   flush();
   // Reserved last, so a run that prints no args leaves no launch folder behind.
   const launch = stateDir === null ? {} : { launchDir: reserve(stateDir).launchDir };
-  return `${JSON.stringify({ ...args, blockTool, ...launch }, null, 2)}\n`;
+  return `${JSON.stringify({ ...args, ...toolArgs, ...launch }, null, 2)}\n`;
 }
 
 // =============================================================================
@@ -1119,12 +1111,13 @@ const toStderr = (line) => process.stderr.write(line);
 /**
  * `invokedScript` is the path this tool ran as. The CLI passes argv[1], since Node realpaths the main module, so
  * `blockTool` keeps the spelling of the permission rules the caller wrote (plugin-access.mjs grants both spellings).
+ * `env` is the environment whose path decides `toolForm`.
  */
-export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url)) {
+export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env) {
   const [command, ...rest] = argv;
   if (command === 'set') return runSet(rest);
   if (command === 'move') return runMove(rest);
-  if (command === 'args') return runArgs(rest, note, invokedScript);
+  if (command === 'args') return runArgs(rest, note, invokedScript, env);
   throw new Error(USAGE);
 }
 

@@ -2,9 +2,9 @@
 // run: the ready backlog entries whose fix sits in the files its block changes.
 //
 // Why this is a separate file from plan-edit.mjs. The run-time permission rule allowlists every subcommand of
-// the file it names, and plan-edit.mjs writes plan files, so an agent is handed this file, which holds no write
-// verb. It imports the backlog rules from plan-edit.mjs, so it never lists an entry `args --backlog` would not
-// build.
+// the tool it names, by its path or by its bin/ launcher, and plan-edit.mjs writes plan files, so an agent is
+// handed this file, which holds no write verb. It imports the backlog rules from plan-edit.mjs, so it never
+// lists an entry `args --backlog` would not build.
 //
 //   node tools/plan-pull.mjs pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]
 //

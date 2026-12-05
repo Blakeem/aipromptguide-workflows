@@ -10,9 +10,9 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
+import { delimiter, dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
 import { RUN_KEYS, parseBlocks, resolveRoadmap, validate, run as planBlock } from '../tools/plan-block.mjs';
 import { PLACEHOLDER, STRENGTH, run } from '../tools/plan-edit.mjs';
 
@@ -555,7 +555,7 @@ section('args prints blockTool, the plan-block.mjs beside the plan-edit.mjs that
   const real = join(dir, 'real');
   const link = join(dir, 'link');
   mkdirSync(join(real, 'tools'), { recursive: true });
-  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'launch.mjs', 'plugin-access.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(real, 'tools', name));
+  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'launch.mjs', 'plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(real, 'tools', name));
   const cliArgs = (script) => {
     try {
       const out = execFileSync(process.execPath, [script, 'args', plan], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, CLAUDE_CONFIG_DIR: config } });
@@ -593,6 +593,43 @@ section('args prints blockTool, the plan-block.mjs beside the plan-edit.mjs that
   }
 }
 
+section('args prints toolForm after blockTool: command when the path runs this plugin\'s launchers, else path');
+{
+  const plan = fixture();
+  const config = configWith([]);
+  const clean = pathWithoutLaunchers();
+  const withBin = [join(REPO_ROOT, 'bin'), clean].join(delimiter);
+  const viaRun = (pathText, ...flags) => {
+    const saved = process.env.CLAUDE_CONFIG_DIR;
+    process.env.CLAUDE_CONFIG_DIR = config;
+    try {
+      return run(['args', plan, ...flags], () => {}, join(REPO_ROOT, 'tools', 'plan-edit.mjs'), { ...process.env, PATH: pathText });
+    } catch (e) { return `threw: ${e.message}`; } finally {
+      if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+      else process.env.CLAUDE_CONFIG_DIR = saved;
+    }
+  };
+  const viaCli = (pathText) => {
+    try {
+      return execFileSync(process.execPath, [join(REPO_ROOT, 'tools', 'plan-edit.mjs'), 'args', plan],
+        { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, CLAUDE_CONFIG_DIR: config, PATH: pathText } });
+    } catch (e) { return `exit ${e.status}: ${e.stderr}`; }
+  };
+  const parsed = (out) => {
+    try {
+      return JSON.parse(out);
+    } catch { return { toolForm: out }; }
+  };
+  const formOf = (out) => parsed(out).toolForm;
+  eq(formOf(viaRun(withBin)), 'command', 'run with this plugin\'s bin/ first on the path prints command');
+  eq(formOf(viaRun(clean)), 'path', 'run with no launcher on the path prints path');
+  eq(formOf(viaCli(withBin)), 'command', 'the CLI with this plugin\'s bin/ first on the path prints command');
+  eq(formOf(viaCli(clean)), 'path', 'the CLI with no launcher on the path prints path');
+  const keys = Object.keys(parsed(viaRun(clean)));
+  eq(keys.indexOf('toolForm'), keys.indexOf('blockTool') + 1, `toolForm follows blockTool: ${keys.join(', ')}`);
+  eq(viaRun(withBin, '--fold-only'), '', '--fold-only still prints nothing');
+}
+
 section('an orphaned plugin copy refuses every verb before it runs, and an import runs no check');
 // The marker sits above the tools folder, so the copy holds the .orphaned_at file beside tools/.
 {
@@ -601,7 +638,7 @@ section('an orphaned plugin copy refuses every verb before it runs, and an impor
   const before = read(plan);
   const dir = tmpDir();
   mkdirSync(join(dir, 'tools'), { recursive: true });
-  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'launch.mjs', 'plugin-access.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(dir, 'tools', name));
+  for (const name of ['plan-edit.mjs', 'plan-block.mjs', 'launch.mjs', 'plugin-access.mjs', 'trash.mjs']) copyFileSync(join(REPO_ROOT, 'tools', name), join(dir, 'tools', name));
   const script = join(dir, 'tools', 'plan-edit.mjs');
   const at = (...argv) => {
     try {
