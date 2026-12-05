@@ -62,6 +62,11 @@ const BLOCK_TOOL = 'E:/r/tools/plan-block.mjs';
 const ENTRY_TOOL = 'E:/r/tools/plan-entry.mjs';
 // The risk file checker beside blockTool, which holds the risk file format and reruns each sweep search.
 const RISK_TOOL = 'E:/r/tools/risk-check.mjs';
+// A run whose toolForm is command calls each agent tool beside BLOCK_TOOL by its launcher in bin/, so a fixture that pins
+// the path form maps to the command form here, and a prompt of such a run holds no path-form call of an agent tool.
+const COMMAND_FORM = { toolForm: 'command' };
+const asCommand = (text) => text.replace(/node 'E:\/r\/tools\/(plan-block|plan-entry|risk-check|plan-pull)\.mjs'/g, 'aipg-$1');
+const AGENT_PATH_CALL = /node '[^']*\/(?:plan-block|plan-entry|risk-check|plan-pull)\.mjs'/;
 // The dedup every backlog writer runs before an append. The tool's output holds the rule, so no prompt copies it.
 const LIST = `Before you append, run \`node '${ENTRY_TOOL}' list --dir '${BACKLOG}' --path '<the path the new entry names>'\` and do what it prints.`;
 const ENTRY_NEW = (file, block, runId = 't') => `node '${ENTRY_TOOL}' new --file '${file}' --block '${block}' --run '${runId}'`;
@@ -464,11 +469,18 @@ section('acceptance audits the risk file of each round since the block\'s last b
   ok(!d1.includes('The tool finds no other changed name') && !d1.includes("may take the tool's `word:` form"),
     'CLASSIFY leaves out what the risk tool prints and the forms its format holds');
   // The risk tool holds the risk file format and reruns each search, so neither prompt restates the format or reruns a search by hand.
-  ok(d1.includes(`Then run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r1.md' --repo 'E:/repo' --snapshot <that tree id> --base <the tree id STEP 0 printed>\`. This risk tool holds the file's format.`)
+  const CLASSIFY_RUN = `Then run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r1.md' --repo 'E:/repo' --snapshot <that tree id> --base <the tree id STEP 0 printed>\`. This risk tool holds the file's format.`;
+  const SWEEP_RUN = `SWEEP CHECK. When E:/r/runs/t/launch-2/risk-block-a-r3.md, the file of the latest round named above, exists, run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r3.md' --repo 'E:/repo' --snapshot ${roundTree(3)} --base ${roundTree(2)}\`.`;
+  ok(d1.includes(CLASSIFY_RUN)
     && d1.includes('Then run the command again until it prints ok.')
     && d1.includes("Return review_needed=false only when the command's last line reads `low risk: yes`, and true otherwise."),
   'CLASSIFY runs the risk tool on its own file until it prints ok, and returns review_needed from its last line');
-  ok(a3.includes(`SWEEP CHECK. When E:/r/runs/t/launch-2/risk-block-a-r3.md, the file of the latest round named above, exists, run \`node '${RISK_TOOL}' 'E:/r/runs/t/launch-2/risk-block-a-r3.md' --repo 'E:/repo' --snapshot ${roundTree(3)} --base ${roundTree(2)}\`.`)
+  const commandRun = await run({ develop: lowRisk, quality: CLEAN, acceptance: (label) => (/r[12]$/.test(label) ? ACC_FAIL : ACC_PASS) }, { ...ONE_BLOCK, ...COMMAND_FORM });
+  const commandD1 = flat(commandRun.prompt('develop block-a r1'));
+  const commandA3 = flat(commandRun.prompt('acceptance block-a r3'));
+  ok(commandD1.includes(asCommand(CLASSIFY_RUN)) && commandA3.includes(asCommand(SWEEP_RUN)) && !AGENT_PATH_CALL.test(commandD1) && !AGENT_PATH_CALL.test(commandA3),
+    'toolForm command: CLASSIFY and the sweep check run the risk tool by its launcher, and neither prompt holds a path-form call of an agent tool');
+  ok(a3.includes(SWEEP_RUN)
     && a3.includes('Each line it prints that starts `error:` is a gap.')
     && a3.includes("Each line it prints that starts `error:` is a gap. The sweep's goal is that no line outside that round's hunks still says something the round made false. Each name, value, message, rule phrase or field that round's hunks change needs a line there when a line outside the round's hunks holds it, so a name the round only adds needs none. An `uncovered:` line")
     && !a3.includes('The risk tool prints an `uncovered:` line')
@@ -986,6 +998,12 @@ section('a developer records each real defect its zone routing leaves unchanged 
     ok(recorded.out.nextStep.includes(`This run added 2 entries to the project's backlog folder ${BACKLOG}/, in: ${FEATURE_FILE}. Report each added entry's severity`),
       `${policy} feature: the nextStep names the folder and the file, with the report instruction`);
   }
+
+  const commandDev = flat((await run(GREEN_RUN, { ...ONE_BLOCK, ...COMMAND_FORM })).prompt('develop block-a'));
+  ok(commandDev.includes(asCommand(LIST)) && commandDev.includes(asCommand(ENTRY_RULE(backlogFile('block-a'), 'block-a', 'defect')))
+    && commandDev.includes(asCommand(CLOSE('FOCUSED', 'block-a'))) && commandDev.includes(asCommand(RETIRE('block-a'))),
+  'toolForm command: the developer lists, writes, checks and closes backlog entries through the entry tool\'s launcher');
+  ok(!AGENT_PATH_CALL.test(commandDev), 'toolForm command: the developer prompt holds no path-form call of an agent tool');
 
   const pass = await run({
     develop: { ...passDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-3', status: 'FIXED' }]), backlog_entries: 1, backlog_blocks: ['fix-a'] },
@@ -2597,6 +2615,32 @@ section('args.blockTool points the block command at an installed plugin\'s own t
   }
 }
 
+section('args.toolForm picks the form of each agent tool call, an operator tool call keeps its path, and any other value throws');
+// A run whose agents find the plugin's bin/ launchers on their path calls an agent tool by its command, whose allow
+// rule names no folder. The operator runs plan-edit.mjs and project-settings.mjs, which ship no launcher.
+{
+  const texts = (r) => JSON.stringify({ prompts: r.calls.map((c) => [c.label, c.prompt]), out: r.out, logs: r.logs });
+  for (const [respond, what] of [[GREEN_RUN, 'a run that lands'], [{ develop: { ...DEV_OK, plan_obtained: false }, park: PARK_OK }, 'a plan-unreadable halt']]) {
+    const plain = texts(await run(respond, ONE_BLOCK));
+    ok(texts(await run(respond, { ...ONE_BLOCK, toolForm: 'path' })) === plain, `toolForm path renders ${what} as a run without the arg`);
+  }
+  const command = await run({ ...GREEN_RUN, quality: null, park: PARK_OK }, { ...ONE_BLOCK, ...COMMAND_FORM });
+  ok(String(command.out.nextStep ?? '').includes(`Then derive the next launch's args with \`node 'E:/r/tools/plan-edit.mjs' args <planPath>\``)
+    && String(command.out.nextStep ?? '').includes("That pre-launch command is node 'E:/r/tools/plan-edit.mjs' args with --reserve"),
+  'toolForm command: nextStep keeps the path form of both plan-edit.mjs calls');
+  ok(!/plan-block|bus\.md/.test(command.prompt('quality block-a')), 'toolForm command: the blind reviewer still gets no route to any plan');
+  const backlogMsg = await throwsWith(ENGINE, { args: { ...baseArgs, ...COMMAND_FORM, backlogDir: 'backlog' } });
+  ok(backlogMsg.includes("`node 'E:/r/tools/project-settings.mjs' backlog --root 'E:/r'"), `toolForm command: the backlogDir throw keeps the path form: ${backlogMsg.slice(0, 90)}`);
+  const launchMsg = await throwsWith(ENGINE, { args: { ...baseArgs, ...COMMAND_FORM, launchDir: undefined } });
+  ok(launchMsg.includes("run `node 'E:/r/tools/plan-edit.mjs' args <planPath> --reserve"), `toolForm command: the launchDir throw keeps the path form: ${launchMsg.slice(0, 90)}`);
+  for (const value of ['bare', '', 'COMMAND', 7]) {
+    const { terminal, calls } = await runTrace(ENGINE, { args: { ...baseArgs, toolForm: value } });
+    ok(terminal.kind === 'throw' && calls.length === 0
+      && terminal.message.startsWith(`Invalid args.toolForm: it must be one of path, command; got ${JSON.stringify(value)}. Pass the toolForm that \`node <plan-edit.mjs> args\` prints`),
+    `toolForm ${JSON.stringify(value)} throws before any agent, naming both values and the command that prints the arg: ${terminal.message.slice(0, 90)}`);
+  }
+}
+
 section('a row carrying planContext throws, naming the row, since every agent gets the block command');
 {
   const msg = await throwsWith(ENGINE, { args: { ...baseArgs, plans: [{ ...BLOCKS[0], planContext: 'full' }, BLOCKS[1]] } });
@@ -3686,6 +3730,12 @@ section('a run names its plan files to its developer and acceptance, and only a 
     ok(text.includes(`This block's plan file is at ${BUS} if you need its other blocks for context, and this run's other plan files are 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}; your block is ONLY "block-a"`),
       `a row beside a pass whose members name two plan files: the ${label} prompt names both of them`);
     eq(count(text, LISTED), 1, `and names them once in the ${label} prompt`);
+  }
+  const severalCommand = await run({ ...GREEN_RUN, develop: (label) => (label.startsWith('develop fix') ? PASS_FIX.develop : DEV_OK), acceptance: (label) => (label.startsWith('acceptance fix') ? FIX_PASS : ACC_PASS) },
+    { ...baseArgs, ...COMMAND_FORM, plans: [BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase() }, PASS] });
+  for (const label of ['develop block-a', 'acceptance block-a']) {
+    const text = flat(severalCommand.prompt(label));
+    ok(text.includes(asCommand(LISTED)) && !AGENT_PATH_CALL.test(text), `toolForm command: the ${label} prompt lists the other plan files' blocks through the plan-block launcher`);
   }
   for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
     ok(flat(several.prompt(label)).includes(`This run's plan files are '${BUS}', 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}.`),
@@ -5201,8 +5251,16 @@ section('a plan-unreadable halt names the bare plan command, and its park record
   const acc = await run({ ...GREEN_RUN, acceptance: { ...ACC_FAIL, plan_obtained: false }, park: PARK_OK }, ONE_BLOCK);
   ok(String(acc.out.haltReason ?? '').includes(`Its plan command was ${COMMAND}. Run it yourself. A non-zero exit names the cause.`),
     'so does the acceptance halt');
-  ok(flat(dev.prompt('park:block-a')).includes(`its **What:** holds <the line "Halted: an agent could not obtain its plan.", then the cause: run ${COMMAND} yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim:`),
+  const PARK_CAUSE = `its **What:** holds <the line "Halted: an agent could not obtain its plan.", then the cause: run ${COMMAND} yourself, and for each command write the line "Cause: <the command> exited <its exit code>: <the first line of its error output>", or "Cause: <the command> exited 0, so it reads the plan now" when it exits 0, then this halt reason, copied verbatim:`;
+  ok(flat(dev.prompt('park:block-a')).includes(PARK_CAUSE),
     'the park runs the command and writes its exit code and first error line under the Halted line');
+  const devCommand = await run({ develop: { ...DEV_OK, plan_obtained: false }, park: PARK_OK }, { ...ONE_BLOCK, ...COMMAND_FORM });
+  const accCommand = await run({ ...GREEN_RUN, acceptance: { ...ACC_FAIL, plan_obtained: false }, park: PARK_OK }, { ...ONE_BLOCK, ...COMMAND_FORM });
+  const commandPark = flat(devCommand.prompt('park:block-a'));
+  ok([devCommand, accCommand].every((r) => String(r.out.haltReason ?? '').includes(`Its plan command was ${asCommand(COMMAND)}. Run it yourself. A non-zero exit names the cause`)),
+    'toolForm command: both halts name the plan-block launcher');
+  ok(commandPark.includes(asCommand(PARK_CAUSE)) && !AGENT_PATH_CALL.test(commandPark),
+    'toolForm command: the park runs the launcher, so its cause line holds the command as the run rendered it, and the park holds no path-form call of an agent tool');
   const dead = await run({ ...GREEN_RUN, quality: null, park: PARK_OK }, ONE_BLOCK);
   const deadPark = flat(dead.prompt('park:block-a'));
   ok(deadPark.includes('its **What:** holds <the line "Halted: an agent returned nothing') && !deadPark.includes('"Cause: '),
@@ -5284,6 +5342,9 @@ section('the proactive round-1 developer of every mode runs the pull step, and t
     ok(r.calls.find((c) => c.label === `acceptance ${id} r1`).opts.schema.required.includes('pulled_checks'), `proactive ${mode}: acceptance checks each pulled entry`);
   }
   ok(flat(proFix.prompt('develop fix-a r1')).includes('Once you have read your block and restored any unfinished branch, and before you build'), 'a fix block pulls after its restore');
+  const proCommand = flat((await run(GREEN_RUN, { ...PRO_ONE_BLOCK, ...COMMAND_FORM })).prompt('develop block-a r1'));
+  ok(proCommand.includes(asCommand(PULL_COMMAND)) && !AGENT_PATH_CALL.test(proCommand),
+    'toolForm command: the pull step runs the plan-pull launcher, and the prompt holds no path-form call of an agent tool');
   for (const [mode, r, id] of [['feature', bus, 'block-a'], ['section', bus, 'block-b'], ['fix', fixBus, 'fix-a']]) {
     const dev = r.prompt(`develop ${id} r1`);
     ok(dev !== '' && !dev.includes('plan-pull.mjs') && !dev.includes('PULLED') && !dev.includes('pulled_results'), `focused ${mode}: no pull step and no pulled report`);

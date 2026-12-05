@@ -32,13 +32,14 @@ flowchart TD
   x10[/"throw: Invalid args.conventionFiles"/]
   x11[/"throw: Missing args.launchDir"/]
   x12[/"throw: Invalid args.launchDir"/]
-  x13[/"throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }"/]
-  x14[/"throw: args.planPath is required"/]
-  x15[/"throw: args.target.repo is required"/]
-  x16[/"throw: Invalid severity floor"/]
-  x17[/"throw: Missing args.blockTool"/]
-  x18[/"throw: args.notes.dir is inside the target repo"/]
-  x19[/"throw: Plan critic returned nothing in round ..."/]
+  x13[/"throw: Invalid args.toolForm"/]
+  x14[/"throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }"/]
+  x15[/"throw: args.planPath is required"/]
+  x16[/"throw: args.target.repo is required"/]
+  x17[/"throw: Invalid severity floor"/]
+  x18[/"throw: Missing args.blockTool"/]
+  x19[/"throw: args.notes.dir is inside the target repo"/]
+  x20[/"throw: Plan critic returned nothing in round ..."/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -58,13 +59,14 @@ flowchart TD
   S0 --> x16
   S0 --> x17
   S0 --> x18
+  S0 --> x19
   a1 --> a2
   a1 --> t1
   a1 --> t2
   a1 --> t4
   a1 --> t5
   a1 --> t9
-  a1 --> x19
+  a1 --> x20
   a2 -.->|"a fold, then a clean round · the confirm round finds gaps (×4)"| a1
   a2 --> t2
   a2 --> t3
@@ -105,14 +107,15 @@ flowchart TD
 | throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 132) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 143) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 159) |
-| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 484) |
-| throw: args.planPath is required | args.planPath is missing | throw (line 493) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 499) |
-| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 521) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 554) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 575) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 653) |
+| throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 174) |
+| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 503) |
+| throw: args.planPath is required | args.planPath is missing | throw (line 512) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 518) |
+| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 540) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 574) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 596) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 675) |
 
 ## Coverage
 
-32 scenarios · 2/2 roles · 19/19 throw sites · 9/9 halt statuses · 28 terminal states.
+33 scenarios · 2/2 roles · 20/20 throw sites · 9/9 halt statuses · 29 terminal states.

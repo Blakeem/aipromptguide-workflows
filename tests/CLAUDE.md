@@ -240,7 +240,9 @@ against (halt); an unreachable feature does not (flag).
   `develop.test.mjs` fails when develop's `WRITER_TITLE` or its own copy differs from
   `tools/plan-edit.mjs`'s, so change all three together. `plan-entry.test.mjs` fails when the hold
   line of `tools/plan-entry.mjs` no longer matches `PARKED_WITH` of `tools/plan-edit.mjs`, so change
-  both together. `launch-dir-copies.test.mjs`
+  both together. `launchers.test.mjs` fails when a launcher command that `workflows/shared/tool-form.mjs`
+  builds differs from `LAUNCHERS` of `tools/plugin-access.mjs` or from a file name in `bin/`, so change
+  all three together. `launch-dir-copies.test.mjs`
   fails when an engine's `launchDirOf` differs from refine's, which is the text of
   `workflows/shared/launch-dir.mjs` in refine's built script, so no entry holds a check of its own.
   `build-check.test.mjs` fails when a built script differs from its source, so build after each source

@@ -75,6 +75,8 @@ export default {
     { name: 'launch folder outside the stateDir', when: 'args.launchDir is not a launch-<n> folder directly inside the stateDir', args: { ...base, launchDir: 'E:/flow/runs/flow/launch-1' } },
     // The editor re-validates the plan through the plan-block tool, and an installed plugin keeps it apart from root.
     { name: 'no block tool', when: 'blockTool is missing or blank', args: { ...base, blockTool: '' } },
+    // A coerced form would hand the editor a tool call its shell cannot run or its allow rules do not cover.
+    { name: 'unknown tool form', when: 'toolForm is outside path | command', args: { ...base, toolForm: 'bare' } },
     { name: 'notes folder inside the repo', when: 'notes.dir lies inside target.repo', args: { ...base, notes: { dir: 'E:/repo/notes', survey: 'E:/aipg/tools/EXIT-SURVEY.md' } } },
 
     // ---- the terminal states, one scenario per distinct fact -------------------------------------

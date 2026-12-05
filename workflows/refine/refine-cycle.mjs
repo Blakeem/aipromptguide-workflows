@@ -161,6 +161,24 @@ const launchDirOf = (value, stateDir) => {
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/tool-form.mjs
+const __dwfb_shared_tool_form_mjs_9a44726a = Object.freeze(Object.defineProperty((() => {
+const TOOL_FORMS = ['path', 'command'];
+// The launcher of an agent tool in the plugin's bin/ folder, as LAUNCHERS of tools/plugin-access.mjs names it.
+const launcherOf = (file) => `aipg-${file.replace(/\.mjs$/, '')}`;
+// `argsCommand` names the operator command that prints the arg. Static lead clause: gen-flows labels the throw
+// node from it.
+const toolFormOf = (value, argsCommand) => {
+  const form = value ?? 'path';
+  if (!TOOL_FORMS.includes(form)) {
+    throw new Error(`Invalid args.toolForm: it must be one of ${TOOL_FORMS.join(', ')}; got ${JSON.stringify(value)}. Pass the toolForm that ${argsCommand} prints, or omit it for path. It is not coerced, since it decides how every agent calls the plugin's tools.`);
+  }
+  return form;
+};
+// The call of the tool `file` at `toolPath`, before its arguments. A command form call names no folder, so its
+// allow rule holds across plugin updates.
+const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node '${toolPath}'`);
+return { __proto__: null, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -452,8 +470,9 @@ Do NOT modify the target repo. Do NOT stage or commit anything.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema.`;
 return { __proto__: null, EDITOR_SCHEMA, editorPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
 
+;
 ;
 ;
 ;
@@ -549,13 +568,15 @@ const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch beside each round in NEEDS-USER.md
 // An INSTALLED plugin keeps run-state (ROOT) in its data dir and tools/ in its versioned cache, so no path
-// derived from ROOT names the tool. The editor re-validates through it, and the parse-halt log line and nextStep name it.
+// derived from ROOT names the tool. The editor re-validates through it, and the parse-halt log line and nextStep name
+// its call in the form args.toolForm picks.
 if (typeof A.blockTool !== 'string' || !A.blockTool.trim()) {
   throw new Error(`Missing args.blockTool: pass the path of the plan-block.mjs that the check \`node <plan-block.mjs> <planPath> --list\` runs before the pre-launch command (refine guide §0 step 5). Got ${JSON.stringify(A.blockTool)}.`);
 }
 const BLOCK_TOOL  = abs(A.blockTool);
 // launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
 const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
+const TOOL_FORM   = toolFormOf(A.toolForm, '`node <launch.mjs> tools`');
 
 const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
 const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps and left-out parts, one line each, kept across launches
@@ -588,8 +609,9 @@ ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
 // A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
-const LIST_CMD = `node '${BLOCK_TOOL}' '${PLAN_PATH}' --list`;
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
+const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} '${PLAN_PATH}' --list`;
+// Only the operator runs launch.mjs, and the plugin ships no launcher for it.
+const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
 const REPLAY = formatReplayStep(LIST_CMD);
 // A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's

@@ -2,7 +2,7 @@
 // A process that PowerShell starts finds no sh on its path, and bash there names WSL, so the test never runs bash.
 // Git for Windows' usr/bin/sh.exe fails the launcher from such a process, and its bin/sh.exe runs it.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
@@ -61,4 +61,17 @@ try {
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });
+}
+
+section('the engines name each agent tool by the command LAUNCHERS lists and bin/ holds');
+// The develop and refine engines build a command-form call through workflows/shared/tool-form.mjs.
+{
+  const forms = await import('../workflows/shared/tool-form.mjs').catch(() => ({}));
+  const call = forms.toolCall ?? (() => '');
+  const launchers = access.LAUNCHERS ?? [];
+  const named = launchers.map(({ tool }) => call('command', tool, `E:/x/tools/${tool}`));
+  eq(named.length, 4, 'four agent tools');
+  eq(JSON.stringify(named), JSON.stringify(launchers.map(({ command }) => command)), 'the command form of each agent tool is its LAUNCHERS command');
+  eq(JSON.stringify([...named].sort()), JSON.stringify(readdirSync(join(REPO_ROOT, 'bin')).sort()), 'and the name of its file in bin/');
+  eq(call('path', 'plan-block.mjs', 'E:/x/tools/plan-block.mjs'), "node 'E:/x/tools/plan-block.mjs'", 'the path form runs the tool at its path through node');
 }

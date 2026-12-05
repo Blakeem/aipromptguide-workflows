@@ -1210,7 +1210,11 @@ dwfb builds into `develop-cycle.mjs`).
   is not an array of non-empty strings **throws**) · `reference` · `gates.testSetup` ·
   `target.lang`/`framework` · `maxRounds` (1–50, default 5, **throws** on garbage) · `changePolicy`
   (`focused|proactive`, default `focused`, any other value **throws**. §4 defines it and says how to
-  choose it)
+  choose it) · `toolForm` (`path|command`, default `path`, the value `plan-edit.mjs args` prints, any
+  other value **throws** naming that command. `command` renders each call of `plan-block.mjs`,
+  `plan-entry.mjs`, `risk-check.mjs` and `plan-pull.mjs`, in the prompts and the halt reasons, as its
+  `bin/` launcher, such as `aipg-plan-block`, and `path` as `node '<the tool's path>'`. A call of
+  `plan-edit.mjs` or `project-settings.mjs` keeps the path form)
   · `commit` (`true | false`, default `false`, any other value **throws** naming the arg and the
   value. `false` stages each accepted block, and `true` commits it, §6 "Commit mode". In commit mode
   a row's `title`, which `plan-edit.mjs args` prints, is the commit's entire message, a title that

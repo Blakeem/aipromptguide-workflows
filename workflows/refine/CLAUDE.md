@@ -182,8 +182,8 @@ own single refine run. One develop launch takes both files when their file keys 
   agent would be byte-identical to convergence.
 - **Editor** (opus) — runs only on a round with countable gaps and no questions, and never on the
   confirm round, a launch's last. Checks each gap against the plan and the repo first, as §1 says.
-  Folds, declines to the ledger, then re-runs `node '<blockTool>' '<planPath>' --list` and attests
-  `plan_parses`.
+  Folds, declines to the ledger, then re-runs `node '<blockTool>' '<planPath>' --list`, or
+  `aipg-plan-block '<planPath>' --list` when `toolForm` is `command`, and attests `plan_parses`.
   Halts: dead editor (`agent-dead` — the critique file survives, but the plan may be partly edited),
   folded gaps with `wrote_file` false (`fold-unattested`), `plan_parses` false (`plan-broken`),
   `needs_user` true (`dismissal-contested`, since it escalated a contested dismissal to
@@ -216,9 +216,9 @@ dwfb builds into `refine-cycle.mjs`).
 - **Required:** `runId` · `root` · `planPath` (absolute; no inline plan, no default — an omitted
   path would critique nothing and report a clean plan) · `target.repo` (**throws** if missing — the
   critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that the check
-  `node <plan-block.mjs> <planPath> --list` runs. The editor re-validates through it, and the
-  `plan-broken` log line and `nextStep` name it. **Throws** when missing or blank, and the message names
-  that check. Pre-allowlist
+  `node <plan-block.mjs> <planPath> --list` runs. In the path form of `toolForm` the editor re-validates
+  through it, and the `plan-broken` log line and `nextStep` name it. **Throws** when missing or blank, and
+  the message names that check. Pre-allowlist
   `Bash(node '<blockTool>':*)`) · `launchDir` (the absolute path of the `launch-<n>` folder that the
   pre-launch command `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints, newly reserved for
   every launch but a replay, which passes the replayed launch's own (§4). **Throws** when missing, and
@@ -237,7 +237,11 @@ dwfb builds into `refine-cycle.mjs`).
   outside the role keys, and a value outside its set. Choose each role's model by the task and the
   change's risk, as the develop guide §3 says. `agentTypes` maps the same role keys to a custom subagent that
   must exist in your registry, and **throws** at launch on a value that is not an object, a key outside the
-  role keys and a blank name. One launch log line names each role's model and effort) · `stateDir`.
+  role keys and a blank name. One launch log line names each role's model and effort) · `stateDir` ·
+  `toolForm` (`path|command`, default `path`, the value `node <launch.mjs> tools` prints, any other value
+  **throws** naming that command. `command` renders the `plan-block.mjs` call of the editor prompt,
+  `nextStep` and the log line as its `bin/` launcher `aipg-plan-block`, and `path` as
+  `node '<blockTool>'`. The `launch.mjs` call keeps the path form).
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

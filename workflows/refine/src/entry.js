@@ -14,6 +14,7 @@ import { norm, absUnder, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { toolFormOf, toolCall } from '../../shared/tool-form.mjs';
 import { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
@@ -103,13 +104,15 @@ const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch beside each round in NEEDS-USER.md
 // An INSTALLED plugin keeps run-state (ROOT) in its data dir and tools/ in its versioned cache, so no path
-// derived from ROOT names the tool. The editor re-validates through it, and the parse-halt log line and nextStep name it.
+// derived from ROOT names the tool. The editor re-validates through it, and the parse-halt log line and nextStep name
+// its call in the form args.toolForm picks.
 if (typeof A.blockTool !== 'string' || !A.blockTool.trim()) {
   throw new Error(`Missing args.blockTool: pass the path of the plan-block.mjs that the check \`node <plan-block.mjs> <planPath> --list\` runs before the pre-launch command (refine guide §0 step 5). Got ${JSON.stringify(A.blockTool)}.`);
 }
 const BLOCK_TOOL  = abs(A.blockTool);
 // launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
 const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
+const TOOL_FORM   = toolFormOf(A.toolForm, '`node <launch.mjs> tools`');
 
 const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
 const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps and left-out parts, one line each, kept across launches
@@ -142,8 +145,9 @@ ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
 // A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
-const LIST_CMD = `node '${BLOCK_TOOL}' '${PLAN_PATH}' --list`;
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`node '${LAUNCH_TOOL}' reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
+const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} '${PLAN_PATH}' --list`;
+// Only the operator runs launch.mjs, and the plugin ships no launcher for it.
+const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
 const REPLAY = formatReplayStep(LIST_CMD);
 // A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
