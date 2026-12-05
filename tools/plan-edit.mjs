@@ -403,6 +403,11 @@ export function readRunRecord(path) {
   } catch (err) {
     throw new Error(`cannot read run record ${path}: ${err.message}`);
   }
+  return runRecordOf(data, path);
+}
+
+/** What readRunRecord gives for the parsed record `data`, with `path` naming where it was read from. */
+export function runRecordOf(data, path) {
   if (typeof data?.workflowName !== 'string') throw new Error(`${path} has no workflowName — ${FORMAT_CHANGED}`);
   if (data.workflowName !== 'develop-cycle') return null;
   const faults = envelopeFaults(data);
@@ -449,7 +454,7 @@ export function readRunRecord(path) {
  * Whether the text of an unread status item, which may be cut short, names *planPath*: a whole `planPath` value that
  * resolves to the same file, or the path's text in any slash direction or case, as the log escapes it.
  */
-function namesPlan(text, planPath) {
+export function namesPlan(text, planPath) {
   const key = fileKey(planPath);
   const resolved = [...text.matchAll(/"planPath":("(?:[^"\\]|\\.)*")/g)].some((m) => {
     try {
@@ -522,7 +527,7 @@ function withSyncedSet(plan, iso) {
 }
 
 /** One plan with every run record newer than its `synced:` key applied, oldest first. */
-function foldRecords(plan, records, note) {
+export function foldRecords(plan, records, note) {
   const marker = Date.parse(parseFileKeys(plan.text).values.synced ?? '') || 0;
   const key = fileKey(plan.path);
   const [lost] = records

@@ -1,7 +1,7 @@
 // tools/store-admin.mjs: the operator's command for the care of the state store <root>/aipg-store.db. It creates the
 // store, checks it, backs it up, restores a backup, dumps the store to JSON Lines and loads a dump into a new store,
 // applies the migrations the store lacks, ingests the runtime runs of its root that store-runtime.mjs reads, and runs
-// the import of store-import.mjs.
+// the import of store-import.mjs and the fold of store-fold.mjs.
 //
 //   node tools/store-admin.mjs <verb> ... --root <root>     the verbs and exit codes are in USAGE below
 //   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore } from './store-admin.mjs'
@@ -34,8 +34,9 @@ import {
 } from './store-runtime.mjs';
 import { PLANS_ON_STORE_KEY, canonicalPath, readMarker, samePath } from './store-mode.mjs';
 import { foldsCase, trash } from './trash.mjs';
-// store-import.mjs imports this module back, so no top-level line here reads its bindings apart from the entry call,
-// which runs only after store-import.mjs has loaded.
+// store-import.mjs and store-fold.mjs import this module back, so no top-level line here reads their bindings apart
+// from the entry call, which runs only after both have loaded.
+import { clearHolds, foldRoot } from './store-fold.mjs';
 import { importStore, importReport, REPORT_RULES } from './store-import.mjs';
 
 export const STORE_FILE = 'aipg-store.db';
@@ -49,8 +50,8 @@ const BACKUP_NAME_RE = /^aipg-store-(daily|manual|migrate)-(\d{4})(\d{2})(\d{2})
 // Dump writes and load reads a table file in chunks of about this many characters or bytes, so a table is never one
 // string, which Node caps at about 512 MiB.
 const TABLE_CHUNK_SIZE = 1 << 20;
-const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0 });
-const RUNTIME_VERBS = Object.freeze(['ingest', 'import']);
+const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0, fold: 0 });
+const RUNTIME_VERBS = Object.freeze(['ingest', 'import', 'fold']);
 
 export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
@@ -80,9 +81,11 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         the name of the run's state folder, a text of repos matches the repo path, a
                                         text of plans matches a plan name, which import reads and ingest does not,
                                         and a text that ends in * matches as a prefix. A run the store holds keeps
-                                        its project. Print one line per run of <root> that has a fault or whose
-                                        project no rule resolves, and the count of each state of a run. A record
-                                        that cannot be read or parsed counts as no root named
+                                        its project. A run whose record has a fault is not written, and a run with
+                                        a fault in a transcript, the journal or a meta file is written with its
+                                        fault and without its calls. Print one line per run of <root> that has a
+                                        fault or whose project no rule resolves, and the count of each state of a
+                                        run. A record that cannot be read or parsed counts as no root named
   import --root <root> [--config-dir <dir>] [--map <file>]
                                         fill a store that holds no plan, no run and no import_source row: first
                                         each plan file under <root>/plans/ outside a scratch folder, with the kept
@@ -103,6 +106,25 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         and left out for a pair rule, then per pair trigger, cross-column or
                                         cross-table rule and unchecked link of the schema the rows of the store
                                         that break it
+  fold --root <root> [--config-dir <dir>] [--map <file>]
+                                        on a root whose marker matches this tool's schema, run ingest, then apply
+                                        the status edits of each ended run the store has not folded to the plans
+                                        in the store, in the order the runs ended, and write the statuses of each
+                                        store plan into its file when the file holds the text the store last read
+                                        or wrote. The fold applies no edit of a record that ingest prints with a
+                                        fault of the record file itself. Print the lines of ingest that start with
+                                        a runtime id, then one line per edit that the fold leaves out or that
+                                        replaces a status set by hand, per hold or held earlier run, and per run
+                                        whose record it cannot read, each starting with the runtime id of its
+                                        run, then one line per plan whose statuses the fold changed and whose file
+                                        keeps its old status lines, and one line when a busy store stops the
+                                        write-back
+  fold --root <root> --clear <wf id> <plan path>
+                                        clear the open hold of the run <wf id> on that plan path, which a fold
+                                        sets on a plan that a status line of the run names and that it cannot
+                                        read, and on a plan file the store lacks that does not parse or is no
+                                        UTF-8 text. Set those statuses by hand first, apart from each block that
+                                        a line of fold says a later run set
   --help                                print this text
 An operator runs store-admin, and no agent does.
 Every verb but migrate and restore refuses a store whose applied migrations differ from this tool's own. migrate
@@ -1150,21 +1172,25 @@ const earliest = (a, b) => (a === null ? b : b === null ? a : Math.min(a, b));
 
 /**
  * Writes one runtime run inside the transaction that read `existing`, its workflow_run row or undefined, and returns
- * its state of INGEST_STATES. `job` is null for a run with a fault, whose `fault` line goes on its row when it has one.
- * A row whose ingest_fault is set is updated even with an unchanged record hash, since the fault may lie in a
- * transcript, the journal or a meta file, which the record hash does not cover. A row whose ingest_version is not
- * INGEST_VERSION is updated too, since that version derived other values from the same files. A job with no project
- * is `no project` only when the store holds neither its workflow run nor its run.
+ * its state of INGEST_STATES. `fault` is the run's fault line or null, and `job` is null for a run whose record has a
+ * fault of its own, whose fault line goes only on the row the store holds, when it holds one. A run with a fault only
+ * in a transcript, the journal or a meta file writes its row, with the fault, and no call, execution, round, unit or
+ * unit value. A row whose ingest_fault differs is updated even with an unchanged record hash, since the record hash
+ * does not cover those files. A row whose ingest_version is not INGEST_VERSION is updated too, since that version
+ * derived other values from the same files. A changed record hash clears folded_at, so the fold reads the new record.
+ * A job with no project is `no project` only when the store holds neither its workflow run nor its run.
  */
 function writeRun(db, existing, { wfId, fault, job }, now) {
-  if (fault !== null) {
+  const doneState = fault === null ? INGEST_STATES.unchanged : INGEST_STATES.faultRecorded;
+
+  if (job === null) {
     if (!existing) return INGEST_STATES.fault;
     db.prepare('UPDATE workflow_run SET ingest_fault = ? WHERE workflow_run_id = ?').run(fault, existing.workflow_run_id);
     return INGEST_STATES.faultRecorded;
   }
-  if (existing && existing.record_sha256 === job.workflowRun.record_sha256 && existing.ingest_fault === null
+  if (existing && existing.record_sha256 === job.workflowRun.record_sha256 && existing.ingest_fault === fault
     && existing.ingest_version === INGEST_VERSION) {
-    return INGEST_STATES.unchanged;
+    return doneState;
   }
 
   const place = existing ? heldPlace(db, existing.launch_id) : newPlace(db, job, now);
@@ -1176,7 +1202,8 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
     started_at: earliest(existing?.started_at ?? null, job.workflowRun.started_at),
     raw_record_document_id: writeDocument(db, docPlace, RECORD_KIND, 'json', job.recordText, existing?.raw_record_document_id ?? null),
     journal_document_id: writeDocument(db, docPlace, JOURNAL_KIND, 'jsonl', job.journalText, existing?.journal_document_id ?? null),
-    ingested_at: now, ingest_version: INGEST_VERSION, ingest_fault: null,
+    ingested_at: now, ingest_version: INGEST_VERSION, ingest_fault: fault,
+    ...(existing && existing.record_sha256 !== job.workflowRun.record_sha256 ? { folded_at: null } : {}),
   };
   let workflowRunId = existing?.workflow_run_id ?? null;
   if (existing) {
@@ -1187,6 +1214,7 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
     workflowRunId = db.prepare(`INSERT INTO workflow_run(${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')}) RETURNING workflow_run_id`)
       .get(place.launchId, wfId, ...Object.values(row), now).workflow_run_id;
   }
+  if (fault !== null) return INGEST_STATES.faultRecorded;
   // An empty label keeps the stored one, and the calls are parsed from the labels as kept, so the row keeps its call.
   const held = job.executions.map((execution) => heldExecution(db, workflowRunId, execution));
   const labels = job.executions.map((execution, i) => (execution.label === '' ? held[i]?.label ?? '' : execution.label));
@@ -1202,12 +1230,12 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
 
 /**
  * Loads each runtime run under `configDir` whose tie names `root` into the store, one transaction per run, and
- * returns { counts, lines }: one line per run of `root` that has a fault, or whose project no rule resolves and whose
- * run the store lacks, each starting with its runtime id, and then the count of each state of INGEST_STATES. A record
- * that cannot be read or parsed names no root, so its run is counted as `no root named`. A run it skips as `no record`,
- * `no root named` or `other root` is read no further than its record. Every host file of another run is read before
- * its transaction, and the reads of the store that decide its state are inside it. `configDir` is null for
- * the default host config folder. A folder that `configDir` or $CLAUDE_CONFIG_DIR names must exist, and a missing
+ * returns { counts, runLines, lines }: `runLines` holds one line per run of `root` that has a fault, or whose project no
+ * rule resolves and whose run the store lacks, each starting with its runtime id, and `lines` holds those and then
+ * the count of each state of INGEST_STATES. A record that cannot be read or parsed names no root, so its run is
+ * counted as `no root named`. A run it skips as `no record`, `no root named` or `other root` is read no further than
+ * its record. Every host file of another run is read before its transaction, and the reads of the store that decide
+ * its state are inside it. `configDir` is null for the default host config folder. A folder that `configDir` or $CLAUDE_CONFIG_DIR names must exist, and a missing
  * ~/.claude holds no run. `mapFile` is null for the default map <root>/import-map.json.
  */
 export function ingestStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
@@ -1228,9 +1256,10 @@ export function ingestStore(root, { configDir = null, mapFile = null, schema = S
       }
       const run = readRuntimeRun(entry, head);
       const fault = run.faults.length > 0 ? faultLine(run.faults) : null;
+      const recordFault = head.faults.length > 0;
       const runKey = lastSegment(run.tie.stateDir);
-      const projectKey = fault === null ? runProject(runKey, run.record.args, projects, map) : null;
-      const work = { wfId: run.id, fault, job: fault === null ? runJob(run, runKey, projectKey, projects) : null };
+      const projectKey = recordFault ? null : runProject(runKey, run.record.args, projects, map);
+      const work = { wfId: run.id, fault, job: recordFault ? null : runJob(run, runKey, projectKey, projects) };
       let state = null;
       try {
         state = withWrite(db, (conn) => writeRun(conn, workflowRunOf(conn, run.id), work, now), { schemaVersion: schema.version });
@@ -1241,19 +1270,22 @@ export function ingestStore(root, { configDir = null, mapFile = null, schema = S
       }
       counts[state] += 1;
       if (state === INGEST_STATES.noProject) lines.push(`${run.id} ${state}: run ${runKey}`);
-      if (fault !== null) lines.push(`${run.id} ${state}: ${fault}`);
+      else if (fault !== null) lines.push(`${run.id} ${state}: ${fault}`);
     }
   } finally {
     db.close();
   }
-  return { counts, lines: [...lines, ...Object.entries(counts).map(([state, count]) => `${state}: ${count}`)] };
+  return { counts, runLines: lines, lines: [...lines, ...Object.entries(counts).map(([state, count]) => `${state}: ${count}`)] };
 }
 
 // ---- CLI
 
 class UsageError extends Error {}
 
-/** Reads argv into { help } or { verb, root, positional, daily, dead, configDir, mapFile }, or throws a UsageError. */
+/**
+ * Reads argv into { help } or { verb, root, positional, daily, dead, configDir, mapFile, clear }, or throws a
+ * UsageError. `clear` is null, or the { wfId, planPath } of `fold --clear`.
+ */
 export function parseArgs(argv) {
   const [verb, ...rest] = argv;
   const positional = [];
@@ -1262,6 +1294,7 @@ export function parseArgs(argv) {
   let daily = false;
   let configDir = null;
   let mapFile = null;
+  let clear = null;
 
   if (argv.includes('--help')) return { help: true };
   if (!Object.hasOwn(VERB_POSITIONALS, verb ?? '')) throw new UsageError(verb ? `unknown verb ${verb}` : 'no verb given');
@@ -1282,6 +1315,10 @@ export function parseArgs(argv) {
     } else if (arg === '--map' && RUNTIME_VERBS.includes(verb)) {
       mapFile = rest[++i] ?? null;
       if (!mapFile || mapFile.startsWith('--')) throw new UsageError('--map needs a file');
+    } else if (arg === '--clear' && verb === 'fold') {
+      const [wfId = '', planPath = ''] = [rest[++i], rest[++i]];
+      if (!wfId || !planPath || wfId.startsWith('--') || planPath.startsWith('--')) throw new UsageError('--clear needs a runtime id and a plan path');
+      clear = { wfId, planPath };
     } else if (arg.startsWith('--')) {
       throw new UsageError(`unknown argument ${arg} for ${verb}`);
     } else {
@@ -1292,7 +1329,9 @@ export function parseArgs(argv) {
   if (positional.length !== VERB_POSITIONALS[verb]) {
     throw new UsageError(`${verb} takes ${VERB_POSITIONALS[verb]} argument${VERB_POSITIONALS[verb] === 1 ? '' : 's'} besides --root, and got ${positional.length}`);
   }
-  return { help: false, verb, root, positional, daily, dead, configDir, mapFile };
+  // A clear runs no ingest, so a host config folder or a map has nothing to apply to.
+  if (clear !== null && (configDir !== null || mapFile !== null)) throw new UsageError('fold --clear takes no --config-dir or --map');
+  return { help: false, verb, root, positional, daily, dead, configDir, mapFile, clear };
 }
 
 function migrateLines(root, result) {
@@ -1305,9 +1344,11 @@ function migrateLines(root, result) {
 }
 
 /** Runs one verb with `schema` and returns { lines, exit }. */
-function runVerb({ verb, root, positional, daily, dead, configDir, mapFile }, schema) {
+function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clear }, schema) {
   if (verb === 'init') return { lines: [initStore(root, { schema })], exit: EXIT.ok };
   if (verb === 'ingest') return { lines: ingestStore(root, { configDir, mapFile, schema }).lines, exit: EXIT.ok };
+  if (verb === 'fold' && clear !== null) return { lines: clearHolds(root, clear.wfId, clear.planPath, { schema }), exit: EXIT.ok };
+  if (verb === 'fold') return { lines: foldRoot(root, { configDir, mapFile, schema }), exit: EXIT.ok };
   if (verb === 'import') return { lines: importReport(importStore(root, { configDir, mapFile, schema })), exit: EXIT.ok };
   if (verb === 'check') {
     const problems = checkStore(root, { schema });
@@ -1353,6 +1394,8 @@ export function main(argv, { schema = STORE_SCHEMA } = {}) {
     return exit;
   } catch (err) {
     const failure = asBusyError(err);
+    // A fold that stops at one run carries the lines of the runs whose fold committed before it.
+    if (Array.isArray(err.lines)) process.stdout.write(err.lines.map((line) => `${oneLine(line)}\n`).join(''));
     process.stderr.write(`store-admin: ${oneLine(failure.message)}\n`);
     return failure.code === STORE_ERRORS.busy ? EXIT.busy : EXIT.failed;
   }

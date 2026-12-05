@@ -627,7 +627,7 @@ section('the CLI prints its usage for --help and refuses an unknown verb or argu
 {
   const help = cli(['--help']);
   eq(help.code, 0, '--help exits 0');
-  for (const verb of ['init --root <root>', 'check --root <root>', 'backup --root <root> [--daily]', 'restore <backup file> --root <root>', 'dump <folder> --root <root>', 'load <folder> --root <root>', 'migrate --root <root> [--dead <launch id>]...']) {
+  for (const verb of ['init --root <root>', 'check --root <root>', 'backup --root <root> [--daily]', 'restore <backup file> --root <root>', 'dump <folder> --root <root>', 'load <folder> --root <root>', 'migrate --root <root> [--dead <launch id>]...', 'fold --root <root> --clear <wf id> <plan path>']) {
     ok(help.stdout.includes(verb), `...and prints "${verb}"`);
   }
   ok(help.stdout.includes('Every verb but migrate and restore refuses a store whose applied migrations differ'), '...and which verbs refuse a store whose migrations differ');
@@ -644,6 +644,13 @@ section('the CLI prints its usage for --help and refuses an unknown verb or argu
     [['migrate', '--root', 'x', '--dead'], /--dead needs a launch id, a whole number above 0, and got ""/],
     [['migrate', '--dead', '0', '--root', 'x'], /--dead needs a launch id, a whole number above 0, and got "0"/],
     [['check', '--dead', '1', '--root', 'x'], /unknown argument --dead for check/],
+    [['fold', '--root', 'x', 'extra'], /fold takes 0 arguments besides --root, and got 1/],
+    [['fold', '--root', 'x', '--clear'], /--clear needs a runtime id and a plan path/],
+    [['fold', '--root', 'x', '--clear', 'wf_1'], /--clear needs a runtime id and a plan path/],
+    [['fold', '--root', 'x', '--clear', 'wf_1', '--map'], /--clear needs a runtime id and a plan path/],
+    [['fold', '--root', 'x', '--clear', 'wf_1', 'p.md', '--config-dir', 'c'], /fold --clear takes no --config-dir or --map/],
+    [['fold', '--root', 'x', '--map', 'm.json', '--clear', 'wf_1', 'p.md'], /fold --clear takes no --config-dir or --map/],
+    [['ingest', '--root', 'x', '--clear', 'wf_1', 'p.md'], /unknown argument --clear for ingest/],
   ]) {
     const run = cli(args);
     eq(run.code, 1, `"${args.join(' ')}" exits 1`);

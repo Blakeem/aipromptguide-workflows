@@ -217,7 +217,7 @@ section('each state of a run at ingest: no record, no root named, other root, fa
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
-section('a changed record updates its run, and a fault in a run the store holds sets ingest_fault and changes nothing else');
+section('a changed record updates its run, and a fault in a transcript of a run the store holds sets ingest_fault and, with the same record, changes nothing else');
 {
   const s = setup();
   const folder = writeDevRun(s);
@@ -256,6 +256,17 @@ section('a changed record updates its run, and a fault in a run the store holds 
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
+section('a run whose transcript has a fault and whose project no rule resolves is counted as no project with one line, and writes nothing');
+{
+  const s = setup();
+  const folder = writeRun(s.config, 'wf_lost', { record: record(s.root, { runId: 'lost-run', target: { repo: 'E:/nowhere/repo' } }), agents: [{ id: 'l1', index: 1, label: 'develop blk r1' }] });
+  appendFileSync(join(folder, 'agent-l1.jsonl'), 'not json\n');
+  const result = ingest(s);
+  eq(countsText(result), 'no project 1', 'the run is counted as no project');
+  eq(linesOf(result).filter((line) => line.startsWith('wf_lost')).join(' | '), 'wf_lost no project: run lost-run', '...with the one line of its run key');
+  eq(countOf(s.storePath, 'run'), 0, '...and no row is written');
+}
+
 section('a record that cannot be parsed names no root, so its run is counted as no root named and gets no line');
 {
   const s = setup();
@@ -277,7 +288,7 @@ section('a run with two faults prints the first and how many more, and writes no
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
-section('a fraction or a number past the safe integers, which an INTEGER column refuses, gives null or a fault, and the runs after it still ingest');
+section('a fraction or a number past the safe integers, which an INTEGER column refuses, gives null or a fault, and the runs after it still ingest; a fault of a transcript writes the run with no call');
 {
   const s = setup();
   const agent = (id, extra) => ({ id, index: 1, label: 'develop blk r1', ...extra });
@@ -291,11 +302,19 @@ section('a fraction or a number past the safe integers, which an INTEGER column 
   writeRun(s.config, 'wf_e_launch', { record: record(s.root, { runId: 'run-l', launchDir: `${s.root}/runs/run-l/launch-99999999999999999999` }) });
   writeDevRun(s, 'wf_z_dev');
   const result = ingest(s);
-  eq(countsText(result), 'fault 3, written 3', 'a run with such a value is written or counted as a fault, and the run after it is written');
+  eq(countsText(result), 'fault 2, written 3, fault recorded 1', 'a run with such a value is written, counted as a fault or, for a value of a transcript, written with its fault, and the run after it is written');
   const lines = linesOf(result);
-  for (const [wfId, field] of [['wf_b_start', 'startTime'], ['wf_c_index', 'workflowProgress\\[0\\]\\.index'], ['wf_d_usage', 'message\\.usage\\.input_tokens']]) {
-    ok(lines.some((line) => new RegExp(`^${wfId} fault: .* ${field}.*: is missing or malformed$`).test(line)), `...and ${wfId} prints the fault of its ${field.replace(/\\/g, '')} (${lines.find((l) => l.startsWith(wfId))})`);
+  for (const [wfId, state, field] of [['wf_b_start', 'fault', 'startTime'], ['wf_c_index', 'fault', 'workflowProgress\\[0\\]\\.index'], ['wf_d_usage', 'fault recorded', 'message\\.usage\\.input_tokens']]) {
+    ok(lines.some((line) => new RegExp(`^${wfId} ${state}: .* ${field}.*: is missing or malformed$`).test(line)), `...and ${wfId} prints the fault of its ${field.replace(/\\/g, '')} (${lines.find((l) => l.startsWith(wfId))})`);
   }
+  eq(rows(s.storePath, 'SELECT wf_id FROM workflow_run ORDER BY wf_id').map((r) => r.wf_id).join(','), 'wf_a_times,wf_d_usage,wf_e_launch,wf_z_dev', '...and a run whose record has a fault of its own gets no row');
+  const usage = one(s.storePath, `SELECT w.ingest_fault, (SELECT count(*) FROM agent_execution e WHERE e.workflow_run_id = w.workflow_run_id) AS executions,
+    (SELECT count(*) FROM document d WHERE d.part = w.wf_id) AS documents FROM workflow_run w WHERE w.wf_id = 'wf_d_usage'`);
+  ok(/input_tokens.*: is missing or malformed$/.test(usage.ingest_fault ?? '') && usage.executions === 0 && usage.documents === 2,
+    `...and the run whose transcript has the fault holds it in ingest_fault, its record and journal documents and no execution (${json(usage)})`);
+  const before = allRows(s.storePath);
+  eq(countsText(ingest(s, { now: T + 9_500_000 })), 'fault 2, unchanged 3, fault recorded 1', 'a second ingest at a later time counts the run with the same record hash and fault line as fault recorded');
+  ok(allRows(s.storePath) === before, '...and writes nothing');
   const times = one(s.storePath, "SELECT queued_at, started_at, ended_at, tool_calls, context_tokens FROM agent_execution WHERE runtime_agent_id = 't1'");
   eq(json(times), json({ queued_at: null, started_at: T, ended_at: null, tool_calls: null, context_tokens: null }),
     'a fractional queue time, duration and context figure, and a tool count past the safe integers, are stored as null');

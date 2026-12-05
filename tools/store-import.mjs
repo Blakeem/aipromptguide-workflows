@@ -330,7 +330,7 @@ export const planNameBelowPlans = (below) => planNameOf(`${PLANS_FOLDER}/${below
  * paths below the root, apart from those in a scratch folder, and the links outside a scratch folder, which the walk
  * does not follow, since a link to a folder above it would never end.
  */
-function planFiles(rootPath) {
+export function planFiles(rootPath) {
   const files = [];
   const links = [];
   let inScratch = 0;
@@ -2233,8 +2233,9 @@ const ENDS = Object.freeze({
 });
 // The links between rows of a project or a run that no project or run rule of the schema checks, each as [table, link
 // column, kind of the end it names, kind and column of the row's own end, the rows it covers]. A ledger row with a unit
-// has its block checked by a trigger. A link to an agent call, the cause run of a status_event and the subject of a
-// status_edit are left out, since no tool fills one yet.
+// has its block checked by a trigger. A link to an agent call is left out, since no tool fills one yet. The cause run of
+// a status_event and the subject of a status_edit are left out, since the fold of store-fold.mjs applies a run's edit to
+// a plan of another project than the run's.
 const UNCHECKED_LINKS = [
   ['unit_entry', 'entry_id', 'entry', 'unit', 'unit_id'], ['round_entry', 'entry_id', 'entry', 'round', 'round_id'],
   ['launch_input', 'document_id', 'document', 'launch', 'launch_id'], ['entry_link', 'to_entry_id', 'entry', 'entry', 'from_entry_id'],

@@ -9,9 +9,10 @@
 // as loadIn, in one withWrite transaction. An In form runs inside a transaction that its caller opened. A plan fault
 // throws a StorePlanError whose code names its cause and whose message names the way on. A store fault, such as a
 // missing or busy store, throws the StoreError of store-db.mjs, whose code a caller maps as store-admin.mjs maps it. A
-// path or marker that cannot be read throws the node:fs error that store-mode.mjs passes on.
-// store-admin.mjs and store-import.mjs import each other, so no top-level line here reads one of their bindings, and a
-// module of that cycle may import this one.
+// path or marker that cannot be read throws the node:fs error that store-mode.mjs passes on. store-fold.mjs also imports
+// canonicalPathOf, newestEvent and setBlockStatus.
+// This module, store-fold.mjs, store-admin.mjs and store-import.mjs import each other in a cycle, so no top-level line
+// here reads one of their bindings.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -89,7 +90,7 @@ function requirePaths(root, planPath) {
  * canonicalPath of `p`, which walks up past a missing path, with a path below a file walked up the same way: Windows
  * reports that path as ENOENT, and Linux and macOS report it as ENOTDIR, which canonicalPath throws.
  */
-function canonicalPathOf(p) {
+export function canonicalPathOf(p) {
   const rest = [];
   let ancestor = path.resolve(p);
 
@@ -185,7 +186,7 @@ function projectOf(db, key) {
 }
 
 /** The newest status_event of one field with its actor, effective time and the wf_id of its cause, or null. */
-function newestEvent(db, table, id, field) {
+export function newestEvent(db, table, id, field) {
   return db.prepare(`SELECT e.actor, e.effective_at, w.wf_id FROM status_event e
       LEFT JOIN workflow_run w ON w.workflow_run_id = e.cause_workflow_run_id
     WHERE e.subject_table = ? AND e.subject_id = ? AND e.field = ?
@@ -194,22 +195,23 @@ function newestEvent(db, table, id, field) {
 
 /**
  * Appends one status_event. It takes the effective time of the newest event the field holds when that is later than
- * `effectiveAt`, and then no note, so the new event is the newest and the history part of check holds.
+ * `effectiveAt`, and then no note, so the new event is the newest and the history part of check holds. `cause` is the
+ * workflow_run_id of the run that caused it, or null.
  */
-function addEvent(db, { table, id, field, from, to, actor, effectiveAt, note, now }) {
+function addEvent(db, { table, id, field, from, to, actor, effectiveAt, note, now, cause = null }) {
   const newest = newestEvent(db, table, id, field);
   const later = newest !== null && newest.effective_at > effectiveAt;
 
-  db.prepare(`INSERT INTO status_event(at, effective_at, subject_table, subject_id, field, old_value, new_value, actor, note)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(now, later ? newest.effective_at : effectiveAt, table, id, field, from, to, actor, later ? null : note);
+  db.prepare(`INSERT INTO status_event(at, effective_at, subject_table, subject_id, field, old_value, new_value, actor,
+      cause_workflow_run_id, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(now, later ? newest.effective_at : effectiveAt, table, id, field, from, to, actor, cause, later ? null : note);
 }
 
 /**
  * Sets the store status of block `key`, adding its row when `row` is undefined, with one status_event of `event`
- * ({ actor, effectiveAt, note, now }). Returns { blockId, from, to }, or null for no change.
+ * ({ actor, effectiveAt, note, now, cause }). Returns { blockId, from, to }, or null for no change.
  */
-function setBlockStatus(db, planId, key, row, to, event) {
+export function setBlockStatus(db, planId, key, row, to, event) {
   let rowId = row?.block_id ?? null;
 
   if (row?.status === to) return null;
