@@ -78,10 +78,10 @@ flowchart TD
 | throw: A user request was relayed into the context of the ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 137) |
 | throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 419) |
 | throw: Provide the brief | neither brief nor planPath | throw (line 456) |
-| throw: args.sources is required | args.sources is empty | throw (line 469) |
-| throw: source ids collide after slugging | two sources slug to one directory | throw (line 473) |
-| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 607) |
-| throw: Curator returned nothing in round ... | the curator dies | throw (line 638) |
+| throw: args.sources is required | args.sources is empty | throw (line 475) |
+| throw: source ids collide after slugging | two sources slug to one directory | throw (line 479) |
+| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 613) |
+| throw: Curator returned nothing in round ... | the curator dies | throw (line 644) |
 
 ## Coverage
 

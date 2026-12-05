@@ -186,6 +186,17 @@ section('the gap-fill gatherer scrubs its own captures, so no scrubber runs per 
     'a gap may be captured from a page its named source links to, named in the source header');
 }
 
+section('a source id that slugs to r<n> is renamed, so its gatherer and the round-n gap-fill gatherer keep two labels');
+// The exit survey names an agent's notes file after its label, so one label on two agents puts both in one file.
+{
+  const GAPS = { ...CURATE, gaps: [{ kind: 'files', id: 'gap-r1-1' }] };
+  const sources = [{ id: 'R2', kind: 'files', focus: 'the local payments docs' }, 'r3', { id: 'r2x', kind: 'files', focus: 'more docs' }];
+  const { labels, prompt } = await run({ 'gather': GATHER, 'scrub': { files_cleaned: 1 }, 'curate:r1': GAPS, 'curate:r2': CURATE }, { ...baseArgs, sources });
+  eq(labels.filter((l) => l.startsWith('gather:')).sort().join(), 'gather:r2,gather:r2x,gather:source-r2,gather:source-r3',
+    'each source of the form r<n> takes the source- prefix, another id keeps its slug, and the gap-fill gatherer keeps gather:r2');
+  ok(prompt('gather:source-r2').includes('E:/r/runs/t/docs/source-r2/'), 'the renamed id names the source\'s directory too');
+}
+
 section('a dead gap-fill gatherer records each of its gaps, and the curator still runs');
 {
   const GAPS = { ...CURATE, gaps: [{ kind: 'web', id: 'gap-r1-1' }, { kind: 'files', id: 'gap-r1-2' }] };

@@ -347,6 +347,37 @@ section('every set failure exits 1 naming the problem, with the file\'s bytes un
   }
 }
 
+section('a plan file that is no UTF-8 text is refused by set, by move and by args, and keeps its bytes');
+{
+  // A Windows-1252 editor saves é as the one byte 0xE9, which a UTF-8 decode turns into U+FFFD on the write back.
+  const accent = String.fromCharCode(0xe9);
+  const latin1 = Buffer.from(PLAN.replace('\nbody\n', `\ncaf${accent} body\n`), 'latin1');
+  const dir = tmpDir();
+  const file = join(dir, 'latin1.md');
+  writeFileSync(file, latin1);
+  const dest = fixture(DEST, 'dest.md', dir);
+  const refusal = /^the plan file .*latin1\.md is no UTF-8 text, so it is left as it was\. Save it as UTF-8, then run this again$/;
+  ok(refusal.test(fails('set', file, 'bus-parser', 'gate=green')), 'set refuses the file and names it');
+  ok(refusal.test(fails('move', file, 'null-deref', dest, 'inbox')), 'move refuses it as the source');
+  const utf8Src = fixture(PLAN, 'src.md', dir);
+  ok(refusal.test(fails('move', utf8Src, 'flaky-test', file, 'inventory')), 'and as the destination');
+  ok(readFileSync(file).equals(latin1), 'the file keeps each byte');
+  eq(read(dest), DEST, 'the destination of the refused move is unchanged');
+  eq(read(utf8Src), PLAN, 'and the source of the other one');
+  ok(refusal.test(argsWith(configWith([]), file).err ?? ''), 'args refuses it as a given plan');
+  const backlog = tmpDir();
+  const idle = join(backlog, 'idle.md');
+  const idleBytes = Buffer.from(['## Plan: idle - backlog', 'mode: fix', 'gate: green', 'status: todo', '',
+    `### [i-1] caf${accent} entry`, '- file: a.js:1', '- decision: NEEDS_USER', '- status: open', ''].join('\n'), 'latin1');
+  writeFileSync(idle, idleBytes);
+  ok(/^the plan file .*idle\.md is no UTF-8 text/.test(argsWith(configWith([]), '--backlog', backlog).err ?? ''), 'and as a --backlog file with no ACTIONABLE entry, which it only reads');
+  ok(readFileSync(file).equals(latin1) && readFileSync(idle).equals(idleBytes), 'and both files keep each byte');
+
+  const utf8 = fixture(`${BOM}${PLAN.replace('\nbody\n', `\ncaf${accent} body\n`)}`, 'utf8.md', dir);
+  run(['set', utf8, 'bus-parser', 'gate=green']);
+  ok(read(utf8).startsWith(`${BOM}goal`) && read(utf8).includes(`caf${accent} body`) && read(utf8).includes('gate: green'), 'a UTF-8 file with a BOM and an accent is still edited');
+}
+
 section('an inherited Object.prototype name is a key nowhere — neither in the argument nor already in the file');
 {
   // `key in schema` answered true for twelve names the grammar does not have. Ten carry a capital, so the

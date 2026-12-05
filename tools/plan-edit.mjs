@@ -96,13 +96,22 @@ function sameFile(a, b) {
   } catch { return false; }   // one of them does not exist yet — the read below is what reports that
 }
 
+/** The text of a plan file's bytes, refused when they are no UTF-8, since a write of the decoded text would put U+FFFD in place of each byte that is not. */
+export function utf8Text(bytes, path) {
+  const text = bytes.toString('utf8');
+  if (!Buffer.from(text, 'utf8').equals(bytes)) throw new Error(`the plan file ${path} is no UTF-8 text, so it is left as it was. Save it as UTF-8, then run this again`);
+  return text;
+}
+
 function readPlanFile(path) {
+  let bytes = null;
   try {
-    return readFileSync(path, 'utf8');
+    bytes = readFileSync(path);
   } catch (err) {
     if (err.code === 'ENOENT') throw new Error(`no such plan file: ${path}`);
     throw new Error(`cannot read ${path}: ${err.message}`);
   }
+  return utf8Text(bytes, path);
 }
 
 /** A plan file read and fully validated — a file with a structural fault is never edited, only reported. */

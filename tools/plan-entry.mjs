@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { basename, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fenceState, KEBAB_RE, listObject, parseBlocks, parseFileKeys, RUN_KEYS, validate } from './plan-block.mjs';
-import { backlogFilePaths, dominantEol, entryPath, isPlaceholderLine, keyOf, PLACEHOLDER, repoPath, withoutLine } from './plan-edit.mjs';
+import { backlogFilePaths, dominantEol, entryPath, isPlaceholderLine, keyOf, PLACEHOLDER, repoPath, utf8Text, withoutLine } from './plan-edit.mjs';
 
 // The backlog writers set only these, a narrower set than the issue grammar's, which debug's files also use.
 const SIZES = ['trivial', 'small', 'medium', 'large'];
@@ -282,8 +282,11 @@ function blockIdOf(flags, flag) {
   return flags[flag];
 }
 
-/** The files args --backlog reads, as { path, text }, or null when the folder does not exist. */
-const readBacklogFolder = (dir) => backlogFilePaths(dir)?.map((path) => ({ path, text: readFileSync(path, 'utf8') })) ?? null;
+/** The files args --backlog reads, as { path, bytes, text }, or null when the folder does not exist. */
+const readBacklogFolder = (dir) => backlogFilePaths(dir)?.map((path) => {
+  const bytes = readFileSync(path);
+  return { path, bytes, text: bytes.toString('utf8') };
+}) ?? null;
 
 function runNew(argv) {
   // Input
@@ -295,7 +298,7 @@ function runNew(argv) {
   if (!/\.md$/i.test(path)) throw new Error(`--file names a backlog file, which ends .md, got "${path}"`);
   const blockId = blockIdOf(flags, '--block');
   const parkedWith = Object.hasOwn(flags, '--parked-with') ? blockIdOf(flags, '--parked-with') : '';
-  const text = existsSync(path) ? readFileSync(path, 'utf8') : '';
+  const text = existsSync(path) ? utf8Text(readFileSync(path), path) : '';
   const values = Object.fromEntries(ENTRY_FLAGS.filter((f) => Object.hasOwn(flags, f.flag)).map((f) => [f.key, flags[f.flag]]));
 
   // Process
@@ -356,7 +359,7 @@ function runClosedBy(argv) {
   }
   if (holders.length > 1) throw new Error(`the entry id ${entryId} is in ${holders.length} files, ${holders.map((f) => f.path).join(', ')}, so closed-by cannot tell which to change`);
   const [file] = holders;
-  const next = insertClosedBy(file.text, file.path, entryId, closedByLine(blockId, round, flags['--run']));
+  const next = insertClosedBy(utf8Text(file.bytes, file.path), file.path, entryId, closedByLine(blockId, round, flags['--run']));
 
   // Output
   if (next === null) return `closed-by: ${entryId} in ${file.path}, which already held the line, so the file is left as it was\n`;

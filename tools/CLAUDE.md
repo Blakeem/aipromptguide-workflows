@@ -95,9 +95,9 @@ addresses a block or an issue through the file's single id space and rewrites ex
 appends it to the right run. `move` cuts an entry's bytes verbatim into another fix-mode block, same
 file or another. Failures are loud and leave every file untouched:
 unknown id, unrecognized key, illegal value, a gate the target's mode forbids, a duplicate id at the
-destination, a non-fix destination block. Paths resolve through the same `resolveRoadmap` as
-plan-block, so a bare name addresses the same file in both tools. BOM'd and CRLF files round-trip
-byte-identically, and an appended line inherits the file's dominant line ending.
+destination, a non-fix destination block, a plan file that is no UTF-8 text. Paths resolve through the
+same `resolveRoadmap` as plan-block, so a bare name addresses the same file in both tools. BOM'd and CRLF
+files round-trip byte-identically, and an appended line inherits the file's dominant line ending.
 
 `args` is the step before every develop launch, so status bookkeeping cannot be skipped. Its output
 carries `blockTool`, the absolute path, with forward slashes, of the `plan-block.mjs` in the folder of
@@ -128,7 +128,8 @@ line does. So does a status line that is not JSON, which that engine or a change
 may write. The error names those causes and says to run `args` with the `plan-edit.mjs` of the aipg copy that
 launched the run, or to set the statuses by hand. `--expect <wf-id>` fails when a known run's record is
 missing, and `tests/plan-bus.test.mjs` checks the newest records on the machine on every suite run. Records
-expire after `cleanupPeriodDays` (30 by default).
+expire after `cleanupPeriodDays` (30 by default). A plan file `args` reads that is no UTF-8 text fails the
+command before any write, a `--backlog` file with no ACTIONABLE entry and a writer's plan file included.
 
 `--reserve <stateDir>` is the flag of develop's pre-launch `args` run, and a foreground run leaves it out.
 Once `args` has built and written everything it prints, it reserves the next `<stateDir>/launch-<n>/` through
@@ -254,16 +255,16 @@ file. The entry holds `- id:`, `- status: open` and one line per flag given, in 
 `**Fix:**` line, the hold `args --backlog` reads. It prints the id on its first line, and on the second
 says to Read the file, to replace the title and each placeholder with the Edit tool and to run `check`
 on the file. The appended text goes back through plan-block's parser before the write, and the
-entry inherits the file's dominant line ending. A file that is not one fix-mode block of its own name, a
-missing required flag, an unknown or repeated flag, a blank or multi-line value, a `--file` that does not
-end `.md`, a `--block` or `--parked-with` that is not a kebab slug, which the `WRITER_TITLE` and
-`PARKED_WITH` patterns in `plan-edit.mjs` could not read, a `--size` or `--decision` outside the sets
-above, and a `--severity` outside the grammar's set each exit 1 with the reason on stderr and write
-nothing. `check` exits 0 and prints `ok: <file>`, or exits 1 and lists the file's first grammar error
-and each title, `**What:**` or `**Fix:**` line that still starts with the placeholder, with its line
-number and entry id. `plan-edit.mjs` holds the placeholder text and that line rule, since `args --backlog`
-leaves out a file with such an entry. The prompts keep the content rules, such as what a `**What:**`
-holds and the decision rule.
+entry inherits the file's dominant line ending. A file that is not one fix-mode block of its own name or
+is no UTF-8 text, a missing required flag, an unknown or repeated flag, a blank or multi-line value, a
+`--file` that does not end `.md`, a `--block` or `--parked-with` that is not a kebab slug, which the
+`WRITER_TITLE` and `PARKED_WITH` patterns in `plan-edit.mjs` could not read, a `--size` or `--decision`
+outside the sets above, and a `--severity` outside the grammar's set each exit 1 with the reason on
+stderr and write nothing. `check` exits 0 and prints `ok: <file>`, or exits 1 and lists the file's
+first grammar error and each title, `**What:**` or `**Fix:**` line that still starts with the
+placeholder, with its line number and entry id. `plan-edit.mjs` holds the placeholder text and that line
+rule, since `args --backlog` leaves out a file with such an entry. The prompts keep the content rules,
+such as what a `**What:**` holds and the decision rule.
 
 `list` writes nothing and exits 0. It reads each `*.md` file of the folder and prints one line
 `<id> (<status>) <file value> <title>` for each entry whose `- file:` path is `--path`, open and
@@ -287,10 +288,10 @@ decision. It prints `closed-by: <entry id> in <file>` and exits 0, and an entry 
 line is left as it is. A missing, unknown or repeated flag, a blank or multi-line value, a `--block` that
 is not a kebab slug, a `--round` that is not a positive integer, a `--dir` that exists but cannot be read
 as a folder, an entry id no file holds, an id two files hold, an entry in a file that is no backlog file
-and an entry with no `**Fix:**` line at column 0 each exit 1 with the reason on stderr and write nothing.
-The develop prompts pass `--parked-with` and run `closed-by`, so this tool holds the one copy of each
-line. `tests/plan-entry.test.mjs` fails when `PARKED_WITH` of `plan-edit.mjs` no longer reads the hold
-line or the closed-by line changes its wording.
+or no UTF-8 text and an entry with no `**Fix:**` line at column 0 each exit 1 with the reason on stderr
+and write nothing. The develop prompts pass `--parked-with` and run `closed-by`, so this tool holds the
+one copy of each line. `tests/plan-entry.test.mjs` fails when `PARKED_WITH` of `plan-edit.mjs` no longer
+reads the hold line or the closed-by line changes its wording.
 
 ## risk-check.mjs
 
