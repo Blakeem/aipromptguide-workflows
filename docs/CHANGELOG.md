@@ -14,6 +14,14 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   plugin's commands are on the path, and `path` otherwise. Develop and refine take it as an arg. A checkout
   that is not loaded as a plugin keeps the `node '<path>'` call. For a refine launch, `launch.mjs tools` also
   prints `blockTool`, so the operator no longer spells that path by hand.
+- **The gate wait loop of a develop agent fits the shell limit.** The prompt states the bound as 45 checks
+  10 seconds apart. The old bound of 9 minutes ran past the 10-minute limit once the checks themselves took
+  time, so the shell tool moved the loop to the background and the agent started a second one.
+- **A plan or backlog file that is not UTF-8 text is refused.** `plan-edit.mjs` and the `new` and `closed-by`
+  verbs of `plan-entry.mjs` used to write such a file back with each unreadable byte replaced. They now leave
+  the file as it was and say to save it as UTF-8.
+- **A docs source whose id reads like a round label is renamed.** A source id such as `R1` becomes
+  `source-r1`, since `gather:r1` is the label of a follow-up round and both agents wrote one notes file.
 
 ### 2026-12-02
 
