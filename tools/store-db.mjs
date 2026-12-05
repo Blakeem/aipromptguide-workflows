@@ -1,10 +1,11 @@
 // tools/store-db.mjs: the state store module. It creates and opens the store, one SQLite file, and runs every write.
 //
-//   import { createStore, openStore, withWrite, storeBody, applyMigration } from './store-db.mjs'
+//   import { createStore, openStore, withWrite, storeBody, inWrite, applyMigration } from './store-db.mjs'
 //   createStore(path, { toolVersion, schema })    -> the resolved path of a new store, created from the schema's source
 //   openStore(path, { readOnly })                 -> a DatabaseSync connection to an existing store
 //   withWrite(db, (db) => result, { schemaVersion }) -> result, after one BEGIN IMMEDIATE transaction commits
 //   storeBody(db, text)                           -> the document_body row of text, inside withWrite
+//   inWrite(db)                                   -> whether db is inside the transaction of a withWrite call
 //   applyMigration(db, migration, { toolVersion, deadLaunches }) -> true, or false when the store held it
 //
 // A schema is { path, version, migrations }, and STORE_SCHEMA is this tool's own. A migration is { version, name,
@@ -61,7 +62,7 @@ const SQLITE_NOT_A_DATABASE = 26;
 const SIDE_FILE_SUFFIXES = ['-journal', '-wal', '-shm'];
 // DatabaseSync shows no read-only flag, and BEGIN IMMEDIATE succeeds on a read-only connection.
 const readOnlyConnections = new WeakSet();
-// A transaction a caller opened itself skips withWrite's version check, so storeBody asks for withWrite's own.
+// A transaction a caller opened itself skips withWrite's version check, so inWrite asks for withWrite's own.
 const writingConnections = new WeakSet();
 
 export class StoreError extends Error {
@@ -446,12 +447,15 @@ export function withWrite(db, work, { schemaVersion = SCHEMA_VERSION } = {}) {
   return result;
 }
 
+/** Whether `db` is inside the transaction of a withWrite call. */
+export const inWrite = (db) => writingConnections.has(db) && db.isTransaction;
+
 /**
  * Returns the document_body row that holds `text`, found by the SHA-256 of its UTF-8 bytes as given, and adds the
  * row when none holds it. It runs inside withWrite.
  */
 export function storeBody(db, text) {
-  if (!writingConnections.has(db) || !db.isTransaction) throw new StoreError(STORE_ERRORS.badInput, 'storeBody writes the store, so it runs inside withWrite.');
+  if (!inWrite(db)) throw new StoreError(STORE_ERRORS.badInput, 'storeBody writes the store, so it runs inside withWrite.');
   if (typeof text !== 'string') throw new StoreError(STORE_ERRORS.badInput, `storeBody needs a string, got ${typeof text}.`);
   // A lone surrogate has no UTF-8 form, so two different strings would share one hash.
   if (!text.isWellFormed()) throw new StoreError(STORE_ERRORS.badInput, 'storeBody needs well-formed text, and this text holds a lone surrogate.');

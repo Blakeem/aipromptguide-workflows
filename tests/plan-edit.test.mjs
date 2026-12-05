@@ -1,4 +1,4 @@
-// tools/plan-edit.mjs — the only tool that writes a plan file.
+// tools/plan-edit.mjs — the only tool that writes a plan file, apart from the status lines that store-plan.mjs writes back.
 //
 // What matters here is that a failure changes NOTHING and a success changes exactly what was asked, byte
 // for byte. Every case compares the file before and after: an edit that also normalized a BOM, flipped a

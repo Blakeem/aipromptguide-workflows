@@ -70,7 +70,7 @@ const UNFIT = Object.freeze({
 });
 export const UNLINKED_UNITS = 'develop unit with no unit_block row whose record names a held plan';
 const DUP_KEYS = 'key with a -dup-<n> suffix';
-const MTIME_NOTE = "effective time from the file's modification time";
+export const MTIME_NOTE = "effective time from the file's modification time";
 const SECTIONS = Object.freeze({
   read: 'read', written: 'written', leftOut: 'left out', unfit: 'unfit', pair: 'pair', rule: 'rule', link: 'link', ingest: 'ingest',
 });
@@ -86,23 +86,23 @@ const PLAN_BUS_TABLES = [
 const HELD_TABLES = ['plan', 'run', 'import_source'];
 // The file keys a plan_revision column holds. file_keys_json keeps every other one.
 const COLUMN_FILE_KEYS = ['goal', 'ordered', 'suite', 'sweep'];
-const PLANS_FOLDER = 'plans';
+export const PLANS_FOLDER = 'plans';
 const BACKLOG_FOLDER = 'backlog';
 const RUNS_FOLDER = 'runs';
 const ISSUES_FOLDER = 'issues';
 const SCRATCH_FOLDER = 'scratch';
-const PLAN_EXTENSION = '.md';
+export const PLAN_EXTENSION = '.md';
 // launch.mjs --keep copies a plan into this folder of its launch under the plan's own base name.
 const KEPT_FOLDER = 'kept';
 const DEVELOP_ENGINE = 'develop-cycle';
-const FIX_MODE = 'fix';
+export const FIX_MODE = 'fix';
 const DEFAULT_GATE = 'green';
 const FILE_PLAN_SOURCE = 'file';
-const DEFAULT_STATUS = 'todo';
+export const DEFAULT_STATUS = 'todo';
 // plan-entry.mjs reads an entry with no status line as open.
 const DEFAULT_ENTRY_STATUS = 'open';
-const IMPORT_ACTOR = 'import';
-const OPERATOR_ACTOR = 'operator';
+export const IMPORT_ACTOR = 'import';
+export const OPERATOR_ACTOR = 'operator';
 const LINK_CASES = Object.freeze({ linked: 'linked', none: 'none', unresolved: 'unresolved' });
 const FRONTMATTER_KEY_RE = /^([^\s:#][^:]*):[ \t]*(.*)$/;
 // The report line of a refused file starts with its path, so validate's messages name the file this way.
@@ -313,6 +313,18 @@ function recordIndex(configDir, rootPath, projects, map) {
   return index;
 }
 
+const isScratchFolder = (name) => folded(name) === SCRATCH_FOLDER;
+const isPlanFileName = (name) => name.endsWith(PLAN_EXTENSION);
+
+/** Whether `below`, a path below `<root>/plans/` in forward slashes, names a file that planFiles reads as a plan. */
+export function isPlanFileBelowPlans(below) {
+  const segments = below.split('/');
+  return isPlanFileName(segments.at(-1)) && !segments.slice(0, -1).some(isScratchFolder);
+}
+
+/** The plan name the import gives the plan file `below`, a path below `<root>/plans/` in forward slashes. */
+export const planNameBelowPlans = (below) => planNameOf(`${PLANS_FOLDER}/${below}`);
+
 /**
  * The files under <root>/plans/ whose name ends in `.md` in that case, so no two files give one plan name, as sorted
  * paths below the root, apart from those in a scratch folder, and the links outside a scratch folder, which the walk
@@ -325,9 +337,9 @@ function planFiles(rootPath) {
   const walk = (rel, scratch) => {
     for (const dirent of readdirSync(`${rootPath}/${rel}`, { withFileTypes: true })) {
       const child = `${rel}/${dirent.name}`;
-      if (dirent.isDirectory()) walk(child, scratch || folded(dirent.name) === SCRATCH_FOLDER);
+      if (dirent.isDirectory()) walk(child, scratch || isScratchFolder(dirent.name));
       else if (dirent.isSymbolicLink() && !scratch) links.push(child);
-      else if (!dirent.isFile() || !dirent.name.endsWith(PLAN_EXTENSION)) continue;
+      else if (!dirent.isFile() || !isPlanFileName(dirent.name)) continue;
       else if (scratch) inScratch += 1;
       else files.push(child);
     }
@@ -447,8 +459,14 @@ function blockTexts(text, block) {
   return { body: text.slice(bodyStart, first?.start ?? block.end), tail: isBlank(tail) ? null : tail };
 }
 
-/** The values of one plan_revision and its block_revision rows, from a parsed plan text of kind `kind`. */
-function revisionOf(source, parsed, kind) {
+/** The `synced:` file key of parsed file keys in milliseconds, or null when it is absent or Date.parse cannot read it. */
+export const syncedOf = (fileKeys) => safeTime(Date.parse(fileKeys.values.synced));
+
+/**
+ * The values of one plan_revision and its block_revision rows, from a parsed plan text of kind `kind`. `source` is
+ * { path, text, sha256, mtime } and `parsed` is { fileKeys, blocks } with one block or more.
+ */
+export function revisionOf(source, parsed, kind) {
   const head = fileHead(parsed.blocks, parsed.fileKeys);
   return {
     kind,
@@ -460,7 +478,7 @@ function revisionOf(source, parsed, kind) {
     headRefusal: headRefusal(head, VALIDATE_LABEL),
     preamble: source.text.slice(0, parsed.blocks[0].start) || null,
     fileKeysJson: fileKeysJson(source.text, parsed.fileKeys),
-    synced: safeTime(Date.parse(parsed.fileKeys.values.synced)),
+    synced: syncedOf(parsed.fileKeys),
     blocks: parsed.blocks.map((block) => ({
       key: block.id,
       title: blockTitle(block),
@@ -965,34 +983,48 @@ function writeEntries(db, plan, projectId, planId, revisionId, blockIds, sourceI
   });
 }
 
+/**
+ * Inserts the plan_revision row of a revision that revisionOf gives, as revision `rev` of the plan, and returns its id.
+ * Its source_path is `revision.source.path`, and a revision with no `sourceId` holds no import_source row.
+ */
+export function insertPlanRevision(db, { planId, rev, revision, loadedBy, sourceId = null, now }) {
+  return db.prepare(`INSERT INTO plan_revision(plan_id, rev, kind, title, goal, is_ordered, suite, sweep, preamble_body_id,
+      source_path, source_sha256, source_body_id, file_keys_json, loaded_by, created_at, import_source_id, source_ordinal)
+    VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING plan_revision_id`)
+    .get(planId, rev, revision.kind, revision.goal, revision.isOrdered, revision.suite, revision.sweep,
+      revision.preamble === null ? null : storeBody(db, revision.preamble).body_id, revision.source.path,
+      revision.source.sha256, storeBody(db, revision.source.text).body_id, revision.fileKeysJson, loadedBy, now, sourceId,
+      sourceId === null ? null : 1).plan_revision_id;
+}
+
+/** Inserts one block_revision row per block of a revision that revisionOf gives, each block's id read from `blockIds` by key. */
+export function insertBlockRevisions(db, revisionId, blocks, blockIds) {
+  const insert = db.prepare(`INSERT INTO block_revision(block_id, plan_revision_id, position, title, mode, gate, model, effort,
+      test_selector, depends_on, body_id, tail_body_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  blocks.forEach((block, position) => {
+    insert.run(blockIds.get(block.key), revisionId, position + 1, block.title, block.mode, block.gate ?? DEFAULT_GATE,
+      block.model, block.effort, block.testSelector, block.dependsOn, storeBody(db, block.body).body_id, bodyIdOf(db, block.tail));
+  });
+}
+
 /** Writes one plan with its revisions, blocks, block revisions and entries, and returns its status events and entries. */
 function writePlan(db, plan, projectId, sourceIds, now) {
   const blockIds = new Map();
-  const insertRevision = db.prepare(`INSERT INTO plan_revision(plan_id, rev, kind, title, goal, is_ordered, suite, sweep,
-      preamble_body_id, source_path, source_sha256, source_body_id, file_keys_json, loaded_by, created_at, import_source_id,
-      source_ordinal) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING plan_revision_id`);
   const insertBlock = db.prepare(`INSERT INTO block(plan_id, key, status, created_at, import_source_id, source_ordinal)
     VALUES (?, ?, ?, ?, ?, ?) RETURNING block_id`);
-  const insertBlockRevision = db.prepare(`INSERT INTO block_revision(block_id, plan_revision_id, position, title, mode, gate,
-      model, effort, test_selector, depends_on, body_id, tail_body_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const planId = db.prepare(`INSERT INTO plan(project_id, name, kind, state, working_path, source, working_body_id,
       file_synced_at, writer_case, created_at, import_source_id, source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
     RETURNING plan_id`)
     .get(projectId, plan.name, plan.kind, plan.state, plan.source.path, FILE_PLAN_SOURCE, storeBody(db, plan.source.text).body_id,
       plan.revisions.at(-1).synced, plan.writerCase, now, sourceIds.get(sourceKey(plan.source))).plan_id;
-  const revisionIds = plan.revisions.map((revision, i) => insertRevision
-    .get(planId, i + 1, revision.kind, revision.goal, revision.isOrdered, revision.suite, revision.sweep,
-      revision.preamble === null ? null : storeBody(db, revision.preamble).body_id, revision.source.path,
-      revision.source.sha256, storeBody(db, revision.source.text).body_id, revision.fileKeysJson, IMPORT_ACTOR, now,
-      sourceIds.get(sourceKey(revision.source))).plan_revision_id);
+  const revisionIds = plan.revisions.map((revision, i) => insertPlanRevision(db, {
+    planId, rev: i + 1, revision, loadedBy: IMPORT_ACTOR, sourceId: sourceIds.get(sourceKey(revision.source)), now,
+  }));
 
   for (const block of plan.blocks) {
     blockIds.set(block.key, insertBlock.get(planId, block.key, block.status, now, sourceIds.get(sourceKey(block.source)), block.line).block_id);
   }
-  plan.revisions.forEach((revision, i) => revision.blocks.forEach((block, position) => {
-    insertBlockRevision.run(blockIds.get(block.key), revisionIds[i], position + 1, block.title, block.mode, block.gate ?? DEFAULT_GATE,
-      block.model, block.effort, block.testSelector, block.dependsOn, storeBody(db, block.body).body_id, bodyIdOf(db, block.tail));
-  }));
+  plan.revisions.forEach((revision, i) => insertBlockRevisions(db, revisionIds[i], revision.blocks, blockIds));
   const entries = writeEntries(db, plan, projectId, planId, revisionIds.at(-1), blockIds, sourceIds.get(sourceKey(plan.source)), now);
   return {
     events: [

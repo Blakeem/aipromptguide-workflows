@@ -47,7 +47,8 @@ section('the ordinary-Node scripts pass node --check (the harness contract does 
 // risk-check.mjs by every develop developer and acceptance, so
 // their syntax is a run-time dependency too. wt.mjs
 // is run by the operator around a batch of runs, and a syntax error there strands live worktrees.
-// plan-edit.mjs is the operator's only write path into an approved plan file, and launch.mjs is the pre-launch
+// plan-edit.mjs is the operator's only write path into an approved plan file, apart from the status lines that
+// store-plan.mjs writes back, and launch.mjs is the pre-launch
 // command of refine, of investigate's run phase, of audit, of decide and of brainstorm, and reserves develop's launch folder through plan-edit.mjs, so a
 // syntax error there stops every such launch. trash.mjs is the removal
 // path that never hard-deletes, so a syntax error there leaves a caller no safe way to remove a folder.

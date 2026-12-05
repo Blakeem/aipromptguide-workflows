@@ -1120,7 +1120,7 @@ const heldPlace = (db, launchId) => ({
  * The row of `table` whose key is `key`, or undefined. On a platform that folds case a key that differs only in case
  * names the same folder, so it matches too.
  */
-function rowOfKey(db, table, columns, key) {
+export function rowOfKey(db, table, columns, key) {
   const exact = db.prepare(`SELECT ${columns} FROM ${table} WHERE key = ?`).get(key);
   if (exact || !FOLDS_CASE) return exact;
   return db.prepare(`SELECT ${columns}, key FROM ${table}`).all().find((row) => folded(row.key) === folded(key));

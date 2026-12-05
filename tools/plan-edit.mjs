@@ -1,5 +1,6 @@
-// tools/plan-edit.mjs — the ONE tool that REWRITES a plan file: upsert one metadata line, move one issue
-// entry between blocks, or fold finished develop runs into the plans and print the next launch's args.
+// tools/plan-edit.mjs — the ONE tool that REWRITES a plan file, apart from the status lines of a store plan
+// that store-plan.mjs writes back: upsert one metadata line, move one issue entry between blocks, or fold
+// finished develop runs into the plans and print the next launch's args.
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
@@ -183,7 +184,7 @@ function checkOneLine(key, value) {
  * so the line's own spacing survives; an absent one is appended after the run's last line, or directly under
  * the header when the run is empty.
  */
-function withKeySet(plan, id, key, value) {
+export function withKeySet(plan, id, key, value) {
   const { block, entry, keys } = findKeyRun(plan, id, key);
 
   const present = keys.find((k) => k.key === key);
@@ -208,7 +209,7 @@ function withKeySet(plan, id, key, value) {
  * The file's bytes with ONE metadata line removed, with its own line terminator, or with the one before it
  * when it ends the file. An absent key leaves the bytes as they are, so a repeated removal is a no-op.
  */
-function withKeyRemoved(plan, id, key) {
+export function withKeyRemoved(plan, id, key) {
   const { keys } = findKeyRun(plan, id, key);
   const present = keys.find((k) => k.key === key);
   if (!present) return plan.text;
@@ -588,7 +589,7 @@ function mergeArgs(plans, backlog = []) {
 // =============================================================================
 
 export const keyOf = (entry, key) => entry.keys.find((k) => k.key === key)?.value;
-const blockStatus = (block) => block.preamble.values.status ?? 'todo';
+export const blockStatus = (block) => block.preamble.values.status ?? 'todo';
 const BACKLOG_STATUSES = ['todo', 'done'];
 /** A `- file:` value without its `:<line>` or `:<first>-<last>` suffix. */
 export const withoutLine = (fileRef) => fileRef.replace(/:\d+(?:-\d+)?$/, '');
