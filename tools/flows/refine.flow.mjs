@@ -33,7 +33,10 @@ const QUESTIONS = { wrote_file: true, gap_count: 0, question_count: 1, fyi_count
 // A round with no file confirmed has no record, whatever its counts.
 const UNWRITTEN = { wrote_file: false, gap_count: 2, question_count: 0, fyi_count: 0, relayed_request: false };
 
-const FOLD_OK = { wrote_file: true, folded: 2, declined: 1, plan_parses: true, needs_user: false, questions: 0 };
+const FOLD_OK = { wrote_file: true, folded: 2, declined: 1, plan_parses: true, save_line: 'saved: file', needs_user: false, questions: 0 };
+// A store plan's launch reads revision 5, so its fold is saved only by a newer revision.
+const REV_BASE = { ...base, rev: 5 };
+const REV_FOLD_OK = { ...FOLD_OK, save_line: 'saved: rev 6' };
 
 const firstRound = (a, b) => (label) => (/r1$/.test(label) ? a : b);
 
@@ -73,10 +76,13 @@ export default {
     // folder outside the stateDir, would write where another launch did.
     { name: 'no launch folder', when: 'args.launchDir is missing or blank', args: { ...base, launchDir: undefined } },
     { name: 'launch folder outside the stateDir', when: 'args.launchDir is not a launch-<n> folder directly inside the stateDir', args: { ...base, launchDir: 'E:/flow/runs/flow/launch-1' } },
-    // The editor re-validates the plan through the plan-block tool, and an installed plugin keeps it apart from root.
+    // The critic reads the plan through the plan-block tool, the editor saves through the tool beside it, and an
+    // installed plugin keeps both apart from root.
     { name: 'no block tool', when: 'blockTool is missing or blank', args: { ...base, blockTool: '' } },
     // A coerced form would hand the editor a tool call its shell cannot run or its allow rules do not cover.
     { name: 'unknown tool form', when: 'toolForm is outside path | command', args: { ...base, toolForm: 'bare' } },
+    // A coerced rev would have the critic read a revision the launch never reserved.
+    { name: 'rev is not a revision', when: 'args.rev is not an integer of 1 or more', args: { ...base, rev: 0 } },
     { name: 'notes folder inside the repo', when: 'notes.dir lies inside target.repo', args: { ...base, notes: { dir: 'E:/repo/notes', survey: 'E:/aipg/tools/EXIT-SURVEY.md' } } },
 
     // ---- the terminal states, one scenario per distinct fact -------------------------------------
@@ -94,6 +100,13 @@ export default {
       when: 'a fold, then a clean round',
       args: base,
       respond: { 'plan-critic': firstRound(GAPS, CLEAN), 'plan-editor': FOLD_OK },
+    },
+    {
+      // A store plan's fold reaches the next critic as the revision the save wrote.
+      name: 'a store plan\'s fold saved, then a clean round',
+      when: 'a rev launch saves a fold, then a clean round',
+      args: REV_BASE,
+      respond: { 'plan-critic': firstRound(GAPS, CLEAN), 'plan-editor': REV_FOLD_OK },
     },
     {
       // No question is the minimal-fold editor's to fold, so the run ends for the operator to settle it
@@ -146,12 +159,32 @@ export default {
       respond: { 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, wrote_file: false } },
     },
     {
+      // A store plan's fold exists for the next critic only once a save wrote it as a newer revision.
+      name: 'a store plan\'s fold is not saved',
+      when: 'a rev launch\'s save wrote no revision above the read one',
+      args: REV_BASE,
+      respond: { 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, save_line: 'unchanged: rev 5' } },
+    },
+    {
+      name: 'a plan file\'s fold is not saved',
+      when: 'a launch with no rev returns no "saved: file" line',
+      args: base,
+      respond: { 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, save_line: '' } },
+    },
+    {
       // The plan-bus grammar is strict and every later consumer reads this file, so a broken parse is
       // repaired by hand rather than by another round.
       name: 'the folded plan no longer parses',
       when: 'the plan file stops parsing after the fold',
       args: base,
       respond: { 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, plan_parses: false } },
+    },
+    {
+      // A refusal other than a parse failure is the operator's, so the editor changes nothing more.
+      name: 'the save is refused',
+      when: 'the save exits with a refusal and prints no save line',
+      args: REV_BASE,
+      respond: { 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, plan_parses: false, save_line: '' } },
     },
 
     // ---- the two death policies ------------------------------------------------------------------

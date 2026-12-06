@@ -132,7 +132,8 @@ Four things together — remove any one and the plan grows every round instead o
   kind of text, and declines a gap only when the defect is not confirmed, when no correction, as opposed
   to an addition, closes it, or when its only closing edit adds method text. A requirement gap whose
   corrections differ for the user goes to `NEEDS-USER.md` and ends the run `needs-answers`. It changes
-  NOTHING a gap does not name, and re-validates the file through the plan-block tool after its last edit.
+  NOTHING a gap does not name, and runs the save tool after its last edit, which checks that the file
+  parses and saves a store plan's edits as a revision.
 
 ## 2. The flow
 
@@ -171,8 +172,13 @@ own single refine run. One develop launch takes both files when their file keys 
 
 ## 3. Roles
 
-- **Critic** (opus, read-only on the repo) — writes `<launchDir>/plan-critique-<round>.md` (gaps with
-  file:line evidence and the kind of text each is in, no evidence no gap; questions). In a round with no gap
+- **Critic** (opus, read-only on the repo) — reads the plan as the output of
+  `node '<blockTool>' '<planPath>' --all`, or `aipg-plan-block '<planPath>' --all` when `toolForm` is
+  `command`, with both output streams in `<launchDir>/plan-read-<round>.md`. On a launch with `rev` the
+  command holds `--rev <n>` after the plan path, where `<n>` is `rev` in round 1 and after that the newest
+  revision that a save of the launch wrote or found the working file holding. It writes
+  `<launchDir>/plan-critique-<round>.md` (gaps with file:line evidence and the kind of text each is in, no
+  evidence no gap; questions). In a round with no gap
   and no question, the converged round, it writes the FYI section when it has items, and writes "No gaps."
   when it has none. That section has one subsection per block with below-floor findings, then
   `File preamble` (plan text above the first block, other than the file keys, at any grade, plus a
@@ -185,10 +191,15 @@ own single refine run. One develop launch takes both files when their file keys 
   agent would be byte-identical to convergence.
 - **Editor** (opus) — runs only on a round with countable gaps and no questions, and never on the
   confirm round, a launch's last. Checks each gap against the plan and the repo first, as §1 says.
-  Folds, declines to the ledger, then re-runs `node '<blockTool>' '<planPath>' --list`, or
-  `aipg-plan-block '<planPath>' --list` when `toolForm` is `command`, and attests `plan_parses`.
+  Folds and declines to the ledger. Its last step runs the save tool, `plan-save.mjs` beside `blockTool`,
+  as `node '<plan-save.mjs>' '<planPath>' --launch '<launchDir>'`, or `aipg-plan-save` when `toolForm` is
+  `command`, with both output streams in `<launchDir>/plan-save-<round>.txt`. It attests `plan_parses`, true
+  only when the save exited 0, and returns `save_line`, the save's `saved: file`, `saved: rev <n>` or
+  `unchanged: rev <n>` line.
   Halts: dead editor (`agent-dead` — the critique file survives, but the plan may be partly edited),
-  folded gaps with `wrote_file` false (`fold-unattested`), `plan_parses` false (`plan-broken`),
+  folded gaps with `wrote_file` false, or with a save that wrote no fold (`fold-unattested`: on a launch
+  with `rev`, no `saved: rev <n>` above the round's read revision, and on any other, no `saved: file`),
+  `plan_parses` false (`plan-broken`),
   `needs_user` true (`dismissal-contested`, since it escalated a contested dismissal to
   `NEEDS-USER.md`), `questions` above 0 (`needs-answers`, since it sent a requirement gap that is the
   user's choice to `NEEDS-USER.md`).
@@ -199,13 +210,14 @@ Default stateDir is `<root>/runs/<runId>-refine/` — the `-refine` suffix is a 
 reusing one runId across a phase's runs would otherwise land critique files (which quote plan
 content) in the exact directory develop's blind reviewer treats as its world's parent. Files:
 `launch-<n>/` per launch · `DISMISSED-PLAN.md` · `NEEDS-USER.md`. A launch folder holds
-`plan-critique-<round>.md` per round of that launch and `kept/<plan file name>`, the plan as it was
-before that launch's editor. The pre-launch command `node <launch.mjs> reserve <stateDir> --keep
-<planPath>` creates the folder, one past the highest `launch-<n>` in the stateDir, and prints it as
-`launchDir`. Each launch counts its rounds from 1 and writes its critique files only in its own launch
-folder, so no launch writes a critique file another launch wrote, and every round of every launch keeps
-its file. A replay passes the replayed launch's `launchDir`, so it meets only the files its interrupted
-attempt left. Files that a refine engine from before launch folders left directly in the stateDir stay
+`plan-critique-<round>.md`, `plan-read-<round>.md` and `plan-save-<round>.txt` per round of that launch
+(§3) and `kept/<plan file name>`, the plan as it was before that launch's editor. The pre-launch command
+`node <launch.mjs> reserve <stateDir> --keep <planPath>` creates the folder, one past the highest
+`launch-<n>` in the stateDir, and prints it as `launchDir`. Each launch counts its rounds from 1 and
+writes its critique files only in its own launch folder, so no launch writes a critique file another
+launch wrote, and every round of every launch keeps its file. A replay passes the replayed launch's
+`launchDir`, so it meets only the files its interrupted attempt left. Files that a refine engine from
+before launch folders left directly in the stateDir stay
 there. Every relaunch of one plan keeps the same runId and stateDir and never clears it, since
 `DISMISSED-PLAN.md` and its `USER-RULED:` lines are what stop the next critic re-raising declined gaps.
 `NEEDS-USER.md` is cumulative across relaunches of one stateDir, so entries from earlier halts were
@@ -220,15 +232,15 @@ dwfb builds into `refine-cycle.mjs`).
   path would critique nothing and report a clean plan) · `target.repo` (**throws** if missing — the
   critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that `node <launch.mjs> tools`
   prints and that the check `node <plan-block.mjs> <planPath> --list` runs. In the path form of `toolForm`
-  the editor re-validates through it, and the `plan-broken` log line and `nextStep` name it. **Throws**
-  when missing or blank, and the message names that check. Pre-allowlist the rule of the printed
-  `toolForm` when the settings lack it: `Bash(aipg-plan-block:*)` in the command form, which the access
-  grant of `plugin-access.mjs` adds to the user settings, and `Bash(node '<blockTool>':*)` in the path
-  form) · `launchDir` (the absolute path of the `launch-<n>` folder that the
-  pre-launch command `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints, newly reserved for
-  every launch but a replay, which passes the replayed launch's own (§4). **Throws** when missing, and
-  when it is not a folder named `launch-<n>` directly inside the stateDir. The retired `priorRounds`
-  **throws**, naming `launchDir`).
+  the critic reads the plan through it, and the editor's save tool `plan-save.mjs` sits beside it.
+  **Throws** when missing or blank, and the message names `node <plan-edit.mjs> refine`. Pre-allowlist
+  the rule of the printed `toolForm` when the settings lack it: `Bash(aipg-plan-block:*)` in the command
+  form, which the access grant of `plugin-access.mjs` adds to the user settings, and
+  `Bash(node '<blockTool>':*)` in the path form) · `launchDir` (the absolute path of the `launch-<n>`
+  folder that the pre-launch command `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints,
+  newly reserved for every launch but a replay, which passes the replayed launch's own (§4). **Throws**
+  when missing, and when it is not a folder named `launch-<n>` directly inside the stateDir. The retired
+  `priorRounds` **throws**, naming `launchDir`).
 - **Optional:** `critiqueSeverity` (`blocking|major|minor`, default `major`; illegal values
   **throw**) · `maxRounds` (one launch's critic rounds, the last a confirm round that no editor follows,
   so `maxRounds: 1` runs one critic and no editor. Default 4, 1–50, garbage **throws**) · `conventions`
@@ -244,9 +256,10 @@ dwfb builds into `refine-cycle.mjs`).
   must exist in your registry, and **throws** at launch on a value that is not an object, a key outside the
   role keys and a blank name. One launch log line names each role's model and effort) · `stateDir` ·
   `toolForm` (`path|command`, default `path`, the value `node <launch.mjs> tools` prints, any other value
-  **throws** naming that command. `command` renders the `plan-block.mjs` call of the editor prompt,
-  `nextStep` and the log line as its `bin/` launcher `aipg-plan-block`, and `path` as
-  `node '<blockTool>'`. The `launch.mjs` call keeps the path form).
+  **throws** naming `node <plan-edit.mjs> refine`. `command` renders the `plan-block.mjs` call of the
+  critic prompt and the `plan-save.mjs` call of the editor prompt as their `bin/` launchers
+  `aipg-plan-block` and `aipg-plan-save`, and `path` as `node '<blockTool>'` and the save tool's path.
+  The `plan-edit.mjs` call of `nextStep` keeps the path form).
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

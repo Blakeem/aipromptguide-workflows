@@ -157,6 +157,8 @@ function mainFixture() {
   writeFile(s.root, 'runs/run-ref-refine/launch-1/plan-critique-2.md');
   writeFile(s.root, 'runs/run-ref-refine/launch-1/scripts/x.js');
   writeFile(s.root, 'runs/run-ref-refine/launch-2/plan-critique-1.md');
+  writeFile(s.root, 'runs/run-ref-refine/launch-2/plan-read-1.md');
+  writeFile(s.root, 'runs/run-ref-refine/launch-2/plan-save-1.txt');
   writeFile(s.root, `runs/run-ref-refine/launch-${BIG}/plan-critique-1.md`);
   writeFile(s.root, 'runs/run-ref-refine/DISMISSED-PLAN.md');
   for (const rel of ['reviews/unit_one-sec_lens.md', 'reviews/unit_one-style.md', 'reviews/other_unit-x.md', 'proposals/lens-a.md',
@@ -285,7 +287,10 @@ section('import ties the files of each run folder to its run, launch, unit and r
     'a launch folder of a launch the run holds attaches its critiques to unit main, and the kept copy of its plan gives no document');
   eq(documentsOf(s, 'run-ref-refine').join(' ; '), 'other|-|-|launch-1/kept/notes.md|run|0|launch-1/kept/notes.md',
     '...a file in kept/ that is no copy of a plan its launch names is a document of kind other, and a ledger gives none');
-  eq(documentsOf(s, 'run-ref-refine', 2).join(' ; '), 'critique|main|1||round|0|launch-2/plan-critique-1.md', 'a launch folder of a launch the run lacks gets a new launch, unit main and round');
+  eq(documentsOf(s, 'run-ref-refine', 2).join(' ; '), [
+    'critique|main|1||round|0|launch-2/plan-critique-1.md', 'plan-read|main|1||round|0|launch-2/plan-read-1.md',
+    'save-output|main|1||round|0|launch-2/plan-save-1.txt',
+  ].join(' ; '), 'a launch folder of a launch the run lacks gets a new launch, unit main and round, and the plan read and save output of a round join its round');
   eq(rows(s.storePath, "SELECT l.n, l.engine, l.reserve_case, l.key_secret, l.reserved_at FROM launch l JOIN run r USING (run_id) WHERE r.key = 'run-ref-refine' ORDER BY l.n")
     .map((l) => `${l.n}:${l.engine}:${l.reserve_case}:${l.key_secret}:${l.reserved_at}`).join(','), '1:refine-cycle:imported:null:null,2:refine-cycle:imported:null:null',
   '...the new launch takes the engine of its files and reserve_case imported, and so does the launch ingest wrote');

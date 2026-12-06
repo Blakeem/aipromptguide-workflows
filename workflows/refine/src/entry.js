@@ -1,10 +1,10 @@
 export const meta = {
   name: 'refine-cycle',
-  description: 'Converging plan review, file-bus design: a read-only CRITIC judges every todo block of ONE plan file against the REAL repo under a fixed DEFECT BAR (it judges only whether the plan\'s text is correct, and what the plan does not say is never a gap - improvements, alternatives and style are excluded unconditionally), grades each gap against a severity FLOOR, names whether each gap is in requirement text or method text, and writes its findings verbatim to plan-critique-<round>.md; a minimal-fold EDITOR then checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it (a gap in method text closes by removing text, never by a corrected method, and a gap in requirement text is corrected in place) and changes NOTHING a gap does not name, declining to DISMISSED-PLAN.md and re-validating the file through the plan-block tool. The loop ends on ONE clean round. maxRounds counts one launch\'s critic rounds, and its last is a confirm round that no editor follows, so a launch that spends its budget ends on a critic. Each launch counts its rounds from 1 and writes its critique files in its own launch folder, the required launchDir arg that tools/launch.mjs reserves in the stateDir, so no launch overwrites an earlier critique file. The harness routes only counts, paths and an explicit halt kind.',
+  description: 'Converging plan review, file-bus design: a read-only CRITIC judges every todo block of ONE plan file against the REAL repo under a fixed DEFECT BAR (it judges only whether the plan\'s text is correct, and what the plan does not say is never a gap - improvements, alternatives and style are excluded unconditionally), grades each gap against a severity FLOOR, names whether each gap is in requirement text or method text, and writes its findings verbatim to plan-critique-<round>.md; a minimal-fold EDITOR then checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it (a gap in method text closes by removing text, never by a corrected method, and a gap in requirement text is corrected in place) and changes NOTHING a gap does not name, declining to DISMISSED-PLAN.md and saving the file through the save tool. The critic reads the plan through the plan-block tool, at the revision the launch or the last save gave for a store plan. The loop ends on ONE clean round. maxRounds counts one launch\'s critic rounds, and its last is a confirm round that no editor follows, so a launch that spends its budget ends on a critic. Each launch counts its rounds from 1 and writes its critique files in its own launch folder, the required launchDir arg that tools/plan-edit.mjs refine --reserve reserves in the stateDir, so no launch overwrites an earlier critique file. The harness routes only counts, paths, the save line and an explicit halt kind.',
   whenToUse: 'Converge a plan file BEFORE develop-cycle builds from it: the plan is authored, and you want its gaps closed until a critic finds none. It is built to converge: a refine loop without its defect bar, floor, dismissal ledger and minimal-fold editor, run five times on one plan, keeps adding code and detail and never stops. Questions (a dependency-ordering error whose fix splits, merges, adds or reorders blocks, a gap in a closed block, which is a block with any status but todo, a defect in a file key at or above the floor, or a gap in requirement text at or above the floor whose corrections differ in user-visible behavior, stored data or a public contract) END the run needs-answers for the operator to settle with the user, because none of them is the editor\'s to fold. Nothing here builds, stages or commits.',
   phases: [
-    { title: 'Critique', detail: 'A read-only critic reads the plan file verbatim, greps the target repo, and judges every todo block against the defect bar and the severity floor. Writes plan-critique-<round>.md every round (gaps with file:line evidence and the kind of text each is in, questions, and an FYI section only in a round with no gaps and no questions, or "No gaps." in a round with nothing) and returns counts plus a wrote_file attestation and a relayed_request flag, nothing else.' },
-    { title: 'Fold', detail: 'Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch\'s confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user\'s choice to NEEDS-USER.md, and re-runs the plan-block tool to prove the file still parses.' },
+    { title: 'Critique', detail: 'A read-only critic reads the plan verbatim through plan-block.mjs --all, at the read revision for a store plan, greps the target repo, and judges every todo block against the defect bar and the severity floor. Writes plan-critique-<round>.md every round (gaps with file:line evidence and the kind of text each is in, questions, and an FYI section only in a round with no gaps and no questions, or "No gaps." in a round with nothing) and returns counts plus a wrote_file attestation and a relayed_request flag, nothing else.' },
+    { title: 'Fold', detail: 'Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch\'s confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user\'s choice to NEEDS-USER.md, and runs the save tool, which checks the file still parses and saves a store plan\'s edits as a revision.' },
   ],
 };
 
@@ -15,7 +15,7 @@ import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
 import { toolFormOf, toolCall } from '../../shared/tool-form.mjs';
-import { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } from '../../shared/launch-text.mjs';
+import { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
 import { CRITIC_SCHEMA, criticPrompt as criticPromptOf } from './roles/critic.mjs';
@@ -64,7 +64,7 @@ const num = numWith('It is not coerced - an arg that absorbs garbage runs zero r
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 4, 50);    // this launch's critic rounds, the last a confirm round no editor follows
 
 const RETIRED_ARGS = {
-  priorRounds: 'each launch counts its rounds from 1 and writes its critique files in its own launch folder, so pass args.launchDir, the folder that `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints',
+  priorRounds: 'each launch counts its rounds from 1 and writes its critique files in its own launch folder, so pass args.launchDir, the folder that `node <plan-edit.mjs> refine <planPath> --reserve <stateDir>` prints',
 };
 refuseRetiredArgs(A, RETIRED_ARGS);
 
@@ -104,17 +104,24 @@ const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}-refine`);
 const LAUNCH_DIR  = launchDirOf(A.launchDir, STATE_DIR);
 const LAUNCH_N    = Number(LAUNCH_DIR.slice(LAUNCH_DIR.lastIndexOf('-') + 1));   // names the launch beside each round in NEEDS-USER.md
 // An INSTALLED plugin keeps run-state (ROOT) in its data dir and tools/ in its versioned cache, so no path
-// derived from ROOT names the tool. The editor re-validates through it, and the parse-halt log line and nextStep name
-// its call in the form args.toolForm picks.
+// derived from ROOT names the tool. The critic reads the plan through it, and the editor's save tool sits beside it.
 if (typeof A.blockTool !== 'string' || !A.blockTool.trim()) {
-  throw new Error(`Missing args.blockTool: pass the path of the plan-block.mjs that the check \`node <plan-block.mjs> <planPath> --list\` runs before the pre-launch command (refine guide §0 step 5). Got ${JSON.stringify(A.blockTool)}.`);
+  throw new Error(`Missing args.blockTool: pass the blockTool path that \`node <plan-edit.mjs> refine\` prints, the plan-block.mjs the critic reads the plan through. Got ${JSON.stringify(A.blockTool)}.`);
 }
 const BLOCK_TOOL  = abs(A.blockTool);
-// launch.mjs sits beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
-const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.mjs`;
-const TOOL_FORM   = toolFormOf(A.toolForm, '`node <launch.mjs> tools`');
+// plan-save.mjs and plan-edit.mjs sit beside plan-block.mjs in tools/, in a checkout and in an installed plugin alike.
+const toolPath    = (name) => `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/${name}`;
+const TOOL_FORM   = toolFormOf(A.toolForm, '`node <plan-edit.mjs> refine`');
+// A store plan's launch reads one revision, which plan-edit.mjs refine prints. A coerced rev would have the critic
+// read a revision the launch never reserved.
+if (A.rev !== undefined && !(Number.isInteger(A.rev) && A.rev >= 1)) {
+  throw new Error(`Invalid args.rev: it must be an integer of 1 or more, the store plan revision this launch reads; got ${JSON.stringify(A.rev)}. Spread the object that \`node <plan-edit.mjs> refine\` prints, which holds rev only for a store plan.`);
+}
+const REV         = A.rev ?? null;
 
 const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
+const planReadFile = (r) => formatAddress(LAUNCH_DIR, `plan-read-${r}.md`);      // the plan as the round's critic read it
+const saveOutFile  = (r) => formatAddress(LAUNCH_DIR, `plan-save-${r}.txt`);     // the stdout and stderr of the round's save
 const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps and left-out parts, one line each, kept across launches
 const NEEDS_USER   = formatAddress(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
 
@@ -135,20 +142,24 @@ if (NOTES && insideRepo(REPO, NOTES.dir)) {
 // =============================================================================
 // Shared prompt fragment
 // =============================================================================
-const ENV = `THE PLAN FILE (read it VERBATIM): ${PLAN_PATH}
-THE TARGET REPO (read-only - grep it): ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
+// The critic reads the plan only through plan-block.mjs, so a store plan's critic judges the revision the store holds.
+const ENV = `THE TARGET REPO (read-only - grep it): ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
 CONVENTIONS the plan must fit: ${CONVENTIONS}
 ${CONVENTION_FILES.length ? `CONVENTION FILES (the target's own rules, which the CONVENTIONS line above indexes. Read each one in full):
 ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 ` : ''}${REFERENCE_P ? `REFERENCE - a completed example the plan should mirror: ${REFERENCE_P}\n` : ''}`;
 
+const revFlag = (rev) => (rev === null ? '' : ` --rev ${rev}`);
+const planReadCommand = (rev) => `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} '${PLAN_PATH}'${revFlag(rev)} --all`;
+// The save writes a store plan's edits as a revision of this launch, and checks that any plan parses.
+const SAVE_CMD = `${toolCall(TOOL_FORM, 'plan-save.mjs', toolPath('plan-save.mjs'))} '${PLAN_PATH}' --launch '${LAUNCH_DIR}'`;
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
-// A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
-const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} '${PLAN_PATH}' --list`;
-// Only the operator runs launch.mjs, and the plugin ships no launcher for it.
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
-const REPLAY = formatReplayStep(LIST_CMD);
+// The pre-launch command checks that the plan parses, so a plan that fails the parse costs no agent.
+// Only the operator runs plan-edit.mjs, and the plugin ships no launcher for it.
+const REFINE_CMD = `${toolCall('path', 'plan-edit.mjs', toolPath('plan-edit.mjs'))} refine '${PLAN_PATH}'`;
+const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is ${REFINE_CMD} --reserve '${STATE_DIR}' --repo '${REPO}', and the launchDir it prints reaches the args with the rest of its object`;
+const REPLAY = `${LAUNCH_STEP}. A replay keeps every arg of the replayed launch, launchDir included, and takes none from the object its pre-launch command prints, so that pre-launch command is ${REFINE_CMD} --repo '${REPO}', which reserves no launch folder`;
 // A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
@@ -168,13 +179,37 @@ A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`,
 // =============================================================================
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
-const criticPrompt = (round) => criticPromptOf({
+const criticPrompt = (round, rev) => criticPromptOf({
   ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile,
+  PLAN_READ_CMD: planReadCommand(rev), PLAN_READ_FILE: planReadFile(round),
 }, round);
 
 const editorPrompt = (round, critiquePath) => editorPromptOf({
-  ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD,
+  ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, SAVE_CMD, SAVE_OUT: saveOutFile(round),
 }, round, critiquePath);
+
+// The revision a `saved: rev <n>` line names, else 0, so no other line passes for a save that wrote a revision.
+const savedRevOf = (line) => {
+  const match = /^saved: rev ([1-9]\d*)$/.exec(line);
+  return match ? Number(match[1]) : 0;
+};
+// plan-save.mjs prints `unchanged: rev <n>` with the newest revision when the working file already holds its text, such
+// as on the replay of an editor that saved and died, so the next critic reads that revision too.
+const heldRevOf = (line) => {
+  const match = /^unchanged: rev ([1-9]\d*)$/.exec(line);
+  return match ? Number(match[1]) : savedRevOf(line);
+};
+// A fold is saved by a revision above the round's read revision on a rev launch, and by `saved: file` on any other.
+const foldSaved = (line, rev) => (rev === null ? line === 'saved: file' : savedRevOf(line) > rev);
+// The fold-unattested reason for a save line, which names the store revision a save wrote on a launch with no rev arg.
+const unsavedFoldCause = (line, rev) => {
+  const due = rev === null ? '"saved: file"' : `a "saved: rev <n>" line with n above ${rev}`;
+  const storeRev = rev === null ? savedRevOf(line) : 0;
+  const storeNote = storeRev > 0
+    ? ` That save wrote store revision ${storeRev}, so the plan is a store plan, and its launch takes the rev arg that ${REFINE_CMD} prints.`
+    : '';
+  return `returned the save line ${JSON.stringify(line)} where ${due} was due, so no line confirms that a save holds the fold.${storeNote}`;
+};
 
 // =============================================================================
 // THE LOOP - [critique -> (fold, when there are gaps and no questions)] x maxRounds, numbered from 1 in
@@ -194,13 +229,14 @@ let questionsBy = 'critic';     // the role whose questions ended the run needs-
 let belowFloor = 0;             // the LAST round's FYI count
 let dismissedCount = 0;         // gaps the editor declined across the whole run
 let lastCritique = '';          // the last critique file this launch's critic CONFIRMED writing - never one nothing wrote
+let readRev = REV;              // the revision the next critic reads: the rev arg, then the newest revision a save of this launch wrote or found the working file holding
 
 while (round < MAX_ROUNDS) {
   round++;
 
   // ---- CRITIQUE (read-only, non-blind) ---------------------------------------
   phase('Critique');
-  const crit = await callAgent(criticPrompt(round), roleOpts('critic', {
+  const crit = await callAgent(criticPrompt(round, readRev), roleOpts('critic', {
     schema: CRITIC_SCHEMA, phase: 'Critique', label: `plan-critic r${round}`,
   }));
   // A dead critic must NEVER read as a clean round: zero gaps from an agent that died is byte-identical
@@ -226,7 +262,7 @@ while (round < MAX_ROUNDS) {
   // looked, so a round of any counts with no file confirmed has no record.
   if (!wroteCritique) {
     haltKind = 'critique-unwritten';
-    haltReason = `The critic returned ${openGaps} gap(s) + ${questions} question(s) + ${belowFloor} FYI item(s) in round ${round} but did not confirm writing ${critiqueFile(round)}, which every round writes, so the round has no record.`;
+    haltReason = `The critic returned ${openGaps} gap(s) + ${questions} question(s) + ${belowFloor} FYI item(s) in round ${round} but did not confirm writing ${critiqueFile(round)}, which every round writes, so the round has no record. ${planReadFile(round)} holds the output of its plan read, with the error of a read that failed.`;
     log(`  ✋ r${round}: critic returned ${openGaps} gap(s) + ${questions} question(s) + ${belowFloor} FYI item(s) but did NOT confirm writing ${critiqueFile(round)} - the round has no record; halting`);
     break;
   }
@@ -271,6 +307,7 @@ while (round < MAX_ROUNDS) {
   }
   const folded   = Math.max(0, Number(fold.folded) || 0);
   const declined = Math.max(0, Number(fold.declined) || 0);
+  const saveLine = typeof fold.save_line === 'string' ? fold.save_line.trim() : '';
   questions = Math.max(0, Number(fold.questions) || 0);
   dismissedCount += declined;
   log(`  r${round}: folded ${folded}, declined ${declined} (ledger: ${DISMISSED})`);
@@ -284,14 +321,22 @@ while (round < MAX_ROUNDS) {
     log(`  ✋ r${round}: editor reported ${folded} folded gap(s) but did NOT confirm writing ${PLAN_PATH} - the fold exists nowhere; halting`);
     break;
   }
+  // A store plan's fold exists for the next critic only once a save wrote it as a revision.
+  if (folded > 0 && fold.plan_parses === true && !foldSaved(saveLine, readRev)) {
+    haltKind = 'fold-unattested';
+    haltReason = `The editor reported ${folded} folded gap(s) in round ${round} but ${unsavedFoldCause(saveLine, readRev)}`;
+    log(`  ✋ r${round}: editor reported ${folded} folded gap(s) but its save line ${JSON.stringify(saveLine)} confirms no saved fold; halting`);
+    break;
+  }
   // The plan-bus grammar is strict and every later consumer reads this file - develop-cycle's agents get
   // their block from it. A broken parse is not recoverable by another round; it is repaired by hand.
   if (fold.plan_parses !== true) {
     haltKind = 'plan-broken';
-    haltReason = `The editor did not confirm ${PLAN_PATH} still parses after the round ${round} fold.`;
-    log(`  ✋ r${round}: editor did not confirm ${PLAN_PATH} still parses (${LIST_CMD} must exit 0) - halting before another agent builds from it`);
+    haltReason = `The editor did not confirm that the save of ${PLAN_PATH} exited 0 after the round ${round} fold, and ${saveOutFile(round)} holds the save's output.`;
+    log(`  ✋ r${round}: editor did not confirm the save of ${PLAN_PATH} exited 0 (see ${saveOutFile(round)}) - halting before another agent builds from it`);
     break;
   }
+  if (readRev !== null && heldRevOf(saveLine) > readRev) readRev = heldRevOf(saveLine);
   // A contested dismissal the editor escalated is a user-only call. Another round would find the original
   // DISMISSED line, skip it, and could report converged with the question still unanswered. Its ruling is
   // recorded where the next critic reads it, so a relaunch does not contest it again.
@@ -309,7 +354,7 @@ while (round < MAX_ROUNDS) {
     log(`  ✋ r${round}: editor left ${questions} requirement gap(s) to the user (see ${NEEDS_USER}); halting`);
     break;
   }
-  log(`  ↻ r${round}: fold complete → next critic re-reads ${PLAN_PATH} and ${DISMISSED}`);
+  log(`  ↻ r${round}: fold complete → next critic re-reads ${PLAN_PATH}${revFlag(readRev)} and ${DISMISSED}`);
 }
 
 // Each terminal state gets its OWN string. "The plan converged", "the user must answer questions" and
@@ -322,8 +367,8 @@ const HALT_STATUS = {
   'rounds':             'rounds-exhausted (the confirm round at the round budget found gaps, left open in the plan - the plan is NOT converged)',
   'agent-dead':         'BLOCKED (the plan editor returned nothing - it was skipped or died and may have partly edited the plan file)',
   'critique-unwritten': 'BLOCKED (the critic did not confirm writing its critique file, which every round writes - the round has no record)',
-  'fold-unattested':    'BLOCKED (the editor reported folded gaps but did not confirm writing the plan file - the fold exists nowhere)',
-  'plan-broken':        'BLOCKED (the folded plan file no longer parses - every later consumer reads it)',
+  'fold-unattested':    'BLOCKED (the editor reported folded gaps but did not confirm writing the plan file, or returned no line of a save that holds the fold)',
+  'plan-broken':        'BLOCKED (the folded plan file no longer parses, or its save was refused - every later consumer reads it)',
   'relayed-request':    'BLOCKED (the run was launched inside a user turn, so the harness relayed that message to every agent)',
 };
 // No silent fallback string: an unmapped haltKind is an engine bug, and reporting it as a plausible
@@ -342,7 +387,7 @@ log(`refine: ${status} after ${round} round(s) in ${LAUNCH_DIR} - ${openGaps} op
 // Every terminal but agent-dead relaunches, since a replay would return the same cached agents and halt the
 // same way. agent-dead replays because its editor never returned, so only the fold runs again.
 // A relaunch writes in a new launch folder, since this launch's critic may have written a file unconfirmed.
-const relaunch = `A relaunch takes the same args and runId with a newly reserved launchDir in place of ${LAUNCH_DIR}, and no resumeFromRunId, which keeps the stateDir and its ledger ${DISMISSED}. To relaunch, ${LAUNCH}.`;
+const relaunch = `A relaunch takes the same args and runId with a newly reserved launchDir in place of ${LAUNCH_DIR}${REV === null ? '' : `, the rev printed with it in place of ${REV}`}, and no resumeFromRunId, which keeps the stateDir and its ledger ${DISMISSED}. To relaunch, ${LAUNCH}.`;
 // A launch with maxRounds 1 runs only its confirm round, so the same args would never reach an editor.
 const foldingRelaunch = MAX_ROUNDS > 1 ? 'a relaunch folds it' : 'a relaunch with maxRounds 2 or more in place of 1 folds it';
 // An editor runs only after a critic with no questions, so its questions live only in NEEDS-USER.md.
@@ -354,11 +399,11 @@ const NEXT_STEP = {
   'rounds': `The confirm round's critic found ${openGaps} gap(s), and no editor folded them, so they are open in ${PLAN_PATH}. Show the user ${lastCritique} and relaunch only on the user's ruling. The user rules each gap one of three ways: ${foldingRelaunch}, a "<block id> - <gap gist> - USER-RULED: <reason>" line appended to ${DISMISSED} declines it, or the user edits the plan. ${relaunch}`,
   'needs-answers': `Read ${critiqueQuestions}the new entries headed "## launch ${LAUNCH_N} r${round} ${questionsBy}" at the end of ${NEEDS_USER}, settle the questions with the user and restructure or correct ${PLAN_PATH} by the answers, where new blocks take fresh kebab ids. Record an answer that keeps the plan text by appending "<block id> - <gap gist> - USER-RULED: <reason>" to ${DISMISSED}. Then relaunch. ${relaunch} A replay returns the cached agents and halts the same way.`,
   'dismissal-contested': `Read the new entries headed "## launch ${LAUNCH_N} r${round} editor" at the end of ${NEEDS_USER} and record the user's ruling, by folding the gap into ${PLAN_PATH} or by appending "<block id> - <gap gist> - USER-RULED: <reason>" to ${DISMISSED}. Then relaunch. ${relaunch}`,
-  'agent-dead': `Run ${LIST_CMD} first, since the editor may have partly edited the plan. Then replay with the same args and runId, launchDir ${LAUNCH_DIR} included, plus the Workflow tool's resumeFromRunId, so the cached critic returns and only the fold of ${critiqueFile(round)} runs again. To replay, ${REPLAY}. A relaunch without resumeFromRunId takes a newly reserved launchDir instead and runs a critic before any fold.`,
+  'agent-dead': `Run ${REFINE_CMD} first, since the editor may have partly edited the plan. Then replay with the same args and runId, launchDir ${LAUNCH_DIR} included, plus the Workflow tool's resumeFromRunId, so the cached critic returns and only the fold of ${critiqueFile(round)} runs again. To replay, ${REPLAY}. A relaunch without resumeFromRunId takes a newly reserved launchDir instead and runs a critic before any fold.`,
   'critique-unwritten': `Relaunch to redo the round. ${relaunch}`,
   'fold-unattested': `Inspect ${PLAN_PATH}, then relaunch. ${relaunch}`,
   'relayed-request': relaunch,
-  'plan-broken': `Repair ${PLAN_PATH} by hand until ${LIST_CMD} exits 0, then relaunch. ${relaunch}`,
+  'plan-broken': `Read ${saveOutFile(round)}, which holds the save's output, and repair ${PLAN_PATH} by hand until ${REFINE_CMD} exits 0, then relaunch. ${relaunch}`,
 };
 const nextStep = (halted ? `Run halted - ${haltReason} ` : '')
   + (NEXT_STEP[haltKind] ?? `No next step is mapped for terminal state "${haltKind}" - engine bug.`);
@@ -380,6 +425,8 @@ return {
   // round's file as the last one written.
   lastCritique,
   planPath: PLAN_PATH,
+  // The revision a next round's critic would read, or null for a launch with no rev.
+  rev: readRev,
   stateDir: STATE_DIR,
   // Both roles are solo: a dead critic throws and a dead editor halts agent-dead, so nothing auxiliary fails.
   failed: [],

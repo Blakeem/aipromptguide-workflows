@@ -38,8 +38,12 @@ const SHARED = {
 const CRITIC_INPUT = {
   ...SHARED, SEVERITY: 'major', VALID_SEVERITY: ['blocking', 'major', 'minor'],
   critiqueFile: (r) => formatAddress(`${STATE_DIR}/launch-2`, `plan-critique-${r}.md`),
+  PLAN_READ_CMD: "node 'E:/t/plan-block.mjs' 'E:/state/plans/p/plan.md' --rev 4 --all", PLAN_READ_FILE: `${STATE_DIR}/launch-2/plan-read-3.md`,
 };
-const EDITOR_INPUT = { ...SHARED, MAX_ROUNDS: 4, PLAN_PATH: 'E:/state/plans/p/plan.md', LIST_CMD: "node 'E:/t/plan-block.mjs' 'E:/state/plans/p/plan.md' --list" };
+const EDITOR_INPUT = {
+  ...SHARED, MAX_ROUNDS: 4, PLAN_PATH: 'E:/state/plans/p/plan.md',
+  SAVE_CMD: `node 'E:/t/plan-save.mjs' 'E:/state/plans/p/plan.md' --launch '${STATE_DIR}/launch-2'`, SAVE_OUT: `${STATE_DIR}/launch-2/plan-save-2.txt`,
+};
 
 section('critic.mjs: criticPrompt');
 {
@@ -49,6 +53,9 @@ section('critic.mjs: criticPrompt');
     'the write step names the round\'s critique file and the replace note');
   ok(text.includes('## launch 2 r3 critic'), 'a question heading names the launch and the round');
   ok(text.includes('THE SEVERITY FLOOR is major.'), 'the floor sentence names the floor');
+  ok(text.includes(`     ${CRITIC_INPUT.PLAN_READ_CMD} > '${CRITIC_INPUT.PLAN_READ_FILE}' 2>&1\n`)
+    && text.includes(`the plan copy\n${CRITIC_INPUT.PLAN_READ_FILE} that step 2 writes`),
+  'the read step redirects the plan command to the plan copy, which the write list names');
 
   const floors = {
     blocking: ['Gaps graded blocking COUNT', 'Below-floor findings are wrong plan text graded major or minor, never an omission.'],
@@ -76,13 +83,14 @@ section('editor.mjs: editorPrompt');
   ok(!text.includes('undefined'), 'the prompt from a complete input record holds no undefined');
   ok(text.includes(`THE GAPS TO FOLD (read it verbatim): ${STATE_DIR}/launch-2/plan-critique-2.md`), 'the prompt names the critique file it folds');
   ok(text.includes('This is round 2 of at most 4.'), 'the prompt names the round and the round budget');
-  ok(text.includes(`     ${EDITOR_INPUT.LIST_CMD}\n`), 'the final step names the plan-block list command');
+  ok(text.includes(`     ${EDITOR_INPUT.SAVE_CMD} > '${EDITOR_INPUT.SAVE_OUT}' 2>&1\n`), 'the final step runs the save command with both streams in its output file');
 }
 
 section('editor.mjs: EDITOR_SCHEMA');
 {
-  eq(JSON.stringify(EDITOR_SCHEMA.required), JSON.stringify(['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions']),
-    'the schema requires its six fields');
+  eq(JSON.stringify(EDITOR_SCHEMA.required), JSON.stringify(['wrote_file', 'folded', 'declined', 'plan_parses', 'save_line', 'needs_user', 'questions']),
+    'the schema requires its seven fields');
+  eq(EDITOR_SCHEMA.properties.save_line?.type, 'string', 'the save line is a string');
 }
 
 // Each decide record holds only the names its entry wrapper passes, so a builder that reads another name renders undefined or throws.

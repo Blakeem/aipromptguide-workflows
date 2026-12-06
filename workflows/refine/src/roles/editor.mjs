@@ -4,20 +4,22 @@ import { WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bu
 
 export const EDITOR_SCHEMA = {
   type: 'object',
-  required: ['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions'],
+  required: ['wrote_file', 'folded', 'declined', 'plan_parses', 'save_line', 'needs_user', 'questions'],
   properties: {
     wrote_file:  { type: 'boolean', description: 'true if you actually wrote your edits to the plan file. Reporting folded gaps with false HALTS the run - the fold would exist nowhere' },
     folded:      { type: 'integer', description: 'numbered gaps you closed with an edit to the plan file' },
     declined:    { type: 'integer', description: 'gaps you declined to DISMISSED-PLAN.md' },
-    plan_parses: { type: 'boolean', description: 'true ONLY if the plan-block --list command you ran AFTER your edits exited 0' },
+    plan_parses: { type: 'boolean', description: 'true ONLY if the save command you ran AFTER your edits exited 0' },
+    save_line:   { type: 'string', description: 'the line of the save output that starts with "saved:" or "unchanged:", as printed, or an empty text when it holds none. Folded gaps with no line of a save that wrote HALT the run' },
     needs_user:  { type: 'boolean', description: 'true ONLY if you appended an entry to NEEDS-USER.md for a contested dismissal' },
     questions:   { type: 'integer', description: 'REQUIREMENT TEXT gaps you left to the user, each appended in full to NEEDS-USER.md. Above 0 ENDS the run needs-answers' },
   },
 };
 
 // The CHECK step closes a gap in method text by removal, since a corrected method gives the next critic more to prove.
-export const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD }, round, critiquePath) => `
+export const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, SAVE_CMD, SAVE_OUT }, round, critiquePath) => `
 You are the PLAN EDITOR. Fold this round's gaps into the plan file.
+THE PLAN FILE (read it VERBATIM): ${PLAN_PATH}
 ${ENV}
 THE GAPS TO FOLD (read it verbatim): ${critiquePath}
 This is round ${round} of at most ${MAX_ROUNDS}.
@@ -67,11 +69,15 @@ PROCEDURE:
 4. A gap prefixed "CONTESTS DISMISSAL:" may NOT be declined a second time. FOLD it, or - if it is
    genuinely a call only the user can make - append a full self-contained entry to ${NEEDS_USER} that
    opens with the line \`## launch ${LAUNCH_N} r${round} editor\`, and set needs_user=true.
-5. MANDATORY FINAL STEP, after every edit is written: run
-     ${LIST_CMD}
-   and report plan_parses = (it exited 0). The plan-bus grammar is strict: a folded \`key: value\` line
-   landing at the top of a block BODY joins the preamble run and throws as an unrecognized key. Non-zero
-   exit: FIX the file and re-run until it exits 0. Report plan_parses=false only if you could not.
+5. MANDATORY FINAL STEP, after every edit is written: run the save tool, which checks the file parses and
+   saves the edits of a plan the store holds:
+     ${SAVE_CMD} > '${SAVE_OUT}' 2>&1
+   and read ${SAVE_OUT}. Report plan_parses = (it exited 0), and save_line = the line of that file
+   that starts with \`saved:\` or \`unchanged:\`, as printed, or an empty text when it holds none.
+   The plan-bus grammar is strict: a folded \`key: value\` line landing at the top of a block BODY joins
+   the preamble run and throws as an unrecognized key. Exit 1: the file does not parse, so FIX the file
+   and run the save again until it exits 0, and report plan_parses=false only if you could not. Any other
+   non-zero exit: change nothing more and report plan_parses=false, since the operator settles its cause.
 Do NOT modify the target repo. Do NOT stage or commit anything.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema.`;

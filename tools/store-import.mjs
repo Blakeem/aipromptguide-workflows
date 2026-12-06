@@ -172,6 +172,8 @@ const ROUND_FORMS = [
   { re: /^PULLED-(?<slug>[^/]+)\.md$/, kind: PULLED_KIND, unit: UNIT_FORMS.slug },
   { re: /^SWEEP\.md$/, kind: 'sweep-report', unit: UNIT_FORMS.launch },
   { re: /^plan-critique-(?<round>\d+)\.md$/, kind: 'critique', unit: UNIT_FORMS.main },
+  { re: /^plan-read-(?<round>\d+)\.md$/, kind: 'plan-read', unit: UNIT_FORMS.main },
+  { re: /^plan-save-(?<round>\d+)\.txt$/, kind: 'save-output', unit: UNIT_FORMS.main },
   { re: /^investigations\/i(?<round>\d+)\.md$/, kind: 'investigation', unit: UNIT_FORMS.main },
   { re: /^decision-r(?<round>\d+)\.md$/, kind: 'decision', unit: UNIT_FORMS.main },
   { re: /^decision-review-r(?<round>\d+)(?:-(?<lens>[^/]+))?\.md$/, kind: 'decide-review', unit: UNIT_FORMS.main },
@@ -215,7 +217,7 @@ const SURVEY_ANSWER_RE = /^Q\d+:/m;
 // The file kinds that name the engine of a launch the run folder phase makes.
 const ENGINE_KINDS = Object.freeze({
   'develop-cycle': ['quality-review', 'acceptance-review', 'risk', 'commit-message', PULLED_KIND, 'sweep-report'],
-  'refine-cycle': ['critique', KEPT_KIND],
+  'refine-cycle': ['critique', 'plan-read', 'save-output', KEPT_KIND],
   audit: ['audit-review', 'candidates'],
   'decide-cycle': ['investigation', 'decision', 'decide-review', 'lens-report'],
   'brainstorm-cycle': ['variation'],

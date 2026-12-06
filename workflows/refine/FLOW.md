@@ -16,8 +16,8 @@ flowchart TD
   t3(["dismissal-contested (the editor escalated a contested dismissal to NEEDS-USER.md)"])
   t4(["rounds-exhausted (the confirm round at the round budget found gaps, left open in the plan - the plan is NOT converged)"])
   t5(["BLOCKED (the critic did not confirm writing its critique file, which every round writes - the round has no record)"])
-  t6(["BLOCKED (the editor reported folded gaps but did not confirm writing the plan file - the fold exists nowhere)"])
-  t7(["BLOCKED (the folded plan file no longer parses - every later consumer reads it)"])
+  t6(["BLOCKED (the editor reported folded gaps but did not confirm writing the plan file, or returned no line of a save that holds the fold)"])
+  t7(["BLOCKED (the folded plan file no longer parses, or its save was refused - every later consumer reads it)"])
   t8(["BLOCKED (the plan editor returned nothing - it was skipped or died and may have partly edited the plan file)"])
   t9(["BLOCKED (the run was launched inside a user turn, so the harness relayed that message to every agent)"])
   x1[/"throw: Invalid args JSON"/]
@@ -38,8 +38,9 @@ flowchart TD
   x16[/"throw: args.target.repo is required"/]
   x17[/"throw: Invalid severity floor"/]
   x18[/"throw: Missing args.blockTool"/]
-  x19[/"throw: args.notes.dir is inside the target repo"/]
-  x20[/"throw: Plan critic returned nothing in round ..."/]
+  x19[/"throw: Invalid args.rev"/]
+  x20[/"throw: args.notes.dir is inside the target repo"/]
+  x21[/"throw: Plan critic returned nothing in round ..."/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -60,14 +61,15 @@ flowchart TD
   S0 --> x17
   S0 --> x18
   S0 --> x19
+  S0 --> x20
   a1 --> a2
   a1 --> t1
   a1 --> t2
   a1 --> t4
   a1 --> t5
   a1 --> t9
-  a1 --> x20
-  a2 -.->|"a fold, then a clean round · the confirm round finds gaps (×4)"| a1
+  a1 --> x21
+  a2 -.->|"a fold, then a clean round · +2 more (×4)"| a1
   a2 --> t2
   a2 --> t3
   a2 --> t6
@@ -79,20 +81,20 @@ flowchart TD
 
 | Phase | What happens |
 |---|---|
-| Critique | A read-only critic reads the plan file verbatim, greps the target repo, and judges every todo block against the defect bar and the severity floor. Writes plan-critique-&lt;round&gt;.md every round (gaps with file:line evidence and the kind of text each is in, questions, and an FYI section only in a round with no gaps and no questions, or "No gaps." in a round with nothing) and returns counts plus a wrote_file attestation and a relayed_request flag, nothing else. |
-| Fold | Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch's confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user's choice to NEEDS-USER.md, and re-runs the plan-block tool to prove the file still parses. |
+| Critique | A read-only critic reads the plan verbatim through plan-block.mjs --all, at the read revision for a store plan, greps the target repo, and judges every todo block against the defect bar and the severity floor. Writes plan-critique-&lt;round&gt;.md every round (gaps with file:line evidence and the kind of text each is in, questions, and an FYI section only in a round with no gaps and no questions, or "No gaps." in a round with nothing) and returns counts plus a wrote_file attestation and a relayed_request flag, nothing else. |
+| Fold | Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch's confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user's choice to NEEDS-USER.md, and runs the save tool, which checks the file still parses and saves a store plan's edits as a revision. |
 
 ## Terminal states
 
 | Terminal | Reached when | Source |
 |---|---|---|
-| converged (one clean round: no gaps at or above the floor, no questions) | the first critic finds nothing · a fold, then a clean round | derived |
+| converged (one clean round: no gaps at or above the floor, no questions) | the first critic finds nothing · a fold, then a clean round · a rev launch saves a fold, then a clean round | derived |
 | needs-answers (the critic or the editor raised questions only the operator can settle) | the critic raises a question · the editor finds a requirement gap is the user's choice | derived |
 | dismissal-contested (the editor escalated a contested dismissal to NEEDS-USER.md) | the editor escalates a contested dismissal | derived |
 | rounds-exhausted (the confirm round at the round budget found gaps, left open in the plan - the plan is NOT converged) | the confirm round finds gaps | derived |
 | BLOCKED (the critic did not confirm writing its critique file, which every round writes - the round has no record) | the critic reports findings it did not write · the critic reports a clean round it did not write | derived |
-| BLOCKED (the editor reported folded gaps but did not confirm writing the plan file - the fold exists nowhere) | the editor reports folds it did not write | derived |
-| BLOCKED (the folded plan file no longer parses - every later consumer reads it) | the plan file stops parsing after the fold | derived |
+| BLOCKED (the editor reported folded gaps but did not confirm writing the plan file, or returned no line of a save that holds the fold) | the editor reports folds it did not write · a rev launch's save wrote no revision above the read one · a launch with no rev returns no "saved: file" line | derived |
+| BLOCKED (the folded plan file no longer parses, or its save was refused - every later consumer reads it) | the plan file stops parsing after the fold · the save exits with a refusal and prints no save line | derived |
 | BLOCKED (the plan editor returned nothing - it was skipped or died and may have partly edited the plan file) | the plan editor dies | derived |
 | BLOCKED (the run was launched inside a user turn, so the harness relayed that message to every agent) | the plan critic reports a user request relayed into its context | derived |
 | throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 19) |
@@ -108,14 +110,15 @@ flowchart TD
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 143) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 159) |
 | throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 174) |
-| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 503) |
-| throw: args.planPath is required | args.planPath is missing | throw (line 512) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 518) |
-| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 540) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 574) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 596) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 675) |
+| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 514) |
+| throw: args.planPath is required | args.planPath is missing | throw (line 523) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 529) |
+| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 551) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 584) |
+| throw: Invalid args.rev | args.rev is not an integer of 1 or more | throw (line 593) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 614) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 722) |
 
 ## Coverage
 
-33 scenarios · 2/2 roles · 20/20 throw sites · 9/9 halt statuses · 29 terminal states.
+38 scenarios · 2/2 roles · 21/21 throw sites · 9/9 halt statuses · 30 terminal states.

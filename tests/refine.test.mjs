@@ -27,7 +27,7 @@ const CLEAN     = { wrote_file: true, gap_count: 0, question_count: 0 };
 const GAPS      = { wrote_file: true, gap_count: 2, question_count: 0 };
 const QUESTIONS = { wrote_file: true, gap_count: 0, question_count: 1 };
 const UNWRITTEN = { wrote_file: false, gap_count: 2, question_count: 0 };
-const FOLD_OK   = { wrote_file: true, folded: 2, declined: 0, plan_parses: true };
+const FOLD_OK   = { wrote_file: true, folded: 2, declined: 0, plan_parses: true, save_line: 'saved: file' };
 
 // Every terminal state is its own fact, so each is asserted verbatim rather than by a substring: folding
 // any pair of them together is how an unconverged plan gets handed to a build engine as a finished one.
@@ -37,20 +37,24 @@ const CONTESTED     = 'dismissal-contested (the editor escalated a contested dis
 const EXHAUSTED     = 'rounds-exhausted (the confirm round at the round budget found gaps, left open in the plan - the plan is NOT converged)';
 const EDITOR_DEAD   = 'BLOCKED (the plan editor returned nothing - it was skipped or died and may have partly edited the plan file)';
 const NO_CRITIQUE   = 'BLOCKED (the critic did not confirm writing its critique file, which every round writes - the round has no record)';
-const NO_FOLD       = 'BLOCKED (the editor reported folded gaps but did not confirm writing the plan file - the fold exists nowhere)';
-const PLAN_BROKEN   = 'BLOCKED (the folded plan file no longer parses - every later consumer reads it)';
+const NO_FOLD       = 'BLOCKED (the editor reported folded gaps but did not confirm writing the plan file, or returned no line of a save that holds the fold)';
+const PLAN_BROKEN   = 'BLOCKED (the folded plan file no longer parses, or its save was refused - every later consumer reads it)';
 
 // Each terminal's instructions live in nextStep, never in status, so its clauses are asserted with
 // baseArgs' real paths.
 const STATE    = 'E:/r/runs/t-refine';
 const LDIR     = `${STATE}/launch-1`;
-const LIST     = `node 'E:/r/tools/plan-block.mjs' 'E:/plans/bus.md' --list`;
+const READ     = `node 'E:/r/tools/plan-block.mjs' 'E:/plans/bus.md' --all`;
+const SAVE     = `node 'E:/r/tools/plan-save.mjs' 'E:/plans/bus.md' --launch '${LDIR}'`;
+const REFINE   = `node 'E:/r/tools/plan-edit.mjs' refine 'E:/plans/bus.md'`;
 // A relaunch reserves a new launch folder, and a replay keeps its launch's folder and reserves none.
 const relaunchFrom = (launchDir) => `A relaunch takes the same args and runId with a newly reserved launchDir in place of ${launchDir}, and no resumeFromRunId, which keeps the stateDir and its ledger ${STATE}/DISMISSED-PLAN.md.`;
 const RELAUNCH = relaunchFrom(LDIR);
 const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
-const LAUNCH = `run node 'E:/r/tools/plan-block.mjs' 'E:/plans/bus.md' --list in the foreground, and once it exits 0, ${LAUNCH_PATH}. That pre-launch command is node 'E:/r/tools/launch.mjs' reserve '${STATE}' --keep 'E:/plans/bus.md', and launchDir is the folder it prints`;
-const REPLAY = `${LAUNCH_PATH}. A replay keeps its launchDir, so that pre-launch command is ${LIST}, which reserves no launch folder`;
+const LAUNCH = `${LAUNCH_PATH}. That pre-launch command is ${REFINE} --reserve '${STATE}' --repo 'E:/repo', and the launchDir it prints reaches the args with the rest of its object`;
+const REPLAY = `${LAUNCH_PATH}. A replay keeps every arg of the replayed launch, launchDir included, and takes none from the object its pre-launch command prints, so that pre-launch command is ${REFINE} --repo 'E:/repo', which reserves no launch folder`;
+// A store plan's launch reads revision 5.
+const REV_ARGS = { ...baseArgs, rev: 5 };
 const REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
 const DEVELOP_CLAUSE = 'Then build the plan through the develop guide\'s §0, which takes the user\'s approval of E:/plans/bus.md at its step 12, once its steps 10 and 11 give the approval summary\'s values: continue at develop §0 step 9 when develop §0 step 8 started this refine run, or else work develop §0 from its step 1.';
 const handBack = (out, halted, clauses, where) => {
@@ -142,7 +146,7 @@ section('the critic writes the FYI section only in a round with no gap and no qu
     'Outside the plan holds defects no plan text holds, in a file the critic read for the plan, each with its file and line, at every floor, and the critic never searches further');
   ok(!p.includes('A gap never invites the editor to fold an FYI item.') && !p.includes('then the FYI section, then a QUESTIONS section'),
     'the critique file layout puts no FYI section beside the gaps the editor reads');
-  ok(p.includes('You write only your critique file E:/r/runs/t-refine/launch-1/plan-critique-1.md, E:/r/runs/t-refine/NEEDS-USER.md, and a probe\'s files'),
+  ok(p.includes('You write only your critique file E:/r/runs/t-refine/launch-1/plan-critique-1.md, the plan copy E:/r/runs/t-refine/launch-1/plan-read-1.md that step 2 writes, E:/r/runs/t-refine/NEEDS-USER.md, and a probe\'s files'),
     'the opening write list names the critique file by its path');
 }
 
@@ -240,7 +244,7 @@ section('the critic judges only whether the plan\'s text is correct, and a lean 
     'the critic bar calls a clause that makes a stated requirement sentence true a correction and a new obligation an addition, as the editor guard does');
   ok(p.includes('A command, flag, or library, tool or API behavior the block prescribes counts too. Confirm each one the repo does not already use the same way, against the dependency\'s own docs or source, or a probe in a temporary directory outside the repo and the state dir. A confirmed prescription needs no source cited in the plan.'),
     'a prescribed command or dependency behavior is confirmed against its docs, source or a probe');
-  ok(p.includes('You write only your critique file E:/r/runs/t-refine/launch-1/plan-critique-1.md, E:/r/runs/t-refine/NEEDS-USER.md, and a probe\'s files in a temporary directory outside the target repo and the state dir E:/r/runs/t-refine.'),
+  ok(p.includes('You write only your critique file E:/r/runs/t-refine/launch-1/plan-critique-1.md, the plan copy E:/r/runs/t-refine/launch-1/plan-read-1.md that step 2 writes, E:/r/runs/t-refine/NEEDS-USER.md, and a probe\'s files in a temporary directory outside the target repo and the state dir E:/r/runs/t-refine.'),
     'the write list names the critique file by its path and the probe\'s temporary directory');
   ok(p.includes('Judge the plan file against the REAL repo and find plan text that is wrong.') && !p.includes('find what would BUILD WRONG'),
     'the opener looks for wrong plan text');
@@ -550,6 +554,8 @@ section('a relaunch writes its critique files in its own launch folder, so it wr
   eq(critics.map((c) => c.label).join(), 'plan-critic r1,plan-critic r2', 'the launch counts its rounds from 1');
   ok(critics[0].prompt.includes(`You write only your critique file ${L2}/plan-critique-1.md,`),
     'the first critic writes plan-critique-1.md inside launch-2');
+  ok(critics[1].prompt.includes(`${READ} > '${L2}/plan-read-2.md'`) && byLabel('plan-editor')[0].prompt.includes(`--launch '${L2}' > '${L2}/plan-save-1.txt' 2>&1`),
+    'the round-2 plan copy and the round-1 save output lie in launch-2, and the save names launch-2');
   const prompts = [...critics, ...byLabel('plan-editor')].map((c) => c.prompt);
   const named = prompts.flatMap((p) => p.match(/\S*plan-critique-\d+\.md/g) ?? []);
   ok(named.length > 0 && named.every((path) => path.startsWith(`${L2}/`)),
@@ -616,7 +622,7 @@ section('a launch without a valid launchDir throws, naming the arg, and a launch
   for (const priorRounds of [0, 4, null]) {
     const msg = await throwsWith(ENGINE, { args: { ...baseArgs, priorRounds } });
     ok(msg.startsWith('Retired arg: args.priorRounds is retired, since each launch counts its rounds from 1')
-      && msg.includes('args.launchDir') && msg.includes('`node <launch.mjs> reserve <stateDir> --keep <planPath>`'),
+      && msg.includes('args.launchDir') && msg.includes('`node <plan-edit.mjs> refine <planPath> --reserve <stateDir>`'),
       `priorRounds ${JSON.stringify(priorRounds)} throws, naming launchDir and the reserve command: ${msg.slice(0, 60)}`);
   }
 }
@@ -641,41 +647,42 @@ section('conventionFiles reach the critic and the editor, and a bad value throws
   }
 }
 
-section('a launch without blockTool throws, naming the check that runs the tool');
+section('a launch without blockTool throws, naming the command that prints it');
 // An installed plugin keeps run-state (root) apart from tools/, so no path derived from root names the tool.
 {
   const { blockTool: _, ...NO_TOOL } = baseArgs;
   for (const [args, what] of [[NO_TOOL, 'a missing path'], [{ ...baseArgs, blockTool: '' }, 'an empty path'], [{ ...baseArgs, blockTool: 7 }, 'a path that is not a string']]) {
     const msg = await throwsWith(ENGINE, { args });
-    ok(msg.startsWith('Missing args.blockTool: pass the path of the plan-block.mjs that the check `node <plan-block.mjs> <planPath> --list` runs before the pre-launch command'),
-      `${what} throws, naming the arg and the check: ${msg.slice(0, 70)}`);
+    ok(msg.startsWith('Missing args.blockTool: pass the blockTool path that `node <plan-edit.mjs> refine` prints'),
+      `${what} throws, naming the arg and the command that prints it: ${msg.slice(0, 70)}`);
   }
   const { out, prompt } = await runEngine(ENGINE, { args: { ...baseArgs, blockTool: 'C:\\plug\\tools\\plan-block.mjs' }, respond: { 'plan-critic': firstRound(GAPS, QUESTIONS), 'plan-editor': FOLD_OK } });
-  ok(prompt('plan-editor').includes("node 'C:/plug/tools/plan-block.mjs' 'E:/plans/bus.md' --list"), 'the editor re-validates through the passed path, backslashes normalized');
-  ok(String(out.nextStep ?? '').includes("node 'C:/plug/tools/launch.mjs' reserve "),
-    'and a relaunch reserves through the launch.mjs beside it');
+  ok(prompt('plan-critic').includes("node 'C:/plug/tools/plan-block.mjs' 'E:/plans/bus.md' --all"), 'the critic reads through the passed path, backslashes normalized');
+  ok(prompt('plan-editor').includes("node 'C:/plug/tools/plan-save.mjs' 'E:/plans/bus.md' --launch "), 'the editor saves through the plan-save.mjs beside it');
+  ok(String(out.nextStep ?? '').includes("node 'C:/plug/tools/plan-edit.mjs' refine 'E:/plans/bus.md' --reserve "),
+    'and a relaunch reserves through the plan-edit.mjs beside it');
 }
 
-section('args.toolForm command renders the plan-block call as its launcher, the launch.mjs call keeps its path, and any other value throws');
-// A run whose agents find the plugin's bin/ launchers on their path calls plan-block.mjs by its command, whose allow
-// rule names no folder. Only the operator runs launch.mjs, which ships no launcher.
+section('args.toolForm command renders the plan-block and plan-save calls as their launchers, the plan-edit.mjs call keeps its path, and any other value throws');
+// A run whose agents find the plugin's bin/ launchers on their path calls each agent tool by its command, whose allow
+// rule names no folder. Only the operator runs plan-edit.mjs, which ships no launcher.
 {
   const COMMAND_ARGS = { ...baseArgs, toolForm: 'command' };
-  const asCommand = (text) => text.replaceAll(LIST, "aipg-plan-block 'E:/plans/bus.md' --list");
+  const asCommand = (text) => text.replaceAll(READ, "aipg-plan-block 'E:/plans/bus.md' --all").replaceAll(SAVE, `aipg-plan-save 'E:/plans/bus.md' --launch '${LDIR}'`);
   const BROKEN = { 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, plan_parses: false } };
   const folded = await run({ 'plan-critic': firstRound(GAPS, QUESTIONS), 'plan-editor': FOLD_OK }, COMMAND_ARGS);
-  ok(folded.prompt('plan-editor').includes(asCommand(LIST)) && !folded.prompt('plan-editor').includes("node 'E:/r/tools/plan-block.mjs'"),
-    'the editor re-validates through the launcher, and its prompt holds no path-form call');
+  ok(folded.prompt('plan-critic').includes(asCommand(`${READ} > '${LDIR}/plan-read-1.md'`)) && !folded.prompt('plan-critic').includes("node 'E:/r/tools/plan-block.mjs'"),
+    'the critic reads through the launcher, and its prompt holds no path-form call');
+  ok(folded.prompt('plan-editor').includes(asCommand(`${SAVE} > '${LDIR}/plan-save-1.txt' 2>&1`)) && !folded.prompt('plan-editor').includes("node 'E:/r/tools/plan-save.mjs'"),
+    'the editor saves through the launcher, and its prompt holds no path-form call');
   const broken = await run(BROKEN, COMMAND_ARGS);
-  ok(String(broken.out.nextStep).includes(asCommand(`Repair E:/plans/bus.md by hand until ${LIST} exits 0, then relaunch.`))
-    && String(broken.out.nextStep).includes(asCommand(`To relaunch, ${LAUNCH}.`))
-    && String(broken.out.nextStep).includes("That pre-launch command is node 'E:/r/tools/launch.mjs' reserve "),
-  'plan-broken: nextStep checks the parse and relaunches through the launcher, and keeps the path form of launch.mjs');
-  ok(broken.logs.some((l) => l.includes(`(${asCommand(LIST)} must exit 0)`)), 'plan-broken: the log line names the launcher');
+  ok(String(broken.out.nextStep).includes(`repair E:/plans/bus.md by hand until ${REFINE} exits 0, then relaunch.`)
+    && String(broken.out.nextStep).includes(`To relaunch, ${LAUNCH}.`),
+  'plan-broken: nextStep checks the plan and relaunches through the path form of plan-edit.mjs');
   const dead = await run({ 'plan-critic': GAPS, 'plan-editor': null }, COMMAND_ARGS);
-  ok(String(dead.out.nextStep).includes(asCommand(`Run ${LIST} first, since the editor may have partly edited the plan.`))
-    && String(dead.out.nextStep).includes(asCommand(`To replay, ${REPLAY}.`)),
-  'agent-dead: nextStep checks the parse and replays through the launcher');
+  ok(String(dead.out.nextStep).includes(`Run ${REFINE} first, since the editor may have partly edited the plan.`)
+    && String(dead.out.nextStep).includes(`To replay, ${REPLAY}.`),
+  'agent-dead: nextStep checks the plan and replays through the path form of plan-edit.mjs');
   for (const respond of [{ 'plan-critic': CLEAN }, BROKEN]) {
     const plain = await run(respond);
     const path = await run(respond, { ...baseArgs, toolForm: 'path' });
@@ -685,7 +692,7 @@ section('args.toolForm command renders the plan-block call as its launcher, the 
   for (const value of ['bare', '', 7]) {
     const { terminal, calls } = await runTrace(ENGINE, { args: { ...baseArgs, toolForm: value } });
     ok(terminal.kind === 'throw' && calls.length === 0
-      && terminal.message.startsWith(`Invalid args.toolForm: it must be one of path, command; got ${JSON.stringify(value)}. Pass the toolForm that \`node <launch.mjs> tools\` prints`),
+      && terminal.message.startsWith(`Invalid args.toolForm: it must be one of path, command; got ${JSON.stringify(value)}. Pass the toolForm that \`node <plan-edit.mjs> refine\` prints`),
     `toolForm ${JSON.stringify(value)} throws before any agent, naming both values and the command that prints the arg: ${terminal.message.slice(0, 90)}`);
   }
 }
@@ -698,7 +705,7 @@ section('a dead critic throws on every round — zero gaps from an agent that di
   const r1 = await throwsWith(ENGINE, { args: baseArgs, respond: { 'plan-critic': null } });
   ok(/Plan critic returned nothing in round 1/.test(r1) && /resumeFromRunId/.test(r1),
     `round 1 throws with the resume hint: ${r1.slice(0, 50)}`);
-  ok(r1.includes(`To replay, ${REPLAY}.`) && !r1.includes('launch.mjs'),
+  ok(r1.includes(`To replay, ${REPLAY}.`) && !r1.includes('--reserve'),
     'and names the notification-turn launch path, whose pre-launch command reserves no new folder');
   const resumed = await throwsWith(ENGINE, { args: { ...baseArgs, launchDir: `${STATE}/launch-4` }, respond: { 'plan-critic': null } });
   ok(resumed.includes('Plan critic returned nothing in round 1')
@@ -721,7 +728,7 @@ section('a dead editor halts instead, because the round\'s critique file survive
   eq(byLabel('plan-critic').length, 1, 'and no further critic re-read a plan nothing folded into');
   ok(out.lastCritique.endsWith('plan-critique-1.md'), 'the file a relaunch resumes the fold from is named');
   handBack(out, true, [
-    `Run ${LIST} first, since the editor may have partly edited the plan.`,
+    `Run ${REFINE} first, since the editor may have partly edited the plan.`,
     `Then replay with the same args and runId, launchDir ${LDIR} included, plus the Workflow tool's resumeFromRunId, so the cached critic returns and only the fold of ${LDIR}/plan-critique-1.md runs again.`,
     `To replay, ${REPLAY}.`,
     'A relaunch without resumeFromRunId takes a newly reserved launchDir instead and runs a critic before any fold.',
@@ -742,6 +749,8 @@ section('a critic that reports findings it never wrote halts before the editor')
   ok(!labels.some((l) => l.startsWith('plan-editor')), 'the editor is never spawned against a file that does not exist');
   eq(out.lastCritique, '', 'and no file is named — nothing confirmed writing one');
   handBack(out, true, ['Relaunch to redo the round.', RELAUNCH], 'critique-unwritten');
+  ok(out.haltReason.endsWith(`${LDIR}/plan-read-1.md holds the output of its plan read, with the error of a read that failed.`),
+    'the halt reason names the plan copy, which holds the error of a failed read');
 
   const { out: asked } = await run({ 'plan-critic': { wrote_file: false, gap_count: 0, question_count: 1 } });
   eq(asked.status, NO_CRITIQUE, 'an unwritten QUESTION halts the same way, ahead of the needs-answers branch');
@@ -781,9 +790,15 @@ section('an editor that reports folds it never wrote halts, and a broken parse h
   eq(out.rounds, 1, 'halted on the round that claimed it');
   handBack(out, true, ['Inspect E:/plans/bus.md, then relaunch.', RELAUNCH], 'fold-unattested');
 
-  const { out: broken } = await run({ 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, plan_parses: false } });
+  const { out: broken, logs: brokenLogs } = await run({ 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, plan_parses: false, save_line: '' } });
   eq(broken.status, PLAN_BROKEN, 'a file every later consumer reads is repaired by hand, not by another round');
-  handBack(broken, true, [`Repair E:/plans/bus.md by hand until ${LIST} exits 0, then relaunch.`, RELAUNCH], 'plan-broken');
+  handBack(broken, true, [
+    `and ${LDIR}/plan-save-1.txt holds the save's output.`,
+    `Read ${LDIR}/plan-save-1.txt, which holds the save's output, and repair E:/plans/bus.md by hand until ${REFINE} exits 0, then relaunch.`,
+    RELAUNCH,
+  ], 'plan-broken');
+  ok(broken.haltReason.includes(`${LDIR}/plan-save-1.txt`), 'plan-broken: the halt reason names the save output file');
+  ok(brokenLogs.some((l) => l.includes(`(see ${LDIR}/plan-save-1.txt)`)), 'plan-broken: the log line names the save output file');
 
   // The guard is scoped to a NONZERO fold: an editor that declined every gap wrote nothing to the plan
   // file, and reporting that honestly must not be read as an unattested fold.
@@ -793,6 +808,131 @@ section('an editor that reports folds it never wrote halts, and a broken parse h
   }, { ...baseArgs, maxRounds: 2 });
   eq(allDeclined.status, CONVERGED, 'folded 0 with wrote_file false is legal and the loop carries on');
   eq(allDeclined.dismissedCount, 2, 'with the declines still on the ledger total');
+}
+
+// ---------------------------------------------------------------------------------------------
+// The plan read and the save — a store plan's fold exists for the next critic only as a saved revision
+// ---------------------------------------------------------------------------------------------
+section('the critic reads the plan only through the plan-block command, redirected to its plan copy');
+{
+  const { prompt } = await run({ 'plan-critic': CLEAN });
+  const p = prompt('plan-critic');
+  ok(p.includes(`     ${READ} > '${LDIR}/plan-read-1.md' 2>&1\n`) && !p.includes('--rev'),
+    'a launch with no rev reads with the --all command and no --rev, with both streams in its plan copy');
+  ok(p.replace(/\s+/g, ' ').includes(`and read ${LDIR}/plan-read-1.md, since the Bash display cuts long output. That file is the plan, verbatim, and the only text of it you judge. If the command exits non-zero, write no critique file and return wrote_file false with every count 0, since you read no plan.`),
+    'the critic reads its plan copy, and a failed read writes no critique file');
+  ok(!p.split(READ).join('').includes('E:/plans/bus.md'), 'no other line gives the plan path as a file to read');
+  const { prompt: commandPrompt } = await run({ 'plan-critic': CLEAN }, { ...baseArgs, toolForm: 'command' });
+  ok(commandPrompt('plan-critic').includes(`     aipg-plan-block 'E:/plans/bus.md' --all > '${LDIR}/plan-read-1.md' 2>&1\n`),
+    'the command form reads through the launcher');
+}
+
+section('a rev launch\'s critic reads the rev arg, then the newest revision a save wrote or found holding the working file');
+{
+  const { out, byLabel } = await run({
+    'plan-critic': (label) => (/r3$/.test(label) ? CLEAN : GAPS),
+    'plan-editor r1': { ...FOLD_OK, save_line: 'saved: rev 7' },
+    'plan-editor r2': { wrote_file: false, folded: 0, declined: 2, plan_parses: true, save_line: '' },
+  }, REV_ARGS);
+  const critics = byLabel('plan-critic').map((c) => c.prompt);
+  eq(critics.length, 3, 'three critics ran');
+  ok(critics[0].includes(`node 'E:/r/tools/plan-block.mjs' 'E:/plans/bus.md' --rev 5 --all > '${LDIR}/plan-read-1.md'`),
+    'round 1 reads the rev arg, directly after the plan path');
+  ok(critics[1].includes(`'E:/plans/bus.md' --rev 7 --all > '${LDIR}/plan-read-2.md'`), 'round 2 reads the revision the save wrote');
+  ok(critics[2].includes(`'E:/plans/bus.md' --rev 7 --all > '${LDIR}/plan-read-3.md'`), 'round 3 keeps it after a round that saved nothing');
+  eq(out.status, CONVERGED, 'status');
+  eq(out.rev, 7, 'the return holds the read revision after the last round');
+  const { out: halted } = await run({ 'plan-critic': GAPS, 'plan-editor': { ...FOLD_OK, save_line: 'saved: rev 6' } }, { ...REV_ARGS, maxRounds: 2 });
+  eq(halted.status, EXHAUSTED, 'a rev launch that spends its budget');
+  eq(halted.rev, 6, 'returns the revision its last save wrote');
+  ok(String(halted.nextStep ?? '').includes(`with a newly reserved launchDir in place of ${LDIR}, the rev printed with it in place of 5, and no resumeFromRunId`),
+    'and its relaunch takes the rev of the new reservation');
+  const { out: plain } = await run({ 'plan-critic': CLEAN });
+  eq(plain.rev, null, 'a launch with no rev returns rev null');
+
+  // A replayed editor whose dead attempt saved revision 6 finds the working file already held, so its save prints unchanged.
+  const unchangedRounds = async (line) => {
+    const { out: unchangedOut, byLabel: unchangedBy } = await run({
+      'plan-critic': firstRound(GAPS, CLEAN),
+      'plan-editor': { wrote_file: false, folded: 0, declined: 2, plan_parses: true, save_line: line },
+    }, REV_ARGS);
+    return { rev: unchangedOut.rev, second: unchangedBy('plan-critic')[1].prompt };
+  };
+  const above = await unchangedRounds('unchanged: rev 6');
+  ok(above.second.includes(`'E:/plans/bus.md' --rev 6 --all > '${LDIR}/plan-read-2.md'`) && above.rev === 6,
+    'an unchanged line above the read revision moves the next critic to the revision that holds the working file');
+  const same = await unchangedRounds('unchanged: rev 5');
+  ok(same.second.includes(`'E:/plans/bus.md' --rev 5 --all > '${LDIR}/plan-read-2.md'`) && same.rev === 5,
+    'an unchanged line at the read revision keeps it');
+}
+
+section('the editor saves through the save tool, with both streams in its round\'s output file, and two exit rules');
+{
+  for (const [args, save, what] of [[baseArgs, SAVE, 'path'], [{ ...baseArgs, toolForm: 'command' }, `aipg-plan-save 'E:/plans/bus.md' --launch '${LDIR}'`, 'command']]) {
+    const { byLabel } = await run({ 'plan-critic': GAPS, 'plan-editor': FOLD_OK }, { ...args, maxRounds: 3 });
+    const prompts = byLabel('plan-editor').map((c) => c.prompt);
+    for (const [n, p] of prompts.entries()) {
+      ok(p.includes(`     ${save} > '${LDIR}/plan-save-${n + 1}.txt' 2>&1\n`), `${what} form, round ${n + 1}: the save names the launch folder and its round's output file`);
+    }
+    const flat = prompts[0].replace(/\s+/g, ' ');
+    ok(flat.includes('Exit 1: the file does not parse, so FIX the file and run the save again until it exits 0, and report plan_parses=false only if you could not. Any other non-zero exit: change nothing more and report plan_parses=false, since the operator settles its cause.'),
+      `${what} form: exit 1 is fixed and run again, and any other non-zero exit changes nothing more`);
+    ok(flat.includes('save_line = the line of that file that starts with `saved:` or `unchanged:`, as printed, or an empty text when it holds none.'),
+      `${what} form: the editor returns the save line`);
+  }
+}
+
+section('a fold with no line of a save that wrote it halts fold-unattested, and a saved fold goes on');
+{
+  const cases = [
+    [REV_ARGS, 2, 'unchanged: rev 5', NO_FOLD, 'a rev launch whose save changed nothing'],
+    [REV_ARGS, 2, 'unchanged: rev 6', NO_FOLD, 'a rev launch whose save found a newer revision already holding the file'],
+    [REV_ARGS, 2, 'saved: rev 5', NO_FOLD, 'a rev launch whose save names the read revision'],
+    [REV_ARGS, 2, '', NO_FOLD, 'a rev launch with an empty save line'],
+    [REV_ARGS, 2, 'saved: file', NO_FOLD, 'a rev launch whose save names the file'],
+    [baseArgs, 2, 'saved: rev 6', NO_FOLD, 'a launch with no rev whose save names a revision'],
+    [REV_ARGS, 2, 'saved: rev 6', CONVERGED, 'a rev launch whose save wrote a newer revision'],
+    [baseArgs, 2, 'saved: file', CONVERGED, 'a launch with no rev whose save names the file'],
+    [REV_ARGS, 0, '', CONVERGED, 'a rev launch whose editor folded nothing'],
+  ];
+  for (const [args, folded, saveLine, status, what] of cases) {
+    const editor = { ...FOLD_OK, folded, save_line: saveLine, ...(folded === 0 ? { wrote_file: false } : {}) };
+    const { out, byLabel } = await run({ 'plan-critic': firstRound(GAPS, CLEAN), 'plan-editor': editor }, args);
+    eq(out.status, status, what);
+    if (status === NO_FOLD) {
+      eq(byLabel('plan-critic').length, 1, `${what}: no second critic reads a plan the fold never reached`);
+      ok(out.haltReason.includes(`returned the save line ${JSON.stringify(saveLine)} where ${args.rev ? 'a "saved: rev <n>" line with n above 5' : '"saved: file"'} was due, so no line confirms that a save holds the fold.`),
+        `${what}: the halt reason names the line and the one that was due`);
+      const storeNote = `That save wrote store revision 6, so the plan is a store plan, and its launch takes the rev arg that ${REFINE} prints.`;
+      eq(out.haltReason.includes(storeNote), !args.rev && saveLine === 'saved: rev 6', `${what}: the reason names the rev arg only when a launch with no rev saved a store revision`);
+      handBack(out, true, ['Inspect E:/plans/bus.md, then relaunch.'], `${what}`);
+    }
+  }
+}
+
+section('a rev arg that is not an integer of 1 or more throws before any agent, naming the command that prints it');
+{
+  for (const rev of [0, -1, 1.5, '5', null]) {
+    const { terminal, calls } = await runTrace(ENGINE, { args: { ...baseArgs, rev }, respond: { 'plan-critic': CLEAN } });
+    ok(terminal.kind === 'throw' && calls.length === 0
+      && terminal.message.startsWith(`Invalid args.rev: it must be an integer of 1 or more, the store plan revision this launch reads; got ${JSON.stringify(rev)}. Spread the object that \`node <plan-edit.mjs> refine\` prints`),
+    `rev ${JSON.stringify(rev)} throws: ${terminal.message.slice(0, 60)}`);
+  }
+  const { out } = await run({ 'plan-critic': CLEAN }, { ...baseArgs, rev: 1 });
+  eq(out.rev, 1, 'rev 1 is accepted');
+}
+
+section('the relaunch and replay texts name plan-edit.mjs refine with --repo, and the engine source names no old pre-launch command');
+{
+  const { out } = await run({ 'plan-critic': QUESTIONS });
+  ok(String(out.nextStep).includes(`To relaunch, ${LAUNCH}.`), 'the relaunch names plan-edit.mjs refine with --reserve and --repo');
+  const { out: dead } = await run({ 'plan-critic': GAPS, 'plan-editor': null });
+  ok(String(dead.nextStep).includes(`To replay, ${REPLAY}.`), 'the replay names plan-edit.mjs refine with --repo, and keeps every arg');
+  const sources = ['workflows/refine/src/entry.js', 'workflows/refine/src/roles/critic.mjs', 'workflows/refine/src/roles/editor.mjs'];
+  for (const file of sources) {
+    const text = readFileSync(`${REPO_ROOT}/${file}`, 'utf8');
+    ok(!text.includes('launch.mjs') && !text.includes('--list'), `${file} names no launch.mjs command and no --list check`);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

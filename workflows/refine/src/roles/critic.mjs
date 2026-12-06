@@ -18,11 +18,12 @@ export const CRITIC_SCHEMA = {
 const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
 
 // The critic must see the plan it judges, so refine's review is not blind.
-export const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile }, round) => {
+export const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile, PLAN_READ_CMD, PLAN_READ_FILE }, round) => {
   const COUNTED = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
   const BELOW = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
   return `
-You are an INDEPENDENT PLAN CRITIC. You write only your critique file ${critiqueFile(round)}, ${NEEDS_USER}, and a probe's files
+You are an INDEPENDENT PLAN CRITIC. You write only your critique file ${critiqueFile(round)}, the plan copy
+${PLAN_READ_FILE} that step 2 writes, ${NEEDS_USER}, and a probe's files
 in a temporary directory outside the target repo and the state dir ${STATE_DIR}. You MAY run read-only
 commands, including a build or test command you find in the repo. You MAY read any file the plan cites,
 such as a design note or another plan file, to judge a claim about it. Judge the plan file against the REAL
@@ -31,9 +32,13 @@ ${ENV}
 PROCEDURE:
 1. (when ${DISMISSED} exists) READ it FIRST, under the SETTLED DECISIONS rules below. Output: the settled
    items you skip.
-2. Read the plan file and grep the repo, judging each todo block by THE DEFECT BAR, THE TWO KINDS OF PLAN
-   TEXT, BLOCK METADATA, the SCOPE RULES and THE SEVERITY FLOOR below. Output: each gap and question,
-   with its evidence.
+2. Run
+     ${PLAN_READ_CMD} > '${PLAN_READ_FILE}' 2>&1
+   and read ${PLAN_READ_FILE}, since the Bash display cuts long output. That file is the plan, verbatim,
+   and the only text of it you judge. If the command exits non-zero, write no critique file and return
+   wrote_file false with every count 0, since you read no plan. Grep the repo, judging each todo block by
+   THE DEFECT BAR, THE TWO KINDS OF PLAN TEXT, BLOCK METADATA, the SCOPE RULES and THE SEVERITY FLOOR
+   below. Output: each gap and question, with its evidence.
 3. ${formatWriteStepWithFolder(critiqueFile(round))} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE} Put EVERYTHING there VERBATIM, since it
    is your ONLY channel to the editor: a numbered GAPS section, then a QUESTIONS section, or in the
    converged round only what step 5 names. Per gap: the block id, which of the four classes it is, which
