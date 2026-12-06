@@ -376,7 +376,7 @@ if (DUPE_IDS.size) {
   throw new Error(`duplicate plan id(s) [${[...DUPE_IDS].join(', ')}] in args.plans. Every per-block run-state file (reviews, DISMISSED, AMENDED, backlog file, unfinished branch) is keyed by the bare id, so duplicates would overwrite each other.`);
 }
 
-// The sweep, the pull rule, the pulled tracker and blockRef read these. A plan file in the target repo has
+// The pull rule and the pulled tracker read these, and the sweep and blockRef read RUN_PLAN_FILES. A plan file in the target repo has
 // run-state's exposure. Warn, not throw: a throw strands a run the operator may still want.
 const PLAN_FILES = [...new Set(ALL_PLANS.flatMap((p) => (p.blocks ? p.blocks.map((b) => b.planPath) : [p.planPath])))];
 for (const path of PLAN_FILES.filter((planFile) => insideRepo(REPO, planFile))) {
@@ -393,7 +393,6 @@ if (MIXED_REVS.length) {
   throw new Error(`plan file(s) [${MIXED_REVS.join(' | ')}] hold rows that differ in rev. Every agent of a launch reads one revision of a plan file, so its rows carry one rev or none. Derive the args with "plan-edit.mjs args" and spread the object it prints.`);
 }
 const FILE_REVS = new Map([...ROWS_BY_FILE].map(([key, rows]) => [key, rows[0].rev]));
-const ANY_REV = [...FILE_REVS.values()].some((rev) => rev !== null);
 const revFlag = (rev) => (rev == null ? '' : ` --rev ${rev}`);
 
 // A parser decides where the block ends: plan bodies use `##` headers, so an agent reading the file by eye
@@ -409,24 +408,29 @@ const planCommandsLine = (p) => (p.blocks
 // which PLAN_FILES keeps apart and pathKey folds.
 const RUN_PLAN_FILES = PLAN_FILES.filter((f, i) => PLAN_FILES.findIndex((g) => pathKey(g) === pathKey(f)) === i);
 const MANY_PLAN_FILES = RUN_PLAN_FILES.length > 1;
-const OWN_PLAN_FILE = MANY_PLAN_FILES ? "This block's plan file" : "This run's plan file";
-// A run with a rev row names each file's own command, since one shared command cannot carry each file's rev.
-const listedPlanFiles = (files) => (ANY_REV
-  ? files.map((f) => `'${f}', whose blocks \`${BLOCK_CALL} '${f}'${revFlag(FILE_REVS.get(pathKey(f)))} --list\` lists`).join(', and ')
-  : `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`);
+const OWN_PLAN_FILE = MANY_PLAN_FILES ? "this block's plan file" : "this run's plan file";
+// A plan file may be a display of the store that its owner edits during the run, so an agent reads a plan only
+// through plan-block.mjs, and each file's commands carry that file's rev.
+const planFileCommand = (f, selector) => `${BLOCK_CALL} '${f}'${revFlag(FILE_REVS.get(pathKey(f)))} ${selector}`;
+const listedPlanFiles = (files) => files
+  .map((f) => `'${f}', whose blocks \`${planFileCommand(f, '--list')}\` lists and which \`${planFileCommand(f, '--all')}\` prints in full`)
+  .join(', and ');
+const CONTEXT_READS = 'Run such a command only if you need other blocks for context, with its output redirected to its own file the same way';
 const otherPlanFiles = (p) => (MANY_PLAN_FILES ? `, and this run's other plan files are ${listedPlanFiles(RUN_PLAN_FILES.filter((f) => pathKey(f) !== pathKey(p.planPath)))}` : '');
-const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is '${RUN_PLAN_FILES[0]}'.\n`;
+const PASS_PLAN_FILES = `${MANY_PLAN_FILES ? "This run's plan files are" : "This run's plan file is"} ${listedPlanFiles(RUN_PLAN_FILES)}. ${CONTEXT_READS}.\n`;
 const blockRef = (p) => (p.blocks ? passRef(p) : `the output of:  ${blockCommand(p)}
 Run it. Redirect its output to a file under ${STATE_DIR}/scratch/ (create it if needed), never inside the
 target repo or under ${GATE_DIRS}, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. ${OWN_PLAN_FILE} is at
-${p.planPath} if you need its other blocks for context${otherPlanFiles(p)}; your block is ONLY "${p.id}"`);
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. \`${planFileCommand(p.planPath, '--all')}\`
+prints ${OWN_PLAN_FILE} in full${otherPlanFiles(p)}. ${CONTEXT_READS}; your block is ONLY "${p.id}"`);
 const passRef = (p) => `the output of each command below, one block per command:
 ${blockCommands(p).map((c) => `  ${c}`).join('\n')}
 Run every one, each redirected to its own file under ${STATE_DIR}/scratch/ (create it if needed), never
 inside the target repo or under ${GATE_DIRS}, and read those files, since the Bash display cuts long output.
 Each output is one block, verbatim. If any exits non-zero, report plan_obtained=false and STOP.
 ${PASS_PLAN_FILES}Your blocks are ONLY ${p.blocks.map((b) => `"${b.id}"`).join(', ')}`;
+// The sweep reads each plan of the run in full, once per file as RUN_PLAN_FILES folds the spellings.
+const PLAN_READS = RUN_PLAN_FILES.map((f) => planFileCommand(f, '--all'));
 
 // Blindness is placement, not instruction. LAUNCH_DIR holds acceptance reviews and STATE_DIR the AMENDED
 // files, NEEDS-USER and DECISIONS, all routes to plan text. No run-state path outside GATE_DIR and QUALITY_DIR ever
@@ -1637,7 +1641,7 @@ ${commits.map((c) => `     ${c.id}: \`git -C ${REPO} show --stat ${c.sha}\``).jo
    block's acceptance?`);
 
 const sweepPrompt = (doneIds, commits) => sweepPromptOf({
-  COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS,
+  COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_READS, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS,
   ENV: env('sweep-'), GATE_RUN, FIX_DIRECTION, spotCheckStep,
 }, doneIds, commits);
 

@@ -13,12 +13,15 @@ export const SWEEP_SCHEMA = {
   },
 };
 
-export const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep }, doneIds, commits) => `
+export const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_READS, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep }, doneIds, commits) => `
 You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is ${COMMIT ? 'COMMITTED' : 'STAGED'}. Verify, against the
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in ${COMMIT ? "this launch's commits" : 'the staged diff'}, and every file a step-1 grep hits): ${PLAN_FILES.join(' , ')}.
+every file in ${COMMIT ? "this launch's commits" : 'the staged diff'}, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under ${STATE_DIR}/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+${PLAN_READS.map((c) => `  \`${c}\``).join('\n')}
 ${ENV}
 COMPLETED BLOCKS: ${doneIds.join(', ')}
 Before step 1, READ ${DECISIONS} and every ${STATE_DIR}/AMENDED-<id>.md (list ${STATE_DIR}/ to find them), each

@@ -858,7 +858,8 @@ The roles:
   against the code. It holds an escalated default in `DECISIONS.md` as acceptance holds it, so a goal
   hit it covers is no gap unless the reason it gives is false. It reads every other `DECISIONS.md` line
   and every `AMENDED-<id>.md` as claims, so one excuses a goal hit only once the sweep confirms it
-  against the code. Advisory: a dead sweep is the `failed` entry
+  against the code. It reads each plan file of the run in full through `plan-block.mjs <planPath> --all`,
+  with `--rev <rev>` after the path for a rev row's file. Advisory: a dead sweep is the `failed` entry
   `{ id: 'sweep', stage: 'sweep' }`, never a halt.
 
 ## 6. Loop, gates & verification
@@ -1180,7 +1181,9 @@ dwfb builds into `develop-cycle.mjs`).
   relaunch reaches its terminal) · `backlogDir` (the absolute folder `project-settings.mjs backlog`
   prints, §10. **Throws** when missing, relative or inside `target.repo`, and the message names the
   command) · `blockTool` (the `plan-block.mjs` path that `plan-edit.mjs args` prints, so spreading its
-  output passes it. **Throws** when missing or blank, and the message names that command) · `launchDir`
+  output passes it. The developer and the acceptance verifier read the other blocks of a plan, and the
+  sweep each plan, through `plan-block.mjs <planPath> --all`, with `--rev <rev>` after the path for a rev
+  row. **Throws** when missing or blank, and the message names that command) · `launchDir`
   (the launch folder that `plan-edit.mjs args --reserve <stateDir>` prints, so spreading its output
   passes it, newly reserved for every launch, §8. **Throws** when missing, and the message names
   `--reserve`, and when it is not a folder named `launch-<n>` directly inside the state dir).

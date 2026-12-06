@@ -2460,6 +2460,28 @@ section('the sweep runs on the pre-done + this-run union, with skips excluded');
   eq(open.out.sweep, null, 'and no sweep result is fabricated');
 }
 
+section('the sweep reads each plan file of the run once, in full, through its plan-block --all command');
+// A plan file may be a display of the store that its owner edits during the run, so the sweep reads it through plan-block.mjs.
+{
+  const call = `node '${BLOCK_TOOL}'`;
+  const OTHER = 'E:/plans/other.md';
+  const SWEPT = { ...baseArgs, sweep: 'goal-coverage', goal: 'g' };
+  const sweepOf = async (plans) => flat((await run({ ...GREEN_RUN, 'final-sweep': SWEEP_OK }, { ...SWEPT, plans })).prompt('final-sweep'));
+  const reads = (text) => text.match(/`node '[^`]* --all`/g) ?? [];
+  // The tail after IN FULL, with each backticked command cut out, holds no plan path to read.
+  const bareAfterInFull = (text) => (text.split('IN FULL')[1] ?? '').replace(/`[^`]*`/g, '').includes('E:/plans/');
+
+  const spelled = await sweepOf([BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase() }]);
+  eq(reads(spelled).join(' '), `\`${call} '${BUS}' --all\``, 'rows that spell one plan file in two letter cases: the sweep runs one --all command for it');
+  ok(spelled.includes('Each command below prints one plan file in full. Run every one, each redirected to its own file under E:/r/runs/t/scratch/ (create it if needed), never inside the target repo'),
+    'and redirects each output to its own scratch file');
+  ok(!bareAfterInFull(spelled), 'and names no plan path outside a command');
+
+  const revs = await sweepOf([{ ...BLOCKS[0], rev: 3 }, { ...BLOCKS[1], planPath: OTHER, rev: 5 }]);
+  eq(reads(revs).join(' '), `\`${call} '${BUS}' --rev 3 --all\` \`${call} '${OTHER}' --rev 5 --all\``, 'a rev run: the sweep reads each file with its own --rev directly after the path');
+  ok(!bareAfterInFull(revs), 'and names no plan path outside a command');
+}
+
 section('a healthy sweep is surfaced, sweep:none spawns none, and a halted run is never swept');
 {
   const SWEPT = { ...baseArgs, sweep: 'goal-coverage', goal: 'g' };
@@ -3708,52 +3730,66 @@ section('a pass hands every agent one command per member block, and edits each s
     'one.md:fix-a=done,two.md:fix-b=done,one.md:i-1=fixed,two.md:i-3=fixed', 'each member and each issue is edited in its own plan file');
 }
 
-section('a run names its plan files to its developer and acceptance, and only a run of several names the tool that lists their blocks');
-// The owner rule covers every block of the run, so an agent needs the plan files that hold the other owners.
+section('a run names its plan files to its developer and acceptance through their plan-block commands, and only a run of several names other plan files');
+// The owner rule covers every block of the run, so an agent needs the plan files that hold the other owners. A
+// plan file may be a display of the store that its owner edits during the run, so an agent reads it only through
+// plan-block.mjs.
 {
-  const LISTED = `whose blocks \`node '${BLOCK_TOOL}' '<plan file>' --list\` lists`;
+  const call = `node '${BLOCK_TOOL}'`;
+  const listOf = (file) => `'${file}', whose blocks \`${call} '${file}' --list\` lists and which \`${call} '${file}' --all\` prints in full`;
+  const OTHERS = "this run's other plan files are";
+  const CONTEXT_READS = 'Run such a command only if you need other blocks for context, with its output redirected to its own file the same way';
   const count = (text, part) => text.split(part).length - 1;
+  // A path left once every plan-block command and the name of a listed file are cut out is a path the prompt hands the agent to read.
+  const bareRead = (text, file) => text.split(`${call} '${file}'`).join('').split(`'${file}', whose blocks`).join('').includes(file);
   const PASS_FIX = { develop: passDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'FIXED' }, { issue_id: 'i-3', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_PASS };
+  const OWN_READ = (id) => `\`${call} '${BUS}' --all\` prints this run's plan file in full. ${CONTEXT_READS}; your block is ONLY "${id}"`;
   const one = await run(GREEN_RUN, ONE_BLOCK);
-  for (const label of ['develop block-a', 'acceptance block-a']) {
-    const text = flat(one.prompt(label));
-    ok(!text.includes(LISTED), `one plan file: the ${label} prompt names no other plan files`);
-    ok(text.includes(`This run's plan file is at ${BUS} if you need its other blocks for context; your block is ONLY "block-a"`),
-      `one plan file: the ${label} prompt names its blocks as this run's`);
+  const fix = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_PASS }, FIX_ONE);
+  const closing = await run({ develop: (label) => (label.startsWith('develop-closing') ? { ...DEV_OK, review_needed: false, risk_snapshot: roundTree(2), recorded_entries: [] } : DEV_OK),
+    quality: CLEAN, acceptance: firstRound(ACC_FAIL, ACC_PASS) }, { ...ONE_BLOCK, maxRounds: 1 });
+  for (const [result, label, id] of [[one, 'develop block-a', 'block-a'], [one, 'acceptance block-a', 'block-a'], [fix, 'develop fix-a', 'fix-a'], [fix, 'acceptance fix-a', 'fix-a'],
+    [closing, 'develop-closing block-a', 'block-a'], [closing, 'acceptance block-a r2', 'block-a']]) {
+    const text = flat(result.prompt(label));
+    ok(!text.includes(OTHERS), `one plan file: the ${label} prompt names no other plan files`);
+    ok(text.includes(OWN_READ(id)), `one plan file: the ${label} prompt names the --all command of this run's plan file`);
+    ok(!bareRead(text, BUS) && !text.includes(`is at ${BUS}`), `one plan file: the ${label} prompt gives the plan file's path as nothing to read`);
   }
   const twoSpellings = await run(GREEN_RUN, { ...baseArgs, plans: [BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase() }] });
-  ok(!flat(twoSpellings.prompt('develop block-a')).includes(LISTED), 'one plan file spelled in two letter cases names no other plan files');
+  ok(!flat(twoSpellings.prompt('develop block-a')).includes(OTHERS), 'one plan file spelled in two letter cases names no other plan files');
   const several = await run({ ...GREEN_RUN, develop: (label) => (label.startsWith('develop fix') ? PASS_FIX.develop : DEV_OK), acceptance: (label) => (label.startsWith('acceptance fix') ? FIX_PASS : ACC_PASS) },
     { ...baseArgs, plans: [BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase() }, PASS] });
   for (const label of ['develop block-a', 'acceptance block-a']) {
     const text = flat(several.prompt(label));
-    ok(text.includes(`This block's plan file is at ${BUS} if you need its other blocks for context, and this run's other plan files are 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}; your block is ONLY "block-a"`),
-      `a row beside a pass whose members name two plan files: the ${label} prompt names both of them`);
-    eq(count(text, LISTED), 1, `and names them once in the ${label} prompt`);
+    ok(text.includes(`\`${call} '${BUS}' --all\` prints this block's plan file in full, and ${OTHERS} ${listOf('E:/plans/one.md')}, and ${listOf('E:/plans/two.md')}. ${CONTEXT_READS}; your block is ONLY "block-a"`),
+      `a row beside a pass whose members name two plan files: the ${label} prompt names the --list and --all commands of both`);
+    eq(count(text, OTHERS), 1, `and names them once in the ${label} prompt`);
   }
   const severalCommand = await run({ ...GREEN_RUN, develop: (label) => (label.startsWith('develop fix') ? PASS_FIX.develop : DEV_OK), acceptance: (label) => (label.startsWith('acceptance fix') ? FIX_PASS : ACC_PASS) },
     { ...baseArgs, ...COMMAND_FORM, plans: [BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase() }, PASS] });
   for (const label of ['develop block-a', 'acceptance block-a']) {
     const text = flat(severalCommand.prompt(label));
-    ok(text.includes(asCommand(LISTED)) && !AGENT_PATH_CALL.test(text), `toolForm command: the ${label} prompt lists the other plan files' blocks through the plan-block launcher`);
+    ok(text.includes(asCommand(listOf('E:/plans/one.md'))) && text.includes(asCommand(`\`${call} '${BUS}' --all\``)) && !AGENT_PATH_CALL.test(text),
+      `toolForm command: the ${label} prompt reads the plan files through the plan-block launcher`);
   }
   for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
-    ok(flat(several.prompt(label)).includes(`This run's plan files are '${BUS}', 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}.`),
+    ok(flat(several.prompt(label)).includes(`This run's plan files are ${[BUS, 'E:/plans/one.md', 'E:/plans/two.md'].map(listOf).join(', and ')}. ${CONTEXT_READS}.`),
       `rows that spell one plan file in two letter cases: the ${label} prompt lists that file once`);
   }
   const pass = await run(PASS_FIX, PASS_ARGS);
   for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
     const text = flat(pass.prompt(label));
-    ok(text.includes(`This run's plan files are 'E:/plans/one.md', 'E:/plans/two.md', ${LISTED}. Your blocks are ONLY "fix-a", "fix-b"`),
-      `a pass whose members name two plan files: the ${label} prompt names both of them`);
-    eq(count(text, LISTED), 1, `and names them once in the ${label} prompt`);
+    ok(text.includes(`This run's plan files are ${listOf('E:/plans/one.md')}, and ${listOf('E:/plans/two.md')}. ${CONTEXT_READS}. Your blocks are ONLY "fix-a", "fix-b"`),
+      `a pass whose members name two plan files: the ${label} prompt names the --list and --all commands of both`);
+    eq(count(text, 'plan files are'), 1, `and names them once in the ${label} prompt`);
   }
   const onePass = await run(PASS_FIX, { ...baseArgs, plans: [{ ...PASS, blocks: PASS.blocks.map((b) => ({ ...b, planPath: BUS })) }] });
   for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
     const text = flat(onePass.prompt(label));
-    ok(!text.includes(LISTED), `a pass whose members name one plan file: the ${label} prompt names no other plan files`);
-    ok(text.includes(`This run's plan file is '${BUS}'. Your blocks are ONLY "fix-a", "fix-b"`),
-      `a pass whose members name one plan file: the ${label} prompt names its blocks as this run's`);
+    ok(!text.includes('plan files are'), `a pass whose members name one plan file: the ${label} prompt names no other plan files`);
+    ok(text.includes(`This run's plan file is ${listOf(BUS)}. ${CONTEXT_READS}. Your blocks are ONLY "fix-a", "fix-b"`),
+      `a pass whose members name one plan file: the ${label} prompt names the --list and --all commands of its file`);
+    ok(!bareRead(text, BUS), `a pass whose members name one plan file: the ${label} prompt gives the plan file's path as nothing to read`);
   }
 }
 
@@ -3765,7 +3801,10 @@ section('a rev row names its revision in each plan command of its block and its 
   const REV_A = { ...BLOCKS[0], rev: 3 };
   const call = `node '${BLOCK_TOOL}'`;
   const revCommand = `${call} '${BUS}' --rev 3 'block-a'`;
-  const listOf = (file, rev) => `'${file}', whose blocks \`${call} '${file}'${rev ? ` --rev ${rev}` : ''} --list\` lists`;
+  const fileCall = (file, rev) => `${call} '${file}'${rev ? ` --rev ${rev}` : ''}`;
+  const listOf = (file, rev) => `'${file}', whose blocks \`${fileCall(file, rev)} --list\` lists and which \`${fileCall(file, rev)} --all\` prints in full`;
+  const ownAll = (file, rev) => `\`${fileCall(file, rev)} --all\` prints this block's plan file in full`;
+  const CONTEXT_READS = 'Run such a command only if you need other blocks for context, with its output redirected to its own file the same way';
   const SHARED_LIST = `'<plan file>' --list`;
   const STORE_CAUSES = "a revision the plan lacks, a store fault such as a busy store or a root folder where the tool may not create the store's -wal and -shm files, ";
   const DEV_UNREAD = { develop: { ...DEV_OK, plan_obtained: false }, park: PARK_OK };
@@ -3775,6 +3814,8 @@ section('a rev row names its revision in each plan command of its block and its 
     const green = await run(GREEN_RUN, args);
     for (const label of ['develop block-a', 'acceptance block-a']) {
       ok(green.prompt(label).includes(`the output of:  ${render(revCommand)}\n`), `${form} form: the ${label} prompt runs the block command with --rev between the path and the id`);
+      ok(flat(green.prompt(label)).includes(render(`\`${fileCall(BUS, 3)} --all\` prints this run's plan file in full.`)),
+        `${form} form: the ${label} prompt reads its plan file with --rev directly after the path`);
     }
     const dev = await run(DEV_UNREAD, args);
     const devReason = String(dev.out.haltReason ?? '');
@@ -3793,10 +3834,10 @@ section('a rev row names its revision in each plan command of its block and its 
   for (const role of ['develop', 'acceptance']) {
     const a = flat(twoRevs.prompt(`${role} block-a`));
     const b = flat(twoRevs.prompt(`${role} block-b`));
-    ok(a.includes(revCommand) && a.includes(`this run's other plan files are ${listOf(OTHER, 5)}; your block is ONLY "block-a"`),
-      `two plan files of different revs: the ${role} block-a prompt names its own rev 3 command and the other file's rev 5 --list command`);
-    ok(b.includes(`${call} '${OTHER}' --rev 5 'block-b'`) && b.includes(`this run's other plan files are ${listOf(BUS, 3)}; your block is ONLY "block-b"`),
-      `two plan files of different revs: the ${role} block-b prompt names its own rev 5 command and the other file's rev 3 --list command`);
+    ok(a.includes(revCommand) && a.includes(`${ownAll(BUS, 3)}, and this run's other plan files are ${listOf(OTHER, 5)}. ${CONTEXT_READS}; your block is ONLY "block-a"`),
+      `two plan files of different revs: the ${role} block-a prompt names its own rev 3 commands and the other file's rev 5 --list and --all commands`);
+    ok(b.includes(`${call} '${OTHER}' --rev 5 'block-b'`) && b.includes(`${ownAll(OTHER, 5)}, and this run's other plan files are ${listOf(BUS, 3)}. ${CONTEXT_READS}; your block is ONLY "block-b"`),
+      `two plan files of different revs: the ${role} block-b prompt names its own rev 5 commands and the other file's rev 3 --list and --all commands`);
     ok(!a.includes(SHARED_LIST) && !b.includes(SHARED_LIST), `two plan files of different revs: the ${role} prompts leave out the shared placeholder command`);
   }
 
@@ -3804,10 +3845,10 @@ section('a rev row names its revision in each plan command of its block and its 
   const mixedB = flat(mixed.prompt('develop block-b'));
   ok(mixedB.includes(`the output of: ${call} '${OTHER}' 'block-b' `) && !mixedB.includes(`'${OTHER}' --rev`),
     'a rev file beside a file with no rev: the second file\'s block command holds no --rev');
-  ok(mixedB.includes(`this run's other plan files are ${listOf(BUS, 3)}; your block is ONLY "block-b"`),
-    'and its prompt lists the rev file with that file\'s own --rev command');
-  ok(flat(mixed.prompt('develop block-a')).includes(`this run's other plan files are ${listOf(OTHER)}; your block is ONLY "block-a"`),
-    'and the rev row\'s prompt lists the other file with its own command and no --rev');
+  ok(mixedB.includes(`${ownAll(OTHER)}, and this run's other plan files are ${listOf(BUS, 3)}. ${CONTEXT_READS}; your block is ONLY "block-b"`),
+    'and its prompt lists the rev file with that file\'s own --rev commands');
+  ok(flat(mixed.prompt('develop block-a')).includes(`${ownAll(BUS, 3)}, and this run's other plan files are ${listOf(OTHER)}. ${CONTEXT_READS}; your block is ONLY "block-a"`),
+    'and the rev row\'s prompt lists the other file with its own commands and no --rev');
 
   const spelled = await run(GREEN_RUN, { ...baseArgs, plans: [REV_A, { ...BLOCKS[1], planPath: BUS.toLowerCase(), rev: 3 }] });
   ok(spelled.out.halted === false && spelled.prompt('develop block-b').includes(`${call} '${BUS.toLowerCase()}' --rev 3 'block-b'`),

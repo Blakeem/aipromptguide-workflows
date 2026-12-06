@@ -903,3 +903,18 @@ section('every workflow guide step that runs the pre-launch command carries the 
     ok(failures.length === 0, `workflows/${name}/CLAUDE.md carries the memory check in each pre-launch step${failures.length ? ` — ${failures.join('; ')}` : ''}`);
   }
 }
+
+section('no develop prompt hands an agent a plan file to read by its path');
+// A plan file may be a display of the store that its owner edits during a run, so an agent reads a plan only
+// through plan-block.mjs. The snapshot wraps a prompt, so each prompt's whitespace is collapsed first.
+{
+  const PLAN_DIR = 'E:/flow/plans/';
+  const snapshot = readFileSync(join(REPO_ROOT, 'tests', 'snapshots', 'develop.prompts.md'), 'utf8');
+  const prompts = [...snapshot.matchAll(/^~~~~text\n([\s\S]*?)\n~~~~$/gm)].map((m) => m[1].replace(/\s+/g, ' '));
+  ok(prompts.length > 0, `the scan reads the develop prompts (${prompts.length})`);
+  const readsByPath = prompts.filter((text) => text.includes(`is at ${PLAN_DIR}`));
+  eq(readsByPath.length, 0, `no develop prompt says where a plan file "is at" (${readsByPath.length} do)`);
+  const bareAfterInFull = prompts.filter((text) => text.includes('IN FULL')
+    && text.split('IN FULL').slice(1).join('IN FULL').replace(/`[^`]*`/g, '').includes(PLAN_DIR));
+  eq(bareAfterInFull.length, 0, `no develop prompt names a plan path after IN FULL outside a backticked command (${bareAfterInFull.length} do)`);
+}

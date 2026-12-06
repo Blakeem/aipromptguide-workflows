@@ -625,7 +625,7 @@ const QUALITY_INPUT = {
   SEVERITY_SCALE: 'SEVERITY-SCALE', FIX_DIRECTION: 'FIX-DIRECTION', REACH: 'REACH-STEP', CHECKLIST: 'CHECKLIST-TEXT',
 };
 const SWEEP_INPUT = {
-  COMMIT: true, STATE_DIR: DEV_STATE_DIR, LAUNCH_DIR: DEV_LAUNCH_DIR, PLAN_FILES: ['E:/state/plans/a/plan.md', 'E:/state/plans/b/plan.md'],
+  COMMIT: true, STATE_DIR: DEV_STATE_DIR, LAUNCH_DIR: DEV_LAUNCH_DIR, PLAN_READS: ['PLAN-ALL a', 'PLAN-ALL b'],
   DECISIONS: formatAddress(DEV_STATE_DIR, 'DECISIONS.md'), SWEEP_FILE: DEV_SWEEP_FILE, RETIRED_LINES: 'RETIRED-LINES',
   RETIRED_AMENDMENTS: 'RETIRED-AMENDMENTS', ENV: 'ENV-TEXT', GATE_RUN: (name) => `GATE-RUN ${name}`, FIX_DIRECTION: 'FIX-DIRECTION',
   spotCheckStep: (commits) => `SPOT-CHECK ${commits.map((c) => c.sha).join(' ')}`,
@@ -900,8 +900,8 @@ section('sweep-agent.mjs: sweepPrompt');
     'step 4 names the sweep file, the launch folder, the launch note and the wrote note in every branch');
   ok(committed.includes('its work is COMMITTED. Verify') && committed.includes("every file in this launch's commits")
     && staged.includes('its work is STAGED. Verify') && staged.includes('every file in the staged diff'), 'COMMIT picks committed or staged work');
-  ok(committed.includes(': E:/state/plans/a/plan.md , E:/state/plans/b/plan.md.\nENV-TEXT\nCOMPLETED BLOCKS: blk-a, blk-b\n'),
-    'the plan files, the fragment and the done blocks reach the prompt');
+  ok(committed.includes(`own file under ${DEV_STATE_DIR}/scratch/ (create it if needed), never\ninside the target repo, and read those files, since the Bash display cuts long output:\n  \`PLAN-ALL a\`\n  \`PLAN-ALL b\`\nENV-TEXT\nCOMPLETED BLOCKS: blk-a, blk-b\n`),
+    'the plan reads, the scratch folder, the fragment and the done blocks reach the prompt');
   ok(committed.includes(`READ ${DEV_STATE_DIR}/DECISIONS.md and every ${DEV_STATE_DIR}/AMENDED-<id>.md`)
     && committed.includes('only if it exists. RETIRED-LINES RETIRED-AMENDMENTS\n'), 'the ledger reads name the state dir and the retired rules');
   ok(committed.includes('real outcome. GATE-RUN sweep If') && committed.includes('3. SPOT-CHECK sha-a Look for') && committed.includes('gives FIX-DIRECTION)'),

@@ -6,76 +6,76 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 33819 | every block accepts first time |
+| develop | 1 | 1 | 33952 | every block accepts first time |
 | quality | 1 | 1 | 8998 | every block accepts first time |
-| acceptance | 1 | 1 | 14740 | every block accepts first time |
-| develop | 2 | 1 | 34244 | every block accepts first time |
-| acceptance | 2 | 2 | 14928 | every block accepts first time |
-| final-sweep | 1 | 1 | 5471 | every block accepts first time |
-| develop | 3 | 2 | 37351 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 14817 | a feature block accepts under the proactive policy |
-| final-sweep | 2 | 1 | 5462 | a feature block accepts under the proactive policy |
-| acceptance | 4 | 3 | 16255 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 32244 | quality flags the first round |
-| acceptance | 5 | 1 | 14748 | quality flags the first round |
-| develop | 5 | 3 | 32614 | quality flags the first round |
-| acceptance | 6 | 2 | 14936 | quality flags the first round |
-| develop | 6 | 3 | 32240 | acceptance finds gaps, then passes |
-| acceptance | 7 | 1 | 14746 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 32610 | acceptance finds gaps, then passes |
-| acceptance | 8 | 2 | 14934 | acceptance finds gaps, then passes |
-| acceptance | 9 | 1 | 15700 | a nit-only review goes to acceptance |
-| develop | 8 | 3 | 32396 | a nit-only review whose acceptance fails |
-| acceptance | 10 | 1 | 15742 | a nit-only review whose acceptance fails |
-| acceptance | 11 | 1 | 15559 | a later round reads the amendments |
-| develop | 9 | 3 | 32631 | a later round reads the amendments |
-| acceptance | 12 | 1 | 15565 | a later round reads the amendments |
-| acceptance | 13 | 1 | 19588 | a later round is judged low risk |
-| acceptance | 14 | 2 | 19776 | a later round is judged low risk |
-| acceptance | 15 | 1 | 14906 | a round that changes no file carries the gate |
+| acceptance | 1 | 1 | 14873 | every block accepts first time |
+| develop | 2 | 1 | 34377 | every block accepts first time |
+| acceptance | 2 | 2 | 15061 | every block accepts first time |
+| final-sweep | 1 | 1 | 5763 | every block accepts first time |
+| develop | 3 | 2 | 37484 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 14950 | a feature block accepts under the proactive policy |
+| final-sweep | 2 | 1 | 5754 | a feature block accepts under the proactive policy |
+| acceptance | 4 | 3 | 16388 | a proactive feature block accepts with a pulled entry |
+| develop | 4 | 3 | 32377 | quality flags the first round |
+| acceptance | 5 | 1 | 14881 | quality flags the first round |
+| develop | 5 | 3 | 32747 | quality flags the first round |
+| acceptance | 6 | 2 | 15069 | quality flags the first round |
+| develop | 6 | 3 | 32373 | acceptance finds gaps, then passes |
+| acceptance | 7 | 1 | 14879 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 32743 | acceptance finds gaps, then passes |
+| acceptance | 8 | 2 | 15067 | acceptance finds gaps, then passes |
+| acceptance | 9 | 1 | 15833 | a nit-only review goes to acceptance |
+| develop | 8 | 3 | 32529 | a nit-only review whose acceptance fails |
+| acceptance | 10 | 1 | 15875 | a nit-only review whose acceptance fails |
+| acceptance | 11 | 1 | 15692 | a later round reads the amendments |
+| develop | 9 | 3 | 32764 | a later round reads the amendments |
+| acceptance | 12 | 1 | 15698 | a later round reads the amendments |
+| acceptance | 13 | 1 | 19721 | a later round is judged low risk |
+| acceptance | 14 | 2 | 19909 | a later round is judged low risk |
+| acceptance | 15 | 1 | 15039 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9909 | the developer declines a finding |
-| acceptance | 16 | 1 | 16670 | the developer declines a finding |
-| develop | 10 | 3 | 30666 | the gate never goes green |
-| develop-closing | 1 | 1 | 32240 | the gate never goes green |
+| acceptance | 16 | 1 | 16803 | the developer declines a finding |
+| develop | 10 | 3 | 30799 | the gate never goes green |
+| develop-closing | 1 | 1 | 32373 | the gate never goes green |
 | quality | 3 | 1 | 9058 | the gate never goes green |
-| acceptance | 17 | 4 | 17316 | the gate never goes green |
+| acceptance | 17 | 4 | 17449 | the gate never goes green |
 | park | 1 | 1 | 10612 | the gate never goes green |
-| develop | 11 | 3 | 31091 | the gate never goes green |
-| develop-closing | 2 | 1 | 32610 | the gate never goes green |
-| acceptance | 18 | 5 | 17504 | the gate never goes green |
-| acceptance | 19 | 1 | 14810 | a parked block, and the run carries on |
-| acceptance | 20 | 1 | 14874 | a parked block, and the run carries on |
-| acceptance | 21 | 1 | 14938 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 33452 | a parked block, and the run carries on |
-| acceptance | 22 | 4 | 22392 | a parked block, and the run carries on |
-| develop | 12 | 1 | 33801 | an ordered run stops at a parked block |
-| acceptance | 23 | 1 | 14734 | an ordered run stops at a parked block |
-| develop | 13 | 3 | 32222 | an ordered run stops at a parked block |
-| acceptance | 24 | 1 | 14740 | an ordered run stops at a parked block |
-| acceptance | 25 | 1 | 14804 | an ordered run stops at a parked block |
-| acceptance | 26 | 1 | 14868 | an ordered run stops at a parked block |
-| acceptance | 27 | 1 | 14932 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 33434 | an ordered run stops at a parked block |
-| acceptance | 28 | 4 | 22386 | an ordered run stops at a parked block |
+| develop | 11 | 3 | 31224 | the gate never goes green |
+| develop-closing | 2 | 1 | 32743 | the gate never goes green |
+| acceptance | 18 | 5 | 17637 | the gate never goes green |
+| acceptance | 19 | 1 | 14943 | a parked block, and the run carries on |
+| acceptance | 20 | 1 | 15007 | a parked block, and the run carries on |
+| acceptance | 21 | 1 | 15071 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 33585 | a parked block, and the run carries on |
+| acceptance | 22 | 4 | 22525 | a parked block, and the run carries on |
+| develop | 12 | 1 | 33934 | an ordered run stops at a parked block |
+| acceptance | 23 | 1 | 14867 | an ordered run stops at a parked block |
+| develop | 13 | 3 | 32355 | an ordered run stops at a parked block |
+| acceptance | 24 | 1 | 14873 | an ordered run stops at a parked block |
+| acceptance | 25 | 1 | 14937 | an ordered run stops at a parked block |
+| acceptance | 26 | 1 | 15001 | an ordered run stops at a parked block |
+| acceptance | 27 | 1 | 15065 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 33567 | an ordered run stops at a parked block |
+| acceptance | 28 | 4 | 22519 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10624 | an ordered run stops at a parked block |
-| develop | 14 | 4 | 43451 | a fix block closes its issues |
-| acceptance | 29 | 6 | 23028 | a fix block closes its issues |
-| final-sweep | 3 | 1 | 5462 | a fix block closes its issues |
-| develop | 15 | 5 | 46882 | a fix block closes its issues under the proactive policy |
-| acceptance | 30 | 7 | 23312 | a fix block closes its issues under the proactive policy |
-| develop | 16 | 4 | 37055 | a fix block that continues no park closes its issues |
-| acceptance | 31 | 6 | 20084 | a fix block that continues no park closes its issues |
-| develop | 17 | 5 | 43545 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 32 | 7 | 23628 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 33 | 7 | 20368 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 34 | 7 | 24567 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 18 | 6 | 37068 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 35 | 7 | 24063 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 19 | 4 | 44002 | a pass of two fix blocks closes its issues |
-| acceptance | 36 | 6 | 23482 | a pass of two fix blocks closes its issues |
-| final-sweep | 4 | 1 | 5492 | a pass of two fix blocks closes its issues |
-| acceptance | 37 | 6 | 23027 | every issue is already fixed |
-| develop | 20 | 4 | 43433 | an ordered run stops on a fix block that closes nothing |
+| develop | 14 | 4 | 43584 | a fix block closes its issues |
+| acceptance | 29 | 6 | 23161 | a fix block closes its issues |
+| final-sweep | 3 | 1 | 5754 | a fix block closes its issues |
+| develop | 15 | 5 | 47015 | a fix block closes its issues under the proactive policy |
+| acceptance | 30 | 7 | 23445 | a fix block closes its issues under the proactive policy |
+| develop | 16 | 4 | 37188 | a fix block that continues no park closes its issues |
+| acceptance | 31 | 6 | 20217 | a fix block that continues no park closes its issues |
+| develop | 17 | 5 | 43678 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 32 | 7 | 23761 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 33 | 7 | 20501 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 34 | 7 | 24700 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 18 | 6 | 37201 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 35 | 7 | 24196 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 19 | 4 | 44406 | a pass of two fix blocks closes its issues |
+| acceptance | 36 | 6 | 23886 | a pass of two fix blocks closes its issues |
+| final-sweep | 4 | 1 | 5830 | a pass of two fix blocks closes its issues |
+| acceptance | 37 | 6 | 23160 | every issue is already fixed |
+| develop | 20 | 4 | 43566 | an ordered run stops on a fix block that closes nothing |
 | park | 3 | 1 | 10920 | passed with a regression, not staged |
 | park | 4 | 1 | 10357 | acceptance stages a rejected block |
 | park | 5 | 1 | 10764 | the quality reviewer fails a block without its file |
@@ -89,37 +89,38 @@ this file is stale.
 | park | 13 | 1 | 10691 | the acceptance verifier dies |
 | park | 14 | 1 | 10455 | developer escalates |
 | park | 15 | 1 | 10445 | developer escalates in an ordered run |
-| acceptance | 38 | 6 | 25481 | log line cap before the sweep |
-| acceptance | 39 | 4 | 22136 | a closing acceptance lands the block |
-| develop-closing | 5 | 1 | 33822 | a closing acceptance lands the block |
-| acceptance | 40 | 5 | 22324 | a closing acceptance lands the block |
-| develop-closing | 6 | 1 | 33843 | a closing pass reads the amendments |
-| acceptance | 41 | 4 | 22955 | a closing pass reads the amendments |
-| acceptance | 42 | 4 | 17388 | a closing pass gets a blind review |
-| acceptance | 43 | 5 | 17576 | a closing pass gets a blind review |
-| acceptance | 44 | 4 | 22429 | a closing acceptance finds a blocking gap |
+| acceptance | 38 | 6 | 25614 | log line cap before the sweep |
+| acceptance | 39 | 4 | 22269 | a closing acceptance lands the block |
+| develop-closing | 5 | 1 | 33955 | a closing acceptance lands the block |
+| acceptance | 40 | 5 | 22457 | a closing acceptance lands the block |
+| develop-closing | 6 | 1 | 33976 | a closing pass reads the amendments |
+| acceptance | 41 | 4 | 23088 | a closing pass reads the amendments |
+| acceptance | 42 | 4 | 17521 | a closing pass gets a blind review |
+| acceptance | 43 | 5 | 17709 | a closing pass gets a blind review |
+| acceptance | 44 | 4 | 22562 | a closing acceptance finds a blocking gap |
 | park | 16 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| acceptance | 45 | 5 | 22617 | a closing acceptance finds a blocking gap |
+| acceptance | 45 | 5 | 22750 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10762 | a closing acceptance finds a blocking gap |
-| develop | 21 | 7 | 33990 | every block commits first time |
+| develop | 21 | 7 | 34123 | every block commits first time |
 | quality | 4 | 1 | 9004 | every block commits first time |
-| acceptance | 46 | 8 | 16394 | every block commits first time |
-| develop | 22 | 7 | 34415 | every block commits first time |
-| acceptance | 47 | 9 | 16582 | every block commits first time |
-| final-sweep | 5 | 1 | 5783 | every block commits first time |
-| develop | 23 | 8 | 43653 | a fix block commits |
-| acceptance | 48 | 10 | 24899 | a fix block commits |
-| final-sweep | 6 | 1 | 5690 | a fix block commits |
+| acceptance | 46 | 8 | 16527 | every block commits first time |
+| develop | 22 | 7 | 34548 | every block commits first time |
+| acceptance | 47 | 9 | 16715 | every block commits first time |
+| final-sweep | 5 | 1 | 6075 | every block commits first time |
+| develop | 23 | 8 | 43786 | a fix block commits |
+| acceptance | 48 | 10 | 25032 | a fix block commits |
+| final-sweep | 6 | 1 | 5982 | a fix block commits |
 | park | 18 | 1 | 10363 | acceptance commits a rejected block |
-| develop | 24 | 1 | 33827 | every block of a store plan accepts |
-| acceptance | 49 | 1 | 14748 | every block of a store plan accepts |
-| develop | 25 | 1 | 34252 | every block of a store plan accepts |
-| acceptance | 50 | 2 | 14936 | every block of a store plan accepts |
-| develop | 26 | 1 | 33989 | every block of two store plans accepts |
-| acceptance | 51 | 1 | 14910 | every block of two store plans accepts |
-| develop | 27 | 1 | 34414 | every block of two store plans accepts |
-| acceptance | 52 | 2 | 15098 | every block of two store plans accepts |
-| final-sweep | 7 | 1 | 5496 | every block of two store plans accepts |
+| develop | 24 | 1 | 33968 | every block of a store plan accepts |
+| acceptance | 49 | 1 | 14889 | every block of a store plan accepts |
+| develop | 25 | 1 | 34393 | every block of a store plan accepts |
+| acceptance | 50 | 2 | 15077 | every block of a store plan accepts |
+| final-sweep | 7 | 1 | 5771 | every block of a store plan accepts |
+| develop | 26 | 1 | 34232 | every block of two store plans accepts |
+| acceptance | 51 | 1 | 15153 | every block of two store plans accepts |
+| develop | 27 | 1 | 34655 | every block of two store plans accepts |
+| acceptance | 52 | 2 | 15339 | every block of two store plans accepts |
+| final-sweep | 8 | 1 | 5850 | every block of two store plans accepts |
 
 ## develop · variant 1 · schema 1
 
@@ -130,8 +131,8 @@ this file is stale.
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -713,8 +714,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -919,8 +920,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -1363,8 +1364,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -1572,7 +1573,10 @@ You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is STAGED
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in the staged diff, and every file a step-1 grep hits): E:/flow/plans/bus.md.
+every file in the staged diff, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -1648,8 +1652,8 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it with the change that has the best long-term result: correct, simple, maintainable and consistent
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it with the change that has the best long-term result: correct, simple, maintainable and consistent
 with the repo. Leave a change that another block of this run owns to that block. Match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: proactive. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
@@ -2145,8 +2149,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -2375,7 +2379,10 @@ You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is STAGED
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in the staged diff, and every file a step-1 grep hits): E:/flow/plans/bus.md.
+every file in the staged diff, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -2453,8 +2460,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -2696,8 +2703,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -3094,8 +3101,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -3300,8 +3307,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -3702,8 +3709,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -3910,8 +3917,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -4308,8 +4315,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -4514,8 +4521,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -4916,8 +4923,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -5126,8 +5133,8 @@ This round's blind code review ran and found only nits, which step 2 lists, and 
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -5343,8 +5350,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -5742,8 +5749,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -5962,8 +5969,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -6174,8 +6181,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -6574,8 +6581,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -6788,8 +6795,8 @@ This round had no blind code review, since the developer judged each change sinc
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -7028,8 +7035,8 @@ This round had no blind code review, since the developer judged each change sinc
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -7270,8 +7277,8 @@ This round had no blind code review, since the developer judged each change sinc
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -7631,8 +7638,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -7856,8 +7863,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -8250,8 +8257,8 @@ Return ONLY the decision fields via the schema (no prose report).
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -8811,8 +8818,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -9170,8 +9177,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -9568,8 +9575,8 @@ Return ONLY the decision fields via the schema (no prose report).
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -9990,8 +9997,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -10228,8 +10235,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -10437,8 +10444,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -10647,8 +10654,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -10856,8 +10863,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -11275,8 +11282,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -11545,8 +11552,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -11985,8 +11992,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -12191,8 +12198,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -12589,8 +12596,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -12797,8 +12804,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -13006,8 +13013,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -13216,8 +13223,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -13425,8 +13432,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -13844,8 +13851,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -14239,8 +14246,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -14782,8 +14789,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -15084,7 +15091,10 @@ You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is STAGED
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in the staged diff, and every file a step-1 grep hits): E:/flow/plans/bus.md.
+every file in the staged diff, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -15160,8 +15170,8 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -15760,8 +15770,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -16084,8 +16094,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -16578,8 +16588,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -16856,8 +16866,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -17423,8 +17433,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -17754,8 +17764,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -18057,8 +18067,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -18395,8 +18405,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -18881,8 +18891,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -19221,7 +19231,7 @@ You are the FIXER. Resolve the verified issues in the output of each command bel
 Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
 inside the target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read those files, since the Bash display cuts long output.
 Each output is one block, verbatim. If any exits non-zero, report plan_obtained=false and STOP.
-This run's plan files are 'E:/flow/plans/one.md', 'E:/flow/plans/two.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' '<plan file>' --list` lists.
+This run's plan files are 'E:/flow/plans/one.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/one.md' --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/one.md' --all` prints in full, and 'E:/flow/plans/two.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/two.md' --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/two.md' --all` prints in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way.
 Your blocks are ONLY "block-c", "block-d". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
@@ -19769,7 +19779,7 @@ file needs your read. Read the output of each command below, one block per comma
 Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
 inside the target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read those files, since the Bash display cuts long output.
 Each output is one block, verbatim. If any exits non-zero, report plan_obtained=false and STOP.
-This run's plan files are 'E:/flow/plans/one.md', 'E:/flow/plans/two.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' '<plan file>' --list` lists.
+This run's plan files are 'E:/flow/plans/one.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/one.md' --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/one.md' --all` prints in full, and 'E:/flow/plans/two.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/two.md' --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/two.md' --all` prints in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way.
 Your blocks are ONLY "block-c", "block-d". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -20075,7 +20085,11 @@ You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is STAGED
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in the staged diff, and every file a step-1 grep hits): E:/flow/plans/one.md , E:/flow/plans/two.md.
+every file in the staged diff, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/one.md' --all`
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/two.md' --all`
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -20153,8 +20167,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -20454,8 +20468,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -22638,8 +22652,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -23139,8 +23153,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -23405,8 +23419,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -23828,8 +23842,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -24096,8 +24110,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -24517,8 +24531,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -24791,8 +24805,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -25028,8 +25042,8 @@ This closing pass's blind code review ran, and it judged the entire block diff, 
 your read. Step 2 lists its file when it found issues. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -25267,8 +25281,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -25664,8 +25678,8 @@ This closing pass had no blind code review, since the developer judged each chan
 low risk. Your RISK AUDIT names each risk file to read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -26061,8 +26075,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -26650,8 +26664,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -26893,8 +26907,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -27343,8 +27357,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -27589,7 +27603,10 @@ You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is COMMIT
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in this launch's commits, and every file a step-1 grep hits): E:/flow/plans/bus.md.
+every file in this launch's commits, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -27668,8 +27685,8 @@ with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and 
 You are the FIXER. Resolve the verified issues in the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: a
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: a
 "## Plan:" header followed by one "### [<id>]" entry per issue, each with its own `- decision:` line,
 a **Fix:** instruction and, from a review, an **Evidence:** line. Fix each one as its **Fix:** line instructs, once VERIFY-FIRST has checked that line, minimally and surgically. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. Change nothing on
 behalf of an entry that is not ACTIONABLE, in any zone. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap. NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows.
@@ -28217,8 +28234,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' 'block-c'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-c". Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a `- decision:` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. An entry's **Triage:** line, when it has one, holds the user's decision on that entry. It settles each choice the entry's **Fix:** line leaves open, and it wins where the two differ. An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block's developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block's branch or is not built yet. An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
@@ -28557,7 +28574,10 @@ You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is COMMIT
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in this launch's commits, and every file a step-1 grep hits): E:/flow/plans/bus.md.
+every file in this launch's commits, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --all`
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -28758,8 +28778,8 @@ Return saved + cleared + gates_green + commit_sha + entry_written via the schema
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -29198,8 +29218,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -29404,8 +29424,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -29848,8 +29868,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This run's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+prints this run's plan file in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -30047,6 +30067,86 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
+## final-sweep · variant 7 · schema 1
+
+`final-sweep` in "every block of a store plan accepts"
+
+~~~~text
+
+You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is STAGED. Verify, against the
+repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
+Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
+this role, and for this role "the files this block touches" means the files the goal or the plan names,
+every file in the staged diff, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
+TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
+CONVENTIONS (match these): (none supplied — infer from the surrounding code)
+GATES (the commands that define "it works"):
+  build: npm run build
+  test:  npm test
+BE TOKEN-ECONOMICAL: read ONLY the files this block touches plus the SPECIFIC reference/plan text you
+need. Prefer targeted grep over broad reads. Do not restate large files back.
+Write every scratch file, such as a plan block or a test log, under E:/flow/runs/flow/scratch/, never under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/. Every block of the run writes into that folder, so start the name of each scratch file you name yourself with `sweep-`.
+Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+COMPLETED BLOCKS: block-a, block-b
+Before step 1, READ E:/flow/runs/flow/DECISIONS.md and every E:/flow/runs/flow/AMENDED-<id>.md (list E:/flow/runs/flow/ to find them), each
+only if it exists. A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing. An amendment whose heading starts with "## RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and excuses nothing.
+An escalated default in E:/flow/runs/flow/DECISIONS.md records a choice routed to the user and the default the
+developer took, and you hold it as acceptance holds it. Unless the reason it gives is false, a goal hit it
+covers is no gap. Every other line and amendment records a developer's claim, which excuses a goal hit only
+once you confirm it against the code.
+Where a block's text explicitly excludes something the goal line covers, the block's text decides. A goal
+hit that no block's text names or excludes is still a gap.
+
+PROCEDURE (read-only except step 4):
+1. RE-DERIVE the change surface from the GOAL: grep the target repo for every pattern/API/symbol the goal
+   replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
+   Also grep every guide and README in the repo, including those of other components, for each file name,
+   phrase or behavior the goal moves or renames.
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks, so it ends inside the shell tool's timeout. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+   expected, say which failures look expected vs surprising.
+3. Spot-check the staged diff (`git -C E:/repo diff --staged --stat`): does it plausibly cover every
+   block's acceptance? Look for suspiciously-untouched areas the GOAL names.
+4. WRITE E:/flow/runs/flow/launch-1/SWEEP.md (create E:/flow/runs/flow/launch-1/ if needed). The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. It holds the suite result, then each gap (title + file:line evidence + a suggested
+   follow-up block that gives a fix direction you checked against the code it would change) — or "No gaps found." Do NOT modify source code, stage, or commit.
+Report ONLY material, in-GOAL gaps — not improvements, not pre-existing issues. Return via the schema,
+with wrote_file=true ONLY if you wrote E:/flow/runs/flow/launch-1/SWEEP.md, and gap_count = the number of gaps you wrote to it
+(0 when none). Each gap's detail goes only in E:/flow/runs/flow/launch-1/SWEEP.md.
+~~~~
+
+~~~~json
+{
+  "type": "object",
+  "required": [
+    "wrote_file",
+    "complete",
+    "gap_count",
+    "suite_result"
+  ],
+  "properties": {
+    "wrote_file": {
+      "type": "boolean",
+      "description": "true ONLY if you wrote the sweep file"
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "true if no goal-coverage gaps were found"
+    },
+    "gap_count": {
+      "type": "integer",
+      "description": "the number of gaps you wrote to the sweep file, 0 when none"
+    },
+    "suite_result": {
+      "type": "string",
+      "description": "observed outcome of running the FULL gates (or why they were not run)"
+    }
+  }
+}
+~~~~
+
 ## develop · variant 26 · schema 1
 
 `develop block-a r1` in "every block of two store plans accepts"
@@ -30056,8 +30156,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This block's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context, and this run's other plan files are 'E:/flow/plans/other.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --list` lists; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+prints this block's plan file in full, and this run's other plan files are 'E:/flow/plans/other.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --all` prints in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". Build it minimally and surgically; match conventions;
 NO scope creep beyond the plan and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -30496,8 +30596,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 'block-a'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This block's plan file is at
-E:/flow/plans/bus.md if you need its other blocks for context, and this run's other plan files are 'E:/flow/plans/other.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --list` lists; your block is ONLY "block-a". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+prints this block's plan file in full, and this run's other plan files are 'E:/flow/plans/other.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --all` prints in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-a". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -30702,8 +30802,8 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 You are the DEVELOPER. Implement the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This block's plan file is at
-E:/flow/plans/other.md if you need its other blocks for context, and this run's other plan files are 'E:/flow/plans/bus.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --list` lists; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --all`
+prints this block's plan file in full, and this run's other plan files are 'E:/flow/plans/bus.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all` prints in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". Build ONLY this block minimally and surgically; match
 conventions; NO scope creep beyond this block and the fixes the ZONE ROUTING below allows.
 CHANGE POLICY: focused. This policy and the scope rules in this prompt that carry it out settle scope for this run and override any other instruction about scope, including a memory line or a CLAUDE.md.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
@@ -31146,8 +31246,8 @@ This round's blind code review ran and found nothing, and it judged the entire b
 file needs your read. Read the output of:  node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 'block-b'
 Run it. Redirect its output to a file under E:/flow/runs/flow/scratch/ (create it if needed), never inside the
 target repo or under E:/flow/runs/flow/gate/ or E:/flow/runs/flow/launch-1/gate/, and read that file, since the Bash display cuts long output. That output is
-the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. This block's plan file is at
-E:/flow/plans/other.md if you need its other blocks for context, and this run's other plan files are 'E:/flow/plans/bus.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --list` lists; your block is ONLY "block-b". You judge the work against that block; you never implement it.
+the block, verbatim. If it exits non-zero, report plan_obtained=false and STOP. `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --all`
+prints this block's plan file in full, and this run's other plan files are 'E:/flow/plans/bus.md', whose blocks `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --list` lists and which `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all` prints in full. Run such a command only if you need other blocks for context, with its output redirected to its own file the same way; your block is ONLY "block-b". You judge the work against that block; you never implement it.
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
@@ -31345,7 +31445,7 @@ Do NOT modify source code. Any command that writes nothing in the repo, such as 
 }
 ~~~~
 
-## final-sweep · variant 7 · schema 1
+## final-sweep · variant 8 · schema 1
 
 `final-sweep` in "every block of two store plans accepts"
 
@@ -31355,7 +31455,11 @@ You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is STAGED
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.
 Read the approved plan file(s) VERBATIM and IN FULL (ENV's rule to read only the SPECIFIC plan text you need does not apply to
 this role, and for this role "the files this block touches" means the files the goal or the plan names,
-every file in the staged diff, and every file a step-1 grep hits): E:/flow/plans/bus.md , E:/flow/plans/other.md.
+every file in the staged diff, and every file a step-1 grep hits). Each command below prints one plan
+file in full. Run every one, each redirected to its own file under E:/flow/runs/flow/scratch/ (create it if needed), never
+inside the target repo, and read those files, since the Bash display cuts long output:
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/bus.md' --rev 3 --all`
+  `node 'E:/flow/tools/plan-block.mjs' 'E:/flow/plans/other.md' --rev 5 --all`
 GOAL (this run's ONE goal, split into the plan file's blocks): move every caller onto the new client
 TARGET REPO: E:/repo  (lang=JavaScript, framework=none)
 CONVENTIONS (match these): (none supplied — infer from the surrounding code)
