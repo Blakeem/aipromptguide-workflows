@@ -11,7 +11,8 @@ never writes code.
 Two agents take turns for up to `maxRounds` critic rounds. The last round is a confirm round. Its critic
 runs and no editor follows, so a run that spends its budget ends on a critic. Each run writes its
 critique files to its own launch folder, so every critique file is kept. The launch folder also holds a
-copy of the plan as it was before the run.
+copy of the plan as it was before the run. One command, `plan-edit.mjs refine`, checks the plan, reserves
+the launch folder and prints the run's arguments.
 
 1. A **critic** reads the repo and judges each `todo` block. It writes every gap it finds, with file and
    line evidence, to a critique file for that round. A round that finds nothing writes `No gaps.` to

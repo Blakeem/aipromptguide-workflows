@@ -17,7 +17,7 @@
 // The user settings are <$CLAUDE_CONFIG_DIR or ~/.claude>/settings.json. Ordinary Node: `node --check` applies.
 //
 // It also holds the launch-arg rules `blockToolPath`, `LAUNCHERS`, `launchersOnPath` and `toolForm`, so that
-// `plan-edit.mjs args` and `launch.mjs tools` print `blockTool` and `toolForm` from one copy.
+// `plan-edit.mjs args` and `plan-edit.mjs refine` print `blockTool` and `toolForm` from one copy.
 
 import {
   chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync,

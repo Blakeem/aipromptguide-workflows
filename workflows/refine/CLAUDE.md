@@ -21,34 +21,38 @@ condition in parentheses runs only under it.
 3. Choose the other args: `planPath` (that file), `target.repo` and, when wanted, `critiqueSeverity`,
    `maxRounds`, `conventions`, `conventionFiles`, `reference`, `models`, `efforts`, `agentTypes`,
    `stateDir` and `notes` (§1, §5). Output: a value for each arg.
-4. Run `node <launch.mjs> tools` in the foreground, where `<launch.mjs>` is this checkout's `launch.mjs`.
-   Pre-allowlist the rule of the `toolForm` it prints when the settings lack it: `Bash(aipg-plan-block:*)`
-   for `command`, which the access grant of `plugin-access.mjs` adds to the user settings, and
-   `Bash(node '<blockTool>':*)` for `path`, with `<blockTool>` the printed path (§5). Output: the printed
-   `blockTool` and `toolForm`, and that allow rule in the settings.
-5. Check that the `MEMORY.md` index this session loaded at its start, and each topic file it points to,
+4. Check that the `MEMORY.md` index this session loaded at its start, and each topic file it points to,
    holds no line on this run's plan or goal, and when one does, remove the line and launch from a new
-   session. Then run `node '<blockTool>' '<planPath>' --list` in the foreground, with step 4's `blockTool`.
-   Once it exits 0, run `node <launch.mjs> reserve <stateDir> --keep <planPath>` with run_in_background,
-   where `<planPath>` is absolute, or on a replay run the `--list` check again with run_in_background in
-   its place, then end the turn (§2 step 2, §4, root `CLAUDE.md`, "Launch from a notification turn").
-   Output: the index checked, and that tool call is the last one of this turn.
-6. In the turn the notification starts, call Workflow with `scriptPath` set to the absolute path of
-   `refine-cycle.mjs`, the args steps 1 and 3 chose, `blockTool` and `toolForm` set to the values step 4
-   printed and `launchDir` set to the folder the reserve command printed, or on a replay to the replayed
-   launch's `launchDir` (§2 step 2, §5, root `CLAUDE.md`, "Launch from a notification turn"). Output: the
-   Workflow run id (`wf_...`).
+   session. Then run the pre-launch command
+   `node <plan-edit.mjs> refine <planPath> --reserve <stateDir> --repo <target.repo>` with
+   run_in_background, where `<plan-edit.mjs>` is this checkout's `plan-edit.mjs` and `<planPath>` and
+   `<stateDir>` are absolute, or on a replay the same command without `--reserve`, then end the turn (§2
+   step 2, §4, root `CLAUDE.md`, "Launch from a notification turn"). Output: the index checked, and that
+   tool call is the last one of this turn.
+5. In the turn the notification starts, read the JSON object the pre-launch command printed. When it exited
+   non-zero, repair the cause its message names and run step 4 again. Pre-allowlist the rules of the
+   printed `toolForm` that the settings lack: `Bash(aipg-plan-block:*)` and `Bash(aipg-plan-save:*)` for
+   `command`, which the access grant of `plugin-access.mjs` adds to the user settings, and
+   `Bash(node '<blockTool>':*)` and `Bash(node '<plan-save.mjs>':*)` for `path`, with `<blockTool>` the
+   printed path and `<plan-save.mjs>` the `plan-save.mjs` beside it (§5). Output: the printed object, and
+   those allow rules in the settings.
+6. In the same turn, call Workflow with `scriptPath` set to the absolute path of `refine-cycle.mjs` and the
+   args steps 1 and 3 chose, with the printed object spread into them: `planPath`, `blockTool`, `toolForm`,
+   `launchDir` and, for a store plan, `rev`. A replay passes every arg of the replayed launch unchanged,
+   `launchDir` and `rev` included, and takes none from the printed object (§2 step 2, §5, root `CLAUDE.md`,
+   "Launch from a notification turn"). Output: the Workflow run id (`wf_...`).
 
 ### After the run
 
-7. (when the run threw because the plan critic returned nothing) Replay through steps 5 and 6 with the same
+7. (when the run threw because the plan critic returned nothing) Replay through steps 4 to 6 with the same
    args and `runId`, `launchDir` included, plus the Workflow tool's `resumeFromRunId`. Stop this pass of
    the list there, and work it again from step 7 once that run ends (§3, the thrown error's message).
    Output: the replay's Workflow run id.
-8. (when `status` names the plan editor returning nothing) Run `node '<blockTool>' '<planPath>' --list`,
-   since the editor may have partly edited the plan (§3, the return's `nextStep`). Output: the block list
-   it prints.
-9. (after step 8) Replay through steps 5 and 6 with the same args and `runId`, `launchDir` included,
+8. (when `status` names the plan editor returning nothing) Run the pre-launch command of a replay,
+   `node <plan-edit.mjs> refine <planPath> --repo <target.repo>`, in the foreground, since the editor may
+   have partly edited the plan, and repair the plan until it exits 0 (§3, the return's `nextStep`).
+   Output: the object it prints.
+9. (after step 8) Replay through steps 4 to 6 with the same args and `runId`, `launchDir` included,
    plus the Workflow tool's `resumeFromRunId`, so only the fold runs again. Stop this pass of the list
    there, and work it again from step 7 once that run ends (§3, the return's `nextStep`). Output: the
    replay's Workflow run id.
@@ -69,12 +73,13 @@ condition in parentheses runs only under it.
 14. (when `status` names a fold the editor did not confirm writing) Inspect the plan file (the return's
     `nextStep`). Output: the plan file's state, checked.
 15. (when `status` names a plan file that no longer parses) Repair the plan file by hand until
-    `node '<blockTool>' '<planPath>' --list` exits 0 (§3, the return's `nextStep`). Output: that exit 0.
-16. (when `status` is not `converged`) Relaunch through steps 5 and 6 with the same args and `runId`, a
-    newly reserved `launchDir` and no `resumeFromRunId`, after `rounds-exhausted` once the user
-    has ruled on every gap, raising `maxRounds` from 1 when `nextStep` names it. Stop this pass of the list
-    there, and work it again from step 7 once that run ends (§2 step 2, §2 step 3, §4, §5, the return's
-    `nextStep`). Output: the relaunch's Workflow run id.
+    `node <plan-edit.mjs> refine <planPath> --repo <target.repo>` exits 0 (§3, the return's `nextStep`).
+    Output: that exit 0.
+16. (when `status` is not `converged`) Relaunch through steps 4 to 6 with the same args and `runId`, the
+    newly reserved `launchDir` and, for a store plan, the `rev` printed with it, and no `resumeFromRunId`,
+    after `rounds-exhausted` once the user has ruled on every gap, raising `maxRounds` from 1 when
+    `nextStep` names it. Stop this pass of the list there, and work it again from step 7 once that run ends
+    (§2 step 2, §2 step 3, §4, §5, the return's `nextStep`). Output: the relaunch's Workflow run id.
 17. (when the plan converged) Audit `DISMISSED-PLAN.md`, since each declined gap and each part of a folded
     gap the editor left out is a judgment call (§1, the return's `nextStep`). Output: each declined gap and
     each left-out part checked.
@@ -138,11 +143,12 @@ Four things together — remove any one and the plan grows every round instead o
 ## 2. The flow
 
 1. Author the plan file (plan-bus format, at `<root>/plans/<runId>/`, outside every repo).
-2. Launch refine with `planPath` = that file, `blockTool` and `toolForm` = the values that
-   `node <launch.mjs> tools` prints (§0 step 4), and `launchDir` = the folder that the pre-launch command
-   `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints, from a notification turn (root
-   `CLAUDE.md`, "Launch from a notification turn").
-   A replay passes the replayed launch's `launchDir` and reserves none (§4). Follow the return's
+2. Launch refine from a notification turn (root `CLAUDE.md`, "Launch from a notification turn") with the
+   object that the pre-launch command `node <plan-edit.mjs> refine <planPath> --reserve <stateDir> --repo
+   <target.repo>` prints spread into the args: `planPath`, `blockTool`, `toolForm`, `launchDir` and, for a
+   store plan, `rev` (§0 steps 4 to 6). A replay keeps every arg of the replayed launch, `launchDir` and
+   `rev` included, and runs the same command without `--reserve` as its check, which reserves no folder
+   (§4). Follow the return's
    `nextStep`, which names the files to read and the relaunch or replay for each terminal. The
    `status` token says what the state means:
    - `converged` — one clean round: no gaps at or above the floor, and no questions.
@@ -211,9 +217,12 @@ reusing one runId across a phase's runs would otherwise land critique files (whi
 content) in the exact directory develop's blind reviewer treats as its world's parent. Files:
 `launch-<n>/` per launch · `DISMISSED-PLAN.md` · `NEEDS-USER.md`. A launch folder holds
 `plan-critique-<round>.md`, `plan-read-<round>.md` and `plan-save-<round>.txt` per round of that launch
-(§3) and `kept/<plan file name>`, the plan as it was before that launch's editor. The pre-launch command
-`node <launch.mjs> reserve <stateDir> --keep <planPath>` creates the folder, one past the highest
-`launch-<n>` in the stateDir, and prints it as `launchDir`. Each launch counts its rounds from 1 and
+(§3). Under a root that is not in store mode, and for a plan file that no store load reads, it also holds
+`kept/<plan file name>`, the plan as it was before that launch's editor. A store plan of a root in store
+mode gets no kept copy, since the store holds each revision and the launch's `rev` names the one it reads.
+The pre-launch command `node <plan-edit.mjs> refine <planPath> --reserve <stateDir> --repo <target.repo>`
+creates the folder, one past the highest `launch-<n>` that the stateDir or the store holds for the run,
+and prints it as `launchDir`. Each launch counts its rounds from 1 and
 writes its critique files only in its own launch folder, so no launch writes a critique file another
 launch wrote, and every round of every launch keeps its file. A replay passes the replayed launch's
 `launchDir`, so it meets only the files its interrupted attempt left. Files that a refine engine from
@@ -230,17 +239,17 @@ Full schema + defaults: the Config block atop `workflows/refine/src/entry.js` (t
 dwfb builds into `refine-cycle.mjs`).
 - **Required:** `runId` · `root` · `planPath` (absolute; no inline plan, no default — an omitted
   path would critique nothing and report a clean plan) · `target.repo` (**throws** if missing — the
-  critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that `node <launch.mjs> tools`
-  prints and that the check `node <plan-block.mjs> <planPath> --list` runs. In the path form of `toolForm`
-  the critic reads the plan through it, and the editor's save tool `plan-save.mjs` sits beside it.
-  **Throws** when missing or blank, and the message names `node <plan-edit.mjs> refine`. Pre-allowlist
-  the rule of the printed `toolForm` when the settings lack it: `Bash(aipg-plan-block:*)` in the command
-  form, which the access grant of `plugin-access.mjs` adds to the user settings, and
-  `Bash(node '<blockTool>':*)` in the path form) · `launchDir` (the absolute path of the `launch-<n>`
-  folder that the pre-launch command `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints,
-  newly reserved for every launch but a replay, which passes the replayed launch's own (§4). **Throws**
-  when missing, and when it is not a folder named `launch-<n>` directly inside the stateDir. The retired
-  `priorRounds` **throws**, naming `launchDir`).
+  critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that the pre-launch command
+  `node <plan-edit.mjs> refine` prints. In the path form of `toolForm` the critic reads the plan through
+  it, and the editor's save tool `plan-save.mjs` sits beside it. **Throws** when missing or blank, and the
+  message names `node <plan-edit.mjs> refine`. Pre-allowlist the rules of the printed `toolForm` that the
+  settings lack: `Bash(aipg-plan-block:*)` and `Bash(aipg-plan-save:*)` in the command form, which the
+  access grant of `plugin-access.mjs` adds to the user settings, and `Bash(node '<blockTool>':*)` and
+  `Bash(node '<plan-save.mjs>':*)` in the path form) · `launchDir` (the absolute path of the `launch-<n>`
+  folder that the pre-launch command `node <plan-edit.mjs> refine <planPath> --reserve <stateDir> --repo
+  <target.repo>` prints, newly reserved for every launch but a replay, which passes the replayed launch's
+  own (§4). **Throws** when missing, and when it is not a folder named `launch-<n>` directly inside the
+  stateDir. The retired `priorRounds` **throws**, naming `launchDir`).
 - **Optional:** `critiqueSeverity` (`blocking|major|minor`, default `major`; illegal values
   **throw**) · `maxRounds` (one launch's critic rounds, the last a confirm round that no editor follows,
   so `maxRounds: 1` runs one critic and no editor. Default 4, 1–50, garbage **throws**) · `conventions`
@@ -255,7 +264,10 @@ dwfb builds into `refine-cycle.mjs`).
   change's risk, as the develop guide §3 says. `agentTypes` maps the same role keys to a custom subagent that
   must exist in your registry, and **throws** at launch on a value that is not an object, a key outside the
   role keys and a blank name. One launch log line names each role's model and effort) · `stateDir` ·
-  `toolForm` (`path|command`, default `path`, the value `node <launch.mjs> tools` prints, any other value
+  `rev` (the number of the store plan revision the launch's first critic reads, which the pre-launch
+  command prints for a store plan only. A replay passes the replayed launch's own. A value that is not an
+  integer of 1 or more **throws** naming `node <plan-edit.mjs> refine`) ·
+  `toolForm` (`path|command`, default `path`, the value the pre-launch command prints, any other value
   **throws** naming `node <plan-edit.mjs> refine`. `command` renders the `plan-block.mjs` call of the
   critic prompt and the `plan-save.mjs` call of the editor prompt as their `bin/` launchers
   `aipg-plan-block` and `aipg-plan-save`, and `path` as `node '<blockTool>'` and the save tool's path.
@@ -276,4 +288,6 @@ dwfb builds into `refine-cycle.mjs`).
   critic rounds) · `openGaps`/`questions` (the LAST round's counts — on `rounds-exhausted` they are the
   confirm round's, open in the plan) · `belowFloor` (the LAST round's FYI item count, written only in a
   converged round) · `dismissedCount` · `lastCritique` (the last critique file this launch's critic
-  confirmed writing) · `planPath` · `stateDir`.
+  confirmed writing) · `planPath` · `stateDir` · `rev` (the store plan revision a next round's critic would
+  read, the `rev` arg or the newest revision a save of this launch wrote or found the working file holding,
+  and null for a launch with no `rev`).

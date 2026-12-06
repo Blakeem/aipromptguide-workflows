@@ -49,9 +49,9 @@ section('the ordinary-Node scripts pass node --check (the harness contract does 
 // their syntax is a run-time dependency too. wt.mjs
 // is run by the operator around a batch of runs, and a syntax error there strands live worktrees.
 // plan-edit.mjs is the operator's only write path into an approved plan file, apart from the status lines that
-// store-plan.mjs writes back, and launch.mjs is the pre-launch
-// command of refine, of investigate's run phase, of audit, of decide and of brainstorm, and reserves develop's launch folder through plan-edit.mjs, so a
-// syntax error there stops every such launch. trash.mjs is the removal
+// store-plan.mjs writes back. It is also the pre-launch command of refine. launch.mjs is the pre-launch
+// command of investigate's run phase, of audit, of decide and of brainstorm, and reserves the launch folders of
+// develop and refine through plan-edit.mjs, so a syntax error there stops every such launch. trash.mjs is the removal
 // path that never hard-deletes, so a syntax error there leaves a caller no safe way to remove a folder. plan-block.mjs
 // imports store-mode.mjs, so a syntax error there stops every plan-block.mjs run.
 for (const rel of ['workflows/audit/gen-units.mjs', 'tools/plan-block.mjs', 'tools/store-mode.mjs', 'tools/plan-pull.mjs', 'tools/plan-entry.mjs', 'tools/risk-check.mjs', 'tools/plan-save.mjs', 'tools/plan-edit.mjs', 'tools/launch.mjs', 'tools/gen-flows.mjs', 'tools/wt.mjs', 'tools/trash.mjs']) {
@@ -727,6 +727,29 @@ section('no guide outside docs/, engine, tool or test cites a principle by numbe
     text.split('\n').forEach((line, index) => { if (CITATION.test(line)) hits.push(`${rel}:${index + 1}`); });
   }
   ok(hits.length === 0, `${files.length} files cite no principle by number${hits.length ? ` — cited at ${hits.slice(0, 10).join(', ')}` : ''}`);
+}
+
+section('the refine guide names plan-edit.mjs refine as its pre-launch command, and no file names the retired verb of launch.mjs');
+// plan-edit.mjs refine replaced the verb that printed refine's tool args. docs/CHANGELOG.md records past state.
+{
+  // Built from VERB so this file's own pattern and samples hold no hit for the scan below.
+  const VERB = 'tools';
+  const RETIRED = new RegExp(`launch\\.mjs>? ${VERB}\\b|launch tool's \`${VERB}\`|\`${VERB}\` command`);
+  const named = [`node <launch.mjs> ${VERB}`, `\`launch.mjs ${VERB}\``, `the launch tool's \`${VERB}\` command`,
+    `the \`${VERB}\` command of the guide's §0 step 4`];
+  ok(named.every((s) => RETIRED.test(s)) && !RETIRED.test('launch.mjs reserve'),
+    'the pattern matches the guide, plain and skill forms of the retired verb, and no reserve command');
+
+  const guide = readFileSync(join(REPO_ROOT, 'workflows', 'refine', 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
+  const beforeRun = (guide.split('\n### Before the run\n')[1] ?? '').split('\n### ')[0];
+  ok(/plan-edit\.mjs>? refine\b/.test(beforeRun), 'the refine guide\'s pre-launch steps name plan-edit.mjs refine');
+
+  const SKIP = new Set([...UNSCANNED_DIRS, 'claude-code-plugins']);
+  const files = [...['workflows', 'tools', 'tests', 'skills', 'principles', 'docs']
+    .flatMap((d) => walk(join(REPO_ROOT, d), SKIP, /\.(mjs|js|md|json)$/).map(relToRepo)), 'CLAUDE.md', 'README.md']
+    .filter((rel) => rel !== 'docs/CHANGELOG.md');
+  const hits = files.filter((rel) => RETIRED.test(readFileSync(join(REPO_ROOT, rel), 'utf8')));
+  ok(files.length > 0 && hits.length === 0, `${files.length} files name no retired verb of launch.mjs${hits.length ? ` — named in ${hits.join(', ')}` : ''}`);
 }
 
 section('guide prose wraps at 110 characters');

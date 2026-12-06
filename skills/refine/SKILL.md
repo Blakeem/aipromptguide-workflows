@@ -20,9 +20,10 @@ Use these paths wherever the guide says "this checkout" or "the tool's own direc
 - Engine `scriptPath`: `${CLAUDE_PLUGIN_ROOT}/workflows/refine/refine-cycle.mjs`
 - `root` arg: `${CLAUDE_PLUGIN_DATA}`. Refine state lands in its `runs/<runId>-refine/`, plan files in
   its `plans/<runId>/`. Never the plugin install dir, which is version-swapped on update.
-- `blockTool` and `toolForm` args: the launch tool's `tools` command prints both, in the guide's §0 step 4.
-  Pass the values it prints, never values spelled by hand.
-- Launch tool (operator-side, the `tools` command of the guide's §0 step 4 and the reserve command of its
-  step 5): `${CLAUDE_PLUGIN_ROOT}/tools/launch.mjs`
+- `planPath`, `blockTool`, `toolForm`, `launchDir` and, for a store plan, `rev` args: the pre-launch
+  command of the guide's §0 step 4 prints them as one object. A launch spreads the object it prints, never
+  values spelled by hand. A replay keeps the replayed launch's args (the guide's §0 step 6).
+- Args tool (operator-side, its `refine` verb is the pre-launch command of the guide's §0 step 4):
+  `${CLAUDE_PLUGIN_ROOT}/tools/plan-edit.mjs`
 
 $ARGUMENTS

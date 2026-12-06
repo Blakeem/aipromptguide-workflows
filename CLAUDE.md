@@ -53,10 +53,10 @@ the message over its task. A turn started by a background task's notification ca
 So run the workflow's pre-launch command with `run_in_background`, and call the Workflow tool in the turn
 its notification starts. A notification that arrives inside a tool result does not start a new turn, so end
 the turn after starting the pre-launch command. The pre-launch command is `plan-edit.mjs args` with
-`--reserve <stateDir>` for develop, `launch.mjs reserve <stateDir> --keep <planPath>` for refine
-(`plan-block.mjs <planPath> --list` on a replay), `launch.mjs reserve <stateDir> --keep options` for
-investigate's run phase, `launch.mjs reserve <stateDir> --keep issues` for audit's defects kind,
-`launch.mjs reserve <stateDir> --keep proposals` for its enhancements kind,
+`--reserve <stateDir>` for develop, `plan-edit.mjs refine <planPath> --reserve <stateDir> --repo
+<target.repo>` for refine (the same without `--reserve` on a replay), `launch.mjs reserve <stateDir>
+--keep options` for investigate's run phase, `launch.mjs reserve <stateDir> --keep issues` for audit's
+defects kind, `launch.mjs reserve <stateDir> --keep proposals` for its enhancements kind,
 `launch.mjs reserve <stateDir>` for decide and brainstorm, and `git -C <target.repo> status --short` for
 docs, investigate's refine phase and the replays of investigate's run phase, decide and brainstorm
 (`node --version` when the run has no `target.repo`). Agents receive the auto-memory index the session
