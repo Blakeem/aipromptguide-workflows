@@ -929,6 +929,16 @@ function unitReports(engine, args, result) {
 }
 
 /**
+ * The launch number `n` that ingest ties a run of the slashed launch folder `launchDir`, `.../launch-<n>`, to, or 0 for
+ * null or another folder. launch.n is a STRICT INTEGER column, which refuses a number past int64, so such a number is 0.
+ */
+export function launchNumberOf(launchDir) {
+  const match = launchDir === null ? null : LAUNCH_FOLDER_RE.exec(launchDir);
+  const n = match === null ? 0 : Number(match[1]);
+  return Number.isSafeInteger(n) ? n : 0;
+}
+
+/**
  * Every input of the rows that ingest writes for one runtime run, read before its transaction opens. `projectKey` is null
  * when no rule resolves the run's project, and `projects` is the content of projects.json, from which newPlace takes a
  * new project row's settings through projectIdOf, which takes its name from the key.
@@ -937,8 +947,6 @@ function runJob(run, runKey, projectKey, projects) {
   const { record } = run;
   const args = isObject(record.args) ? record.args : null;
   const result = isObject(record.result) ? record.result : null;
-  const launchMatch = run.tie.launchDir === null ? null : LAUNCH_FOLDER_RE.exec(run.tie.launchDir);
-  const launchN = launchMatch ? Number(launchMatch[1]) : 0;
   const { outcome, haltKind } = runOutcomeOf(record.workflowName, result);
   return {
     wfId: run.id,
@@ -946,9 +954,7 @@ function runJob(run, runKey, projectKey, projects) {
     projects,
     runKey,
     runIdArg: runIdArgOf(record, runKey),
-    // launch.n is a STRICT INTEGER column, which refuses a number past int64, so a launch folder with such a number
-    // counts as none.
-    launchN: Number.isSafeInteger(launchN) ? launchN : 0,
+    launchN: launchNumberOf(run.tie.launchDir),
     workflowRun: {
       session_id: run.sessionId,
       engine: record.workflowName,

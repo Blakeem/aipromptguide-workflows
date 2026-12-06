@@ -1294,20 +1294,21 @@ function withStore({ root, store }, work) {
 }
 
 /** The command that sets a block's store status to `status`, which a refusal names. */
-const statusCommandOf = (path, status = '<file status>') => `node tools/plan-edit.mjs set "${path}" <block id> status=${status}`;
+export const statusCommandOf = (path, status = '<file status>') => `node tools/plan-edit.mjs set "${path}" <block id> status=${status}`;
 /** The way on for a store plan whose working file is missing. */
 const writeHintOf = (path) => `Run node tools/plan-edit.mjs write "${path}" to write it from the store`;
 
 /**
  * Throws the recovery the fold's hold line names when the fold holds the plan at `path` for a workflow run. `role`
- * follows the path in the message, as `, <what the plan is to the command>,`.
+ * follows the path in the message, as `, <what the plan is to the command>,`, and `tail` ends it, such as a sentence
+ * that names who runs the commands it names.
  */
-function refuseHeld(ctx, db, path, command, role = '') {
+export function refuseHeld(ctx, db, path, command, role = '', tail = '') {
   const recoveries = ctx.store.fold.holdRecoveries(db, ctx.root, path);
 
   if (recoveries.length === 0) return;
   throw new Error(`the fold holds ${path}${role} for a workflow run whose status edits it could not read, so ${command} leaves the plan as it is. `
-    + `${statusCommandOf(path, '<status>')} sets a status by hand. ${recoveries.join('. ')}`);
+    + `${statusCommandOf(path, '<status>')} sets a status by hand. ${recoveries.join('. ')}${tail}`);
 }
 
 /**
@@ -1330,7 +1331,7 @@ function repoProjectOf(ctx, repo, runKey = null) {
  * The write-back of the store plan at `path` in a transaction of its own, as the line that says why its file keeps its
  * old status lines, or null when the file took the store statuses.
  */
-function writeBackNote(ctx, db, path) {
+export function writeBackNote(ctx, db, path) {
   let result = null;
 
   try {

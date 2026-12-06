@@ -70,7 +70,7 @@ section('the engines name each agent tool by the command LAUNCHERS lists and bin
   const call = forms.toolCall ?? (() => '');
   const launchers = access.LAUNCHERS ?? [];
   const named = launchers.map(({ tool }) => call('command', tool, `E:/x/tools/${tool}`));
-  eq(named.length, 4, 'four agent tools');
+  eq(named.length, 5, 'five agent tools');
   eq(JSON.stringify(named), JSON.stringify(launchers.map(({ command }) => command)), 'the command form of each agent tool is its LAUNCHERS command');
   eq(JSON.stringify([...named].sort()), JSON.stringify(readdirSync(join(REPO_ROOT, 'bin')).sort()), 'and the name of its file in bin/');
   eq(call('path', 'plan-block.mjs', 'E:/x/tools/plan-block.mjs'), "node 'E:/x/tools/plan-block.mjs'", 'the path form runs the tool at its path through node');

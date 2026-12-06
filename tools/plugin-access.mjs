@@ -39,7 +39,7 @@ const toPosix = (p) => p.replace(/\\/g, '/').replace(/(.)\/+$/, '$1');
 export const isJsonObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 // The agent tools and their launchers in bin/, which Claude Code puts on the Bash tool's path for an enabled plugin.
-export const LAUNCHERS = Object.freeze(['plan-block', 'plan-entry', 'risk-check', 'plan-pull']
+export const LAUNCHERS = Object.freeze(['plan-block', 'plan-entry', 'risk-check', 'plan-pull', 'plan-save']
   .map((name) => Object.freeze({ tool: `${name}.mjs`, command: `aipg-${name}` })));
 const LAUNCHER_DIR = 'bin';
 // The launcher whose first folder on the path decides the form, since every run's agents call plan-block.mjs.

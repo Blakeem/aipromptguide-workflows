@@ -36,7 +36,7 @@ export const pathWithoutLaunchers = () => (process.env.PATH ?? '').split(delimit
 export const pathWithLaunchers = () => [join(REPO_ROOT, 'bin'), pathWithoutLaunchers()].join(delimiter);
 
 /** The command rule of each launcher in bin/, in the order of `LAUNCHERS` in tools/plugin-access.mjs. */
-export const COMMAND_RULES = ['Bash(aipg-plan-block:*)', 'Bash(aipg-plan-entry:*)', 'Bash(aipg-risk-check:*)', 'Bash(aipg-plan-pull:*)'];
+export const COMMAND_RULES = ['Bash(aipg-plan-block:*)', 'Bash(aipg-plan-entry:*)', 'Bash(aipg-risk-check:*)', 'Bash(aipg-plan-pull:*)', 'Bash(aipg-plan-save:*)'];
 
 /** `env` with its one PATH key `pathText`. Windows keeps the key in any case, so every other spelling is dropped. */
 export const envWithPath = (env, pathText) => ({

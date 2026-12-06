@@ -479,7 +479,7 @@ export function resolveRoadmap(arg) {
   return join(defaultConfigDir(), 'plans', `${arg}.md`);
 }
 
-function readPlanFile(path) {
+export function readPlanFile(path) {
   try {
     return readFileSync(path, 'utf8');
   } catch (err) {

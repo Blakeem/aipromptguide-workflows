@@ -1,5 +1,5 @@
 // tools/store-plan.mjs: one plan of a state root whose plans live in the store, between its plan file and the store. A
-// first load makes the store the source of the plan's block statuses, a load reads the owner's edits of the file, a
+// first load makes the store the source of the plan's block statuses, a load reads the edits of the file, a
 // status change by hand sets one block's status, a render gives the text of a revision with the store statuses, and a
 // write-back writes those statuses into the file.
 //
@@ -379,9 +379,10 @@ function statusLineRefusal(db, file, refused, statusCommand) {
  * The load of a store plan's working file: a revision of `kind` when its plan text changed, the store status of each
  * block the recorded text lacks, and the file's text as the recorded text. A status line that differs from both the
  * store status and the recorded status refuses the load. It leaves file_synced_at as the first load set it, since the
- * fold dates the runs the file fold applied by it. Returns { loaded, revision, statuses }.
+ * fold dates the runs the file fold applied by it. `actor` loads the revision and sets the statuses. Returns
+ * { loaded, revision, statuses }.
  */
-export function loadIn(db, root, planPath, kind, { now = Date.now(), statusCommand = DEFAULT_STATUS_COMMAND } = {}) {
+export function loadIn(db, root, planPath, kind, { now = Date.now(), statusCommand = DEFAULT_STATUS_COMMAND, actor = OPERATOR_ACTOR } = {}) {
   let revision = null;
   const statuses = [];
   const refused = [];
@@ -409,11 +410,11 @@ export function loadIn(db, root, planPath, kind, { now = Date.now(), statusComma
   }
   if (refused.length > 0) throw statusLineRefusal(db, file, refused, statusCommand);
   for (const { block, row, fileStatus } of toSet) {
-    const set = setBlockStatus(db, plan.plan_id, block.id, row, fileStatus, { actor: OPERATOR_ACTOR, effectiveAt: now, note: null, now });
+    const set = setBlockStatus(db, plan.plan_id, block.id, row, fileStatus, { actor, effectiveAt: now, note: null, now });
     if (set !== null) statuses.push(set);
   }
   if (needsRevision(newestRevision(db, plan.plan_id), read.text)) {
-    revision = writeRevision(db, { plan, file, read, parsed, kind, loadedBy: OPERATOR_ACTOR, stateTime: { effectiveAt: now, note: null, now } });
+    revision = writeRevision(db, { plan, file, read, parsed, kind, loadedBy: actor, stateTime: { effectiveAt: now, note: null, now } });
   }
   db.prepare('UPDATE plan SET working_body_id = ? WHERE plan_id = ?').run(storeBody(db, read.text).body_id, plan.plan_id);
   return { loaded: revision === null ? LOADED.recorded : LOADED.revision, revision, statuses };

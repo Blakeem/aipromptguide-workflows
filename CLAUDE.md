@@ -80,7 +80,7 @@ rules stay in place when the plugin updates. The develop and debug skills run `t
 place, which asks for that access together with every other setup answer the repo is missing. Rename an
 engine, guide, `tools/plan-block.mjs`, `tools/plan-edit.mjs`, `tools/launch.mjs`, `tools/plugin-access.mjs`,
 `tools/onboard.mjs`, `tools/project-settings.mjs`, `tools/wt.mjs` or `workflows/audit/gen-units.mjs` and the
-matching `skills/<x>/SKILL.md` paths must move with it. An agent tool, one of the four that
+matching `skills/<x>/SKILL.md` paths must move with it. An agent tool, one of the five that
 `tools/CLAUDE.md` says agents run, is renamed together with its launcher `bin/aipg-<name>`. The debug and
 enhance skills both launch `workflows/audit/audit.mjs`, each with its kind.
 

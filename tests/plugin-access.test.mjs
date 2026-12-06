@@ -282,8 +282,8 @@ section('launchersOnPath is true only when the first folder on the path with aip
   const path = (...dirs) => dirs.join(delimiter);
   try {
     eq(launchers.map((l) => `${l.tool}=${l.command}`).join(','),
-      'plan-block.mjs=aipg-plan-block,plan-entry.mjs=aipg-plan-entry,risk-check.mjs=aipg-risk-check,plan-pull.mjs=aipg-plan-pull',
-      'LAUNCHERS names the four agent tools and their commands');
+      'plan-block.mjs=aipg-plan-block,plan-entry.mjs=aipg-plan-entry,risk-check.mjs=aipg-risk-check,plan-pull.mjs=aipg-plan-pull,plan-save.mjs=aipg-plan-save',
+      'LAUNCHERS names the five agent tools and their commands');
     ok(Object.isFrozen(launchers) && launchers.every((l) => Object.isFrozen(l)), 'and the list and each entry are frozen');
 
     const commands = launchers.map((l) => l.command);
@@ -291,7 +291,7 @@ section('launchersOnPath is true only when the first folder on the path with aip
     const bin = join(plugin, 'bin');
     const other = join(pluginWith('other', commands.slice(0, 1)), 'bin');
     const missing = join(dir, 'missing');
-    eq(onPath(plugin, { PATH: path(bin, other) }), true, 'its bin/ first on the path gives true');
+    eq(onPath(plugin, { PATH: path(bin, other) }), true, `its bin/ first on the path, holding all ${commands.length} launchers, gives true`);
     eq(onPath(plugin, { PATH: path(other, bin) }), false, 'another folder with aipg-plan-block earlier on the path gives false');
     const partial = pluginWith('partial', commands.slice(0, -1));
     eq(onPath(partial, { PATH: join(partial, 'bin') }), false, 'a bin/ with one launcher missing gives false');
@@ -342,7 +342,7 @@ section('with the launchers on the path, the rules add each launcher\'s command 
   const allow = () => JSON.parse(readFileSync(settingsPath, 'utf8')).permissions.allow;
   try {
     eq(onPath('check').stdout, `missing ${every.join(' ')} in ${settingsPath}\n`,
-      'check on empty settings names the Read rule and the four command rules');
+      'check on empty settings names the Read rule and the five command rules');
     eq(onPath('grant').stdout, `granted ${every.join(' ')} in ${settingsPath} (added)\n`, 'grant adds and names them');
     eq(JSON.stringify(allow()), JSON.stringify(every), 'in the order of the Read rule, then LAUNCHERS');
     eq(onPath('grant').stdout, `granted ${every.join(' ')} in ${settingsPath}\n`, 'a second grant reports every rule present');
@@ -350,7 +350,7 @@ section('with the launchers on the path, the rules add each launcher\'s command 
 
     writeFileSync(settingsPath, `${JSON.stringify({ permissions: { allow: [readRule] } })}\n`);
     eq(onPath('check').stdout, `missing ${COMMAND_RULES.join(' ')} in ${settingsPath}\n`,
-      'settings that hold only the Read rule miss the four command rules alone');
+      'settings that hold only the Read rule miss the five command rules alone');
     eq(onPath('grant').stdout, `granted ${COMMAND_RULES.join(' ')} in ${settingsPath} (added)\n`, 'grant names only the rules it added');
     eq(JSON.stringify(allow()), JSON.stringify(every), 'and appends them after the Read rule');
     eq(cli(configDir, 'check').stdout, `granted ${readRule} in ${settingsPath}\n`,
@@ -387,6 +387,9 @@ section('accessState reports the missing rules and whether every command rule is
       'the command rules alone miss the Read rule, and every command rule is present');
     eq(stateWith(LAUNCHERS_PATH, every), fields(every, [], true, true, true, every),
       'settings that hold every rule miss none, and every rule is present');
+    const older = COMMAND_RULES.filter((rule) => rule !== 'Bash(aipg-plan-save:*)');
+    eq(stateWith(LAUNCHERS_PATH, [readRule, ...older]), fields(every, ['Bash(aipg-plan-save:*)'], false, true, false, [readRule, ...older, 'Bash(aipg-plan-save:*)']),
+      'settings that hold the Read rule and the four older command rules miss the plan-save rule alone');
     eq(stateWith(CLEAN_PATH, []), fields([readRule], [readRule], false, false, true, [readRule]),
       'without the launchers on the path the rules are the Read rule');
   } finally {
