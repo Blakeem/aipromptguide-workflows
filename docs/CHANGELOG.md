@@ -17,6 +17,14 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   --fold-only` used to take `--fold-only` as the repo.
 - **`store-admin.mjs ingest` takes a run that names its root through a link, on the `dev` branch.** It
   compared the two paths as text, so a root reached through a junction had no runs.
+- **Develop reads a store plan at the revision its launch reserved, on the `dev` branch.** A `plans` row
+  may carry `rev`, which `plan-edit.mjs args` prints, and each plan command of that row then holds
+  `--rev <n>`. A run with no `rev` row works as before.
+- **Each develop role reads other blocks through `plan-block.mjs --all`, on the `dev` branch.** No prompt
+  names a plan file to open.
+- **Each develop halt text and guide step names the command that sets a block status, on the `dev`
+  branch.** The command is `plan-edit.mjs set <planPath> <block id> status=<value>`, which works in both
+  modes. The develop guide's new section 11 says what a root in store mode changes.
 
 ### 2026-12-05
 
