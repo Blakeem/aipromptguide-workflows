@@ -2,6 +2,22 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-06
+
+- **The plan tools serve a state root in store mode, on the `dev` branch.** No command switches a root yet, so
+  every root still works from its files. Under a root in store mode:
+  - `plan-block.mjs` prints a store plan from the store, and `--rev <n>` names one revision.
+  - `plan-edit.mjs load` stores an edit of a plan file as a revision, `write` writes a missing plan file
+    from the store, and `set` changes a block status through the store.
+  - `plan-edit.mjs args` ingests and folds the finished runs, loads each named plan and prints each row with
+    its `rev`. With `--reserve` it approves that revision and writes the run, the launch and its units.
+  - `plan-pull.mjs` reads the status of a block in another plan from the store.
+- **`plan-block.mjs <plan> --all` prints an entire plan, on the `dev` branch.** It works for a plan file too.
+- **`plan-edit.mjs args` refuses a flag where a value is due, on the `dev` branch.** `args plan.md --pack
+  --fold-only` used to take `--fold-only` as the repo.
+- **`store-admin.mjs ingest` takes a run that names its root through a link, on the `dev` branch.** It
+  compared the two paths as text, so a root reached through a junction had no runs.
+
 ### 2026-12-05
 
 - **A plugin update needs no new allow rule.** The plugin ships a `bin/` folder with one command per agent
