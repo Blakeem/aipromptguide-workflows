@@ -3757,6 +3757,107 @@ section('a run names its plan files to its developer and acceptance, and only a 
   }
 }
 
+section('a rev row names its revision in each plan command of its block and its plan file, and a run with no rev row names none');
+// `plan-edit.mjs args --reserve` prints the revision a launch reserved for a store plan, and plan-block.mjs with
+// no --rev prints the newest revision, which a load during the run can move.
+{
+  const OTHER = 'E:/plans/other.md';
+  const REV_A = { ...BLOCKS[0], rev: 3 };
+  const call = `node '${BLOCK_TOOL}'`;
+  const revCommand = `${call} '${BUS}' --rev 3 'block-a'`;
+  const listOf = (file, rev) => `'${file}', whose blocks \`${call} '${file}'${rev ? ` --rev ${rev}` : ''} --list\` lists`;
+  const SHARED_LIST = `'<plan file>' --list`;
+  const STORE_CAUSES = "a revision the plan lacks, a store fault such as a busy store or a root folder where the tool may not create the store's -wal and -shm files, ";
+  const DEV_UNREAD = { develop: { ...DEV_OK, plan_obtained: false }, park: PARK_OK };
+  const ACC_UNREAD = { ...GREEN_RUN, acceptance: { ...ACC_FAIL, plan_obtained: false }, park: PARK_OK };
+  for (const [form, extra, render] of [['path', {}, (t) => t], ['command', COMMAND_FORM, asCommand]]) {
+    const args = { ...baseArgs, ...extra, plans: [REV_A] };
+    const green = await run(GREEN_RUN, args);
+    for (const label of ['develop block-a', 'acceptance block-a']) {
+      ok(green.prompt(label).includes(`the output of:  ${render(revCommand)}\n`), `${form} form: the ${label} prompt runs the block command with --rev between the path and the id`);
+    }
+    const dev = await run(DEV_UNREAD, args);
+    const devReason = String(dev.out.haltReason ?? '');
+    ok(devReason.includes(`Its plan command was \`${render(revCommand)}\`. Run it yourself. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, ${STORE_CAUSES}or the command not permitted in this environment).`),
+      `${form} form: the developer's plan-unreadable halt reason names the rev command and the two store causes`);
+    ok(flat(dev.prompt('park:block-a')).includes(`then the cause: run \`${render(revCommand)}\` yourself`), `${form} form: the park runs the rev command`);
+    const acc = await run(ACC_UNREAD, args);
+    ok(String(acc.out.haltReason ?? '').includes(`Its plan command was \`${render(revCommand)}\`. Run it yourself. A non-zero exit names the cause.`),
+      `${form} form: the acceptance plan-unreadable halt reason names the rev command`);
+  }
+  const plainDev = String((await run(DEV_UNREAD, ONE_BLOCK)).out.haltReason ?? '');
+  ok(!plainDev.includes('--rev') && !plainDev.includes('a revision the plan lacks') && !plainDev.includes('store fault'),
+    'a row with no rev: the developer halt reason names no rev and no store cause');
+
+  const twoRevs = await run(GREEN_RUN, { ...baseArgs, plans: [REV_A, { ...BLOCKS[1], planPath: OTHER, rev: 5 }] });
+  for (const role of ['develop', 'acceptance']) {
+    const a = flat(twoRevs.prompt(`${role} block-a`));
+    const b = flat(twoRevs.prompt(`${role} block-b`));
+    ok(a.includes(revCommand) && a.includes(`this run's other plan files are ${listOf(OTHER, 5)}; your block is ONLY "block-a"`),
+      `two plan files of different revs: the ${role} block-a prompt names its own rev 3 command and the other file's rev 5 --list command`);
+    ok(b.includes(`${call} '${OTHER}' --rev 5 'block-b'`) && b.includes(`this run's other plan files are ${listOf(BUS, 3)}; your block is ONLY "block-b"`),
+      `two plan files of different revs: the ${role} block-b prompt names its own rev 5 command and the other file's rev 3 --list command`);
+    ok(!a.includes(SHARED_LIST) && !b.includes(SHARED_LIST), `two plan files of different revs: the ${role} prompts leave out the shared placeholder command`);
+  }
+
+  const mixed = await run(GREEN_RUN, { ...baseArgs, plans: [REV_A, { ...BLOCKS[1], planPath: OTHER }] });
+  const mixedB = flat(mixed.prompt('develop block-b'));
+  ok(mixedB.includes(`the output of: ${call} '${OTHER}' 'block-b' `) && !mixedB.includes(`'${OTHER}' --rev`),
+    'a rev file beside a file with no rev: the second file\'s block command holds no --rev');
+  ok(mixedB.includes(`this run's other plan files are ${listOf(BUS, 3)}; your block is ONLY "block-b"`),
+    'and its prompt lists the rev file with that file\'s own --rev command');
+  ok(flat(mixed.prompt('develop block-a')).includes(`this run's other plan files are ${listOf(OTHER)}; your block is ONLY "block-a"`),
+    'and the rev row\'s prompt lists the other file with its own command and no --rev');
+
+  const spelled = await run(GREEN_RUN, { ...baseArgs, plans: [REV_A, { ...BLOCKS[1], planPath: BUS.toLowerCase(), rev: 3 }] });
+  ok(spelled.out.halted === false && spelled.prompt('develop block-b').includes(`${call} '${BUS.toLowerCase()}' --rev 3 'block-b'`),
+    'rows that spell one plan file in two letter cases and carry one rev run, each with its rev');
+
+  const PASS_FIX = { develop: passDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'FIXED' }, { issue_id: 'i-3', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_PASS };
+  const RUN_FILES = `This run's plan files are ${[listOf(BUS, 3), listOf('E:/plans/one.md'), listOf('E:/plans/two.md')].join(', and ')}.`;
+  const memberCommands = [`${call} 'E:/plans/one.md' 'fix-a'`, `${call} 'E:/plans/two.md' 'fix-b'`];
+  const besidePass = await run({ ...GREEN_RUN, develop: (label) => (label.startsWith('develop fix') ? PASS_FIX.develop : DEV_OK), acceptance: (label) => (label.startsWith('acceptance fix') ? FIX_PASS : ACC_PASS) },
+    { ...baseArgs, plans: [REV_A, PASS] });
+  for (const label of ['develop fix-a-plus-1', 'acceptance fix-a-plus-1']) {
+    const text = flat(besidePass.prompt(label));
+    ok(memberCommands.every((c) => text.includes(c)) && !/'E:\/plans\/(one|two)\.md' --rev/.test(text),
+      `a pass beside a rev row: the ${label} prompt runs each member's block command with no --rev`);
+    ok(text.includes(RUN_FILES), `and the ${label} prompt lists the rev row's file with its --rev`);
+  }
+  const passUnread = await run({ ...GREEN_RUN, develop: (label) => (label.startsWith('develop fix') ? { ...PASS_FIX.develop, plan_obtained: false } : DEV_OK), park: PARK_OK },
+    { ...baseArgs, plans: [REV_A, PASS] });
+  const passReason = String(passUnread.out.haltReason ?? '');
+  ok(/Developer for block fix-a-plus-1/.test(passReason) && memberCommands.every((c) => passReason.includes(`\`${c}\``)) && !passReason.includes('--rev') && !passReason.includes('store fault'),
+    'a pass beside a rev row: its plan-unreadable halt reason names each member command with no --rev and no store cause');
+  ok(memberCommands.every((c) => flat(passUnread.prompt('park:fix-a-plus-1')).includes(`\`${c}\``)), 'and so does its park');
+
+  const revFix = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_PASS }, { ...baseArgs, plans: [onBus({ id: 'fix-a', mode: 'fix', gate: 'green', rev: 4 })] });
+  for (const label of ['develop fix-a', 'acceptance fix-a']) {
+    const text = flat(revFix.prompt(label));
+    ok(text.includes(`${call} '${BUS}' --rev 4 'fix-a'`) && text.includes(ORIGIN_CRITERIA),
+      `a rev fix row: the ${label} prompt names its own block with --rev and the origin criteria command with none`);
+  }
+}
+
+section('a rev that is not a positive integer, a rev on a pass, and rows of one plan file that differ in rev each throw');
+{
+  const WAY_ON = 'Derive the args with "plan-edit.mjs args" and spread the object it prints.';
+  for (const rev of [0, -1, 1.5, '3', null, true]) {
+    const msg = await throwsWith(ENGINE, { args: { ...ONE_BLOCK, plans: [{ ...BLOCKS[0], rev }] }, respond: {} });
+    ok(msg.startsWith(`plan rev(s) [block-a: ${JSON.stringify(rev)}] are not an integer of 1 or more.`) && msg.includes(WAY_ON), `rev ${JSON.stringify(rev)} throws with the row id and the way on`);
+  }
+  const onPass = await throwsWith(ENGINE, { args: { ...baseArgs, plans: [{ ...PASS, rev: 3 }] }, respond: {} });
+  ok(onPass.startsWith('rev on pass row(s) [fix-a-plus-1]') && onPass.includes(WAY_ON), 'a rev on a pass row throws with the row id and the way on');
+  const onMember = await throwsWith(ENGINE, { args: { ...baseArgs, plans: [{ ...PASS, blocks: [{ ...PASS.blocks[0], rev: 3 }, PASS.blocks[1]] }] }, respond: {} });
+  ok(onMember.startsWith('rev on pass row(s) [fix-a-plus-1]') && onMember.includes(WAY_ON), 'a rev on a pass member throws too');
+  const differ = await throwsWith(ENGINE, { args: { ...baseArgs, plans: [{ ...BLOCKS[0], rev: 3 }, { ...BLOCKS[1], rev: 4 }] }, respond: {} });
+  ok(differ.startsWith(`plan file(s) [${BUS}: block-a rev 3, block-b rev 4] hold rows that differ in rev.`) && differ.includes(WAY_ON), 'two rows of one plan file with different revs throw');
+  const onlyOne = await throwsWith(ENGINE, { args: { ...baseArgs, plans: [BLOCKS[0], { ...BLOCKS[1], planPath: BUS.toLowerCase(), rev: 3 }] }, respond: {} });
+  ok(onlyOne.startsWith(`plan file(s) [${BUS}: block-a no rev, block-b rev 3] hold rows that differ in rev.`), 'one row with a rev beside one without, in one plan file spelled in two letter cases, throws');
+  const apart = await throwsWith(ENGINE, { args: { ...baseArgs, plans: [{ ...BLOCKS[0], rev: 3 }, { ...BLOCKS[1], planPath: 'E:/plans/other.md' }] }, respond: {} });
+  eq(apart, '', 'a rev row and a row with no rev in two plan files do not throw');
+}
+
 section('an issue a pass member does not list gets no status edit, and the log says so');
 {
   const { out, logs } = await run({

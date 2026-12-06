@@ -30,6 +30,8 @@ Use these paths wherever the guide says "this checkout" or "the tool's own direc
 - `launchDir` arg: the args tool below prints it when the guide's pre-launch step passes
   `--reserve <stateDir>`, so the spread args carry it, and the engine throws without it. Never pass it
   by hand.
+- `rev` on a `plans` row: the args tool below prints it on the row of a plan in the store, so the spread
+  args carry it. Never pass it by hand.
 - Args tool (operator-side, before every launch, also applies finished runs' statuses):
   `${CLAUDE_PLUGIN_ROOT}/tools/plan-edit.mjs`
 - Onboarding tool (operator-side): `${CLAUDE_PLUGIN_ROOT}/tools/onboard.mjs`

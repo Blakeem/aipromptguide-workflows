@@ -222,7 +222,8 @@ reason the code shows.
 3. **Derive the args with `node <plan-edit.mjs> args <planPath> [<planPath> ...]`, never by hand.**
    It first folds every finished develop run's statuses into the plan files (below), then prints
    `{ goal, ordered, suite, sweep, plans, blockTool, toolForm }`, each `plans` row carrying its own
-   `planPath`, `blockTool` naming the `plan-block.mjs` beside the `plan-edit.mjs` that ran, and `toolForm`
+   `planPath`, the row of a plan in the store also carrying `rev`, the plan revision its launch reads,
+   `blockTool` naming the `plan-block.mjs` beside the `plan-edit.mjs` that ran, and `toolForm`
    saying `command` when that run's path runs the plugin's `bin/` launchers, else `path`. The pre-launch
    run of step 4 adds `--reserve <stateDir>`, and a run in the foreground leaves it out. With that flag the
    command also reserves the next `<stateDir>/launch-<n>/` folder once it has the args, and adds it to
@@ -1158,10 +1159,14 @@ hash of the whole id, so two long ids that share a prefix get separate files.
 Full schema + defaults: the Config block atop `workflows/develop/src/entry.js` (the canonical source, which
 dwfb builds into `develop-cycle.mjs`).
 - **Required:** `runId` · `root` · `plans` (non-empty array of
-  `{ id, title?, planPath, mode, gate, status, model?, effort?, continues? }` rows that `plan-edit.mjs args`
-  prints, or a `--pack` pass `{ id, title?, mode: fix, gate, status, model?, effort?,
+  `{ id, title?, planPath, rev?, mode, gate, status, model?, effort?, continues? }` rows that
+  `plan-edit.mjs args` prints, or a `--pack` pass `{ id, title?, mode: fix, gate, status, model?, effort?,
   blocks: [{ id, title?, planPath, issues, continues? }] }`.
-  Malformed **throws** naming the shape. A row with no `planPath` **throws** naming it. A `model`
+  Malformed **throws** naming the shape. A row with no `planPath` **throws** naming it. `rev`, which
+  `plan-edit.mjs args` prints on the row of a plan in the store, is the plan revision the launch reads, so
+  each plan command of the row and of its plan file carries `--rev <rev>`. A `rev` that is not an integer of
+  1 or more, a `rev` on a pass or a pass member, and rows of one plan file that differ in `rev` **throw**
+  naming the rows. A `model`
   outside `opus | sonnet | haiku | fable` or an `effort` outside `low | medium | high | xhigh | max`
   **throws** naming the row. `continues`, on a fix row or a pass member, is false when no entry of
   that block continues a parked block's work, so round 1 skips the restore, acceptance skips the

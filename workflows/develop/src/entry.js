@@ -283,6 +283,20 @@ if (BAD_PASSES.length) {
   throw new Error(`pass entries [${BAD_PASSES.join(', ')}] are malformed: a pass is mode fix with a "blocks" array of two or more { id, planPath, issues: [ids] }. Take them from "plan-edit.mjs args --pack" rather than writing them by hand.`);
 }
 
+// `rev` is the store revision a launch reserved for a row's plan. A pass packs fix blocks, which a store plan never holds.
+const PASS_REVS = RAW.filter((p) => p.blocks !== undefined && (p.rev !== undefined || p.blocks.some((b) => b.rev !== undefined)))
+  .map((p) => p.id);
+if (PASS_REVS.length) {
+  throw new Error(`rev on pass row(s) [${PASS_REVS.join(', ')}]: a pass and its members carry no rev, since a pass packs fix blocks and a store plan holds no fix block. Derive the args with "plan-edit.mjs args" and spread the object it prints.`);
+}
+
+// A coerced rev would have each agent read a revision the launch never reserved.
+const BAD_REVS = RAW.filter((p) => p.rev !== undefined && !(Number.isInteger(p.rev) && p.rev >= 1))
+  .map((p) => `${p.id}: ${JSON.stringify(p.rev)}`);
+if (BAD_REVS.length) {
+  throw new Error(`plan rev(s) [${BAD_REVS.join(', ')}] are not an integer of 1 or more. A rev names the plan revision every agent of the launch reads, so it never coerces. Derive the args with "plan-edit.mjs args" and spread the object it prints.`);
+}
+
 // `continues: false` drops a block's park-continuation text, so only a boolean may do that. Absent, as on
 // an older or hand-built row, it counts as true.
 const BAD_CONTINUES = RAW.flatMap((p) => [p, ...(p.blocks ?? []).map((b) => ({ ...b, id: `${p.id} member ${b.id}` }))])
@@ -341,6 +355,7 @@ const ALL_PLANS = RAW.map((p) => ({
   model: p.model ?? null,
   effort: p.effort ?? null,
   continues: p.continues !== false,
+  rev: p.rev ?? null,
   blocks: p.blocks ? p.blocks.map((b) => ({ id: b.id, title: typeof b.title === 'string' ? b.title.trim() : '', planPath: abs(b.planPath), issues: b.issues, continues: b.continues !== false })) : null,
 }));
 
@@ -368,9 +383,22 @@ for (const path of PLAN_FILES.filter((planFile) => insideRepo(REPO, planFile))) 
   logLine(`⚠ plan file (${path}) resolves inside the target repo — the blind quality reviewer could read the spec straight out of the repo tree, and the diff/park machinery could sweep it. Move the plan under ${ROOT}/plans/ (any path outside ${REPO}) and pass THAT absolute path — never one inside the target repo.`);
 }
 
+// Every agent of a launch reads one revision of a plan file, so the rows of one file carry one rev or none.
+// Keyed by pathKey, as RUN_PLAN_FILES folds the spellings of one file.
+const ROWS_BY_FILE = new Map();
+for (const p of ALL_PLANS.filter((r) => !r.blocks)) ROWS_BY_FILE.set(pathKey(p.planPath), [...(ROWS_BY_FILE.get(pathKey(p.planPath)) ?? []), p]);
+const MIXED_REVS = [...ROWS_BY_FILE.values()].filter((rows) => new Set(rows.map((r) => r.rev)).size > 1)
+  .map((rows) => `${rows[0].planPath}: ${rows.map((r) => `${r.id} ${r.rev === null ? 'no rev' : `rev ${r.rev}`}`).join(', ')}`);
+if (MIXED_REVS.length) {
+  throw new Error(`plan file(s) [${MIXED_REVS.join(' | ')}] hold rows that differ in rev. Every agent of a launch reads one revision of a plan file, so its rows carry one rev or none. Derive the args with "plan-edit.mjs args" and spread the object it prints.`);
+}
+const FILE_REVS = new Map([...ROWS_BY_FILE].map(([key, rows]) => [key, rows[0].rev]));
+const ANY_REV = [...FILE_REVS.values()].some((rev) => rev !== null);
+const revFlag = (rev) => (rev == null ? '' : ` --rev ${rev}`);
+
 // A parser decides where the block ends: plan bodies use `##` headers, so an agent reading the file by eye
 // can stop at the first `## Feature` and build a truncated spec.
-const blockCommand = (b) => `${BLOCK_CALL} '${b.planPath}' '${b.id}'`;
+const blockCommand = (b) => `${BLOCK_CALL} '${b.planPath}'${revFlag(b.rev)} '${b.id}'`;
 // The bare command(s) a halt reason names, since the operator runs them, never the agent's instruction text.
 const blockCommands = (p) => (p.blocks ?? [p]).map(blockCommand);
 const quotedCommands = (p) => blockCommands(p).map((c) => `\`${c}\``).join(', ');
@@ -382,7 +410,10 @@ const planCommandsLine = (p) => (p.blocks
 const RUN_PLAN_FILES = PLAN_FILES.filter((f, i) => PLAN_FILES.findIndex((g) => pathKey(g) === pathKey(f)) === i);
 const MANY_PLAN_FILES = RUN_PLAN_FILES.length > 1;
 const OWN_PLAN_FILE = MANY_PLAN_FILES ? "This block's plan file" : "This run's plan file";
-const listedPlanFiles = (files) => `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`;
+// A run with a rev row names each file's own command, since one shared command cannot carry each file's rev.
+const listedPlanFiles = (files) => (ANY_REV
+  ? files.map((f) => `'${f}', whose blocks \`${BLOCK_CALL} '${f}'${revFlag(FILE_REVS.get(pathKey(f)))} --list\` lists`).join(', and ')
+  : `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`);
 const otherPlanFiles = (p) => (MANY_PLAN_FILES ? `, and this run's other plan files are ${listedPlanFiles(RUN_PLAN_FILES.filter((f) => pathKey(f) !== pathKey(p.planPath)))}` : '');
 const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is '${RUN_PLAN_FILES[0]}'.\n`;
 const blockRef = (p) => (p.blocks ? passRef(p) : `the output of:  ${blockCommand(p)}
@@ -2007,7 +2038,7 @@ for (const p of pending) {
       halted = true;
       escalated = true;   // it may have touched the tree before giving up → park rather than abandon
       haltKind = 'plan-unreadable';
-      haltReason = `Developer for block ${p.id} could not obtain its plan (${roundName(round)}). ${planCommandsLine(p)}. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, or the command not permitted in this environment). Nothing was built from a guess.`;
+      haltReason = `Developer for block ${p.id} could not obtain its plan (${roundName(round)}). ${planCommandsLine(p)}. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, ${p.rev === null ? '' : "a revision the plan lacks, a store fault such as a busy store or a root folder where the tool may not create the store's -wal and -shm files, "}or the command not permitted in this environment). Nothing was built from a guess.`;
       rec.status = 'BLOCKED (plan unreadable)';
       rec.outcome = 'blocked';
       logLine(`  ✋ ${p.id} r${round}: developer never got its plan → halting before any review agent`);

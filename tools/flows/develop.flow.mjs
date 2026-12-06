@@ -728,5 +728,32 @@ export default {
       args: base,
       respond: { develop: { ...DEV_OK, relayed_request: true }, park: PARK_OK },
     },
+
+    // ---- store plans: a row carries the rev its launch reserved, and each plan command names it ------
+    // Placed after every earlier scenario, so the snapshot's earlier variant numbers stay put.
+    { name: 'a plans row carries a rev that is not a positive integer', when: 'a plans row carries rev 0', args: { ...base, plans: [{ ...BLOCKS[0], rev: 0 }] } },
+    {
+      name: 'a pass carries a rev',
+      when: 'a pass row or one of its members carries rev',
+      args: { ...base, plans: [{ id: 'block-c-plus-1', mode: 'fix', gate: 'green', rev: 3, blocks: [
+        { id: 'block-c', planPath: 'E:/flow/plans/one.md', issues: ['i-1'] },
+        { id: 'block-d', planPath: 'E:/flow/plans/two.md', issues: ['i-2'] },
+      ] }] },
+    },
+    { name: 'rows of one plan file differ in rev', when: 'one row of a plan file carries rev and another row of it does not', args: { ...base, plans: [{ ...BLOCKS[0], rev: 3 }, BLOCKS[1]] } },
+    {
+      // Adds no node or edge: puts each rev row's plan command in the prompt snapshot.
+      name: 'every block of a store plan accepts',
+      when: 'every row of one plan file carries the rev its launch reserved, and every block accepts',
+      args: { ...base, plans: BLOCKS.map((b) => ({ ...b, rev: 3 })) },
+      respond: GREEN_RUN,
+    },
+    {
+      // Adds no node or edge: puts each plan file's own --list command, with its rev, in the prompt snapshot.
+      name: 'every block of two store plans accepts',
+      when: 'the rows of two plan files carry different revs, and every block accepts',
+      args: { ...base, plans: [{ ...BLOCKS[0], rev: 3 }, { ...BLOCKS[1], planPath: 'plans/other.md', rev: 5 }] },
+      respond: GREEN_RUN,
+    },
   ],
 };

@@ -79,18 +79,21 @@ flowchart TD
   x34[/"throw: plan id(s) [...] are not kebab slugs"/]
   x35[/"throw: plan mode(s) [...] are not one of feature #124; section #124; fix"/]
   x36[/"throw: pass entries [...] are malformed"/]
-  x37[/"throw: plan continues value(s) [...] are not a boolean"/]
-  x38[/"throw: plan gate(s) [...] are not legal for their block's mode"/]
-  x39[/"throw: plan model(s) [...] are not one of opus #124; sonnet #124; haiku #124; fable"/]
-  x40[/"throw: plan effort(s) [...] are not one of low #124; medium #124; high #124; xhigh #124; max"/]
-  x41[/"throw: plan status(es) [...] are not one of todo #124; done #124; skip #124; backlogged #124; parked #124; blocked"/]
-  x42[/"throw: plan title(s) [...] are not one line of text"/]
-  x43[/"throw: plans [...] carry no planPath"/]
-  x44[/"throw: duplicate plan id(s) [...] in args.plans"/]
-  x45[/"throw: args.gates.build is required"/]
-  x46[/"throw: Invalid slice arg"/]
-  x47[/"throw: args.runOnly ... matches no plan id"/]
-  x48[/"throw: args.gates.test is required when any block being built has gate:#quot;green#quot;"/]
+  x37[/"throw: rev on pass row(s) [...]"/]
+  x38[/"throw: plan rev(s) [...] are not an integer of 1 or more"/]
+  x39[/"throw: plan continues value(s) [...] are not a boolean"/]
+  x40[/"throw: plan gate(s) [...] are not legal for their block's mode"/]
+  x41[/"throw: plan model(s) [...] are not one of opus #124; sonnet #124; haiku #124; fable"/]
+  x42[/"throw: plan effort(s) [...] are not one of low #124; medium #124; high #124; xhigh #124; max"/]
+  x43[/"throw: plan status(es) [...] are not one of todo #124; done #124; skip #124; backlogged #124; parked #124; blocked"/]
+  x44[/"throw: plan title(s) [...] are not one line of text"/]
+  x45[/"throw: plans [...] carry no planPath"/]
+  x46[/"throw: duplicate plan id(s) [...] in args.plans"/]
+  x47[/"throw: plan file(s) [...] hold rows that differ in rev"/]
+  x48[/"throw: args.gates.build is required"/]
+  x49[/"throw: Invalid slice arg"/]
+  x50[/"throw: args.runOnly ... matches no plan id"/]
+  x51[/"throw: args.gates.test is required when any block being built has gate:#quot;green#quot;"/]
   S0 --> a1
   S0 --> t3
   S0 --> x1
@@ -141,6 +144,9 @@ flowchart TD
   S0 --> x46
   S0 --> x47
   S0 --> x48
+  S0 --> x49
+  S0 --> x50
+  S0 --> x51
   a1 -.->|"L1 ×5"| a1
   a1 ==>|"next item"| a1
   a1 --> a2
@@ -215,7 +221,7 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 
 | Terminal | Reached when | Source |
 |---|---|---|
-| done (all blocks staged) | every block accepts and the sweep runs · changePolicy is proactive and a feature block accepts · changePolicy is proactive and a feature block fixes a pulled entry and accepts · the whole-goal sweep dies · sweep:none on a fully accepted run · the blind review finds defects · acceptance finds gaps · the blind review finds only nits and acceptance passes · the blind review finds only nits and acceptance finds gaps, then passes · the round-1 developer appends an amendment and acceptance finds gaps, then passes · the developer judges every change since the last blind review low risk · acceptance finds gaps, and the next round returns not-run on the tree the round before it handed on · the developer appends a line to its DISMISSED ledger and the block accepts · a fix block fixes an issue and accepts · changePolicy is proactive and a fix block fixes an issue and accepts · a fix block whose row carries continues false fixes an issue and accepts · changePolicy is proactive and a fix block whose row carries continues false fixes an issue and a pulled entry and accepts · changePolicy is proactive, a fix block whose row carries continues false reports pulled_results [] in round 1, fixes an issue and accepts · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · a packed pass of two fix blocks fixes its issues and accepts · every issue in a fix block is stale · the last round fails and the closing acceptance finds no blocking gap · the last round appends an amendment and fails, and the closing acceptance finds no blocking gap · the closing pass judges a change not low risk and the closing acceptance finds no blocking gap | derived |
+| done (all blocks staged) | every block accepts and the sweep runs · changePolicy is proactive and a feature block accepts · changePolicy is proactive and a feature block fixes a pulled entry and accepts · the whole-goal sweep dies · sweep:none on a fully accepted run · the blind review finds defects · acceptance finds gaps · the blind review finds only nits and acceptance passes · the blind review finds only nits and acceptance finds gaps, then passes · the round-1 developer appends an amendment and acceptance finds gaps, then passes · the developer judges every change since the last blind review low risk · acceptance finds gaps, and the next round returns not-run on the tree the round before it handed on · the developer appends a line to its DISMISSED ledger and the block accepts · a fix block fixes an issue and accepts · changePolicy is proactive and a fix block fixes an issue and accepts · a fix block whose row carries continues false fixes an issue and accepts · changePolicy is proactive and a fix block whose row carries continues false fixes an issue and a pulled entry and accepts · changePolicy is proactive, a fix block whose row carries continues false reports pulled_results [] in round 1, fixes an issue and accepts · changePolicy is proactive and acceptance fails a fix block with a pulled entry, then passes it · a packed pass of two fix blocks fixes its issues and accepts · every issue in a fix block is stale · the last round fails and the closing acceptance finds no blocking gap · the last round appends an amendment and fails, and the closing acceptance finds no blocking gap · the closing pass judges a change not low risk and the closing acceptance finds no blocking gap · every row of one plan file carries the rev its launch reserved, and every block accepts · the rows of two plan files carry different revs, and every block accepts | derived |
 | partial slice complete (every selected block staged) | runOnly builds a subset of the blocks | derived |
 | nothing to run (no todo blocks) | no block still has status todo | derived |
 | run complete (N block(s) parked) | the block gate is never green · a block parks and ordered is false · the developer hits a user-only blocker in an unordered run · the closing acceptance finds a blocking gap | derived |
@@ -277,21 +283,24 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 | throw: plan id(s) [...] are not kebab slugs | a plans entry id is not a kebab slug | throw (line 1753) |
 | throw: plan mode(s) [...] are not one of feature \| section \| fix | a block asks for an unknown mode | throw (line 1760) |
 | throw: pass entries [...] are malformed | a pass entry is not mode fix with two or more members | throw (line 1771) |
-| throw: plan continues value(s) [...] are not a boolean | a fix row carries continues that is not true or false | throw (line 1780) |
-| throw: plan gate(s) [...] are not legal for their block's mode | a feature block asks for gate red-baseline | throw (line 1788) |
-| throw: plan model(s) [...] are not one of opus \| sonnet \| haiku \| fable | a block names a model outside opus \| sonnet \| haiku \| fable | throw (line 1795) |
-| throw: plan effort(s) [...] are not one of low \| medium \| high \| xhigh \| max | a block names an effort outside low \| medium \| high \| xhigh \| max | throw (line 1801) |
-| throw: plan status(es) [...] are not one of todo \| done \| skip \| backlogged \| parked \| blocked | a block names an unknown status | throw (line 1809) |
-| throw: plan title(s) [...] are not one line of text | commit is true and a block title spans two lines | throw (line 1818) |
-| throw: plans [...] carry no planPath | a plans row carries no planPath | throw (line 1838) |
-| throw: duplicate plan id(s) [...] in args.plans | two plans entries share one id | throw (line 1849) |
-| throw: args.gates.build is required | args.gates.build is missing | throw (line 3106) |
-| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3117) |
-| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3124) |
-| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3132) |
+| throw: rev on pass row(s) [...] | a pass row or one of its members carries rev | throw (line 1778) |
+| throw: plan rev(s) [...] are not an integer of 1 or more | a plans row carries rev 0 | throw (line 1785) |
+| throw: plan continues value(s) [...] are not a boolean | a fix row carries continues that is not true or false | throw (line 1794) |
+| throw: plan gate(s) [...] are not legal for their block's mode | a feature block asks for gate red-baseline | throw (line 1802) |
+| throw: plan model(s) [...] are not one of opus \| sonnet \| haiku \| fable | a block names a model outside opus \| sonnet \| haiku \| fable | throw (line 1809) |
+| throw: plan effort(s) [...] are not one of low \| medium \| high \| xhigh \| max | a block names an effort outside low \| medium \| high \| xhigh \| max | throw (line 1815) |
+| throw: plan status(es) [...] are not one of todo \| done \| skip \| backlogged \| parked \| blocked | a block names an unknown status | throw (line 1823) |
+| throw: plan title(s) [...] are not one line of text | commit is true and a block title spans two lines | throw (line 1832) |
+| throw: plans [...] carry no planPath | a plans row carries no planPath | throw (line 1853) |
+| throw: duplicate plan id(s) [...] in args.plans | two plans entries share one id | throw (line 1864) |
+| throw: plan file(s) [...] hold rows that differ in rev | one row of a plan file carries rev and another row of it does not | throw (line 1881) |
+| throw: args.gates.build is required | args.gates.build is missing | throw (line 3137) |
+| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3148) |
+| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3155) |
+| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3163) |
 
 ## Coverage
 
-111 scenarios · 6/6 roles · 48/49 throw sites · 19/19 halt statuses · 74 terminal states.
+116 scenarios · 6/6 roles · 51/52 throw sites · 19/19 halt statuses · 77 terminal states.
 
 Uncovered throw (line 146): Missing args.launchDir (allowed: launchDirOf's missing-arg branch, in workflows/shared/launch-dir.mjs, which every launch-folder engine imports; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag)
