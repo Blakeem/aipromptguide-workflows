@@ -202,7 +202,7 @@ section('the CLI prints the JSON on stdout and exits 1 with the reason on stderr
   ok(code === 1 && /^plan-pull: usage:/.test(stderr), `a usage error exits 1 with the reason on stderr (exit ${code})`);
 }
 
-section('pullable refuses a --backlog folder or an --exclude path under a state root in store mode, and loads no store module');
+section('run with no store modules refuses a --backlog folder under a state root in store mode and names main, and the CLI in file mode loads no store module');
 {
   const root = tmpDir();
   writeMarker(root);
@@ -212,19 +212,19 @@ section('pullable refuses a --backlog folder or an --exclude path under a state 
   const outside = tmpDir();
   backlogFile(outside, 'ready', 'todo', [{ id: 'ready-1', file: 'a.js:1' }]);
   const before = snapshot(backlog);
-  const reason = /lies under the state root .+, which is in store mode, and plan-pull\.mjs does not serve a root in store mode in this version$/;
   const underRoot = pullable(configWith([]), '--backlog', backlog, '--files', 'a.js');
-  ok(reason.test(underRoot.err ?? '') && underRoot.err.startsWith(backlog), `a --backlog folder under the root is refused (${underRoot.err ?? 'no error'})`);
-  const excluded = pullable(configWith([]), '--backlog', outside, '--files', 'a.js', '--exclude', `${join(outside, 'x.md')},${join(root, 'plans', 'p.md')}`);
-  ok(reason.test(excluded.err ?? '') && excluded.err.startsWith(join(root, 'plans', 'p.md')), `an --exclude path under the root is refused (${excluded.err ?? 'no error'})`);
+  ok(underRoot.err?.startsWith(`${backlog} lies under the state root`) && underRoot.err.includes('run got no store modules') && underRoot.err.includes('main(argv)'),
+    `a --backlog folder under the root is refused, naming main (${underRoot.err ?? 'no error'})`);
+  const spread = pullable(configWith([]), '--backlog', outside, '--files', 'a.js', '--exclude', join(root, 'plans', 'p.md'));
+  ok(/^the plan files lie under a state root and under none: /.test(spread.err ?? ''), `an --exclude path under the root beside a --backlog folder under none is refused (${spread.err ?? 'no error'})`);
   eq(JSON.stringify(snapshot(backlog)), JSON.stringify(before), '...and nothing is written');
   const env = { ...process.env, CLAUDE_CONFIG_DIR: configWith([]) };
-  const blocked = spawnSync(process.execPath, ['--import', noSqliteHooks(tmpDir()), CLI, 'pullable', '--backlog', backlog, '--files', 'a.js'], { env, encoding: 'utf8' });
-  ok(blocked.status === 1 && /^plan-pull: .*does not serve a root in store mode in this version\n$/.test(blocked.stderr),
-    `the CLI refuses in a process where every import of node:sqlite fails (${blocked.status}: ${blocked.stderr.trim()})`);
+  const blocked = spawnSync(process.execPath, ['--import', noSqliteHooks(tmpDir()), CLI, 'pullable', '--backlog', outside, '--files', 'a.js'], { env, encoding: 'utf8' });
+  ok(blocked.status === 0 && JSON.parse(blocked.stdout || '[]').map((e) => e.id).join(',') === 'ready-1',
+    `the CLI lists a backlog folder in file mode in a process where every import of node:sqlite fails (${blocked.status}: ${blocked.stderr.trim()})`);
 }
 
-section('where the native realpath fails, pullable lists a backlog folder under no root and refuses one under a root');
+section('where the native realpath fails, pullable lists a backlog folder under no root and places one under a root');
 {
   const dir = tmpDir();
   const free = join(dir, 'free');
@@ -251,7 +251,7 @@ section('where the native realpath fails, pullable lists a backlog folder under 
   }
   eq((listed.entries ?? []).map((e) => e.id).join(','), 'ready-1', `a backlog folder under no root is listed (${listed.err ?? ''})`);
   eq(JSON.stringify(missing.entries), '[]', `a missing backlog folder under no root lists nothing (${missing.err ?? ''})`);
-  ok(/does not serve a root in store mode in this version$/.test(refused.err ?? ''), `a backlog folder under a root is refused (${refused.err ?? 'no error'})`);
+  ok(/run got no store modules/.test(refused.err ?? ''), `a backlog folder under a root is placed there, so run with no store modules refuses it (${refused.err ?? 'no error'})`);
 }
 
 for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

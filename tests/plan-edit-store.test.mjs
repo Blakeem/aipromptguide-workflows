@@ -796,6 +796,17 @@ section('args --backlog refuses a store plan its holds read that a fold holds, a
   ok(readFileSync(backlog, 'utf8').includes('### [w-2] w-2\n- file: src/v.js:1\n- decision: ACTIONABLE\n- status: fixed\n'), '...and writes the fold of the backlog file');
 }
 
+section('args --backlog on a store busy while a hold reads a store plan fails with the busy message alone');
+{
+  const { root, config, file } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  writeAt(root, `${BACKLOG_REL}/w.md`, backlogText('w', 'a1', [['w-1', 'src/w.js']]));
+  writeRun(config, 'wf_w', { record: backlogRecord({ root }, dir, [{ id: 'a1', planPath: file }]) });
+  const busy = Object.assign(new Error('database is locked'), { code: 'ERR_SQLITE_ERROR', errcode: 5 });
+  const { out } = argsWith({ ...STORE, plan: { ...STORE.plan, renderAt: () => { throw busy; } } }, config, '--backlog', dir);
+  ok(out.startsWith('error: The state store was busy') && out.includes('Run the same command again'), `the busy failure alone names its way on (${out})`);
+}
+
 section('args with a store plan, a file plan with a fix block and a --backlog folder: the file plan and the backlog files fold from the records with their synced: keys');
 {
   const { root, config, file } = loadedRoot();

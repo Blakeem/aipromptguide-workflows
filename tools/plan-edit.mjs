@@ -124,9 +124,6 @@ const USAGE = `usage:
 
 a bare plan-name resolves to <CLAUDE_CONFIG_DIR | ~/.claude>/plans/<name>.md`;
 
-/** The end of the refusal of a tool or verb that reads plan files as text, under a state root in store mode. */
-export const NOT_SERVED = 'does not serve a root in store mode in this version';
-
 // =============================================================================
 // Bytes — everything here works on the raw text, never on a re-serialized parse
 // =============================================================================
@@ -814,6 +811,12 @@ const PARKED_HOLD = {
 /** No plan is a store plan, the read of a holder plan under no state root in store mode. */
 const NO_STORE_PLAN = () => null;
 
+// STORE_ERRORS.busy of store-db.mjs, which loads node:sqlite, so this module never imports it statically.
+const STORE_BUSY = 'STORE_BUSY';
+
+/** Whether `err` is the busy StoreError, which a hold passes on unchanged, since its cause is a lock and no plan. */
+const isStoreBusy = (err) => err?.code === STORE_BUSY;
+
 /**
  * The block's status with every record folded into its plan in memory, or null when its plan file or its block is
  * gone. A plan that exists but fails to load or to fold its records throws, since its status is unknown and releasing
@@ -826,6 +829,7 @@ function heldStatus({ planPath, id }, records, readStorePlan, note, { role, held
     stored = readStorePlan(planPath);
     plan = stored ?? loadPlan(planPath);
   } catch (err) {
+    if (isStoreBusy(err)) throw err;
     if (!err.message.startsWith('no such plan file:')) {
       throw new Error(`cannot load ${planPath}, which holds ${id}, ${role} (${err.message}). Its status decides whether ${held} is held back, so fix the plan file and run again`);
     }
@@ -928,6 +932,7 @@ function blockedBlocks(backlogDir, given, records, readStorePlan) {
     try {
       plan = readStorePlan(planPath) ?? foldRecords(loadPlan(planPath), records, () => {});
     } catch (err) {
+      if (isStoreBusy(err)) throw err;
       if (err.message.startsWith('no such plan file:')) continue;
       throw new Error(`cannot read the blocked blocks of ${planPath}, a plan a develop run on ${backlogDir} built or one named here (${err.message}). A blocked or parked block holds back each ready backlog entry whose file its text names, so fix the plan file or the record and run again`);
     }
@@ -1474,18 +1479,24 @@ function checkExpected(ctx, db, wfId) {
 }
 
 /**
- * The render of the newest revision of the store plan at `path` as a plan, with `rev`, the number of that revision, or
- * null when `path` names no store plan.
+ * The render of the newest revision of the store plan at `path` as a plan, with `rev`, the number of that revision, and
+ * `planId`, its plan row, or null when `path` names no store plan. `ctx.store` holds the store modules. A busy store
+ * throws the busy StoreError, which a backlog hold passes on unchanged.
  */
-function renderedPlan(ctx, conn, path) {
-  const render = ctx.store.plan.renderAt(conn, path);
+export function renderedPlan(ctx, conn, path) {
+  let render = null;
 
+  try {
+    render = ctx.store.plan.renderAt(conn, path);
+  } catch (err) {
+    throw ctx.store.db.asBusyError(err);
+  }
   if (render === null) return null;
-  return { path, text: render.text, blocks: validate(parseBlocks(render.text), path), rev: render.rev };
+  return { path, text: render.text, blocks: validate(parseBlocks(render.text), path), rev: render.rev, planId: render.planId };
 }
 
-// What a store plan that a --backlog hold reads is to `args`, for the refusal of one a fold holds.
-const HOLDER_ROLE = ', a plan whose block statuses the holds of --backlog read,';
+// What a store plan that a --backlog hold reads is to `args` and plan-pull.mjs, for the message on one a fold holds.
+export const HOLDER_ROLE = ', a plan whose block statuses the holds of --backlog read,';
 
 /**
  * The plans of `args` under a store root, refused, loaded and read in the caller's transaction, so a refusal of one

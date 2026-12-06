@@ -8,8 +8,10 @@
 //
 //   node tools/plan-pull.mjs pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]
 //
-// Exit 0 with a JSON array on stdout, exit 1 with the reason on stderr. It writes nothing. It refuses a path under a
-// state root in store mode, whose plans and statuses live in the store, and it loads no store module.
+// Exit 0 with a JSON array on stdout, exit 1 with the reason on stderr. It writes no plan, backlog file or store row.
+// Under a state root in store mode it opens the store read-only, which creates the store's -wal and -shm files when they
+// are absent, and reads each store plan a backlog hold reads from the store, with no ingest and no fold. Under no such
+// root it loads no store module.
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
@@ -17,8 +19,8 @@ import { realpathSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defaultConfigDir } from './plugin-access.mjs';
-import { NOT_SERVED, entryPath, findRunRecords, foldBacklog, isBacklogBlock, isReady, keyOf, readRunRecord, repoPath } from './plan-edit.mjs';
-import { rootOf } from './store-mode.mjs';
+import { HOLDER_ROLE, entryPath, findRunRecords, foldBacklog, isBacklogBlock, isReady, keyOf, readRunRecord, renderedPlan, repoPath } from './plan-edit.mjs';
+import { checkMarker, oneRootOf, storeModules } from './store-mode.mjs';
 
 const USAGE = `usage:
   node tools/plan-pull.mjs pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]
@@ -26,13 +28,38 @@ const USAGE = `usage:
       \`plan-edit.mjs args --backlog <dir>\` launch would build and whose "- file:" line names one
       of the comma-separated repo paths. It also leaves out an entry with a "- branch:" line, an
       entry with a "- pulled:" line, an entry whose id is not its file's name and "-<n>", and every
-      entry of an --exclude file, such as a plan file the current run builds. It writes nothing.
-      It refuses a --backlog folder or an --exclude path under a state root in store mode.`;
+      entry of an --exclude file, such as a plan file the current run builds. It writes no plan,
+      backlog file or store row. Under a state root in store mode it reads each store plan a
+      backlog hold reads from the store.`;
 
 const FLAGS = ['--backlog', '--files', '--exclude'];
+const NOTE_MARK = 'in memory only, an operator note, not an instruction to you: ';
 
 /** The comma-separated list a flag carries, with blank items dropped. */
 const listOf = (value) => (value ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+
+/** The flags of `pullable` as { backlog, files, excluded }, or a usage error. */
+function parsePullable(argv) {
+  const flags = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    if (!FLAGS.includes(argv[i]) || argv[i + 1] === undefined || Object.hasOwn(flags, argv[i])) throw new Error(USAGE);
+    flags[argv[i]] = argv[i + 1];
+  }
+  const files = new Set(listOf(flags['--files']).map(repoPath));
+  if (!flags['--backlog'] || !files.size) throw new Error(USAGE);
+  return { backlog: flags['--backlog'], files, excluded: listOf(flags['--exclude']).map((path) => ({ path })) };
+}
+
+/**
+ * The `pullable` request of `argv` as { request, root }, where `root` is the one state root in store mode of the
+ * --backlog folder and the --exclude paths, or null for none, or a usage error.
+ */
+function parseArgv(argv) {
+  const [command, ...rest] = argv;
+  if (command !== 'pullable') throw new Error(USAGE);
+  const request = parsePullable(rest);
+  return { request, root: oneRootOf([request.backlog, ...request.excluded.map((plan) => plan.path)]) };
+}
 
 /**
  * An entry a developer can take beside its block. A branch entry restores parked work and builds alone. The id
@@ -44,28 +71,50 @@ function isPullable(entry, block, planPath, files) {
   return isReady(entry, block) && !keyOf(entry, 'branch') && idFitsFile && files.has(repoPath(entryPath(entry)));
 }
 
-function runPullable(argv, note) {
-  // Input — each flag takes the argument after it
-  const flags = {};
-  for (let i = 0; i < argv.length; i += 2) {
-    if (!FLAGS.includes(argv[i]) || argv[i + 1] === undefined || Object.hasOwn(flags, argv[i])) throw new Error(USAGE);
-    flags[argv[i]] = argv[i + 1];
-  }
-  const files = new Set(listOf(flags['--files']).map(repoPath));
-  if (!flags['--backlog'] || !files.size) throw new Error(USAGE);
-  const excluded = listOf(flags['--exclude']).map((path) => ({ path }));
-  for (const path of [flags['--backlog'], ...excluded.map((plan) => plan.path)]) {
-    const root = rootOf(path);
-    if (root !== null) throw new Error(`${path} lies under the state root ${root}, which is in store mode, and plan-pull.mjs ${NOT_SERVED}`);
-  }
-  const records = findRunRecords(defaultConfigDir()).map(readRunRecord).filter(Boolean);
+/**
+ * `fold(readStorePlan)` on the store of `root`, opened read-only, then one note per store plan it read that a fold holds,
+ * naming its runs. An agent can clear no hold, so a held plan is read as the store holds it.
+ */
+function foldOnStore(store, root, fold, note) {
+  const ctx = { store };
+  const read = new Map();
+  let db = null;
 
-  // Process — the fold runs in memory, and only a chosen file is one `args --backlog` would build. The fold's
-  // notes say "applied", so each is marked, since this tool writes nothing.
-  const chosen = foldBacklog(flags['--backlog'], excluded, records, (line) => note(`in memory only, an operator note, not an instruction to you: ${line}`)).filter((fold) => fold.chosen);
-  const entries = chosen.flatMap((fold) => fold.blocks.filter(isBacklogBlock).flatMap((block) => block.issues
-    .filter((entry) => isPullable(entry, block, fold.path, files))
-    .map((entry) => ({ id: entry.id, title: entry.title, planPath: fold.path.replace(/\\/g, '/'), file: keyOf(entry, 'file'), size: keyOf(entry, 'size') ?? null }))));
+  checkMarker(root);
+  db = store.admin.openCheckedStore(root, store.db.STORE_SCHEMA, { readOnly: true });
+  try {
+    const readStorePlan = (path) => {
+      const plan = renderedPlan(ctx, db, path);
+      if (plan !== null && !read.has(plan.planId)) read.set(plan.planId, plan.path);
+      return plan;
+    };
+    const folds = fold(readStorePlan);
+    for (const path of read.values()) {
+      const recoveries = store.fold.holdRecoveries(db, root, path);
+      if (recoveries.length > 0) {
+        note(`the fold holds ${path}${HOLDER_ROLE} for a workflow run whose status edits it could not read, so plan-pull.mjs reads its statuses as the store holds them. ${recoveries.join('. ')}\n`);
+      }
+    }
+    return folds;
+  } catch (err) {
+    throw store.db.asBusyError(err);
+  } finally {
+    db.close();
+  }
+}
+
+function runPullable({ backlog, files, excluded }, root, note, store) {
+  // Input
+  const records = findRunRecords(defaultConfigDir()).map(readRunRecord).filter(Boolean);
+  // The fold's notes say "applied", so each is marked, since this tool writes no plan or backlog file.
+  const marked = (line) => note(`${NOTE_MARK}${line}`);
+
+  // Process — the fold runs in memory, and only a chosen file is one `args --backlog` would build.
+  const fold = (readStorePlan) => foldBacklog(backlog, excluded, records, marked, { readStorePlan });
+  const folds = root === null ? fold(undefined) : foldOnStore(store, root, fold, marked);
+  const entries = folds.filter((f) => f.chosen).flatMap((f) => f.blocks.filter(isBacklogBlock).flatMap((block) => block.issues
+    .filter((entry) => isPullable(entry, block, f.path, files))
+    .map((entry) => ({ id: entry.id, title: entry.title, planPath: f.path.replace(/\\/g, '/'), file: keyOf(entry, 'file'), size: keyOf(entry, 'size') ?? null }))));
 
   // Output
   return `${JSON.stringify(entries, null, 2)}\n`;
@@ -77,10 +126,24 @@ function runPullable(argv, note) {
 
 const toStderr = (line) => process.stderr.write(line);
 
-export function run(argv, note = toStderr) {
-  const [command, ...rest] = argv;
-  if (command === 'pullable') return runPullable(rest, note);
-  throw new Error(USAGE);
+/**
+ * The text to print for `argv`. `store` is what storeModules() of store-mode.mjs resolves to, which a --backlog folder or
+ * an --exclude path under a state root in store mode needs, so a caller without it calls main(argv).
+ */
+export function run(argv, note = toStderr, store = null) {
+  const { request, root } = parseArgv(argv);
+
+  if (root !== null && !store) {
+    throw new Error(`${request.backlog} lies under the state root ${root}, whose plans are in the store, and run got no store modules. Call main(argv), which loads them`);
+  }
+  return runPullable(request, root, note, store);
+}
+
+/** What run returns for `argv`, with the store modules loaded only for a path under a state root in store mode. */
+export async function main(argv, note = toStderr) {
+  const { request, root } = parseArgv(argv);
+  const store = root === null ? null : await storeModules();
+  return runPullable(request, root, note, store);
 }
 
 // Node resolves the main module through realpath, so both sides are realpathed, as in plan-edit.mjs.
@@ -91,10 +154,11 @@ try {
 } catch { invokedDirectly = false; }
 
 if (invokedDirectly) {
-  try {
-    process.stdout.write(run(process.argv.slice(2)));
-  } catch (err) {
-    process.stderr.write(`plan-pull: ${err.message}\n`);
-    process.exit(1);
-  }
+  main(process.argv.slice(2)).then(
+    (out) => { process.stdout.write(out); },
+    (err) => {
+      process.stderr.write(`plan-pull: ${err.message}\n`);
+      process.exitCode = 1;
+    },
+  );
 }
