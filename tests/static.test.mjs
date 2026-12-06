@@ -918,3 +918,54 @@ section('no develop prompt hands an agent a plan file to read by its path');
     && text.split('IN FULL').slice(1).join('IN FULL').replace(/`[^`]*`/g, '').includes(PLAN_DIR));
   eq(bareAfterInFull.length, 0, `no develop prompt names a plan path after IN FULL outside a backticked command (${bareAfterInFull.length} do)`);
 }
+
+section('the develop guide names the status and amendment commands and says what a root in store mode changes');
+// Under a root in store mode a hand-edited status line of a store plan is refused, so each step that sets a block's
+// status names the command that sets it in both modes. The guide wraps its prose, so its whitespace is collapsed first.
+{
+  const STORE_HEADING = '## 11. A root in store mode';
+  const SET_COMMAND = /plan-edit\.mjs>? set\b/;
+  const guideText = readFileSync(join(REPO_ROOT, 'workflows', 'develop', 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
+  const guide = guideText.replace(/\s+/g, ' ');
+  const skill = readFileSync(join(REPO_ROOT, 'skills', 'develop', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+  // The text from `start` up to `end`, or null when either is missing, so a reworded anchor fails loudly.
+  const passageOf = (start, end) => {
+    const from = guide.indexOf(start);
+    const to = from < 0 ? -1 : guide.indexOf(end, from + start.length);
+    return to < 0 ? null : guide.slice(from, to);
+  };
+  const SETTING_PASSAGES = [
+    ['§0 step on parked blocks', '(when `nextStep` names parked blocks)', '(in commit delivery,'],
+    ['§0 step on a fix block that closed no issue', '(when `nextStep` names a fix block that closed no issue', '(when the run or a block halted)'],
+    ['§0 step on halted blocks', '(when the run or a block halted)', 'Grep the integration points'],
+    ['§2 step 5', '5. **Check the result (§6).**', '6. **Build the backlog'],
+    ['§4 dirty-baseline bullet', 'Restore the patch later', '**`root` REQUIRED**'],
+    ['§5 park paragraph', '- **Park**', '- **Sweep**'],
+    ['§6 relayed-request passage', '`relayed-request` means', '`rejected-staged` means'],
+    ['§6 acceptance-regression passage', '`acceptance-regression` means acceptance staged', '`review-unwritten` means'],
+    ['§6 commit-unverified passage', '`commit-unverified` syncs the block', '**Research NEEDS-USER'],
+    ['§7 recovery sentence', 'When the run-record fold is unavailable', 'A `resumeFromRunId` replay'],
+    ['§10 step 3', '3. Triage them with the user.', '4. Build the files'],
+    ['§10 step 4', '4. Build the files', '5. Each entry in the folder'],
+    ['§10 step 5', '5. Each entry in the folder', STORE_HEADING],
+  ];
+
+  const headingCount = guideText.split('\n').filter((line) => line === STORE_HEADING).length;
+  const references = guide.match(/§11(?!\d)/g) ?? [];
+  ok(headingCount === 1, `the develop guide holds the heading "${STORE_HEADING}" once (${headingCount})`);
+  ok(headingCount === 1 && references.length > 0, `each of the develop guide's ${references.length} §11 references resolves to that heading`);
+  for (const [name, start, end] of SETTING_PASSAGES) {
+    const passage = passageOf(start, end);
+    ok(passage !== null && SET_COMMAND.test(passage), `the develop guide's ${name} names \`plan-edit.mjs set\`${passage === null ? ` (no text from "${start}" to "${end}")` : ''}`);
+  }
+  for (const phrase of ['`status:` back to `todo`', 'editing the statuses in the plan file', 'The plan file is the selection truth']) {
+    ok(!guide.includes(phrase), `the develop guide no longer holds "${phrase}"`);
+  }
+  const amendStep = passageOf('(when `nextStep` says PLAN AMENDED)', 'Name to the user');
+  ok(amendStep !== null && amendStep.includes('`node <plan-edit.mjs> load <planPath> --amended`'),
+    'the develop guide\'s §0 step on amendments names `plan-edit.mjs load <planPath> --amended`');
+  const argsCommand = guide.match(/3\. \*\*Derive the args with `(node <plan-edit\.mjs> args [^`]*)`/)?.[1] ?? '';
+  ok(argsCommand.includes('--repo <target.repo>'), `the args command that opens the develop guide's §2 step 3 holds --repo <target.repo> ("${argsCommand}")`);
+  const argsToolBullet = skill.split(/\n(?=- )/).find((bullet) => bullet.startsWith('- Args tool')) ?? '';
+  ok(argsToolBullet.includes('--repo'), 'the develop skill\'s args tool bullet names --repo');
+}

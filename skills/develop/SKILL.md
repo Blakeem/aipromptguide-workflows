@@ -32,8 +32,8 @@ Use these paths wherever the guide says "this checkout" or "the tool's own direc
   by hand.
 - `rev` on a `plans` row: the args tool below prints it on the row of a plan in the store, so the spread
   args carry it. Never pass it by hand.
-- Args tool (operator-side, before every launch, also applies finished runs' statuses):
-  `${CLAUDE_PLUGIN_ROOT}/tools/plan-edit.mjs`
+- Args tool (operator-side, before every launch, also applies finished runs' statuses, takes
+  `--repo <target.repo>` as the guide's §2 step 3 says): `${CLAUDE_PLUGIN_ROOT}/tools/plan-edit.mjs`
 - Onboarding tool (operator-side): `${CLAUDE_PLUGIN_ROOT}/tools/onboard.mjs`
 - Project-settings tool (operator-side): `${CLAUDE_PLUGIN_ROOT}/tools/project-settings.mjs`
 - Worktree tool (operator-side): `${CLAUDE_PLUGIN_ROOT}/tools/wt.mjs`

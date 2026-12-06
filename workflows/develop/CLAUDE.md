@@ -70,8 +70,8 @@ steps 39 to 44.
 ### After the run
 
 18. Derive the next launch's args with `node <plan-edit.mjs> args <planPath>`, with the flags §2 step 3
-    names, which first folds this run's statuses into the plan file (§2 step 3, §2 step 5). Output: the
-    printed args, and plan-file statuses that match the run.
+    names, which first folds this run's statuses into the plan file, or into the store under a root in
+    store mode (§2 step 3, §2 step 5, §11). Output: the printed args, and block statuses that match the run.
 19. (when the run was killed mid-block and returned no result) Settle the killed block as §7, "Run killed
     mid-block", says. Output: a run worktree that holds no unstaged work, a grep of the backlog folder that
     finds no `- pulled: <runId>#<that block id>` line, and in commit mode each commit of that block reverted
@@ -82,22 +82,24 @@ steps 39 to 44.
 21. (when `nextStep` says the sweep died, did not run, or reported gaps) Check the goal's coverage, from
     `SWEEP.md` in the `launchDir` folder of this launch's args when it exists and against `goal` yourself
     otherwise (§5, "Sweep", §6, §8). Output: the coverage result, told to the user.
-22. (when `nextStep` names parked blocks) Settle each parked block as its `nextStep` line says (§2 step 5,
-    §5, "Park", §7). Output: each parked block's status and backlog entry as that line names them.
+22. (when `nextStep` names parked blocks) Settle each parked block as its `nextStep` line says, setting each
+    block status with `plan-edit.mjs set` (§2 step 5, §5, "Park", §7). Output: each parked block's status and
+    backlog entry as that line names them.
 23. (in commit delivery, when `nextStep` names an unfinished branch that a landed block holds) Delete that
     branch with `git branch -D` (§5, "Acceptance Verifier", §7). Output: `git branch --list <branch>` prints
     nothing.
 24. (when `nextStep` names a fix block that closed no issue or could not restore an unfinished branch)
-    Resolve it as that line says, then set its `status:` back to `todo` (§2 step 5, §7). Output: the block's
-    `status: todo`.
+    Resolve it as that line says, then set the block back to `todo` with `plan-edit.mjs set` (§2 step 5, §7).
+    Output: the block's status `todo`.
 25. (when the run or a block halted) Resolve each halt as its reason says, then set each halted block's
-    `status:` as §2 step 5 and §6 say (§4, §6, §7). Output: a settled run worktree and each halted block's
-    new status.
+    status with `plan-edit.mjs set` as §2 step 5 and §6 say (§4, §6, §7). Output: a settled run worktree and
+    each halted block's new status.
 26. Grep the integration points of each block the run built (§6). Output: the hits, each one consistent
     with the block's change.
 27. (when `nextStep` says PLAN AMENDED) Read each `AMENDED-<id>.md` and the pointer lines in `DECISIONS.md`,
-    and fold each amendment you agree with into the plan file, skipping each retired one (§5, §6). Output:
-    the plan file holds each one.
+    and fold each amendment you agree with into the plan file, skipping each retired one. For a plan in the
+    store, then run `node <plan-edit.mjs> load <planPath> --amended` before the next `args` (§5, §6, §11).
+    Output: the plan file holds each one, and the store holds each store plan's amended revision.
 28. Name to the user `NEEDS-USER.md`, `DECISIONS.md`, the `SWEEP.md` in this launch's `launchDir`, each
     file in `backlogFiles` and the path of each `DISMISSED-<id>.md` that `nextStep` names, each one that
     exists, and report each backlog entry the run added with the fields `nextStep` names and the nits of
@@ -114,7 +116,7 @@ steps 39 to 44.
     13 (§2 step 6). Output: the Workflow run id, or step 13's exit 1 with a message that ends `nothing to
     build`.
 33. (once step 32's launch ends) Work steps 19 to 30 on its result, running
-    `node <plan-edit.mjs> args --backlog <backlogDir> --fold-only` before any status you set by hand (§10
+    `node <plan-edit.mjs> args --backlog <backlogDir> --fold-only` before any status you set (§10
     step 1). Output: that launch's result settled.
 34. (once §2 step 6 says the run lands) Compare `git -C <the user's checkout> branch --show-current` with
     `git -C <the user's checkout> config branch.aipg/<runId>.aipgbase`. When they differ, ask the user which
@@ -160,7 +162,7 @@ steps 39 to 44.
     "Relaunch vs. new run", §7, §10 step 4). Output: the Workflow run id, or step 13's exit 1 with a message
     that ends `nothing to build`, which ends this list.
 43. (once step 42's launch ends) Work steps 19 to 30 on its result, running
-    `node <plan-edit.mjs> args --backlog <backlogDir> --fold-only` before any status you set by hand, then
+    `node <plan-edit.mjs> args --backlog <backlogDir> --fold-only` before any status you set, then
     steps 34 to 38. Step 38's step 13 runs the `args` command step 42 used for a backlog file's block, and
     `args <planPath>` for the ordered plan's own blocks. Work this step again once a relaunch of a backlog
     file's block ends, and go back to step 39 once step 34 lands the run (§4, "Relaunch vs. new run", §10
@@ -219,8 +221,12 @@ reason the code shows.
 2. **Refine it, then get approval.** Run the refine workflow on the file until it returns `converged`,
    under the run-once rule in `workflows/refine/CLAUDE.md` §2 step 3, then the user approves the FINAL
    text.
-3. **Derive the args with `node <plan-edit.mjs> args <planPath> [<planPath> ...]`, never by hand.**
-   It first folds every finished develop run's statuses into the plan files (below), then prints
+3. **Derive the args with `node <plan-edit.mjs> args <planPath> [<planPath> ...] --repo <target.repo>`,
+   never by hand.** Under a root in store mode `--repo` names the project of a plan file that the store
+   does not hold yet and of the launch that `--reserve` writes into the store (§11). Under a root with no
+   marker it changes nothing. The command first folds every
+   finished develop run's statuses into the plan files, or into the store under a root in store mode
+   (below, §11), then prints
    `{ goal, ordered, suite, sweep, plans, blockTool, toolForm }`, each `plans` row carrying its own
    `planPath`, the row of a plan in the store also carrying `rev`, the plan revision its launch reads,
    `blockTool` naming the `plan-block.mjs` beside the `plan-edit.mjs` that ran, and `toolForm`
@@ -287,10 +293,11 @@ reason the code shows.
    this way, a relaunch of the same `runId` included. The engine builds the `status: todo` blocks in file
    order; `done`/`skip`/`backlogged`/`parked`/`blocked` are never selected. `parked` is what an older
    engine wrote for a park.
-5. **Check the result (§6).** The run's statuses reach the plan file on the next step 3, with no
-   step of their own. develop logs each finished block's status edits, Claude Code keeps a run's
-   logs in its run record even when the run fails or is stopped, and `args` applies every record
-   newer than the file's `synced:` key, oldest first, all or nothing. The engine decides every
+5. **Check the result (§6).** The run's statuses reach the plan file, or the store under a root in
+   store mode (§11), on the next step 3, with no step of their own. develop logs each finished block's
+   status edits, Claude Code keeps a run's logs in its run record even when the run fails or is stopped,
+   and under a root with no marker `args` applies every record newer than the file's `synced:` key,
+   oldest first, all or nothing. The engine decides every
    value. An accepted or passed-but-unstaged block → `done`. A park that cleared the tree, kept the
    build green and wrote its backlog entry → `backlogged`, unless a green fix block cannot build
    that entry (§5 Park). A held park is one whose halt may have left the block's work staged or
@@ -306,8 +313,10 @@ reason the code shows.
    once acceptance confirms each STALE claim. Fix issues map FIXED → `fixed` and STALE → `stale`
    only when their block landed and acceptance confirmed the claim. FAILED in any block →
    `needs-attention`. FIXED or STALE in a block that did not land, or a claim acceptance refuted →
-   `needs-attention` too. SKIPPED keeps `open`. The plan file is the selection truth and git
-   staging, or HEAD in commit mode, is the landed truth. A `backlogged` block's work continues from
+   `needs-attention` too. SKIPPED keeps `open`. The block statuses that step 3 reads are the selection
+   truth, and git staging, or HEAD in commit mode, is the landed truth. Set each block status this step
+   names with `node <plan-edit.mjs> set <planPath> <block id> status=<value>`, which serves every block,
+   a backlog file's block included. A `backlogged` block's work continues from
    its backlog entry (§10), never from the block. Set the block `done` once that entry is `fixed`
    and close has landed its fix block on the user's branch and that work is committed there (§10,
    "Working the backlog" step 5). Once a held park's halt is resolved, set its block
@@ -318,11 +327,12 @@ reason the code shows.
    `- amended:` values to the new entry's line of the same key. Otherwise set the held park's entry's
    `- status:` to `stale`, remove the `- pulled:` line of each entry its `Pulled:` line names, delete
    the park's branch with `git branch -D`, and set the block back to `todo` as follows. After resolving a
-   `blocked` block, run step 3 (it applies the finished run's statuses), then set the block's
-   `status:` back to `todo`, then run step 3 again for the launch args. A block whose staged or
+   `blocked` block, run step 3 (it applies the finished run's statuses), then set the block back to
+   `todo`, then run step 3 again for the launch args. A block whose staged or
    committed work you keep after `acceptance-regression` or a commit-mode pass halt is the
-   exception: §6 sets it `done`, never `todo`. A flip made before the first step 3 is overwritten by
-   the run's own status edit. Records are deleted after `cleanupPeriodDays` (30 by default), so run
+   exception: §6 sets it `done`, never `todo`. Under a root with no marker, a flip made before the first
+   step 3 is overwritten by the run's own status edit (§11). Records are deleted after `cleanupPeriodDays`
+   (30 by default), so run
    step 3 within that window or the statuses of a finished run are lost.
 6. **Build the backlog, then land the run on the user's branch.** Under `proactive`, once the plan
    has no `todo` block left and before the landing below, build the ready backlog entries once, in
@@ -467,7 +477,8 @@ level other than the run's (§9).
   Restore the patch later with a plain `git -C <repo> apply <patch>`, never `--3way`, which stages what
   it restores. An unpathed `git reset`, `git rm` or `git stash` touches the index, which holds the
   accepted baseline. A dirty-baseline halt records its block `blocked`, so after settling the tree run
-  §2 step 3, set that block's `status:` back to `todo`, and run step 3 again for the launch args.
+  §2 step 3, set that block back to `todo` with `plan-edit.mjs set`, and run step 3 again for the launch
+  args.
 - **`root` REQUIRED**: the run-state base, outside the target repo. `blockTool`, the
   `plan-block.mjs` every agent reads its block through, is a key of the object `plan-edit.mjs args`
   prints, so the spread args carry it, and the engine throws without it. Never pass it by hand.
@@ -849,8 +860,9 @@ The roles:
   entry is `NEEDS_USER` unless its park agent died or returned a report that contradicts itself, and §2 step 5
   says which route its work then takes. Fix mode takes only gate `green`, so the park of a `red-baseline`
   block, or of a `build-only` block in a run with no test gate, also syncs `blocked`, whatever halt parked it.
-  Its entry is `NEEDS_USER`, and its `**Fix:**` says to set the entry `stale` and the block back to `todo`,
-  which rebuilds the block under its own gate once any halt that holds the park is resolved. An agent ignores
+  Its entry is `NEEDS_USER`, and its `**Fix:**` says to set the entry `stale` and the block back to `todo`
+  with `plan-edit.mjs set`, which rebuilds the block under its own gate once any halt that holds the park is
+  resolved. An agent ignores
   a round file of its block that its prompt does not name, whichever round or launch wrote it.
 - **Sweep** (opus) — runs only when `sweep: goal-coverage` AND every non-skip block is done
   (launch-status `done` plus this run's accepted ids). Re-greps the surface from `goal`, runs the
@@ -1007,7 +1019,8 @@ describes.
 `relayed-request` means a developer reported a user request relayed into its context, so the run was launched
 inside a user turn. The halt runs no park and no reviewer, because each would read the same message, and it
 records its block `blocked`. The developer may have changed the run worktree, so settle the tree as §4 says,
-run §2 step 3, set the block back to `todo`, run step 3 again, and relaunch from a notification turn.
+run §2 step 3, set the block back to `todo` with `plan-edit.mjs set`, run step 3 again, and relaunch from a
+notification turn.
 `rejected-staged` means acceptance failed a block but staged it, so inspect
 `git diff --cached <tree id>` with the tree id the halt reason names, which lists only what that
 acceptance staged, and unstage that block's files before resuming. `passed-regression` means
@@ -1015,14 +1028,15 @@ acceptance passed a block but flagged a regression and staged nothing. Its work 
 block ends as §5 Park says. Never stage that work as it is. `acceptance-regression` means acceptance
 staged a block while its verdict flagged a regression, so inspect the view its halt reason names,
 `git diff --cached <tree id>` in stage delivery. To keep the work, run §2 step 3, then
-set the block's `status:` to `done`. Then set each fix issue that the acceptance file named in the
+set the block `done` with `plan-edit.mjs set`. Then set each fix issue that the acceptance file named in the
 halt reason confirmed closed to `fixed` or `stale`, as §2 step 5 maps a landed block's issues. Under
 `proactive`, also run `plan-edit.mjs args --backlog <backlogDir> --fold-only`, which writes the run's
 statuses into the backlog files and prints nothing. Only then set each pulled entry that the
 acceptance file confirmed closed to `fixed` or `stale`, since a later fold overwrites a hand edit made
 before it. To reject it, unstage the block's files, set them aside as §4 describes, run §2 step 3, then set
-the block's `status:` to `todo`. Either way, run step 3 again for the launch args. `review-unwritten`
-means a quality reviewer or acceptance verifier failed a block without confirming its review file.
+the block back to `todo` with `plan-edit.mjs set`. Either way, run step 3 again for the launch args.
+`review-unwritten` means a quality reviewer or acceptance verifier failed a block without confirming its
+review file.
 `log-cap` stops the run before a block once no room for a status line is left in the runtime's first
 1,000 log lines, and a relaunch builds the rest. A block whose status lines overrun that room still
 finishes. Its lines past 1,000 survive only in the return's `statusSync`, and the next block halts.
@@ -1064,8 +1078,8 @@ The wrong subject and tree changed checks run only on a valid sha. The tree dirt
 when `committed` is true, since a refused commit leaves its reviewed work staged. The reason names
 every failed check with the value acceptance reported, then `git -C <repo> show --stat <sha>` on a
 valid sha. An `acceptance-regression` reason on a commit-mode pass ends with the same list.
-`commit-unverified` syncs the block `blocked`. Settle the work, run §2 step 3, then set the block's
-`status:` to `done` when the accepted baseline holds its reviewed work, or to `todo` to rebuild it.
+`commit-unverified` syncs the block `blocked`. Settle the work, run §2 step 3, then set the block with
+`plan-edit.mjs set` to `done` when the accepted baseline holds its reviewed work, or to `todo` to rebuild it.
 For a fix block set to `done`, also set each fix issue that its acceptance file confirmed closed to
 `fixed` or `stale`, as for `acceptance-regression`. Under `proactive`, a block set to `done` also
 closes its pulled entries as for `acceptance-regression`. To reject a committed block after
@@ -1084,13 +1098,14 @@ overrule them.
 
 ## 7. Resume
 
-Durable state = git staging (HEAD's commits in commit mode) + the plan file's status lines + the
-review-file trail in the launch folders (§8). A relaunch with args from a fresh `plan-edit.mjs args`
+Durable state = git staging (HEAD's commits in commit mode) + the plan file's status lines, or the
+store under a root in store mode (§11), + the review-file trail in the launch folders (§8). A relaunch
+with args from a fresh `plan-edit.mjs args`
 with `--reserve <stateDir>` (never the previous args object) takes a new launch folder and rebuilds
 pending from `todo`, with the finished runs already applied. `runOnly` is the one
 explicit slice, and an unknown id throws. When the run-record fold is unavailable (records past
-`cleanupPeriodDays`, or `--expect` fails), recover with `runOnly` or by editing the statuses in the
-plan file. A `resumeFromRunId` replay of a run launched with a retired arg throws at launch. A
+`cleanupPeriodDays`, or `--expect` fails), recover with `runOnly` or by setting the statuses with
+`plan-edit.mjs set`. A `resumeFromRunId` replay of a run launched with a retired arg throws at launch. A
 parked block's work is on its `aipg-unfinished/<backlog file id>` branch, not the tree, unless its
 park halted `park-unsafe`. That halt reason and `nextStep` say where its work is. The block is
 `backlogged`, or `blocked` after a held park until §2 step 5 resolves it. Its park entry is the one
@@ -1206,7 +1221,8 @@ dwfb builds into `develop-cycle.mjs`).
   block acceptance rejected, whose commit the halt reason names), per-issue `results` in fix
   mode, `pulled`, each pulled entry as `{ issue_id, status, confirmed }`, which is empty under `focused`,
   and `nitReviews`, the non-closing nit-only reviews no develop round followed before the block passed, which
-  `nextStep` names) · `statusSync` (the plan-file edits, also logged per block for §2 step 5. An edit whose
+  `nextStep` names) · `statusSync` (the plan-file edits, which reach a store plan through the store under a
+  root in store mode (§11), also logged per block for §2 step 5. An edit whose
   `value` is null removes its key's line, which closes a pulled entry's `- pulled:` line. An edit with
   `expectPulled` applies only to an entry whose `- pulled:` value is `expectPulled`. An edit with
   `expectNoOpen`, which develop adds for the backlog file of each pulled entry it closes, applies only to
@@ -1376,8 +1392,8 @@ When the user asks to work the backlog:
 1. Run `node <project-settings.mjs> backlog --root <root> --repo <target.repo>`, which prints the
    folder. Then run `node <plan-edit.mjs> args --backlog <that folder> --fold-only`, which writes
    every finished run's statuses into the folder's `todo` and `done` files that hold an ACTIONABLE
-   entry, sets no `done` file to `todo` and prints nothing. It runs before every read and hand edit
-   below, since a later fold would overwrite a hand edit made before it. Then read each file in the
+   entry, sets no `done` file to `todo` and prints nothing. It runs before every read and edit
+   below, since a later fold would overwrite a status set before it. Then read each file in the
    folder. For each entry with a `**Closed by:**` line and a `- status:` of `open`
    or `needs-attention`, confirm the accepted baseline holds the fix. When it does, set
    `- status: fixed` and leave the entry out of the steps below, since the writers' dedup treats an
@@ -1430,8 +1446,9 @@ When the user asks to work the backlog:
    change to the architecture. Record each decision as one `**Triage:**` line after the entry's
    `**Fix:**` line, with its reason, since the developer reads the entry and the matrix belongs in your
    report. Set each entry the user decides to skip to `- decision: SKIP`. When a
-   skipped entry carries an `- origin:` line, also set each block it names to `skip`, or to `todo` to
-   rebuild it, since a `backlogged` block whose entry never syncs `fixed` never reaches `done`. When it
+   skipped entry carries an `- origin:` line, also set each block it names with `plan-edit.mjs set` to
+   `skip`, or to `todo` to rebuild it, since a `backlogged` block whose entry never syncs `fixed` never
+   reaches `done`. When it
    also carries a `- branch:` line, delete that branch with `git -C <repo> branch -D <branch>`, since a
    later park of the rebuilt block would otherwise stack on the skipped work. When it ends with a
    `Pulled:` line, remove the `- pulled:` line of each entry that line names, so a later run can take
@@ -1443,7 +1460,7 @@ When the user asks to work the backlog:
    baseline holds its fix, and triage it like the rest when the code does not. Set `- status: fixed` on each
    entry skipped because the accepted baseline holds its fix.
    A `status: todo` file left with no ACTIONABLE entry and no entry that waits on the user is not a
-   plan, so set it to `status: skip`, as debug's triage does.
+   plan, so set its block to `skip` with `plan-edit.mjs set`, as debug's triage does.
 4. Build the files that hold an ACTIONABLE entry whose status is not `fixed` or `stale` and that
    carries no `- pulled:` or `**Parked with:**` line, with `node <plan-edit.mjs> args <file> [<file> ...]
    --pack <target.repo>` and a develop launch in fix mode, from §2 step 3. `args --backlog <backlogDir> --pack
@@ -1459,7 +1476,8 @@ When the user asks to work the backlog:
    run through the `runId` its result echoes. The `backlogDir` test is there because a run of another project
    may share the `runId` and block id. It finds the block's plan file in those records' block status edits or
    in the rows of their `plans` arg. A header that names a pass or one of its members matches that pass's row.
-   It reads the block's status in its plan file with those records folded in, without writing that file. A
+   It reads the block's status in its plan file with those records folded in, without writing that file,
+   and reads a store plan's status from the store (§11). A
    file whose block no record names, such as one whose records expired (§2 step 5), or whose plan file is
    gone, is not held back. A block's plan file that exists but fails to read or validate, or whose run
    records cannot be folded into it, fails the command, since that block's status is unknown. A file
@@ -1474,7 +1492,8 @@ When the user asks to work the backlog:
    entry with `- status: needs-attention`, such as one whose entry the user approved again in step
    3, is never added, so name it as a file. A file whose `status:` is not `todo`, such as a `done`
    file whose needs-attention entry the user approved again, first takes §2 step 5's order: run
-   `args` on it, set its `status:` to `todo`, then run `args` again for the launch. A `backlogged`
+   `args` on it, set its block to `todo` with `plan-edit.mjs set`, then run `args` again for the launch. A
+   `backlogged`
    file never takes that order, since its park entry carries its ACTIONABLE entries. The round-1
    developer of a file whose ACTIONABLE entry carries a `- branch:` line restores that branch's work
    first (§7). Each `args` call writes the fold of the files it names and, with `--backlog`, of every
@@ -1505,7 +1524,7 @@ When the user asks to work the backlog:
    the user committed under another message, ask the user whether that work is on their branch. An entry
    whose fix block the current run built waits for a later check, since close has not landed it yet. Once
    the step takes an entry, its fix block has landed and acceptance checked its work against every
-   criterion of each block that line names. Set each of those blocks to `status: done` in its plan file,
+   criterion of each block that line names. Set each of those blocks to `done` with `plan-edit.mjs set`,
    and delete the entry's branch when it resolves, with `git -C <repo> branch -D <branch>`. When the
    entry ends with a `Pulled:` line, set each entry that line names to `- status: fixed` and remove its
    `- pulled:` line, since the landed branch work holds its fix. A plan with
@@ -1521,3 +1540,28 @@ When the user asks to work the backlog:
    every other such entry as they are, since its work has not landed. Once its file is `done`, step 2
    lists it when its status is `needs-attention`, and step 4 builds it when its status is absent or
    `open`.
+
+## 11. A root in store mode
+
+A root in store mode is a state root that holds the marker file `aipg-store.mode`. No command of this
+version writes the marker, so no command switches a root to store mode. A sentence of another section that
+names no mode describes a root with no marker, and a step that sets a status with `plan-edit.mjs set` holds
+in both modes. A plan that the root's store `<root>/aipg-store.db` holds is a store plan. Under a root in
+store mode:
+
+- The store holds the statuses and the revisions of each store plan. The file of a store plan is a display
+  of the store, which each `plan-edit.mjs` command writes back.
+- `args` ingests the root's runs and folds them into the store, as `store-admin.mjs fold` does, before it
+  loads the plans it names. `--expect <id>` passes once the store holds that run folded.
+- A status line that you change in the file of a store plan is refused when `args` or `load` reads
+  the file, and nothing of the plan loads. The refusal names each such block with its store status. Set
+  the line back to the store status, or set the store status with `plan-edit.mjs set`.
+- A `set` of a store plan's block made before the next `args` stands, since the fold leaves out a run's
+  status edit of a block whose status you set after that run ended.
+- A status item of a run that the fold cannot read holds the plan it names, and `args` refuses that plan
+  while the hold is open. Set the statuses that run would have set with `plan-edit.mjs set`, apart from
+  each block whose status a later run set, which the refusal names. Then clear the hold with
+  `node <store-admin.mjs> fold --root <root> --clear <wf id> <planPath>`, which the refusal prints, where
+  `<store-admin.mjs>` is the `store-admin.mjs` beside `<plan-edit.mjs>`.
+- Every agent's `plan-block.mjs` needs write access to the root folder, where the store creates its `-wal`
+  and `-shm` files.
