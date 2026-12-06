@@ -76,6 +76,11 @@ const ENTRY_CHECK = (file) => `Then run \`node '${ENTRY_TOOL}' check '${file}'\`
 const ENTRY_RULE = (file, block, item) => `Write each entry with this command: ${ENTRY_NEW(file, block)} ${ENTRY_FLAGS} Do what it prints. The entry's title holds <title>, its **What:** holds <the ${item}, the input or path that reaches it, and its harm> and its **Fix:** holds <the change that closes it>. ${ENTRY_CHECK(file)}`;
 // The entry tool's restated output and dedup recipe that no prompt keeps.
 const ENTRY_TOOL_COPIES = ["It prints the new entry's id", 'Read the file, since the Edit tool refuses', 'placeholder with', 'since the tool numbers the entry', 'Before you append, create', 'grep the *.md files in'];
+// The command each operator text names to set a block's status, which works for a file plan and a store plan.
+const SET_STATUS = (planPath, id, value) => `\`node 'E:/r/tools/plan-edit.mjs' set '${planPath}' '${id}' status=${value}\``;
+const ANY_STATUS = (value) => SET_STATUS('<planPath>', '<block id>', value);
+// The phrases of the texts that told the operator to edit a status line in the plan file.
+const FILE_STATUS_TEXTS = /`status:` back to|status back to todo in its plan file|the plan file selects|statuses into the plan file/;
 // The launch folder `plan-edit.mjs args --reserve` prints. A second launch, so a test can tell its number from a default.
 const LAUNCH_DIR = 'E:/r/runs/t/launch-2';
 const baseArgs = { runId: 't', root: 'E:/r', target: { repo: 'E:/repo' }, gates: { build: 'b', test: 't' }, backlogDir: BACKLOG, blockTool: BLOCK_TOOL, launchDir: LAUNCH_DIR, plans: BLOCKS };
@@ -84,7 +89,14 @@ const PRO_ONE_BLOCK = { ...ONE_BLOCK, changePolicy: 'proactive' };
 // A launch folder lies directly inside its stateDir, so a test that moves the stateDir moves the base folder with it.
 const withLaunch = (args) => (args?.launchDir !== LAUNCH_DIR ? args
   : { ...args, launchDir: `${args.stateDir ?? `${args.root}/runs/${args.runId}`}/launch-2` });
-const run = (respond, args = baseArgs, budget) => runEngine(ENGINE, { args: withLaunch(args), respond, budget });
+// Every return a run gives, so the last section can check that no scenario of this file tells the operator
+// the plan file holds the statuses.
+const RETURNS = [];
+const run = async (respond, args = baseArgs, budget) => {
+  const record = await runEngine(ENGINE, { args: withLaunch(args), respond, budget });
+  RETURNS.push(record.out);
+  return record;
+};
 
 // Mirrors tools/flows/develop.flow.mjs less plan_obtained, relayed_request, risk_misclassified, pulled_results
 // and pulled_checks, which only the table carries. earlier_files differs too: true here keeps every read
@@ -196,7 +208,8 @@ section('a dirty baseline halts before any reviewer, and never parks the operato
   ok(!/resumeFromRunId/.test(out.haltReason), 'and never offers a cached replay');
   // The halt still syncs the block blocked, so a fresh args run would drop it unless it is flipped back.
   ok(/recorded the block as `blocked`/.test(out.haltReason)
-    && out.haltReason.includes("(1) Run `plan-edit.mjs args`, which applies that status. (2) Set this block's `status:` back to `todo`. (3) Run `plan-edit.mjs args` again with `--reserve 'E:/r/runs/t'`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args."),
+    && out.haltReason.includes(`(1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block back to todo with ${SET_STATUS(BUS, 'block-a', 'todo')}. (3) Run`)
+    && out.haltReason.includes("(3) Run `plan-edit.mjs args` again with `--reserve 'E:/r/runs/t'`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args."),
     'and says to flip the block back to todo between two plan-edit.mjs args runs, the second reserving the relaunch\'s launch folder');
   ok(!/re-invoke this run unchanged|Nothing was built or changed/.test(out.haltReason), 'never says to re-invoke the same args');
   // The run worktree never holds the user's edits, so any dirt kept by `git add -A` would land on the
@@ -220,7 +233,7 @@ section('a dirty baseline halts before any reviewer, and never parks the operato
   const relayedStep = String((await run({ develop: { ...DEV_OK, relayed_request: true } })).out.nextStep ?? '');
   eq(relayedStep.split(LAUNCH).length - 1, 1, 'and its nextStep names that path once');
   const dirtyStep = String((await run({ develop: { ...DEV_OK, baseline_dirty_files: 2 } })).out.nextStep ?? '');
-  ok(dirtyStep.includes(`which first folds this run's statuses into the plan file. To relaunch, ${LAUNCH}`),
+  ok(dirtyStep.includes(`which first folds this run's statuses into the block statuses. To relaunch, ${LAUNCH}`),
     'every other nextStep names it after the next launch\'s args');
 }
 {
@@ -1277,10 +1290,11 @@ section('a round-1 fix block that closed nothing is NOT done, and `ordered` deci
   eq(carry.out.status, 'run complete (1 block(s) blocked)', 'the status counts the blocked block, never "partial slice"');
   ok(/closed NO issue and are NOT done: fix-a/.test(carry.out.nextStep), 'and nextStep names it');
   // A flip before the fold is undone by it, and the relaunch skips the block.
-  ok(/closed NO issue.*flip it back to todo once `plan-edit\.mjs args` has applied this run's statuses/.test(carry.out.nextStep),
-    'and order the flip after the status fold');
-  ok(/flip it back to todo once `plan-edit\.mjs args` has applied this run's statuses/.test(stop.out.haltReason),
+  ok(String(carry.out.nextStep ?? '').includes(`then, once \`plan-edit.mjs args\` has applied this run's statuses, set it back to todo with the command that names it: ${SET_STATUS(BUS, 'fix-a', 'todo')}.`),
+    'and order the flip after the status fold, naming the set command');
+  ok(String(stop.out.haltReason ?? '').includes(`then, once \`plan-edit.mjs args\` has applied this run's statuses, set it back to todo with ${SET_STATUS(BUS, 'fix-a', 'todo')}, and relaunch.`),
     'as does the ordered halt reason');
+  ok(![stop, carry].some((r) => FILE_STATUS_TEXTS.test(`${r.out.haltReason} ${r.out.nextStep}`)), 'and neither says the plan file holds the statuses');
   ok(String(stop.out.haltReason ?? '').includes('says ACTIONABLE, its `- status:` is not fixed or stale and it carries no `- pulled:` line and no line that starts with `**Parked with:**`')
     && String(carry.out.nextStep ?? '').includes("read its entries' `- decision:`, `- pulled:` and `**Parked with:**` lines"),
   'the halt reason and nextStep name the pulled and parked-with lines that also keep an ACTIONABLE entry from being fixed');
@@ -1780,7 +1794,7 @@ section('every park appends one backlog entry that links its branch');
   const unwrittenUnknown = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: { ...PARK_EMPTY, cleared: false, entry_written: false } }, ONE_BLOCK);
   ok(unwrittenUnknown.out.nextStep.includes(`block-a (${backlogFile('block-a')}, "- branch: ${UNFINISHED('block-a')}" only when \`git -C E:/repo log -1 ${UNFINISHED('block-a')}\` shows a commit this park made)`),
     'a park that confirmed neither a save nor a clear links the branch only for a commit it made');
-  ok(unwritten.out.nextStep.includes('Once that entry exists and `plan-edit.mjs args` has applied this run\'s statuses, set block-a backlogged, so the entry is the one place its work continues from.')
+  ok(unwritten.out.nextStep.includes('Once that entry exists and `plan-edit.mjs args` has applied this run\'s statuses, set block-a backlogged with ' + SET_STATUS(BUS, 'block-a', 'backlogged') + ', so the entry is the one place its work continues from.')
     && !unwritten.out.nextStep.includes('resolve their halt'), 'and names the missing entry, never a halt the run did not have, as what holds the block');
   eq(unwritten.out.backlogEntries, 0, 'an unwritten entry is not counted');
 }
@@ -1796,7 +1810,7 @@ section('a park that saved no commit writes an entry built from the accepted bas
 section('a park after a halt that may leave work staged or the tree unsafe stays blocked, with one rule for its two routes');
 // The branch's first parent holds committed work, and in stage mode staged work, so its diff omits that part, and the entry may not be the block's whole work.
 {
-  const HELD = 'These parked blocks stay blocked until you resolve their halt: block-a. Once a block\'s halt is resolved and `plan-edit.mjs args` has applied this run\'s statuses, set its status to backlogged when its branch holds all of its work and its backlog file holds an entry that links that branch, so that entry is the one place its work continues from, and never set it back to todo. For a fix block, that route also sets to stale each entry whose branch its round 1 restored and whose work the new branch\'s tree holds, deletes that branch with `git -C E:/repo branch -D <branch>`, and adds that entry\'s "- origin:" and "- amended:" values to the new entry\'s line of the same key, writing an "- amended:" line when it has none. Otherwise set that entry\'s "- status:" to stale, remove the "- pulled:" line of each entry its "Pulled:" line names, delete the branch with `git -C E:/repo branch -D <branch>` when it exists, and, once `plan-edit.mjs args` has applied this run\'s statuses, set the block back to todo.';
+  const HELD = 'These parked blocks stay blocked until you resolve their halt: block-a. Once a block\'s halt is resolved and `plan-edit.mjs args` has applied this run\'s statuses, set it backlogged with ' + ANY_STATUS('backlogged') + ' when its branch holds all of its work and its backlog file holds an entry that links that branch, so that entry is the one place its work continues from, and never set it back to todo. For a fix block, that route also sets to stale each entry whose branch its round 1 restored and whose work the new branch\'s tree holds, deletes that branch with `git -C E:/repo branch -D <branch>`, and adds that entry\'s "- origin:" and "- amended:" values to the new entry\'s line of the same key, writing an "- amended:" line when it has none. Otherwise set that entry\'s "- status:" to stale, remove the "- pulled:" line of each entry its "Pulled:" line names, delete the branch with `git -C E:/repo branch -D <branch>` when it exists, and, once `plan-edit.mjs args` has applied this run\'s statuses, set the block back to todo with ' + ANY_STATUS('todo') + '.';
   for (const [what, respond] of [
     ['staging-unconfirmed', { develop: { ...DEV_OK, unstaged_confirmed: false }, park: PARK_OK }],
     ['rejected-staged', { ...GREEN_RUN, acceptance: { ...ACC_FAIL, staged: true }, park: PARK_OK }],
@@ -1808,7 +1822,8 @@ section('a park after a halt that may leave work staged or the tree unsafe stays
     const held = await run(respond, ONE_BLOCK);
     const { out } = held;
     eq(syncOf(out), 'block-a=blocked', `${what}: the park syncs blocked, never backlogged`);
-    ok(out.nextStep.includes(HELD), `${what}: nextStep gives the one rule that picks the entry or the block`);
+    ok(out.nextStep.includes(`${HELD} The command that names each block is ${SET_STATUS(BUS, 'block-a', '<backlogged|todo>')}, with the status that rule picks.`),
+      `${what}: nextStep gives the one rule that picks the entry or the block, and the block's own command`);
     ok(!out.nextStep.includes('Each backlogged block\'s entry'), `${what}: and never sends the blocked park to the backlog triage`);
     // park-unsafe is known only from the park's own report, so its prompt makes the clear and the build decide.
     if (what === 'park-unsafe') {
@@ -1831,13 +1846,18 @@ section('a park after a halt that may leave work staged or the tree unsafe stays
   ok(orderedHeld.out.nextStep.includes(ORDERED_CLAUSE), 'an ordered held park builds its entry before the later blocks');
   const unorderedHeld = await run({ develop: { ...DEV_OK, unstaged_confirmed: false }, park: PARK_OK }, ONE_BLOCK);
   ok(!unorderedHeld.out.nextStep.includes('In this ordered run'), 'an unordered held park has no ordering clause');
+  // A pass id names no block, so the held-park list gives one command per member.
+  const passHeld = await run({ develop: { ...passDev([{ issue_id: 'i-1', status: 'FIXED' }]), unstaged_confirmed: false }, park: PARK_OK }, PASS_ARGS);
+  ok(passHeld.out.nextStep.includes(`stay blocked until you resolve their halt: fix-a-plus-1. `)
+    && passHeld.out.nextStep.includes(`The command that names each block is ${SET_STATUS('E:/plans/one.md', 'fix-a', '<backlogged|todo>')}, ${SET_STATUS('E:/plans/two.md', 'fix-b', '<backlogged|todo>')}, with the status that rule picks.`),
+    'a held pass gives one command per member');
 }
 
 section('a park whose entry no green fix block can build stays blocked and is rebuilt from todo');
 // Fix mode takes only gate green, so a red-baseline block, or a build-only block in a run with no test gate,
 // cannot continue from its park entry.
 {
-  const REBUILD = 'For each, set its park entry\'s "- status:" to stale and, once `plan-edit.mjs args` has applied this run\'s statuses, set the block back to todo, which rebuilds it under its own gate.';
+  const REBUILD = 'For each, set its park entry\'s "- status:" to stale and, once `plan-edit.mjs args` has applied this run\'s statuses, set the block back to todo with the command that names it, which rebuilds it under its own gate: ' + SET_STATUS(BUS, 'block-a', 'todo') + '.';
   const UNBUILDABLE_FIX = 'and its **Fix:** holds this text: Fix mode cannot build this entry, since the fix mode that builds a backlog entry takes only gate green,';
   const red = await run({ develop: { ...DEV_OK, test_outcome: 'failed-expected' }, quality: CLEAN, acceptance: ACC_FAIL, park: PARK_OK },
     { ...baseArgs, maxRounds: 1, plans: [onBus({ id: 'block-a', mode: 'section', gate: 'red-baseline' })] });
@@ -1853,6 +1873,8 @@ section('a park whose entry no green fix block can build stays blocked and is re
   ok(redPk.includes('Set "- decision: NEEDS_USER", since no fix block can build this entry.') && redPk.includes(UNBUILDABLE_FIX)
     && !redPk.includes('Round 1 of the block built from this file restores that work.') && !redPk.includes('Build each block the "- origin:" line names on the accepted baseline'),
     'its entry waits for the user and says to rebuild the block, never to build the entry');
+  ok(redPk.includes(`set each block the "- origin:" line names back to todo, which rebuilds it under its own gate, with ${ANY_STATUS('todo')}, where the "- origin:" line gives each block as <planPath>#<block id>.`),
+    'its **Fix:** names the set command with the placeholders the "- origin:" line fills');
 
   const noTest = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK }, { ...ONE_BLOCK, gates: { build: 'b' }, maxRounds: 1 });
   eq(syncOf(noTest.out), 'block-a=blocked', 'a build-only park in a run with no test gate syncs blocked');
@@ -1894,7 +1916,7 @@ section('a park whose entry no green fix block can build stays blocked and is re
   ok(redDeadPk.includes('Set "- decision: NEEDS_USER", since no fix block can build this entry.') && redDeadPk.includes(UNBUILDABLE_FIX)
     && !redDeadPk.includes('until the operator picks the route its work takes'), 'its park prompt gives the unbuildable entry, never the held one');
   const redDeadAcc = await run({ develop: { ...DEV_OK, test_outcome: 'failed-expected' }, quality: CLEAN, acceptance: null, park: PARK_OK }, RED_ONE);
-  ok(redDeadAcc.out.haltReason.includes('for them before you set this block back to todo.') && !redDeadAcc.out.haltReason.includes('rule for a held park'),
+  ok(redDeadAcc.out.haltReason.includes(`for them before you set this block back to todo with ${SET_STATUS(BUS, 'block-a', 'todo')}.`) && !redDeadAcc.out.haltReason.includes('rule for a held park'),
     'a dead verifier of a red-baseline block says to check the index before the rebuild');
 }
 
@@ -2139,6 +2161,10 @@ section('a branch that no longer applies blocks its fix block, with no park');
   eq(stop.out.status, 'halted (a fix block could not restore an unfinished branch, and the ordered run stopped there)', 'an ordered run stops');
   ok(stop.out.haltReason.includes('could not restore an unfinished branch in round 1: aipg-unfinished/x: error: patch failed: src/a.js:3.')
     && stop.out.haltReason.includes('the branch still holds the work'), 'and its halt reason names the error and the kept branch');
+  const RECOVERY = `and set each block its \`- origin:\` line names to skip, or to todo to rebuild it, with ${ANY_STATUS('<skip|todo>')}. Then, once \`plan-edit.mjs args\` has applied this run's statuses, set the block back to todo with ${ANY_STATUS('todo')} to build what is left.`;
+  ok(stop.out.haltReason.includes(RECOVERY) && carry.out.nextStep.includes(RECOVERY), 'the halt reason and nextStep name the set command with the placeholders');
+  ok(stop.out.haltReason.includes("Or set the entry's `- decision:` to SKIP, delete the branch to drop it, and set each block"),
+    'and the backlog entry\'s decision text stays a line edit');
   const later = await run({ develop: firstRound(fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), fixDev([{ issue_id: 'i-1', status: 'FIXED' }], FAILED)), quality: firstRound(FLAGGED, CLEAN), acceptance: FIX_PASS },
     { ...FIX_ONE, maxRounds: 2 });
   eq(later.out.status, 'done (all blocks staged)', 'a later round\'s restore_failed is ignored, since only round 1 restores');
@@ -2230,10 +2256,12 @@ section('acceptance that stages while reporting a regression halts the run');
     'the inspect instruction lives in the halt reason, not the status, and diffs against the tree before this acceptance staged');
   eq(out.plansDone.join(), 'block-a', 'the block itself still counts as done (staged)');
   ok(out.ledger[0].contradicted === true, 'and the ledger flags the self-contradiction');
-  // The plan file's statuses pick the relaunch's blocks, so a block rejected back to todo is rebuilt.
+  // The block statuses pick the relaunch's blocks, so a block rejected back to todo is rebuilt.
   ok(out.haltReason.includes('CLAUDE.md §6'), 'the halt reason points at the keep-or-reject guide');
-  ok(out.haltReason.includes("relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/r/runs/t'`: the plan file selects"),
+  ok(out.haltReason.includes("relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/r/runs/t'`: the block statuses select the todo blocks."),
     'and says to relaunch with fresh plan-edit.mjs args that reserve a launch folder');
+  ok(out.haltReason.includes(`(keep → ${SET_STATUS(BUS, 'block-a', 'done')}, reject → `) && out.haltReason.includes(`, then ${SET_STATUS(BUS, 'block-a', 'todo')}), and relaunch`)
+    && !FILE_STATUS_TEXTS.test(`${out.haltReason} ${out.nextStep}`), 'and names the set command for each route, never the plan file');
   ok(!/startAt/.test(out.haltReason), 'and never names startAt');
 }
 
@@ -2371,7 +2399,8 @@ section('only todo blocks are built: done, skip, backlogged, parked and blocked 
   eq(calls.length, 0, 'nothing was spawned');
   eq(out.status, 'nothing to run (no todo blocks)', 'status');
   ok(out.halted === false, 'and it is not a halt');
-  ok(/status back to todo/.test(out.nextStep), 'nextStep says how to re-open a block');
+  ok(String(out.nextStep ?? '').includes(`If work remains, set that block back to todo with ${ANY_STATUS('todo')} and re-run;`)
+    && !FILE_STATUS_TEXTS.test(out.nextStep), 'nextStep says how to re-open a block, with the set command');
   ok(String(out.nextStep ?? '').includes('otherwise this roadmap is finished. To relaunch, start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts.'),
     'and names the notification-turn launch path for the re-run');
 
@@ -2383,7 +2412,7 @@ section('only todo blocks are built: done, skip, backlogged, parked and blocked 
   // A backlogged block's work lands through its park entry's fix block, so no run of this plan sweeps it.
   const backlogged = await run({}, { ...ALL_DONE, sweep: 'goal-coverage', plans: BLOCKS.map((b, i) => ({ ...b, status: i ? 'done' : 'backlogged' })) });
   ok(backlogged.out.nextStep.includes('or a block was backlogged, verify coverage against the goal yourself.')
-    && backlogged.out.nextStep.includes(`The backlogged blocks ${BLOCKS[0].id} are not done: set each done once its park entry is fixed and close has landed that entry's fix block on the user's branch and that work is committed there, as the develop guide\'s "Working the backlog" step 5 says, or to skip or todo once the user skips that entry, as its step 3 says.`),
+    && backlogged.out.nextStep.includes(`The backlogged blocks ${BLOCKS[0].id} are not done: set each done once its park entry is fixed and close has landed that entry's fix block on the user's branch and that work is committed there, as the develop guide\'s "Working the backlog" step 5 says, or to skip or todo once the user skips that entry, as its step 3 says, with ${SET_STATUS(BUS, BLOCKS[0].id, '<done|skip|todo>')}.`),
     'a goal-coverage relaunch with a backlogged block says the sweep did not run and how the block becomes done');
   ok(!swept.out.nextStep.includes('The backlogged blocks'), 'an all-done relaunch names no backlogged block');
   const unswept = await run({}, { ...ALL_DONE, sweep: 'none' });
@@ -3299,6 +3328,18 @@ section('a recorded amendment is logged, summed into the ledger and named in nex
   ok(/PLAN AMENDED for: block-a, block-b/.test(one.out.nextStep), 'and nextStep names every amended block');
   ok(String(one.out.nextStep ?? '').includes('(and the pointer lines in E:/r/runs/t/DECISIONS.md) before you commit'),
     'and points at the DECISIONS pointer lines');
+  ok(String(one.out.nextStep ?? '').includes("fold each amendment you agree with into its block's plan file. Skip each amendment")
+    && !one.out.nextStep.includes('plan-edit.mjs\' load'), 'a run with no rev row folds into the plan files and names no load');
+  // A store plan takes a folded amendment only through an amended load, which refuses a file plan.
+  const OTHER = 'E:/plans/other.md';
+  const mixed = String((await run({ ...GREEN_RUN, develop: { ...DEV_OK, plan_amendments: 1 } },
+    { ...baseArgs, plans: [{ ...BLOCKS[0], rev: 3 }, { ...BLOCKS[1], planPath: OTHER }] })).out.nextStep ?? '');
+  ok(mixed.includes(`PLAN AMENDED for: block-a, block-b.`)
+    && mixed.includes(`fold each amendment you agree with into its block's plan file. Before the next \`plan-edit.mjs args\`, load each of these store plan files as an amended revision: \`node 'E:/r/tools/plan-edit.mjs' load '${BUS}' --amended\`. Skip`)
+    && !mixed.includes(`load '${OTHER}'`), 'a rev row\'s plan file gets an amended load, and a row with no rev gets none');
+  const shared = String((await run({ ...GREEN_RUN, develop: { ...DEV_OK, plan_amendments: 1 } },
+    { ...baseArgs, plans: BLOCKS.map((b) => ({ ...b, rev: 3 })) })).out.nextStep ?? '');
+  eq(shared.split(`load '${BUS}' --amended`).length - 1, 1, 'two amended rev rows of one plan file name its load once');
 
   const summed = await run({
     develop: firstRound({ ...DEV_OK, plan_amendments: 1 }, { ...DEV_OK, plan_amendments: 2 }),
@@ -4747,7 +4788,7 @@ section('in commit mode a round-1 developer that finds staged files halts before
   const reason = String(halt.out.haltReason ?? '');
   ok(reason.includes('2 file(s)') && reason.includes('`git -C E:/repo diff --cached --stat`') && /commit them/.test(reason) && /unstage them/.test(reason),
     'the halt reason names the count and the command, and says to commit or unstage them');
-  ok(reason.includes("once the index is settled, relaunch in these steps. (1) Run `plan-edit.mjs args`, which applies that status. (2) Set this block's `status:` back to `todo`."),
+  ok(reason.includes(`once the index is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block back to todo with ${SET_STATUS(BUS, 'block-a', 'todo')}.`),
     'the halt reason numbers its relaunch steps');
   eq(`${syncOf(halt.out)} ${halt.out.ledger[0]?.status}`, 'block-a=blocked BLOCKED (staged baseline)', 'statusSync marks the block blocked, and the ledger says why');
   const dev = flat(halt.prompt('develop block-a r1'));
@@ -4839,19 +4880,20 @@ section('a commit-mode pass halts commit-unverified on each failed landing check
         && s.includes('`git -C E:/repo status --porcelain` lists them')],
   ];
   // A landed commit is rejected by its revert, a commit with no verified sha is found first, and staged work is unstaged.
+  const TODO = `, set it back to todo with ${SET_STATUS(BUS, 'block-a', 'todo')} to rebuild it.`;
   const REJECT = {
-    'not committed': 'once you unstage and set its files aside, to `todo`',
-    'unverified sha': 'once you revert each commit it made with `git -C E:/repo revert <sha>`, to `todo`',
-    'wrong subject': `once you revert it with \`git -C E:/repo revert ${SHA}\`, to \`todo\``,
-    'tree changed': `once you revert it with \`git -C E:/repo revert ${SHA}\`, to \`todo\``,
-    'tree dirty': `once you revert it with \`git -C E:/repo revert ${SHA}\`, to \`todo\``,
+    'not committed': `once you unstage and set its files aside${TODO}`,
+    'unverified sha': `once you revert each commit it made with \`git -C E:/repo revert <sha>\`${TODO}`,
+    'wrong subject': `once you revert it with \`git -C E:/repo revert ${SHA}\`${TODO}`,
+    'tree changed': `once you revert it with \`git -C E:/repo revert ${SHA}\`${TODO}`,
+    'tree dirty': `once you revert it with \`git -C E:/repo revert ${SHA}\`${TODO}`,
   };
   for (const [name, over, reasonOk] of cases) {
     const r = await run({ ...C_RUN, acceptance: { ...ACC_C, ...over }, park: PARK_OK }, TWO);
     const reason = String(r.out.haltReason ?? '');
     eq(r.out.status, UNVERIFIED, `${name}: status`);
     ok(reasonOk(reason) && reason.includes('Its commit failed 1 landing check(s): (1)') && !reason.includes('(2)'), `${name}: the reason names that check alone, with its reported value`);
-    ok(reason.includes('set its `status:` to `done`') && reason.includes(REJECT[name]), `${name}: and the recovery, with the reject step its landing needs`);
+    ok(reason.includes(`set it done with ${SET_STATUS(BUS, 'block-a', 'done')} when`) && reason.includes(REJECT[name]), `${name}: and the recovery, with the reject step its landing needs`);
     ok(r.logs.some((l) => l.endsWith(`its commit failed ${name} → halting the run`)), `${name}: the log line names the check`);
     ok(!r.labels.some((l) => l.startsWith('park') || l.includes('block-b')), `${name}: nothing parks and the next block never starts`);
     eq(syncOf(r.out), 'block-a=blocked', `${name}: statusSync marks the block blocked`);
@@ -6237,4 +6279,30 @@ section('the return and each ledger row carry an outcome token and the kind that
   eq(rowsOf(budget.out), 'block-a:done:null', 'a halt on the token budget, set before the next block\'s row exists, gives no row a kind');
   eq(runOf(budget.out), 'stopped:budget', '...and the run its kind');
   eq(runOf((await run({}, { ...baseArgs, plans: BLOCKS.map((b) => ({ ...b, status: 'done' })) })).out), 'nothing-to-run:null', 'a run with no todo block returns nothing-to-run and no kind');
+}
+
+section('each text that sets a block status names the set command, one per member for a pass');
+// A store root refuses a status line edited in the plan file, and `plan-edit.mjs set` works for both kinds of plan.
+{
+  const PASS_SETS = (value) => `${SET_STATUS('E:/plans/one.md', 'fix-a', value)}, ${SET_STATUS('E:/plans/two.md', 'fix-b', value)}`;
+  const dirtyPass = String((await run({ develop: { ...DEV_OK, baseline_dirty_files: 2 } }, PASS_ARGS)).out.haltReason ?? '');
+  ok(dirtyPass.includes(`(2) Set this block back to todo with ${PASS_SETS('todo')}. (3) Run`), 'a pass\'s relaunch steps name one command per member');
+  const passAcc = { ...FIX_PASS, fix_checks: [{ issue_id: 'i-1', actually_fixed: true }, { issue_id: 'i-2', actually_fixed: true }, { issue_id: 'i-3', actually_fixed: true }], committed: true, commit_sha: SHA, commit_subject: 'rewritten by a hook', tree_matches: true, tree_clean: true };
+  const passHalt = String((await run({ develop: { ...DEV_C, results: [{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'FIXED' }, { issue_id: 'i-3', status: 'FIXED' }] }, quality: CLEAN, acceptance: passAcc },
+    { ...COMMIT_ONE, plans: [{ ...PASS, title: 'pass of fix-a, fix-b' }] })).out.haltReason ?? '');
+  ok(passHalt.includes(`set it done with ${PASS_SETS('done')} when`) && passHalt.includes(`set it back to todo with ${PASS_SETS('todo')} to rebuild it.`),
+    'a commit-mode pass halt names the done and todo commands of each member');
+  const backlogged = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK }, { ...ONE_BLOCK, maxRounds: 1 });
+  eq(syncOf(backlogged.out), 'block-a=backlogged', 'a park with a confirmed entry syncs backlogged');
+  ok(backlogged.out.nextStep.includes(`set the backlogged block done with the command that names it, as that section's step 5 says: ${SET_STATUS(BUS, 'block-a', 'done')}.`),
+    'and nextStep names its done command');
+  const quoted = String((await run({ develop: { ...DEV_OK, baseline_dirty_files: 2 } }, { ...baseArgs, plans: [{ ...BLOCKS[0], planPath: "E:/plans/o'neil.md" }] })).out.haltReason ?? '');
+  ok(quoted.includes("`node 'E:/r/tools/plan-edit.mjs' set 'E:/plans/o'\\''neil.md' 'block-a' status=todo`"), 'a plan path with a quote stays one shell word');
+}
+
+section('no return of this file tells the operator the plan file holds or selects the statuses');
+{
+  const stale = RETURNS.filter((out) => FILE_STATUS_TEXTS.test(JSON.stringify(out ?? {})));
+  eq(stale.length, 0, `every return names the block statuses${stale.length ? `: ${FILE_STATUS_TEXTS.exec(JSON.stringify(stale[0]))[0]}` : ''}`);
+  ok(RETURNS.length > 100, 'and the check read the returns of the scenarios above');
 }

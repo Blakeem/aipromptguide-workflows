@@ -646,7 +646,7 @@ const PARK_INPUT = {
   parkWhat: (p, { escalated, userOnly, kind, haltText, closingRecorded, lastReviewPath }) =>
     `PARK-WHAT ${p.id} ${escalated} ${userOnly} ${kind} ${haltText} ${closingRecorded.join(' ')} ${lastReviewPath}`,
   parkBuildable: (p) => p.gate !== 'red-baseline', unbuildableWhy: (p) => `UNBUILDABLE ${p.gate}`, originOf: (p) => `ORIGIN ${p.id}`,
-  unreportedPulled: (known) => `UNREPORTED ${known.join(' ')}`,
+  unreportedPulled: (known) => `UNREPORTED ${known.join(' ')}`, anyStatusCommand: (value) => `STATUS-COMMAND ${value}`,
 };
 // A feature block, a pass of a red-baseline block, a fix block that continues parked work and one that does not.
 const PARK_BLOCKS = [

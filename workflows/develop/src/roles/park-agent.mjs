@@ -23,7 +23,7 @@ export const parkSchema = (mode) => ({
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.
-export const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
+export const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled, anyStatusCommand }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
   const branch = unfinishedBranch(p.id);
   const index = parkIndexFile(p.id);
   const message = parkMessageFile(p.id);
@@ -139,7 +139,7 @@ ${entryFill(parkFile, {
     what: `<${parkWhat(p, { escalated, userOnly, kind: haltKind, haltText, closingRecorded, lastReviewPath })}>`,
     fixText: buildable
       ? 'Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.'
-      : `Fix mode cannot build this entry, since ${unbuildableWhy(p)}. Set this entry's "- status:" to stale and set each block the "- origin:" line names back to todo, which rebuilds it under its own gate.`,
+      : `Fix mode cannot build this entry, since ${unbuildableWhy(p)}. Set this entry's "- status:" to stale and set each block the "- origin:" line names back to todo, which rebuilds it under its own gate, with ${anyStatusCommand('todo')}, where the "- origin:" line gives each block as <planPath>#<block id>.`,
   }, '   ')}
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when ${branch} holds an earlier park's work, pass --file-ref the path ${p.blocks ? p.blocks[0].planPath : p.planPath}, and pass --size

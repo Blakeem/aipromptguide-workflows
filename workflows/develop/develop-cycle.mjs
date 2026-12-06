@@ -752,7 +752,7 @@ const parkSchema = (mode) => ({
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.
-const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
+const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled, anyStatusCommand }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
   const branch = unfinishedBranch(p.id);
   const index = parkIndexFile(p.id);
   const message = parkMessageFile(p.id);
@@ -868,7 +868,7 @@ ${entryFill(parkFile, {
     what: `<${parkWhat(p, { escalated, userOnly, kind: haltKind, haltText, closingRecorded, lastReviewPath })}>`,
     fixText: buildable
       ? 'Close the gaps the **What:** lists on top of the work the branch holds, so each block the "- origin:" line names meets its criteria. Round 1 of the block built from this file restores that work.'
-      : `Fix mode cannot build this entry, since ${unbuildableWhy(p)}. Set this entry's "- status:" to stale and set each block the "- origin:" line names back to todo, which rebuilds it under its own gate.`,
+      : `Fix mode cannot build this entry, since ${unbuildableWhy(p)}. Set this entry's "- status:" to stale and set each block the "- origin:" line names back to todo, which rebuilds it under its own gate, with ${anyStatusCommand('todo')}, where the "- origin:" line gives each block as <planPath>#<block id>.`,
   }, '   ')}
    When step 1 made no commit, this park saved no work to restore, so pass no --branch, even
    when ${branch} holds an earlier park's work, pass --file-ref the path ${p.blocks ? p.blocks[0].planPath : p.planPath}, and pass --size
@@ -1885,6 +1885,17 @@ if (MIXED_REVS.length) {
 }
 const FILE_REVS = new Map([...ROWS_BY_FILE].map(([key, rows]) => [key, rows[0].rev]));
 const revFlag = (rev) => (rev == null ? '' : ` --rev ${rev}`);
+
+// A store root refuses a status line edited in the plan file, and `set` writes the status in either mode.
+const statusCommand = (planPath, id, value) => `\`${operatorCall('plan-edit.mjs')} set ${shq(planPath)} ${shq(id)} status=${value}\``;
+// A text that names no block takes this form, which the operator fills in.
+const anyStatusCommand = (value) => statusCommand('<planPath>', '<block id>', value);
+// A ledger row carries no plan path, and a pass id names no block, so a pass gets one command per member.
+const PLAN_ROWS = new Map(ALL_PLANS.map((p) => [p.id, p]));
+const statusCommands = (row, value) => {
+  const plan = PLAN_ROWS.get(row.id);
+  return (plan.blocks ?? [plan]).map((b) => statusCommand(b.planPath, b.id, value)).join(', ');
+};
 
 // A parser decides where the block ends: plan bodies use `##` headers, so an agent reading the file by eye
 // can stop at the first `## Feature` and build a truncated spec.
@@ -3119,7 +3130,7 @@ const parkPrompt = (p, site) => parkPromptOf({
   pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK,
   ENV: env(`park-${slug(p.id)}-`), GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine,
   BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf,
-  unreportedPulled,
+  unreportedPulled, anyStatusCommand,
 }, p, site);
 
 // Commit mode stages nothing, so the spot check reads each commit this launch made, which only the engine can list.
@@ -3179,11 +3190,12 @@ if (!pending.length) {
   // run that sweeps, so an all-done relaunch is the last place to say the sweep may never have run.
   // A backlogged block's work lands through its park entry's own fix block, so no run of this plan sweeps it.
   const nonSkipPlans = ALL_PLANS.filter((p) => p.status !== 'skip');
-  const backloggedIds = nonSkipPlans.filter((p) => p.status === 'backlogged').map((p) => p.id);
+  const backloggedRows = nonSkipPlans.filter((p) => p.status === 'backlogged');
+  const backloggedIds = backloggedRows.map((p) => p.id);
   const sweepNeverRan = SWEEP_MODE === 'goal-coverage' && isFullRun
     && nonSkipPlans.every((p) => p.status === 'done' || p.status === 'backlogged');
   const backloggedNote = backloggedIds.length
-    ? ` The backlogged blocks ${backloggedIds.join(', ')} are not done: set each done once its park entry is fixed and close has landed that entry's fix block on the user's branch and that work is committed there, as the develop guide's "Working the backlog" step 5 says, or to skip or todo once the user skips that entry, as its step 3 says.`
+    ? ` The backlogged blocks ${backloggedIds.join(', ')} are not done: set each done once its park entry is fixed and close has landed that entry's fix block on the user's branch and that work is committed there, as the develop guide's "Working the backlog" step 5 says, or to skip or todo once the user skips that entry, as its step 3 says, with ${backloggedRows.map((p) => statusCommands(p, '<done|skip|todo>')).join(', ')}.`
     : '';
   const sweepNote = sweepNeverRan
     ? ` args.sweep is goal-coverage, but the sweep runs only at the end of a run that builds a block, so it did not run here. If the last run that built blocks halted before its sweep, or a block was backlogged, verify coverage against the goal yourself.${backloggedNote}`
@@ -3208,7 +3220,7 @@ if (!pending.length) {
     backlogEntries: 0,
     backlogFiles: [],
     reviewTrail,
-    nextStep: `No block in args.plans has status:"todo"${runOnly ? ` within runOnly [${runOnly.join(', ')}]` : ''}. Nothing was built and nothing was changed. If work remains, set that block's status back to todo in its plan file and re-run; otherwise this roadmap is finished. To relaunch, ${LAUNCH}. When a run worktree still holds work, land it with \`wt.mjs close\` once the develop guide says the run lands, and report to the user.${sweepNote}`,
+    nextStep: `No block in args.plans has status:"todo"${runOnly ? ` within runOnly [${runOnly.join(', ')}]` : ''}. Nothing was built and nothing was changed. If work remains, set that block back to todo with ${anyStatusCommand('todo')} and re-run; otherwise this roadmap is finished. To relaunch, ${LAUNCH}. When a run worktree still holds work, land it with \`wt.mjs close\` once the develop guide says the run lands, and report to the user.${sweepNote}`,
   };
 }
 
@@ -3217,7 +3229,7 @@ logLine(`develop: roles ${formatRoles(ROLE_KEYS, M, EF, '(developer)')}`);
 
 const ledger = [];               // in-memory, returned to the orchestrator (NOT a written file)
 // Also logged per block as one or more STATUS_LOG lines: run logs survive a failed or stopped run, and
-// `plan-edit.mjs args` folds them into the plan file.
+// `plan-edit.mjs args` folds them into the block statuses.
 const statusSync = [];
 let backlogEntries = 0;
 let backlogUnknown = false;          // a writer's report was unusable, so a file it never named may hold entries
@@ -3246,17 +3258,17 @@ const deadAgentRecovery = (p) => (parkBuildable(p)
     ? `work that entry first, as the develop guide's "Working the backlog" says, then relaunch with ${FRESH_ARGS} to build the blocks still todo, since they depend on this block.`
     : `work that entry as the develop guide's "Working the backlog" says, and relaunch with ${FRESH_ARGS} to build the blocks still todo, in either order.`}`
   : 'Its work, if any, is parked on a branch that the park\'s backlog entry links, and the block stays blocked.');
-// A hand flip of a plan-file status made before this fold is overwritten by the run's own status edit (develop guide §2 step 5).
+// A status set by hand before this fold is overwritten by the run's own status edit (develop guide §2 step 5).
 const RUN_FOLDED = "`plan-edit.mjs args` has applied this run's statuses";
 // The clear destroys the dirt, so it waits for a confirmed non-empty patch. The steps before the clear name
 // their output, so a skipped one shows before the clear.
 const SET_ASIDE_STEPS = `SET IT ASIDE without touching ${COMMIT ? 'HEAD, which holds every accepted block as a commit' : 'the staged index, which holds every accepted block'}, in these steps. (1) Note what \`git -C ${REPO} diff --cached --stat\` prints, then remove the untracked build output and caches, since they regenerate. When \`git -C ${REPO} status --porcelain\` then lists no \`??\` file and \`git -C ${REPO} diff\` is empty, the tree is settled and no later step applies. Output: the noted \`--stat\` text. (2) Mark each remaining \`??\` untracked file with \`git -C ${REPO} add -N -- <file>\`, so the patch carries the new files too. Output: \`git -C ${REPO} status --porcelain\` lists no \`??\` line. (3) Create the state dir if needed (\`mkdir -p ${STATE_DIR}\`) and save \`git -C ${REPO} diff --binary > ${STATE_DIR}/set-aside-<n>.patch\` with an n no file there uses. SAVE BEFORE YOU CLEAR: when that patch does not exist or is empty, stop and clear nothing. Output: the patch path, holding a non-empty patch. (4) Restore the modified tracked files with \`git -C ${REPO} checkout -- <files>\`, and drop each intent-to-add file with \`git -C ${REPO} rm -f -q -- <file>\`. (5) Confirm \`git -C ${REPO} status --porcelain\` lists no \`??\` file, \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} diff --cached --stat\` prints what step 1 noted. Output: those three results. (6) When the dirt was a tracked file the provision command rewrote, such as a lockfile, also fix the command and save it again with \`project-settings.mjs set --provision\`. (7) When the dirt was an earlier interrupted develop run's unfinished block, finish the develop guide's section 7 "Run killed mid-block" steps before you relaunch. Restore the patch later with a plain \`git -C ${REPO} apply <patch>\`, never \`--3way\`, which stages what it restores. An unpathed \`git reset\`, \`git rm\` or \`git stash\` touches the index, which holds the accepted baseline.`;
 // These halts record their block blocked, and a status flip made before the first fold is overwritten.
-const RELAUNCH_STEPS = (settled) => `This run recorded the block as \`blocked\`, so once ${settled} is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block's \`status:\` back to \`todo\`. (3) Run \`plan-edit.mjs args\` again with \`--reserve '${STATE_DIR}'\`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args.`;
+const RELAUNCH_STEPS = (p, settled) => `This run recorded the block as \`blocked\`, so once ${settled} is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block back to todo with ${statusCommands(p, 'todo')}. (3) Run \`plan-edit.mjs args\` again with \`--reserve '${STATE_DIR}'\`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args.`;
 // A branch that no longer applies holds work only the user can rebuild on the new baseline or drop. The work
 // stays on the branch, since putting it in the baseline would skip both reviews. A skipped entry's origin
 // blocks stay backlogged until their status is set by hand, since that entry never syncs fixed.
-const RESTORE_RECOVERY = 'The user decides how that work continues. Either rebuild the branch on the accepted baseline, by rebasing or re-committing it so that `git diff <branch>^1 <branch>` applies there, keeping the work on the branch and never in the tree, the index or the baseline. Or set the entry\'s `- decision:` to SKIP, delete the branch to drop it, and set each block its `- origin:` line names to `skip`, or to `todo` to rebuild it. Then, once ' + RUN_FOLDED + ', set the block\'s `status:` back to `todo` to build what is left.';
+const RESTORE_RECOVERY = 'The user decides how that work continues. Either rebuild the branch on the accepted baseline, by rebasing or re-committing it so that `git diff <branch>^1 <branch>` applies there, keeping the work on the branch and never in the tree, the index or the baseline. Or set the entry\'s `- decision:` to SKIP, delete the branch to drop it, and set each block its `- origin:` line names to skip, or to todo to rebuild it, with ' + anyStatusCommand('<skip|todo>') + '. Then, once ' + RUN_FOLDED + ', set the block back to todo with ' + anyStatusCommand('todo') + ' to build what is left.';
 
 // Commit mode's HEAD before the current block, so a recovery can tell an unlanded commit from a landed one.
 function priorHeadText() {
@@ -3281,7 +3293,7 @@ function stagedSinceView(tree = indexTree) {
  * `git add`, and in commit mode the commit and its hooks, before it returns, so it can die after either.
  */
 function deadAcceptanceCheck(p) {
-  const beforeRoute = parkBuildable(p) ? 'before you pick the route the held-park rule gives this block' : 'before you set this block back to todo';
+  const beforeRoute = parkBuildable(p) ? 'before you pick the route the held-park rule gives this block' : `before you set this block back to todo with ${statusCommands(p, 'todo')}`;
   // The branch's first parent is the staged index in stage mode and HEAD in commit mode (park step 1b).
   if (!COMMIT) return `It may have staged the block's files before it died: check \`${stagedSinceView()} --stat\` for them ${beforeRoute}. Any such work is in the branch's first parent, the staged index, so it is outside the park's branch diff, and that branch then does not hold all of the block's work.`;
   return `It may have staged or committed the block before it died. Run \`git -C ${REPO} log -1 --stat\` ${beforeRoute}. HEAD before this block was ${priorHeadText()}, so a newer commit is this block's, and no landing check ran on it: revert it with \`git -C ${REPO} revert <sha>\`. Work that commit holds is in the branch's first parent, HEAD, so it is outside the park's branch diff, and that branch then does not hold all of the block's work. Then \`git -C ${REPO} diff --cached --stat\` lists any files it staged: unstage them with \`git -C ${REPO} restore --staged -- <files>\` and set them aside. Work it only staged is inside the branch's diff.`;
@@ -3322,7 +3334,7 @@ function inspectStatus(p, round, landing) {
   const pulledNote = PROACTIVE
     ? ` When you set it \`done\`, also run \`plan-edit.mjs args --backlog ${BACKLOG_DIR} --fold-only\`, which writes this run's statuses into the backlog files and prints nothing, and only then set each pulled entry ${pulledFile(p.id)} lists that ${acceptanceFile(p.id, round)} confirmed closed to \`fixed\` or \`stale\`.`
     : '';
-  return `This run recorded the block as \`blocked\`. Once ${RUN_FOLDED}, set its \`status:\` to \`done\` when the accepted baseline holds its reviewed work as you want it, or, once you ${landedRecovery(landing, REPO, stagedSinceView(null)).reject}, to \`todo\` to rebuild it.${issueNote}${pulledNote} Then relaunch with ${FRESH_ARGS}.`;
+  return `This run recorded the block as \`blocked\`. Once ${RUN_FOLDED}, set it done with ${statusCommands(p, 'done')} when the accepted baseline holds its reviewed work as you want it, or, once you ${landedRecovery(landing, REPO, stagedSinceView(null)).reject}, set it back to todo with ${statusCommands(p, 'todo')} to rebuild it.${issueNote}${pulledNote} Then relaunch with ${FRESH_ARGS}.`;
 }
 
 /**
@@ -3477,7 +3489,7 @@ for (const p of pending) {
       rec.status = 'BLOCKED (relayed request)';
       rec.outcome = 'blocked';
       haltKind = 'relayed-request';
-      haltReason = `Developer for block ${p.id} held a user request that the harness relayed ahead of its task (${roundName(round)}). ${RELAY_CAUSE}, so no agent of this launch can be trusted. Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. The developer may have changed ${REPO} before it returned, and this run did not review or park that work. Inspect \`git -C ${REPO} status --porcelain\`, since the relaunch halts on a dirty baseline otherwise. When it lists any change, ${SET_ASIDE_STEPS} ${RELAUNCH_STEPS('the tree')}`;
+      haltReason = `Developer for block ${p.id} held a user request that the harness relayed ahead of its task (${roundName(round)}). ${RELAY_CAUSE}, so no agent of this launch can be trusted. Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. The developer may have changed ${REPO} before it returned, and this run did not review or park that work. Inspect \`git -C ${REPO} status --porcelain\`, since the relaunch halts on a dirty baseline otherwise. When it lists any change, ${SET_ASIDE_STEPS} ${RELAUNCH_STEPS(p, 'the tree')}`;
       logLine(`  ✋ ${p.id} r${round}: the developer's context held a relayed user request, so the run was launched inside a user turn → halting before any review agent (relaunch from a notification turn)`);
       break;
     }
@@ -3496,7 +3508,7 @@ for (const p of pending) {
         rec.status = 'BLOCKED (dirty baseline)';
         rec.outcome = 'blocked';
         haltKind = 'dirty-baseline';
-        haltReason = `Block ${p.id} was not started: ${dirty} file(s) in ${REPO} already held UNSTAGED or untracked work. The unstaged tree IS the reviewers' scope, so this run would review and judge that work as its own. Inspect it (git -C ${REPO} status --porcelain). ${REPO} is the run worktree, and the user's own edits stay in the user's checkout, so this dirt is never the user's work. Never \`git add -A\` it or commit it, since wt close would land it on the user's branch with no reviewer having read it. ${SET_ASIDE_STEPS} Nothing was built. ${RELAUNCH_STEPS('the tree')}`;
+        haltReason = `Block ${p.id} was not started: ${dirty} file(s) in ${REPO} already held UNSTAGED or untracked work. The unstaged tree IS the reviewers' scope, so this run would review and judge that work as its own. Inspect it (git -C ${REPO} status --porcelain). ${REPO} is the run worktree, and the user's own edits stay in the user's checkout, so this dirt is never the user's work. Never \`git add -A\` it or commit it, since wt close would land it on the user's branch with no reviewer having read it. ${SET_ASIDE_STEPS} Nothing was built. ${RELAUNCH_STEPS(p, 'the tree')}`;
         logLine(`  ✋ ${p.id}: ${dirty} pre-existing unstaged/untracked file(s) in ${REPO} → halting before any review agent (run-worktree dirt is never the user's work, so never ${COMMIT ? 'commit' : 'git add -A'} it; set it aside as a git diff --binary patch, never git stash, which takes the index too — steps in the halt reason)`);
         break;
       }
@@ -3511,7 +3523,7 @@ for (const p of pending) {
           rec.status = 'BLOCKED (staged baseline)';
           rec.outcome = 'blocked';
           haltKind = 'staged-baseline';
-          haltReason = `Block ${p.id} was not started: ${stagedCount} file(s) in ${REPO} were already STAGED. This run commits each accepted block, so the next commit would carry staged work that no reviewer passed. Inspect them (\`git -C ${REPO} diff --cached --stat\`), then commit them when they are your own reviewed work, or unstage them with \`git -C ${REPO} restore --staged -- <files>\`. Nothing was built. ${RELAUNCH_STEPS('the index')}`;
+          haltReason = `Block ${p.id} was not started: ${stagedCount} file(s) in ${REPO} were already STAGED. This run commits each accepted block, so the next commit would carry staged work that no reviewer passed. Inspect them (\`git -C ${REPO} diff --cached --stat\`), then commit them when they are your own reviewed work, or unstage them with \`git -C ${REPO} restore --staged -- <files>\`. Nothing was built. ${RELAUNCH_STEPS(p, 'the index')}`;
           logLine(`  ✋ ${p.id}: ${stagedCount} file(s) already staged in ${REPO} → halting before any review agent (commit or unstage them — git -C ${REPO} diff --cached --stat)`);
           break;
         }
@@ -3670,7 +3682,7 @@ for (const p of pending) {
         if (ORDERED) {
           halted = true;
           haltKind = 'no-changes';
-          haltReason = `Fix block ${p.id} produced no changes in round 1: every entry it reported was SKIPPED (or it reported none), so nothing was fixed and nothing was staged. This is an ORDERED run, so the blocks after it were not attempted. Read the block itself — an entry only gets fixed while its \`- decision:\` line says ACTIONABLE, its \`- status:\` is not fixed or stale and it carries no \`- pulled:\` line and no line that starts with \`**Parked with:**\` — then flip it back to todo once ${RUN_FOLDED}, and relaunch. The tree is clean.`;
+          haltReason = `Fix block ${p.id} produced no changes in round 1: every entry it reported was SKIPPED (or it reported none), so nothing was fixed and nothing was staged. This is an ORDERED run, so the blocks after it were not attempted. Read the block itself — an entry only gets fixed while its \`- decision:\` line says ACTIONABLE, its \`- status:\` is not fixed or stale and it carries no \`- pulled:\` line and no line that starts with \`**Parked with:**\` — then, once ${RUN_FOLDED}, set it back to todo with ${statusCommands(p, 'todo')}, and relaunch. The tree is clean.`;
         }
         break;
       }
@@ -3876,7 +3888,7 @@ for (const p of pending) {
           const { landed, view, reject } = landedRecovery(landing, REPO, stagedSinceView(acceptedTree));
           halted = true;
           haltKind = 'acceptance-regression';
-          haltReason = `Block ${p.id} was ${landed} by acceptance while the SAME verdict reported regression=true — a self-contradictory return (${acceptanceCite(acc, p.id, round)}). Its work is now the baseline every later block would be judged against, so the run stops here. Inspect \`${view}\`, then keep or reject the work as workflows/develop/CLAUDE.md §6 describes for acceptance-regression. Edit the block's plan-file status only after ${RUN_FOLDED} (keep → done, reject → ${reject}, then todo), and relaunch with ${FRESH_ARGS}: the plan file selects the todo blocks.${landingText(failedChecks)}`;
+          haltReason = `Block ${p.id} was ${landed} by acceptance while the SAME verdict reported regression=true — a self-contradictory return (${acceptanceCite(acc, p.id, round)}). Its work is now the baseline every later block would be judged against, so the run stops here. Inspect \`${view}\`, then keep or reject the work as workflows/develop/CLAUDE.md §6 describes for acceptance-regression. Set the block's status only after ${RUN_FOLDED} (keep → ${statusCommands(p, 'done')}, reject → ${reject}, then ${statusCommands(p, 'todo')}), and relaunch with ${FRESH_ARGS}: the block statuses select the todo blocks.${landingText(failedChecks)}`;
           logLine(`  ✋ ${p.id}: ${landing?.claimed ? 'committed' : 'staged'} while self-reporting a REGRESSION → halting the run (inspect ${view})`);
         } else if (failedChecks.length) {
           halted = true;
@@ -4153,6 +4165,10 @@ const contestedTotal = ledger.reduce((s, r) => s + (r.contested || 0), 0);
 // Blocks whose developer overrode a plan clause under MATRIX 6a. Named here because AMENDED-<id>.md is
 // reachable by acceptance and the sweep alone — without this the user would have to already know the file exists.
 const amendedIds = ledger.filter((r) => r.planAmendments > 0).map((r) => r.id);
+// A store plan takes a folded amendment only through an amended load, which serves no file plan. Keyed by pathKey,
+// as one file's rows may spell it two ways.
+const amendedStoreFiles = [...new Map(amendedIds.map((id) => PLAN_ROWS.get(id)).filter((p) => p.rev !== null)
+  .map((p) => [pathKey(p.planPath), p.planPath])).values()];
 // A passed block's nit-only review is the one record of the nits it leaves open, since no backlog entry holds them.
 const nitReviewPlans = ledger.filter((r) => r.nitReviews.length > 0);
 // Each block's declined findings, the user's audit of every judgment call. The engine cannot see which files exist.
@@ -4211,7 +4227,7 @@ const unlinkedPullingPlans = unlinkedParkPlans.filter((r) => r.branch && (r.pull
 const unlinkedBuildablePlans = unlinkedParkPlans.filter((r) => r.heldPark !== true && parkBuildable(r));
 const backloggedPlans = parkedPlans.filter((r) => r.backlogged === true);
 // One rule for the two routes a held park leaves, so its entry and its block never both continue the same work.
-const HELD_PARK_RULE = `Once a block's halt is resolved and ${RUN_FOLDED}, set its status to backlogged when its branch holds all of its work and its backlog file holds an entry that links that branch, so that entry is the one place its work continues from, and never set it back to todo${ORDERED ? '. In this ordered run, work that entry before you relaunch the blocks after it, since they depend on it' : ''}. For a fix block, that route also sets to stale each entry whose branch its round 1 restored and whose work the new branch's tree holds, deletes that branch with \`git -C ${REPO} branch -D <branch>\`, and adds that entry's "- origin:" and "- amended:" values to the new entry's line of the same key, writing an "- amended:" line when it has none. Otherwise set that entry's "- status:" to stale, remove the "- pulled:" line of each entry its "Pulled:" line names, delete the branch with \`git -C ${REPO} branch -D <branch>\` when it exists, and, once ${RUN_FOLDED}, set the block back to todo.`;
+const HELD_PARK_RULE = `Once a block's halt is resolved and ${RUN_FOLDED}, set it backlogged with ${anyStatusCommand('backlogged')} when its branch holds all of its work and its backlog file holds an entry that links that branch, so that entry is the one place its work continues from, and never set it back to todo${ORDERED ? '. In this ordered run, work that entry before you relaunch the blocks after it, since they depend on it' : ''}. For a fix block, that route also sets to stale each entry whose branch its round 1 restored and whose work the new branch's tree holds, deletes that branch with \`git -C ${REPO} branch -D <branch>\`, and adds that entry's "- origin:" and "- amended:" values to the new entry's line of the same key, writing an "- amended:" line when it has none. Otherwise set that entry's "- status:" to stale, remove the "- pulled:" line of each entry its "Pulled:" line names, delete the branch with \`git -C ${REPO} branch -D <branch>\` when it exists, and, once ${RUN_FOLDED}, set the block back to todo with ${anyStatusCommand('todo')}.`;
 const RESEARCH_FIRST = 'research each question in it first (develop guide §6), then put the rest to the user with a recommendation each';
 const HALT_STATUS = {
   'needs-user':      'BLOCKED (needs user input)',
@@ -4332,27 +4348,27 @@ return {
       ? `Park did NOT confirm a save or a clear for: ${unclearedParkPlans.map((r) => `${r.id} (${unfinishedBranch(r.id)})`).join(', ')}. Their work may still be in the working tree or on that branch: inspect both before discarding anything. `
       : ''}${unlinkedParkPlans.length
       ? `Park did NOT confirm writing its backlog entry for: ${unlinkedParkPlans.map((r) => `${r.id} (${backlogFile(r.id)}, ${handBranchLine(r)})`).join(', ')}, so each stays blocked. When that file holds no "- category: unfinished" entry for this park, add one in the shape the develop guide's "Working the backlog" gives, with the "- branch:" line its block's note in this list gives. ${unlinkedSupersedingPlans.map((r) => `The park of ${r.id} superseded ${r.superseded.join(', ')} and deleted their branches, so end its entry's **What:** with the line "Supersedes: ${r.superseded.join(', ')}, whose branches this entry's branch now holds." and append each "- origin:" value of those entries to its "- origin:" line, and each "- amended:" value to its "- amended:" line, writing that line when it has none. `).join('')}${unlinkedPullingPlans.map((r) => `When the pulled list of ${r.id} is not empty, end its entry's **What:** with the line \`${pulledLine('<the pulled list>')}\` Its pulled list is ${r.pulledOnBranch.length ? r.pulledOnBranch.join(', ') : 'empty'}${r.superseded?.length ? `, plus each id that the "Pulled:" line of ${r.superseded.join(', ')} names, since its branch now holds that work too` : ''}. `).join('')}${unlinkedBuildablePlans.length
-        ? `Once that entry exists and ${RUN_FOLDED}, set ${unlinkedBuildablePlans.map((r) => r.id).join(', ')} backlogged, so the entry is the one place its work continues from. `
+        ? `Once that entry exists and ${RUN_FOLDED}, set ${unlinkedBuildablePlans.map((r) => r.id).join(', ')} backlogged with ${unlinkedBuildablePlans.map((r) => statusCommands(r, 'backlogged')).join(', ')}, so the entry is the one place its work continues from. `
         : ''}`
       : ''}${heldParkPlans.length
-      ? `These parked blocks stay blocked until you resolve their halt: ${heldParkPlans.map((r) => r.id).join(', ')}. ${HELD_PARK_RULE} `
+      ? `These parked blocks stay blocked until you resolve their halt: ${heldParkPlans.map((r) => r.id).join(', ')}. ${HELD_PARK_RULE} The command that names each block is ${heldParkPlans.map((r) => statusCommands(r, '<backlogged|todo>')).join(', ')}, with the status that rule picks. `
       : ''}${unbuildableParkPlans.length
-      ? `These parked blocks stay blocked, since the fix mode that builds a backlog entry takes only gate green: ${unbuildableParkPlans.map((r) => `${r.id} (${r.gate === 'red-baseline' ? 'its red-baseline tests fail by design' : 'gate build-only, and this run has no test gate'}${r.heldPark === true ? ', and its halt holds the park, so resolve that halt first' : ''})`).join(', ')}. For each, set its park entry's "- status:" to stale and, once ${RUN_FOLDED}, set the block back to todo, which rebuilds it under its own gate. Its branch keeps the earlier work until you delete it with \`git -C ${REPO} branch -D <branch>\`. `
+      ? `These parked blocks stay blocked, since the fix mode that builds a backlog entry takes only gate green: ${unbuildableParkPlans.map((r) => `${r.id} (${r.gate === 'red-baseline' ? 'its red-baseline tests fail by design' : 'gate build-only, and this run has no test gate'}${r.heldPark === true ? ', and its halt holds the park, so resolve that halt first' : ''})`).join(', ')}. For each, set its park entry's "- status:" to stale and, once ${RUN_FOLDED}, set the block back to todo with the command that names it, which rebuilds it under its own gate: ${unbuildableParkPlans.map((r) => statusCommands(r, 'todo')).join(', ')}. Its branch keeps the earlier work until you delete it with \`git -C ${REPO} branch -D <branch>\`. `
       : ''}${unreportedSupersededPlans.map((r) => `The park of ${r.id} deleted the branches of ${r.unreportedSuperseded.join(', ')}, entries its developer never reported, so no status edit reached them: set each one's "- status:" to stale, since ${r.branch} holds their work. `).join('')}${backloggedPlans.length
-      ? `Each backlogged block's entry in its backlog file says why it parked and links its branch when it has one: triage and build it like any other entry, as the develop guide's "Working the backlog" says${ORDERED ? ', before you relaunch the blocks after it, since they depend on it' : ''}. Once that entry is fixed and close has landed its fix block on the user's branch and that work is committed there, set the backlogged block done, as that section's step 5 says. `
+      ? `Each backlogged block's entry in its backlog file says why it parked and links its branch when it has one: triage and build it like any other entry, as the develop guide's "Working the backlog" says${ORDERED ? ', before you relaunch the blocks after it, since they depend on it' : ''}. Once that entry is fixed and close has landed its fix block on the user's branch and that work is committed there, set the backlogged block done with the command that names it, as that section's step 5 says: ${backloggedPlans.map((r) => statusCommands(r, 'done')).join(', ')}. `
       : ''}`
     : ''}${keptBranches.length
     ? (COMMIT
       ? `Acceptance landed these blocks but could not delete the unfinished branch whose work they now hold: ${keptBranches.map((k) => `${k.branch} (${k.id})`).join(', ')}. Delete each with \`git -C ${REPO} branch -D <branch>\`. `
       : `These staged blocks hold the work of unfinished branches that stay until the user commits that work, so a landing the user rejects can be rebuilt from them: ${keptBranches.map((k) => `${k.branch} (${k.id})`).join(', ')}. Once the user commits the staged work, delete each with \`git branch -D <branch>\` in any checkout of the repo. `)
     : ''}${noChangePlans.length
-    ? `${noChangePlans.length} block(s) closed NO issue and are NOT done: ${noChangePlans.map((r) => r.id).join(', ')}. statusSync marks each blocked: read its entries' \`- decision:\`, \`- pulled:\` and \`**Parked with:**\` lines (only an ACTIONABLE entry with neither of the last two gets fixed), then flip it back to todo once ${RUN_FOLDED}. `
+    ? `${noChangePlans.length} block(s) closed NO issue and are NOT done: ${noChangePlans.map((r) => r.id).join(', ')}. statusSync marks each blocked: read its entries' \`- decision:\`, \`- pulled:\` and \`**Parked with:**\` lines (only an ACTIONABLE entry with neither of the last two gets fixed), then, once ${RUN_FOLDED}, set it back to todo with the command that names it: ${noChangePlans.map((r) => statusCommands(r, 'todo')).join(', ')}. `
     : ''}${restoreFailedPlans.length
     ? `${restoreFailedPlans.length} fix block(s) could not restore an unfinished branch and are NOT done: ${restoreFailedPlans.map((r) => `${r.id} (${r.restoreError})`).join('; ')}. Each developer reversed every restore, so the tree is clean, and each branch still holds its work. ${RESTORE_RECOVERY} `
     : ''}${haltedPlans.length
     ? `${haltedPlans.length} block(s) halted and are NOT done: ${haltedPlans.map((r) => r.id).join(', ')} - the halt reason above says what each needs. `
     : ''}${amendedIds.length
-    ? `PLAN AMENDED for: ${amendedIds.join(', ')}. The developer overrode a plan clause it verified prescribes a real defect — read ${STATE_DIR}/AMENDED-<id>.md (and the pointer lines in ${DECISIONS})${COMMIT ? '' : ' before you commit'}, and fold anything you agree with back into the plan file. Skip each amendment whose heading starts with "## ${RETIRED_MARK('<n>')}" and each pointer line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it. `
+    ? `PLAN AMENDED for: ${amendedIds.join(', ')}. The developer overrode a plan clause it verified prescribes a real defect — read ${STATE_DIR}/AMENDED-<id>.md (and the pointer lines in ${DECISIONS})${COMMIT ? '' : ' before you commit'}, and fold each amendment you agree with into its block's plan file.${amendedStoreFiles.length ? ` Before the next \`plan-edit.mjs args\`, load each of these store plan files as an amended revision: ${amendedStoreFiles.map((f) => `\`${operatorCall('plan-edit.mjs')} load ${shq(f)} --amended\``).join(', ')}.` : ''} Skip each amendment whose heading starts with "## ${RETIRED_MARK('<n>')}" and each pointer line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it. `
     : ''}${nitReviewPlans.length
     ? `These blocks passed acceptance with the open nits of a blind review that found only nits: ${nitReviewPlans.map((r) => `${r.id} (${r.nitReviews.join(', ')})`).join(', ')}. Read each file and report its nits to the user. `
     : ''}${sweep && sweep.complete !== true
@@ -4363,5 +4379,5 @@ return {
       : `This run added ${backlogEntries} entr${backlogEntries === 1 ? 'y' : 'ies'} to the project's backlog folder ${BACKLOG_DIR}/, in: ${[...backlogFiles].sort().join(', ')}.`} Report each added entry's severity, or its category for an entry with no severity line, its title and its decision to the user. Work the backlog as the develop guide's "Working the backlog" says once each file's block is done, skip or backlogged, since a relaunch of a blocked block may still append to its file. `
     : ''}${unparkedPullPlans.length
     ? `These blocks ended without a park that returned, so no status edit closes the "- pulled:" line of an entry that a block's round-1 developer marked and that no report or verdict of this run names. ${unparkedPullPlans.map((r) => `For ${r.id}, grep ${BACKLOG_DIR}/ for the line "- pulled: ${pulledMark(r.id)}" and remove each one ${r.pulled.length ? `on an entry that is not one of ${r.pulled.map((e) => e.issue_id).join(', ')}, the ids its ledger row's \`pulled\` names` : 'you find, since its ledger row\'s `pulled` names no entry'}. `).join('')}`
-    : ''}${acceptedLine}Check that \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} status --porcelain\` lists no \`??\` file. Land the run with \`wt.mjs close\` once the develop guide says the run lands, and report the run's summary to the user: each landed block, each backlog entry named above, and each entry in ${DECISIONS} if it exists, since each is a default the developer took, a plan amendment, or a ${BASELINE_FIX} that the ${CHANGE_POLICY} change policy allowed. Show a ${LOGGED_FIX_TAG} line only after you confirm the landed code still holds its change, since a later round or a park can undo it. Leave out each line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it.${dismissedLine} Then derive the next launch's args with \`${operatorCall('plan-edit.mjs')} args <planPath>\`, which first folds this run's statuses into the plan file.${haltKind === 'relayed-request' ? '' : ` To relaunch, ${LAUNCH}.`} ${closingLine}`,
+    : ''}${acceptedLine}Check that \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} status --porcelain\` lists no \`??\` file. Land the run with \`wt.mjs close\` once the develop guide says the run lands, and report the run's summary to the user: each landed block, each backlog entry named above, and each entry in ${DECISIONS} if it exists, since each is a default the developer took, a plan amendment, or a ${BASELINE_FIX} that the ${CHANGE_POLICY} change policy allowed. Show a ${LOGGED_FIX_TAG} line only after you confirm the landed code still holds its change, since a later round or a park can undo it. Leave out each line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it.${dismissedLine} Then derive the next launch's args with \`${operatorCall('plan-edit.mjs')} args <planPath>\`, which first folds this run's statuses into the block statuses.${haltKind === 'relayed-request' ? '' : ` To relaunch, ${LAUNCH}.`} ${closingLine}`,
 };
