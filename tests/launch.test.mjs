@@ -54,6 +54,22 @@ try {
     ok(!existsSync(join(base, 'a')), 'and the .. segment creates no folder');
   }
 
+  section('reserve with the option lowest gives at least that number, and one past the highest folder above it');
+  {
+    const state = tmpDir();
+    mkdirSync(join(state, 'launch-3'));
+    eq(reserve(state, [], { lowest: 2 }).launchDir, `${slashed(state)}/launch-4`, 'lowest below the highest folder gives one past the folder');
+    eq(reserve(state, [], { lowest: 5 }).launchDir, `${slashed(state)}/launch-5`, 'lowest at one past the highest folder gives lowest');
+    eq(reserve(state, [], { lowest: 9 }).launchDir, `${slashed(state)}/launch-9`, 'lowest above it gives lowest');
+    eq(reserve(state).launchDir, `${slashed(state)}/launch-10`, 'and without the option one past the highest folder, as before');
+    for (const lowest of [0, 1.5, '3', Number.MAX_SAFE_INTEGER + 1]) {
+      let message = '';
+      try { reserve(state, [], { lowest }); } catch (err) { message = err.message; }
+      ok(message.startsWith('lowest must be an integer of 1 or more'), `lowest ${JSON.stringify(lowest)} is refused (${message})`);
+    }
+    eq(readdirSync(state).sort().join(), 'launch-10,launch-3,launch-4,launch-5,launch-9', 'and a refused lowest makes no folder');
+  }
+
   section('a reserve that another reserve beats to launch-<n> takes the next free number');
   {
     const state = tmpDir();

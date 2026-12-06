@@ -159,16 +159,18 @@ export function readMarker(root) {
 }
 
 /**
- * The store modules as { db, admin, plan, fold }: store-db.mjs, store-admin.mjs, store-plan.mjs and store-fold.mjs.
- * Each is a dynamic import, since store-db.mjs loads node:sqlite with a top-level await, and a plan tool that store-plan.mjs
- * imports back would stop with an unsettled top-level await if it awaited them at its own top level.
+ * The store modules as { db, admin, plan, fold, runtime }: store-db.mjs, store-admin.mjs, store-plan.mjs, store-fold.mjs
+ * and store-runtime.mjs. Each is a dynamic import, since store-db.mjs loads node:sqlite with a top-level await, and a plan
+ * tool that store-plan.mjs or store-runtime.mjs imports back would stop with an unsettled top-level await if it awaited
+ * them at its own top level.
  */
 export async function storeModules() {
   const db = await import('./store-db.mjs');
   const admin = await import('./store-admin.mjs');
   const plan = await import('./store-plan.mjs');
   const fold = await import('./store-fold.mjs');
-  return { db, admin, plan, fold };
+  const runtime = await import('./store-runtime.mjs');
+  return { db, admin, plan, fold, runtime };
 }
 
 /** Throws when `root` holds no marker, a damaged one, or one whose hash is not that of the schema source. */

@@ -4,10 +4,11 @@
 //   node tools/launch.mjs reserve <stateDir> [--keep <path>]...
 //
 // `reserve` creates the stateDir when it is missing and then `<stateDir>/launch-<n>`, with <n> one past the
-// highest launch folder there, or 1 when there is none. Each `--keep` path, absolute or relative to the
-// stateDir, that exists is copied into `<launchDir>/kept/` under its own base name, a link as the file or
-// folder it names, so a working document is kept as it was before a launch that may rewrite it. A path that
-// does not exist is skipped. It prints one JSON line,
+// highest launch folder there, or 1 when there is none. An import of `reserve` may pass the option `lowest`,
+// and <n> is then at least `lowest`, which plan-edit.mjs passes for a run the state store holds. Each `--keep`
+// path, absolute or relative to the stateDir, that exists is copied into `<launchDir>/kept/` under its own base
+// name, a link as the file or folder it names, so a working document is kept as it was before a launch that may
+// rewrite it. A path that does not exist is skipped. It prints one JSON line,
 // `{"launchDir":"<absolute path with forward slashes>","kept":[<each copy's path>]}`, each path in the
 // caller's spelling of the stateDir.
 //
@@ -93,9 +94,10 @@ function highestLaunch(stateDir) {
 
 /**
  * Reserves the next `launch-<n>` folder in the absolute `stateDir` and copies each existing `keepPaths` entry
- * into its `kept/` folder. Returns `{ launchDir, kept }`, every path absolute with forward slashes.
+ * into its `kept/` folder. `lowest` is the lowest <n> it may give, such as one past the highest launch a store
+ * holds for the run. Returns `{ launchDir, kept }`, every path absolute with forward slashes.
  */
-export function reserve(stateDir, keepPaths = []) {
+export function reserve(stateDir, keepPaths = [], { lowest = 1 } = {}) {
   // Input
   let launchDir = null;
   let next = 0;
@@ -103,6 +105,7 @@ export function reserve(stateDir, keepPaths = []) {
 
   if (typeof stateDir !== 'string' || !stateDir.trim()) throw new Error(`missing stateDir. ${USAGE}`);
   if (!isAbsolute(stateDir)) throw new Error(`stateDir must be an absolute path, since an engine compares launchDir with its own absolute stateDir. Got ${JSON.stringify(stateDir)}.`);
+  if (!Number.isSafeInteger(lowest) || lowest < 1) throw new Error(`lowest must be an integer of 1 or more, the lowest launch number reserve may give. Got ${JSON.stringify(lowest)}.`);
   const root = resolve(stateDir);
   // The printed paths keep the caller's spelling, since POSIX resolves a leading `//` to `/` and an engine
   // reads `//` as a UNC path, so a resolved spelling may name another stateDir to the engine.
@@ -124,7 +127,7 @@ export function reserve(stateDir, keepPaths = []) {
 
   // Process
   mkdirSync(root, { recursive: true });
-  next = highestLaunch(root) + 1;
+  next = Math.max(highestLaunch(root) + 1, lowest);
   // A reserve that runs at the same moment may take the same number, and mkdirSync without recursive fails on
   // a folder that exists, so each launch gets a folder no other reserve returned.
   for (;;) {

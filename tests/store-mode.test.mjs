@@ -254,14 +254,14 @@ section('store-mode.mjs loads in a process where an import of node:sqlite fails'
   eq(out.modules, 'node:sqlite is blocked', '...and storeModules there fails with the import error of node:sqlite');
 }
 
-section('storeModules resolves to the four store modules');
+section('storeModules resolves to the five store modules');
 {
   const modules = await Promise.resolve().then(() => mode.storeModules()).catch((err) => ({ loadError: err }));
-  const [db, plan, fold] = [storeDb, await load('tools/store-plan.mjs'), await load('tools/store-fold.mjs')];
+  const [db, plan, fold, runtime] = [storeDb, await load('tools/store-plan.mjs'), await load('tools/store-fold.mjs'), await load('tools/store-runtime.mjs')];
   eq(modules.loadError?.message ?? null, null, 'storeModules resolves');
-  eq(Object.keys(modules).join(), 'db,admin,plan,fold', '...to { db, admin, plan, fold }');
-  ok(modules.db === db && modules.admin === admin && modules.plan === plan && modules.fold === fold,
-    '...whose values are the namespaces of store-db.mjs, store-admin.mjs, store-plan.mjs and store-fold.mjs');
+  eq(Object.keys(modules).join(), 'db,admin,plan,fold,runtime', '...to { db, admin, plan, fold, runtime }');
+  ok(modules.db === db && modules.admin === admin && modules.plan === plan && modules.fold === fold && modules.runtime === runtime,
+    '...whose values are the namespaces of store-db.mjs, store-admin.mjs, store-plan.mjs, store-fold.mjs and store-runtime.mjs');
 }
 
 section('import fills the plan columns of each plan file: source file, the recorded text and the synced: time, and each revision its source text');

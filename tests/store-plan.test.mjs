@@ -663,6 +663,65 @@ section('renderAt gives the newest revision or a named one of a store plan, null
   }
 }
 
+section('approveIn approves a draft or refined newest revision as an approved copy, reads an amended or approved one as it is, and refuses outside a transaction');
+{
+  /** approveIn of `path` at `now` in one withWrite transaction on the store of `root`, or the error it throws. */
+  const approve = (root, path, now) => {
+    const db = admin.openCheckedStore(root, storeDb.STORE_SCHEMA);
+    try { return storeDb.withWrite(db, (conn) => plan.approveIn?.(conn, root, path, { now })); } catch (err) { return err; } finally { db.close(); }
+  };
+  const kinds = (root) => revisions(root).map((r) => `${r.rev}:${r.kind}`).join(',');
+  const copied = (r) => json({ ...r, plan_revision_id: 0, rev: 0, kind: '', loaded_by: '', created_at: 0 });
+
+  const draft = loaded();
+  const approved = approve(draft.root, draft.file, T + 1000);
+  eq(json(approved), json({ planRevisionId: 2, rev: 2 }), 'a draft newest revision gives an approved revision with the next number');
+  const [one, two] = revisions(draft.root);
+  eq(`${two?.kind}|${two?.loaded_by}|${two?.created_at}|${two?.import_source_id}`,`approved|operator|${T + 1000}|null`, '...of kind approved, loaded by operator now, with no import source');
+  eq(copied(two), copied(one), '...with every other column of the draft');
+  const blockRevs = rows(draft.root, 'SELECT * FROM block_revision ORDER BY plan_revision_id, position');
+  eq(json(blockRevs.slice(3).map((r) => ({ ...r, plan_revision_id: 0 }))), json(blockRevs.slice(0, 3).map((r) => ({ ...r, plan_revision_id: 0 }))), '...and a copy of each block_revision row');
+  eq(planRow(draft.root).state, 'approved', 'the plan state is approved');
+  eq(events(draft.root, 'state').map(eventLine).at(-1), `plan:draft>approved:operator@${T + 1000}`, '...with one operator event now');
+  eq(json(approve(draft.root, draft.file, T + 2000)), json({ planRevisionId: 2, rev: 2 }), 'an approved newest revision is read as it is');
+  eq(`${kinds(draft.root)}|${events(draft.root, 'state').length}`, '1:draft,2:approved|2', '...with no new revision and no event');
+  eq(checkLines(draft.root), '', 'the store passes check');
+
+  const refined = loaded();
+  writeAt(refined.root, 'plans/alpha.md', refined.text.replace('Body of a2.', 'Body of a2, edited.'));
+  plan.load(refined.root, refined.file, 'refined', { now: T + 1000 });
+  eq(approve(refined.root, refined.file, T + 2000)?.rev, 3, 'a refined newest revision gives an approved one too');
+  eq(kinds(refined.root), '1:draft,2:refined,3:approved', '...after it');
+
+  const amended = loaded();
+  writeAt(amended.root, 'plans/alpha.md', amended.text.replace('Body of a2.', 'Body of a2, amended.'));
+  plan.load(amended.root, amended.file, 'amended', { now: T + 1000 });
+  const stateEvents = events(amended.root, 'state').length;
+  eq(json(approve(amended.root, amended.file, T + 2000)), json({ planRevisionId: 2, rev: 2 }), 'an amended newest revision is read as it is');
+  eq(`${kinds(amended.root)}|${events(amended.root, 'state').length}`, `1:draft,2:amended|${stateEvents}`, '...with no new revision and no event');
+
+  const { root } = storeRoot();
+  const late = writeAt(root, 'plans/alpha.md', `${head()}${block('a1')}`);
+  const future = T + 86_400_000;
+  utimesSync(late, new Date(future), new Date(future));
+  plan.firstLoad(root, late, PROJECT, { now: T });
+  approve(root, late, T + 1000);
+  eq(events(root, 'state').map(eventLine).at(-1), `plan:draft>approved:operator@${future}`, 'a newest state event later than now gives the approval\'s event its time');
+  eq(checkLines(root), '', '...so the store passes check');
+
+  const db = admin.openCheckedStore(root, storeDb.STORE_SCHEMA);
+  try {
+    eq(thrown(() => plan.approveIn?.(db, root, late))?.code, 'bad-input', 'approveIn outside a withWrite transaction is refused');
+  } finally {
+    db.close();
+  }
+  eq(approve(root, writeAt(root, 'plans/beta.md', `${head()}${block('b1')}`), T)?.code, 'no-plan', 'a path that names no store plan is refused');
+  const emptyPlan = writeAt(root, 'plans/empty-plan.md', `${head()}${block('e1')}`);
+  raw(root, (d) => d.prepare("INSERT INTO plan(project_id, name, kind, state, working_path, source, writer_case, created_at) VALUES (1, 'plans/empty-plan', 'authored', 'draft', ?, 'store', 'none', ?)").run(emptyPlan, T));
+  const empty = approve(root, emptyPlan, T);
+  ok(empty?.code === 'no-revision' && empty.message.includes(emptyPlan), `a store plan with no revision is no-revision, naming the path (${empty?.message})`);
+}
+
 section('store-import.mjs and plan-edit.mjs export what store-plan.mjs reads, and tools/CLAUDE.md names the module');
 {
   const edit = await load('tools/plan-edit.mjs');

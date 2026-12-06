@@ -3,7 +3,7 @@
 // read a store plan from the store, the refusals of args, move as in file mode, and the faults of the root's marker.
 // Each root lies under os.tmpdir().
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
@@ -70,12 +70,15 @@ function runRecord(s, options) {
 }
 
 /** What run returns for `args <argv>` under the host config folder `config`, or `error: <message>`, with its notes, as { out, notes }. */
-function argsIn(config, ...argv) {
+const argsIn = (config, ...argv) => argsWith(STORE, config, ...argv);
+
+/** argsIn with the store modules `store`, such as STORE with one function that fails. */
+function argsWith(store, config, ...argv) {
   const notes = [];
   const saved = process.env.CLAUDE_CONFIG_DIR;
   process.env.CLAUDE_CONFIG_DIR = config;
   try {
-    return { out: planEdit.run(['args', ...argv], (line) => notes.push(line), undefined, process.env, STORE), notes: notes.join('') };
+    return { out: planEdit.run(['args', ...argv], (line) => notes.push(line), undefined, process.env, store), notes: notes.join('') };
   } catch (err) {
     return { out: `error: ${err.message}`, notes: notes.join('') };
   } finally {
@@ -393,7 +396,7 @@ section('set on a plan file the store does not hold is refused, and set on a bac
   eq(planRows(s.root).length, 0, '...and the store holds no plan row');
 }
 
-section('args with --reserve under the root is refused, and move between backlog files works as today under the root and across it');
+section('a --reserve folder under the root joins the root test, and move between backlog files works as today under the root and across it');
 {
   const s = hostRoot();
   const file = writeAt(s.root, 'plans/alpha.md', planText(['a1']));
@@ -403,12 +406,6 @@ section('args with --reserve under the root is refused, and move between backlog
   const outside = join(outsideDir, 'd.md');
   writeFileSync(outside, `${head()}${fixBlock('d1')}`);
   const stateDir = `${s.root}/runs/run-r`;
-  for (const argv of [['args', file, '--reserve', stateDir], ['args', '--backlog', `${s.root}/backlog/app`, '--reserve', stateDir]]) {
-    const out = edit(...argv);
-    ok(out.startsWith(`error: args lies under the state root ${s.root}`) && out.endsWith('and --reserve does not serve a root in store mode in this version'),
-      `args ${argv.slice(1).join(' ')} under the root is refused, naming --reserve (${out})`);
-  }
-  ok(!existsSync(stateDir), '...and --reserve makes no folder');
   const reserveOutside = edit('args', outside, '--reserve', stateDir);
   ok(reserveOutside.startsWith('error: the plan files lie under a state root and under none'), `a --reserve folder under the root joins the paths of the root test (${reserveOutside})`);
   const mixed = edit('args', file, outside);
@@ -839,6 +836,250 @@ section('args counts each --backlog file as known in the note on an unread statu
   eq(rowsOf(out), 'b:todo', 'args passes');
   ok(!notes.includes('in run wf_named') && notes.includes('skipped 1 status line(s) that are not JSON in run wf_unnamed'),
     `...and notes only the item that names no plan or backlog file given here (${notes})`);
+}
+
+// The --reserve cases, each with the state folder runs/run-r of its root.
+const RUN_KEY = 'run-r';
+const stateDirOf = (root) => `${root}/runs/${RUN_KEY}`;
+const launchesOf = (root) => rows(root, `SELECT l.launch_id, l.n, l.engine, l.reserve_case, l.key_secret, l.reserved_at, l.launch_dir, l.created_at,
+    r.key AS run_key, r.run_id_arg, j.key AS project_key FROM launch l JOIN run r USING (run_id) JOIN project j ON j.project_id = r.project_id ORDER BY l.launch_id`);
+/** Each unit as `<launch n>:<key>:<kind>:<member block keys>`. */
+const unitsOf = (root) => rows(root, `SELECT u.unit_id, l.n, u.key, u.kind, b.key AS block_key FROM unit u JOIN launch l USING (launch_id)
+    LEFT JOIN unit_block ub USING (unit_id) LEFT JOIN block b USING (block_id) ORDER BY u.unit_id, b.key`)
+  .reduce((units, r) => {
+    const last = units.at(-1);
+    if (last?.id === r.unit_id) last.blocks.push(r.block_key);
+    else units.push({ id: r.unit_id, text: `${r.n}:${r.key}:${r.kind}`, blocks: r.block_key === null ? [] : [r.block_key] });
+    return units;
+  }, []).map((u) => `${u.text}:${u.blocks.join('+')}`).join(',');
+/** Each launch_plan row as `<launch n>:<plan name>:<rev>:<kind>` of the revision it reads. */
+const readsOf = (root) => rows(root, `SELECT l.n, p.name, r.rev, r.kind FROM launch_plan lp JOIN launch l USING (launch_id) JOIN plan p ON p.plan_id = lp.plan_id
+    JOIN plan_revision r ON r.plan_revision_id = lp.read_revision_id ORDER BY l.n, p.name`).map((r) => `${r.n}:${r.name}:${r.rev}:${r.kind}`).join(',');
+const printedOf = (out) => { try { return JSON.parse(out); } catch { return { launchDir: out }; } };
+
+section('args --reserve approves a draft store plan and writes the run, the launch, its units and the revision it reads, and set and load pass after it');
+{
+  const { root, config, file, text } = loadedRoot();
+  edit('set', file, 'a2', 'status=done');
+  const stateDir = stateDirOf(root);
+  const { out } = argsIn(config, file, '--reserve', stateDir);
+  const printed = printedOf(out);
+  eq(rowsOf(out), 'a1:todo:2,a2:done:2', 'each row prints the number of the approved revision');
+  eq(printed.launchDir, `${stateDir}/launch-1`, '...and launchDir names the reserved folder in the caller\'s spelling');
+  ok(existsSync(`${stateDir}/launch-1`), '...which exists');
+  eq(revisions(root, file), '1:draft,2:approved', 'the store holds an approved revision one number higher');
+  const [one, two] = rows(root, `SELECT r.title, r.goal, r.is_ordered, r.suite, r.sweep, r.preamble_body_id, r.source_path, r.source_sha256, r.source_body_id,
+    r.file_keys_json, r.import_source_id, r.loaded_by, r.created_at FROM plan_revision r JOIN plan p USING (plan_id) WHERE p.working_path = ? ORDER BY r.rev`, file);
+  eq(JSON.stringify({ ...two, loaded_by: undefined, created_at: undefined }), JSON.stringify({ ...one, loaded_by: undefined, created_at: undefined }), '...with the text and columns of the draft');
+  eq(`${two?.loaded_by}@${two?.created_at}`, `operator@${NOW}`, '...loaded by operator now');
+  const blockRevs = rows(root, `SELECT r.rev, br.block_id, br.position, br.title, br.mode, br.gate, br.model, br.effort, br.test_selector, br.depends_on, br.body_id,
+    br.tail_body_id FROM block_revision br JOIN plan_revision r USING (plan_revision_id) ORDER BY br.position, r.rev`);
+  eq(blockRevs.length, 4, '...and one block_revision row per row of the draft');
+  ok([0, 2].every((i) => JSON.stringify({ ...blockRevs[i], rev: 0 }) === JSON.stringify({ ...blockRevs[i + 1], rev: 0 })), '...with each column copied');
+  eq(planRows(root)[0].state, 'approved', 'the plan state is approved');
+  const stateEvents = rows(root, "SELECT old_value, new_value, actor, effective_at FROM status_event WHERE subject_table = 'plan' AND field = 'state' ORDER BY status_event_id");
+  eq(stateEvents.slice(1).map((e) => `${e.old_value}>${e.new_value}:${e.actor}@${e.effective_at}`).join(','), `draft>approved:operator@${NOW}`, '...with one operator status_event now');
+  eq(await grammar.main([file, '--rev', '2', 'a1']).catch((err) => err.message), block('a1'), 'plan-block.mjs --rev 2 prints the block');
+  const launch = launchesOf(root)[0] ?? {};
+  eq(`${launch.n}|${launch.engine}|${launch.reserve_case}|${launch.reserved_at}|${launch.created_at}|${launch.launch_dir}|${launch.run_key}|${launch.run_id_arg}|${launch.project_key}`,
+    `1|develop-cycle|reserved|${NOW}|${NOW}|${stateDir}/launch-1|${RUN_KEY}|${RUN_KEY}|${REPO}`, 'the launch is reserved in a new run of the run key and the plan\'s project');
+  ok(/^[0-9a-f]{64}$/.test(launch.key_secret), `...with 32 random bytes in hex as key_secret (${launch.key_secret})`);
+  eq(unitsOf(root), '1:a1:block:a1', 'one unit per todo row, with its unit_block row');
+  eq(readsOf(root), '1:plans/alpha:2:approved', 'one launch_plan row that reads the approved revision');
+  eq(checkLines(root), '', 'the store passes check');
+  ok(readFileSync(file, 'utf8') === text.replace(block('a2'), block('a2', 'done')), '...and the working file shows the store statuses');
+  eq(edit('set', file, 'a1', 'status=blocked'), `set status on a1 in ${file}\n`, 'set status of a block passes after the reserve');
+  ok(edit('load', file).includes('found nothing to load'), '...and a load of the unchanged file finds nothing to load');
+}
+
+section('a second args --reserve reads the approved revision, and an owner\'s edit between two reserves gives the second launch a new approved revision');
+{
+  const { root, config, file, text } = loadedRoot();
+  const stateDir = stateDirOf(root);
+  argsIn(config, file, '--reserve', stateDir);
+  const second = argsIn(config, file, '--reserve', stateDir).out;
+  eq(`${rowsOf(second)}|${printedOf(second).launchDir}`, `a1:todo:2,a2:todo:2|${stateDir}/launch-2`, 'a second reserve prints the same rev and the next launch');
+  eq(revisions(root, file), '1:draft,2:approved', '...and writes no revision');
+  writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+  const third = argsIn(config, file, '--reserve', stateDir).out;
+  eq(`${rowsOf(third)}|${printedOf(third).launchDir}`, `a1:todo:4,a2:todo:4|${stateDir}/launch-3`, 'after an owner\'s edit the rows print the newer approved revision');
+  eq(revisions(root, file), '1:draft,2:approved,3:draft,4:approved', '...which follows the draft of the edit');
+  eq(readsOf(root), '1:plans/alpha:2:approved,2:plans/alpha:2:approved,3:plans/alpha:4:approved', '...and each launch keeps the revision it read');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('ingest of the reserved launch\'s runtime record finds its run, launch and units and adds none');
+{
+  const { root, config, file } = loadedRoot();
+  const stateDir = stateDirOf(root);
+  const printed = printedOf(argsIn(config, file, '--reserve', stateDir).out);
+  const before = { launches: JSON.stringify(launchesOf(root)), units: unitsOf(root) };
+  const rec = record({ root }, { runId: RUN_KEY, workflowName: 'develop-cycle' });
+  writeRun(config, 'wf_reserved', {
+    record: { ...rec, args: { ...printed, root, runId: RUN_KEY, target: { repo: REPO } } },
+    agents: [{ id: 'ag1', index: 0, label: 'develop a1 r1' }, { id: 'ag2', index: 1, label: 'acceptance a1 r1' }],
+  });
+  admin.ingestStore(root, { configDir: config, now: NOW + 1 });
+  eq(rows(root, 'SELECT count(*) AS n FROM run')[0].n, 1, 'the store holds one run');
+  eq(JSON.stringify(launchesOf(root)), before.launches, '...one launch, still reserved');
+  eq(unitsOf(root), before.units, '...and the same units with the same unit_block rows');
+  eq(rows(root, 'SELECT count(*) AS n FROM agent_call WHERE unit_id IS NOT NULL')[0].n, 2, '...to which the two calls of the record belong');
+  eq(rows(root, 'SELECT l.n FROM workflow_run w JOIN launch l USING (launch_id)').map((r) => r.n).join(), '1', '...as the workflow run does');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('args --reserve takes the launch number one past the higher of the run\'s launch rows and its launch folders');
+{
+  const byFolder = loadedRoot();
+  const folderState = stateDirOf(byFolder.root);
+  mkdirSync(`${folderState}/launch-5`, { recursive: true });
+  eq(printedOf(argsIn(byFolder.config, byFolder.file, '--reserve', folderState).out).launchDir, `${folderState}/launch-6`, 'a higher launch folder gives one past it');
+  eq(launchesOf(byFolder.root).map((l) => l.n).join(), '6', '...as the launch row\'s n');
+  const byRow = loadedRoot();
+  const rowState = stateDirOf(byRow.root);
+  raw(byRow.root, (db) => {
+    const runId = db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (1, ?, ?, ?) RETURNING run_id').get(RUN_KEY, RUN_KEY, T).run_id;
+    db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, 7, 'develop-cycle', 'unreserved', ?)").run(runId, T);
+  });
+  mkdirSync(`${rowState}/launch-2`, { recursive: true });
+  eq(printedOf(argsIn(byRow.config, byRow.file, '--reserve', rowState).out).launchDir, `${rowState}/launch-8`, 'a higher launch row of the run gives one past it');
+  eq(launchesOf(byRow.root).map((l) => `${l.n}:${l.reserve_case}`).join(), '7:unreserved,8:reserved', '...in the run the store holds');
+  eq(checkLines(byRow.root), '', 'the store passes check');
+}
+
+section('args --reserve on a stateDir whose last segment is . writes the run of the folder it reserves, which ingest of its record finds');
+{
+  const { root, config, file } = loadedRoot();
+  const stateDir = stateDirOf(root);
+  const printed = printedOf(argsIn(config, file, '--reserve', `${stateDir}/.`).out);
+  eq(printed.launchDir, `${stateDir}/./launch-1`, 'launchDir keeps the caller\'s spelling');
+  const launch = launchesOf(root)[0] ?? {};
+  eq(`${launch.run_key}|${launch.launch_dir}`, `${RUN_KEY}|${stateDir}/launch-1`, '...and the launch is in the run of the folder it names');
+  const rec = record({ root }, { runId: RUN_KEY, workflowName: 'develop-cycle' });
+  writeRun(config, 'wf_dot', { record: { ...rec, args: { ...printed, root, runId: RUN_KEY, target: { repo: REPO } } }, agents: [{ id: 'ag1', index: 0, label: 'develop a1 r1' }] });
+  admin.ingestStore(root, { configDir: config, now: NOW + 1 });
+  eq(rows(root, 'SELECT key FROM run').map((r) => r.key).join(), RUN_KEY, 'ingest of the launch\'s record adds no second run');
+  eq(rows(root, 'SELECT l.n, l.reserve_case FROM workflow_run w JOIN launch l USING (launch_id)').map((r) => `${r.n}:${r.reserve_case}`).join(), '1:reserved',
+    '...and ties the workflow run to the reserved launch');
+}
+
+section('args --reserve fails and removes its folder when another command writes a revision of a store plan after the args were read');
+{
+  const { root, config, file, text } = loadedRoot();
+  const stateDir = stateDirOf(root);
+  const racing = { ...STORE, admin: { ...STORE.admin, backupStore: (...backupArgs) => {
+    writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+    edit('load', file);
+    return STORE.admin.backupStore(...backupArgs);
+  } } };
+  const { out } = argsWith(racing, config, file, '--reserve', stateDir);
+  ok(out.startsWith(`error: the store did not take the launch of the folder ${stateDir}/launch-1, so --reserve removed the folder: the store plan ${file} holds the revision 2, and the args were read at its revision 1`),
+    `the command fails with the cause (${out})`);
+  eq(`${existsSync(`${stateDir}/launch-1`)}|${launchesOf(root).length}|${revisions(root, file)}`, 'false|0|1:draft,2:draft', '...with no folder, no launch and no approval');
+}
+
+section('args --reserve refuses a shared block id, no project, two projects, a --repo of another project, a run of another project and a failed backup, with no folder, row or file change');
+{
+  const s = loadedRoot();
+  const stateDir = stateDirOf(s.root);
+  const dir = `${s.root}/${BACKLOG_REL}`;
+  const beta = writeAt(s.root, 'plans/beta.md', planText(['a1']));
+  edit('load', beta, '--repo', REPO);
+  const gamma = writeAt(s.root, 'plans/gamma.md', planText(['g1']));
+  edit('load', gamma, '--repo', OTHER);
+  writeAt(s.root, `${BACKLOG_REL}/b.md`, backlogText('b', null, [['b-1', 'src/b.js']]));
+  const sharing = writeAt(s.root, 'backlog/sharing/x.md', backlogText('a1', null, [['a1-1', 'src/a.js']]));
+  const packed = [writeAt(s.root, 'backlog/packed/a2.md', backlogText('a2', null, [['a2-1', 'src/a2.js']])),
+    writeAt(s.root, 'backlog/packed/c.md', backlogText('c', null, [['c-1', 'src/c.js']]))];
+  const files = [s.file, beta, gamma, `${dir}/b.md`, sharing, ...packed];
+  const snapshot = () => `${allRows(s.root)}\n${files.map((f) => readFileSync(f, 'utf8')).join('\n')}`;
+  const refusals = [
+    [[s.file, beta], (out) => out.startsWith(`error: the block id a1 is in ${s.file} and in ${beta}`), 'a block id two named plans hold'],
+    [[s.file, '--backlog', `${s.root}/backlog/sharing`], (out) => out.startsWith(`error: the block id a1 is in ${s.file} and in ${resolve(sharing)}`),
+      'a block id a named plan and a --backlog file hold'],
+    [[s.file, '--backlog', `${s.root}/backlog/packed`, '--pack', REPO], (out) => out.startsWith(`error: the block id a2 is in ${s.file} and in ${resolve(packed[0])}`),
+      'a block id a named plan and a member of a pass hold'],
+    [['--backlog', dir], (out) => out.includes('no --repo, no named store plan and no --pack names one') && out.includes('--repo <repo>'), 'a launch of no project, naming --repo'],
+    [[s.file, gamma], (out) => out.includes(`belong to the projects ${REPO} and ${OTHER}`), 'named store plans of two projects, naming both'],
+  ];
+  const before = snapshot();
+  for (const [argv, matches, what] of refusals) {
+    const { out } = argsIn(s.config, ...argv, '--reserve', stateDir);
+    ok(matches(out), `${what} is refused (${out})`);
+  }
+  writeFileSync(join(s.root, 'import-map.json'), JSON.stringify({ runs: { [RUN_KEY]: OTHER } }));
+  const repoOut = argsIn(s.config, s.file, '--repo', REPO, '--reserve', stateDir).out;
+  ok(repoOut.includes(`the run rule of ${join(s.root, 'import-map.json')} for the run ${RUN_KEY}, which ingest reads before --repo ${REPO}, names the project ${OTHER}, and the store plan ${s.file} belongs to the project ${REPO}`)
+    && repoOut.endsWith('Leave --repo out, or change that run rule'),
+    `a --repo whose project, with the run rule of the run key, differs from a named store plan's is refused, naming both (${repoOut})`);
+  rmSync(join(s.root, 'import-map.json'));
+  raw(s.root, (db) => db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (2, ?, ?, ?)').run(RUN_KEY, RUN_KEY, T));
+  const runOut = argsIn(s.config, s.file, '--reserve', stateDir).out;
+  ok(runOut.includes(`the store holds the run ${RUN_KEY} in the project ${OTHER}, and this launch builds the plans of the project ${REPO}`), `a run of another project is refused, naming both (${runOut})`);
+  const delta = writeAt(s.root, 'plans/delta.md', planText(['d1']));
+  const deltaOut = argsIn(s.config, delta, '--repo', REPO, '--reserve', stateDir).out;
+  ok(deltaOut.includes(`the store holds the run ${RUN_KEY} in the project ${OTHER}`) && revisions(s.root, delta) === '',
+    `...and the refusal of a plan file the store did not hold rolls back its first load (${deltaOut}, revisions ${revisions(s.root, delta)})`);
+  raw(s.root, (db) => db.prepare('DELETE FROM run WHERE key = ?').run(RUN_KEY));
+  eq(snapshot(), before, '...and none writes a row or changes a file');
+  writeFileSync(join(s.root, 'store-backups'), 'a file where the backup folder belongs');
+  const backupOut = argsIn(s.config, s.file, '--reserve', stateDir).out;
+  ok(backupOut.startsWith('error: the daily backup step of the store, which writes a backup and moves old ones to the trash, failed, so --reserve made no launch folder'),
+    `a failed daily backup fails the command (${backupOut})`);
+  eq(snapshot(), before, '...with no row and no file change');
+  rmSync(join(s.root, 'store-backups'));
+  mkdirSync(join(s.root, 'store-backups'));
+  for (let days = 2; days < 10; days++) {
+    writeFileSync(join(s.root, 'store-backups', `aipg-store-daily-${new Date(NOW - days * admin.DAILY_INTERVAL_MS).toISOString().replace(/[-:.]/g, '')}.db`), 'x');
+  }
+  const notAFolder = writeAt(tempFolder(), 'data-file', 'x');
+  const savedTrash = { AIPG_TRASH_BACKEND: process.env.AIPG_TRASH_BACKEND, XDG_DATA_HOME: process.env.XDG_DATA_HOME };
+  let pruneOut = '';
+  Object.assign(process.env, { AIPG_TRASH_BACKEND: 'xdg', XDG_DATA_HOME: notAFolder });
+  try {
+    pruneOut = argsIn(s.config, s.file, '--reserve', stateDir).out;
+  } finally {
+    for (const [key, value] of Object.entries(savedTrash)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+  }
+  ok(pruneOut.startsWith('error: the daily backup step of the store') && /was written, and the old daily backup .* could not be moved to the trash/.test(pruneOut),
+    `a daily backup written whose prune of an old one fails also fails the command, and names both (${pruneOut})`);
+  eq(snapshot(), before, '...with no row and no file change');
+  ok(!existsSync(stateDir), 'no refusal makes a folder');
+}
+
+section('args --reserve whose transaction fails removes the launch folder and leaves no row of the launch');
+{
+  const { root, config, file } = loadedRoot();
+  const stateDir = stateDirOf(root);
+  const failing = { ...STORE, admin: { ...STORE.admin, unitIdOf: () => { throw new Error('unit seam'); } } };
+  const { out } = argsWith(failing, config, file, '--reserve', stateDir);
+  ok(out.startsWith(`error: the store did not take the launch of the folder ${stateDir}/launch-1, so --reserve removed the folder: unit seam`), `the command fails with the cause (${out})`);
+  ok(!existsSync(`${stateDir}/launch-1`), '...the folder is gone');
+  eq(`${launchesOf(root).length}|${rows(root, 'SELECT count(*) AS n FROM run')[0].n}|${revisions(root, file)}|${planRows(root)[0].state}`, '0|0|1:draft|draft',
+    '...and the store holds no launch, no run and no approval');
+  eq(printedOf(argsIn(config, file, '--reserve', stateDir).out).launchDir, `${stateDir}/launch-1`, 'the next reserve takes the same number');
+  const filling = { ...STORE, admin: { ...STORE.admin, unitIdOf: () => { writeFileSync(`${stateDir}/launch-2/held.txt`, 'x'); throw new Error('unit seam'); } } };
+  const kept = argsWith(filling, config, file, '--reserve', stateDir).out;
+  ok(kept.startsWith(`error: the store did not take the launch of the folder ${stateDir}/launch-2, so --reserve could not remove the folder (`) && kept.endsWith('so move it to the trash: unit seam'),
+    `a folder the removal cannot remove is named with both causes (${kept})`);
+  eq(launchesOf(root).length, 1, '...and the store holds no row of that launch');
+}
+
+section('a backlog-only args --reserve with --pack writes a pass unit and no launch_plan row, and nothing to build makes no folder');
+{
+  const s = hostRoot();
+  const dir = `${s.root}/${BACKLOG_REL}`;
+  const stateDir = stateDirOf(s.root);
+  mkdirSync(dir, { recursive: true });
+  const empty = argsIn(s.config, '--backlog', dir, '--pack', REPO, '--reserve', stateDir).out;
+  ok(empty.endsWith('so there is nothing to build') && !existsSync(stateDir) && launchesOf(s.root).length === 0, `nothing to build makes no folder and no launch (${empty.slice(-60)})`);
+  writeAt(s.root, `${BACKLOG_REL}/b.md`, backlogText('b', null, [['b-1', 'src/b.js']]));
+  writeAt(s.root, `${BACKLOG_REL}/c.md`, backlogText('c', null, [['c-1', 'src/c.js']]));
+  const { out } = argsIn(s.config, '--backlog', dir, '--pack', REPO, '--reserve', stateDir);
+  eq(`${rowsOf(out)}|${printedOf(out).launchDir}`, `b-plus-1:todo|${stateDir}/launch-1`, 'the two backlog files pack into one pass');
+  eq(unitsOf(s.root), '1:b-plus-1:pass:', 'the pass row gets a unit of kind pass, whose backlog blocks the store holds no row of');
+  eq(`${readsOf(s.root)}|${launchesOf(s.root)[0]?.project_key}`,`|${REPO}`, '...no launch_plan row, and the launch is in the project of --pack');
+  eq(checkLines(s.root), '', 'the store passes check');
 }
 
 }

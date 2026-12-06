@@ -1036,8 +1036,11 @@ export function heldPlanOf(db, planPath) {
   return plan === null ? null : { plan_id: plan.plan_id, project_id: plan.project_id };
 }
 
-/** The unit of a call in the launch, with a unit_block row for each member block the store holds in the run's project. */
-function unitIdOf(db, { launchId, projectId, now }, call) {
+/**
+ * The unit of a call in the launch, with a unit_block row for each member block the store holds in the run's project.
+ * plan-edit.mjs writes the units of a launch it reserves through it, so ingest finds each of them.
+ */
+export function unitIdOf(db, { launchId, projectId, now }, call) {
   const unitId = idOf(db, 'unit_id', ['SELECT unit_id FROM unit WHERE launch_id = ? AND key = ?', launchId, call.unitKey],
     ['INSERT INTO unit(launch_id, key, kind, created_at) VALUES (?, ?, ?, ?)', launchId, call.unitKey, call.unitKind, now]);
   for (const block of call.blocks) {

@@ -3,12 +3,13 @@
 // status change by hand sets one block's status, a render gives the text of a revision with the store statuses, and a
 // write-back writes those statuses into the file.
 //
-//   import { planTextOf, firstLoad, load, setStatus, writeBack, renderOf, renderAt, renderBlockOf, placeOf, writeMissingIn, planStateOf } from './store-plan.mjs'
+//   import { planTextOf, firstLoad, load, setStatus, writeBack, renderOf, renderAt, renderBlockOf, placeOf, writeMissingIn, planStateOf, approveIn } from './store-plan.mjs'
 //
 // firstLoad, load, setStatus and writeBack each open the store of the root and run their form with the suffix In, such
 // as loadIn, in one withWrite transaction. An In form runs inside a transaction that its caller opened. placeOf tells a
 // store plan, a plan file a first load would read and any other path apart, writeMissingIn writes a missing working
-// file from the store, and planStateOf gives a plan's state and newest revision number. A plan fault
+// file from the store, planStateOf gives a plan's state and newest revision number, and approveIn approves the
+// revision a launch reads. A plan fault
 // throws a StorePlanError whose code names its cause and whose message names the way on. A store fault, such as a
 // missing or busy store, throws the StoreError of store-db.mjs, whose code a caller maps as store-admin.mjs maps it. A
 // path or marker that cannot be read throws the node:fs error that store-mode.mjs passes on. store-fold.mjs also imports
@@ -49,6 +50,9 @@ const STORE_SOURCE = 'store';
 const FIRST_LOAD_KIND = 'draft';
 // The revision kinds a load writes, each with the plan state it leaves.
 const STATE_AFTER = Object.freeze({ draft: 'draft', refined: 'draft', amended: 'approved' });
+// The revision kind of an approval, which is also the plan state it leaves, and the kinds of a newest revision it approves.
+const APPROVED_KIND = 'approved';
+const APPROVED_FROM = new Set(['draft', 'refined']);
 const NEW_PLAN = Object.freeze({ kind: 'authored', state: 'draft', writerCase: 'none' });
 const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
 const DEFAULT_STATUS_COMMAND = 'setStatus of tools/store-plan.mjs';
@@ -427,6 +431,38 @@ export function setStatusIn(db, root, planPath, blockId, status, { now = Date.no
   if (row === undefined) throw new StorePlanError(STORE_PLAN_ERRORS.noBlock, `the newest revision of ${file} holds no block ${blockId}. Name a block of it`);
 
   return setBlockStatus(db, plan.plan_id, blockId, row, status, { actor: OPERATOR_ACTOR, effectiveAt: now, note: null, now });
+}
+
+/**
+ * The approval of a store plan for a launch: when the newest revision is a `draft` or `refined` one, a revision of kind
+ * `approved` with the next number that copies its text, its columns and its block_revision rows, and the plan state
+ * `approved`. A newest revision of another kind is the one the launch reads as it is. Returns { planRevisionId, rev }
+ * of the revision the launch reads.
+ */
+export function approveIn(db, root, planPath, { now = Date.now() } = {}) {
+  requireTransaction(db, 'approveIn');
+  const { file } = placeUnderRoot(root, planPath);
+  const plan = storePlanOf(db, file);
+  const newest = db.prepare('SELECT * FROM plan_revision WHERE plan_id = ? ORDER BY rev DESC LIMIT 1').get(plan.plan_id);
+  if (newest === undefined) throw new StorePlanError(STORE_PLAN_ERRORS.noRevision, `the store holds no revision of the plan ${file}, so a launch has no revision to read`);
+  if (!APPROVED_FROM.has(newest.kind)) return { planRevisionId: newest.plan_revision_id, rev: newest.rev };
+
+  const rev = newest.rev + 1;
+  const planRevisionId = db.prepare(`INSERT INTO plan_revision(plan_id, rev, kind, title, goal, is_ordered, suite, sweep,
+      preamble_body_id, source_path, source_sha256, source_body_id, file_keys_json, loaded_by, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING plan_revision_id`)
+    .get(plan.plan_id, rev, APPROVED_KIND, newest.title, newest.goal, newest.is_ordered, newest.suite, newest.sweep,
+      newest.preamble_body_id, newest.source_path, newest.source_sha256, newest.source_body_id, newest.file_keys_json,
+      OPERATOR_ACTOR, now).plan_revision_id;
+  db.prepare(`INSERT INTO block_revision(block_id, plan_revision_id, position, title, mode, gate, model, effort, test_selector,
+      depends_on, body_id, tail_body_id)
+    SELECT block_id, ?, position, title, mode, gate, model, effort, test_selector, depends_on, body_id, tail_body_id
+    FROM block_revision WHERE plan_revision_id = ?`).run(planRevisionId, newest.plan_revision_id);
+  if (plan.state !== APPROVED_KIND) {
+    db.prepare('UPDATE plan SET state = ? WHERE plan_id = ?').run(APPROVED_KIND, plan.plan_id);
+    addEvent(db, { table: 'plan', id: plan.plan_id, field: 'state', from: plan.state, to: APPROVED_KIND, actor: OPERATOR_ACTOR, effectiveAt: now, note: null, now });
+  }
+  return { planRevisionId, rev };
 }
 
 /** `text` with each block's status key set to its store status, apart from a block with no status key whose store status is todo. */
