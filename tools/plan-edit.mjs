@@ -2,7 +2,8 @@
 // that store-plan.mjs writes back: upsert one metadata line, move one issue entry between blocks, or fold
 // finished develop runs into the plans and print the next launch's args. Under a state root in store mode it
 // also loads a plan file into the store, writes a store plan's missing working file, and sets a store plan's
-// status in the store, and `args` folds the root's runs into the store and prints a store plan from the store.
+// status in the store, and `args` folds the root's runs into the store and prints a store plan from the store,
+// and the holds of its --backlog read a store plan from the store.
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
@@ -38,7 +39,7 @@
 // transaction, so a failure leaves the store as it was and puts the file's text back. The write-back of each
 // command commits in a transaction of its own after that, so a failed write-back prints a line at exit 0. `args`
 // there first folds the root's runs into the store and writes back the working files of its store plans, which a
-// later refusal keeps.
+// later refusal keeps. A refusal of a store plan that the holds of --backlog read also keeps the loads of `args`.
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
@@ -101,8 +102,10 @@ const USAGE = `usage:
       All-or-nothing holds for the steps after it. --expect then needs that run folded in the
       store. It loads each store plan's file as a draft revision, and a plan file the store does
       not hold yet into the project of --repo, else of --pack, and prints a store plan's rows from
-      its newest revision, each with its rev. --fold-only loads nothing. It refuses --backlog and
-      --reserve there.
+      its newest revision, each with its rev. --fold-only loads nothing. The holds of --backlog
+      read the statuses and block text of a store plan from its newest revision, and a store
+      plan they read that a fold holds is refused after the loads, which the refusal keeps. It
+      refuses --reserve there.
       --repo has no effect under no such root.
 
 a bare plan-name resolves to <CLAUDE_CONFIG_DIR | ~/.claude>/plans/<name>.md`;
@@ -794,15 +797,20 @@ const PARKED_HOLD = {
   unknown: `the entries parked with it stay held. ${PARKED_WAY_OUT}`,
 };
 
+/** No plan is a store plan, the read of a holder plan under no state root in store mode. */
+const NO_STORE_PLAN = () => null;
+
 /**
  * The block's status with every record folded into its plan in memory, or null when its plan file or its block is
  * gone. A plan that exists but fails to load or to fold its records throws, since its status is unknown and releasing
- * what it holds could build that early.
+ * what it holds could build that early. A store plan, which `readStorePlan` gives, is read as the store holds it.
  */
-function heldStatus({ planPath, id }, records, note, { role, held, unknown }) {
+function heldStatus({ planPath, id }, records, readStorePlan, note, { role, held, unknown }) {
+  let stored = null;
   let plan = null;
   try {
-    plan = loadPlan(planPath);
+    stored = readStorePlan(planPath);
+    plan = stored ?? loadPlan(planPath);
   } catch (err) {
     if (!err.message.startsWith('no such plan file:')) {
       throw new Error(`cannot load ${planPath}, which holds ${id}, ${role} (${err.message}). Its status decides whether ${held} is held back, so fix the plan file and run again`);
@@ -812,7 +820,7 @@ function heldStatus({ planPath, id }, records, note, { role, held, unknown }) {
   }
   let block = null;
   try {
-    block = foldRecords(plan, records, () => {}).blocks.find((b) => b.id === id);
+    block = (stored ?? foldRecords(plan, records, () => {})).blocks.find((b) => b.id === id);
   } catch (err) {
     throw new Error(`cannot fold the run records into ${planPath}, which holds ${id}, ${role} (${err.message}). Its status decides whether ${held} is held back, so fix the plan file or the record and run again`);
   }
@@ -821,12 +829,12 @@ function heldStatus({ planPath, id }, records, note, { role, held, unknown }) {
 }
 
 /** The first writer block of `plan`'s blocks, a file of `backlogDir`, that is not finished, as { planPath, id, status }, or null. */
-function unfinishedWriter(plan, backlogDir, records, note) {
+function unfinishedWriter(plan, backlogDir, records, readStorePlan, note) {
   for (const block of plan.blocks) {
     const [, blockId, developRunId] = block.title.match(WRITER_TITLE) ?? [];
     if (!blockId) continue;
     for (const writer of writerBlocks(records, backlogDir, developRunId, blockId)) {
-      const status = heldStatus(writer, records, note, WRITER_HOLD);
+      const status = heldStatus(writer, records, readStorePlan, note, WRITER_HOLD);
       if (status && !WRITER_FINISHED.includes(status)) return { ...writer, status };
     }
   }
@@ -839,12 +847,12 @@ function unfinishedWriter(plan, backlogDir, records, note) {
  * its file's header names. An entry whose block no record names keeps its hold, since its code may still sit on that
  * block's branch.
  */
-function releaseParked(plan, backlogDir, records, note) {
+function releaseParked(plan, backlogDir, records, readStorePlan, note) {
   const cuts = [];
   const statusOf = new Map();
   const released = (holder) => {
     const key = `${holder.planPath}\u0000${holder.id}`;
-    if (!statusOf.has(key)) statusOf.set(key, heldStatus(holder, records, note, PARKED_HOLD));
+    if (!statusOf.has(key)) statusOf.set(key, heldStatus(holder, records, readStorePlan, note, PARKED_HOLD));
     return PARK_RELEASED.includes(statusOf.get(key));
   };
   for (const block of plan.blocks.filter((b) => BACKLOG_STATUSES.includes(blockStatus(b)))) {
@@ -884,9 +892,10 @@ const RELAUNCHABLE = ['blocked', 'parked'];
 /**
  * Each `blocked` or `parked` block, with the run records folded in memory, of the plans `given` names and of every
  * plan whose block a develop run on `backlogDir` built, as { planPath, id, status, text }. A plan file that is gone
- * holds none. One that exists but fails to read, validate or fold throws, since its blocked blocks are unknown.
+ * holds none. One that exists but fails to read, validate or fold throws, since its blocked blocks are unknown. A
+ * store plan, which `readStorePlan` gives, is read as the store holds it.
  */
-function blockedBlocks(backlogDir, given, records) {
+function blockedBlocks(backlogDir, given, records, readStorePlan) {
   const folder = dirKey(backlogDir);
   const paths = new Map();
   const add = (path) => {
@@ -903,7 +912,7 @@ function blockedBlocks(backlogDir, given, records) {
   for (const planPath of paths.values()) {
     let plan = null;
     try {
-      plan = foldRecords(loadPlan(planPath), records, () => {});
+      plan = readStorePlan(planPath) ?? foldRecords(loadPlan(planPath), records, () => {});
     } catch (err) {
       if (err.message.startsWith('no such plan file:')) continue;
       throw new Error(`cannot read the blocked blocks of ${planPath}, a plan a develop run on ${backlogDir} built or one named here (${err.message}). A blocked or parked block holds back each ready backlog entry whose file its text names, so fix the plan file or the record and run again`);
@@ -947,9 +956,10 @@ function blockedHolds(plan, blocked) {
  * the caller writes the fold of a file no launch builds, such as one whose fix failed. A fold never changes an
  * entry's decision, so a file with no ACTIONABLE entry is skipped before it is folded, which keeps its records
  * from blocking the launch. With `choose` false, no file is chosen, and the writer hold and the blocked-block hold are
- * not looked up.
+ * not looked up. `readStorePlan(planPath)` gives a holder plan that is a store plan as a plan read from the store, or
+ * null for every other path, which is read from its file with the records folded in.
  */
-export function foldBacklog(dir, given, records, note, { choose = true } = {}) {
+export function foldBacklog(dir, given, records, note, { choose = true, readStorePlan = NO_STORE_PLAN } = {}) {
   const taken = new Set(given.map((p) => fileKey(p.path)));
   const judged = [];
   for (const path of backlogPaths(dir, note)) {
@@ -957,19 +967,19 @@ export function foldBacklog(dir, given, records, note, { choose = true } = {}) {
     const plan = loadPlan(path);
     const holdsActionable = plan.blocks.some((b) => BACKLOG_STATUSES.includes(blockStatus(b)) && b.issues.some((e) => keyOf(e, 'decision') === 'ACTIONABLE'));
     if (!holdsActionable) continue;
-    const folded = releaseParked(foldRecords(plan, records, note), dir, records, note);
+    const folded = releaseParked(foldRecords(plan, records, note), dir, records, readStorePlan, note);
     for (const block of choose ? folded.blocks.filter((b) => BACKLOG_STATUSES.includes(blockStatus(b))) : []) {
       for (const entry of block.issues.filter((e) => isUnfilledActionable(e, block))) {
         note(`left out ${path}: entry ${entry.id} still holds the placeholder "${PLACEHOLDER}" that plan-entry.mjs wrote, so its writer stopped before it filled the entry or is still filling it. Once the block that wrote the file is done, skip or backlogged, fill its title, **What:** and **Fix:**, or delete the entry\n`);
       }
     }
     const buildable = choose && folded.blocks.some(isBacklogBlock);
-    const writer = buildable ? unfinishedWriter(folded, dir, records, note) : null;
+    const writer = buildable ? unfinishedWriter(folded, dir, records, readStorePlan, note) : null;
     if (writer) note(heldBackNote(path, writer));
     judged.push({ path, plan, folded, open: buildable && !writer });
   }
   // Looked up once every file's own holds are read, and only when a file may still build.
-  const blocked = judged.some((j) => j.open) ? blockedBlocks(dir, given, records) : [];
+  const blocked = judged.some((j) => j.open) ? blockedBlocks(dir, given, records, readStorePlan) : [];
   return judged.map(({ path, plan, folded, open }) => {
     const holds = open ? blockedHolds(folded, blocked) : [];
     for (const { entry, file, holder } of holds) {
@@ -1148,6 +1158,9 @@ const argsOf = (plans, added, { flags, cap }, note) => {
 
 const toolArgsOf = (invokedScript, env) => ({ blockTool: blockToolPath(invokedScript), toolForm: toolForm(PLUGIN_ROOT, env) });
 
+/** The failure of `args` given no plan whose --backlog folder `dir` adds no file. */
+const nothingToBuild = (dir) => new Error(`no backlog file in ${dir} is todo or done and holds an entry with decision ACTIONABLE, status open and no pulled line or held Parked with line, and no ACTIONABLE entry with status needs-attention or an unfilled placeholder, with the block that wrote it done, skip or backlogged, and no ready entry whose file a blocked or parked block names, so there is nothing to build`);
+
 /** `args` on plan files and a --backlog folder that lie under no state root in store mode. */
 function runFileArgs(request, note, invokedScript, env) {
   // Input
@@ -1174,7 +1187,7 @@ function runFileArgs(request, note, invokedScript, env) {
   }
   if (!folded.length && !added.length) {
     flush();
-    throw new Error(`no backlog file in ${flags['--backlog']} is todo or done and holds an entry with decision ACTIONABLE, status open and no pulled line or held Parked with line, and no ACTIONABLE entry with status needs-attention or an unfilled placeholder, with the block that wrote it done, skip or backlogged, and no ready entry whose file a blocked or parked block names, so there is nothing to build`);
+    throw nothingToBuild(flags['--backlog']);
   }
   const args = argsOf(folded, added, request, note);
 
@@ -1188,11 +1201,12 @@ function runFileArgs(request, note, invokedScript, env) {
 function runArgs(argv, note, invokedScript, env, store) {
   const request = parseArgs(argv);
   const root = argsRootOf(request);
-  const unserved = ['--backlog', '--reserve'].find((flag) => request.flags[flag] !== undefined);
+  // With no plan path the --backlog folder names the root.
+  const firstPath = request.paths.length > 0 ? resolveRoadmap(request.paths[0]) : resolve(request.flags['--backlog']);
 
   if (root === null) return runFileArgs(request, note, invokedScript, env);
-  if (unserved) throw new Error(`args lies under the state root ${root}, which is in store mode, and ${unserved} ${NOT_SERVED}`);
-  if (!store) throw noStoreModules(resolveRoadmap(request.paths[0]), root);
+  if (request.stateDir !== null) throw new Error(`args lies under the state root ${root}, which is in store mode, and --reserve ${NOT_SERVED}`);
+  if (!store) throw noStoreModules(firstPath, root);
   return runStoreArgs(request, { root, store, now: store.now ?? Date.now() }, note, invokedScript, env);
 }
 
@@ -1249,12 +1263,15 @@ const statusCommandOf = (path, status = '<file status>') => `node tools/plan-edi
 /** The way on for a store plan whose working file is missing. */
 const writeHintOf = (path) => `Run node tools/plan-edit.mjs write "${path}" to write it from the store`;
 
-/** Throws the recovery the fold's hold line names when the fold holds the plan at `path` for a workflow run. */
-function refuseHeld(ctx, db, path, command) {
+/**
+ * Throws the recovery the fold's hold line names when the fold holds the plan at `path` for a workflow run. `role`
+ * follows the path in the message, as `, <what the plan is to the command>,`.
+ */
+function refuseHeld(ctx, db, path, command, role = '') {
   const recoveries = ctx.store.fold.holdRecoveries(db, ctx.root, path);
 
   if (recoveries.length === 0) return;
-  throw new Error(`the fold holds ${path} for a workflow run whose status edits it could not read, so ${command} leaves the plan as it is. `
+  throw new Error(`the fold holds ${path}${role} for a workflow run whose status edits it could not read, so ${command} leaves the plan as it is. `
     + `${statusCommandOf(path, '<status>')} sets a status by hand. ${recoveries.join('. ')}`);
 }
 
@@ -1439,12 +1456,19 @@ function checkExpected(ctx, db, wfId) {
   if (run.folded_at === null) throw new Error(`the store of the state root ${ctx.root} holds the workflow run ${wfId} unfolded, since the run has not ended, so --expect fails`);
 }
 
-/** The render of the newest revision of the store plan at `path` as a plan, with `rev`, the number of that revision. */
+/**
+ * The render of the newest revision of the store plan at `path` as a plan, with `rev`, the number of that revision, or
+ * null when `path` names no store plan.
+ */
 function renderedPlan(ctx, conn, path) {
-  const { rev, text } = ctx.store.plan.renderAt(conn, path);
+  const render = ctx.store.plan.renderAt(conn, path);
 
-  return { path, text, blocks: validate(parseBlocks(text), path), rev };
+  if (render === null) return null;
+  return { path, text: render.text, blocks: validate(parseBlocks(render.text), path), rev: render.rev };
 }
+
+// What a store plan that a --backlog hold reads is to `args`, for the refusal of one a fold holds.
+const HOLDER_ROLE = ', a plan whose block statuses the holds of --backlog read,';
 
 /**
  * The plans of `args` under a store root, refused, loaded and read in the caller's transaction, so a refusal of one
@@ -1476,28 +1500,45 @@ function loadArgsPlans(ctx, conn, { flags, foldOnly }, paths) {
 }
 
 /**
- * The plans of `args` loaded, the file fold of each file plan and the args, null for --fold-only, as { named, folded,
- * args }, all in the caller's transaction, so a refusal of the file fold, the merge or the pack also loads no plan.
+ * The plans of `args` loaded, the file fold of each file plan, the fold of the --backlog files and the args, null for
+ * --fold-only and when there is nothing to build, as { named, folded, backlog, args, holders }, all in the caller's
+ * transaction, so a refusal of the file fold, the merge or the pack also loads no plan. The holds of --backlog read a
+ * store plan from the store, and `holders` holds the path of each store plan they read.
  */
 function storeArgsIn(ctx, conn, request, paths, records, note) {
+  const { flags, foldOnly } = request;
   const named = loadArgsPlans(ctx, conn, request, paths);
+  const holders = new Set();
+  const readStorePlan = (path) => {
+    const plan = renderedPlan(ctx, conn, path);
+    if (plan !== null) holders.add(path);
+    return plan;
+  };
+  let backlog = [];
   let folded = [];
+  let plans = [];
+  let added = [];
   let args = null;
 
-  noteUnnamed(records, paths, note);
+  backlog = flags['--backlog'] ? foldBacklog(flags['--backlog'], named, records, note, { choose: !foldOnly, readStorePlan }) : [];
+  noteUnnamed(records, [...paths, ...backlog.map((f) => f.path)], note);
   folded = named.map((entry) => (entry.file === null ? null : foldRecords(entry.file, records, note)));
-  if (!request.foldOnly) args = argsOf(named.map((entry, i) => folded[i] ?? entry.render), [], request, note);
-  return { named, folded, args };
+  plans = named.map((entry, i) => folded[i] ?? entry.render);
+  added = backlog.filter((f) => f.chosen);
+  if (!foldOnly && (plans.length > 0 || added.length > 0)) args = argsOf(plans, added, request, note);
+  return { named, folded, backlog, args, holders };
 }
 
 /**
  * One note per develop run whose record edits a store plan of `paths` after the plan's file_synced_at, the time the
  * file fold had reached at its first load, and whose workflow run the store lacks, since ingest skipped the run, such
- * as one whose record names another root, so no fold applies its edits. Plan paths compare as heldPlanOf compares them.
+ * as one whose record names another root, so no fold applies its edits. Plan paths compare as heldPlanOf compares them,
+ * and a plan that `paths` names twice gets its notes once, under the first path that names it.
  * A block status edit gives no note once the block holds its value or an operator status event after the record's
  * time, such as one the `set` the note names writes, as the fold lets only a later operator event win.
  */
 function noteUnfoldedRuns(ctx, db, records, paths, note) {
+  const noted = new Set();
   const planIds = new Map();
   const planIdOf = (path) => {
     if (!planIds.has(path)) planIds.set(path, ctx.store.admin.heldPlanOf(db, path)?.plan_id ?? null);
@@ -1516,6 +1557,8 @@ function noteUnfoldedRuns(ctx, db, records, paths, note) {
 
   for (const path of paths) {
     const planId = planIdOf(path);
+    if (planId !== null && noted.has(planId)) continue;
+    noted.add(planId);
     const synced = planId === null ? null : syncedOf.get(planId).file_synced_at;
     for (const r of records) {
       const edits = planId === null ? [] : r.edits.filter((e) => planIdOf(e.planPath) === planId && !isSettled(planId, e, r.time));
@@ -1527,8 +1570,9 @@ function noteUnfoldedRuns(ctx, db, records, paths, note) {
 
 /**
  * `args` under a state root in store mode: the store steps, the check of --expect, the load of each plan the store
- * holds or takes, the file fold of every other plan, then the write of each changed file plan and the write-back of
- * each loaded store plan. A store plan's rows come from the store, each with its `rev`.
+ * holds or takes, the file fold of every other plan and of the --backlog files, then the write of each changed file
+ * plan and backlog file and the write-back of each loaded store plan. A store plan's rows come from the store, each
+ * with its `rev`.
  */
 function runStoreArgs(request, ctx, note, invokedScript, env) {
   // Input
@@ -1542,12 +1586,16 @@ function runStoreArgs(request, ctx, note, invokedScript, env) {
   records = developRecords(defaultConfigDir());
   return withStore(ctx, (db) => {
     if (expect !== null) checkExpected(ctx, db, expect);
-    const { named, folded, args } = ctx.store.db.withWrite(db, (conn) => storeArgsIn(ctx, conn, request, paths, records, note));
-    noteUnfoldedRuns(ctx, db, records, named.filter((entry) => entry.file === null).map((entry) => entry.path), note);
+    const { named, folded, backlog, args, holders } = ctx.store.db.withWrite(db, (conn) => storeArgsIn(ctx, conn, request, paths, records, note));
+    // After the loads commit and before any file write, since a held plan's store statuses may lack a run's edits.
+    for (const path of holders) refuseHeld(ctx, db, path, 'args', HOLDER_ROLE);
+    noteUnfoldedRuns(ctx, db, records, [...named.filter((entry) => entry.file === null).map((entry) => entry.path), ...holders], note);
 
     // Output
     named.forEach((entry, i) => { if (folded[i] !== null && folded[i].text !== entry.file.text) writeFileSync(entry.file.path, folded[i].text); });
-    if (args === null) return '';
+    for (const f of backlog) if (f.text !== f.original) writeFileSync(f.path, f.text);
+    if (request.foldOnly) return '';
+    if (args === null) throw nothingToBuild(request.flags['--backlog']);
     for (const entry of named.filter((e) => e.loaded)) {
       const kept = writeBackNote(ctx, db, entry.path);
       if (kept !== null) note(`${kept}\n`);

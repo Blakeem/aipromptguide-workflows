@@ -28,7 +28,7 @@ to refuse such a root.
 | File | What it does |
 |---|---|
 | `plan-block.mjs` | Prints ONE `## Plan: <id>` block out of a multi-unit plan file, byte-exact, `--list`s the file's control data, or prints the entire plan with `--all`. It reads the plan-bus metadata grammar. A plan that the store holds as a store plan, under a state root in store mode, it prints from the store: the newest revision, or the one `--rev <n>` names, with each block's status from the store. Every other path it reads from its file. A read under a state root in store mode opens the store read-only, which creates the store's `-wal` and `-shm` files when they are absent, so the tool needs write access to the root's folder. **Called by agents at run time** (see above). Keeps a multi-unit plan out of every agent's context and makes the block's end a parser's decision rather than an agent's. |
-| `plan-edit.mjs` | Rewrites plan files, the only tool that does apart from `store-plan.mjs`, the other module that writes a plan file and writes only the status lines of a store plan and, for `plan-edit.mjs write`, a store plan's missing working file: `set` upserts one block or issue metadata line, `move` relocates an issue entry (a cut, never a copy), `args` folds finished develop runs' statuses into the plans and prints the next launch's args, `blockTool` and `toolForm` among them, with `--reserve` also reserving the launch's folder. Under a state root in store mode, `load` loads a plan file into the store, `write` writes a store plan's missing working file, `set` sets a store plan's status in the store or loads its file around the edit of another key, and `args` folds the root's runs in the store, loads each store plan and prints its rows from the store, and refuses `--backlog` and `--reserve`. **Operator-invoked between runs**, never handed to a run-time agent. Its CLI exits 1 before any verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`, and an import runs no check. Imports plan-block's exported grammar. |
+| `plan-edit.mjs` | Rewrites plan files, the only tool that does apart from `store-plan.mjs`, the other module that writes a plan file and writes only the status lines of a store plan and, for `plan-edit.mjs write`, a store plan's missing working file: `set` upserts one block or issue metadata line, `move` relocates an issue entry (a cut, never a copy), `args` folds finished develop runs' statuses into the plans and prints the next launch's args, `blockTool` and `toolForm` among them, with `--reserve` also reserving the launch's folder. Under a state root in store mode, `load` loads a plan file into the store, `write` writes a store plan's missing working file, `set` sets a store plan's status in the store or loads its file around the edit of another key, and `args` folds the root's runs in the store, loads each store plan and prints its rows from the store, reads each store plan its `--backlog` holds read from the store, and refuses `--reserve`. **Operator-invoked between runs**, never handed to a run-time agent. Its CLI exits 1 before any verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`, and an import runs no check. Imports plan-block's exported grammar. |
 | `launch.mjs` | Reserves a launch folder: `reserve <stateDir> [--keep <path>]...` creates the stateDir when it is missing and `<stateDir>/launch-<n>`, with `<n>` one past the highest launch folder there or 1, and never returns a folder that exists. It copies each `--keep` file or folder that exists, absolute or relative to the stateDir, into `<launchDir>/kept/` under its base name, a link as the file or folder it names, skips one that does not exist, and prints one JSON line `{"launchDir":...,"kept":[...]}` with absolute forward-slash paths in the caller's spelling of the stateDir. A missing or relative stateDir or more than one, an unknown verb or flag, and a `--keep` with no path, with no base name, that is the stateDir or a folder that holds it, or that shares its base name, case ignored, with another `--keep` exit 1 and create nothing. `tools` takes no argument, writes nothing and prints one JSON line `{"blockTool":...,"toolForm":...}`: the `plan-block.mjs` beside the `launch.mjs` that ran, spelled as `plan-edit.mjs args` spells it, and `command` or `path` from `toolForm` of `plugin-access.mjs`, so the operator of a refine launch can print both rather than spell them by hand. An engine that writes its records in a launch folder takes the printed `launchDir` as a required arg. A hand-written one holds its own copy of the check `tests/launch-dir-copies.test.mjs` compares, and an engine built from source imports it from `workflows/shared/launch-dir.mjs`. **Operator-invoked** as the pre-launch command of refine, of investigate's run phase, of audit, of decide and of brainstorm, never by a run-time agent. Exports `reserve`, which `plan-edit.mjs args --reserve` imports to reserve develop's launch folder. Its CLI exits 1 before either verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`. |
 | `plan-pull.mjs` | Prints, read-only, the ready backlog entries in the files a block changes: `pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]`. **Called by a proactive round-1 developer at run time**, so it holds no write verb. Imports the backlog rules from `plan-edit.mjs`. It refuses a `--backlog` folder or an `--exclude` path under a state root in store mode, and loads no store module. |
 | `plan-entry.mjs` | The backlog entry tool and the only copy of a backlog file's header and entry shape: `new` appends an entry with the next free id, the given metadata lines and, with `--parked-with`, the hold line, `check` reports a grammar error and each placeholder left in place, `list` prints, read-only, the entries of a backlog folder that name a file, and `closed-by` inserts the closed-by line into an entry. **Called by develop's backlog writers at run time.** It writes only into a backlog file, where it appends an entry and inserts one fixed line into an entry, so it is a separate file from `plan-edit.mjs` for the reason `plan-edit.mjs` is a separate file. Imports plan-block's grammar. |
@@ -146,14 +146,14 @@ and takes the store modules as its last argument, whose `now` dates every row th
 from a `document_body` row, and `main` loads them only for `args`, `set`, `load` and `write` under a store
 root, so every other command loads no `node:sqlite`.
 
-`args` whose plan paths lie under a state root in store mode first runs `foldRoot` of `store-fold.mjs` on
-the root, the steps of `store-admin.mjs fold`, with the host config folder the file fold reads, and notes
-each line it prints, the lines before a failed fold's error included. `--expect <wf-id>` then passes only
-when the store holds that workflow run folded, and its failure says whether the store lacks the run or the
-run has not ended. A store plan with an open hold is refused with its recovery. In one transaction with
-the file fold and the build of the args, so a refusal of one path or of the merge loads none, `args` loads
-each store plan's working file as a `draft` revision, and a plan file under `<root>/plans/` that the store
-does not hold yet into the project of `--repo`, else of `--pack`, by the rule of `load`. A `--repo` of
+`args` whose plan paths or `--backlog` folder lie under a state root in store mode first runs `foldRoot` of
+`store-fold.mjs` on the root, the steps of `store-admin.mjs fold`, with the host config folder the file fold
+reads, and notes each line it prints, the lines before a failed fold's error included. `--expect <wf-id>` then
+passes only when the store holds that workflow run folded, and its failure says whether the store lacks the
+run or the run has not ended. A store plan with an open hold is refused with its recovery. In one transaction
+with the file fold and the build of the args, so a refusal of one path or of the merge loads none, `args`
+loads each store plan's working file as a `draft` revision, and a plan file under `<root>/plans/` that the
+store does not hold yet into the project of `--repo`, else of `--pack`, by the rule of `load`. A `--repo` of
 another project than a store plan's is refused. A store plan takes no part in the file fold, so its working
 file gains no `synced:` key and may be missing. `args` notes each run that ingest skipped, such as a run
 of another root, whose record edits a store plan after the `synced:` time of its first load, since no fold
@@ -162,7 +162,7 @@ after the run. A store plan's rows come from the render of its newest revision, 
 and `rev`, the number of that revision, after `planPath`. Every other path takes the file fold as in file
 mode. After the write of the file plans, `args` writes back each store plan it loaded and notes each file
 that keeps its old status lines. `--fold-only` loads no plan and prints nothing, and a plan file the store
-does not hold yet then takes the file fold. `--backlog` and `--reserve` are refused under such a root, and
+does not hold yet then takes the file fold. `--reserve` is refused under such a root, and
 a `--reserve` folder joins the paths whose one root `oneRootOf` gives. `--repo` has no effect under no root.
 
 The write surface, kept out of plan-block.mjs on purpose: the run-time allowlist rule, in the path form
@@ -267,7 +267,12 @@ pulled entry its block's mark, so a run never edits an entry its block did not m
 carries `expectNoOpen` applies only to a `todo` block that holds no entry whose `- status:` is `open` or
 absent, and is skipped with a note otherwise, a file that holds no block of that id included. develop adds one
 such `done` edit for the backlog file of each pulled entry it closes, after that entry's edits, since the run
-cannot see the file's other entries.
+cannot see the file's other entries. Under a state root in store mode `--backlog` runs inside the store steps
+of `args` above: the backlog files fold from the records as in file mode, in the transaction of the loads, and
+are written with the file plans. A writer, parked-with or blocked-block plan that is a store plan is read from
+the render of its newest revision, its store statuses and its block text, and never from its working file. A
+block that revision lacks counts as gone. A store plan read this way that a fold holds refuses the command
+with its recovery, after the loads commit and before any plan or backlog file is written.
 
 `--pack <repo>` groups the todo fix blocks into passes, so one set of agents builds several small ones.
 A block's weight is the line count of each distinct file its open ACTIONABLE issues name: the `- loc:`

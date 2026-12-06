@@ -1,6 +1,7 @@
 // tools/plan-edit.mjs under a state root in store mode: load, write and set of a store plan and of a plan file the
-// store does not hold yet, args with the store fold and the rows of a store plan, the refusals of args, move as in
-// file mode, and the faults of the root's marker. Each root lies under os.tmpdir().
+// store does not hold yet, args with the store fold and the rows of a store plan, args --backlog with the holds that
+// read a store plan from the store, the refusals of args, move as in file mode, and the faults of the root's marker.
+// Each root lies under os.tmpdir().
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -93,6 +94,25 @@ const rowsOf = (out) => {
 /** Every table's rows as sorted JSON, so two states of a store compare as strings. */
 const allRows = (root) => raw(root, (db) => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite%' ORDER BY name").all()
   .map(({ name }) => `${name}: ${db.prepare(`SELECT * FROM ${name}`).all().map((r) => JSON.stringify(r)).sort().join(' | ')}`).join('\n'));
+
+// The --backlog folder of the args cases, below the root.
+const BACKLOG_REL = 'backlog/app';
+
+/**
+ * A backlog file of the one fix block `name`, whose header names block `writer` of run run-w as its writer unless
+ * `writer` is null, with one open ACTIONABLE entry per `[id, file, ...extra lines]`.
+ */
+function backlogText(name, writer, entries) {
+  const title = writer === null ? `Fix ${name}` : `backlog from block ${writer} of run run-w`;
+  return [`## Plan: ${name} - ${title}`, 'mode: fix', 'gate: green', 'status: todo', '',
+    ...entries.flatMap(([id, file, ...extra]) => [`### [${id}] ${id}`, `- file: ${file}:1`, '- decision: ACTIONABLE', '- status: open', '', '**What:** w.', '**Fix:** f.', ...extra, ''])].join('\n');
+}
+
+/** A develop record of run run-w of the root of `s` on the backlog folder `dir`, whose args name the blocks `rows` and whose result holds `edits`. */
+function backlogRecord(s, dir, rows, { edits = [] } = {}) {
+  const rec = runRecord(s, { runId: 'run-w', end: END_AT, edits });
+  return { ...rec, args: { ...rec.args, backlogDir: dir, plans: rows } };
+}
 
 /** A root in store mode that holds the projects REPO and OTHER, as { root, config }. */
 const hostRoot = () => storeRoot({ project: [REPO, OTHER] });
@@ -373,7 +393,7 @@ section('set on a plan file the store does not hold is refused, and set on a bac
   eq(planRows(s.root).length, 0, '...and the store holds no plan row');
 }
 
-section('args with --backlog or --reserve under the root is refused, and move between backlog files works as today under the root and across it');
+section('args with --reserve under the root is refused, and move between backlog files works as today under the root and across it');
 {
   const s = hostRoot();
   const file = writeAt(s.root, 'plans/alpha.md', planText(['a1']));
@@ -383,11 +403,10 @@ section('args with --backlog or --reserve under the root is refused, and move be
   const outside = join(outsideDir, 'd.md');
   writeFileSync(outside, `${head()}${fixBlock('d1')}`);
   const stateDir = `${s.root}/runs/run-r`;
-  for (const [flag, argv] of [['--backlog', ['args', '--backlog', `${s.root}/backlog/app`]], ['--backlog', ['args', file, '--backlog', `${s.root}/backlog/app`]],
-    ['--reserve', ['args', file, '--reserve', stateDir]]]) {
+  for (const argv of [['args', file, '--reserve', stateDir], ['args', '--backlog', `${s.root}/backlog/app`, '--reserve', stateDir]]) {
     const out = edit(...argv);
-    ok(out.startsWith(`error: args lies under the state root ${s.root}`) && out.endsWith(`and ${flag} does not serve a root in store mode in this version`),
-      `args ${argv.slice(1).join(' ')} under the root is refused, naming ${flag} (${out})`);
+    ok(out.startsWith(`error: args lies under the state root ${s.root}`) && out.endsWith('and --reserve does not serve a root in store mode in this version'),
+      `args ${argv.slice(1).join(' ')} under the root is refused, naming --reserve (${out})`);
   }
   ok(!existsSync(stateDir), '...and --reserve makes no folder');
   const reserveOutside = edit('args', outside, '--reserve', stateDir);
@@ -427,6 +446,10 @@ section('run with no store modules refuses a path under a store root and names m
   ok(refused.code === 1 && refused.stderr.startsWith('plan-edit: load refuses') && refused.stdout === '', `a refusal exits 1 with its reason (${refused.code}: ${refused.stderr.trim()})`);
   const args = (() => { try { planEdit.run(['args', file]); return ''; } catch (err) { return err.message; } })();
   ok(args.includes('run got no store modules') && args.includes('main(argv)'), `run names main for args too (${args})`);
+  const dir = `${root}/backlog/app`;
+  const backlogOnly = (() => { try { planEdit.run(['args', '--backlog', dir]); return ''; } catch (err) { return err.message; } })();
+  ok(backlogOnly.startsWith(`${resolve(dir)} lies under the state root`) && backlogOnly.includes('main(argv)'),
+    `...and for args with a --backlog folder and no plan, naming the folder (${backlogOnly})`);
 }
 
 section('args folds an ended run into a store plan and prints its rows from the store with its rev, and a second args changes nothing');
@@ -659,6 +682,163 @@ section('args typed with a link to the root and with its real path each ingest a
   } else {
     ok(true, 'this platform lets the test make no link, so the case is skipped');
   }
+}
+
+section('args --backlog holds a file while its writer block in a store plan is todo in the store, and adds it once the store status is done, whatever the working file says');
+{
+  const { root, config, file, text } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  writeAt(root, `${BACKLOG_REL}/w.md`, backlogText('w', 'a1', [['w-1', 'src/w.js']]));
+  writeRun(config, 'wf_w', { record: backlogRecord({ root }, dir, [{ id: 'a1', planPath: file }]) });
+  const held = argsIn(config, '--backlog', dir);
+  ok(held.out.endsWith('so there is nothing to build') && held.notes.includes(`left out ${join(dir, 'w.md')}: the block that wrote it, a1 (todo) in ${file}, is not done`),
+    `the file is held while the store status of a1 is todo (${held.out.slice(0, 120)} ${held.notes})`);
+  writeAt(root, 'plans/alpha.md', text.replace(block('a1'), block('a1', 'done')));
+  ok(argsIn(config, '--backlog', dir).out.endsWith('nothing to build'), '...also when the working file says done');
+  edit('set', file, 'a1', 'status=done');
+  writeAt(root, 'plans/alpha.md', text);
+  eq(rowsOf(argsIn(config, '--backlog', dir).out), 'w:todo', 'the file is added once the store status is done, also when the working file says todo');
+  rmSync(file);
+  eq(rowsOf(argsIn(config, '--backlog', dir).out), 'w:todo', '...and when the working file is missing');
+  edit('set', file, 'a1', 'status=todo');
+  ok(argsIn(config, '--backlog', dir).out.endsWith('nothing to build'), '...which also holds the file again once the store status is todo');
+  ok(!existsSync(file), '...and no working file is written');
+}
+
+section('args --backlog cuts a parked-with line once its block in a store plan is done in the store, whatever the working file says');
+{
+  const { root, config, file, text } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  const parked = '**Parked with:** block a1. Hold this entry until that block is done or skip.';
+  const backlog = writeAt(root, `${BACKLOG_REL}/p.md`, backlogText('p', 'a2', [['p-1', 'src/p.js', parked]]));
+  writeRun(config, 'wf_w', { record: backlogRecord({ root }, dir, [{ id: 'a1', planPath: file }, { id: 'a2', planPath: file }]) });
+  edit('set', file, 'a2', 'status=done');
+  writeAt(root, 'plans/alpha.md', text.replace(block('a1'), block('a1', 'done')));
+  ok(argsIn(config, '--backlog', dir).out.endsWith('nothing to build') && readFileSync(backlog, 'utf8').includes(parked),
+    'the entry stays held while the store status of a1 is todo, also when the working file says done');
+  edit('set', file, 'a1', 'status=done');
+  writeAt(root, 'plans/alpha.md', text);
+  eq(rowsOf(argsIn(config, '--backlog', dir).out), 'p:todo', 'the line is cut once the store status is done, also when the working file says todo, and the file is added');
+  ok(!readFileSync(backlog, 'utf8').includes('**Parked with:**'), '...and the cut is written');
+}
+
+section('args --backlog holds a ready entry whose file a blocked block of a store plan names, by the store status and the text of the render');
+{
+  const { root, config, file } = loadedRoot(planText(['a1', 'a2']).replace('Body of a1.', 'Body of a1 changes src/x.js.'));
+  const dir = `${root}/${BACKLOG_REL}`;
+  writeAt(root, `${BACKLOG_REL}/h.md`, backlogText('h', null, [['h-1', 'src/x.js']]));
+  const heldNote = (planPath) => `held h-1 in ${join(dir, 'h.md')}: block a1 (blocked) in ${planPath} names src/x.js`;
+  edit('set', file, 'a1', 'status=blocked');
+  rmSync(file);
+  const named = argsIn(config, file, '--backlog', dir);
+  ok(rowsOf(named.out) === 'a1:blocked:1,a2:todo:1' && named.notes.includes(heldNote(resolve(file))),
+    `a named store plan with no working file holds the entry (${named.out.slice(0, 120)} ${named.notes})`);
+  writeAt(root, 'plans/alpha.md', planText(['a1', 'a2']));
+  writeRun(config, 'wf_b', { record: backlogRecord({ root }, dir, [{ id: 'a1', planPath: file }]) });
+  const recorded = argsIn(config, '--backlog', dir);
+  ok(recorded.out.endsWith('nothing to build') && recorded.notes.includes(heldNote(file)),
+    `a store plan that only a record of the folder names holds it too, while its working file says todo and names no file (${recorded.out.slice(0, 120)} ${recorded.notes})`);
+  edit('set', file, 'a1', 'status=done');
+  eq(rowsOf(argsIn(config, '--backlog', dir).out), 'h:todo', 'the file is added once the store status is done');
+}
+
+section('args --backlog notes a run that ingest skipped whose record edits a store plan its holds read, once per plan');
+{
+  const { root, config, file } = loadedRoot(planText(['a1', 'a2']).replace('Body of a1.', 'Body of a1 changes src/x.js.'));
+  const dir = `${root}/${BACKLOG_REL}`;
+  writeAt(root, `${BACKLOG_REL}/h.md`, backlogText('h', null, [['h-1', 'src/x.js']]));
+  writeRun(config, 'wf_far', { record: backlogRecord({ root: slashed(tempFolder()) }, dir, [{ id: 'a1', planPath: file }], { edits: [statusEdit(file, 'a1', 'blocked')] }) });
+  const skipped = `holds 1 status edit(s) of ${file}, which no fold applies, since the store holds no workflow run wf_far.`;
+  const alone = argsIn(config, '--backlog', dir);
+  ok(rowsOf(alone.out) === 'h:todo' && alone.notes.includes('run wf_far (') && alone.notes.includes(skipped),
+    `the entry follows the store status of a1, and the run whose edit no fold applies is noted (${alone.out.slice(0, 120)} ${alone.notes})`);
+  const named = argsIn(config, file, '--backlog', dir);
+  eq(named.notes.split('run wf_far (').length - 1, 1, `...once when the plan is also named (${named.notes})`);
+}
+
+section('args --backlog does not hold a file whose writer block the newest revision of its store plan left out, and notes it');
+{
+  const { root, config, file, text } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  writeAt(root, `${BACKLOG_REL}/g.md`, backlogText('g', 'a2', [['g-1', 'src/g.js']]));
+  writeRun(config, 'wf_w', { record: backlogRecord({ root }, dir, [{ id: 'a2', planPath: file }]) });
+  ok(argsIn(config, '--backlog', dir).out.endsWith('nothing to build'), 'the file is held while a2 is todo');
+  writeAt(root, 'plans/alpha.md', text.replace(block('a2'), ''));
+  edit('load', file);
+  writeAt(root, 'plans/alpha.md', text);
+  const gone = argsIn(config, '--backlog', dir);
+  ok(rowsOf(gone.out) === 'g:todo' && gone.notes.includes(`${file} no longer holds a2, so its status does not hold back its backlog file\n`),
+    `the file is added once the newest revision lacks a2, with the note, while the working file still holds a2 (${gone.out.slice(0, 120)} ${gone.notes})`);
+  eq(statusesOf(root, file).a2, 'todo', '...while the store keeps the block row of a2 at todo');
+}
+
+section('args --backlog refuses a store plan its holds read that a fold holds, after the loads commit and before any file write');
+{
+  const { root, config, file } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  const backlog = writeAt(root, `${BACKLOG_REL}/w.md`, backlogText('w', 'a1', [['w-1', 'src/w.js'], ['w-2', 'src/v.js']]));
+  writeRun(config, 'wf_w', { record: backlogRecord({ root }, dir, [{ id: 'a1', planPath: file }], { edits: [statusEdit(backlog, 'w-2', 'fixed')] }) });
+  holdOn(root, file);
+  const before = readFileSync(backlog, 'utf8');
+  const recovery = `For wf_held: Set those statuses by hand, then run node tools/store-admin.mjs fold --root "${root}" --clear wf_held "${file}"`;
+  const alone = argsIn(config, '--backlog', dir).out;
+  ok(alone.startsWith(`error: the fold holds ${file}, a plan whose block statuses the holds of --backlog read, for a workflow run`) && alone.includes(recovery),
+    `a held writer plan is refused with the recovery, ahead of nothing to build (${alone})`);
+  eq(readFileSync(backlog, 'utf8'), before, '...and the backlog file is not written');
+  const beta = writeAt(root, 'plans/beta.md', planText(['b1']));
+  edit('load', beta, '--repo', REPO);
+  writeAt(root, 'plans/beta.md', planText(['b1']).replace('Body of b1.', 'Body of b1, edited.'));
+  const named = argsIn(config, beta, '--backlog', dir).out;
+  ok(named.startsWith(`error: the fold holds ${file}, a plan whose`) && named.includes(recovery), `...also beside a named store plan (${named})`);
+  eq(revisions(root, beta), '1:draft,2:draft', '...whose load commits before the refusal');
+  eq(readFileSync(backlog, 'utf8'), before, '...and still no backlog file is written');
+  edit('set', file, 'a1', 'status=done');
+  const cleared = spawnSync(process.execPath, [join(REPO_ROOT, 'tools/store-admin.mjs'), 'fold', '--root', root, '--clear', 'wf_held', file], { encoding: 'utf8' });
+  eq(cleared.status, 0, `fold --clear clears the hold (${cleared.stderr.trim()})`);
+  eq(rowsOf(argsIn(config, beta, '--backlog', dir).out), 'b1:todo:2,w:todo', '...and the same args passes');
+  ok(readFileSync(backlog, 'utf8').includes('### [w-2] w-2\n- file: src/v.js:1\n- decision: ACTIONABLE\n- status: fixed\n'), '...and writes the fold of the backlog file');
+}
+
+section('args with a store plan, a file plan with a fix block and a --backlog folder: the file plan and the backlog files fold from the records with their synced: keys');
+{
+  const { root, config, file } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  const fix = writeAt(root, 'backlog/other/fix.md', `${head()}${fixBlock('f1')}`);
+  const backlog = writeAt(root, `${BACKLOG_REL}/b.md`, backlogText('b', null, [['b-1', 'src/b.js'], ['b-2', 'src/c.js']]));
+  writeRun(config, 'wf_1', { record: runRecord({ root }, { end: END_AT, edits: [statusEdit(file, 'a1'), statusEdit(fix, 'f1-one', 'fixed'), statusEdit(backlog, 'b-1', 'fixed')] }) });
+  eq(rowsOf(argsIn(config, file, fix, '--backlog', dir).out), 'a1:done:1,a2:todo:1,f1:todo,b:todo', 'the store plan\'s rows carry rev, and the file plan and the backlog file follow');
+  const synced = `synced: ${new Date(END_AT).toISOString()}\n`;
+  ok(readFileSync(fix, 'utf8').includes(synced) && readFileSync(fix, 'utf8').includes('- decision: ACTIONABLE\n- status: fixed\n'), 'the file plan folds from the records as today, with its synced: key');
+  ok(readFileSync(backlog, 'utf8').includes(synced) && readFileSync(backlog, 'utf8').includes('### [b-1] b-1\n- file: src/b.js:1\n- decision: ACTIONABLE\n- status: fixed\n'),
+    `...and so does the backlog file (${readFileSync(backlog, 'utf8')})`);
+  ok(!readFileSync(file, 'utf8').includes('synced:'), '...and the store plan\'s working file gains no synced: key');
+}
+
+section('args --fold-only with a --backlog folder folds the backlog files, sets no done file to todo, loads no plan and prints nothing');
+{
+  const { root, config, file, text } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+  const backlog = writeAt(root, `${BACKLOG_REL}/b.md`, backlogText('b', null, [['b-1', 'src/b.js'], ['b-2', 'src/c.js']]).replace('status: todo', 'status: done'));
+  writeRun(config, 'wf_1', { record: runRecord({ root }, { end: END_AT, edits: [statusEdit(backlog, 'b-1', 'fixed')] }) });
+  eq(argsIn(config, file, '--backlog', dir, '--fold-only').out, '', 'it prints nothing');
+  const folded = readFileSync(backlog, 'utf8');
+  ok(folded.includes('- status: fixed\n') && folded.includes('mode: fix\ngate: green\nstatus: done\n'), `the backlog file folds and stays done (${folded})`);
+  eq(revisions(root, file), '1:draft', '...and no plan is loaded');
+}
+
+section('args counts each --backlog file as known in the note on an unread status item of a record');
+{
+  const { root, config } = loadedRoot();
+  const dir = `${root}/${BACKLOG_REL}`;
+  const backlog = writeAt(root, `${BACKLOG_REL}/b.md`, `${head(END_AT + 1_000)}${backlogText('b', null, [['b-1', 'src/b.js']])}`);
+  const elsewhere = { root: slashed(tempFolder()) };
+  writeRun(config, 'wf_named', { record: runRecord(elsewhere, { end: END_AT, logs: [`status-sync {"planPath":${JSON.stringify(backlog)} cut`] }) });
+  writeRun(config, 'wf_unnamed', { record: runRecord(elsewhere, { runId: 'run-u', end: END_AT, logs: ['status-sync {"planPath":"E:/elsewhere/p.md" cut'] }) });
+  const { out, notes } = argsIn(config, '--backlog', dir);
+  eq(rowsOf(out), 'b:todo', 'args passes');
+  ok(!notes.includes('in run wf_named') && notes.includes('skipped 1 status line(s) that are not JSON in run wf_unnamed'),
+    `...and notes only the item that names no plan or backlog file given here (${notes})`);
 }
 
 }
