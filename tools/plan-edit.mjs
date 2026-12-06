@@ -1,10 +1,11 @@
 // tools/plan-edit.mjs — the ONE tool that REWRITES a plan file, apart from the status lines of a store plan
 // that store-plan.mjs writes back: upsert one metadata line, move one issue entry between blocks, or fold
-// finished develop runs into the plans and print the next launch's args. Under a state root in store mode it
-// also loads a plan file into the store, writes a store plan's missing working file, and sets a store plan's
-// status in the store, and `args` folds the root's runs into the store and prints a store plan from the store,
-// the holds of its --backlog read a store plan from the store, and its --reserve approves the revision a launch
-// reads and writes the launch into the store.
+// finished develop runs into the plans and print the next launch's args, or check a plan and print the args of a
+// refine launch. Under a state root in store mode it also loads a plan file into the store, writes a store plan's
+// missing working file, and sets a store plan's status in the store, and `args` folds the root's runs into the
+// store and prints a store plan from the store, the holds of its --backlog read a store plan from the store, and
+// its --reserve approves the revision a launch reads and writes the launch into the store. `refine` there folds
+// the root's runs, loads the plan, and with --reserve writes the launch into the store with the revision it reads.
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
@@ -17,9 +18,10 @@
 //   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>] [--pack <repo> [--loc-cap <n>] | --fold-only] [--reserve <stateDir>] [--repo <repo>]
 //   node tools/plan-edit.mjs load <plan.md|plan-name> [--amended] [--repo <repo>]
 //   node tools/plan-edit.mjs write <plan.md|plan-name>
+//   node tools/plan-edit.mjs refine <plan.md|plan-name> [--reserve <stateDir>] [--repo <repo>]
 //
-// run is synchronous and takes the store modules as its last parameter. main loads them, only for an args, set, load
-// or write under a state root in store mode, since store-plan.mjs imports this module back, and calls run.
+// run is synchronous and takes the store modules as its last parameter. main loads them, only for an args, set, load,
+// write or refine under a state root in store mode, since store-plan.mjs imports this module back, and calls run.
 //
 // It parses nothing of its own. plan-block.mjs locates the metadata runs and reports their positions in the
 // RAW bytes, so a BOM'd or CRLF file splices without corruption, and the edited text goes back through that
@@ -42,13 +44,14 @@
 // there first folds the root's runs into the store and writes back the working files of its store plans, which a
 // later refusal keeps. A refusal of a store plan that the holds of --backlog read also keeps the loads of `args`.
 // --reserve there writes its launch in one transaction after the file writes, and removes its launch folder when
-// that transaction fails, so the file writes stay.
+// that transaction fails, so the file writes stay. `refine` there loads, checks and refuses in one transaction, so a
+// refusal loads nothing, and a missing working file it wrote before a refusal stays, which its next load records.
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
 import { randomBytes } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, realpathSync, rmdirSync, writeFileSync } from 'node:fs';
-import { basename, isAbsolute, join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { reserve } from './launch.mjs';
 import { PLUGIN_ROOT, blockToolPath, defaultConfigDir, orphanRefusal, toolForm } from './plugin-access.mjs';
@@ -121,6 +124,20 @@ const USAGE = `usage:
       launch that never runs blocks a rebuild migration until store-admin.mjs migrate --dead
       names it.
       --repo has no effect under no such root.
+  node tools/plan-edit.mjs refine <plan.md|plan-name> [--reserve <stateDir>] [--repo <repo>]
+      check the plan as plan-block.mjs --list checks it, and print refine's args { planPath,
+      blockTool, toolForm }. --reserve then also reserves the next launch-<n> folder in the
+      absolute <stateDir> with a copy of the plan in its kept/ folder, and adds it as launchDir.
+      Under a state root in store mode it first folds the root's runs into the store as args
+      does, refuses a store plan a fold holds, and loads a store plan's file as a draft revision,
+      or a plan file the store does not hold yet into the project of --repo. It writes a store
+      plan's missing working file, checks the render of its newest revision, and prints rev, the
+      number of that revision. --reserve there refuses a run of the stateDir's name in another
+      project than the launch's, which is that of --repo, else the store plan's. After the daily
+      store backup and the folder, it writes in one transaction the run, the launch, its one unit
+      main and, for a store plan, the revision the launch reads, and approves nothing. A plan that
+      no load reads, such as one outside <root>/plans/, keeps its copy in kept/ and needs --repo.
+      A failed transaction removes the folder. It then writes the store statuses into the file.
 
 a bare plan-name resolves to <CLAUDE_CONFIG_DIR | ~/.claude>/plans/<name>.md`;
 
@@ -1479,9 +1496,9 @@ function checkExpected(ctx, db, wfId) {
 }
 
 /**
- * The render of the newest revision of the store plan at `path` as a plan, with `rev`, the number of that revision, and
- * `planId`, its plan row, or null when `path` names no store plan. `ctx.store` holds the store modules. A busy store
- * throws the busy StoreError, which a backlog hold passes on unchanged.
+ * The render of the newest revision of the store plan at `path` as a plan, with `rev`, the number of that revision,
+ * `planRevisionId`, its revision row, and `planId`, its plan row, or null when `path` names no store plan. `ctx.store`
+ * holds the store modules. A busy store throws the busy StoreError, which a backlog hold passes on unchanged.
  */
 export function renderedPlan(ctx, conn, path) {
   let render = null;
@@ -1492,7 +1509,9 @@ export function renderedPlan(ctx, conn, path) {
     throw ctx.store.db.asBusyError(err);
   }
   if (render === null) return null;
-  return { path, text: render.text, blocks: validate(parseBlocks(render.text), path), rev: render.rev, planId: render.planId };
+  return {
+    path, text: render.text, blocks: validate(parseBlocks(render.text), path), rev: render.rev, planRevisionId: render.planRevisionId, planId: render.planId,
+  };
 }
 
 // What a store plan that a --backlog hold reads is to `args` and plan-pull.mjs, for the message on one a fold holds.
@@ -1634,16 +1653,12 @@ function refuseSharedIds(args) {
  */
 function reservationOf(ctx, db, { flags, stateDir }, named, args) {
   const runKey = runKeyOf(stateDir);
-  const { folded } = ctx.store.admin;
   const storePlans = named.filter((entry) => entry.render !== null)
     .map((entry) => ({ path: entry.path, rev: entry.render.rev, project: ctx.store.plan.placeOf(db, ctx.root, entry.path).project }));
   const planProjects = storePlans.filter((p, i) => storePlans.findIndex((q) => q.project.project_id === p.project.project_id) === i);
   const repoOf = (flag) => (flags[flag] === undefined ? null : repoProjectOf(ctx, resolve(flags[flag]), runKey));
   let repo = null;
   let projectKey = null;
-  let stranger = undefined;
-  let run = undefined;
-  let runProjectKey = null;
 
   refuseSharedIds(args);
   repo = repoOf('--repo') ?? (planProjects.length === 0 ? repoOf('--pack') : null);
@@ -1655,62 +1670,86 @@ function reservationOf(ctx, db, { flags, stateDir }, named, args) {
   if (projectKey === null) {
     throw new Error('--reserve writes the launch into the store under a project, and no --repo, no named store plan and no --pack names one. Name the target repo with --repo <repo>');
   }
-  stranger = storePlans.find((p) => folded(p.project.key) !== folded(projectKey));
+  refuseOtherProjects(ctx, db, { runKey, projectKey, repo: flags['--repo'], storePlans });
+  return { runKey, projectKey, projects: repo?.projects ?? {}, storePlans: storePlans.map(({ path, rev }) => ({ path, rev })) };
+}
+
+/**
+ * Throws when a store plan of `storePlans` ({ path, project }) belongs to another project than `projectKey`, the project
+ * of a reserve, or when the store holds the run `runKey` in another project. `repo` is the --repo text or its resolved
+ * path, for the message, else undefined or null.
+ */
+function refuseOtherProjects(ctx, db, { runKey, projectKey, repo, storePlans }) {
+  const { folded } = ctx.store.admin;
+  const stranger = storePlans.find((p) => folded(p.project.key) !== folded(projectKey));
+  let run = undefined;
+  let runProjectKey = null;
+
   // The load of a named store plan refuses a --repo of another project, so only a run rule of the run key, which a load
   // leaves out, gives --repo another project here.
   if (stranger !== undefined) {
-    throw new Error(`the run rule of ${join(ctx.root, ctx.store.admin.IMPORT_MAP_FILE)} for the run ${runKey}, which ingest reads before --repo ${flags['--repo']}, names the project ${projectKey}, and the store plan ${stranger.path} belongs to the project ${stranger.project.key}, so --reserve reserves nothing. Leave --repo out, or change that run rule`);
+    throw new Error(`the run rule of ${join(ctx.root, ctx.store.admin.IMPORT_MAP_FILE)} for the run ${runKey}, which ingest reads before --repo ${repo}, names the project ${projectKey}, and the store plan ${stranger.path} belongs to the project ${stranger.project.key}, so --reserve reserves nothing. Leave --repo out, or change that run rule`);
   }
   run = ctx.store.admin.rowOfKey(db, 'run', 'run_id, project_id', runKey);
   runProjectKey = run === undefined ? null : db.prepare('SELECT key FROM project WHERE project_id = ?').get(run.project_id).key;
   if (runProjectKey !== null && folded(runProjectKey) !== folded(projectKey)) {
     throw new Error(`the store holds the run ${runKey} in the project ${runProjectKey}, and this launch builds the plans of the project ${projectKey}, so --reserve reserves nothing. Reserve in the state folder of a run of the project ${projectKey}`);
   }
-  return { runKey, projectKey, projects: repo?.projects ?? {}, storePlans: storePlans.map(({ path, rev }) => ({ path, rev })) };
 }
 
 /**
- * In the caller's transaction: the approval of each store plan the launch reads, the run when the store lacks it, the
- * launch, a unit per todo row of `args` with the unit_block rows ingest writes, and a launch_plan row per store plan.
- * Returns the revision each store plan's launch reads, by its path, as approveIn gives it. Throws when a store plan's
- * newest revision is no longer the one its rows were rendered at, since another command wrote one after the render.
+ * The first store plan of `storePlans` ({ path, rev }) whose newest revision is no longer the one it was read at, since
+ * another command wrote one after the read, as { path, rev, newest }, else undefined.
  */
-function writeLaunch(ctx, conn, { runKey, projectKey, projects, storePlans }, launchDir, args) {
+function movedPlanOf(ctx, conn, storePlans) {
+  return storePlans.map(({ path, rev }) => ({ path, rev, newest: ctx.store.plan.planStateOf(conn, path)?.rev ?? null }))
+    .find((p) => p.newest !== p.rev);
+}
+
+/**
+ * In the caller's transaction: the run of the reservation's run key when the store lacks it, with `launch.runIdArg`, the
+ * launch of `launch.engine`, a unit per entry of `launch.units` ({ unitKey, unitKind, blocks }) with the unit_block rows
+ * ingest writes, and a launch_plan row per entry of `reads` ({ planRevisionId }), the revisions the launch reads.
+ */
+function writeLaunch(ctx, conn, { runKey, projectKey, projects }, launchDir, { engine, runIdArg, units }, reads) {
   const { now } = ctx;
   const n = Number(LAUNCH_NUMBER_RE.exec(launchDir)[1]);
-  const newestOf = (path) => ctx.store.plan.planStateOf(conn, path)?.rev ?? null;
-  const moved = storePlans.find(({ path, rev }) => newestOf(path) !== rev);
-
-  if (moved !== undefined) {
-    throw new Error(`the store plan ${moved.path} holds the revision ${newestOf(moved.path)}, and the args were read at its revision ${moved.rev}, since another command wrote a revision after the read. Run args again`);
-  }
-  const reads = new Map(storePlans.map(({ path }) => [path, ctx.store.plan.approveIn(conn, ctx.root, path, { now })]));
   const projectId = ctx.store.admin.projectIdOf(conn, projectKey, projects, now);
   const runId = ctx.store.admin.rowOfKey(conn, 'run', 'run_id', runKey)?.run_id
-    ?? conn.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (?, ?, ?, ?) RETURNING run_id').get(projectId, runKey, runKey, now).run_id;
+    ?? conn.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (?, ?, ?, ?) RETURNING run_id').get(projectId, runKey, runIdArg, now).run_id;
   const launchId = conn.prepare(`INSERT INTO launch(run_id, n, engine, reserve_case, key_secret, reserved_at, launch_dir, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING launch_id`)
-    .get(runId, n, ctx.store.runtime.DEVELOP_ENGINE, RESERVED_CASE, randomBytes(KEY_SECRET_BYTES).toString('hex'), now, canonicalPath(launchDir), now).launch_id;
-  const unitArgs = { root: ctx.root, plans: args.plans };
+    .get(runId, n, engine, RESERVED_CASE, randomBytes(KEY_SECRET_BYTES).toString('hex'), now, canonicalPath(launchDir), now).launch_id;
   const linkRead = conn.prepare(`INSERT INTO launch_plan(launch_id, plan_id, read_revision_id)
     SELECT ?, plan_id, plan_revision_id FROM plan_revision WHERE plan_revision_id = ?`);
 
-  for (const row of args.plans.filter((r) => r.status === 'todo')) {
-    ctx.store.admin.unitIdOf(conn, { launchId, projectId, now }, ctx.store.runtime.developUnit(unitArgs, row.id));
+  for (const unit of units) ctx.store.admin.unitIdOf(conn, { launchId, projectId, now }, unit);
+  for (const read of reads) linkRead.run(launchId, read.planRevisionId);
+}
+
+/** The folder reserve made and the kept copies in it, removed after a failed transaction, else a line that says why not. */
+function removalOf({ launchDir, kept }) {
+  try {
+    for (const copy of kept) unlinkSync(copy);
+    if (kept.length > 0) rmdirSync(dirname(kept[0]));
+    rmdirSync(launchDir);
+  } catch (err) {
+    return `could not remove the folder (${err.message}), so move it to the trash`;
   }
-  for (const read of reads.values()) linkRead.run(launchId, read.planRevisionId);
-  return reads;
+  return 'removed the folder';
 }
 
 /**
- * --reserve under a store root, after the file writes: the daily backup, the launch folder one past the highest launch
- * of the run's rows and of its folders, and the launch's rows in one transaction, whose failure removes the folder.
- * Returns { args, launchDir }, each store plan row of `args` with the `rev` of the revision its launch reads.
+ * A reserve under a store root, after the command's file writes: the daily backup, the launch folder one past the
+ * highest launch of the run's rows and of its folders with a copy of each `launch.keep` path in its kept/ folder, and in
+ * one transaction the revisions `readsIn(conn)` gives, as a Map of { planRevisionId, rev } by plan path, and the rows
+ * writeLaunch writes for `launch` ({ engine, runIdArg, units, keep }). A failed transaction removes the folder. Returns
+ * { launchDir, reads }.
  */
-function reserveLaunch(ctx, db, stateDir, args, reservation) {
+function reserveLaunch(ctx, db, stateDir, reservation, launch, readsIn) {
   let run = undefined;
   let highest = 0;
-  let launchDir = null;
+  let reserved = null;
   let reads = null;
 
   try {
@@ -1720,18 +1759,39 @@ function reserveLaunch(ctx, db, stateDir, args, reservation) {
   }
   run = ctx.store.admin.rowOfKey(db, 'run', 'run_id', reservation.runKey);
   highest = run === undefined ? 0 : db.prepare('SELECT coalesce(max(n), 0) AS n FROM launch WHERE run_id = ?').get(run.run_id).n;
-  launchDir = reserve(stateDir, [], { lowest: highest + 1 }).launchDir;
+  reserved = reserve(stateDir, launch.keep, { lowest: highest + 1 });
   try {
-    reads = ctx.store.db.withWrite(db, (conn) => writeLaunch(ctx, conn, reservation, launchDir, args));
+    reads = ctx.store.db.withWrite(db, (conn) => {
+      const read = readsIn(conn);
+      writeLaunch(ctx, conn, reservation, reserved.launchDir, launch, [...read.values()]);
+      return read;
+    });
   } catch (err) {
-    let removal = 'removed the folder';
-    try {
-      rmdirSync(launchDir);
-    } catch (rmErr) {
-      removal = `could not remove the folder (${rmErr.message}), so move it to the trash`;
-    }
-    throw new Error(`the store did not take the launch of the folder ${launchDir}, so --reserve ${removal}: ${err.message}`, { cause: err });
+    throw new Error(`the store did not take the launch of the folder ${reserved.launchDir}, so --reserve ${removalOf(reserved)}: ${err.message}`, { cause: err });
   }
+  return { launchDir: reserved.launchDir, reads };
+}
+
+/**
+ * The launch of develop's --reserve: one unit per todo row of `args`, through developUnit, and, as readsIn of
+ * reserveLaunch, the approval of each store plan the launch reads, which throws when a store plan's newest revision is
+ * no longer the one its rows were rendered at. Returns { args, launchDir }, each store plan row of `args` with the `rev`
+ * of the revision its launch reads.
+ */
+function reserveDevelop(ctx, db, stateDir, args, reservation) {
+  const unitArgs = { root: ctx.root, plans: args.plans };
+  const launch = {
+    engine: ctx.store.runtime.DEVELOP_ENGINE, runIdArg: reservation.runKey, keep: [],
+    units: args.plans.filter((row) => row.status === 'todo').map((row) => ctx.store.runtime.developUnit(unitArgs, row.id)),
+  };
+  const approve = (conn) => {
+    const moved = movedPlanOf(ctx, conn, reservation.storePlans);
+    if (moved !== undefined) {
+      throw new Error(`the store plan ${moved.path} holds the revision ${moved.newest}, and the args were read at its revision ${moved.rev}, since another command wrote a revision after the read. Run args again`);
+    }
+    return new Map(reservation.storePlans.map(({ path }) => [path, ctx.store.plan.approveIn(conn, ctx.root, path, { now: ctx.now })]));
+  };
+  const { launchDir, reads } = reserveLaunch(ctx, db, stateDir, reservation, launch, approve);
 
   const plans = args.plans.map((row) => (row.rev !== undefined && reads.has(row.planPath) ? { ...row, rev: reads.get(row.planPath).rev } : row));
   return { args: { ...args, plans }, launchDir };
@@ -1773,7 +1833,7 @@ function runStoreArgs(request, ctx, note, invokedScript, env) {
     if (args === null) throw nothingToBuild(request.flags['--backlog']);
     printed = args;
     if (reservation !== null) {
-      const reserved = reserveLaunch(ctx, db, request.stateDir, args, reservation);
+      const reserved = reserveDevelop(ctx, db, request.stateDir, args, reservation);
       printed = reserved.args;
       launch = { launchDir: reserved.launchDir };
     }
@@ -1785,13 +1845,159 @@ function runStoreArgs(request, ctx, note, invokedScript, env) {
   });
 }
 
+// =============================================================================
+// Refine — a pre-launch command of refine, under no state root in store mode and under one
+// =============================================================================
+
+const REFINE_FLAGS = ['--reserve', '--repo'];
+
+/** The plan path, the --reserve folder (null for none) and the resolved --repo (null for none) of a `refine` command's arguments. */
+function parseRefine(argv) {
+  const paths = [];
+  const flags = {};
+  let stateDir = null;
+
+  for (let i = 0; i < argv.length; i++) {
+    if (!argv[i].startsWith('--')) { paths.push(argv[i]); continue; }
+    if (!REFINE_FLAGS.includes(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(USAGE);
+    flags[argv[i]] = argv[++i];
+  }
+  if (paths.length !== 1) throw new Error(USAGE);
+  stateDir = flags['--reserve'] ?? null;
+  if (stateDir !== null && !isAbsolute(stateDir)) {
+    throw new Error(`--reserve needs an absolute stateDir, since refine compares launchDir with its own absolute stateDir. Got ${JSON.stringify(stateDir)}.`);
+  }
+  return { path: resolveRoadmap(paths[0]), stateDir, repo: flags['--repo'] === undefined ? null : resolve(flags['--repo']) };
+}
+
+/** The state root in store mode that the plan path and the --reserve folder of `refine` lie under, else null. */
+const refineRootOf = ({ path, stateDir }) => oneRootOf([path, ...(stateDir === null ? [] : [stateDir])]);
+
+/** Throws as `plan-block.mjs <plan> --list` fails on `plan` ({ text, blocks }), whose messages name `source`. */
+const checkList = (plan, source) => listObject(plan.blocks, source, parseFileKeys(plan.text));
+
+/** refine's args as JSON text: the plan path, the tool args, `launch` ({ launchDir } or {}) and `rev` unless it is null. */
+const refineArgsText = (path, toolArgs, launch, rev) => `${JSON.stringify({ planPath: path, ...toolArgs, ...launch, ...(rev === null ? {} : { rev }) }, null, 2)}\n`;
+
+/** `refine` on a plan under no state root in store mode: the checks of `--list`, then with --reserve the launch folder with a copy of the plan. */
+function runFileRefine({ path, stateDir }, invokedScript, env) {
+  checkList(loadPlan(path), path);
+  const launch = stateDir === null ? {} : { launchDir: reserve(stateDir, [path]).launchDir };
+  return refineArgsText(path, toolArgsOf(invokedScript, env), launch, null);
+}
+
+/**
+ * The steps of `refine` under a store root before its reserve, in the caller's transaction: the refusal of a store plan
+ * a fold holds, the load of the plan by its place, the write of a store plan's missing working file, and the checks of
+ * `--list` on what the launch reads. Returns the store plan as { path, rev, planRevisionId, project } of its newest
+ * revision, or null for a plan that no load reads, whose file the checks read.
+ */
+function refinePlanIn(ctx, conn, { path, repo }) {
+  const { PLACES } = ctx.store.plan;
+  const { place, project } = ctx.store.plan.placeOf(conn, ctx.root, path);
+  let repoProject = null;
+  let loaded = null;
+  let render = null;
+
+  if (place === PLACES.file) {
+    checkList(loadPlan(path), path);
+    return null;
+  }
+  if (place === PLACES.store) refuseHeld(ctx, conn, path, 'refine');
+  repoProject = repo === null ? null : repoProjectOf(ctx, repo);
+  loaded = place === PLACES.unloaded ? firstLoadOf(ctx, conn, { path, amended: false }, repoProject)
+    : storeLoadOf(ctx, conn, { path, amended: false, repo }, repoProject, project);
+  // The editor edits the working file, so the launch needs it.
+  if (loaded.missing) ctx.store.plan.writeMissingIn(conn, ctx.root, path);
+  render = renderedPlan(ctx, conn, path);
+  checkList(render, `revision ${render.rev} of ${path}`);
+  return { path, rev: render.rev, planRevisionId: render.planRevisionId, project: ctx.store.plan.placeOf(conn, ctx.root, path).project };
+}
+
+/**
+ * What refine's --reserve under a store root writes, read and refused before the folder is made, as reservationOf gives
+ * it. The launch's project is that of --repo, resolved with the run key, else the store plan's, and a plan that no load
+ * reads needs --repo.
+ */
+function refineReservationOf(ctx, db, { path, stateDir, repo }, storePlan) {
+  const runKey = runKeyOf(stateDir);
+  const repoProject = repo === null ? null : repoProjectOf(ctx, repo, runKey);
+  const projectKey = repoProject?.key ?? storePlan?.project.key ?? null;
+  const storePlans = storePlan === null ? [] : [storePlan];
+
+  if (projectKey === null) {
+    throw new Error(`the store holds no store plan for ${path}, and --reserve writes the launch into the store under the project of --repo, which the command does not name, so --reserve reserves nothing. Name the target repo with --repo <repo>`);
+  }
+  refuseOtherProjects(ctx, db, { runKey, projectKey, repo, storePlans });
+  return { runKey, projectKey, projects: repoProject?.projects ?? {}, storePlans };
+}
+
+/**
+ * The launch of refine's --reserve: the one unit main, a copy of a plan that no load reads in kept/, and, as readsIn of
+ * reserveLaunch, the newest revision of a store plan, which throws when it is no longer the one the checks read.
+ * Returns the launch folder.
+ */
+function reserveRefine(ctx, db, { path, stateDir }, reservation) {
+  const { runtime } = ctx.store;
+  const launch = {
+    engine: runtime.REFINE_ENGINE, runIdArg: runtime.runIdOfKey(runtime.REFINE_ENGINE, reservation.runKey), units: [runtime.mainUnit()],
+    keep: reservation.storePlans.length === 0 ? [path] : [],
+  };
+  const newest = (conn) => {
+    const moved = movedPlanOf(ctx, conn, reservation.storePlans);
+    if (moved !== undefined) {
+      throw new Error(`the store plan ${moved.path} holds the revision ${moved.newest}, and refine read it at its revision ${moved.rev}, since another command wrote a revision after the read. Run refine again`);
+    }
+    return new Map(reservation.storePlans.map((p) => [p.path, { planRevisionId: p.planRevisionId, rev: p.rev }]));
+  };
+  return reserveLaunch(ctx, db, stateDir, reservation, launch, newest).launchDir;
+}
+
+/**
+ * `refine` under a state root in store mode: the store steps, then in one transaction, so a refusal loads nothing, the
+ * steps of refinePlanIn and the refusals of --reserve, then the launch of --reserve and the write-back of a store plan.
+ */
+function runStoreRefine(request, ctx, note, invokedScript, env) {
+  // Input
+  const { path, stateDir } = request;
+  const toolArgs = toolArgsOf(invokedScript, env);
+
+  // Process
+  foldArgsRoot(ctx, note);
+  return withStore(ctx, (db) => {
+    let launch = {};
+    const { storePlan, reservation } = ctx.store.db.withWrite(db, (conn) => {
+      const plan = refinePlanIn(ctx, conn, request);
+      return { storePlan: plan, reservation: stateDir === null ? null : refineReservationOf(ctx, conn, request, plan) };
+    });
+
+    // Output
+    if (reservation !== null) launch = { launchDir: reserveRefine(ctx, db, request, reservation) };
+    if (storePlan !== null) {
+      const kept = writeBackNote(ctx, db, path);
+      if (kept !== null) note(`${kept}\n`);
+    }
+    return refineArgsText(path, toolArgs, launch, storePlan?.rev ?? null);
+  });
+}
+
+function runRefine(argv, note, invokedScript, env, store) {
+  const request = parseRefine(argv);
+  const root = refineRootOf(request);
+
+  if (root === null) return runFileRefine(request, invokedScript, env);
+  if (!store) throw noStoreModules(request.path, root);
+  return runStoreRefine(request, { root, store, now: store.now ?? Date.now() }, note, invokedScript, env);
+}
+
 const STORE_RUNNERS = { set: runStoreSet, load: runLoad, write: runWrite };
 
-/** The state root in store mode that the paths of an `args`, `set`, `load` or `write` command lie under, else null. */
+/** The state root in store mode that the paths of an `args`, `set`, `load`, `write` or `refine` command lie under, else null. */
 function storeRootOf([command, ...rest]) {
   const [rawPath] = rest;
 
   if (command === 'args') return argsRootOf(parseArgs(rest));
+  if (command === 'refine') return refineRootOf(parseRefine(rest));
   return STORE_COMMANDS.includes(command) && rawPath && !rawPath.startsWith('--') ? rootOf(resolveRoadmap(rawPath)) : null;
 }
 
@@ -1808,13 +2014,14 @@ const toStderr = (line) => process.stderr.write(line);
  * `invokedScript` is the path this tool ran as. The CLI passes argv[1], since Node realpaths the main module, so
  * `blockTool` keeps the spelling of the permission rules the caller wrote (plugin-access.mjs grants both spellings).
  * `env` is the environment whose path decides `toolForm`. `store` is what storeModules() of store-mode.mjs resolved
- * to, which an args, set, load or write under a state root in store mode needs, so a caller without it calls main. A `now`
+ * to, which an args, set, load, write or refine under a state root in store mode needs, so a caller without it calls main. A `now`
  * it holds dates every row the command writes apart from a document_body row, which keeps the store's own clock.
  */
 export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env, store = null) {
   const [command, ...rest] = argv;
   if (command === 'move') return runMove(rest);
   if (command === 'args') return runArgs(rest, note, invokedScript, env, store);
+  if (command === 'refine') return runRefine(rest, note, invokedScript, env, store);
   if (!STORE_COMMANDS.includes(command)) throw new Error(USAGE);
   const request = STORE_PARSERS[command](rest);
   const root = rootOf(request.path);
@@ -1828,7 +2035,7 @@ export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.
   return STORE_RUNNERS[command](request, { root, store, now: store.now ?? Date.now() });
 }
 
-/** What run returns for `argv`, with the store modules loaded only for an args, set, load or write under a state root in store mode. */
+/** What run returns for `argv`, with the store modules loaded only for an args, set, load, write or refine under a state root in store mode. */
 export async function main(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env) {
   const store = storeRootOf(argv) === null ? null : await storeModules();
   return run(argv, note, invokedScript, env, store);

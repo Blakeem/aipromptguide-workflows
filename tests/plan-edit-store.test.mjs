@@ -73,12 +73,19 @@ function runRecord(s, options) {
 const argsIn = (config, ...argv) => argsWith(STORE, config, ...argv);
 
 /** argsIn with the store modules `store`, such as STORE with one function that fails. */
-function argsWith(store, config, ...argv) {
+const argsWith = (store, config, ...argv) => commandWith(store, config, ['args', ...argv]);
+
+/** What run returns for `refine <argv>` with the store modules `store` under the host config folder `config`, as argsWith gives it. */
+const refineWith = (store, config, ...argv) => commandWith(store, config, ['refine', ...argv]);
+const refineIn = (config, ...argv) => refineWith(STORE, config, ...argv);
+
+/** What run returns for `argv` with the store modules `store` under the host config folder `config`, or `error: <message>`, with its notes, as { out, notes }. */
+function commandWith(store, config, argv) {
   const notes = [];
   const saved = process.env.CLAUDE_CONFIG_DIR;
   process.env.CLAUDE_CONFIG_DIR = config;
   try {
-    return { out: planEdit.run(['args', ...argv], (line) => notes.push(line), undefined, process.env, store), notes: notes.join('') };
+    return { out: planEdit.run(argv, (line) => notes.push(line), undefined, process.env, store), notes: notes.join('') };
   } catch (err) {
     return { out: `error: ${err.message}`, notes: notes.join('') };
   } finally {
@@ -1091,6 +1098,165 @@ section('a backlog-only args --reserve with --pack writes a pass unit and no lau
   eq(unitsOf(s.root), '1:b-plus-1:pass:', 'the pass row gets a unit of kind pass, whose backlog blocks the store holds no row of');
   eq(`${readsOf(s.root)}|${launchesOf(s.root)[0]?.project_key}`,`|${REPO}`, '...no launch_plan row, and the launch is in the project of --pack');
   eq(checkLines(s.root), '', 'the store passes check');
+}
+
+// The refine cases, each with the state folder runs/run-r-refine of its root, the guide's default for the runId run-r.
+const REFINE_KEY = `${RUN_KEY}-refine`;
+const refineStateOf = (root) => `${root}/runs/${REFINE_KEY}`;
+/** The launch rows of a root as `<n>|<engine>|<reserve_case>|<run key>|<run_id_arg>|<project>|<launch_dir>`. */
+const refineLaunches = (root) => launchesOf(root).map((l) => `${l.n}|${l.engine}|${l.reserve_case}|${l.run_key}|${l.run_id_arg}|${l.project_key}|${l.launch_dir}`).join(',');
+
+section('refine --reserve of a store plan writes the run, the launch of refine-cycle, its unit main and the newest revision it reads, and approves nothing');
+{
+  const { root, config, file } = loadedRoot();
+  const stateDir = refineStateOf(root);
+  const { out } = refineIn(config, file, '--reserve', stateDir);
+  const printed = printedOf(out);
+  eq(Object.keys(printed).join(), 'planPath,blockTool,toolForm,launchDir,rev', `it prints planPath, blockTool, toolForm, launchDir and rev (${out})`);
+  eq(`${printed.planPath}|${printed.launchDir}|${printed.rev}`, `${file}|${stateDir}/launch-1|1`, '...with the newest revision\'s number as rev');
+  eq(refineLaunches(root), `1|refine-cycle|reserved|${REFINE_KEY}|${RUN_KEY}|${REPO}|${stateDir}/launch-1`,
+    'the launch of refine-cycle is reserved in a new run of the run key, whose run_id_arg has no -refine, in the plan\'s project');
+  ok(/^[0-9a-f]{64}$/.test(launchesOf(root)[0]?.key_secret ?? ''), '...with a key_secret');
+  eq(unitsOf(root), '1:main:main:', '...one unit main of kind main with no unit_block row');
+  eq(readsOf(root), '1:plans/alpha:1:draft', '...and one launch_plan row that reads the newest revision');
+  eq(`${revisions(root, file)}|${planRows(root)[0].state}`, '1:draft|draft', 'it writes no revision and leaves the plan draft');
+  ok(!existsSync(`${stateDir}/launch-1/kept`), 'it writes no kept copy of a store plan');
+  eq(checkLines(root), '', 'the store passes check');
+  eq(printedOf(refineIn(config, file, '--reserve', stateDir).out).launchDir, `${stateDir}/launch-2`, 'a second call reserves launch-2');
+  eq(rows(root, 'SELECT count(*) AS n FROM run')[0].n, 1, '...in the same run');
+  const written = [];
+  const recording = { ...STORE, plan: { ...STORE.plan, writeBackIn: (...writeArgs) => { written.push(writeArgs[2]); return STORE.plan.writeBackIn(...writeArgs); } } };
+  refineWith(recording, config, file, '--reserve', stateDir);
+  eq(written.join(), file, 'it writes back the store plan once');
+  const r = spawnSync(process.execPath, [CLI, 'refine', file, '--reserve', stateDir], { encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: config } });
+  eq(`${r.status}|${printedOf(r.stdout).launchDir}|${printedOf(r.stdout).rev}`, `0|${stateDir}/launch-4|1`, `the CLI loads the store modules and reserves launch-4 (${r.stderr})`);
+}
+
+section('refine under a store root fails a plan whose render or file fails the checks of --list, and rolls back its load');
+{
+  const s = hostRoot();
+  const stateDir = refineStateOf(s.root);
+  const noGate = '## Plan: a - A\nmode: feature\n\nbody\n';
+  const beta = writeAt(s.root, 'plans/beta.md', `${head()}${noGate}`);
+  const out = refineIn(s.config, beta, '--repo', REPO, '--reserve', stateDir).out;
+  ok(out.startsWith('error: no gate for: a (mode feature) in revision 1 of ') && out.includes(beta), `the render of a loaded plan fails with the message of --list (${out})`);
+  eq(revisions(s.root, beta), '', '...and its first load is rolled back');
+  const drafted = writeAt(s.root, 'drafts/x.md', `${head()}${noGate}`);
+  const fileOut = refineIn(s.config, drafted, '--repo', REPO, '--reserve', stateDir).out;
+  ok(fileOut.startsWith('error: no gate for: a (mode feature) in ') && fileOut.includes(drafted), `the file of a plan that no load reads fails the same check (${fileOut})`);
+  eq(`${existsSync(stateDir)}|${launchesOf(s.root).length}`, 'false|0', '...and neither makes a folder or a launch');
+}
+
+section('ingest of a refine launch\'s runtime record finds its run, launch and unit and adds none');
+{
+  const { root, config, file } = loadedRoot();
+  const stateDir = refineStateOf(root);
+  const printed = printedOf(refineIn(config, file, '--reserve', stateDir).out);
+  const before = { launches: JSON.stringify(launchesOf(root)), units: unitsOf(root) };
+  const rec = record({ root }, { runId: RUN_KEY, workflowName: 'refine-cycle' });
+  writeRun(config, 'wf_refine', {
+    record: { ...rec, args: { ...printed, root, runId: RUN_KEY, target: { repo: REPO } } },
+    agents: [{ id: 'ag1', index: 0, label: 'plan-critic r1' }, { id: 'ag2', index: 1, label: 'plan-editor r1' }],
+  });
+  admin.ingestStore(root, { configDir: config, now: NOW + 1 });
+  eq(rows(root, 'SELECT count(*) AS n FROM run')[0].n, 1, 'the store holds one run');
+  eq(JSON.stringify(launchesOf(root)), before.launches, '...one launch, still reserved');
+  eq(unitsOf(root), before.units, '...and the one unit main');
+  eq(rows(root, 'SELECT count(*) AS n FROM agent_call WHERE unit_id IS NOT NULL')[0].n, 2, '...to which the two calls of the record belong');
+  eq(rows(root, 'SELECT l.n FROM workflow_run w JOIN launch l USING (launch_id)').map((r) => r.n).join(), '1', '...as the workflow run does');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('refine loads an owner\'s edit as a draft revision that the launch reads, and writes a deleted working file from the store');
+{
+  const { root, config, file, text } = loadedRoot();
+  const stateDir = refineStateOf(root);
+  writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+  const printed = printedOf(refineIn(config, file, '--reserve', stateDir).out);
+  eq(`${printed.rev}|${revisions(root, file)}|${readsOf(root)}`, '2|1:draft,2:draft|1:plans/alpha:2:draft', 'the edit is revision 2, which rev names and the launch reads');
+  rmSync(file);
+  const again = printedOf(refineIn(config, file).out);
+  eq(`${again.rev}|${again.launchDir}`, '2|undefined', 'with the file deleted it prints the newest revision and no launchDir');
+  eq(existsSync(file) ? readFileSync(file, 'utf8') : null, await grammar.main([file, '--all']).catch((err) => err.message), '...and the file holds the render of the newest revision');
+  ok(edit('load', file).includes('found nothing to load'), '...which a load after it finds nothing to load in');
+}
+
+section('refine without --reserve loads a plan file the store does not hold yet and reserves nothing');
+{
+  const s = hostRoot();
+  const beta = writeAt(s.root, 'plans/beta.md', planText(['b1']));
+  const printed = printedOf(refineIn(s.config, beta, '--repo', REPO).out);
+  eq(`${Object.keys(printed).join()}|${printed.rev}`, 'planPath,blockTool,toolForm,rev|1', 'it prints the args with rev and no launchDir');
+  eq(`${revisions(s.root, beta)}|${planRows(s.root)[0]?.project_key}`, `1:draft|${REPO}`, '...and the plan is a store plan of the project of --repo');
+  eq(`${launchesOf(s.root).length}|${existsSync(refineStateOf(s.root))}`, '0|false', '...with no launch row and no folder');
+}
+
+section('refine refuses an owner\'s changed status line, an open hold, an unloaded plan without --repo, a --repo of another project and a run of another project, with no folder');
+{
+  const refusals = [
+    ['an owner\'s changed status line', (s) => { writeAt(s.root, 'plans/alpha.md', s.text.replace(block('a1'), block('a1', 'done'))); return [s.file]; },
+      (out) => out.includes('the status lines of') && out.includes('disagree with the store')],
+    ['an open hold', (s) => { holdOn(s.root, s.file); return [s.file]; }, (out) => out.includes('so refine leaves the plan as it is') && out.includes('--clear wf_held')],
+    ['an unloaded plan without --repo', (s) => [writeAt(s.root, 'plans/beta.md', planText(['b1']))], (out) => out.includes('its first load needs --repo <repo>')],
+    ['a --repo of another project', (s) => [s.file, '--repo', OTHER], (out, s) => out.includes(`the store holds ${s.file} in the project ${REPO}, and --repo `) && out.includes(` names the project ${OTHER}.`)],
+    ['a run of another project', (s) => {
+      raw(s.root, (db) => db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (2, ?, ?, ?)').run(REFINE_KEY, RUN_KEY, T));
+      return [s.file];
+    }, (out) => out.includes(`the store holds the run ${REFINE_KEY} in the project ${OTHER}, and this launch builds the plans of the project ${REPO}`)],
+  ];
+  for (const [what, setUp, matches] of refusals) {
+    const one = loadedRoot();
+    const stateDir = refineStateOf(one.root);
+    const { out } = refineIn(one.config, ...setUp(one), '--reserve', stateDir);
+    ok(matches(out, one), `${what} is refused (${out})`);
+    eq(`${existsSync(stateDir)}|${launchesOf(one.root).filter((l) => l.engine === 'refine-cycle').length}`, 'false|0', '...with no folder and no refine launch');
+  }
+  const s = loadedRoot();
+  raw(s.root, (db) => db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (2, ?, ?, ?)').run(REFINE_KEY, RUN_KEY, T));
+  const beta = writeAt(s.root, 'plans/beta.md', planText(['b1']));
+  writeAt(s.root, 'plans/alpha.md', s.text.replace('Body of a1.', 'Body of a1, edited.'));
+  ok(refineIn(s.config, beta, '--repo', REPO, '--reserve', refineStateOf(s.root)).out.includes('in the project'), 'a refused reserve of an unloaded plan...');
+  ok(refineIn(s.config, s.file, '--reserve', refineStateOf(s.root)).out.includes('in the project'), '...and of an edited store plan...');
+  eq(`${revisions(s.root, beta)}|${revisions(s.root, s.file)}`, '|1:draft', '...roll back their loads');
+}
+
+section('refine --reserve of a plan that no load reads keeps a copy of it and writes no launch_plan row, and needs --repo');
+{
+  const s = hostRoot();
+  const stateDir = refineStateOf(s.root);
+  const fix = writeAt(s.root, 'drafts/fix.md', `${head()}${fixBlock('f1')}`);
+  const refused = refineIn(s.config, fix, '--reserve', stateDir).out;
+  ok(refused.startsWith(`error: the store holds no store plan for ${fix}`) && refused.endsWith('Name the target repo with --repo <repo>'), `without --repo it is refused, naming --repo (${refused})`);
+  ok(!existsSync(stateDir), '...with no folder');
+  const { out } = refineIn(s.config, fix, '--repo', REPO, '--reserve', stateDir);
+  const printed = printedOf(out);
+  eq(Object.keys(printed).join(), 'planPath,blockTool,toolForm,launchDir', `with --repo it prints no rev (${out})`);
+  eq(existsSync(`${stateDir}/launch-1/kept/fix.md`) ? readFileSync(`${stateDir}/launch-1/kept/fix.md`, 'utf8') : null, readFileSync(fix, 'utf8'), '...keeps a copy of the plan');
+  eq(`${refineLaunches(s.root)}|${unitsOf(s.root)}|${readsOf(s.root)}`, `1|refine-cycle|reserved|${REFINE_KEY}|${RUN_KEY}|${REPO}|${stateDir}/launch-1|1:main:main:|`,
+    '...and writes the run, the launch and its unit main, and no launch_plan row');
+  eq(planRows(s.root).length, 0, '...and loads no plan');
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
+section('refine --reserve whose transaction fails removes the launch folder with its kept copy, and one whose plan gained a revision fails too');
+{
+  const s = hostRoot();
+  const stateDir = refineStateOf(s.root);
+  const fix = writeAt(s.root, 'drafts/fix.md', `${head()}${fixBlock('f1')}`);
+  const failing = { ...STORE, admin: { ...STORE.admin, unitIdOf: () => { throw new Error('unit seam'); } } };
+  const { out } = refineWith(failing, s.config, fix, '--repo', REPO, '--reserve', stateDir);
+  ok(out.startsWith(`error: the store did not take the launch of the folder ${stateDir}/launch-1, so --reserve removed the folder: unit seam`), `the command fails with the cause (${out})`);
+  eq(`${existsSync(`${stateDir}/launch-1`)}|${launchesOf(s.root).length}|${rows(s.root, 'SELECT count(*) AS n FROM run')[0].n}`, 'false|0|0', '...with no folder, no launch and no run');
+  const { root, config, file, text } = loadedRoot();
+  const racingState = refineStateOf(root);
+  const racing = { ...STORE, admin: { ...STORE.admin, backupStore: (...backupArgs) => {
+    writeAt(root, 'plans/alpha.md', text.replace('Body of a1.', 'Body of a1, edited.'));
+    edit('load', file);
+    return STORE.admin.backupStore(...backupArgs);
+  } } };
+  const raced = refineWith(racing, config, file, '--reserve', racingState).out;
+  ok(raced.includes(`so --reserve removed the folder: the store plan ${file} holds the revision 2, and refine read it at its revision 1`), `a revision written after the checks fails the command (${raced})`);
+  eq(`${existsSync(`${racingState}/launch-1`)}|${launchesOf(root).length}`, 'false|0', '...with no folder and no launch');
 }
 
 }

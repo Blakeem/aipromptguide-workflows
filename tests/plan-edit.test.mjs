@@ -8,7 +8,7 @@
 // Fixtures live under os.tmpdir(), never under tests/fixtures/ — the repo-wide CR scan walks that folder
 // and a CRLF fixture would turn it red.
 import { execFileSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -1756,6 +1756,82 @@ section('args refuses a flag in the place of a flag value, so the flag is not lo
   ok(/usage:/.test(argsWith(configWith([]), plan, '--repo', '--fold-only').err ?? ''), 'a flag as the --repo value is a usage error');
   ok(/usage:/.test(argsWith(configWith([]), plan, '--pack', '--fold-only').err ?? ''), '...and so is a flag as the --pack value');
   eq(read(plan), PLAN, '...and the plan file stays');
+}
+
+/** What run returns for `refine <argv>` as an object, or { err } when it throws or prints no JSON. */
+function refined(...argv) {
+  try {
+    return JSON.parse(run(['refine', ...argv]));
+  } catch (e) { return { err: e.message }; }
+}
+
+section('refine under no store root reserves launch-<n> with a kept copy of the plan and prints refine\'s args');
+{
+  const plan = fixture();
+  const stateDir = join(tmpDir(), 'runs', 'r-refine');
+  const printedState = stateDir.replace(/\\/g, '/');
+  const first = refined(plan, '--reserve', stateDir);
+  const { blockTool, toolForm } = JSON.parse(argsWith(configWith([]), plan).out ?? '{}');
+  eq(JSON.stringify(first), JSON.stringify({ planPath: plan, blockTool, toolForm, launchDir: `${printedState}/launch-1` }),
+    'it prints planPath, the blockTool and toolForm args prints, and launchDir in the caller\'s spelling');
+  eq(existsSync(join(stateDir, 'launch-1', 'kept', 'roadmap.md')) ? read(join(stateDir, 'launch-1', 'kept', 'roadmap.md')) : null, PLAN, '...and keeps a copy of the plan');
+  eq(refined(plan, '--reserve', stateDir).launchDir, `${printedState}/launch-2`, 'a second call reserves launch-2');
+  eq(read(plan), PLAN, '...and the plan file stays');
+}
+
+section('refine without --reserve prints the args without launchDir and makes no folder');
+{
+  const plan = fixture();
+  const dir = tmpDir();
+  const printed = refined(plan, '--repo', dir);
+  eq(Object.keys(printed).join(), 'planPath,blockTool,toolForm', `it prints planPath, blockTool and toolForm (${printed.err ?? ''})`);
+  eq(readdirSync(dir).length, 0, '...and makes no folder');
+}
+
+section('refine fails a plan that plan-block.mjs --list fails, with its message, and makes no folder');
+{
+  const stateDir = join(tmpDir(), 'state');
+  const noGate = fixture('## Plan: a - A\nmode: feature\n\nbody\n');
+  const emptyFix = fixture('## Plan: f - F\nmode: fix\ngate: green\n\nbody\n');
+  const badKey = fixture('colour: blue\n\n## Plan: a - A\nmode: feature\ngate: green\n\nbody\n');
+  for (const [plan, what] of [[noGate, 'a block with no gate'], [emptyFix, 'a todo fix block with no entry'], [badKey, 'an unknown file key']]) {
+    let listErr = '';
+    try { planBlock([plan, '--list']); } catch (e) { listErr = e.message; }
+    ok(listErr !== '' && refined(plan, '--reserve', stateDir).err === listErr, `${what} fails with the message of --list (${listErr})`);
+  }
+  ok(!existsSync(stateDir), '...and no failure makes a folder');
+}
+
+section('refine prints the usage for a flag with no value, a flag in the place of a value, an unknown flag and a second plan path, and refuses a relative stateDir');
+{
+  const plan = fixture();
+  const dir = tmpDir();
+  const stateDir = join(dir, 'state');
+  const cases = [
+    [[], 'no plan path'],
+    [[plan, plan], 'a second plan path'],
+    [[plan, '--reserve'], 'a flag with no value'],
+    [[plan, '--reserve', '--repo'], 'a flag in the place of a value'],
+    [[plan, '--keep', stateDir], 'an unknown flag'],
+  ];
+  for (const [argv, what] of cases) ok(/^usage:/.test(refined(...argv).err ?? ''), `${what} prints the usage`);
+  ok((refined(plan, '--reserve', 'runs/r').err ?? '').startsWith('--reserve needs an absolute stateDir'), 'a relative stateDir is refused');
+  eq(readdirSync(dir).length, 0, '...and none makes a folder');
+}
+
+section('the CLI runs refine under no store root in a process where every import of node:sqlite fails');
+{
+  const dir = tmpDir();
+  const hooks = noSqliteHooks(dir);
+  const plan = fixture(PLAN, 'roadmap.md', dir);
+  const stateDir = join(dir, 'state');
+  let out = '';
+  let err = '';
+  try {
+    out = execFileSync(process.execPath, ['--import', hooks, CLI, 'refine', plan, '--reserve', stateDir], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) { err = String(e.stderr || e.message); }
+  ok(err === '' && out.includes(`"planPath": ${JSON.stringify(plan)}`) && existsSync(join(stateDir, 'launch-1', 'kept', 'roadmap.md')),
+    `the CLI exits 0, prints the args and reserves the folder (${err})`);
 }
 
 for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
