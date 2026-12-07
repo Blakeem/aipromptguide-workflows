@@ -1,9 +1,9 @@
 # AI Prompt Guide workflows — router (for Claude)
 
-This is the **AI Prompt Guide workflows** checkout (usually `aipg/`). This file only routes — it carries
-no workflow instructions. Each workflow's `CLAUDE.md` opens with `## 0. Checklist`, whose opening lines say
-how to work it. Pick the match, then read that workflow's `CLAUDE.md` and follow it exactly (it drives
-plan mode + approval *before* the engine runs):
+This is the **AI Prompt Guide workflows** checkout (usually `aipg/`). This file routes and says what the
+two modes of a state root are. It carries no workflow instructions. Each workflow's `CLAUDE.md` opens with
+`## 0. Checklist`, whose opening lines say how to work it. Pick the match, then read that workflow's
+`CLAUDE.md` and follow it exactly (it drives plan mode + approval *before* the engine runs):
 
 | Want to… | Read & follow |
 |----------|---------------|
@@ -101,6 +101,24 @@ describes. Every agent then answers `tools/EXIT-SURVEY.md`, and `tools/survey.mj
 prompt or a guide. Above all: a defect found in one engine is usually in its siblings too — grep before
 you call it fixed. Work the §8 steps of `tests/CLAUDE.md` in order. `node tests/run.mjs` is the gate, so
 point a workflow's `gates.build`/`gates.test` at it when working on this repo.
+
+## The two modes of a state root
+
+A state root is in file mode or in store mode. In file mode the root holds no marker file
+`aipg-store.mode`. Each plan file holds its block statuses in its status lines and is its own only
+revision. `plan-edit.mjs set` and the fold of `plan-edit.mjs args` change the statuses in the file, and an
+edit of the file changes the plan. In store mode the root holds the marker. The store
+`<root>/aipg-store.db` holds the statuses and the revisions of each store plan, and the plan file is a
+display of the store that each `plan-edit.mjs` command writes back. `plan-edit.mjs set` and the fold of
+`plan-edit.mjs args` and `store-admin.mjs fold` change the statuses in the store, and `plan-edit.mjs load`
+and `plan-save.mjs` read an edit of the file into a new revision. A plan file under `<root>/plans/`
+becomes a store plan at its first load, by `store-admin.mjs adopt` or by a `plan-edit.mjs` command that
+loads it, such as `load`, `args` or `refine`. A plan file that holds a fix block and every backlog file
+stay file plans in store mode.
+
+`node tools/store-admin.mjs adopt --root <root>` switches a root whose store `store-admin.mjs import`
+filled to store mode. The operator runs it while no run of the root is in flight. Nothing switches a root
+back to file mode. Section 11 of the develop guide says what store mode changes for a develop run.
 
 ## House style
 

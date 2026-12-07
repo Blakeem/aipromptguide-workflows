@@ -627,7 +627,7 @@ section('the CLI prints its usage for --help and refuses an unknown verb or argu
 {
   const help = cli(['--help']);
   eq(help.code, 0, '--help exits 0');
-  for (const verb of ['init --root <root>', 'check --root <root>', 'backup --root <root> [--daily]', 'restore <backup file> --root <root>', 'dump <folder> --root <root>', 'load <folder> --root <root>', 'migrate --root <root> [--dead <launch id>]...', 'fold --root <root> --clear <wf id> <plan path>']) {
+  for (const verb of ['init --root <root>', 'check --root <root>', 'backup --root <root> [--daily]', 'restore <backup file> --root <root>', 'dump <folder> --root <root>', 'load <folder> --root <root>', 'migrate --root <root> [--dead <launch id>]...', 'adopt --root <root> [--config-dir <dir>] [--map <file>]', 'fold --root <root> --clear <wf id> <plan path>']) {
     ok(help.stdout.includes(verb), `...and prints "${verb}"`);
   }
   ok(help.stdout.includes('Every verb but migrate and restore refuses a store whose applied migrations differ'), '...and which verbs refuse a store whose migrations differ');
@@ -651,6 +651,9 @@ section('the CLI prints its usage for --help and refuses an unknown verb or argu
     [['fold', '--root', 'x', '--clear', 'wf_1', 'p.md', '--config-dir', 'c'], /fold --clear takes no --config-dir or --map/],
     [['fold', '--root', 'x', '--map', 'm.json', '--clear', 'wf_1', 'p.md'], /fold --clear takes no --config-dir or --map/],
     [['ingest', '--root', 'x', '--clear', 'wf_1', 'p.md'], /unknown argument --clear for ingest/],
+    [['adopt', '--root', 'x', '--daily'], /unknown argument --daily for adopt/],
+    [['adopt', '--root', 'x', 'extra'], /adopt takes 0 arguments besides --root, and got 1/],
+    [['adopt', '--root', 'x', '--map'], /--map needs a file/],
   ]) {
     const run = cli(args);
     eq(run.code, 1, `"${args.join(' ')}" exits 1`);

@@ -97,7 +97,7 @@ export const PLAN_EXTENSION = '.md';
 const KEPT_FOLDER = 'kept';
 export const FIX_MODE = 'fix';
 const DEFAULT_GATE = 'green';
-const FILE_PLAN_SOURCE = 'file';
+export const FILE_PLAN_SOURCE = 'file';
 export const DEFAULT_STATUS = 'todo';
 // plan-entry.mjs reads an entry with no status line as open.
 const DEFAULT_ENTRY_STATUS = 'open';

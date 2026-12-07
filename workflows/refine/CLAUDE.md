@@ -27,8 +27,9 @@ condition in parentheses runs only under it.
    `node <plan-edit.mjs> refine <planPath> --reserve <stateDir> --repo <target.repo>` with
    run_in_background, where `<plan-edit.mjs>` is this checkout's `plan-edit.mjs` and `<planPath>` and
    `<stateDir>` are absolute, or on a replay the same command without `--reserve`, then end the turn (§2
-   step 2, §4, root `CLAUDE.md`, "Launch from a notification turn"). Output: the index checked, and that
-   tool call is the last one of this turn.
+   step 2, §4, root `CLAUDE.md`, "Launch from a notification turn"). Root `CLAUDE.md`, "The two modes of a
+   state root", says which plans are store plans. Output: the index checked, and that tool call is the last
+   one of this turn.
 5. In the turn the notification starts, read the JSON object the pre-launch command printed. When it exited
    non-zero, repair the cause its message names and run step 4 again. Pre-allowlist the rules of the
    printed `toolForm` that the settings lack: `Bash(aipg-plan-block:*)` and `Bash(aipg-plan-save:*)` for

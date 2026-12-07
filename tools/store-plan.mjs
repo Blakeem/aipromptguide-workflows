@@ -13,7 +13,8 @@
 // throws a StorePlanError whose code names its cause and whose message names the way on. A store fault, such as a
 // missing or busy store, throws the StoreError of store-db.mjs, whose code a caller maps as store-admin.mjs maps it. A
 // path or marker that cannot be read throws the node:fs error that store-mode.mjs passes on. store-fold.mjs also imports
-// canonicalPathOf, newestEvent and setBlockStatus.
+// canonicalPathOf, newestEvent, setBlockStatus and STORE_SOURCE, and store-admin.mjs imports canonicalPathOf,
+// firstLoadIn, FILE_PLACE_CODES, PLACES and STORE_SOURCE.
 // This module, store-fold.mjs, store-admin.mjs and store-import.mjs import each other in a cycle, so no top-level line
 // here reads one of their bindings.
 
@@ -40,13 +41,13 @@ export const LOADED = Object.freeze({ none: 'none', recorded: 'recorded', revisi
 export const WRITE_BACK = Object.freeze({ missing: 'missing', changed: 'changed', same: 'same', written: 'written' });
 export const PLACES = Object.freeze({ store: 'store', unloaded: 'unloaded', file: 'file' });
 // The plan faults that make a path under a root a file plan, which a first load would refuse.
-const FILE_PLACE_CODES = new Set([
+export const FILE_PLACE_CODES = new Set([
   STORE_PLAN_ERRORS.outside, STORE_PLAN_ERRORS.notPlanFile, STORE_PLAN_ERRORS.missing, STORE_PLAN_ERRORS.unreadable,
   STORE_PLAN_ERRORS.notUtf8, STORE_PLAN_ERRORS.unparsed, STORE_PLAN_ERRORS.fixBlock,
 ]);
 
 const STATUS_KEY = 'status';
-const STORE_SOURCE = 'store';
+export const STORE_SOURCE = 'store';
 const FIRST_LOAD_KIND = 'draft';
 // The revision kinds a load writes, each with the plan state it leaves.
 const STATE_AFTER = Object.freeze({ draft: 'draft', refined: 'draft', amended: 'approved' });
@@ -291,9 +292,9 @@ function writeRevision(db, { plan, file, read, parsed, kind, loadedBy, stateTime
 
 /**
  * What a first load reads, before it writes: the plan file under `<root>/plans/`, parsed, its project row, and the plan
- * row the store holds for it as a file plan, or null.
+ * row the store holds for it as a file plan, or null. With `adopting` it takes a root with no marker.
  */
-function firstLoadTarget(db, root, planPath, projectKey) {
+function firstLoadTarget(db, root, planPath, projectKey, adopting) {
   let held = null;
   let plan = null;
   let named = undefined;
@@ -303,7 +304,7 @@ function firstLoadTarget(db, root, planPath, projectKey) {
   }
   const { file, name } = placeUnderRoot(root, planPath);
   // The file-mode tools of an unmarked root read each status from the file and would never see the store status.
-  if (readMarker(root) === null) {
+  if (!adopting && readMarker(root) === null) {
     throw new StorePlanError(STORE_PLAN_ERRORS.fileMode, `the state root ${root} holds no ${MODE_FILE}, so its plans are not in the store. Load a plan of a root in store mode`);
   }
   const read = existingWorking(file);
@@ -327,15 +328,16 @@ function firstLoadTarget(db, root, planPath, projectKey) {
 /**
  * The first load of a plan file under `<root>/plans/` that the store holds no row for, or holds as a file plan: the plan
  * becomes a store plan, each block's store status becomes its file status, and the file's text becomes the recorded
- * text. Returns { planId, revision, statuses }.
+ * text. Returns { planId, revision, statuses }. The option `adopting`, which `store-admin.mjs adopt` alone passes, takes
+ * a root with no marker, since adopt writes the marker after its first loads commit.
  */
-export function firstLoadIn(db, root, planPath, projectKey, { now = Date.now() } = {}) {
+export function firstLoadIn(db, root, planPath, projectKey, { now = Date.now(), adopting = false } = {}) {
   let revision = null;
   let time = null;
   const statuses = [];
 
   requireTransaction(db, 'firstLoadIn');
-  const { file, name, read, parsed, project, plan: held } = firstLoadTarget(db, root, planPath, projectKey);
+  const { file, name, read, parsed, project, plan: held } = firstLoadTarget(db, root, planPath, projectKey, adopting);
   const synced = syncedOf(parsed.fileKeys);
   let plan = held;
 

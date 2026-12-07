@@ -1,10 +1,10 @@
 // tools/store-admin.mjs: the operator's command for the care of the state store <root>/aipg-store.db. It creates the
 // store, checks it, backs it up, restores a backup, dumps the store to JSON Lines and loads a dump into a new store,
-// applies the migrations the store lacks, ingests the runtime runs of its root that store-runtime.mjs reads, and runs
-// the import of store-import.mjs and the fold of store-fold.mjs.
+// applies the migrations the store lacks, ingests the runtime runs of its root that store-runtime.mjs reads, runs the
+// import of store-import.mjs and the fold of store-fold.mjs, and switches a root to store mode.
 //
 //   node tools/store-admin.mjs <verb> ... --root <root>     the verbs and exit codes are in USAGE below
-//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore } from './store-admin.mjs'
+//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore, adoptStore } from './store-admin.mjs'
 //
 // An operator runs it and no agent does. Every write of the store goes through store-db.mjs, and every removal of a
 // file the operator owns goes through trash.mjs. An expected failure throws a StoreError, a TrashError or an Error
@@ -32,12 +32,15 @@ import {
   DEVELOP_ENGINE, REFINE_ENGINE, callsOfLabels, developUnit, findRuntimeRuns, isObject, isText, mainUnit,
   readRuntimeRecord, readRuntimeRun, runIdArgOf, SCOPES, slashed, USAGE_SOURCES,
 } from './store-runtime.mjs';
-import { PLANS_ON_STORE_KEY, canonicalPath, readMarker, samePath, schemaHash } from './store-mode.mjs';
+import { MODE_FILE, PLANS_ON_STORE_KEY, canonicalPath, readMarker, samePath, schemaHash, writeMarker } from './store-mode.mjs';
 import { foldsCase, trash } from './trash.mjs';
-// store-import.mjs and store-fold.mjs import this module back, so no top-level line here reads their bindings apart
-// from the entry call, which runs only after both have loaded.
+// store-import.mjs, store-fold.mjs and store-plan.mjs import this module back, so no top-level line here reads their
+// bindings apart from the entry call, which runs only after all have loaded.
 import { clearHolds, foldRoot } from './store-fold.mjs';
-import { importStore, importReport, REPORT_RULES } from './store-import.mjs';
+import { FILE_PLAN_SOURCE, importStore, importReport, planFiles, REPORT_RULES } from './store-import.mjs';
+import {
+  FILE_PLACE_CODES, PLACES, STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, canonicalPathOf, firstLoadIn, placeOf,
+} from './store-plan.mjs';
 
 export const STORE_FILE = 'aipg-store.db';
 export const BACKUP_FOLDER = 'store-backups';
@@ -50,8 +53,8 @@ const BACKUP_NAME_RE = /^aipg-store-(daily|manual|migrate)-(\d{4})(\d{2})(\d{2})
 // Dump writes and load reads a table file in chunks of about this many characters or bytes, so a table is never one
 // string, which Node caps at about 512 MiB.
 const TABLE_CHUNK_SIZE = 1 << 20;
-const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0, fold: 0 });
-const RUNTIME_VERBS = Object.freeze(['ingest', 'import', 'fold']);
+const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0, adopt: 0, fold: 0 });
+const RUNTIME_VERBS = Object.freeze(['ingest', 'import', 'adopt', 'fold']);
 
 export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
@@ -106,6 +109,19 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         and left out for a pair rule, then per pair trigger, cross-column or
                                         cross-table rule and unchecked link of the schema the rows of the store
                                         that break it
+  adopt --root <root> [--config-dir <dir>] [--map <file>]
+                                        switch a root whose store import filled to store mode: back the store up,
+                                        run ingest, then in one transaction put the path of each plan in canonical
+                                        form, make a store plan of each plan file under <root>/plans/ that the store
+                                        holds and that a first load reads, and set the store_meta key
+                                        ${PLANS_ON_STORE_KEY}, then write the marker ${MODE_FILE}. It refuses
+                                        a root that holds the marker and a store whose check finds a problem other
+                                        than that key with no marker. Print the backup,
+                                        the lines of ingest that start with a runtime id, one line per plan under
+                                        <root>/plans/ that stays a file plan, with its cause, and per plan file there
+                                        that the store holds no row for and that a first load would read, then the
+                                        counts of store plans, file plans and those files with no row. Run it while
+                                        no run of the root is in flight
   fold --root <root> [--config-dir <dir>] [--map <file>]
                                         on a root whose marker matches this tool's schema, run ingest, then apply
                                         the status edits of each ended run the store has not folded to the plans
@@ -249,13 +265,16 @@ function ruleProblems(db, section, lineOf) {
 const pairLine = (rule, n) => `pair: ${rule.label}: ${rowsText(n, 'breaks', 'break')} the pair`;
 const linkLine = (rule, n) => `link: ${rule.link}: ${rowsText(n, 'ties', 'tie')} two ${rule.scope}`;
 
+// The one check line of an adopt that stopped after its transaction and before the marker, which adopt takes.
+const KEY_WITHOUT_MARKER_LINE = `mode: the store holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker`;
+
 /** One line when the root's marker and the store's plans_on_store key disagree on whether the plans live in the store. */
 function modeProblems(db, root) {
   const marked = readMarker(root) !== null;
   const keyed = db.prepare('SELECT 1 FROM store_meta WHERE key = ?').get(PLANS_ON_STORE_KEY) !== undefined;
 
   if (marked && !keyed) return [`mode: the root holds the marker and the store holds no store_meta key ${PLANS_ON_STORE_KEY}`];
-  if (keyed && !marked) return [`mode: the store holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker`];
+  if (keyed && !marked) return [KEY_WITHOUT_MARKER_LINE];
   return [];
 }
 
@@ -1314,6 +1333,117 @@ export function ingestStore(root, { configDir = null, mapFile = null, schema = S
   return { counts, runLines: lines, lines: [...lines, ...Object.entries(counts).map(([state, count]) => `${state}: ${count}`)] };
 }
 
+// ---- adopt
+
+/**
+ * Each plan row whose working_path is absolute, with its project key and the canonical form of that path as
+ * `canonical`. It refuses two rows whose paths have one canonical form, since the unique index on working_path would
+ * refuse the second rewrite with a bare constraint error. A relative path is left out, since the working folder would
+ * decide what it names.
+ */
+function canonicalPlanRows(db) {
+  const plans = [];
+  const rows = db.prepare(`SELECT p.plan_id, p.working_path, p.source, j.key AS project_key FROM plan p JOIN project j USING (project_id)
+    WHERE p.working_path IS NOT NULL ORDER BY p.plan_id`).all();
+
+  for (const plan of rows.filter((row) => path.isAbsolute(row.working_path))) {
+    let canonical = null;
+    try {
+      canonical = canonicalPath(plan.working_path);
+    } catch (err) {
+      throw new StoreError(STORE_ERRORS.badInput, `The real path of plan ${plan.plan_id} at ${plan.working_path} cannot be read, so adopt changed no plan row and wrote no marker: ${err.message}`, { cause: err });
+    }
+    const twin = plans.find((held) => samePath(held.canonical, canonical));
+    if (twin !== undefined) {
+      throw new StoreError(STORE_ERRORS.badInput, `The plan ${twin.plan_id} at ${twin.working_path} and the plan ${plan.plan_id} at ${plan.working_path} name one file, ${canonical}, so adopt changed no plan row and wrote no marker. Keep one plan file at that path and import the root into a new store`);
+    }
+    plans.push({ ...plan, canonical });
+  }
+  return plans;
+}
+
+/** Each plan file under `<root>/plans/` that the store holds no row for and that a first load would read, in canonical form. */
+function unloadedPlanFiles(db, root) {
+  const rootPath = canonicalPathOf(root);
+  return planFiles(rootPath).files.map((rel) => `${rootPath}/${rel}`)
+    .filter((file) => heldPlanOf(db, file) === null && placeOf(db, root, file).place === PLACES.unloaded);
+}
+
+/**
+ * The transaction of adopt: each plan row's working_path put in canonical form, the first load of each file plan under
+ * `<root>/plans/` with its row's project, and the store_meta key plans_on_store. Returns the lines adopt prints for it.
+ */
+function adoptIn(db, root, now) {
+  const plans = canonicalPlanRows(db);
+  const lines = [];
+  let unloaded = [];
+  const countOf = (source) => db.prepare('SELECT count(*) AS n FROM plan WHERE source = ?').get(source).n;
+
+  for (const plan of plans.filter((held) => held.canonical !== held.working_path)) {
+    db.prepare('UPDATE plan SET working_path = ? WHERE plan_id = ?').run(plan.canonical, plan.plan_id);
+  }
+  for (const plan of plans.filter((held) => held.source === FILE_PLAN_SOURCE)) {
+    try {
+      firstLoadIn(db, root, plan.canonical, plan.project_key, { now, adopting: true });
+    } catch (err) {
+      if (!(err instanceof StorePlanError)) throw err;
+      if (!FILE_PLACE_CODES.has(err.code)) {
+        throw new StorePlanError(err.code, `The first load of the plan ${plan.plan_id} at ${plan.canonical} failed, so adopt changed no plan row and wrote no marker: ${err.message}`, { cause: err });
+      }
+      // A row outside <root>/plans/, such as a backlog file's, stays a file plan with no line.
+      if (err.code !== STORE_PLAN_ERRORS.outside) lines.push(`${plan.canonical} stays a file plan, since ${err.message}`);
+    }
+  }
+  unloaded = unloadedPlanFiles(db, root);
+  for (const file of unloaded) {
+    lines.push(`${file} has no plan row. Load it with node tools/plan-edit.mjs load "${file}" --repo <repo>, where <repo> is a repo of its project`);
+  }
+  db.prepare('INSERT OR IGNORE INTO store_meta(key, value) VALUES (?, ?)').run(PLANS_ON_STORE_KEY, '1');
+  lines.push(`store plans: ${countOf(STORE_SOURCE)}`, `file plans: ${countOf(FILE_PLAN_SOURCE)}`, `files with no row: ${unloaded.length}`);
+  return lines;
+}
+
+/**
+ * The verb `adopt`: switches a root whose store the import filled to store mode. It refuses a root that holds the
+ * marker, a missing store and a store whose check finds a problem other than KEY_WITHOUT_MARKER_LINE, then writes a
+ * backup, runs ingest, runs adoptIn in one transaction and writes the marker last, so a stop before the marker leaves
+ * the root in file mode with the key, which a second adopt takes. Returns the backup's line, the lines of ingest that
+ * start with a runtime id, and the lines of adoptIn. A failure after the backup throws with the lines of the work that
+ * committed before it in its `lines`, which main prints.
+ */
+export function adoptStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
+  let problems = [];
+  let lines = [];
+  let db = null;
+
+  if (readMarker(root) !== null) {
+    throw new StoreError(STORE_ERRORS.badInput, `The state root ${root} holds the marker ${MODE_FILE}, so its plans live in the store already, and adopt changed nothing.`);
+  }
+  problems = checkStore(root, { schema }).filter((line) => line !== KEY_WITHOUT_MARKER_LINE);
+  if (problems.length > 0) {
+    throw new StoreError(STORE_ERRORS.badInput, `The state store at ${storePathOf(root)} holds problems that check reports, so adopt changed nothing. Repair each, then run adopt again: ${problems.join(' | ')}`);
+  }
+  lines = [`backup ${backupStore(root, { schema, now }).written}`];
+  try {
+    lines.push(...ingestStore(root, { configDir, mapFile, schema, now }).runLines);
+    db = openCheckedStore(root, schema);
+    lines.push(...withWrite(db, (conn) => adoptIn(conn, root, now), { schemaVersion: schema.version }));
+  } catch (err) {
+    err.lines = [...lines, ...(err.lines ?? [])];
+    throw err;
+  } finally {
+    db?.close();
+  }
+  try {
+    writeMarker(root, { schemaPath: schema.path });
+  } catch (err) {
+    const failure = new Error(`adopt committed its transaction, so the store holds its store plans and the store_meta key ${PLANS_ON_STORE_KEY}, and the root holds no marker, which it cannot write: ${err.message}. Repair that cause, then run adopt again, which writes the marker`, { cause: err });
+    failure.lines = lines;
+    throw failure;
+  }
+  return lines;
+}
+
 // ---- CLI
 
 class UsageError extends Error {}
@@ -1386,6 +1516,7 @@ function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clea
   if (verb === 'fold' && clear !== null) return { lines: clearHolds(root, clear.wfId, clear.planPath, { schema }), exit: EXIT.ok };
   if (verb === 'fold') return { lines: foldRoot(root, { configDir, mapFile, schema }), exit: EXIT.ok };
   if (verb === 'import') return { lines: importReport(importStore(root, { configDir, mapFile, schema })), exit: EXIT.ok };
+  if (verb === 'adopt') return { lines: adoptStore(root, { configDir, mapFile, schema }), exit: EXIT.ok };
   if (verb === 'check') {
     const problems = checkStore(root, { schema });
     if (problems.length > 0) return { lines: problems, exit: EXIT.problems };
@@ -1430,7 +1561,7 @@ export function main(argv, { schema = STORE_SCHEMA } = {}) {
     return exit;
   } catch (err) {
     const failure = asBusyError(err);
-    // A fold that stops at one run carries the lines of the runs whose fold committed before it.
+    // A fold or an adopt that stops part way carries the lines of the work that committed before the stop.
     if (Array.isArray(err.lines)) process.stdout.write(err.lines.map((line) => `${oneLine(line)}\n`).join(''));
     process.stderr.write(`store-admin: ${oneLine(failure.message)}\n`);
     return failure.code === STORE_ERRORS.busy ? EXIT.busy : EXIT.failed;

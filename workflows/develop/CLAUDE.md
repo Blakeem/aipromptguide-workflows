@@ -1543,14 +1543,12 @@ When the user asks to work the backlog:
 
 ## 11. A root in store mode
 
-A root in store mode is a state root that holds the marker file `aipg-store.mode`. No command of this
-version writes the marker, so no command switches a root to store mode. A sentence of another section that
+A root in store mode is a state root that holds the marker `aipg-store.mode`, which `store-admin.mjs adopt`
+writes (root `CLAUDE.md`, "The two modes of a state root"). A sentence of another section that
 names no mode describes a root with no marker, and a step that sets a status with `plan-edit.mjs set` holds
-in both modes. A plan that the root's store `<root>/aipg-store.db` holds is a store plan. Under a root in
-store mode:
+in both modes. The section of the root `CLAUDE.md` says which plans are store plans. Under a root in store
+mode:
 
-- The store holds the statuses and the revisions of each store plan. The file of a store plan is a display
-  of the store, which each `plan-edit.mjs` command writes back.
 - `args` ingests the root's runs and folds them into the store, as `store-admin.mjs fold` does, before it
   loads the plans it names. `--expect <id>` passes once the store holds that run folded.
 - A status line that you change in the file of a store plan is refused when `args` or `load` reads

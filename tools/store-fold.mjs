@@ -18,14 +18,14 @@ import { STORE_ERRORS, STORE_SCHEMA, StoreError, withWrite } from './store-db.mj
 import { DEFAULT_STATUS, OPERATOR_ACTOR, planFiles } from './store-import.mjs';
 import { checkMarker, samePath } from './store-mode.mjs';
 import {
-  STORE_PLAN_ERRORS, StorePlanError, WRITE_BACK, canonicalPathOf, firstLoadIn, newestEvent, setBlockStatus, writeBackIn,
+  STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, WRITE_BACK, canonicalPathOf, firstLoadIn, newestEvent, setBlockStatus,
+  writeBackIn,
 } from './store-plan.mjs';
 import { DEVELOP_ENGINE } from './store-runtime.mjs';
 
 export const SKIP_REASONS = Object.freeze({ fileFold: 'file-fold', laterEvent: 'later-event' });
 
 const ENGINE_ACTOR = 'engine';
-const STORE_SOURCE = 'store';
 const STATUS_KEY = 'status';
 const BLOCK_TABLE = 'block';
 

@@ -992,3 +992,24 @@ section('the develop guide names the status and amendment commands and says what
   const argsToolBullet = skill.split(/\n(?=- )/).find((bullet) => bullet.startsWith('- Args tool')) ?? '';
   ok(argsToolBullet.includes('--repo'), 'the develop skill\'s args tool bullet names --repo');
 }
+
+section('the root CLAUDE.md says what the two modes of a state root are, and the develop and refine guides point to it');
+{
+  const MODES_HEADING = '## The two modes of a state root';
+  const POINTER = /root `CLAUDE\.md`, "The two modes of a state root"/i;
+  const read = (rel) => readFileSync(join(REPO_ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
+  const rootText = read('CLAUDE.md');
+  const modes = (rootText.split(`\n${MODES_HEADING}\n`)[1] ?? '').split('\n## ')[0].replace(/\s+/g, ' ');
+  const develop = read('workflows/develop/CLAUDE.md');
+  const storeSection = (develop.split('\n## 11. A root in store mode\n')[1] ?? '').split('\n## ')[0].replace(/\s+/g, ' ');
+  const beforeRun = (read('workflows/refine/CLAUDE.md').split('\n### Before the run\n')[1] ?? '').split('\n### ')[0].replace(/\s+/g, ' ');
+
+  eq(rootText.split('\n').filter((line) => line === MODES_HEADING).length, 1, `the root CLAUDE.md holds the heading "${MODES_HEADING}" once`);
+  for (const phrase of ['store-admin.mjs adopt --root <root>', 'Nothing switches a root back to file mode', 'while no run of the root is in flight',
+    'A plan file that holds a fix block and every backlog file stay file plans']) {
+    ok(modes.includes(phrase), `...and its section says "${phrase}"`);
+  }
+  ok(POINTER.test(storeSection) && storeSection.includes('`store-admin.mjs adopt` writes'), 'the develop guide\'s §11 names store-admin.mjs adopt and points to the section');
+  ok(!develop.replace(/\s+/g, ' ').includes('no command switches a root to store mode'), '...and no longer says that no command switches a root');
+  ok(POINTER.test(beforeRun), 'the refine guide\'s pre-launch steps point to the section');
+}
