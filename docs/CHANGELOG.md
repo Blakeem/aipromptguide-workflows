@@ -39,6 +39,8 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   up, makes a store plan of each plan file under `<root>/plans/` that the store holds, and writes the
   marker file last. Nothing switches a root back. Run it while no run of the root is in flight. The root
   `CLAUDE.md` has a new section on the two modes of a state root.
+- **A develop agent waits for a background gate at the shell tool's maximum timeout, on the `dev` branch.**
+  The prompt gave the wait loop 45 checks and no timeout, so the loop outran the timeout an agent picked.
 
 ### 2026-12-05
 
