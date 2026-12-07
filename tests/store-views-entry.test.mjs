@@ -49,8 +49,10 @@ const NO_LINKS = { writer_unit_id: null, held_for_block_id: null, hold_note: nul
  * Two projects. backlog-one of p-one holds b-backlog-1, the rich entry, with three revisions, two paths, two notes, two
  * origins, a link at each end, two pulls and every link case linked. b-backlog-2 has no fix text, no path, no note and
  * every link case none. b-backlog-3 has every link case unresolved and a link to itself. b-backlog-4 is retired and has
- * a note, an origin, a link and a pull. b-backlog-5 has no revision and no child. Unit u-a took b-backlog-1 and b-backlog-3, and units u-a and u-b both took
- * b-backlog-1. p-two holds b-other-1, which u-c took.
+ * a note, an origin, a link and a pull. b-backlog-5 has no revision and no child. b-backlog-6 is gone, with its gone_at
+ * event, and has a note, an origin, a link from it and one to it, each with b-backlog-4 at the other end, and a pull.
+ * Unit u-a took b-backlog-1, b-backlog-3 and b-backlog-6, and units u-a and u-b both took b-backlog-1. p-two holds
+ * b-other-1, which u-c took.
  */
 function seededRoot() {
   const root = tempFolder();
@@ -94,6 +96,10 @@ function seededRoot() {
         impact: 'high', writer_case: 'none', held_case: 'none', closed_by_case: 'none', created_at: T + 5 });
       entry({ entry_id: 6, key: 'b-backlog-5', status: 'open', decision: 'ACTIONABLE', kind: 'defect', writer_case: 'none', held_case: 'none',
         closed_by_case: 'none', created_at: T + 6 });
+      entry({ entry_id: 7, key: 'b-backlog-6', status: 'open', decision: 'ACTIONABLE', kind: 'defect', writer_case: 'none', held_case: 'none',
+        closed_by_case: 'none', gone_at: T + 70, created_at: T + 7 });
+      insert(d, 'status_event', { status_event_id: 1, at: T + 70, effective_at: T + 70, subject_table: 'entry', subject_id: 7, field: 'gone_at',
+        old_value: null, new_value: String(T + 70), actor: 'tool' });
       const revision = (id, entryId, n, title, fix) => insert(d, 'entry_revision', {
         entry_revision_id: id, entry_id: entryId, n, title, what_body_id: body(`what of ${title}`), fix_body_id: fix ? body(`fix of ${title}`) : null,
         actor: 'agent', created_at: T + id,
@@ -103,23 +109,27 @@ function seededRoot() {
       revision(30, 3, 1, 'Unresolved', true);
       revision(40, 4, 1, 'Retired', true);
       revision(50, 5, 1, 'Other', true);
+      revision(70, 7, 1, 'Gone', true);
       // The entry has a higher position beside its lowest one, so a view that takes the highest position fails.
       insert(d, 'entry_file', { entry_id: 1, position: 5, file_path: 'tools/late.mjs', line_from: 7, line_to: 9 });
       insert(d, 'entry_file', { entry_id: 1, position: 2, file_path: 'tools/early.mjs', line_from: 3, line_to: null });
       insert(d, 'entry_file', { entry_id: 5, position: 1, file_path: 'src/other.mjs', line_from: null, line_to: null });
-      const notes = [[1, 1, 'triage', 'operator', 'note one'], [2, 1, 'comment', 'agent', 'note two'], [3, 4, 'triage', 'owner', 'retired note']];
+      const notes = [[1, 1, 'triage', 'operator', 'note one'], [2, 1, 'comment', 'agent', 'note two'], [3, 4, 'triage', 'owner', 'retired note'],
+        [4, 7, 'comment', 'agent', 'gone note']];
       for (const [noteId, entryId, kind, actor, text] of notes) {
         insert(d, 'entry_note', { entry_note_id: noteId, entry_id: entryId, kind, actor, body_id: body(text), created_at: T + 10 + noteId });
       }
-      const origins = [[1, 1, 2, 1, 'linked', 'parked from b-two'], [2, 1, null, null, 'unresolved', 'from a lost run'], [3, 4, null, 2, 'none', null]];
+      const origins = [[1, 1, 2, 1, 'linked', 'parked from b-two'], [2, 1, null, null, 'unresolved', 'from a lost run'], [3, 4, null, 2, 'none', null],
+        [4, 7, null, null, 'none', null]];
       for (const [originId, entryId, blockId, parkedUnitId, originCase, originText] of origins) {
         insert(d, 'entry_origin', { entry_origin_id: originId, entry_id: entryId, block_id: blockId, parked_unit_id: parkedUnitId,
           origin_case: originCase, origin_text: originText, created_at: T + 20 + originId });
       }
-      for (const [from, to, kind] of [[1, 3, 'reopens'], [4, 1, 'supersedes'], [3, 3, 'duplicate-of']]) {
+      for (const [from, to, kind] of [[1, 3, 'reopens'], [4, 1, 'supersedes'], [3, 3, 'duplicate-of'], [7, 4, 'reopens'], [4, 7, 'supersedes']]) {
         insert(d, 'entry_link', { from_entry_id: from, to_entry_id: to, kind });
       }
-      for (const [unitId, entryId, via, revisionId] of [[1, 1, 'block', 11], [2, 1, 'pulled', 10], [1, 3, 'pulled', 30], [2, 4, 'pulled', 40], [3, 5, 'block', 50]]) {
+      const pulls = [[1, 1, 'block', 11], [2, 1, 'pulled', 10], [1, 3, 'pulled', 30], [2, 4, 'pulled', 40], [3, 5, 'block', 50], [1, 7, 'pulled', 70]];
+      for (const [unitId, entryId, via, revisionId] of pulls) {
         insert(d, 'unit_entry', { unit_id: unitId, entry_id: entryId, via, entry_revision_id: revisionId });
       }
     });
@@ -161,14 +171,15 @@ section('a new store holds the five entry views and passes check, and the seeded
   eq(admin.checkStore(root).join(' | '), '', 'the seeded store passes check');
 }
 
-section('api_v1_entry has one row per entry that is not retired, and each other entry view has the row count of its table');
+section('api_v1_entry has one row per entry that is neither retired nor gone, and each other entry view has the row count of its table');
 {
-  const counts = raw(storePath, (db) => db.prepare('SELECT count(*) AS total, count(*) FILTER (WHERE retired_at_launch_id IS NULL) AS kept FROM entry').get());
-  eq(`${counts.total} ${counts.kept} ${rows.api_v1_entry.length}`, '6 5 5', 'api_v1_entry has a row for each of the 5 entries that are not retired, of 6');
-  eq(json(rows.api_v1_entry.map((row) => row.entry_id)), json([1, 2, 3, 5, 6]), '...and leaves out the retired entry b-backlog-4');
+  const counts = raw(storePath, (db) => db.prepare(`SELECT count(*) AS total,
+    count(*) FILTER (WHERE retired_at_launch_id IS NULL AND gone_at IS NULL) AS kept FROM entry`).get());
+  eq(`${counts.total} ${counts.kept} ${rows.api_v1_entry.length}`, '7 5 5', 'api_v1_entry has a row for each of the 5 entries that are neither retired nor gone, of 7');
+  eq(json(rows.api_v1_entry.map((row) => row.entry_id)), json([1, 2, 3, 5, 6]), '...and leaves out the retired entry b-backlog-4 and the gone entry b-backlog-6');
   for (const [view, table] of Object.entries(VIEWS).filter(([view]) => view !== 'api_v1_entry')) {
     const tableRows = raw(storePath, (db) => db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n);
-    eq(rows[view].length, tableRows, `${view} has as many rows as ${table} (${tableRows}), the rows of a retired entry included`);
+    eq(rows[view].length, tableRows, `${view} has as many rows as ${table} (${tableRows}), the rows of a retired and of a gone entry included`);
   }
 }
 
@@ -233,40 +244,46 @@ section('link_count counts each entry_link row whose from end or to end is the e
 
 section('api_v1_entry_note holds one row per note with its entry, plan, block and project, its own fields and its text');
 {
-  const note = (id, entryId, entryKey, retired, kind, actor, text) => ({ entry_note_id: id, entry_id: entryId, entry_key: entryKey, ...BACKLOG,
-    ...P_ONE, entry_is_retired: retired, kind, actor, text, created_at: iso(T + 10 + id) });
+  const note = (id, entryId, entryKey, retired, gone, kind, actor, text) => ({ entry_note_id: id, entry_id: entryId, entry_key: entryKey,
+    ...BACKLOG, ...P_ONE, entry_is_retired: retired, entry_is_gone: gone, kind, actor, text, created_at: iso(T + 10 + id) });
   eq(json(rows.api_v1_entry_note), json([
-    note(1, 1, 'b-backlog-1', 0, 'triage', 'operator', 'note one'),
-    note(2, 1, 'b-backlog-1', 0, 'comment', 'agent', 'note two'),
-    note(3, 4, 'b-backlog-4', 1, 'triage', 'owner', 'retired note'),
-  ]), 'each note has one row, and the note of the retired entry reads entry_is_retired 1');
+    note(1, 1, 'b-backlog-1', 0, 0, 'triage', 'operator', 'note one'),
+    note(2, 1, 'b-backlog-1', 0, 0, 'comment', 'agent', 'note two'),
+    note(3, 4, 'b-backlog-4', 1, 0, 'triage', 'owner', 'retired note'),
+    note(4, 7, 'b-backlog-6', 0, 1, 'comment', 'agent', 'gone note'),
+  ]), 'each note has one row, the note of the retired entry reads entry_is_retired 1, and that of the gone entry entry_is_gone 1');
 }
 
 section('api_v1_entry_origin holds one row per origin with its entry, its origin block and plan, and its parked unit');
 {
-  const origin = (id, entryId, entryKey, retired, fields) => ({ entry_origin_id: id, entry_id: entryId, entry_key: entryKey, ...BACKLOG,
-    ...P_ONE, entry_is_retired: retired, ...fields, created_at: iso(T + 20 + id) });
+  const origin = (id, entryId, entryKey, retired, gone, fields) => ({ entry_origin_id: id, entry_id: entryId, entry_key: entryKey, ...BACKLOG,
+    ...P_ONE, entry_is_retired: retired, entry_is_gone: gone, ...fields, created_at: iso(T + 20 + id) });
   const noBlock = { origin_block_id: null, origin_block_key: null, origin_plan_id: null, origin_plan_name: null };
+  const noParked = { parked_unit_id: null, parked_unit_key: null, parked_launch_id: null, parked_launch_n: null, parked_run_id: null,
+    parked_run_key: null };
   eq(json(rows.api_v1_entry_origin), json([
-    origin(1, 1, 'b-backlog-1', 0, { origin_case: 'linked', origin_text: 'parked from b-two', origin_block_id: 2, origin_block_key: 'b-two',
+    origin(1, 1, 'b-backlog-1', 0, 0, { origin_case: 'linked', origin_text: 'parked from b-two', origin_block_id: 2, origin_block_key: 'b-two',
       origin_plan_id: 1, origin_plan_name: 'plan-one', parked_unit_id: 1, parked_unit_key: 'u-a', parked_launch_id: 1, parked_launch_n: 1,
       parked_run_id: 1, parked_run_key: 'run-a' }),
-    origin(2, 1, 'b-backlog-1', 0, { origin_case: 'unresolved', origin_text: 'from a lost run', ...noBlock, parked_unit_id: null,
-      parked_unit_key: null, parked_launch_id: null, parked_launch_n: null, parked_run_id: null, parked_run_key: null }),
-    origin(3, 4, 'b-backlog-4', 1, { origin_case: 'none', origin_text: null, ...noBlock, parked_unit_id: 2, parked_unit_key: 'u-b',
+    origin(2, 1, 'b-backlog-1', 0, 0, { origin_case: 'unresolved', origin_text: 'from a lost run', ...noBlock, ...noParked }),
+    origin(3, 4, 'b-backlog-4', 1, 0, { origin_case: 'none', origin_text: null, ...noBlock, parked_unit_id: 2, parked_unit_key: 'u-b',
       parked_launch_id: 2, parked_launch_n: 2, parked_run_id: 1, parked_run_key: 'run-a' }),
-  ]), 'a linked origin holds its block, plan, parked unit and time, an unresolved one null link columns, and the retired entry\'s origin its flag');
+    origin(4, 7, 'b-backlog-6', 0, 1, { origin_case: 'none', origin_text: null, ...noBlock, ...noParked }),
+  ]), 'a linked origin holds its block, plan, parked unit and time, an unresolved one null link columns, and the origins of the retired and the gone entry their flags');
 }
 
 section('api_v1_entry_link holds one row per link with the project of its from end and both ends');
 {
-  const end = (side, id, key, retired) => ({ [`${side}_entry_id`]: id, [`${side}_entry_key`]: key, [`${side}_plan_id`]: 2,
-    [`${side}_plan_name`]: 'backlog-one', [`${side}_block_id`]: 3, [`${side}_block_key`]: 'b-backlog', [`${side}_entry_is_retired`]: retired });
+  const end = (side, id, key, retired, gone) => ({ [`${side}_entry_id`]: id, [`${side}_entry_key`]: key, [`${side}_plan_id`]: 2,
+    [`${side}_plan_name`]: 'backlog-one', [`${side}_block_id`]: 3, [`${side}_block_key`]: 'b-backlog', [`${side}_entry_is_retired`]: retired,
+    [`${side}_entry_is_gone`]: gone });
   eq(json(rows.api_v1_entry_link), json([
-    { kind: 'reopens', ...P_ONE, ...end('from', 1, 'b-backlog-1', 0), ...end('to', 3, 'b-backlog-3', 0) },
-    { kind: 'duplicate-of', ...P_ONE, ...end('from', 3, 'b-backlog-3', 0), ...end('to', 3, 'b-backlog-3', 0) },
-    { kind: 'supersedes', ...P_ONE, ...end('from', 4, 'b-backlog-4', 1), ...end('to', 1, 'b-backlog-1', 0) },
-  ]), 'each link has one row, a link of one entry to itself included, and a retired from end reads from_entry_is_retired 1');
+    { kind: 'reopens', ...P_ONE, ...end('from', 1, 'b-backlog-1', 0, 0), ...end('to', 3, 'b-backlog-3', 0, 0) },
+    { kind: 'duplicate-of', ...P_ONE, ...end('from', 3, 'b-backlog-3', 0, 0), ...end('to', 3, 'b-backlog-3', 0, 0) },
+    { kind: 'supersedes', ...P_ONE, ...end('from', 4, 'b-backlog-4', 1, 0), ...end('to', 1, 'b-backlog-1', 0, 0) },
+    { kind: 'supersedes', ...P_ONE, ...end('from', 4, 'b-backlog-4', 1, 0), ...end('to', 7, 'b-backlog-6', 0, 1) },
+    { kind: 'reopens', ...P_ONE, ...end('from', 7, 'b-backlog-6', 0, 1), ...end('to', 4, 'b-backlog-4', 1, 0) },
+  ]), 'each link has one row, a link of one entry to itself included, a retired end reads its _entry_is_retired 1 and a gone end its _entry_is_gone 1');
 }
 
 section('api_v1_unit_entry holds one row per unit, entry and via, with the unit\'s launch, run and project and the entry\'s revision');
@@ -275,15 +292,17 @@ section('api_v1_unit_entry holds one row per unit, entry and via, with the unit\
     run_id: runId, run_key: runKey, ...project });
   const uA = unit(1, 'u-a', 1, 1, 1, 'run-a', P_ONE);
   const uB = unit(2, 'u-b', 2, 2, 1, 'run-a', P_ONE);
-  const pulled = (entryId, entryKey, retired) => ({ entry_id: entryId, entry_key: entryKey, ...BACKLOG, entry_is_retired: retired });
+  const pulled = (entryId, entryKey, retired, gone) => ({ entry_id: entryId, entry_key: entryKey, ...BACKLOG, entry_is_retired: retired,
+    entry_is_gone: gone });
   eq(json(rows.api_v1_unit_entry), json([
-    { ...uA, ...pulled(1, 'b-backlog-1', 0), via: 'block', entry_revision_id: 11, entry_revision_n: 3 },
-    { ...uA, ...pulled(3, 'b-backlog-3', 0), via: 'pulled', entry_revision_id: 30, entry_revision_n: 1 },
-    { ...uB, ...pulled(1, 'b-backlog-1', 0), via: 'pulled', entry_revision_id: 10, entry_revision_n: 1 },
-    { ...uB, ...pulled(4, 'b-backlog-4', 1), via: 'pulled', entry_revision_id: 40, entry_revision_n: 1 },
+    { ...uA, ...pulled(1, 'b-backlog-1', 0, 0), via: 'block', entry_revision_id: 11, entry_revision_n: 3 },
+    { ...uA, ...pulled(3, 'b-backlog-3', 0, 0), via: 'pulled', entry_revision_id: 30, entry_revision_n: 1 },
+    { ...uA, ...pulled(7, 'b-backlog-6', 0, 1), via: 'pulled', entry_revision_id: 70, entry_revision_n: 1 },
+    { ...uB, ...pulled(1, 'b-backlog-1', 0, 0), via: 'pulled', entry_revision_id: 10, entry_revision_n: 1 },
+    { ...uB, ...pulled(4, 'b-backlog-4', 1, 0), via: 'pulled', entry_revision_id: 40, entry_revision_n: 1 },
     { ...unit(3, 'u-c', 3, 1, 2, 'run-b', P_TWO), entry_id: 5, entry_key: 'b-other-1', plan_id: 3, plan_name: 'plan-two', block_id: 4,
-      block_key: 'b-other', entry_is_retired: 0, via: 'block', entry_revision_id: 50, entry_revision_n: 1 },
-  ]), 'a unit that took two entries has two rows, an entry two units took has two rows, and each row holds the revision it took');
+      block_key: 'b-other', entry_is_retired: 0, entry_is_gone: 0, via: 'block', entry_revision_id: 50, entry_revision_n: 1 },
+  ]), 'a unit that took three entries has three rows, an entry two units took has two rows, each row holds the revision it took, and the pulls of the retired and the gone entry their flags');
 }
 
 section('a link and a pull that cross two projects take the project of the from end and of the unit');
@@ -301,12 +320,12 @@ section('a link and a pull that cross two projects take the project of the from 
   }
   const link = rowsOf(cross.storePath, 'api_v1_entry_link').find((row) => row.from_entry_id === 5);
   eq(json(link), json({ kind: 'reopens', ...P_TWO, from_entry_id: 5, from_entry_key: 'b-other-1', from_plan_id: 3, from_plan_name: 'plan-two',
-    from_block_id: 4, from_block_key: 'b-other', from_entry_is_retired: 0, to_entry_id: 1, to_entry_key: 'b-backlog-1', to_plan_id: 2,
-    to_plan_name: 'backlog-one', to_block_id: 3, to_block_key: 'b-backlog', to_entry_is_retired: 0 }),
+    from_block_id: 4, from_block_key: 'b-other', from_entry_is_retired: 0, from_entry_is_gone: 0, to_entry_id: 1, to_entry_key: 'b-backlog-1',
+    to_plan_id: 2, to_plan_name: 'backlog-one', to_block_id: 3, to_block_key: 'b-backlog', to_entry_is_retired: 0, to_entry_is_gone: 0 }),
   'a link from p-two to p-one holds p-two and the plan and block of each end');
   const pull = rowsOf(cross.storePath, 'api_v1_unit_entry').find((row) => row.unit_id === 3 && row.entry_id === 2);
   eq(json(pull), json({ unit_id: 3, unit_key: 'u-c', launch_id: 3, launch_n: 1, run_id: 2, run_key: 'run-b', ...P_TWO, entry_id: 2,
-    entry_key: 'b-backlog-2', ...BACKLOG, entry_is_retired: 0, via: 'pulled', entry_revision_id: 20, entry_revision_n: 1 }),
+    entry_key: 'b-backlog-2', ...BACKLOG, entry_is_retired: 0, entry_is_gone: 0, via: 'pulled', entry_revision_id: 20, entry_revision_n: 1 }),
   'a pull of a p-one entry by a p-two unit holds p-two and the entry\'s plan and block');
 }
 

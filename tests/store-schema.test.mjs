@@ -552,6 +552,8 @@ section('each natural key refuses a second row, also where a key column is null,
   eq(attempt(db, copyStep(db, 'plan', 'plan_id = 2', { name: 'plan-y' })), '', 'two plans with no working_path are allowed');
   eq(attempt(db, ['UPDATE entry SET retired_at_launch_id = 1 WHERE entry_id = 1'], copyStep(db, 'entry', 'entry_id = 1', { retired_at_launch_id: null })), '',
     'an entry key held only by a retired entry is free');
+  eq(attempt(db, ['UPDATE entry SET gone_at = 1 WHERE entry_id = 1'], copyStep(db, 'entry', 'entry_id = 1', { gone_at: null })),
+    'UNIQUE constraint failed: entry.project_id, entry.key', 'a gone entry keeps its key, so a second row of that key in the project is refused');
   eq(attempt(db, ['UPDATE document SET is_current = 0 WHERE document_id = 1'], copyStep(db, 'document', 'document_id = 1', { is_current: 1 })), '',
     'a document key held only by a replaced document is free');
   eq(attempt(db, copyStep(db, 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_second' }), copyStep(db, 'workflow_run', 'workflow_run_id = 1', { wf_id: 'wf_third' })), '',

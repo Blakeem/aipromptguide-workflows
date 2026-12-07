@@ -228,6 +228,23 @@ section('check reports a covered column that differs from its newest event, newe
   raw(order.storePath, (db) => insert(db, 'status_event', { status_event_id: 6, at: T, effective_at: T + 20, subject_table: 'block', subject_id: 1, field: 'status', new_value: 'blocked', actor: 'tool' }));
   ok(admin.checkStore(order.root).some((line) => line.includes('newest status_event 6 sets "blocked"')), 'of two events at the same effective_at, the one with the greater id wins');
 
+  const gone = seededRoot();
+  const goneEvent = (db, id, effectiveAt, value) => insert(db, 'status_event', { status_event_id: id, at: T, effective_at: effectiveAt,
+    subject_table: 'entry', subject_id: 1, field: 'gone_at', new_value: value, actor: 'tool' });
+  raw(gone.storePath, (db) => {
+    db.exec(`UPDATE entry SET gone_at = ${T + 10} WHERE entry_id = 1`);
+    goneEvent(db, 3, T + 10, String(T + 10));
+  });
+  eq(admin.checkStore(gone.root).join(' | '), '', 'an entry marked gone with a gone_at event of its time passes check');
+  raw(gone.storePath, (db) => {
+    db.exec('UPDATE entry SET gone_at = NULL WHERE entry_id = 1');
+    goneEvent(db, 4, T + 20, null);
+  });
+  eq(admin.checkStore(gone.root).join(' | '), '', '...and so does its return with a newer gone_at event whose new_value is null');
+  raw(gone.storePath, (db) => db.exec(`UPDATE entry SET gone_at = ${T + 30} WHERE entry_id = 1`));
+  ok(admin.checkStore(gone.root).includes(`history: entry 1 holds gone_at "${T + 30}", and its newest status_event 4 sets null`),
+    '...and a gone mark with no event on that returned entry is reported');
+
   const unnamed = seededRoot();
   raw(unnamed.storePath, (db) => insert(db, 'covered_field', { subject_table: 'project', field: 'no_such_column' }));
   ok(admin.checkStore(unnamed.root).includes('history: the covered field project.no_such_column names no column of the store'), 'a covered field that names no column is reported');

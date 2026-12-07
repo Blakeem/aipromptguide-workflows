@@ -48,7 +48,8 @@ function insert(db, table, row) {
  * row of u-a, its round and b-one, a row of run-a alone and a row of run-b of p-two, and dismissal, decision and
  * amendment each a row that launch 2 retired. The retired rows are dismissal 3, decision 4 and amendment 5, and in the
  * two sibling tables each of those ids is a row of p-two or no row, so an event shows which table gave its project.
- * Decision 3 and question 3 link entry 3, which launch 3 retired and whose key the live entry 2 also holds.
+ * Decision 3 and question 3 link entry 3, which launch 3 retired and whose key the live entry 2 also holds. Decision 5
+ * and question 4 link entry 4, which is gone and has its gone_at event.
  * Six documents sit at the five scopes: the project and run documents share one body, the launch document's body is
  * redacted, and the current unit document replaces an older one. block 1's status has three events, two of one
  * effective_at, entry 1 has events of two fields, and each other covered table has a subject with one event.
@@ -90,6 +91,7 @@ function seededRoot() {
       insert(d, 'entry', { entry_id: 1, project_id: 1, plan_id: 1, block_id: 1, key: 'b-one-1', ...entry });
       insert(d, 'entry', { entry_id: 2, project_id: 2, plan_id: 2, block_id: 2, key: 'b-two-1', ...entry });
       insert(d, 'entry', { entry_id: 3, project_id: 2, plan_id: 2, block_id: 2, key: 'b-two-1', ...entry, retired_at_launch_id: 3 });
+      insert(d, 'entry', { entry_id: 4, project_id: 1, plan_id: 1, block_id: 1, key: 'b-one-2', ...entry, gone_at: T + 69 });
       insert(d, 'plan_revision', { plan_revision_id: 1, plan_id: 1, rev: 1, kind: 'approved', goal: 'goal', is_ordered: 0, suite: 'green',
         sweep: 'none', loaded_by: 'import', created_at: T });
       insert(d, 'entry_revision', { entry_revision_id: 1, entry_id: 1, n: 1, title: 'Entry one', what_body_id: body('entry what'), actor: 'agent',
@@ -106,6 +108,8 @@ function seededRoot() {
       insert(d, 'question', { question_id: 2, run_id: 1, body_id: body('question two'), state: 'open', content_key: 'q2', created_at: T + 2 });
       insert(d, 'question', { question_id: 3, run_id: 2, entry_id: 3, body_id: body('question three'), state: 'moot', content_key: 'q3',
         created_at: T + 3 });
+      insert(d, 'question', { question_id: 4, run_id: 1, entry_id: 4, body_id: body('question four'), state: 'open', content_key: 'q4',
+        created_at: T + 4 });
 
       insert(d, 'dismissal', { dismissal_id: 1, run_id: 1, ...linked, domain: 'gate', kind: 'later', file_path: 'tools/a.mjs', line_from: 3,
         line_to: 5, gist: 'gist one', reason: 'the plan prescribes it', later_case: 'prescribed', cited_path: 'tools/b.mjs', cited_line: 9,
@@ -123,6 +127,8 @@ function seededRoot() {
         created_at: T + 23 });
       insert(d, 'decision', { decision_id: 4, run_id: 1, block_id: 1, kind: 'default', what_body_id: body('what four'), retired_at_launch_id: 2,
         content_key: 'c4', created_at: T + 24 });
+      insert(d, 'decision', { decision_id: 5, run_id: 1, kind: 'default', what_body_id: body('what five'), entry_id: 4, content_key: 'c5',
+        created_at: T + 25 });
 
       insert(d, 'amendment', { amendment_id: 1, run_id: 1, ...linked, round_case: 'linked', body_id: body('amendment one'),
         clause_body_id: body('clause one'), defect_path: 'tools/c.mjs', defect_line: 4, defect_why_body_id: body('defect why one'),
@@ -164,6 +170,7 @@ function seededRoot() {
         [9, 'decision', 4, 'retired_at_launch_id', null, '2', 'engine', T + 66, null, null, null],
         [10, 'amendment', 5, 'retired_at_launch_id', null, '2', 'engine', T + 67, null, null, null],
         [11, 'question', 3, 'state', 'open', 'moot', 'tool', T + 68, null, null, null],
+        [12, 'entry', 4, 'gone_at', null, String(T + 69), 'tool', T + 69, null, null, null],
       ];
       for (const [id, table, subjectId, field, oldValue, newValue, actor, effectiveAt, causeRun, causeCall, note] of events) {
         insert(d, 'status_event', { status_event_id: id, at: T + 100 + id, effective_at: effectiveAt, subject_table: table, subject_id: subjectId,
@@ -234,16 +241,18 @@ section('api_v1_dismissal holds its run, unit, launch, round, block and plan, it
 section('api_v1_decision holds its parents, its own fields, the text of its bodies, its entry and its retirement');
 {
   const own = (fields) => ({ kind: 'default', policy: null, file_path: null, line_from: null, what_text: null, why_text: null, entry_id: null,
-    entry_key: null, entry_is_retired: null, dismissal_id: null, ...fields });
+    entry_key: null, entry_is_retired: null, entry_is_gone: null, dismissal_id: null, ...fields });
   eq(json(rows.api_v1_decision), json([
     { decision_id: 1, ...RUN_A, ...UNIT_A, ...B_ONE, ...own({ kind: 'focused', policy: 'focused', file_path: 'tools/a.mjs', line_from: 3,
-      what_text: 'what one', why_text: 'why one', entry_id: 1, entry_key: 'b-one-1', entry_is_retired: 0, dismissal_id: 1 }), ...KEPT,
-    created_at: iso(T + 21), source_path: SOURCE_PATH },
+      what_text: 'what one', why_text: 'why one', entry_id: 1, entry_key: 'b-one-1', entry_is_retired: 0, entry_is_gone: 0, dismissal_id: 1 }),
+    ...KEPT, created_at: iso(T + 21), source_path: SOURCE_PATH },
     { decision_id: 2, ...RUN_A, ...NO_UNIT, ...NO_BLOCK, ...own({ what_text: 'what two' }), ...KEPT, created_at: iso(T + 22), source_path: null },
-    { decision_id: 3, ...RUN_B, ...NO_UNIT, ...NO_BLOCK, ...own({ what_text: 'what three', entry_id: 3, entry_key: 'b-two-1', entry_is_retired: 1 }),
-      ...KEPT, created_at: iso(T + 23), source_path: null },
+    { decision_id: 3, ...RUN_B, ...NO_UNIT, ...NO_BLOCK, ...own({ what_text: 'what three', entry_id: 3, entry_key: 'b-two-1', entry_is_retired: 1,
+      entry_is_gone: 0 }), ...KEPT, created_at: iso(T + 23), source_path: null },
     { decision_id: 4, ...RUN_A, ...NO_UNIT, ...B_ONE, ...own({ what_text: 'what four' }), ...RETIRED, created_at: iso(T + 24), source_path: null },
-  ]), 'a decision with no why body has a null why_text, and each decision holds its entry key, whether that entry is retired, and its retirement');
+    { decision_id: 5, ...RUN_A, ...NO_UNIT, ...NO_BLOCK, ...own({ what_text: 'what five', entry_id: 4, entry_key: 'b-one-2', entry_is_retired: 0,
+      entry_is_gone: 1 }), ...KEPT, created_at: iso(T + 25), source_path: null },
+  ]), 'a decision with no why body has a null why_text, and each decision holds its entry key, whether that entry is retired or gone, and its retirement');
 }
 
 section('api_v1_amendment holds its parents, its round case, the text of its bodies, its folded revisions and its retirement');
@@ -264,13 +273,15 @@ section('api_v1_amendment holds its parents, its round case, the text of its bod
 section('api_v1_question holds its parents, its entry, its state, its text and its answer');
 {
   eq(json(rows.api_v1_question), json([
-    { question_id: 1, ...RUN_A, ...UNIT_A, ...B_ONE, entry_id: 1, entry_key: 'b-one-1', entry_is_retired: 0, state: 'answered',
+    { question_id: 1, ...RUN_A, ...UNIT_A, ...B_ONE, entry_id: 1, entry_key: 'b-one-1', entry_is_retired: 0, entry_is_gone: 0, state: 'answered',
       text: 'question one', answer_text: 'answer one', answered_at: iso(T + 7), answered_by: 'owner', created_at: iso(T + 1), source_path: SOURCE_PATH },
-    { question_id: 2, ...RUN_A, ...NO_UNIT, ...NO_BLOCK, entry_id: null, entry_key: null, entry_is_retired: null, state: 'open', text: 'question two',
-      answer_text: null, answered_at: null, answered_by: null, created_at: iso(T + 2), source_path: null },
-    { question_id: 3, ...RUN_B, ...NO_UNIT, ...NO_BLOCK, entry_id: 3, entry_key: 'b-two-1', entry_is_retired: 1, state: 'moot', text: 'question three',
-      answer_text: null, answered_at: null, answered_by: null, created_at: iso(T + 3), source_path: null },
-  ]), 'an answered question holds its answer text and time, an open one null answer columns, and each its entry and whether it is retired');
+    { question_id: 2, ...RUN_A, ...NO_UNIT, ...NO_BLOCK, entry_id: null, entry_key: null, entry_is_retired: null, entry_is_gone: null, state: 'open',
+      text: 'question two', answer_text: null, answered_at: null, answered_by: null, created_at: iso(T + 2), source_path: null },
+    { question_id: 3, ...RUN_B, ...NO_UNIT, ...NO_BLOCK, entry_id: 3, entry_key: 'b-two-1', entry_is_retired: 1, entry_is_gone: 0, state: 'moot',
+      text: 'question three', answer_text: null, answered_at: null, answered_by: null, created_at: iso(T + 3), source_path: null },
+    { question_id: 4, ...RUN_A, ...NO_UNIT, ...NO_BLOCK, entry_id: 4, entry_key: 'b-one-2', entry_is_retired: 0, entry_is_gone: 1, state: 'open',
+      text: 'question four', answer_text: null, answered_at: null, answered_by: null, created_at: iso(T + 4), source_path: null },
+  ]), 'an answered question holds its answer text and time, an open one null answer columns, and each its entry and whether it is retired or gone');
 }
 
 section('api_v1_document holds one row per document with its scope parents, its body\'s size and hash and no text');
@@ -333,6 +344,7 @@ section('api_v1_status_event holds the project and key of its subject, its own f
     event(9, P_ONE, 'decision', 4, null, 'retired_at_launch_id', null, '2', 'engine', T + 66, 1, 1),
     event(10, P_ONE, 'amendment', 5, null, 'retired_at_launch_id', null, '2', 'engine', T + 67, 1, 1),
     event(11, P_TWO, 'question', 3, null, 'state', 'open', 'moot', 'tool', T + 68, 1, 1),
+    event(12, P_ONE, 'entry', 4, 'b-one-2', 'gone_at', null, String(T + 69), 'tool', T + 69, 1, 1),
   ]), 'each event holds its subject\'s project and key, and the events of one subject and field count from 1');
 }
 
@@ -342,7 +354,7 @@ section('the three events of one subject and field hold seq 1, 2 and 3 by effect
   eq(json(blockEvents.map((row) => [row.status_event_id, row.seq])), json([[2, 1], [3, 2], [1, 3]]),
     'events 2 and 3 share an effective_at and take seq 1 and 2 by id, and event 1, the lowest id with the latest effective_at, takes seq 3');
   eq(json(blockEvents.map((row) => row.is_newest)), json([0, 0, 1]), '...and only the third, event 1, has is_newest 1');
-  const entryEvents = rows.api_v1_status_event.filter((row) => row.subject_table === 'entry');
+  const entryEvents = rows.api_v1_status_event.filter((row) => row.subject_table === 'entry' && row.subject_id === 1);
   eq(json(entryEvents.map((row) => `${row.field} ${row.seq} ${row.is_newest}`)), json(['status 1 1', 'decision 1 1']),
     '...and an entry\'s events of two fields each count in their own field');
 }

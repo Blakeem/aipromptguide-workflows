@@ -202,7 +202,7 @@ CREATE TABLE entry(entry_id INTEGER PRIMARY KEY NOT NULL, project_id INTEGER NOT
   held_for_block_id INTEGER REFERENCES block, held_case TEXT NOT NULL REFERENCES link_case, hold_note TEXT,
   closed_by_round_id INTEGER REFERENCES round, closed_by_case TEXT NOT NULL REFERENCES link_case,
   closed_by_note TEXT, is_placeholder INTEGER NOT NULL CHECK (is_placeholder IN (0, 1)),
-  retired_at_launch_id INTEGER REFERENCES launch, keys_json TEXT, created_at INTEGER NOT NULL,
+  retired_at_launch_id INTEGER REFERENCES launch, gone_at INTEGER, keys_json TEXT, created_at INTEGER NOT NULL,
   created_by_call_id INTEGER REFERENCES agent_call, import_source_id INTEGER REFERENCES import_source,
   source_ordinal INTEGER,
   FOREIGN KEY(plan_id, block_id) REFERENCES block(plan_id, block_id),
@@ -506,7 +506,7 @@ CREATE TABLE covered_field(subject_table TEXT NOT NULL, field TEXT NOT NULL, PRI
 INSERT INTO covered_field(subject_table, field) VALUES ('block', 'status'), ('entry', 'status'),
   ('entry', 'decision'), ('entry', 'kind'), ('entry', 'severity'), ('entry', 'impact'), ('entry', 'priority'),
   ('entry', 'plan_id'), ('entry', 'block_id'), ('entry', 'held_for_block_id'), ('entry', 'held_case'),
-  ('entry', 'closed_by_round_id'), ('entry', 'closed_by_case'), ('entry', 'retired_at_launch_id'),
+  ('entry', 'closed_by_round_id'), ('entry', 'closed_by_case'), ('entry', 'retired_at_launch_id'), ('entry', 'gone_at'),
   ('plan', 'state'), ('question', 'state'), ('dismissal', 'retired_at_launch_id'),
   ('decision', 'retired_at_launch_id'), ('amendment', 'retired_at_launch_id');
 
@@ -691,7 +691,7 @@ FROM unit_block ub JOIN unit u ON u.unit_id = ub.unit_id JOIN launch l ON l.laun
 
 -- spent_tokens_even_split gives each member block of a unit an equal share of the unit's spent_tokens. It divides as
 -- a real number, so the shares of one unit add up to its spent_tokens. The entry_count and open_entry_count of a plan
--- and of a block count only the entries that no launch retired.
+-- and of a block count only the entries that no launch retired and whose gone_at is null.
 CREATE VIEW api_v1_plan AS
 SELECT pl.plan_id, pl.name AS plan_name, pl.project_id, p.key AS project_key, pl.kind, pl.state, pl.working_path,
   strftime('%Y-%m-%dT%H:%M:%fZ', pl.created_at / 1000.0, 'unixepoch') AS created_at, pl.writer_case,
@@ -712,7 +712,7 @@ LEFT JOIN (SELECT plan_id, count(*) AS block_count, count(*) FILTER (WHERE statu
   FROM block GROUP BY plan_id) bc ON bc.plan_id = pl.plan_id
 LEFT JOIN (SELECT plan_id, count(*) AS entry_count,
     count(*) FILTER (WHERE status IN ('open', 'needs-attention')) AS open_entry_count
-  FROM entry WHERE retired_at_launch_id IS NULL GROUP BY plan_id) ec ON ec.plan_id = pl.plan_id
+  FROM entry WHERE retired_at_launch_id IS NULL AND gone_at IS NULL GROUP BY plan_id) ec ON ec.plan_id = pl.plan_id
 LEFT JOIN (SELECT plan_id, count(*) AS launch_count FROM launch_plan GROUP BY plan_id) lc ON lc.plan_id = pl.plan_id
 LEFT JOIN (SELECT ub.plan_id, count(DISTINCT ub.unit_id) AS unit_count,
     sum(u.spent_tokens * 1.0 / ub.member_count) AS spent_tokens_even_split
@@ -751,7 +751,7 @@ LEFT JOIN block_revision br ON br.block_id = b.block_id AND br.plan_revision_id 
 LEFT JOIN (SELECT plan_id, max(rev) AS newest_rev FROM plan_revision GROUP BY plan_id) pn ON pn.plan_id = b.plan_id
 LEFT JOIN (SELECT block_id, count(*) AS entry_count,
     count(*) FILTER (WHERE status IN ('open', 'needs-attention')) AS open_entry_count
-  FROM entry WHERE retired_at_launch_id IS NULL GROUP BY block_id) ec ON ec.block_id = b.block_id
+  FROM entry WHERE retired_at_launch_id IS NULL AND gone_at IS NULL GROUP BY block_id) ec ON ec.block_id = b.block_id
 LEFT JOIN (SELECT ub.block_id, count(*) AS unit_count,
     sum(u.spent_tokens * 1.0 / ub.member_count) AS spent_tokens_even_split
   FROM api_v1_unit_block ub JOIN api_v1_unit u ON u.unit_id = ub.unit_id GROUP BY ub.block_id) sp
@@ -766,8 +766,9 @@ FROM launch_plan lp JOIN launch l ON l.launch_id = lp.launch_id JOIN run r ON r.
   LEFT JOIN plan_revision rv ON rv.plan_revision_id = lp.read_revision_id
   LEFT JOIN plan_revision wv ON wv.plan_revision_id = lp.written_revision_id;
 
--- api_v1_entry holds only the entries that no launch retired. The other entry views hold every row of their table and
--- flag a retired entry in entry_is_retired, or in from_entry_is_retired and to_entry_is_retired for a link.
+-- api_v1_entry holds only the entries that no launch retired and whose gone_at is null. The other entry views hold
+-- every row of their table and flag a retired entry in entry_is_retired and a gone entry, one whose gone_at is set, in
+-- entry_is_gone, or in from_entry_is_retired, from_entry_is_gone, to_entry_is_retired and to_entry_is_gone for a link.
 -- link_count counts a link from an entry to itself once.
 CREATE VIEW api_v1_entry AS
 SELECT e.entry_id, e.key AS entry_key, e.original_key, e.project_id, p.key AS project_key, e.plan_id, pl.name AS plan_name,
@@ -804,11 +805,12 @@ LEFT JOIN (SELECT entry_id, count(*) AS link_count
     FROM (SELECT from_entry_id AS entry_id FROM entry_link
       UNION ALL SELECT to_entry_id FROM entry_link WHERE to_entry_id <> from_entry_id)
   GROUP BY entry_id) lc ON lc.entry_id = e.entry_id
-WHERE e.retired_at_launch_id IS NULL;
+WHERE e.retired_at_launch_id IS NULL AND e.gone_at IS NULL;
 
 CREATE VIEW api_v1_entry_note AS
 SELECT nt.entry_note_id, nt.entry_id, e.key AS entry_key, e.plan_id, pl.name AS plan_name, e.block_id, b.key AS block_key,
-  e.project_id, p.key AS project_key, e.retired_at_launch_id IS NOT NULL AS entry_is_retired, nt.kind, nt.actor,
+  e.project_id, p.key AS project_key, e.retired_at_launch_id IS NOT NULL AS entry_is_retired,
+  e.gone_at IS NOT NULL AS entry_is_gone, nt.kind, nt.actor,
   bd.text, strftime('%Y-%m-%dT%H:%M:%fZ', nt.created_at / 1000.0, 'unixepoch') AS created_at
 FROM entry_note nt JOIN entry e ON e.entry_id = nt.entry_id JOIN plan pl ON pl.plan_id = e.plan_id
   JOIN block b ON b.block_id = e.block_id JOIN project p ON p.project_id = e.project_id
@@ -816,7 +818,8 @@ FROM entry_note nt JOIN entry e ON e.entry_id = nt.entry_id JOIN plan pl ON pl.p
 
 CREATE VIEW api_v1_entry_origin AS
 SELECT o.entry_origin_id, o.entry_id, e.key AS entry_key, e.plan_id, pl.name AS plan_name, e.block_id, b.key AS block_key,
-  e.project_id, p.key AS project_key, e.retired_at_launch_id IS NOT NULL AS entry_is_retired, o.origin_case,
+  e.project_id, p.key AS project_key, e.retired_at_launch_id IS NOT NULL AS entry_is_retired,
+  e.gone_at IS NOT NULL AS entry_is_gone, o.origin_case,
   o.origin_text, o.block_id AS origin_block_id, ob.key AS origin_block_key, ob.plan_id AS origin_plan_id,
   op.name AS origin_plan_name, o.parked_unit_id, pu.key AS parked_unit_key, pu.launch_id AS parked_launch_id,
   ul.n AS parked_launch_n, ul.run_id AS parked_run_id, ur.key AS parked_run_key,
@@ -831,9 +834,10 @@ LEFT JOIN unit pu ON pu.unit_id = o.parked_unit_id LEFT JOIN launch ul ON ul.lau
 CREATE VIEW api_v1_entry_link AS
 SELECT k.kind, fe.project_id, p.key AS project_key, k.from_entry_id, fe.key AS from_entry_key, fe.plan_id AS from_plan_id,
   fp.name AS from_plan_name, fe.block_id AS from_block_id, fb.key AS from_block_key,
-  fe.retired_at_launch_id IS NOT NULL AS from_entry_is_retired, k.to_entry_id, te.key AS to_entry_key,
-  te.plan_id AS to_plan_id, tp.name AS to_plan_name, te.block_id AS to_block_id, tb.key AS to_block_key,
-  te.retired_at_launch_id IS NOT NULL AS to_entry_is_retired
+  fe.retired_at_launch_id IS NOT NULL AS from_entry_is_retired, fe.gone_at IS NOT NULL AS from_entry_is_gone,
+  k.to_entry_id, te.key AS to_entry_key, te.plan_id AS to_plan_id, tp.name AS to_plan_name, te.block_id AS to_block_id,
+  tb.key AS to_block_key, te.retired_at_launch_id IS NOT NULL AS to_entry_is_retired,
+  te.gone_at IS NOT NULL AS to_entry_is_gone
 FROM entry_link k JOIN entry fe ON fe.entry_id = k.from_entry_id JOIN project p ON p.project_id = fe.project_id
   JOIN plan fp ON fp.plan_id = fe.plan_id JOIN block fb ON fb.block_id = fe.block_id
   JOIN entry te ON te.entry_id = k.to_entry_id JOIN plan tp ON tp.plan_id = te.plan_id JOIN block tb ON tb.block_id = te.block_id;
@@ -842,7 +846,8 @@ FROM entry_link k JOIN entry fe ON fe.entry_id = k.from_entry_id JOIN project p 
 CREATE VIEW api_v1_unit_entry AS
 SELECT ue.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
   p.key AS project_key, ue.entry_id, e.key AS entry_key, e.plan_id, pl.name AS plan_name, e.block_id, b.key AS block_key,
-  e.retired_at_launch_id IS NOT NULL AS entry_is_retired, ue.via, ue.entry_revision_id, er.n AS entry_revision_n
+  e.retired_at_launch_id IS NOT NULL AS entry_is_retired, e.gone_at IS NOT NULL AS entry_is_gone, ue.via,
+  ue.entry_revision_id, er.n AS entry_revision_n
 FROM unit_entry ue JOIN unit u ON u.unit_id = ue.unit_id JOIN launch l ON l.launch_id = u.launch_id
   JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id JOIN entry e ON e.entry_id = ue.entry_id
   JOIN plan pl ON pl.plan_id = e.plan_id JOIN block b ON b.block_id = e.block_id
@@ -867,7 +872,8 @@ SELECT d.decision_id, d.run_id, r.key AS run_key, r.project_id, p.key AS project
   u.launch_id, l.n AS launch_n, d.round_id, rd.n AS round_n, d.block_id, b.key AS block_key, b.plan_id,
   pl.name AS plan_name, d.kind, d.policy, d.file_path, d.line_from, wt.text AS what_text, yt.text AS why_text,
   d.entry_id, e.key AS entry_key, CASE WHEN e.entry_id IS NOT NULL THEN e.retired_at_launch_id IS NOT NULL END
-    AS entry_is_retired, d.dismissal_id, d.retired_at_launch_id IS NOT NULL AS is_retired,
+    AS entry_is_retired, CASE WHEN e.entry_id IS NOT NULL THEN e.gone_at IS NOT NULL END AS entry_is_gone,
+  d.dismissal_id, d.retired_at_launch_id IS NOT NULL AS is_retired,
   d.retired_at_launch_id, xl.n AS retired_at_launch_n,
   strftime('%Y-%m-%dT%H:%M:%fZ', d.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path
 FROM decision d JOIN run r ON r.run_id = d.run_id JOIN project p ON p.project_id = r.project_id
@@ -899,7 +905,8 @@ CREATE VIEW api_v1_question AS
 SELECT q.question_id, q.run_id, r.key AS run_key, r.project_id, p.key AS project_key, q.unit_id, u.key AS unit_key,
   u.launch_id, l.n AS launch_n, q.round_id, rd.n AS round_n, q.block_id, b.key AS block_key, b.plan_id,
   pl.name AS plan_name, q.entry_id, e.key AS entry_key,
-  CASE WHEN e.entry_id IS NOT NULL THEN e.retired_at_launch_id IS NOT NULL END AS entry_is_retired, q.state, bt.text,
+  CASE WHEN e.entry_id IS NOT NULL THEN e.retired_at_launch_id IS NOT NULL END AS entry_is_retired,
+  CASE WHEN e.entry_id IS NOT NULL THEN e.gone_at IS NOT NULL END AS entry_is_gone, q.state, bt.text,
   nt.text AS answer_text,
   strftime('%Y-%m-%dT%H:%M:%fZ', q.answered_at / 1000.0, 'unixepoch') AS answered_at, q.answered_by,
   strftime('%Y-%m-%dT%H:%M:%fZ', q.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path

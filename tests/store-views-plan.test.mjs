@@ -60,7 +60,8 @@ const planOneRevision = (rev) => ({
  * spent_tokens of 151, holds b-first and b-backlog of two plans. b-all is a member of u-all-a (1000 tokens) and
  * u-all-b (25 tokens), and u-all-b also holds b-none, so it holds two blocks of plan-one. u-none, whose execution has
  * no transcript, holds b-newest alone. Launch 1 reads plan-one and
- * backlog-linked, and launches 1 and 2 both read plan-one. One entry of plan-one is retired. p-two holds plan-two.
+ * backlog-linked, and launches 1 and 2 both read plan-one. Of the open entries of b-all, one is retired and one is
+ * gone, with its gone_at event. p-two holds plan-two.
  */
 function seededRoot() {
   const root = tempFolder();
@@ -122,13 +123,16 @@ function seededRoot() {
       execution(2, 2, 1, spend(100, 200, 300, 200, 200));
       execution(3, 3, 2, NO_USAGE);
       execution(4, 4, 2, spend(5, 5, 5, 5, 5));
-      const entries = [[1, 1, 1, 'b-all-1', 'open', null], [2, 1, 1, 'b-all-2', 'needs-attention', null], [3, 1, 3, 'b-newest-1', 'fixed', null],
-        [4, 1, 1, 'b-all-3', 'open', 2], [5, 2, 4, 'b-backlog-1', 'open', null]];
-      for (const [entryId, planId, blockId, key, status, retiredAt] of entries) {
+      const entries = [[1, 1, 1, 'b-all-1', 'open', null, null], [2, 1, 1, 'b-all-2', 'needs-attention', null, null],
+        [3, 1, 3, 'b-newest-1', 'fixed', null, null], [4, 1, 1, 'b-all-3', 'open', 2, null], [5, 2, 4, 'b-backlog-1', 'open', null, null],
+        [6, 1, 1, 'b-all-4', 'open', null, T + 9]];
+      for (const [entryId, planId, blockId, key, status, retiredAt, goneAt] of entries) {
         insert(d, 'entry', { entry_id: entryId, project_id: 1, plan_id: planId, block_id: blockId, key, status, decision: 'ACTIONABLE',
           source: 'run', writer_case: 'none', held_case: 'none', closed_by_case: 'none', is_placeholder: 0,
-          retired_at_launch_id: retiredAt, created_at: T });
+          retired_at_launch_id: retiredAt, gone_at: goneAt, created_at: T });
       }
+      insert(d, 'status_event', { status_event_id: 1, at: T + 9, effective_at: T + 9, subject_table: 'entry', subject_id: 6, field: 'gone_at',
+        old_value: null, new_value: String(T + 9), actor: 'tool' });
       for (const entryId of [1, 2]) {
         insert(d, 'entry_revision', { entry_revision_id: entryId, entry_id: entryId, n: 1, title: `entry ${entryId}`,
           what_body_id: body(`what of entry ${entryId}`), actor: 'agent', created_at: T });
@@ -189,7 +193,7 @@ section('api_v1_plan holds its project, its writer, its newest revision and the 
     working_path: 'plans/one.md', created_at: iso(T), writer_case: 'none', ...NO_WRITER, revision_count: 3, newest_revision_id: REV_ID[3],
     newest_rev: 3, ...revisionFields(planOneRevision(3)), block_count: 4, done_block_count: 1, entry_count: 3, open_entry_count: 2,
     launch_count: 2, unit_count: 4, spent_tokens_even_split: 1100.5 }),
-  'a plan with three revisions holds the fields of the newest, counts its four blocks, its unretired entries, its two launches and its four units');
+  'a plan with three revisions holds the fields of the newest, counts its four blocks, its entries that are neither retired nor gone, its two launches and its four units');
   eq(byId('api_v1_plan', 'plan_id', 1).newest_revision_id, REV_ID[3], 'the newest revision of a plan is its highest rev, not its highest plan_revision_id');
   eq(json(byId('api_v1_plan', 'plan_id', 2)), json({ plan_id: 2, plan_name: 'backlog-linked', ...P_ONE, kind: 'backlog', state: 'approved',
     working_path: null, created_at: iso(T + 200), writer_case: 'linked', writer_unit_id: 2, writer_unit_key: 'u-all-a', writer_launch_id: 1,
@@ -236,7 +240,7 @@ section('api_v1_block holds its plan, its newest revision\'s fields, is_in_newes
     revision_count: 3, newest_revision_id: REV_ID[3], newest_rev: 3, position: 2, title: 'All, rev 3', mode: 'feature', gate: 'red-baseline',
     model: 'opus', effort: 'high', test_selector: 'store-views', depends_on: 'b-newest', is_in_newest_revision: 1, entry_count: 2,
     open_entry_count: 2, unit_count: 2, spent_tokens_even_split: 1012.5 }),
-  'a block in every revision holds the fields of the newest, reads is_in_newest_revision 1, skips its retired entry and sums both units');
+  'a block in every revision holds the fields of the newest, reads is_in_newest_revision 1, skips its retired and its gone entry and sums both units');
   eq(json(byId('api_v1_block', 'block_id', 2)), json({ block_id: 2, block_key: 'b-first', ...planOne, status: 'todo', created_at: iso(T + 2),
     revision_count: 1, newest_revision_id: 1, newest_rev: 1, position: 2, title: 'First', mode: 'section', gate: 'build-only', model: null,
     effort: null, test_selector: null, depends_on: null, is_in_newest_revision: 0, entry_count: 0, open_entry_count: 0, unit_count: 1,
