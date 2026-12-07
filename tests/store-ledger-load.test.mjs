@@ -3,7 +3,7 @@
 // transaction, and the rows the import's ledger phase and the load write for one root. Every root, store and host
 // config folder lies under os.tmpdir().
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
@@ -54,9 +54,11 @@ const printedOf = (out) => { try { return JSON.parse(out); } catch { return {}; 
 
 /**
  * A root in store mode whose run run-r holds launches 1 and 2, which two `plan-edit.mjs args --reserve` wrote with the
- * unit blk-a, and whose launch 1 an ingested record ran, as { root, config, stateDir, runId }.
+ * unit blk-a, and whose launch 1 an ingested record ran with the agents of `labels`, as
+ * { root, config, file, stateDir, runId, ingest }. `ingest(now)` writes that record and ingests it, and runs here
+ * unless `ingested` is false.
  */
-function reservedRoot() {
+function reservedRoot({ labels = ['develop blk-a r1'], ingested = true } = {}) {
   const s = storeRoot({ project: [REPO] });
   const file = writeAt(s.root, 'plans/alpha.md', planText(['blk-a']));
   const stateDir = `${s.root}/runs/${RUN}`;
@@ -64,10 +66,14 @@ function reservedRoot() {
   const printed = printedOf(edit(s.config, 'args', file, '--reserve', stateDir));
   edit(s.config, 'args', file, '--reserve', stateDir);
   const rec = record(s, { runId: RUN });
-  writeRun(s.config, 'wf_r1', { record: { ...rec, args: { ...printed, root: s.root, runId: RUN, target: { repo: REPO } } }, agents: [{ id: 'ag1', index: 0, label: 'develop blk-a r1' }] });
-  admin.ingestStore(s.root, { configDir: s.config, now: NOW });
+  const agents = labels.map((label, index) => ({ id: `ag${index + 1}`, index, label }));
+  const ingest = (now) => {
+    writeRun(s.config, 'wf_r1', { record: { ...rec, args: { ...printed, root: s.root, runId: RUN, target: { repo: REPO } } }, agents });
+    admin.ingestStore(s.root, { configDir: s.config, now });
+  };
+  if (ingested) ingest(NOW);
   mkdirSync(stateDir, { recursive: true });
-  return { ...s, stateDir, runId: rows(s.root, 'SELECT run_id FROM run WHERE key = ?', RUN)[0]?.run_id };
+  return { ...s, file, stateDir, ingest, runId: rows(s.root, 'SELECT run_id FROM run WHERE key = ?', RUN)[0]?.run_id };
 }
 
 /** A root in store mode with a run of key `key` that holds no launch, which only the import writes, so the test inserts it. */
@@ -641,6 +647,192 @@ section('the transaction: an error in it or before it rolls the folder back with
   ok(allRows(s.root) === before, '...and writes nothing');
 }
 
+/** Each dismissal's unit as `<unit key>@<launch n>`, `-` for none, in the order of dismissal_id. */
+const unitsOfDeclines = (s) => rows(s.root, `SELECT u.key, l.n FROM dismissal d LEFT JOIN unit u ON u.unit_id = d.unit_id
+  LEFT JOIN launch l ON l.launch_id = u.launch_id ORDER BY d.dismissal_id`).map((row) => (row.key === null ? '-' : `${row.key}@${row.n}`)).join(',');
+
+/** Each row of `table` as `<first line of its text>=<role> <unit key>@<launch n> r<round n>` of its call, or `=-`, in the order of its id. */
+const callsOf = (s, table) => rows(s.root, `SELECT b.text, c.role, u.key, l.n, o.n AS round FROM ${table} t JOIN document_body b ON b.body_id = t.body_id
+  LEFT JOIN agent_call c ON c.agent_call_id = t.created_by_call_id LEFT JOIN unit u ON u.unit_id = c.unit_id LEFT JOIN launch l ON l.launch_id = c.launch_id
+  LEFT JOIN round o ON o.round_id = c.round_id ORDER BY t.${table}_id`).map((row) => `${row.text.split('\n')[0]}=${row.role === null ? '-' : `${row.role} ${row.key}@${row.n} r${row.round}`}`);
+
+/** Each row of `table` as `<unit key> r<round n>`, with an amendment's round_case and block key, `-` for an empty column, in the order of its id. */
+const placesOf = (s, table) => rows(s.root, `SELECT u.key, o.n, ${table === 'amendment' ? 't.round_case, b.key AS block' : 'NULL AS round_case, NULL AS block'} FROM ${table} t
+  LEFT JOIN unit u ON u.unit_id = t.unit_id LEFT JOIN round o ON o.round_id = t.round_id LEFT JOIN block b ON b.block_id = t.block_id ORDER BY t.${table}_id`)
+  .map((row) => [`${row.key ?? '-'} r${row.n ?? '-'}`, ...(table === 'amendment' ? [row.round_case, row.block ?? '-'] : [])].join(' '));
+
+/** The counts of the rows of the ledger tables, of import_source and of their events, joined. */
+const ledgerCounts = (s) => [...LEDGER_TABLES, 'import_source'].map((table) => countOf(s, table)).join('|')
+  + `|${rows(s.root, `SELECT count(*) AS n FROM status_event WHERE subject_table IN (${LEDGER_TABLES.map(() => '?').join(', ')})`, ...LEDGER_TABLES)[0].n}`;
+
+section('the links: a develop declined finding takes the unit of the newest launch that gives its file\'s slug, a block that is no member of that unit and a second unit of that launch that gives the slug leave it empty, and a link already set stays');
+{
+  const spec = SPECS[0];
+  const s = reservedRoot();
+  step(s, spec, ['A', '1:B'], 'a develop ledger of a run of two launches');
+  eq(unitsOfDeclines(s), 'blk-a@2,blk-a@2', 'a declined finding in force and a retired one take the unit blk-a of the newest launch of two');
+  edit(s.config, 'args', s.file, '--reserve', s.stateDir);
+  step(s, spec, ['A', '1:B', 'C'], 'a record added after a third launch');
+  eq(unitsOfDeclines(s), 'blk-a@2,blk-a@2,blk-a@3', '...the rows that held a unit keep it, and the new row takes the unit of the third launch');
+
+  const refined = reservedRoot();
+  step(refined, SPECS[1], ['A'], 'a refine ledger');
+  eq(unitsOfDeclines(refined), '-', '...a refine declined finding takes no unit');
+
+  const blockless = reservedRoot();
+  raw(blockless.root, (db) => db.prepare('DELETE FROM unit_block').run());
+  step(blockless, spec, ['A'], 'a run whose units hold no block');
+  eq(`${rows(blockless.root, 'SELECT block_id FROM dismissal')[0]?.block_id}|${unitsOfDeclines(blockless)}`, 'null|blk-a@2', '...a declined finding with no block takes the unit of the newest launch');
+
+  const outside = reservedRoot();
+  raw(outside.root, (db) => db.prepare('DELETE FROM unit_block WHERE unit_id IN (SELECT u.unit_id FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE l.n = 2)').run());
+  step(outside, spec, ['A'], 'a block that is no member of the unit of the newest launch');
+  eq(`${rows(outside.root, 'SELECT b.key FROM dismissal d JOIN block b ON b.block_id = d.block_id')[0]?.key}|${unitsOfDeclines(outside)}`, 'blk-a|-',
+    '...a declined finding whose block the unit of the newest launch lacks takes no unit');
+
+  const twice = reservedRoot();
+  raw(twice.root, (db) => {
+    const unitId = db.prepare("INSERT INTO unit(launch_id, key, kind, created_at) SELECT launch_id, 'Blk-A', 'block', ? FROM launch WHERE n = 2 RETURNING unit_id").get(T).unit_id;
+    db.prepare("INSERT INTO unit_block(unit_id, block_id) SELECT ?, block_id FROM block WHERE key = 'blk-a'").run(unitId);
+  });
+  step(twice, spec, ['A'], 'a slug that two units of the newest launch give');
+  eq(unitsOfDeclines(twice), '-', '...a declined finding whose slug two units of the newest launch give takes no unit');
+}
+
+section('the links: an amendment and a develop, a refine and an investigate question take the call of their heading, a closing-pass heading takes the call of the closing round, and a heading of no round of its unit takes none');
+{
+  const s = reservedRoot({ labels: ['develop blk-a r1', 'develop blk-a r2', 'develop-closing blk-a'] });
+  const headings = ['## Plan amendment: blk-a r1, launch 1', '## RETIRED launch 1: Plan amendment: blk-a r2, launch 1', '## Plan amendment: blk-a r3, launch 1',
+    '## Plan amendment: blk-a r9, launch 1', '## Plan amendment: blk-a r1'];
+  writeAt(s.root, `runs/${RUN}/AMENDED-blk-a.md`, headings.map((heading, i) => `${heading}\n\n**Defect:** tools/x.mjs:${i + 1} gist\n`).join('\n'));
+  writeAt(s.root, `runs/${RUN}/NEEDS-USER.md`, '## Question: blk-a r1, launch 1\n\nShould we?\n\n## Question: blk-a r1, launch 2\n\nAnd here?\n');
+  eq(json(loadFolder(s).lines), '[]', 'a load of an amendment file and a develop question file gives no line');
+  eq(rows(s.root, 'SELECT o.n FROM round o WHERE o.is_closing = 1').map((row) => row.n).join(), '3', '...over a unit whose closing round is round 3');
+  eq(json(callsOf(s, 'amendment')), json([
+    '## RETIRED launch 1: Plan amendment: blk-a r2, launch 1=develop blk-a@1 r2', '## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1',
+    '## Plan amendment: blk-a r3, launch 1=develop blk-a@1 r3', '## Plan amendment: blk-a r9, launch 1=-', '## Plan amendment: blk-a r1=-',
+  ]), '...an amendment in force and a retired one take the develop call of their heading, a closing-pass heading the call of the closing round, and a heading of a round or launch 0 the unit lacks none');
+  eq(json(callsOf(s, 'question')), json(['## Question: blk-a r1, launch 1=develop blk-a@1 r1', '## Question: blk-a r1, launch 2=-']),
+    '...a develop question takes the develop call of its heading, and one of a launch whose unit holds no such round takes none');
+  eq(checkText(s.root), '', '...and the store passes check');
+  raw(s.root, (db) => {
+    const callOfRound = (n) => db.prepare("SELECT c.agent_call_id FROM agent_call c JOIN round o ON o.round_id = c.round_id WHERE c.role = 'develop' AND o.n = ?").get(n).agent_call_id;
+    const roundOf = (n) => db.prepare('SELECT round_id FROM round WHERE n = ?').get(n).round_id;
+    for (const table of ['amendment', 'question']) {
+      db.prepare(`UPDATE ${table} SET created_by_call_id = ? WHERE created_by_call_id = ?`).run(callOfRound(2), callOfRound(1));
+      db.prepare(`UPDATE ${table} SET round_id = ? WHERE round_id = ?`).run(roundOf(2), roundOf(1));
+    }
+  });
+  appendFileSync(`${s.stateDir}/AMENDED-blk-a.md`, '\n## Plan amendment: blk-a r2, launch 1\n\n**Defect:** tools/x.mjs:9 gist\n');
+  appendFileSync(`${s.stateDir}/NEEDS-USER.md`, '\n## Question: blk-a r2, launch 1\n\nAnd this?\n');
+  loadFolder(s);
+  eq(json([callsOf(s, 'amendment')[1], callsOf(s, 'amendment').at(-1), callsOf(s, 'question')[0], callsOf(s, 'question').at(-1)]), json([
+    '## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r2', '## Plan amendment: blk-a r2, launch 1=develop blk-a@1 r2',
+    '## Question: blk-a r1, launch 1=develop blk-a@1 r2', '## Question: blk-a r2, launch 1=develop blk-a@1 r2',
+  ]), 'a call already set stays when its file is loaded again, and a record added takes the call of its heading');
+  eq(json([placesOf(s, 'amendment')[1], placesOf(s, 'question')[0]]), json(['blk-a r2 linked blk-a', 'blk-a r2']), '...and a round already set stays');
+
+  const r = storeRoot({ project: [REPO] });
+  const rec = record(r, { runId: 'run-q', workflowName: 'refine-cycle' });
+  writeRun(r.config, 'wf_q', { record: rec, agents: [{ id: 'q1', index: 0, label: 'plan-critic r1' }, { id: 'q2', index: 1, label: 'plan-editor r1' }] });
+  admin.ingestStore(r.root, { configDir: r.config, now: NOW });
+  const run = rows(r.root, 'SELECT run_id, key FROM run')[0];
+  const refine = { ...r, runId: run?.run_id, stateDir: `${r.root}/runs/${run?.key}` };
+  writeAt(r.root, `runs/${run?.key}/NEEDS-USER.md`, ['## launch 1 r1 critic', '## launch 1 r1 editor', '## launch 1 r2 critic', '## r1 critic'].map((heading) => `${heading}\n\nWhy?\n`).join('\n'));
+  eq(json(loadFolder(refine).lines), '[]', 'a load of a refine question file gives no line');
+  eq(json(callsOf(refine, 'question')), json(['## launch 1 r1 critic=critic main@1 r1', '## launch 1 r1 editor=editor main@1 r1', '## launch 1 r2 critic=-', '## r1 critic=-']),
+    '...a critic and an editor question take the call of their role and round, and a round or launch the run lacks takes none');
+  eq(checkText(r.root), '', '...and the store passes check');
+
+  const v = storeRoot({ project: [REPO] });
+  writeRun(v.config, 'wf_v', { record: record(v, { runId: 'run-v', workflowName: 'investigate-cycle' }),
+    agents: [{ id: 'v1', index: 0, label: 'investigate r1' }, { id: 'v2', index: 1, label: 'critique r1' }] });
+  admin.ingestStore(v.root, { configDir: v.config, now: NOW });
+  const vRun = rows(v.root, 'SELECT run_id, key FROM run')[0];
+  const investigate = { ...v, runId: vRun?.run_id, stateDir: `${v.root}/runs/${vRun?.key}` };
+  writeAt(v.root, `runs/${vRun?.key}/NEEDS-USER.md`, ['## launch 1 r1 investigator', '## launch 1 r1 critic', '## launch 1 r2 investigator'].map((heading) => `${heading}\n\nWhy?\n`).join('\n'));
+  eq(json(loadFolder(investigate).lines), '[]', 'a load of an investigate question file gives no line');
+  eq(json(callsOf(investigate, 'question')), json(['## launch 1 r1 investigator=investigate main@1 r1', '## launch 1 r1 critic=critique main@1 r1', '## launch 1 r2 investigator=-']),
+    '...an investigator question takes the investigate call and a critic question the critique call of its round, and a round the run lacks takes none');
+  eq(checkText(v.root), '', '...and the store passes check');
+}
+
+section('the links of a file loaded before ingest wrote its run\'s calls: the next load after that ingest fills them with no row, event or line, a load after an ingest that wrote nothing skips the file, an ingest at the time of the load leaves nothing to fill, and an ingest whose now is not later than a load before it stamps its run past that load');
+{
+  const s = reservedRoot({ ingested: false });
+  const amended = writeAt(s.root, `runs/${RUN}/AMENDED-blk-a.md`, 'Stray text.\n\n## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n');
+  writeAt(s.root, `runs/${RUN}/NEEDS-USER.md`, '## Question: blk-a r1, launch 1\n\nShould we?\n');
+  eq(json(loadFolder(s).lines), json([`${amended}: line 1: text before the first amendment heading`]), 'a load before ingest wrote the run gives the line of the unfit text');
+  eq(json([...callsOf(s, 'amendment'), ...callsOf(s, 'question')]), json(['## Plan amendment: blk-a r1, launch 1=-', '## Question: blk-a r1, launch 1=-']),
+    '...and the amendment and the question take no call, since the store holds none');
+  eq(json([...placesOf(s, 'amendment'), ...placesOf(s, 'question')]), json(['blk-a r- unresolved blk-a', 'blk-a r-']), '...and no round, since the store holds none');
+  // A row whose heading named a launch the run did not yet hold has no unit and no block either.
+  raw(s.root, (db) => { for (const table of ['amendment', 'question']) db.prepare(`UPDATE ${table} SET unit_id = NULL, block_id = NULL`).run(); });
+  const ingestedNow = (clock += 1_000);
+  s.ingest(ingestedNow);
+  eq(rows(s.root, 'SELECT ingested_at FROM workflow_run')[0]?.ingested_at, ingestedNow, 'an ingest whose now is later than the last load stamps its run at its now');
+  const counts = ledgerCounts(s);
+  const linked = loadFolder(s);
+  eq(json(linked.lines), '[]', 'the load after ingest wrote the run\'s calls gives no line, since it parses the unchanged file for its links alone');
+  eq(json([...callsOf(s, 'amendment'), ...callsOf(s, 'question')]), json(['## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1', '## Question: blk-a r1, launch 1=develop blk-a@1 r1']),
+    '...and fills the call of each heading');
+  eq(json([...placesOf(s, 'amendment'), ...placesOf(s, 'question')]), json(['blk-a r1 linked blk-a', 'blk-a r1']), '...and the round of each heading, so a row\'s round agrees with its call\'s');
+  eq(ledgerCounts(s), counts, '...with no row, source row or event');
+  eq(rows(s.root, 'SELECT imported_at FROM import_source WHERE path = ?', amended).map((row) => row.imported_at).join(), String(linked.now), '...and its last load takes the load\'s now');
+  eq(checkText(s.root), '', '...and the store passes check');
+  const settled = allRows(s.root);
+  eq(json(loadFolder(s).lines), '[]', 'the load after it gives no line');
+  ok(allRows(s.root) === settled, '...and writes nothing, since it skips each unchanged file');
+  s.ingest(clock += 1_000);
+  const replayed = allRows(s.root);
+  ok(replayed === settled, 'an ingest of the unchanged record writes nothing');
+  loadFolder(s);
+  ok(allRows(s.root) === replayed, '...and the load after it skips each unchanged file');
+
+  const same = reservedRoot({ ingested: false });
+  writeAt(same.root, `runs/${RUN}/AMENDED-blk-a.md`, '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n');
+  const at = (clock += 1_000);
+  same.ingest(at);
+  loadFolder(same, { now: at });
+  eq(json(callsOf(same, 'amendment')), json(['## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1']), 'a load at the time of the ingest before it fills the call');
+  const sameRows = allRows(same.root);
+  loadFolder(same);
+  ok(allRows(same.root) === sameRows, '...and the load after it skips the unchanged file, since ingest wrote the run no later than the last load');
+
+  const marked = reservedRoot({ ingested: false });
+  const heading = '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n';
+  writeAt(marked.root, `runs/${RUN}/AMENDED-blk-a.md`, `${heading}\n## RETIRED launch 1: ${heading.slice(3)}`);
+  loadFolder(marked);
+  writeAt(marked.root, `runs/${RUN}/AMENDED-blk-a.md`, `## RETIRED launch 1: ${heading.slice(3)}`);
+  loadFolder(marked);
+  marked.ingest(clock += 1_000);
+  loadFolder(marked);
+  eq(json(callsOf(marked, 'amendment')), json(['## RETIRED launch 1: Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1', '## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1']),
+    'a marked record fills the link of the row of its key and of the withdrawn row of its unmarked key');
+  eq(checkText(marked.root), '', '...and the store passes check');
+
+  // An ingest takes its now when it starts and may commit a run after a load of another command that started later.
+  for (const [order, lag] of [['earlier than', 500], ['equal to', 0]]) {
+    const late = reservedRoot({ ingested: false });
+    const lateFile = writeAt(late.root, `runs/${RUN}/AMENDED-blk-a.md`, '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n');
+    loadFolder(late);
+    const loadedAt = rows(late.root, 'SELECT imported_at FROM import_source WHERE path = ?', lateFile)[0]?.imported_at;
+    raw(late.root, (db) => db.prepare(`INSERT INTO import_source(path, sha256, body_id, imported_at, importer_version)
+      SELECT 'imported.md', sha256, body_id, imported_at + 10000, 'import-1' FROM import_source LIMIT 1`).run());
+    late.ingest(loadedAt - lag);
+    eq(rows(late.root, 'SELECT ingested_at FROM workflow_run')[0]?.ingested_at, loadedAt + 1,
+      `an ingest whose now is ${order} the last load stamps its run one past that load, and past no later source row of the import`);
+    const asked = writeAt(late.root, `runs/${RUN}/NEEDS-USER.md`, '## Question: blk-a r1, launch 1\n\nShould we?\n');
+    loadFolder(late, { now: loadedAt - lag });
+    eq(json(callsOf(late, 'amendment')), json(['## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1']), '...so the load after it fills the call');
+    eq(rows(late.root, 'SELECT imported_at FROM import_source WHERE path = ?', asked)[0]?.imported_at, loadedAt + 1,
+      '...and a load whose now is earlier than that stamp loads a new file at the stamp');
+    const settledLate = allRows(late.root);
+    loadFolder(late, { now: loadedAt - lag });
+    ok(allRows(late.root) === settledLate, '...so the load after it skips each unchanged file');
+  }
+}
+
 // The ledger forms the import tests read, for the code path case.
 const PARITY_LEDGERS = {
   'runs/run-dev/gate/DISMISSED-blk-a.md': [
@@ -706,9 +898,11 @@ function ledgerRows(root) {
     const names = {
       run_id: named('SELECT run_id AS id, key AS name FROM run'),
       retired_at_launch_id: named("SELECT l.launch_id AS id, r.key || ':' || l.n AS name FROM launch l JOIN run r ON r.run_id = l.run_id"),
-      unit_id: named('SELECT unit_id AS id, key AS name FROM unit'),
+      unit_id: named("SELECT u.unit_id AS id, u.key || '@' || l.n AS name FROM unit u JOIN launch l ON l.launch_id = u.launch_id"),
       round_id: named("SELECT o.round_id AS id, u.key || ':' || o.n AS name FROM round o JOIN unit u ON u.unit_id = o.unit_id"),
       block_id: named('SELECT block_id AS id, key AS name FROM block'),
+      created_by_call_id: named(`SELECT c.agent_call_id AS id, c.role || ' ' || u.key || '@' || l.n || ' r' || o.n AS name FROM agent_call c
+        JOIN unit u ON u.unit_id = c.unit_id JOIN launch l ON l.launch_id = c.launch_id JOIN round o ON o.round_id = c.round_id`),
     };
     const bodies = named('SELECT body_id AS id, text AS name FROM document_body');
     const out = new Map();
@@ -722,6 +916,15 @@ function ledgerRows(root) {
     return out;
   });
 }
+
+// The link column of each ledger table that the load fills and the import does not.
+const LINK_COLUMNS = { dismissal: 'unit_id', amendment: 'created_by_call_id', question: 'created_by_call_id' };
+const linkColumnOf = (key) => LINK_COLUMNS[key.split('|')[0]] ?? null;
+/** The links of the rows of ledgerRows, as sorted `<table>|<run key>|<link>` lines. */
+const linksOf = (ledger) => [...ledger].filter(([key, row]) => linkColumnOf(key) !== null && row[linkColumnOf(key)] !== null)
+  .map(([key, row]) => `${key.split('|').slice(0, 2).join('|')}|${row[linkColumnOf(key)]}`).sort();
+/** The rows of ledgerRows with each link emptied. */
+const linkless = (ledger) => new Map([...ledger].map(([key, row]) => [key, linkColumnOf(key) === null ? row : { ...row, [linkColumnOf(key)]: null }]));
 
 /** The status events of the four ledger tables as `<table>|<content key of its row>|<field>|<value>`, a launch shown as `<run key>:<n>`, sorted. */
 function ledgerEvents(root) {
@@ -750,8 +953,14 @@ section('one code path: the import of a root and the load of its state folders i
   const lacking = [...want.entries()].find(([, row]) => row.gist === 'g gist')?.[0];
   eq([...got.keys()].sort().join('\n'), [...want.keys()].sort().join('\n'), 'the load writes a row for each content key the import writes, and no other');
   ok(want.size > 25, `...over a fixture that holds each ledger form (${want.size} rows)`);
-  const differ = [...want.keys()].filter((key) => json(want.get(key)) !== json(got.get(key)));
-  eq(json(differ), json([lacking]), 'each row holds the same columns, ids shown as keys and bodies as text, apart from the one difference by design');
+  const differ = [...want.keys()].filter((key) => json(linkless(want).get(key)) !== json(linkless(got).get(key)));
+  eq(json(differ), json([lacking]), 'each row holds the same columns apart from its link, ids shown as keys and bodies as text, apart from the one difference by design');
+  eq(json(linksOf(want)), '[]', '...the import fills no link');
+  eq(json(linksOf(got)), json([
+    'amendment|run-dev|develop blk-a@1 r1', 'amendment|run-dev|develop blk-a@1 r2', 'amendment|run-dev|develop pass-plus-2@1 r1',
+    ...Array(9).fill('dismissal|run-dev|blk-a@2'), 'dismissal|run-dev|pass-plus-2@1',
+    'question|run-dev|develop blk-a@1 r1', 'question|run-dev|develop blk-a@1 r2', 'question|run-ref-refine|critic main@1 r1',
+  ]), '...and the load fills the unit of each develop declined finding and the call of each heading whose round the store holds');
   eq(`${want.get(lacking)?.retired_at_launch_id}|${got.get(lacking)?.retired_at_launch_id}`, 'null|run-dev:2',
     '...a mark that names a launch a run with launches lacks stands in force in the import and is retired with the newest launch in the load');
   const lackingKey = lacking?.split('|')[2];

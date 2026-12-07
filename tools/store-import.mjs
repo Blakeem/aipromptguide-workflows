@@ -32,7 +32,7 @@ import { canonicalPath } from './store-mode.mjs';
 // store-plan.mjs imports this module back, so no top-level line here reads one of its bindings.
 import { addEvent } from './store-plan.mjs';
 import {
-  DEVELOP_ENGINE, MAIN_UNIT, UNIT_KINDS, developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder,
+  DEVELOP_ENGINE, DEVELOP_ROLE, MAIN_UNIT, UNIT_KINDS, developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder,
   readRuntimeRecord, runIdOfKey, slashed,
 } from './store-runtime.mjs';
 
@@ -1689,7 +1689,10 @@ const PART_RE = new RegExp(`^(?:- )?(?:#{1,3}\\s*)?(?:\\*\\*)?(${[...PART_OF_LAB
 const DEFECT_REF_RE = /^(?:[\s:*`]|[.,](?=[\s*`]))*([^\s`]+?):(\d+)(?!\d)/;
 const QUESTION_SECTION_RE = /^## (.*)$/;
 // The question headings of refine's critic and editor and of investigate's investigator and critic.
-const MAIN_QUESTION_RE = /^launch (\d+) r(\d+) (?:critic|editor|investigator)$/;
+const MAIN_QUESTION_RE = /^launch (\d+) r(\d+) (critic|editor|investigator)$/;
+// The agent call roles of each heading word, as ingest stores them from refine's and investigate's labels (store-runtime.mjs).
+// Refine's critic call and investigate's critique call share the heading word critic.
+const MAIN_QUESTION_ROLES = Object.freeze({ critic: ['critic', 'critique'], editor: ['editor'], investigator: ['investigate'] });
 const OLD_REFINE_QUESTION_RE = /^r(\d+) critic$/;
 const DEVELOP_QUESTION_RE = /^Question: ([^\s,]+) r(\d+), launch (\d+)$/;
 const ANSWER_RE = /^launch (\d+) r(\d+) answer\b/;
@@ -1868,19 +1871,19 @@ function parseAmendments(text) {
 }
 
 /**
- * The form of a question file's section heading as { kind, unitKey, launch, round }: a question of refine or
- * investigate, whose unit is main, or of develop, an answer, or null for any other heading. A launch or round only finds
- * rows, so it may be no safe integer.
+ * The form of a question file's section heading as { kind, unitKey, launch, round, roles }: a question of refine or
+ * investigate, whose unit is main, or of develop, an answer, or null for any other heading. The roles are the agent call
+ * roles the heading names, none for an answer. A launch or round only finds rows, so it may be no safe integer.
  */
 function questionHeading(heading) {
   const main = MAIN_QUESTION_RE.exec(heading);
   const old = OLD_REFINE_QUESTION_RE.exec(heading);
   const develop = DEVELOP_QUESTION_RE.exec(heading);
   const answer = ANSWER_RE.exec(heading);
-  if (main) return { kind: 'question', unitKey: MAIN_UNIT, launch: Number(main[1]), round: Number(main[2]) };
-  if (old) return { kind: 'question', unitKey: MAIN_UNIT, launch: null, round: Number(old[1]) };
-  if (develop) return { kind: 'question', unitKey: develop[1], launch: Number(develop[3]), round: Number(develop[2]) };
-  return answer ? { kind: 'answer', unitKey: null, launch: Number(answer[1]), round: Number(answer[2]) } : null;
+  if (main) return { kind: 'question', unitKey: MAIN_UNIT, launch: Number(main[1]), round: Number(main[2]), roles: MAIN_QUESTION_ROLES[main[3]] };
+  if (old) return { kind: 'question', unitKey: MAIN_UNIT, launch: null, round: Number(old[1]), roles: ['critic'] };
+  if (develop) return { kind: 'question', unitKey: develop[1], launch: Number(develop[3]), round: Number(develop[2]), roles: [DEVELOP_ROLE] };
+  return answer ? { kind: 'answer', unitKey: null, launch: Number(answer[1]), round: Number(answer[2]), roles: [] } : null;
 }
 
 /**
@@ -2211,6 +2214,8 @@ function writeLedgers(db, work, report, now) {
 
 // The importer_version of each import_source row a load writes, so a reader tells it from a row of the import.
 const LOADER_VERSION = 'ledger-load-1';
+/** The latest imported_at of a last load that a load wrote, or null, which ingest stamps a written run past. */
+export const latestLoadAt = (db) => db.prepare('SELECT max(imported_at) AS at FROM import_source WHERE importer_version = ?').get(LOADER_VERSION).at;
 const LOAD_ACTOR = 'tool';
 const GATE_FOLDER = 'gate';
 const RETIRED_FIELD = 'retired_at_launch_id';
@@ -2219,6 +2224,20 @@ const WITHDRAWN_TABLES = ['dismissal', 'amendment', 'decision'];
 // The places where the parsers read a retired mark: a line start, after a `- ` list marker, and after `## ` in an
 // amendment heading.
 const MARK_AT_RE = /^(## |- )?RETIRED launch \d+: /;
+// The link each table's rows take, set only while empty. The unit of a dismissal must hold its block as a member, since
+// the trigger dismissal_run_update refuses another block.
+const LINK_UPDATES = Object.freeze({
+  dismissal: `UPDATE dismissal SET unit_id = ?1 WHERE dismissal_id = ?2 AND unit_id IS NULL
+    AND (block_id IS NULL OR EXISTS (SELECT 1 FROM unit_block ub WHERE ub.unit_id = ?1 AND ub.block_id = dismissal.block_id))`,
+  amendment: 'UPDATE amendment SET created_by_call_id = ? WHERE amendment_id = ? AND created_by_call_id IS NULL',
+  question: 'UPDATE question SET created_by_call_id = ? WHERE question_id = ? AND created_by_call_id IS NULL',
+});
+// The place a row whose round was unresolved takes once the store holds the round, as insertLedgerRow gives it, so
+// the row's round agrees with the round of its call.
+const PLACE_UPDATES = Object.freeze({
+  amendment: `UPDATE amendment SET unit_id = ?, round_id = ?, round_case = '${LINK_CASES.linked}', block_id = ? WHERE amendment_id = ? AND round_id IS NULL`,
+  question: 'UPDATE question SET unit_id = ?, round_id = ? WHERE question_id = ? AND round_id IS NULL',
+});
 
 /** The folder as canonicalPath gives it, or as given when that form cannot be made. */
 function folderShown(folder) {
@@ -2281,10 +2300,14 @@ function loadStatements(db) {
         LEFT JOIN import_source s ON s.import_source_id = t.import_source_id WHERE t.run_id = ? ORDER BY t.${id}`),
       setRetired: isQuestion ? null : db.prepare(`UPDATE ${table} SET ${RETIRED_FIELD} = ? WHERE ${id} = ?`),
       rekey: isQuestion ? null : db.prepare(`UPDATE ${table} SET content_key = ? WHERE ${id} = ?`),
+      link: LINK_UPDATES[table] === undefined ? null : db.prepare(LINK_UPDATES[table]),
+      place: PLACE_UPDATES[table] === undefined ? null : db.prepare(PLACE_UPDATES[table]),
     }];
   }));
   return {
     tables,
+    unitsByLaunch: db.prepare('SELECT u.unit_id, u.key, l.n FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE l.run_id = ? ORDER BY l.n DESC, u.key'),
+    callOfRound: db.prepare("SELECT agent_call_id FROM agent_call WHERE round_id = ? AND role = ? AND part = ''"),
     lastLoad: db.prepare(`SELECT s.sha256, s.imported_at, s.importer_version, b.text FROM import_source s JOIN document_body b ON b.body_id = s.body_id
       WHERE s.path = ? ORDER BY s.imported_at DESC, s.import_source_id DESC LIMIT 1`),
     latestAt: db.prepare('SELECT max(imported_at) AS at FROM import_source WHERE path = ?'),
@@ -2314,12 +2337,14 @@ function rowsOfFile(ctx, table, rel) {
 
 /**
  * The imported_at of a source row the load writes: its now, raised to one past the path's latest row and to one past
- * the newest launch of the run when either is not earlier, so the last load follows the order of commits whatever the
- * callers' clocks give, and is later than each launch it saw.
+ * the newest launch of the run when either is not earlier, and to the latest ingested_at of the run when that is later,
+ * so the last load follows the order of commits whatever the callers' clocks give, is later than each launch it saw and
+ * is no earlier than each ingest it saw, which isLinkDue needs.
  */
 function loadedAt(ctx, sourcePath) {
   const latest = ctx.load.latestAt.get(sourcePath).at;
-  return Math.max(ctx.now, latest === null ? ctx.now : latest + 1, ctx.launchedAt === null ? ctx.now : ctx.launchedAt + 1);
+  return Math.max(ctx.now, latest === null ? ctx.now : latest + 1, ctx.launchedAt === null ? ctx.now : ctx.launchedAt + 1,
+    ctx.ingestedAt ?? ctx.now);
 }
 
 /**
@@ -2331,6 +2356,15 @@ function isUnchanged(ctx, lastLoad, source) {
   return lastLoad?.importer_version === LOADER_VERSION && lastLoad.sha256 === source.sha256
     && (ctx.launchedAt === null || ctx.launchedAt < lastLoad.imported_at);
 }
+
+/**
+ * Whether ingest wrote or updated a workflow run of the run after the last load of an unchanged file, so the file is
+ * parsed for the links of the agent calls that ingest may have written since.
+ */
+const isLinkDue = (ctx, lastLoad) => ctx.ingestedAt !== null && ctx.ingestedAt > lastLoad.imported_at;
+
+/** The content key of a marked record's unmarked text. */
+const unmarkedKeyOf = (file, row) => contentKeyOf(file.table, file.name, row.text.replace(MARK_AT_RE, '$1'));
 
 /** One status_event at the load's now with the actor tool and no cause, through addEvent of store-plan.mjs. */
 function writeEvent(ctx, table, id, field, oldValue, newValue) {
@@ -2358,7 +2392,7 @@ function loadMarked(ctx, file, record, insert) {
   const markLaunch = launchIdByN(ctx, ctx.run.run_id, Number(markN));
   const retireWith = markLaunch ?? ctx.newest?.launch_id ?? null;
   const held = sql.byKey.get(ctx.run.run_id, record.key);
-  const unmarked = held ? undefined : sql.byKey.get(ctx.run.run_id, contentKeyOf(file.table, file.name, record.row.text.replace(MARK_AT_RE, '$1')));
+  const unmarked = held ? undefined : sql.byKey.get(ctx.run.run_id, unmarkedKeyOf(file, record.row));
   const row = held ?? unmarked;
   const lacking = (outcome) => recordLine(ctx, file, record.row.n, markCause(markN, outcome));
 
@@ -2434,18 +2468,73 @@ function withdrawRow(ctx, file, row, before) {
 }
 
 /**
+ * The unit a dismissal file's declined findings take: the one unit whose key gives the file's slug, of the run's newest
+ * launch that holds such a unit, else null. A refine ledger has no slug, so its rows take none.
+ */
+function slugUnitOf(ctx, file) {
+  const units = ctx.load.unitsByLaunch.all(ctx.run.run_id).filter((unit) => slugGives(unit.key, file.slug));
+  return oneOf(units.filter((unit) => unit.n === units[0].n).map((unit) => unit.unit_id));
+}
+
+/**
+ * The links of an amendment's or a question's heading as { place, callId }. The place is the values of PLACE_UPDATES
+ * from the round headingPlace finds from the heading's unit, launch and round, with an amendment's block as
+ * insertLedgerRow gives it, else null. The call is the one call of a role the heading names, with part '', on that
+ * round, else null. An amendment heading of no `Plan amendment:` form names no unit, so it finds neither.
+ */
+function headingLinksOf(ctx, file, row) {
+  const isQuestion = file.table === 'question';
+  const heading = isQuestion ? row.form : { unitKey: row.head.blockKey, launch: row.head.launch, round: row.head.round, roles: [DEVELOP_ROLE] };
+  const { unitId, roundId } = headingPlace(ctx, ctx.run, heading);
+  const callId = oneOf(heading.roles.map((role) => ctx.load.callOfRound.get(roundId, role)?.agent_call_id).filter((id) => id !== undefined));
+  if (roundId === null) return { place: null, callId };
+  return { place: isQuestion ? [unitId, roundId] : [unitId, roundId, oneOf(memberBlocks(ctx, unitId, heading.unitKey))], callId };
+}
+
+/**
+ * Fills the empty links of the rows that the records of a file name by their key, and a marked record also by its
+ * unmarked key: a develop dismissal's unit when that unit holds its block or it has none, and an amendment's or a
+ * question's round, when it was unresolved, and agent call. A link the store cannot give stays empty for a later load.
+ */
+function linkRecords(ctx, file, records) {
+  const sql = ctx.load.tables[file.table];
+  if (sql.link === null) return;
+  const isDismissal = file.table === 'dismissal';
+  const unitId = isDismissal ? slugUnitOf(ctx, file) : null;
+
+  for (const { row, key } of records) {
+    const heading = isDismissal ? null : headingLinksOf(ctx, file, row);
+    const place = heading?.place ?? null;
+    const target = isDismissal ? unitId : heading.callId;
+    for (const named of row.retired === null ? [key] : [key, unmarkedKeyOf(file, row)]) {
+      const held = sql.byKey.get(ctx.run.run_id, named);
+      if (held && place !== null) sql.place.run(...place, held.id);
+      if (held && target !== null) sql.link.run(target, held.id);
+    }
+  }
+}
+
+/**
  * Loads one ledger file unless it is unchanged since its last load: its unfit lines, its marked records, then its
- * unmarked records, then the rows of the file that no record's key names. A record whose key an earlier record of the
- * file gave writes nothing.
+ * unmarked records, then the rows of the file that no record's key names, then the links of its records. A record whose
+ * key an earlier record of the file gave writes nothing. An unchanged file that is link-due is parsed for its links
+ * alone, so it writes no column but those of linkRecords, no event and no line, and its last load takes a new
+ * imported_at.
  */
 function loadLedgerFile(ctx, { rel, source }) {
   const lastLoad = ctx.load.lastLoad.get(source.path);
-  if (isUnchanged(ctx, lastLoad, source)) return;
-  const before = lastLoadKeys(rel, lastLoad);
+  const unchanged = isUnchanged(ctx, lastLoad, source);
+  if (unchanged && !isLinkDue(ctx, lastLoad)) return;
   const parsed = parseLedgerFile(rel, source);
   const file = { ...parsed, path: source.path };
-  const insert = { sourceId: sourceIdOf(ctx, source), blockOf: ledgerBlockOf(ctx, ctx.run, parsed, ctx.planPaths) };
   const records = parsed.rows.map((row) => ({ row, key: contentKeyOf(parsed.table, parsed.name, row.text) }));
+  if (unchanged) {
+    linkRecords(ctx, file, records);
+    sourceIdOf(ctx, source);
+    return;
+  }
+  const before = lastLoadKeys(rel, lastLoad);
+  const insert = { sourceId: sourceIdOf(ctx, source), blockOf: ledgerBlockOf(ctx, ctx.run, parsed, ctx.planPaths) };
   const named = new Set(records.map((record) => record.key));
   const done = new Set();
 
@@ -2459,6 +2548,7 @@ function loadLedgerFile(ctx, { rel, source }) {
   for (const row of rowsOfFile(ctx, parsed.table, rel)) {
     if (!named.has(row.key)) withdrawRow(ctx, file, row, before);
   }
+  linkRecords(ctx, file, records);
 }
 
 /**
@@ -2500,6 +2590,7 @@ function writeLedgerLoad(db, runId, read, now) {
     db, sql: ledgerStatements(db), load: loadStatements(db), now, report: null, run, lines: [],
     newest: db.prepare('SELECT launch_id, n FROM launch WHERE run_id = ? ORDER BY n DESC LIMIT 1').get(run.run_id) ?? null,
     launchedAt: db.prepare('SELECT max(created_at) AS at FROM launch WHERE run_id = ?').get(run.run_id).at,
+    ingestedAt: db.prepare('SELECT max(w.ingested_at) AS at FROM workflow_run w JOIN launch l ON l.launch_id = w.launch_id WHERE l.run_id = ?').get(run.run_id).at,
     planPaths: runPlanPaths(db, run.run_id),
   };
   for (const file of read.files) loadLedgerFile(ctx, file);
@@ -2514,11 +2605,12 @@ export const loadFailureLine = (folder, err) => `${folderShown(folder)}: the loa
  * Loads the ledger files of the state folder `folder` of the run `runId` into the store `db`, so a row of the four
  * ledger tables is in force when and only when its record stands in its file with no retired mark. A missing folder
  * writes nothing and gives no line, and a folder whose real name is not the run's key gives the folder line. It skips a
- * file whose last load, written by a load and not by the import, read its text and saw each launch of the run. It
- * reads the files before its one transaction, and returns { lines }: a record line `<path>: line <n>: <cause>`, a row
- * line `<path>: <table> <id>: <cause>`, a file line `<path>: <cause>` or a folder line `<folder>: <cause>`. A busy store
- * throws its StoreError, and any other error rolls the folder back and gives one folder line. Each write checks the
- * store against `schema.version`.
+ * file whose last load, written by a load and not by the import, read its text and saw each launch of the run, unless
+ * ingest wrote a workflow run of the run after that load, when it fills the file's links alone. A row takes its unit,
+ * or its round and its agent call, where the store holds them. It reads the files before its one transaction, and returns { lines }: a
+ * record line `<path>: line <n>: <cause>`, a row line `<path>: <table> <id>: <cause>`, a file line `<path>: <cause>` or
+ * a folder line `<folder>: <cause>`. A busy store throws its StoreError, and any other error rolls the folder back and
+ * gives one folder line. Each write checks the store against `schema.version`.
  */
 export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema = STORE_SCHEMA }) {
   try {
@@ -2584,9 +2676,9 @@ const ENDS = Object.freeze({
 });
 // The links between rows of a project or a run that no project or run rule of the schema checks, each as [table, link
 // column, kind of the end it names, kind and column of the row's own end, the rows it covers]. A ledger row with a unit
-// has its block checked by a trigger. A link to an agent call is left out, since no tool fills one yet. The cause run of
-// a status_event and the subject of a status_edit are left out, since the fold of store-fold.mjs applies a run's edit to
-// a plan of another project than the run's.
+// has its block checked by a trigger. A link to an agent call is left out, since the load fills it only from a call of
+// the row's own run. The cause run of a status_event and the subject of a status_edit are left out, since the fold of
+// store-fold.mjs applies a run's edit to a plan of another project than the run's.
 const UNCHECKED_LINKS = [
   ['unit_entry', 'entry_id', 'entry', 'unit', 'unit_id'], ['round_entry', 'entry_id', 'entry', 'round', 'round_id'],
   ['launch_input', 'document_id', 'document', 'launch', 'launch_id'], ['entry_link', 'to_entry_id', 'entry', 'entry', 'from_entry_id'],

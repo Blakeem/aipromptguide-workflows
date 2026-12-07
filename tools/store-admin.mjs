@@ -37,7 +37,7 @@ import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs, store-fold.mjs and store-plan.mjs import this module back, so no top-level line here reads their
 // bindings apart from the entry call, which runs only after all have loaded.
 import { clearHolds, foldRoot } from './store-fold.mjs';
-import { FILE_PLAN_SOURCE, importStore, importReport, planFiles, REPORT_RULES } from './store-import.mjs';
+import { FILE_PLAN_SOURCE, importStore, importReport, latestLoadAt, planFiles, REPORT_RULES } from './store-import.mjs';
 import {
   FILE_PLACE_CODES, PLACES, STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, canonicalPathOf, firstLoadIn, placeOf,
 } from './store-plan.mjs';
@@ -1236,9 +1236,13 @@ const earliest = (a, b) => (a === null ? b : b === null ? a : Math.min(a, b));
  * does not cover those files. A row whose ingest_version is not INGEST_VERSION is updated too, since that version
  * derived other values from the same files. A changed record hash clears folded_at, so the fold reads the new record.
  * A job with no project is `no project` only when the store holds neither its workflow run nor its run.
+ * A written row's ingested_at is `now`, raised to one past the latest last load of a ledger file when that is not
+ * earlier, since the ledger load parses a file for its links when ingest wrote its run after its last load and an
+ * ingest takes its `now` before it commits.
  */
 function writeRun(db, existing, { wfId, fault, job }, now) {
   const doneState = fault === null ? INGEST_STATES.unchanged : INGEST_STATES.faultRecorded;
+  let loadAt = null;
 
   if (job === null) {
     if (!existing) return INGEST_STATES.fault;
@@ -1253,13 +1257,14 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
   const place = existing ? heldPlace(db, existing.launch_id) : newPlace(db, job, now);
   if (place === null) return INGEST_STATES.noProject;
   const docPlace = { ...place, wfId, now };
+  loadAt = latestLoadAt(db);
   const row = {
     ...job.workflowRun,
     // A resume moves the record's start time, so the earliest time any ingest saw stays.
     started_at: earliest(existing?.started_at ?? null, job.workflowRun.started_at),
     raw_record_document_id: writeDocument(db, docPlace, RECORD_KIND, 'json', job.recordText, existing?.raw_record_document_id ?? null),
     journal_document_id: writeDocument(db, docPlace, JOURNAL_KIND, 'jsonl', job.journalText, existing?.journal_document_id ?? null),
-    ingested_at: now, ingest_version: INGEST_VERSION, ingest_fault: fault,
+    ingested_at: loadAt === null ? now : Math.max(now, loadAt + 1), ingest_version: INGEST_VERSION, ingest_fault: fault,
     ...(existing && existing.record_sha256 !== job.workflowRun.record_sha256 ? { folded_at: null } : {}),
   };
   let workflowRunId = existing?.workflow_run_id ?? null;

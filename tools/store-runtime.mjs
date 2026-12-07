@@ -24,6 +24,7 @@
 //   DEVELOP_ENGINE, REFINE_ENGINE, MAIN_UNIT, UNIT_KINDS
 //                              the engine names, the main unit's key and the unit kinds, which store-admin.mjs,
 //                              store-import.mjs and store-fold.mjs share
+//   DEVELOP_ROLE               the develop agent's call role, which store-import.mjs reads
 //
 // It knows the host's file formats of a Workflow run, apart from what plan-edit.mjs reads of the run record. They are
 // internal to Claude Code, so it checks each shape it reads. readRuntimeRecord and readRuntimeRun return a fault of a
@@ -522,7 +523,7 @@ export function readRuntimeRun(entry, head = readRuntimeRecord(entry)) {
 const USAGE_LIMIT_SUFFIX = ' (after usage limit)';
 const UNKNOWN_ROLE = 'unknown';
 export const MAIN_UNIT = 'main';
-const DEVELOP_ROLE = 'develop';
+export const DEVELOP_ROLE = 'develop';
 export const UNIT_KINDS = Object.freeze({ block: 'block', pass: 'pass', auditUnit: 'audit-unit', main: 'main' });
 export const SCOPES = Object.freeze({ launch: 'launch', unit: 'unit', round: 'round' });
 // How a form's unit resolves: through a develop plans row, as an audit unit and its lens, as an entire audit unit, or

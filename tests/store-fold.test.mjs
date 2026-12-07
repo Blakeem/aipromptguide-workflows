@@ -690,8 +690,37 @@ section('the ledger pass after a resumed run: the fold folds its changed record 
   eq(statusesOf(s.root, s.file)['blk-a'], 'skip', '...and its edit sets the block');
   eq(json(ledgerOf(resumed)), json([`${s.stateDir}/gate/DISMISSED-blk-a.md: dismissal ${b}: its record left the file, so the row is retired with launch 1`]),
     '...and the pass gives the pass line of the changed file');
-  ok(keptSource !== '[]' && json(rows(s.root, 'SELECT * FROM import_source WHERE path = ?', kept)) === keptSource, `...and skips the unchanged file (${keptSource})`);
+  const keptNow = rows(s.root, 'SELECT * FROM import_source WHERE path = ?', kept);
+  ok(keptSource !== '[]' && json(keptNow.map((row) => ({ ...row, imported_at: null }))) === json(JSON.parse(keptSource).map((row) => ({ ...row, imported_at: null })))
+    && keptNow[0]?.imported_at === passClock, `...and parses the unchanged file for its links alone, since ingest wrote the run again, which sets only its last load's imported_at (${keptSource})`);
   eq(checkLines(s.root), '', '...and the store passes check');
+}
+
+section('the ledger pass and the links: a file loaded before ingest wrote its run\'s calls is parsed for its links by the fold after that ingest, with no row, event or line, and the fold after it skips the file');
+{
+  const s = passRoot();
+  writeAt(s.root, `runs/${PASS_RUN}/gate/DISMISSED-blk-a.md`, `${declined('a')}\n`);
+  const amended = writeAt(s.root, `runs/${PASS_RUN}/AMENDED-blk-a.md`, '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist d\n');
+  writeAt(s.root, `runs/${PASS_RUN}/NEEDS-USER.md`, '## Question: blk-a r1, launch 1\n\nShould we?\n');
+  const callOf = (table) => `(SELECT coalesce(c.role || ' r' || o.n, '-') || ' at ' || coalesce('r' || ro.n, '-') FROM ${table} t
+    LEFT JOIN agent_call c ON c.agent_call_id = t.created_by_call_id LEFT JOIN round o ON o.round_id = c.round_id LEFT JOIN round ro ON ro.round_id = t.round_id)`;
+  const links = () => Object.values(rows(s.root, `SELECT (SELECT count(*) FROM dismissal WHERE unit_id IS NOT NULL) AS d, ${callOf('amendment')} AS a, ${callOf('question')} AS q`)[0]).join('|');
+  const ledgerCounts = () => ['dismissal', 'amendment', 'question', 'import_source'].map((table) => countOf(s.root, table)).join('|')
+    + `|${rows(s.root, "SELECT count(*) AS n FROM status_event WHERE subject_table IN ('dismissal', 'amendment', 'question')")[0].n}`;
+
+  eq(json(ledgerOf(passFold(s))), '[]', 'a fold before the run wrote a record loads the folder');
+  eq(links(), '1|- at -|- at -', '...and the declined finding takes its unit, while the amendment and the question take no call and no round, since the store holds none');
+  const counts = ledgerCounts();
+  writeRun(s.config, 'wf_p', { record: passRecord(s, PASS_RUN), agents: [{ id: 'ag1', index: 0, label: 'develop blk-a r1' }] });
+  const linked = passFold(s);
+  eq(json(ledgerOf(linked)), '[]', `the fold after ingest wrote the run's calls gives no pass line (${linesOf(linked).join(' | ')})`);
+  eq(links(), '1|develop r1 at r1|develop r1 at r1', '...and the amendment and the question take the call and the round of their heading');
+  eq(ledgerCounts(), counts, '...with no row, source row or event');
+  eq(rows(s.root, 'SELECT imported_at FROM import_source WHERE path = ?', amended)[0]?.imported_at, passClock, '...and the last load of each file takes the fold\'s now');
+  eq(checkLines(s.root), '', '...and the store passes check');
+  const before = allRows(s.root);
+  eq(json(ledgerOf(passFold(s))), '[]', 'the fold after it gives no pass line');
+  ok(allRows(s.root) === before, '...and writes no row, since ingest did not write the run again and the pass skips each unchanged file');
 }
 
 section('the ledger pass across commands of a killed run with no record: an added line, a removed line, a line edited in place, a line that returns, a mark of the next launch, a decline again after a retirement, a file removed and restored, a question that leaves its file and each line form');
