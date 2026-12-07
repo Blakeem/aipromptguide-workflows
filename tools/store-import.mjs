@@ -1,14 +1,16 @@
 // tools/store-import.mjs: the import of a state root that the file-based tools wrote into a store that holds no plan,
 // no run and no import_source row. store-admin.mjs runs it as its verb import, which an operator runs and no agent does.
+// It also holds the ledger load, which no command runs yet.
 //
-//   import { importStore, importReport } from './store-import.mjs'
+//   import { importStore, importReport, loadLedgerFolder } from './store-import.mjs'
 //
 // The import reads every file of the plan bus phase, the run folder phase and the ledger phase before its first write,
 // then writes in this order: the plan bus phase in one transaction, the ingest phase through ingestStore of
 // store-admin.mjs, the run folder phase in one transaction, the ledger phase in one transaction, and the history step in
 // one transaction. On `dev` a store is created again whenever
 // the schema or the importer changes, so no import matches a file to a row an earlier import made, and a failure after
-// the first commit asks for a new store.
+// the first commit asks for a new store. The ledger load matches the records of a state folder's ledger files to the
+// rows an earlier import or load wrote, through the parsers and inserts of the ledger phase.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -26,6 +28,9 @@ import {
   openCheckedStore, planPathKey, readImportMap, runProject, skippedState, storePathOf,
 } from './store-admin.mjs';
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, storeBody, withWrite } from './store-db.mjs';
+import { canonicalPath } from './store-mode.mjs';
+// store-plan.mjs imports this module back, so no top-level line here reads one of its bindings.
+import { addEvent } from './store-plan.mjs';
 import {
   DEVELOP_ENGINE, MAIN_UNIT, UNIT_KINDS, developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder,
   readRuntimeRecord, runIdOfKey, slashed,
@@ -82,8 +87,9 @@ const PLAN_BUS_TABLES = [
   'project', 'document_body', 'import_source', 'plan', 'plan_revision', 'block', 'block_revision', 'entry', 'entry_revision',
   'revision_entry', 'entry_file', 'entry_origin', 'entry_link', 'entry_note',
 ];
-// A store that holds a row of one of these was filled before, and import fills only a new one. Only import writes
-// import_source, so it marks a store whose import wrote no plan and no run.
+// A store that holds a row of one of these was filled before, and import fills only a new one. Beside import, only the
+// ledger load writes import_source, and only into a store that holds a run, so it marks a store whose import wrote no
+// plan and no run.
 const HELD_TABLES = ['plan', 'run', 'import_source'];
 // The file keys a plan_revision column holds. file_keys_json keeps every other one.
 const COLUMN_FILE_KEYS = ['goal', 'ordered', 'suite', 'sweep'];
@@ -1359,13 +1365,27 @@ function mappedProjectId(ctx, name) {
   return writeProjects(ctx.db, [key], ctx.projects, ctx.now).get(folded(key));
 }
 
-/** The import_source row of a source, added when the store lacks its path and hash. */
+/** Adds one to the report count `label`, which a ledger load skips, since it keeps no report. */
+const countWritten = (ctx, label) => {
+  if (ctx.report !== null) ctx.report.written[label] += 1;
+};
+
+/**
+ * The import_source row of a source, added when the store lacks its path and hash. A ledger load writes its own
+ * importer version and its loadedAt time on a held row too, since UNIQUE(path, sha256) refuses a second row of a text
+ * that returned or that the import read, and that row must be the file's last load.
+ */
 function sourceIdOf(ctx, source) {
   const held = ctx.db.prepare('SELECT import_source_id FROM import_source WHERE path = ? AND sha256 = ?').get(source.path, source.sha256);
+  const importedAt = ctx.load ? loadedAt(ctx, source.path) : ctx.now;
+  if (held && ctx.load) {
+    ctx.db.prepare('UPDATE import_source SET imported_at = ?, importer_version = ? WHERE import_source_id = ?').run(importedAt, LOADER_VERSION, held.import_source_id);
+  }
   if (held) return held.import_source_id;
-  ctx.report.written[RUN_FOLDER_WRITTEN.source] += 1;
+  countWritten(ctx, RUN_FOLDER_WRITTEN.source);
   return ctx.db.prepare(`INSERT INTO import_source(path, sha256, body_id, imported_at, importer_version)
-    VALUES (?, ?, ?, ?, ?) RETURNING import_source_id`).get(source.path, source.sha256, storeBody(ctx.db, source.text).body_id, ctx.now, IMPORTER_VERSION).import_source_id;
+    VALUES (?, ?, ?, ?, ?) RETURNING import_source_id`)
+    .get(source.path, source.sha256, storeBody(ctx.db, source.text).body_id, importedAt, ctx.load ? LOADER_VERSION : IMPORTER_VERSION).import_source_id;
 }
 
 /**
@@ -1893,18 +1913,22 @@ function parseQuestions(text) {
 const LEDGER_PARSERS = Object.freeze({ dismissal: parseDismissals, decision: parseDecisions, amendment: parseAmendments, question: parseQuestions });
 
 /**
- * Every ledger and question file of the state folders, parsed before the first write: its state folder, table, domain,
- * the slug or name its content keys hold, and its rows and unfit lines.
+ * A ledger or question file at `rel` below its state folder, parsed: its source, table, domain, the slug or name its
+ * content keys hold, and its rows and unfit lines.
  */
+function parseLedgerFile(rel, source) {
+  const form = LEDGER_FILES.find((held) => held.re.test(rel));
+  const slug = form.re.exec(rel).groups?.slug ?? null;
+  return {
+    source, table: form.table, domain: form.domain ?? null, slug, name: slug ?? path.posix.basename(rel),
+    ...LEDGER_PARSERS[form.table](withoutBom(source.text), form.domain),
+  };
+}
+
+/** Every ledger and question file of the state folders, parsed before the first write, with its state folder. */
 function ledgerWork(states) {
-  return states.flatMap((state) => state.runFiles.filter((file) => file.kind === null).map((file) => {
-    const form = LEDGER_FILES.find((held) => held.re.test(file.rel));
-    const slug = form.re.exec(file.rel).groups?.slug ?? null;
-    return {
-      state: state.name, source: file.source, table: form.table, domain: form.domain ?? null, slug,
-      name: slug ?? path.posix.basename(file.rel), ...LEDGER_PARSERS[form.table](withoutBom(file.source.text), form.domain),
-    };
-  }));
+  return states.flatMap((state) => state.runFiles.filter((file) => file.kind === null)
+    .map((file) => ({ state: state.name, ...parseLedgerFile(file.rel, file.source) })));
 }
 
 /** The statements the ledger phase runs per row, each prepared once. */
@@ -2066,10 +2090,10 @@ function writePulled(ctx) {
 
 /**
  * The block of each line of a ledger file by its block key or slug: for a develop ledger the one member block of the
- * units of the run whose key gives the file's slug, for a refine ledger the one block of that key in the plans that the
- * run's records name in args.planPath, else null.
+ * units of the run whose key gives the file's slug, for a refine ledger the one block of that key in the plans of
+ * `planPaths`, the args.planPath values of the run's records, else null.
  */
-function ledgerBlockOf(ctx, run, file) {
+function ledgerBlockOf(ctx, run, file, planPaths) {
   if (file.table !== 'dismissal') return () => null;
   if (file.domain === DOMAINS.develop) {
     const units = ctx.sql.unitsOfRun.all(run.run_id).filter((unit) => slugGives(unit.key, file.slug));
@@ -2077,8 +2101,7 @@ function ledgerBlockOf(ctx, run, file) {
     const blockId = oneOf([...ids]);
     return () => blockId;
   }
-  const planIds = new Set(ctx.index.filter((entry) => folded(entry.runKey) === folded(run.key) && entry.launchPlanPath !== null)
-    .map((entry) => heldPlanOf(ctx.db, entry.launchPlanPath)?.plan_id).filter((id) => id !== undefined));
+  const planIds = new Set(planPaths.map((planPath) => heldPlanOf(ctx.db, planPath)?.plan_id).filter((id) => id !== undefined));
   return (row) => oneOf([...planIds].map((planId) => ctx.sql.blockOfKey.get(planId, row.blockKey)?.block_id).filter((id) => id !== undefined));
 }
 
@@ -2111,12 +2134,12 @@ function insertLedgerRow(ctx, run, file, row, common) {
     const place = row.head.blockKey === null ? { unitId: null, roundId: null, roundCase: LINK_CASES.none }
       : headingPlace(ctx, run, { unitKey: row.head.blockKey, launch: row.head.launch, round: row.head.round });
     const blockId = place.unitId === null ? null : oneOf(memberBlocks(ctx, place.unitId, row.head.blockKey));
-    ctx.report.written[`amendment of round_case ${place.roundCase}`] += 1;
+    countWritten(ctx, `amendment of round_case ${place.roundCase}`);
     return sql.insert.amendment.get(run.run_id, place.unitId, place.roundId, place.roundCase, blockId, storeBody(db, row.text).body_id, bodyIdOf(db, row.clause),
         row.defectPath, row.defectLine, bodyIdOf(db, row.defect), bodyIdOf(db, row.built), common.retiredId, ...values).id;
   }
   const place = headingPlace(ctx, run, row.form);
-  ctx.report.written[`question of state ${row.state}`] += 1;
+  countWritten(ctx, `question of state ${row.state}`);
   return sql.insert.question.get(run.run_id, place.unitId, place.roundId, storeBody(db, row.text).body_id, row.state, bodyIdOf(db, row.answer),
       row.answer === null ? null : OPERATOR_ACTOR, ...values).id;
 }
@@ -2128,7 +2151,8 @@ function insertLedgerRow(ctx, run, file, row, common) {
  */
 function writeLedgerFile(ctx, run, file) {
   const sourceId = sourceIdOf(ctx, file.source);
-  const blockOf = ledgerBlockOf(ctx, run, file);
+  const planPaths = ctx.index.filter((entry) => folded(entry.runKey) === folded(run.key) && entry.launchPlanPath !== null).map((entry) => entry.launchPlanPath);
+  const blockOf = ledgerBlockOf(ctx, run, file, planPaths);
   const time = ledgerTime(ctx, run, file.source);
   const held = ctx.sql.held[file.table];
   const listUnfit = (n, kind, reason) => {
@@ -2181,6 +2205,328 @@ function writeLedgers(db, work, report, now) {
     }
   }
   return ctx.events;
+}
+
+// ---- ledger load
+
+// The importer_version of each import_source row a load writes, so a reader tells it from a row of the import.
+const LOADER_VERSION = 'ledger-load-1';
+const LOAD_ACTOR = 'tool';
+const GATE_FOLDER = 'gate';
+const RETIRED_FIELD = 'retired_at_launch_id';
+// A question has no retirement column, so a question file that is gone withdraws nothing.
+const WITHDRAWN_TABLES = ['dismissal', 'amendment', 'decision'];
+// The places where the parsers read a retired mark: a line start, after a `- ` list marker, and after `## ` in an
+// amendment heading.
+const MARK_AT_RE = /^(## |- )?RETIRED launch \d+: /;
+
+/** The folder as canonicalPath gives it, or as given when that form cannot be made. */
+function folderShown(folder) {
+  try {
+    return canonicalPath(folder);
+  } catch {
+    return String(folder);
+  }
+}
+
+/**
+ * The ledger files of the state folder `folder` in the order of their paths below it, as { rel, source } with the
+ * source's path in canonical form, the path below the folder of every entry at a ledger file's name, and one file line
+ * per entry it leaves out, or null when the folder is missing.
+ */
+function readLedgerFolder(folder) {
+  const entries = [];
+  const files = [];
+  const lines = [];
+  const walk = (rel) => {
+    for (const dirent of readdirSync(rel === '' ? folder : `${folder}/${rel}`, { withFileTypes: true })) {
+      const child = rel === '' ? dirent.name : `${rel}/${dirent.name}`;
+      if (rel === '' && dirent.name === GATE_FOLDER && dirent.isDirectory()) walk(child);
+      else if (LEDGER_FILES.some((form) => form.re.test(child))) entries.push({ rel: child, dirent });
+    }
+  };
+
+  // canonicalPath refuses a folder that is no path text, which existsSync would read as a missing folder.
+  const base = canonicalPath(folder);
+  if (!existsSync(folder)) return null;
+  walk('');
+  for (const { rel, dirent } of entries.sort((a, b) => compareText(a.rel, b.rel))) {
+    const filePath = `${base}/${rel}`;
+    let source = null;
+    if (!dirent.isFile()) {
+      lines.push(`${filePath}: the entry is no file, so the load left it out`);
+      continue;
+    }
+    try {
+      source = { ...readSource(`${folder}/${rel}`), path: filePath };
+    } catch (err) {
+      lines.push(`${filePath}: the file cannot be read, so the load left it out: ${err.message}`);
+      continue;
+    }
+    if (isUtf8Text(source)) files.push({ rel, source });
+    else lines.push(`${filePath}: the file is no UTF-8 text, so the load left it out`);
+  }
+  return { base, files, lines, present: new Set(entries.map((entry) => entry.rel)) };
+}
+
+/** The statements the load runs, each prepared once: per table of LEDGER_PARSERS, and the shared ones. */
+function loadStatements(db) {
+  const tables = Object.fromEntries(Object.keys(LEDGER_PARSERS).map((table) => {
+    const id = `${table}_id`;
+    const isQuestion = table === 'question';
+    return [table, {
+      byKey: db.prepare(`SELECT ${id} AS id, ${isQuestion ? 'NULL AS retired, state' : `${RETIRED_FIELD} AS retired`} FROM ${table}
+        WHERE run_id = ? AND content_key = ?`),
+      ofRun: db.prepare(`SELECT t.${id} AS id, t.content_key AS key, ${isQuestion ? 'NULL' : `t.${RETIRED_FIELD}`} AS retired, s.path FROM ${table} t
+        LEFT JOIN import_source s ON s.import_source_id = t.import_source_id WHERE t.run_id = ? ORDER BY t.${id}`),
+      setRetired: isQuestion ? null : db.prepare(`UPDATE ${table} SET ${RETIRED_FIELD} = ? WHERE ${id} = ?`),
+      rekey: isQuestion ? null : db.prepare(`UPDATE ${table} SET content_key = ? WHERE ${id} = ?`),
+    }];
+  }));
+  return {
+    tables,
+    lastLoad: db.prepare(`SELECT s.sha256, s.imported_at, s.importer_version, b.text FROM import_source s JOIN document_body b ON b.body_id = s.body_id
+      WHERE s.path = ? ORDER BY s.imported_at DESC, s.import_source_id DESC LIMIT 1`),
+    latestAt: db.prepare('SELECT max(imported_at) AS at FROM import_source WHERE path = ?'),
+    answer: db.prepare('UPDATE question SET state = ?, answer_body_id = ?, answered_by = ?, answered_at = ? WHERE question_id = ?'),
+  };
+}
+
+/** The args.planPath of each workflow run of the run's launches, resolved under its args.root as namedPlanPaths resolves it. */
+function runPlanPaths(db, runId) {
+  return db.prepare(`SELECT w.args_json FROM workflow_run w JOIN launch l ON l.launch_id = w.launch_id
+    WHERE l.run_id = ? AND w.args_json IS NOT NULL ORDER BY w.workflow_run_id`).all(runId)
+    .map((row) => namedPlanPaths(JSON.parse(row.args_json)).launchPlanPath).filter((planPath) => planPath !== null);
+}
+
+/** The path below a state folder of the `table` file that a source path of the state folder `runKey` names, or null. */
+function ledgerRelOf(sourcePath, runKey, table) {
+  const segments = sourcePath.split('/');
+  const fits = (rel) => LEDGER_FILES.some((form) => form.table === table && form.re.test(rel)) && folded(sourcePath).endsWith(folded(`/${runKey}/${rel}`));
+  return [segments.slice(-2).join('/'), segments.at(-1)].find(fits) ?? null;
+}
+
+/** The rows of the run in `table` whose source path ends with the file's path below the state folder, both folded. */
+function rowsOfFile(ctx, table, rel) {
+  const suffix = folded(`/${ctx.run.key}/${rel}`);
+  return ctx.load.tables[table].ofRun.all(ctx.run.run_id).filter((row) => row.path !== null && folded(row.path).endsWith(suffix));
+}
+
+/**
+ * The imported_at of a source row the load writes: its now, raised to one past the path's latest row and to one past
+ * the newest launch of the run when either is not earlier, so the last load follows the order of commits whatever the
+ * callers' clocks give, and is later than each launch it saw.
+ */
+function loadedAt(ctx, sourcePath) {
+  const latest = ctx.load.latestAt.get(sourcePath).at;
+  return Math.max(ctx.now, latest === null ? ctx.now : latest + 1, ctx.launchedAt === null ? ctx.now : ctx.launchedAt + 1);
+}
+
+/**
+ * Whether a file holds the text of a last load that a load wrote and the run gained no launch dated at or after it,
+ * since a gained launch can change the retirement of a marked record or of a row whose record left. The import keeps
+ * in force a row whose mark names a launch the run lacks, so a file whose last load is the import's is parsed.
+ */
+function isUnchanged(ctx, lastLoad, source) {
+  return lastLoad?.importer_version === LOADER_VERSION && lastLoad.sha256 === source.sha256
+    && (ctx.launchedAt === null || ctx.launchedAt < lastLoad.imported_at);
+}
+
+/** One status_event at the load's now with the actor tool and no cause, through addEvent of store-plan.mjs. */
+function writeEvent(ctx, table, id, field, oldValue, newValue) {
+  addEvent(ctx.db, { table, id, field, from: oldValue, to: newValue, actor: LOAD_ACTOR, effectiveAt: ctx.now, note: null, now: ctx.now });
+}
+
+const recordLine = (ctx, file, n, cause) => ctx.lines.push(`${file.path}: line ${n}: ${cause}`);
+const rowLine = (ctx, file, id, cause) => ctx.lines.push(`${file.path}: ${file.table} ${id}: ${cause}`);
+const markCause = (n, outcome) => `RETIRED launch ${n}: ${UNFIT.retiredNoLaunch}, so ${outcome}`;
+const newestOutcome = (ctx) => (ctx.newest === null ? 'the row stays in force, since the run has no launch' : `the row is retired with launch ${ctx.newest.n}`);
+
+/** Sets the retired launch of a row that held `oldLaunchId`, null when in force, and writes its event. */
+function retireRow(ctx, table, id, launchId, oldLaunchId) {
+  ctx.load.tables[table].setRetired.run(launchId, id);
+  writeEvent(ctx, table, id, RETIRED_FIELD, oldLaunchId === null ? null : String(oldLaunchId), String(launchId));
+}
+
+/**
+ * The cases of a marked record: marked held, marked late, gains mark, rekey and marked new. A retirement that the
+ * mark's launch cannot take, since the run lacks it, takes the newest launch of the run, else writes nothing.
+ */
+function loadMarked(ctx, file, record, insert) {
+  const sql = ctx.load.tables[file.table];
+  const markN = record.row.retired;
+  const markLaunch = launchIdByN(ctx, ctx.run.run_id, Number(markN));
+  const retireWith = markLaunch ?? ctx.newest?.launch_id ?? null;
+  const held = sql.byKey.get(ctx.run.run_id, record.key);
+  const unmarked = held ? undefined : sql.byKey.get(ctx.run.run_id, contentKeyOf(file.table, file.name, record.row.text.replace(MARK_AT_RE, '$1')));
+  const row = held ?? unmarked;
+  const lacking = (outcome) => recordLine(ctx, file, record.row.n, markCause(markN, outcome));
+
+  if (row === undefined) {
+    const id = insertLedgerRow(ctx, ctx.run, file, record.row, { ...insert, contentKey: record.key, retiredId: retireWith, blockId: insert.blockOf(record.row) });
+    if (retireWith !== null) writeEvent(ctx, file.table, id, RETIRED_FIELD, null, String(retireWith));
+    if (markLaunch === null) lacking(newestOutcome(ctx));
+    return;
+  }
+  if (row.retired !== null) {
+    if (row === unmarked) sql.rekey.run(record.key, row.id);
+    if (markLaunch !== null && row.retired !== markLaunch) retireRow(ctx, file.table, row.id, markLaunch, row.retired);
+    if (markLaunch === null) lacking('the row keeps its retirement');
+    return;
+  }
+  if (retireWith === null) {
+    lacking(newestOutcome(ctx));
+    return;
+  }
+  if (row === unmarked) sql.rekey.run(record.key, row.id);
+  retireRow(ctx, file.table, row.id, retireWith, null);
+  if (markLaunch === null) lacking(newestOutcome(ctx));
+}
+
+/** The cases of an unmarked record: held, return and new, and the answer of a held open question. */
+function loadUnmarked(ctx, file, record, insert) {
+  const sql = ctx.load.tables[file.table];
+  const { row } = record;
+  const held = sql.byKey.get(ctx.run.run_id, record.key);
+
+  if (held === undefined) {
+    const id = insertLedgerRow(ctx, ctx.run, file, row, { ...insert, contentKey: record.key, retiredId: null, blockId: insert.blockOf(row) });
+    if (file.table === 'question') writeEvent(ctx, 'question', id, 'state', null, row.state);
+    return;
+  }
+  if (held.retired !== null) {
+    sql.setRetired.run(null, held.id);
+    writeEvent(ctx, file.table, held.id, RETIRED_FIELD, String(held.retired), null);
+    recordLine(ctx, file, row.n, `the row ${file.table} ${held.id} returns to force, since its record stands in the file again`);
+    return;
+  }
+  if (file.table === 'question' && row.answer !== null && held.state === QUESTION_STATES.open) {
+    ctx.load.answer.run(QUESTION_STATES.answered, storeBody(ctx.db, row.answer).body_id, OPERATOR_ACTOR, ctx.now, held.id);
+    writeEvent(ctx, 'question', held.id, 'state', QUESTION_STATES.open, QUESTION_STATES.answered);
+  }
+}
+
+/** The keys of the records of the text of the file's last load, or null when the store holds no load of its path. */
+function lastLoadKeys(rel, lastLoad) {
+  if (lastLoad === undefined) return null;
+  const parsed = parseLedgerFile(rel, { text: lastLoad.text });
+  return new Set(parsed.rows.map((row) => contentKeyOf(parsed.table, parsed.name, row.text)));
+}
+
+/**
+ * The withdraw case of a row of the file that no record names: a row in force is retired with the newest launch. A row
+ * that stays gives its line when `before`, the keys of the last load's text, is null or names it, so the line comes on
+ * the load where its record left and not on each later text.
+ */
+function withdrawRow(ctx, file, row, before) {
+  const leftNow = before === null || before.has(row.key);
+  if (file.table === 'question') {
+    if (leftNow) rowLine(ctx, file, row.id, 'its record left the file, and a question stays in the store');
+    return;
+  }
+  if (row.retired !== null) return;
+  if (ctx.newest === null) {
+    if (leftNow) rowLine(ctx, file, row.id, 'its record left the file, and the run has no launch, so the row stays in force');
+    return;
+  }
+  retireRow(ctx, file.table, row.id, ctx.newest.launch_id, null);
+  rowLine(ctx, file, row.id, `its record left the file, so the row is retired with launch ${ctx.newest.n}`);
+}
+
+/**
+ * Loads one ledger file unless it is unchanged since its last load: its unfit lines, its marked records, then its
+ * unmarked records, then the rows of the file that no record's key names. A record whose key an earlier record of the
+ * file gave writes nothing.
+ */
+function loadLedgerFile(ctx, { rel, source }) {
+  const lastLoad = ctx.load.lastLoad.get(source.path);
+  if (isUnchanged(ctx, lastLoad, source)) return;
+  const before = lastLoadKeys(rel, lastLoad);
+  const parsed = parseLedgerFile(rel, source);
+  const file = { ...parsed, path: source.path };
+  const insert = { sourceId: sourceIdOf(ctx, source), blockOf: ledgerBlockOf(ctx, ctx.run, parsed, ctx.planPaths) };
+  const records = parsed.rows.map((row) => ({ row, key: contentKeyOf(parsed.table, parsed.name, row.text) }));
+  const named = new Set(records.map((record) => record.key));
+  const done = new Set();
+
+  for (const line of parsed.unfit) recordLine(ctx, file, line.n, line.reason);
+  for (const record of [...records.filter((held) => held.row.retired !== null), ...records.filter((held) => held.row.retired === null)]) {
+    if (done.has(record.key)) continue;
+    done.add(record.key);
+    if (record.row.retired === null) loadUnmarked(ctx, file, record, insert);
+    else loadMarked(ctx, file, record, insert);
+  }
+  for (const row of rowsOfFile(ctx, parsed.table, rel)) {
+    if (!named.has(row.key)) withdrawRow(ctx, file, row, before);
+  }
+}
+
+/**
+ * Withdraws the rows in force of each dismissal, amendment and decision file that the folder no longer holds as an
+ * entry, and records the empty text as that file's last load, so a restored file is parsed again. A run with no launch
+ * keeps those rows in force, so its gone file whose last load is already the empty text is skipped as an unchanged file
+ * is, and a run that gains a launch withdraws them on its next load.
+ */
+function withdrawGoneFiles(ctx, read) {
+  const empty = { text: '', sha256: sha256('') };
+  const gone = new Map();
+  for (const table of WITHDRAWN_TABLES) {
+    for (const row of ctx.load.tables[table].ofRun.all(ctx.run.run_id).filter((held) => held.retired === null && held.path !== null)) {
+      const rel = ledgerRelOf(row.path, ctx.run.key, table);
+      if (rel !== null && !read.present.has(rel)) gone.set(rel, table);
+    }
+  }
+  for (const [rel, table] of [...gone].sort(([a], [b]) => compareText(a, b))) {
+    const file = { table, path: `${read.base}/${rel}` };
+    const lastLoad = ctx.load.lastLoad.get(file.path);
+    if (ctx.newest === null && lastLoad?.sha256 === empty.sha256) continue;
+    const before = lastLoadKeys(rel, lastLoad);
+    const inForce = rowsOfFile(ctx, table, rel).filter((row) => row.retired === null);
+    ctx.lines.push(`${file.path}: the file is gone, so the load reads its text as empty`);
+    sourceIdOf(ctx, { path: file.path, ...empty });
+    for (const row of inForce) withdrawRow(ctx, file, row, before);
+  }
+}
+
+/** The writes of one load, inside withWrite, which returns its record, row and file lines. */
+function writeLedgerLoad(db, runId, read, now) {
+  const run = db.prepare('SELECT run_id, project_id, key FROM run WHERE run_id = ?').get(runId);
+  if (run === undefined) throw new StoreError(STORE_ERRORS.badInput, `The store holds no run of run_id ${runId}.`);
+  // Rows are found by the run key and named by the folder's real name, so the two must agree.
+  if (folded(lastSegment(read.base)) !== folded(run.key)) {
+    throw new StoreError(STORE_ERRORS.badInput, `The folder ${read.base} is no state folder of the run ${run.key}, since its real name is not the run key.`);
+  }
+  const ctx = {
+    db, sql: ledgerStatements(db), load: loadStatements(db), now, report: null, run, lines: [],
+    newest: db.prepare('SELECT launch_id, n FROM launch WHERE run_id = ? ORDER BY n DESC LIMIT 1').get(run.run_id) ?? null,
+    launchedAt: db.prepare('SELECT max(created_at) AS at FROM launch WHERE run_id = ?').get(run.run_id).at,
+    planPaths: runPlanPaths(db, run.run_id),
+  };
+  for (const file of read.files) loadLedgerFile(ctx, file);
+  withdrawGoneFiles(ctx, read);
+  return ctx.lines;
+}
+
+/**
+ * Loads the ledger files of the state folder `folder` of the run `runId` into the store `db`, so a row of the four
+ * ledger tables is in force when and only when its record stands in its file with no retired mark. A missing folder
+ * writes nothing and gives no line, and a folder whose real name is not the run's key gives the folder line. It skips a
+ * file whose last load, written by a load and not by the import, read its text and saw each launch of the run. It
+ * reads the files before its one transaction, and returns { lines }: a record line `<path>: line <n>: <cause>`, a row
+ * line `<path>: <table> <id>: <cause>`, a file line `<path>: <cause>` or a folder line `<folder>: <cause>`. A busy store
+ * throws its StoreError, and any other error rolls the folder back and gives one folder line. Each write checks the
+ * store against `schema.version`.
+ */
+export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema = STORE_SCHEMA }) {
+  try {
+    const read = readLedgerFolder(folder);
+    if (read === null) return { lines: [] };
+    const lines = withWrite(db, (conn) => writeLedgerLoad(conn, runId, read, now), { schemaVersion: schema.version });
+    return { lines: [...read.lines, ...lines] };
+  } catch (err) {
+    if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw err;
+    return { lines: [`${folderShown(folder)}: the load wrote nothing for the folder, and the next load tries again: ${err.message}`] };
+  }
 }
 
 /** The sources of projects.json and the map file, those that exist, counting each as read. */

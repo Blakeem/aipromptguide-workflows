@@ -13,8 +13,8 @@
 // throws a StorePlanError whose code names its cause and whose message names the way on. A store fault, such as a
 // missing or busy store, throws the StoreError of store-db.mjs, whose code a caller maps as store-admin.mjs maps it. A
 // path or marker that cannot be read throws the node:fs error that store-mode.mjs passes on. store-fold.mjs also imports
-// canonicalPathOf, newestEvent, setBlockStatus and STORE_SOURCE, and store-admin.mjs imports canonicalPathOf,
-// firstLoadIn, FILE_PLACE_CODES, PLACES and STORE_SOURCE.
+// canonicalPathOf, newestEvent, setBlockStatus and STORE_SOURCE, store-admin.mjs imports canonicalPathOf,
+// firstLoadIn, FILE_PLACE_CODES, PLACES and STORE_SOURCE, and store-import.mjs imports addEvent.
 // This module, store-fold.mjs, store-admin.mjs and store-import.mjs import each other in a cycle, so no top-level line
 // here reads one of their bindings.
 
@@ -236,7 +236,7 @@ export function newestEvent(db, table, id, field) {
  * `effectiveAt`, and then no note, so the new event is the newest and the history part of check holds. `cause` is the
  * workflow_run_id of the run that caused it, or null.
  */
-function addEvent(db, { table, id, field, from, to, actor, effectiveAt, note, now, cause = null }) {
+export function addEvent(db, { table, id, field, from, to, actor, effectiveAt, note, now, cause = null }) {
   const newest = newestEvent(db, table, id, field);
   const later = newest !== null && newest.effective_at > effectiveAt;
 
