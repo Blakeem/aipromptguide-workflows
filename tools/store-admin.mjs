@@ -744,7 +744,7 @@ export function migrateStore(root, { dead = [], schema = STORE_SCHEMA, now = Dat
 
 // Raised whenever the rows that ingest derives from the same host files change, so each row names the loader that made it
 // and a row of another version is written again.
-export const INGEST_VERSION = 'ingest-2';
+export const INGEST_VERSION = 'ingest-3';
 export const INGEST_STATES = Object.freeze({
   noRecord: 'no record', noRoot: 'no root named', otherRoot: 'other root', fault: 'fault', noProject: 'no project',
   written: 'written', unchanged: 'unchanged', updated: 'updated', faultRecorded: 'fault recorded',
@@ -779,7 +779,8 @@ const RUN_OUTCOME_PHRASES = new Map([
 // Only a record of an older develop engine holds a `parked` row.
 const LEDGER_OUTCOME_PHRASES = [['done', 'done'], ['done-unstaged', 'done-unstaged'], ['no-changes', 'no-changes'],
   ['BLOCKED', 'blocked'], ['blocked', 'blocked'], ['backlogged', 'backlogged'], ['parked', 'parked']];
-const UNIT_OUTCOME_COLUMNS = ['outcome', 'halt_kind', 'reported_rounds', 'reported_closing_pass', 'reported_regression', 'reported_json'];
+const UNIT_OUTCOME_COLUMNS = ['model', 'effort', 'outcome', 'halt_kind', 'reported_rounds', 'reported_closing_pass',
+  'reported_regression', 'reported_json'];
 
 export const folded = (text) => (FOLDS_CASE ? text.toLowerCase() : text);
 export const lastSegment = (text) => text.slice(text.lastIndexOf('/') + 1);
@@ -937,13 +938,14 @@ function unitReports(engine, args, result) {
     // nextStep is the operator's instruction text, which no outcome query reads.
     const reported = Object.fromEntries(Object.entries(result).filter(([key]) => key !== 'nextStep'));
     return [{ call: mainUnit(), values: {
-      outcome, halt_kind: haltKind, reported_rounds: integerOrNull(result.rounds), reported_closing_pass: null,
-      reported_regression: null, reported_json: JSON.stringify(reported),
+      model: null, effort: null, outcome, halt_kind: haltKind, reported_rounds: integerOrNull(result.rounds),
+      reported_closing_pass: null, reported_regression: null, reported_json: JSON.stringify(reported),
     } }];
   }
   if (engine !== DEVELOP_ENGINE || !Array.isArray(result.ledger)) return [];
   const rows = new Map(result.ledger.filter((row) => isObject(row) && isText(row.id)).map((row) => [row.id, row]));
   return [...rows.values()].map((row) => ({ call: developUnit(args, row.id), values: {
+    model: isText(row.model) ? row.model : null, effort: isText(row.effort) ? row.effort : null,
     outcome: ledgerOutcomeOf(row), halt_kind: isText(row.haltKind) ? row.haltKind : null,
     reported_rounds: integerOrNull(row.rounds), reported_closing_pass: flagOrNull(row.closingPass),
     reported_regression: flagOrNull(row.regression), reported_json: JSON.stringify(row),
@@ -1081,9 +1083,9 @@ export function unitIdOf(db, { launchId, projectId, now }, call) {
 }
 
 /**
- * Writes the outcome columns of every unit of the launch from the results of its workflow runs, and adds a unit a
- * report names that the launch lacks. The run with the later ended_at, then the higher workflow_run_id, gives a unit's
- * values, so the order of ingests does not change them, and a unit no run reports on holds null.
+ * Writes the columns of UNIT_OUTCOME_COLUMNS of every unit of the launch from the results of its workflow runs, and
+ * adds a unit a report names that the launch lacks. The run with the later ended_at, then the higher workflow_run_id,
+ * gives a unit's values, so the order of ingests does not change them, and a unit no run reports on holds null.
  */
 function writeUnitOutcomes(db, place) {
   const runs = db.prepare(`SELECT engine, args_json, result_json FROM workflow_run WHERE launch_id = ?
@@ -1099,6 +1101,16 @@ function writeUnitOutcomes(db, place) {
   for (const { call, values } of latest.values()) {
     update.run(...UNIT_OUTCOME_COLUMNS.map((column) => values[column]), unitIdOf(db, place, call));
   }
+}
+
+/**
+ * Sets the launch's target_repo to the one of its workflow run with the later ended_at, then the higher id, among those
+ * that hold one, so the order of ingests does not change it, and a launch whose runs hold none keeps its value.
+ */
+function writeLaunchRepo(db, launchId) {
+  const later = db.prepare(`SELECT target_repo FROM workflow_run WHERE launch_id = ? AND target_repo IS NOT NULL
+    ORDER BY ended_at DESC, workflow_run_id DESC LIMIT 1`).get(launchId);
+  if (later) db.prepare('UPDATE launch SET target_repo = ? WHERE launch_id = ?').run(later.target_repo, launchId);
 }
 
 /** The agent call of a parsed label, with its unit and round, each added when the store lacks it. */
@@ -1231,8 +1243,8 @@ const earliest = (a, b) => (a === null ? b : b === null ? a : Math.min(a, b));
  * Writes one runtime run inside the transaction that read `existing`, its workflow_run row or undefined, and returns
  * its state of INGEST_STATES. `fault` is the run's fault line or null, and `job` is null for a run whose record has a
  * fault of its own, whose fault line goes only on the row the store holds, when it holds one. A run with a fault only
- * in a transcript, the journal or a meta file writes its row, with the fault, and no call, execution, round, unit or
- * unit value. A row whose ingest_fault differs is updated even with an unchanged record hash, since the record hash
+ * in a transcript, the journal or a meta file writes its row, with the fault, and its launch's target_repo, and no call,
+ * execution, round, unit or unit value. A row whose ingest_fault differs is updated even with an unchanged record hash, since the record hash
  * does not cover those files. A row whose ingest_version is not INGEST_VERSION is updated too, since that version
  * derived other values from the same files. A changed record hash clears folded_at, so the fold reads the new record.
  * A job with no project is `no project` only when the store holds neither its workflow run nor its run.
@@ -1276,6 +1288,7 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
     workflowRunId = db.prepare(`INSERT INTO workflow_run(${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')}) RETURNING workflow_run_id`)
       .get(place.launchId, wfId, ...Object.values(row), now).workflow_run_id;
   }
+  writeLaunchRepo(db, place.launchId);
   if (fault !== null) return INGEST_STATES.faultRecorded;
   // An empty label keeps the stored one, and the calls are parsed from the labels as kept, so the row keeps its call.
   const held = job.executions.map((execution) => heldExecution(db, workflowRunId, execution));

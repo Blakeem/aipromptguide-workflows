@@ -49,6 +49,7 @@
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
+import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
@@ -1624,6 +1625,8 @@ const RESERVED_CASE = 'reserved';
 // The bytes of a reserved launch's key_secret, which the store holds as hex.
 const KEY_SECRET_BYTES = 32;
 const LAUNCH_NUMBER_RE = /launch-(\d+)$/;
+// A full object id of a SHA-1 or a SHA-256 repo.
+const COMMIT_ID_RE = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 
 /**
  * The run key of the state folder `stateDir`: the last segment of its resolved path, the folder reserve makes the launch
@@ -1650,10 +1653,11 @@ function refuseSharedIds(args) {
 
 /**
  * What --reserve under a store root writes, read and refused before any file write: the run key, the command's project
- * key with the content of projects.json, and each named store plan with the revision its rows were rendered at, as
- * { runKey, projectKey, projects, storePlans: [{ path, rev }] }. The command's project is that of --repo, else the one
- * project of the named store plans, else that of --pack, each repo resolved with the run key as ingest resolves a run's
- * project.
+ * key with the content of projects.json, each named store plan with the revision its rows were rendered at, and the
+ * resolved repo of --repo, else of --pack, else null, whose HEAD reserveLaunch records, as
+ * { runKey, projectKey, projects, storePlans: [{ path, rev }], baseRepo }. The command's project is that of --repo,
+ * else the one project of the named store plans, else that of --pack, each repo resolved with the run key as ingest
+ * resolves a run's project.
  */
 function reservationOf(ctx, db, { flags, stateDir }, named, args) {
   const runKey = runKeyOf(stateDir);
@@ -1661,6 +1665,7 @@ function reservationOf(ctx, db, { flags, stateDir }, named, args) {
     .map((entry) => ({ path: entry.path, rev: entry.render.rev, project: ctx.store.plan.placeOf(db, ctx.root, entry.path).project }));
   const planProjects = storePlans.filter((p, i) => storePlans.findIndex((q) => q.project.project_id === p.project.project_id) === i);
   const repoOf = (flag) => (flags[flag] === undefined ? null : repoProjectOf(ctx, resolve(flags[flag]), runKey));
+  const baseRepo = flags['--repo'] ?? flags['--pack'];
   let repo = null;
   let projectKey = null;
 
@@ -1675,7 +1680,10 @@ function reservationOf(ctx, db, { flags, stateDir }, named, args) {
     throw new Error('--reserve writes the launch into the store under a project, and no --repo, no named store plan and no --pack names one. Name the target repo with --repo <repo>');
   }
   refuseOtherProjects(ctx, db, { runKey, projectKey, repo: flags['--repo'], storePlans });
-  return { runKey, projectKey, projects: repo?.projects ?? {}, storePlans: storePlans.map(({ path, rev }) => ({ path, rev })) };
+  return {
+    runKey, projectKey, projects: repo?.projects ?? {}, storePlans: storePlans.map(({ path, rev }) => ({ path, rev })),
+    baseRepo: baseRepo === undefined ? null : resolve(baseRepo),
+  };
 }
 
 /**
@@ -1712,18 +1720,19 @@ function movedPlanOf(ctx, conn, storePlans) {
 
 /**
  * In the caller's transaction: the run of the reservation's run key when the store lacks it, with `launch.runIdArg`, the
- * launch of `launch.engine`, a unit per entry of `launch.units` ({ unitKey, unitKind, blocks }) with the unit_block rows
- * ingest writes, and a launch_plan row per entry of `reads` ({ planRevisionId }), the revisions the launch reads.
+ * launch of `launch.engine` with `launch.baseCommit`, a unit per entry of `launch.units` ({ unitKey, unitKind, blocks })
+ * with the unit_block rows ingest writes, and a launch_plan row per entry of `reads` ({ planRevisionId }), the revisions
+ * the launch reads.
  */
-function writeLaunch(ctx, conn, { runKey, projectKey, projects }, launchDir, { engine, runIdArg, units }, reads) {
+function writeLaunch(ctx, conn, { runKey, projectKey, projects }, launchDir, { engine, runIdArg, units, baseCommit }, reads) {
   const { now } = ctx;
   const n = Number(LAUNCH_NUMBER_RE.exec(launchDir)[1]);
   const projectId = ctx.store.admin.projectIdOf(conn, projectKey, projects, now);
   const runId = ctx.store.admin.rowOfKey(conn, 'run', 'run_id', runKey)?.run_id
     ?? conn.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (?, ?, ?, ?) RETURNING run_id').get(projectId, runKey, runIdArg, now).run_id;
-  const launchId = conn.prepare(`INSERT INTO launch(run_id, n, engine, reserve_case, key_secret, reserved_at, launch_dir, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING launch_id`)
-    .get(runId, n, engine, RESERVED_CASE, randomBytes(KEY_SECRET_BYTES).toString('hex'), now, canonicalPath(launchDir), now).launch_id;
+  const launchId = conn.prepare(`INSERT INTO launch(run_id, n, engine, reserve_case, base_commit, key_secret, reserved_at, launch_dir, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING launch_id`)
+    .get(runId, n, engine, RESERVED_CASE, baseCommit, randomBytes(KEY_SECRET_BYTES).toString('hex'), now, canonicalPath(launchDir), now).launch_id;
   const linkRead = conn.prepare(`INSERT INTO launch_plan(launch_id, plan_id, read_revision_id)
     SELECT ?, plan_id, plan_revision_id FROM plan_revision WHERE plan_revision_id = ?`);
 
@@ -1744,15 +1753,27 @@ function removalOf({ launchDir, kept }) {
 }
 
 /**
- * A reserve under a store root, after the command's file writes: the daily backup, the launch folder one past the
- * highest launch of the run's rows and of its folders with a copy of each `launch.keep` path in its kept/ folder, and in
- * one transaction the revisions `readsIn(conn)` gives, as a Map of { planRevisionId, rev } by plan path, and the rows
- * writeLaunch writes for `launch` ({ engine, runIdArg, units, keep }). A failed transaction removes the folder. Returns
- * { launchDir, reads }.
+ * The commit id that `git rev-parse --verify HEAD` prints for the repo that holds `repo`, else null: for a null `repo`,
+ * and when git cannot start, exits non-zero or prints no full object id, since a launch with no base commit still runs.
+ */
+function baseCommitOf(repo) {
+  if (repo === null) return null;
+  const r = spawnSync('git', ['-C', repo, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const printed = r.status === 0 ? r.stdout.trim() : '';
+  return COMMIT_ID_RE.test(printed) ? printed : null;
+}
+
+/**
+ * A reserve under a store root, after the command's file writes: the daily backup, the base commit of
+ * `reservation.baseRepo`, the launch folder one past the highest launch of the run's rows and of its folders with a copy
+ * of each `launch.keep` path in its kept/ folder, and in one transaction the revisions `readsIn(conn)` gives, as a Map of
+ * { planRevisionId, rev } by plan path, and the rows writeLaunch writes for `launch` ({ engine, runIdArg, units, keep }).
+ * A failed transaction removes the folder. Returns { launchDir, reads }.
  */
 function reserveLaunch(ctx, db, stateDir, reservation, launch, readsIn) {
   let run = undefined;
   let highest = 0;
+  let baseCommit = null;
   let reserved = null;
   let reads = null;
 
@@ -1761,13 +1782,15 @@ function reserveLaunch(ctx, db, stateDir, reservation, launch, readsIn) {
   } catch (err) {
     throw new Error(`the daily backup step of the store, which writes a backup and moves old ones to the trash, failed, so --reserve made no launch folder and wrote no launch: ${err.message}`, { cause: err });
   }
+  // Outside the transaction, so the write lock is not held while git runs.
+  baseCommit = baseCommitOf(reservation.baseRepo);
   run = ctx.store.admin.rowOfKey(db, 'run', 'run_id', reservation.runKey);
   highest = run === undefined ? 0 : db.prepare('SELECT coalesce(max(n), 0) AS n FROM launch WHERE run_id = ?').get(run.run_id).n;
   reserved = reserve(stateDir, launch.keep, { lowest: highest + 1 });
   try {
     reads = ctx.store.db.withWrite(db, (conn) => {
       const read = readsIn(conn);
-      writeLaunch(ctx, conn, reservation, reserved.launchDir, launch, [...read.values()]);
+      writeLaunch(ctx, conn, reservation, reserved.launchDir, { ...launch, baseCommit }, [...read.values()]);
       return read;
     });
   } catch (err) {
@@ -1920,8 +1943,8 @@ function refinePlanIn(ctx, conn, { path, repo }) {
 
 /**
  * What refine's --reserve under a store root writes, read and refused before the folder is made, as reservationOf gives
- * it. The launch's project is that of --repo, resolved with the run key, else the store plan's, and a plan that no load
- * reads needs --repo.
+ * it, with the resolved --repo or null as its baseRepo. The launch's project is that of --repo, resolved with the run
+ * key, else the store plan's, and a plan that no load reads needs --repo.
  */
 function refineReservationOf(ctx, db, { path, stateDir, repo }, storePlan) {
   const runKey = runKeyOf(stateDir);
@@ -1933,7 +1956,7 @@ function refineReservationOf(ctx, db, { path, stateDir, repo }, storePlan) {
     throw new Error(`the store holds no store plan for ${path}, and --reserve writes the launch into the store under the project of --repo, which the command does not name, so --reserve reserves nothing. Name the target repo with --repo <repo>`);
   }
   refuseOtherProjects(ctx, db, { runKey, projectKey, repo, storePlans });
-  return { runKey, projectKey, projects: repoProject?.projects ?? {}, storePlans };
+  return { runKey, projectKey, projects: repoProject?.projects ?? {}, storePlans, baseRepo: repo };
 }
 
 /**

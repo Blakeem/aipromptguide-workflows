@@ -364,8 +364,8 @@ section('the rows of a new develop run: run, launch, workflow run, documents, un
   const run = one(s.storePath, 'SELECT * FROM run');
   eq(`${run.key} ${run.run_id_arg} ${run.project_id}`, 'run-a run-a 1', 'the run row has the state folder name as its key, args.runId, and the project the store holds');
   const launch = one(s.storePath, 'SELECT * FROM launch');
-  eq(json([launch.n, launch.engine, launch.reserve_case, launch.key_secret, launch.reserved_at, launch.target_repo]), json([2, 'develop-cycle', 'unreserved', null, null, null]),
-    'the launch is number 2 of the launch-2 folder, unreserved, with no secret, reserve time or repo, and the record\'s engine');
+  eq(json([launch.n, launch.engine, launch.reserve_case, launch.key_secret, launch.reserved_at, launch.target_repo]), json([2, 'develop-cycle', 'unreserved', null, null, REPO]),
+    'the launch is number 2 of the launch-2 folder, unreserved, with no secret or reserve time, and the record\'s engine and repo');
   const wr = one(s.storePath, 'SELECT * FROM workflow_run');
   const recordFile = readFileSync(join(sessionDir(s.config), 'workflows', 'wf_dev.json'));
   eq(json([wr.wf_id, wr.session_id, wr.engine, wr.target_repo, wr.was_resumed, wr.change_policy, wr.status, wr.outcome, wr.halt_reason, wr.started_at, wr.ended_at, wr.ingest_version, wr.ingest_fault, wr.ingested_at]),
@@ -707,6 +707,103 @@ section('a replayed record replaces the outcome values, a row of an older ingest
   const before = allRows(s.storePath);
   eq(countsText(ingest(s)), 'unchanged 1', 'the unchanged record a second time is unchanged');
   ok(allRows(s.storePath) === before, '...and every table holds the same rows');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('a launch takes the target_repo of its later workflow run that holds one, in either order of ingest, and keeps its value when none holds one');
+{
+  const launchRepo = (storePath, runKey) => one(storePath, 'SELECT l.target_repo FROM launch l JOIN run r USING (run_id) WHERE r.key = ?', runKey).target_repo;
+  // The run rule gives every run its project, so a record that names another repo or none still ingests.
+  const repoSetup = () => {
+    const s = setup();
+    writeFileSync(join(s.root, admin.IMPORT_MAP_FILE), json({ runs: { 'run-a': REPO } }));
+    return s;
+  };
+  const repoRecord = (s, at, repo) => record(s.root, { launchDir: `${s.root}/runs/run-a/launch-1`, target: repo === null ? null : { repo } }, { timestamp: iso(at) });
+  for (const order of [['wf_early', 'wf_late'], ['wf_late', 'wf_early']]) {
+    const s = repoSetup();
+    const records = { wf_early: repoRecord(s, 1_000, 'E:/repos/early'), wf_late: repoRecord(s, 2_000, 'E:/repos/late') };
+    for (const wfId of order) {
+      writeRun(s.config, wfId, { record: records[wfId] });
+      ingest(s);
+    }
+    eq(launchRepo(s.storePath, 'run-a'), 'E:/repos/late', `ingested ${order.join(' then ')}, the run that ended later gives the launch its repo`);
+  }
+  const equal = repoSetup();
+  writeRun(equal.config, 'wf_a', { record: repoRecord(equal, 1_000, 'E:/repos/a') });
+  writeRun(equal.config, 'wf_b', { record: repoRecord(equal, 1_000, 'E:/repos/b') });
+  ingest(equal);
+  const higher = one(equal.storePath, 'SELECT target_repo FROM workflow_run ORDER BY workflow_run_id DESC LIMIT 1').target_repo;
+  eq(`${launchRepo(equal.storePath, 'run-a')}|${countOf(equal.storePath, "workflow_run WHERE target_repo IN ('E:/repos/a', 'E:/repos/b')")}`, `${higher}|2`,
+    'with equal ended_at, the run with the higher workflow_run_id gives the repo');
+  const none = repoSetup();
+  writeRun(none.config, 'wf_early', { record: repoRecord(none, 1_000, 'E:/repos/early') });
+  writeRun(none.config, 'wf_late', { record: repoRecord(none, 2_000, null) });
+  ingest(none);
+  eq(launchRepo(none.storePath, 'run-a'), 'E:/repos/early', 'a later run that holds no repo leaves the launch the repo of the run that holds one');
+
+  const s = setup();
+  const db = storeDb.openStore(s.storePath);
+  storeDb.withWrite(db, (d) => {
+    d.prepare('INSERT INTO project(project_id, key, name, settings_json, created_at) VALUES (1, ?, ?, ?, ?)').run(REPO, 'n', '{}', T);
+    const body = storeDb.storeBody(d, 'source');
+    const source = d.prepare("INSERT INTO import_source(path, sha256, body_id, imported_at, importer_version) VALUES ('x', 'y', ?, ?, 'v') RETURNING import_source_id").get(body.body_id, T).import_source_id;
+    d.prepare("INSERT INTO run(run_id, project_id, key, run_id_arg, created_at) VALUES (1, 1, 'run-held', 'run-held', ?), (2, 1, 'run-imp', 'run-imp', ?), (3, 1, 'run-kept', 'run-kept', ?)").run(T, T, T);
+    d.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, key_secret, reserved_at, created_at) VALUES (1, 1, 'develop-cycle', 'reserved', 's', ?, ?)").run(T, T);
+    d.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at, import_source_id, source_ordinal) VALUES (2, 1, 'develop-cycle', 'unreserved', ?, ?, 1)").run(T, source);
+    d.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, target_repo, created_at) VALUES (3, 1, 'develop-cycle', 'unreserved', 'E:/repos/kept', ?)").run(T);
+  });
+  db.close();
+  for (const runId of ['run-held', 'run-imp']) writeRun(s.config, `wf_${runId}`, { record: record(s.root, { runId, launchDir: `${s.root}/runs/${runId}/launch-1` }) });
+  writeRun(s.config, 'wf_kept', { record: record(s.root, { runId: 'run-kept', launchDir: `${s.root}/runs/run-kept/launch-1`, target: null }) });
+  const faulted = writeRun(s.config, 'wf_fault', { record: record(s.root, { runId: 'run-fault', launchDir: `${s.root}/runs/run-fault/launch-1` }), agents: [{ id: 'f1', index: 1, label: 'develop blk r1' }] });
+  appendFileSync(join(faulted, 'agent-f1.jsonl'), 'not json\n');
+  eq(countsText(ingest(s)), 'written 3, fault recorded 1', 'the four runs are written, one with a fault of its transcript');
+  eq(['run-held', 'run-imp', 'run-fault'].map((runKey) => launchRepo(s.storePath, runKey)).join(), [REPO, REPO, REPO].join(),
+    'a reserved launch, an imported launch and the launch of a run with a fault of its transcript take the repo of the record');
+  eq(launchRepo(s.storePath, 'run-kept'), 'E:/repos/kept', 'a launch whose runs hold no repo keeps its value');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('a unit takes the model and effort of its ledger row in its latest report, null where the row lacks the text, and refine\'s unit main holds null');
+{
+  const modelLines = (storePath, runKey) => rows(storePath, `SELECT u.key, u.model, u.effort FROM unit u JOIN launch l USING (launch_id) JOIN run r USING (run_id)
+    WHERE r.key = ? ORDER BY u.key`, runKey).map((u) => `${u.key}:${u.model}:${u.effort}`).join(',');
+  const devRecord = (s, at, ledger) => record(s.root, { launchDir: `${s.root}/runs/run-a/launch-1`, plans: DEV_PLANS }, {
+    timestamp: iso(at), result: { status: 'done (x)', outcome: 'done', haltKind: null, ledger },
+  });
+  for (const order of [['wf_early', 'wf_late'], ['wf_late', 'wf_early']]) {
+    const s = setup();
+    const records = {
+      wf_early: devRecord(s, 1_000, [ledgerRow('blk', { model: 'sonnet', effort: 'medium' }), ledgerRow('pass-1', { model: 'haiku', effort: 'low' })]),
+      wf_late: devRecord(s, 2_000, [ledgerRow('blk', { model: 'opus', effort: 'high' })]),
+    };
+    for (const wfId of order) {
+      writeRun(s.config, wfId, { record: records[wfId] });
+      ingest(s);
+    }
+    eq(modelLines(s.storePath, 'run-a'), 'blk:opus:high,pass-1:haiku:low',
+      `ingested ${order.join(' then ')}, the latest report gives a unit its model and effort, and a unit the later ledger lacks keeps the earlier one's`);
+  }
+  const s = setup();
+  writeRun(s.config, 'wf_dev', { record: devRecord(s, 1_000, [ledgerRow('blk', { model: 'opus', effort: 7 }), ledgerRow('pass-1'), ledgerRow('u-num', { model: 7, effort: 'high' })]) });
+  writeRun(s.config, 'wf_refine', { record: record(s.root, { runId: 'run-r' }, { workflowName: 'refine-cycle', result: { status: 'converged (x)', model: 'opus', effort: 'high' } }) });
+  eq(countsText(ingest(s)), 'written 2', 'the runs are written');
+  eq(modelLines(s.storePath, 'run-a'), 'blk:opus:null,pass-1:null:null,u-num:null:high', 'a row with no model or effort, or one that is no text, gives null');
+  eq(modelLines(s.storePath, 'run-r-refine'), 'main:null:null', 'refine\'s unit main holds null, whatever its result holds');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('a run whose stored ingest_version is ingest-2 is updated once, fills the repo, model and effort columns, and keeps its folded_at');
+{
+  const s = setup();
+  writeDevRun(s, 'wf_dev', { overrides: { result: { status: 'done (x)', outcome: 'done', ledger: [ledgerRow('blk', { model: 'opus', effort: 'high' })] } } });
+  ingest(s);
+  raw(s.storePath, (db) => db.exec("UPDATE workflow_run SET ingest_version = 'ingest-2', folded_at = 123; UPDATE launch SET target_repo = NULL; UPDATE unit SET model = NULL, effort = NULL"));
+  eq(countsText(ingest(s)), 'updated 1', 'the run of the older version is updated');
+  eq(json(one(s.storePath, 'SELECT w.folded_at, w.ingest_version, l.target_repo, u.model, u.effort FROM workflow_run w JOIN launch l USING (launch_id) JOIN unit u ON u.launch_id = l.launch_id WHERE u.key = \'blk\'')),
+    json({ folded_at: 123, ingest_version: admin.INGEST_VERSION, target_repo: REPO, model: 'opus', effort: 'high' }), '...keeps its folded_at and fills the three columns');
+  eq(countsText(ingest(s)), 'unchanged 1', '...and the next ingest counts it unchanged');
   eq(checkText(s.root), '', '...and the store passes check');
 }
 

@@ -1261,6 +1261,94 @@ section('refine --reserve whose transaction fails removes the launch folder with
   eq(`${existsSync(`${racingState}/launch-1`)}|${launchesOf(root).length}`, 'false|0', '...with no folder and no launch');
 }
 
+// The base_commit cases. plan-edit's git child inherits process.env, so each case sets there no GIT_DIR, a ceiling at
+// the test's temp folder and a git config of its own, and restores the variables after it.
+const GIT_BASE = realpathSync.native(tempFolder());
+const GIT_VARS = { GIT_DIR: undefined, GIT_CEILING_DIRECTORIES: GIT_BASE, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(GIT_BASE, 'gitconfig') };
+
+/** What `fn` returns with `vars` in process.env, where an undefined value removes its variable, each restored after it. */
+function withEnv(vars, fn) {
+  const saved = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
+  const put = (values) => {
+    for (const [key, value] of Object.entries(values)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+  };
+  put(vars);
+  try { return fn(); } finally { put(saved); }
+}
+
+/** What `fn` returns with `folder` as the working folder, restored after it. */
+function inFolder(folder, fn) {
+  const saved = process.cwd();
+  process.chdir(folder);
+  try { return fn(); } finally { process.chdir(saved); }
+}
+
+/** A git repo GIT_BASE/<name> with one commit whose message is `name`, or none when `commit` is false, as { repo, head }. */
+function gitRepo(name, commit = true) {
+  const repo = join(GIT_BASE, name);
+  const ident = { GIT_AUTHOR_NAME: 'A', GIT_AUTHOR_EMAIL: 'a@example.com', GIT_COMMITTER_NAME: 'A', GIT_COMMITTER_EMAIL: 'a@example.com' };
+  const git = (...args) => withEnv({ ...GIT_VARS, ...ident }, () => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8' }));
+  mkdirSync(repo);
+  git('init', '-q');
+  if (commit) git('commit', '--allow-empty', '-qm', name);
+  const head = git('rev-parse', '--verify', 'HEAD');
+  return { repo, head: head.status === 0 ? head.stdout.trim() : null };
+}
+
+section('--reserve writes the HEAD commit of --repo, else of --pack, as base_commit, and null for a folder that is no repo, a repo with no commit, no repo and a git that cannot start, refusing none');
+{
+  writeFileSync(join(GIT_BASE, 'gitconfig'), '[safe]\n\tdirectory = *\n');
+  const main = gitRepo('main');
+  const pack = gitRepo('pack');
+  const empty = gitRepo('empty', false);
+  // A git run on a null repo from the working folder GIT_BASE would read this repo, so a no-repo case run there shows it.
+  gitRepo('null');
+  const plain = join(GIT_BASE, 'plain');
+  const noGit = join(GIT_BASE, 'no-git');
+  mkdirSync(plain);
+  mkdirSync(noGit);
+  ok([main.head, pack.head].every((id) => /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(id ?? '')) && main.head !== pack.head && empty.head === null,
+    `the two repos hold two commits and the empty one none (${main.head}, ${pack.head}, ${empty.head})`);
+
+  const s = loadedRoot();
+  const dir = `${s.root}/${BACKLOG_REL}`;
+  const fix = writeAt(s.root, 'drafts/fix.md', `${head()}${fixBlock('f1')}`);
+  // The run rules give each launch the project REPO, whatever repo --repo or --pack names.
+  writeFileSync(join(s.root, 'import-map.json'), JSON.stringify({ runs: { [RUN_KEY]: REPO, [REFINE_KEY]: REPO } }));
+  writeAt(s.root, `${BACKLOG_REL}/b.md`, backlogText('b', null, [['b-1', 'src/b.js']]));
+  const cases = [
+    [['--backlog', dir, '--repo', main.repo], main.head, 'args with --repo gives its HEAD'],
+    [['--backlog', dir, '--pack', pack.repo], pack.head, 'args with --pack and no --repo gives the HEAD of --pack'],
+    [['--backlog', dir, '--pack', pack.repo, '--repo', main.repo], main.head, 'args with --repo and --pack gives the HEAD of --repo'],
+    [['--backlog', dir, '--repo', plain], null, 'a folder that is no repo gives null'],
+    [['--backlog', dir, '--repo', empty.repo], null, 'a repo with no commit gives null'],
+    [[s.file], null, 'a reserve that names only a store plan gives null and runs no git', {}, GIT_BASE],
+    [['--backlog', dir, '--repo', main.repo], null, 'a git that cannot start gives null', { PATH: noGit }],
+  ];
+  const stateDir = stateDirOf(s.root);
+  cases.forEach(([argv, expected, what, vars = {}, cwd = process.cwd()], i) => {
+    const out = withEnv({ ...GIT_VARS, ...vars }, () => inFolder(cwd, () => argsIn(s.config, ...argv, '--reserve', stateDir).out));
+    const launch = rows(s.root, 'SELECT base_commit FROM launch WHERE launch_dir = ?', `${stateDir}/launch-${i + 1}`)[0];
+    eq(`${printedOf(out).launchDir}|${launch?.base_commit}`, `${stateDir}/launch-${i + 1}|${expected}`, `${what}${out.startsWith('error: ') ? ` (${out})` : ''}`);
+  });
+
+  const refineState = refineStateOf(s.root);
+  withEnv(GIT_VARS, () => refineIn(s.config, fix, '--repo', main.repo, '--reserve', refineState));
+  withEnv(GIT_VARS, () => inFolder(GIT_BASE, () => refineIn(s.config, s.file, '--reserve', refineState)));
+  eq(rows(s.root, 'SELECT l.base_commit FROM launch l JOIN run r USING (run_id) WHERE r.key = ? ORDER BY l.n', REFINE_KEY).map((l) => `${l.base_commit}`).join('|'), `${main.head}|null`,
+    'refine --reserve gives the HEAD of --repo, and null with no --repo');
+  // Windows starts no script as git, so only another platform runs this case.
+  if (process.platform !== 'win32') {
+    const fakeBin = join(GIT_BASE, 'fake-bin');
+    mkdirSync(fakeBin);
+    writeFileSync(join(fakeBin, 'git'), '#!/bin/sh\necho not-a-commit-id\n', { mode: 0o755 });
+    const out = withEnv({ ...GIT_VARS, PATH: fakeBin }, () => refineIn(s.config, fix, '--repo', main.repo, '--reserve', refineState).out);
+    eq(`${printedOf(out).launchDir}|${rows(s.root, 'SELECT base_commit FROM launch WHERE launch_dir = ?', `${refineState}/launch-3`)[0]?.base_commit}`,
+      `${refineState}/launch-3|null`, `a git that exits 0 and prints no commit id gives null${out.startsWith('error: ') ? ` (${out})` : ''}`);
+  }
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
 // The ledger pass cases: the fold step of args and refine loads the ledger files of each develop and refine run with a
 // launch the import did not write.
 const EM = String.fromCharCode(0x2014);
