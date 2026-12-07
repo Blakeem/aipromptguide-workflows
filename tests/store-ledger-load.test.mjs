@@ -98,7 +98,7 @@ function loadFolder(s, { folder = s.stateDir, runId = s.runId, now = (clock += 1
 
 /** Inserts launch `n` of the run of `s` with the created_at `at`, as a reserve of another command commits it. */
 const gainLaunch = (s, n, at) => raw(s.root, (db) => db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, ?, 'develop-cycle', 'unreserved', ?)").run(s.runId, n, at));
-const launchIdOf = (s, n) =>rows(s.root, 'SELECT launch_id FROM launch WHERE run_id = ? AND n = ?', s.runId, n)[0]?.launch_id;
+const launchIdOf = (s, n) => rows(s.root, 'SELECT launch_id FROM launch WHERE run_id = ? AND n = ?', s.runId, n)[0]?.launch_id;
 const lastEvent = (s) => rows(s.root, 'SELECT coalesce(max(status_event_id), 0) AS n FROM status_event')[0].n;
 const countOf = (s, table) => rows(s.root, `SELECT count(*) AS n FROM ${table}`)[0].n;
 

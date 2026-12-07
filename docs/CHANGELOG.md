@@ -15,6 +15,12 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   written them.
 - **The store records more of each launch, on the `dev` branch.** Ingest fills the target repo of a launch
   and the model and effort of each unit. `--reserve` records the commit the target repo was at.
+- **The ledger load reads every ledger file on every command, on the `dev` branch.** The load skipped a file
+  by a compare of times, and a launch written with an earlier time could leave a retired record in force. The
+  load now decides from the file text and the store rows. A file whose text and rows agree writes nothing and
+  prints no line.
+- **`store-admin.mjs check` names the step after a `load` of a dump, on the `dev` branch.** `load` writes no
+  marker, so a dump of a root in store mode needs `store-admin.mjs adopt` after it. The check line says so.
 
 ### 2026-12-06
 
