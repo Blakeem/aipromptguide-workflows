@@ -114,7 +114,13 @@ display of the store that each `plan-edit.mjs` command writes back. `plan-edit.m
 and `plan-save.mjs` read an edit of the file into a new revision. A plan file under `<root>/plans/`
 becomes a store plan at its first load, by `store-admin.mjs adopt` or by a `plan-edit.mjs` command that
 loads it, such as `load`, `args` or `refine`. A plan file that holds a fix block and every backlog file
-stay file plans in store mode.
+stay file plans in store mode. In store mode the ledger files of a run, its declined findings, amendments,
+decisions and questions, stay the files its agents read and edit. Each command that folds,
+`store-admin.mjs fold`, `plan-edit.mjs args` and `plan-edit.mjs refine`, loads the changed ledger files of
+each develop and refine run with a launch the import did not write. So the store holds in force each record
+that stands in its file with no retired mark, apart from a question, which stays when it leaves its file. A
+load prints a line for each problem it finds and stops no command, apart from a busy store, which stops the
+command as before.
 
 `node tools/store-admin.mjs adopt --root <root>` switches a root whose store `store-admin.mjs import`
 filled to store mode. The operator runs it while no run of the root is in flight. Nothing switches a root

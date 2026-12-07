@@ -1,15 +1,16 @@
 // tools/plan-edit.mjs under a state root in store mode: load, write and set of a store plan and of a plan file the
 // store does not hold yet, args with the store fold and the rows of a store plan, args --backlog with the holds that
-// read a store plan from the store, the refusals of args, move as in file mode, and the faults of the root's marker.
-// Each root lies under os.tmpdir().
+// read a store plan from the store, the refusals of args, move as in file mode, the faults of the root's marker, and the
+// ledger pass that the fold step of args and refine runs. Each root lies under os.tmpdir().
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
 import {
-  OTHER as FIXTURE_OTHER, REPO as FIXTURE_REPO, T, block, fixBlock, head, planText, raw, record, removeTempFolders, rows, statusEdit, storeRoot,
-  tempFolder, writeAt, writeRun,
+  OTHER as FIXTURE_OTHER, REPO as FIXTURE_REPO, T, block, fixBlock, head, noSqliteHooks, planText, raw, record, removeTempFolders, rows, statusEdit,
+  storeRoot, tempFolder, writeAt, writeRun,
 } from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
@@ -20,6 +21,7 @@ const grammar = await load('tools/plan-block.mjs');
 const admin = await load('tools/store-admin.mjs');
 const mode = await load('tools/store-mode.mjs');
 const settings = await load('tools/project-settings.mjs');
+const importer = await load('tools/store-import.mjs');
 
 const CLI = join(REPO_ROOT, 'tools/plan-edit.mjs');
 const FOLDS = foldsCase(process.platform);
@@ -1257,6 +1259,131 @@ section('refine --reserve whose transaction fails removes the launch folder with
   const raced = refineWith(racing, config, file, '--reserve', racingState).out;
   ok(raced.includes(`so --reserve removed the folder: the store plan ${file} holds the revision 2, and refine read it at its revision 1`), `a revision written after the checks fails the command (${raced})`);
   eq(`${existsSync(`${racingState}/launch-1`)}|${launchesOf(root).length}`, 'false|0', '...with no folder and no launch');
+}
+
+// The ledger pass cases: the fold step of args and refine loads the ledger files of each develop and refine run with a
+// launch the import did not write.
+const EM = String.fromCharCode(0x2014);
+const LEAD = 'ledger ';
+const UNFIT = 'a line that fits no form of a develop ledger line';
+const declined = (id) => `tools/${id}.mjs:1 ${EM} gist ${id} ${EM} SKIPPED: why.`;
+const sourceCount = (root) => rows(root, 'SELECT count(*) AS n FROM import_source')[0].n;
+/** Each dismissal as `<gist id>:<kind>:<n of the launch that retired it, or ->`, in the order of dismissal_id. */
+const declinesOf = (root) => rows(root, 'SELECT d.gist, d.kind, l.n FROM dismissal d LEFT JOIN launch l ON l.launch_id = d.retired_at_launch_id ORDER BY d.dismissal_id')
+  .map((row) => `${row.gist.replace('gist ', '')}:${row.kind}:${row.n ?? '-'}`).join(',');
+
+section('args runs the ledger pass: the first args --reserve of a new run loads nothing for it, a later args loads the parent of the launch_dir and notes each pass line on stderr with the args of the same command with no problem, two launches of one run, and a run in flight that another chain\'s args loads');
+{
+  const { root, config, file } = loadedRoot();
+  const stateDir = `${root}/deep/${RUN_KEY}`;
+  const gate = writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n# a heading\n`);
+  writeAt(root, `runs/${RUN_KEY}/gate/DISMISSED-a1.md`, '# a heading\n');
+  const first = argsIn(config, file, '--reserve', stateDir);
+  eq(`${first.notes}|${sourceCount(root)}`, '|0', 'the first args --reserve of a new run loads nothing for it');
+  const second = argsIn(config, file);
+  eq(second.notes, `${LEAD}${gate}: line 2: ${UNFIT}\n`, 'the next args loads the parent of the launch_dir and notes each pass line');
+  eq(declinesOf(root), 'x:skipped:-', '...and loads the row of its record');
+  writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n`);
+  const clean = argsIn(config, file);
+  eq(`${clean.notes}|${clean.out === second.out}`, '|true', 'args with a pass line prints the args of the same command with no problem');
+  writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n# a heading\n`);
+  const foldOnly = argsIn(config, file, '--fold-only');
+  eq(`${foldOnly.out}|${foldOnly.notes}`, `|${LEAD}${gate}: line 2: ${UNFIT}\n`, 'args --fold-only notes each pass line and prints nothing');
+  writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n`);
+
+  argsIn(config, file, '--reserve', stateDir);
+  writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `RETIRED launch 2: ${declined('x')}\n`);
+  eq(`${argsIn(config, file).notes}|${declinesOf(root)}`, '|x:skipped:2', 'the mark of the second launch of the run retires the row');
+
+  const beta = writeAt(root, 'plans/beta.md', planText(['b1']));
+  writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `RETIRED launch 2: ${declined('x')}\n${declined('y')}\n`);
+  const other = argsIn(config, beta, '--repo', REPO, '--reserve', `${root}/runs/run-q`);
+  eq(`${other.notes}|${declinesOf(root)}`, '|x:skipped:2,y:skipped:-', 'args of another chain loads the folder of the run in flight');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('refine runs the ledger pass, which loads a refine state folder with a USER-RULED line and an answer section, and notes its lines on stderr');
+{
+  const { root, config, file } = loadedRoot();
+  const stateDir = refineStateOf(root);
+  refineIn(config, file, '--reserve', stateDir);
+  writeAt(root, `runs/${REFINE_KEY}/DISMISSED-PLAN.md`, 'a1 - gist y - USER-RULED: the owner ruled\n');
+  const needs = writeAt(root, `runs/${REFINE_KEY}/NEEDS-USER.md`, '## launch 1 r1 critic\n\nA question?\n\n## launch 1 r1 answer\n\nThe answer.\n');
+  const refined = refineIn(config, file);
+  eq(`${refined.notes}|${declinesOf(root)}`, '|y:user-ruled:-', 'refine loads the USER-RULED line');
+  eq(rows(root, 'SELECT state FROM question').map((row) => row.state).join(), 'answered', '...and the question its answer section answers');
+  writeAt(root, `runs/${REFINE_KEY}/DISMISSED-PLAN.md`, 'a1 - gist y - USER-RULED: the owner ruled\na bad line\n');
+  eq(refineIn(config, file).notes, `${LEAD}${stateDir}/DISMISSED-PLAN.md: line 2: a line that fits no form of a refine ledger line\n`, 'refine notes each pass line on stderr');
+  ok(existsSync(needs), '...and leaves the files in place');
+  writeAt(root, `runs/${REFINE_KEY}/DISMISSED-PLAN.md`, 'a1 - gist y - USER-RULED: the owner ruled\nanother bad line\n');
+  const reserved = refineIn(config, file, '--reserve', stateDir);
+  eq(`${reserved.notes}|${printedOf(reserved.out).launchDir}`, `${LEAD}${stateDir}/DISMISSED-PLAN.md: line 2: a line that fits no form of a refine ledger line\n|${stateDir}/launch-2`,
+    'refine --reserve notes each pass line before it reserves the next launch');
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('set, load, write and move run no ledger pass, and no agent tool runs the fold step');
+{
+  const { root, config, file } = loadedRoot();
+  argsIn(config, file, '--reserve', stateDirOf(root));
+  writeAt(root, `runs/${RUN_KEY}/gate/DISMISSED-a1.md`, '# a heading\n');
+  const backlog = writeAt(root, 'backlog/app/b.md', `${head()}${fixBlock('b1')}`);
+  const target = writeAt(root, 'backlog/app/c.md', `${head()}${fixBlock('c1')}`);
+  const results = [
+    edit('set', file, 'a1', 'status=done'), edit('set', file, 'a1', 'model=opus'), edit('load', file), edit('move', backlog, 'b1-one', target, 'c1'),
+  ];
+  rmSync(file);
+  results.push(edit('write', file));
+  ok(results.every((out) => !out.startsWith('error: ')), `each command passes (${results.join(' | ')})`);
+  eq(sourceCount(root), 0, '...and loads no ledger file');
+  const agentTools = ['plan-block.mjs', 'plan-pull.mjs', 'plan-entry.mjs', 'risk-check.mjs', 'plan-save.mjs'];
+  const folding = agentTools.filter((name) => /\bfoldRoot\b/.test(readFileSync(join(REPO_ROOT, 'tools', name), 'utf8')));
+  eq(folding.join(), '', 'no agent tool names foldRoot');
+  ok(edit('bogus').replace(/\s+/g, ' ').includes('That fold step also loads the ledger files of each develop and refine run with a launch the import did not write, with its lines on stderr.'),
+    'the usage of plan-edit.mjs names the ledger pass and its lines on stderr');
+  eq(argsIn(config, file).notes, `${LEAD}${stateDirOf(root)}/gate/DISMISSED-a1.md: line 1: ${UNFIT}\n`, 'the next args loads the file');
+  eq(checkLines(root), '', 'set, load, write, move and args leave a store that passes check');
+}
+
+section('a busy store at a load fails args with the busy message after the pass lines before it, and the CLI exits 1');
+{
+  const s = hostRoot();
+  const fix = writeAt(s.root, 'plans/fix.md', `${head()}${fixBlock('f1')}`);
+  writeRun(s.config, 'wf_a', { record: runRecord(s, { runId: 'run-a', end: END_AT }) });
+  writeRun(s.config, 'wf_b', { record: runRecord(s, { runId: 'run-b', end: END_AT }) });
+  const fileA = writeAt(s.root, 'runs/run-a/gate/DISMISSED-x.md', '# a heading\n');
+  writeAt(s.root, 'runs/run-b/gate/DISMISSED-x.md', '# a heading\n');
+  const busyAtB = (db, args) => {
+    if (args.folder.endsWith('/run-b')) throw new STORE.db.StoreError(STORE.db.STORE_ERRORS.busy, 'The state store was busy, from a stand-in.');
+    return importer.loadLedgerFolder(db, args);
+  };
+  const busyStore = { ...STORE, fold: { ...STORE.fold, foldRoot: (root, options) => STORE.fold.foldRoot(root, { ...options, loadFolder: busyAtB }) } };
+  const { out, notes } = argsWith(busyStore, s.config, fix);
+  eq(`${out}|${notes}`, `error: The state store was busy, from a stand-in.|${LEAD}${fileA}: line 1: ${UNFIT}\n`, 'args fails with the busy error after the pass line of the load before it');
+
+  // A host config folder with no run keeps ingest from writing, and no run is left to fold, so the held write lock first stops a load.
+  const lock = new DatabaseSync(join(s.root, 'aipg-store.db'));
+  lock.exec('BEGIN IMMEDIATE');
+  let r = null;
+  try {
+    r = spawnSync(process.execPath, [CLI, 'args', fix], { encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: tempFolder() } });
+  } finally { lock.exec('ROLLBACK'); lock.close(); }
+  ok(r.status === 1 && r.stderr.includes('The state store was busy'), `the CLI exits 1 for a busy store at a load (${r.status}: ${r.stderr.trim()})`);
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
+section('a root in file mode: args --reserve in a process that cannot load node:sqlite exits 0 and loads no ledger file');
+{
+  const s = storeRoot({ project: [REPO], marker: false });
+  const file = writeAt(s.root, 'plans/alpha.md', planText(['a1']));
+  const stateDir = stateDirOf(s.root);
+  writeAt(s.root, `runs/${RUN_KEY}/gate/DISMISSED-a1.md`, '# a heading\n');
+  writeRun(s.config, 'wf_a', { record: runRecord(s, { runId: RUN_KEY, end: END_AT }) });
+  const r = spawnSync(process.execPath, ['--import', noSqliteHooks(tempFolder()), CLI, 'args', file, '--reserve', stateDir],
+    { encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: s.config } });
+  eq(`${r.status}|${printedOf(r.stdout).launchDir}|${r.stderr.includes(LEAD)}`, `0|${stateDir}/launch-1|false`, `args exits 0 and reserves the launch (${r.stderr.trim()})`);
+  eq(`${sourceCount(s.root)}|${rows(s.root, 'SELECT count(*) AS n FROM run')[0].n}`, '0|0', '...and the store holds no row of the run and no ledger file');
+  eq(checkLines(s.root), '', '...and args in file mode leaves a store that passes check');
 }
 
 }

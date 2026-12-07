@@ -7,27 +7,32 @@
 //   import { SKIP_REASONS, foldStore, openHolds, holdRecoveries, foldRoot, clearHolds, writeBackLine } from './store-fold.mjs'
 //
 // foldStore runs one withWrite transaction per workflow run on a connection its caller opened. foldRoot is the verb
-// `store-admin.mjs fold`, which `plan-edit.mjs args` runs too: ingest, the fold, then the write-back of each store
-// plan, and clearHolds is its `--clear` form. An expected failure throws a StoreError, a StorePlanError or an Error
-// whose message names its cause. This module, store-plan.mjs, store-admin.mjs and store-import.mjs import each other in
-// a cycle, so no top-level line here reads one of their bindings.
+// `store-admin.mjs fold`, which `plan-edit.mjs args` and `refine` run too: ingest, the fold, the ledger pass, which
+// loads, through loadLedgerFolder of store-import.mjs, the state folder of each develop and refine run with a launch
+// the import did not write, then the write-back of each store plan, and clearHolds is its `--clear` form. An expected
+// failure throws a StoreError, a StorePlanError or an Error whose message names its cause. This module, store-plan.mjs,
+// store-admin.mjs and store-import.mjs import each other in a cycle, so no top-level line here reads one of their
+// bindings.
 
+import path from 'node:path';
 import { namesPlan, runRecordOf } from './plan-edit.mjs';
 import { folded, heldPlanOf, ingestStore, openCheckedStore } from './store-admin.mjs';
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, withWrite } from './store-db.mjs';
-import { DEFAULT_STATUS, OPERATOR_ACTOR, planFiles } from './store-import.mjs';
+import { DEFAULT_STATUS, IMPORTED_CASE, OPERATOR_ACTOR, loadFailureLine, loadLedgerFolder, planFiles } from './store-import.mjs';
 import { checkMarker, samePath } from './store-mode.mjs';
 import {
   STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, WRITE_BACK, canonicalPathOf, firstLoadIn, newestEvent, setBlockStatus,
   writeBackIn,
 } from './store-plan.mjs';
-import { DEVELOP_ENGINE } from './store-runtime.mjs';
+import { DEVELOP_ENGINE, REFINE_ENGINE, isAbsolutePath, isText, pathUnder, slashed } from './store-runtime.mjs';
 
 export const SKIP_REASONS = Object.freeze({ fileFold: 'file-fold', laterEvent: 'later-event' });
 
 const ENGINE_ACTOR = 'engine';
 const STATUS_KEY = 'status';
 const BLOCK_TABLE = 'block';
+// A pass line names a file or a folder and no runtime id, so this lead tells it from a line of the fold.
+const PASS_LEAD = 'ledger ';
 
 const isoOf = (ms) => new Date(ms).toISOString();
 const planRow = (db, planId) => db.prepare('SELECT plan_id, source, working_path, file_synced_at FROM plan WHERE plan_id = ?').get(planId);
@@ -395,15 +400,76 @@ function writeBackAll(db, root, changedPlans, schemaVersion) {
   return lines;
 }
 
+/** Each run that holds a develop or refine launch the import did not write, as { run_id, key }, in the order of run_id. */
+function passRuns(db) {
+  return db.prepare(`SELECT r.run_id, r.key FROM run r WHERE EXISTS (SELECT 1 FROM launch l
+      WHERE l.run_id = r.run_id AND l.engine IN (?, ?) AND l.reserve_case <> ?) ORDER BY r.run_id`)
+    .all(DEVELOP_ENGINE, REFINE_ENGINE, IMPORTED_CASE);
+}
+
+/** The value of an args_json text, or null when the text is null or no JSON. */
+function argsOf(text) {
+  try {
+    return text === null ? null : JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 /**
- * The verb `store-admin.mjs fold`: on a root whose marker passes checkMarker, ingest, then the fold, then the
- * write-back of each store plan. Returns the lines of ingest that start with a runtime id, the fold's lines, and the
- * lines of the write-back. When the fold of a run fails, it writes back, then throws the fold's error with all those
- * lines in its `lines`.
+ * The state folder of the run `run`: the parent folder of the launch_dir of its newest launch, else the absolute
+ * stateDir of the args of its newest workflow run, resolved under their root as the engines resolve it, else
+ * `<root>/runs/<run key>`.
  */
-export function foldRoot(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
+function stateFolderOf(db, root, run) {
+  const launch = db.prepare('SELECT launch_dir FROM launch WHERE run_id = ? ORDER BY n DESC LIMIT 1').get(run.run_id);
+  const newest = db.prepare(`SELECT w.args_json FROM workflow_run w JOIN launch l ON l.launch_id = w.launch_id
+    WHERE l.run_id = ? ORDER BY w.workflow_run_id DESC LIMIT 1`).get(run.run_id);
+  const args = argsOf(newest?.args_json ?? null);
+  const stateDir = isText(args?.stateDir) ? pathUnder(isText(args.root) ? slashed(args.root) : null, args.stateDir) : null;
+
+  if (isText(launch?.launch_dir)) return path.posix.dirname(launch.launch_dir);
+  // A relative stateDir would resolve against the working folder of the command, which the run never saw.
+  if (stateDir !== null && isAbsolutePath(stateDir)) return stateDir;
+  return `${slashed(root)}/runs/${run.key}`;
+}
+
+/**
+ * The ledger pass: loads the state folder of each run passRuns gives with `loadFolder`, and returns each line of the
+ * loads after PASS_LEAD. An error of one load other than a busy store gives one folder line, so one folder stops no
+ * command. A busy store throws its error with the lines of the loads before it in `lines`.
+ */
+function ledgerPass(db, root, { now, schema, loadFolder }) {
+  const lines = [];
+
+  for (const run of passRuns(db)) {
+    const folder = stateFolderOf(db, root, run);
+    let loaded = null;
+    try {
+      loaded = loadFolder(db, { folder, runId: run.run_id, now, schema }).lines;
+    } catch (err) {
+      if (err.code === STORE_ERRORS.busy) {
+        err.lines = lines;
+        throw err;
+      }
+      loaded = [loadFailureLine(folder, err)];
+    }
+    lines.push(...loaded.map((line) => `${PASS_LEAD}${line}`));
+  }
+  return lines;
+}
+
+/**
+ * The verb `store-admin.mjs fold`: on a root whose marker passes checkMarker, ingest, then the fold, then the ledger
+ * pass, then the write-back of each store plan. Returns the lines of ingest that start with a runtime id, the fold's
+ * lines, the pass lines and the lines of the write-back. When the fold of a run fails, the pass does not run, and when
+ * the store is busy at a load, the pass stops. Either way it writes back, then throws the error with all the lines
+ * before it and those of the write-back in its `lines`. A test passes `loadFolder` in the place of loadLedgerFolder.
+ */
+export function foldRoot(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now(), loadFolder = loadLedgerFolder } = {}) {
   let db = null;
   let result = null;
+  let passLines = [];
 
   checkMarker(root, { schemaPath: schema.path });
   const { runLines } = ingestStore(root, { configDir, mapFile, schema, now });
@@ -411,11 +477,13 @@ export function foldRoot(root, { configDir = null, mapFile = null, schema = STOR
   try {
     try {
       result = foldStore(db, root, { now, schema });
+      passLines = ledgerPass(db, root, { now, schema, loadFolder });
     } catch (err) {
-      err.lines = [...runLines, ...(err.lines ?? []), ...writeBackAll(db, root, err.changedPlans ?? [], schema.version)];
+      const changedPlans = result?.changedPlans ?? err.changedPlans ?? [];
+      err.lines = [...runLines, ...(result?.lines ?? []), ...(err.lines ?? []), ...writeBackAll(db, root, changedPlans, schema.version)];
       throw err;
     }
-    return [...runLines, ...result.lines, ...writeBackAll(db, root, result.changedPlans, schema.version)];
+    return [...runLines, ...result.lines, ...passLines, ...writeBackAll(db, root, result.changedPlans, schema.version)];
   } finally {
     db.close();
   }

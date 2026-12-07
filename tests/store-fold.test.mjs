@@ -1,10 +1,10 @@
 // tools/store-fold.mjs: the fold of the status edits of ended runs into the store plans of a root in store mode, its
-// holds and their clear, and the verb `store-admin.mjs fold`. Each case runs on a root under os.tmpdir() with a store
-// and a marker, with run records written as tests/store-ingest.test.mjs writes them, and ends with a store that passes
-// check.
+// holds and their clear, its ledger pass, and the verb `store-admin.mjs fold`. Each case runs on a root under
+// os.tmpdir() with a store and a marker, with run records written as tests/store-ingest.test.mjs writes them, and ends
+// with a store that passes check.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, chmodSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, chmodSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
@@ -22,8 +22,11 @@ const plan = await load('tools/store-plan.mjs');
 const edit = await load('tools/plan-edit.mjs');
 const grammar = await load('tools/plan-block.mjs');
 const storeDb = await load('tools/store-db.mjs');
+const mode = await load('tools/store-mode.mjs');
+const importer = await load('tools/store-import.mjs');
 
 const CLI = join(REPO_ROOT, 'tools/store-admin.mjs');
+const FOLDS = foldsCase(process.platform);
 // The time each fold and ingest of this file runs at, later than every run's end.
 const NOW = T + 9_000_000;
 
@@ -71,8 +74,8 @@ function fileFoldStatuses(file, text, records) {
   return Object.fromEntries(folded.blocks.map((b) => [b.id, edit.blockStatus(b)]));
 }
 
-function cli(args) {
-  const run = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+function cli(args, env = {}) {
+  const run = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
   return { code: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 
@@ -589,10 +592,380 @@ section('fold refuses a root in file mode and a root whose marker holds another 
   eq(`${done.code}:${done.stdout}`, '0:', `fold on a root in store mode exits 0 and prints no count line (${done.stderr.trim()})`);
 }
 
-section('store-admin --help names fold, and tools/CLAUDE.md has a row for store-fold.mjs');
+// The ledger pass cases. passRoot gives a root whose plans/alpha.md is a store plan of PASS_REPO with the block blk-a,
+// and whose run run-p holds a launch that `plan-edit.mjs args --reserve` wrote, so a decline of blk-a has its block.
+const PASS_REPO = slashed(resolve(REPO));
+const PASS_RUN = 'run-p';
+const STORE = mode.loadError ? null : await mode.storeModules();
+const EM = String.fromCharCode(0x2014);
+const LEAD = 'ledger ';
+const UNFIT = 'a line that fits no form of a develop ledger line';
+let passClock = NOW;
+
+const declined = (id) => `tools/${id}.mjs:1 ${EM} gist ${id} ${EM} SKIPPED: why.`;
+
+/** What plan-edit.mjs run returns for `argv` under the host config folder `config` at the next time of the pass clock, or `error: <message>`. */
+function planEditAt(config, ...argv) {
+  const saved = process.env.CLAUDE_CONFIG_DIR;
+  passClock += 1_000;
+  process.env.CLAUDE_CONFIG_DIR = config;
+  try {
+    return edit.run(argv, () => {}, undefined, process.env, { ...STORE, now: passClock });
+  } catch (err) {
+    return `error: ${err.message}`;
+  } finally {
+    if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = saved;
+  }
+}
+
+/** A root whose run run-p holds launch 1 of the block blk-a, reserved in the state folder `stateRel` below the root, as { root, config, file, stateDir }. */
+function passRoot(stateRel = `runs/${PASS_RUN}`) {
+  const s = storeRoot({ project: [PASS_REPO] });
+  const file = writeAt(s.root, 'plans/alpha.md', planText(['blk-a']));
+  const stateDir = `${s.root}/${stateRel}`;
+  planEditAt(s.config, 'load', file, '--repo', PASS_REPO);
+  planEditAt(s.config, 'args', file, '--reserve', stateDir);
+  return { ...s, file, stateDir };
+}
+
+/** foldRoot at the next time of the pass clock with `options` added, or the error it throws. */
+function passFold(s, options = {}) {
+  passClock += 1_000;
+  try { return fold.foldRoot(s.root, { configDir: s.config, now: passClock, ...options }); } catch (err) { return err; }
+}
+
+/** A develop record of `runId` on the root of `s` for PASS_REPO, with `args` added to its args. */
+function passRecord(s, runId, { args = {}, ...options } = {}) {
+  const rec = record(s, { runId, ...options });
+  return { ...rec, args: { ...rec.args, target: { repo: PASS_REPO }, ...args } };
+}
+
+/** The pass lines of a foldRoot result or of the lines of its error, each without its lead. */
+const ledgerOf = (result) => (result instanceof Error ? result.lines ?? [] : result).filter((line) => line.startsWith(LEAD)).map((line) => line.slice(LEAD.length));
+/** Each dismissal as `<gist id>:<n of the launch that retired it, or ->`, in the order of dismissal_id. */
+const declines = (root) => rows(root, 'SELECT d.gist, l.n FROM dismissal d LEFT JOIN launch l ON l.launch_id = d.retired_at_launch_id ORDER BY d.dismissal_id')
+  .map((row) => `${row.gist.replace('gist ', '')}:${row.n ?? '-'}`).join(',');
+const declineId = (root, id) => rows(root, 'SELECT dismissal_id FROM dismissal WHERE gist = ? ORDER BY dismissal_id', `gist ${id}`)[0]?.dismissal_id;
+const countOf = (root, table) => rows(root, `SELECT count(*) AS n FROM ${table}`)[0].n;
+
+section('the ledger pass: the first fold after a run loads each ledger form of its state folder, prints a load line after `ledger ` between the fold\'s lines and the write-back lines, and a second fold parses no file');
+{
+  const s = passRoot();
+  const dismissed = writeAt(s.root, `runs/${PASS_RUN}/gate/DISMISSED-blk-a.md`, `${declined('a')}\n${declined('b')}\n# a heading\n`);
+  writeAt(s.root, `runs/${PASS_RUN}/DECISIONS.md`, `- FOCUSED blk-a: gist c ${EM} changed\n`);
+  writeAt(s.root, `runs/${PASS_RUN}/AMENDED-blk-a.md`, '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist d\n');
+  writeAt(s.root, `runs/${PASS_RUN}/NEEDS-USER.md`, '## Question: blk-a r1, launch 1\n\nShould we?\n');
+  writeRun(s.config, 'wf_p', { record: passRecord(s, PASS_RUN, { edits: [statusEdit(s.file, 'blk-a'), statusEdit(s.file, 'zz')] }) });
+  appendFileSync(s.file, 'An owner line.\n');
+  const first = passFold(s);
+  eq(json(linesOf(first)), json([
+    `wf_p sets block zz of ${s.file}, which the plan holds no block of, so the edit is not applied`,
+    `${LEAD}${dismissed}: line 3: ${UNFIT}`,
+    `the plan file ${s.file} keeps its old status lines, since its text is not the text the store last read or wrote`,
+  ]), 'the pass line of an unfit line comes after the fold\'s line and before the write-back line');
+  eq(`${declines(s.root)}|${countOf(s.root, 'decision')}|${countOf(s.root, 'amendment')}|${countOf(s.root, 'question')}`, 'a:-,b:-|1|1|1',
+    '...and each ledger form loads its rows in force');
+  eq(checkLines(s.root), '', '...and the store passes check');
+  const before = allRows(s.root);
+  eq(json(ledgerOf(passFold(s))), '[]', 'a second fold prints no pass line');
+  ok(allRows(s.root) === before, '...and writes no row, since it parses no unchanged file');
+}
+
+section('the ledger pass after a resumed run: the fold folds its changed record again, and the pass loads its folder, gives the pass line of a changed file and skips an unchanged one');
+{
+  const s = passRoot();
+  const rel = `runs/${PASS_RUN}/gate/DISMISSED-blk-a.md`;
+  writeAt(s.root, rel, `${declined('a')}\n${declined('b')}\n`);
+  const kept = writeAt(s.root, `runs/${PASS_RUN}/DECISIONS.md`, `- FOCUSED blk-a: gist c ${EM} changed\n`);
+  writeRun(s.config, 'wf_p', { record: passRecord(s, PASS_RUN, { edits: [statusEdit(s.file, 'blk-a')] }) });
+  eq(json(ledgerOf(passFold(s))), '[]', 'the first fold loads the folder of the run');
+  const firstFold = foldedAt(s.root, 'wf_p');
+  const keptSource = json(rows(s.root, 'SELECT * FROM import_source WHERE path = ?', kept));
+  const b = declineId(s.root, 'b');
+  writeRun(s.config, 'wf_p', { record: passRecord(s, PASS_RUN, { end: END + 1_000, edits: [statusEdit(s.file, 'blk-a', 'skip')] }) });
+  writeAt(s.root, rel, `${declined('a')}\n`);
+  const resumed = passFold(s);
+  ok(foldedAt(s.root, 'wf_p') === passClock && passClock !== firstFold, `the fold folds the changed record again (${linesOf(resumed).join(' | ')})`);
+  eq(statusesOf(s.root, s.file)['blk-a'], 'skip', '...and its edit sets the block');
+  eq(json(ledgerOf(resumed)), json([`${s.stateDir}/gate/DISMISSED-blk-a.md: dismissal ${b}: its record left the file, so the row is retired with launch 1`]),
+    '...and the pass gives the pass line of the changed file');
+  ok(keptSource !== '[]' && json(rows(s.root, 'SELECT * FROM import_source WHERE path = ?', kept)) === keptSource, `...and skips the unchanged file (${keptSource})`);
+  eq(checkLines(s.root), '', '...and the store passes check');
+}
+
+section('the ledger pass across commands of a killed run with no record: an added line, a removed line, a line edited in place, a line that returns, a mark of the next launch, a decline again after a retirement, a file removed and restored, a question that leaves its file and each line form');
+{
+  const s = passRoot();
+  const rel = `runs/${PASS_RUN}/gate/DISMISSED-blk-a.md`;
+  const file = `${s.stateDir}/gate/DISMISSED-blk-a.md`;
+  const write = (...lines) => writeAt(s.root, rel, `${lines.join('\n')}\n`);
+  write(declined('a'), declined('b'));
+  eq(json(ledgerOf(passFold(s))), '[]', 'the first fold loads the files of a reserved run with no record');
+  write(declined('a'), declined('b'), declined('c'));
+  eq(`${json(ledgerOf(passFold(s)))}|${declines(s.root)}`, '[]|a:-,b:-,c:-', 'a line added between two commands loads in force with no line');
+  const b = declineId(s.root, 'b');
+  write(declined('a'), declined('c'));
+  eq(json(ledgerOf(passFold(s))), json([`${file}: dismissal ${b}: its record left the file, so the row is retired with launch 1`]), 'a line removed by hand gives one pass line');
+  eq(declines(s.root), 'a:-,b:1,c:-', '...and its row is retired with the newest launch');
+  const a = declineId(s.root, 'a');
+  write(declined('e'), declined('c'));
+  eq(json(ledgerOf(passFold(s))), json([`${file}: dismissal ${a}: its record left the file, so the row is retired with launch 1`]), 'a line edited in place by hand gives the pass line of its old record');
+  eq(declines(s.root), 'a:1,b:1,c:-,e:-', '...and its new text loads in force');
+  write(declined('e'), declined('c'), declined('b'));
+  eq(json(ledgerOf(passFold(s))), json([`${file}: line 3: the row dismissal ${b} returns to force, since its record stands in the file again`]), 'a removed line that returns gives one pass line');
+  eq(declines(s.root), 'a:1,b:-,c:-,e:-', '...and its row is in force again');
+
+  planEditAt(s.config, 'args', s.file, '--reserve', s.stateDir);
+  write(declined('e'), `RETIRED launch 2: ${declined('c')}`, declined('b'));
+  eq(json(ledgerOf(passFold(s))), '[]', 'a record that gains the mark of the next launch loads with no line');
+  eq(declines(s.root), 'a:1,b:-,c:2,e:-', '...and its row is retired with that launch');
+  write(declined('e'), `RETIRED launch 2: ${declined('c')}`, declined('b'), declined('c'));
+  eq(`${json(ledgerOf(passFold(s)))}|${declines(s.root)}`, '[]|a:1,b:-,c:2,e:-,c:-', 'a decline again after a retirement loads a new row in force with no line');
+  write(declined('e'), `RETIRED launch 9: ${declined('f')}`);
+  const c = rows(s.root, 'SELECT dismissal_id FROM dismissal WHERE gist = ? AND retired_at_launch_id IS NULL', 'gist c')[0]?.dismissal_id;
+  eq(json(ledgerOf(passFold(s))), json([
+    `${file}: line 2: RETIRED launch 9: retired mark that names a launch its run lacks, so the row is retired with launch 2`,
+    `${file}: dismissal ${b}: its record left the file, so the row is retired with launch 2`,
+    `${file}: dismissal ${c}: its record left the file, so the row is retired with launch 2`,
+  ]), 'a mark of a launch the run lacks gives a record line, and each removed line its row line');
+
+  const inForce = rows(s.root, 'SELECT dismissal_id FROM dismissal WHERE retired_at_launch_id IS NULL ORDER BY dismissal_id').map((row) => row.dismissal_id);
+  rmSync(file);
+  eq(json(ledgerOf(passFold(s))), json([`${file}: the file is gone, so the load reads its text as empty`,
+    ...inForce.map((id) => `${file}: dismissal ${id}: its record left the file, so the row is retired with launch 2`)]), 'a removed file gives its file line and a row line per row in force');
+  write(declined('e'));
+  eq(json(ledgerOf(passFold(s))), json([`${file}: line 1: the row dismissal ${declineId(s.root, 'e')} returns to force, since its record stands in the file again`]), 'a restored file returns the row of its record');
+
+  const question = '## Question: blk-a r1, launch 1\n\nShould we?\n';
+  writeAt(s.root, `runs/${PASS_RUN}/NEEDS-USER.md`, question);
+  passFold(s);
+  writeAt(s.root, `runs/${PASS_RUN}/NEEDS-USER.md`, 'Intro text.\n');
+  eq(json(ledgerOf(passFold(s))), json([`${s.stateDir}/NEEDS-USER.md: line 1: text before the first section`,
+    `${s.stateDir}/NEEDS-USER.md: question ${rows(s.root, 'SELECT question_id FROM question')[0]?.question_id}: its record left the file, and a question stays in the store`]),
+  'a question that leaves its file gives a row line and stays');
+  rmSync(`${s.stateDir}/NEEDS-USER.md`);
+  eq(`${json(ledgerOf(passFold(s)))}|${countOf(s.root, 'question')}`, '[]|1', 'a question file gone gives no line, and its row stays');
+  writeFileSync(`${s.stateDir}/AMENDED-x.md`, Buffer.from([0xc3, 0x28]));
+  mkdirSync(`${s.stateDir}/DECISIONS.md`);
+  eq(json(ledgerOf(passFold(s))), json([`${s.stateDir}/AMENDED-x.md: the file is no UTF-8 text, so the load left it out`, `${s.stateDir}/DECISIONS.md: the entry is no file, so the load left it out`]),
+    'a file of no UTF-8 text and an entry that is no file give a file line each');
+  write(declined('e'), declined('g'));
+  // icacls denies the read on Windows, and a file mode does elsewhere for a user other than root.
+  const denied = process.platform === 'win32'
+    ? spawnSync('icacls', [file.replace(/\//g, '\\'), '/deny', '*S-1-1-0:(RD)'], { encoding: 'utf8' }).status === 0
+    : process.getuid?.() !== 0 && (chmodSync(file, 0o000), true);
+  let readable = true;
+  try { readFileSync(file); } catch { readable = false; }
+  if (!denied || readable) {
+    ok(true, 'skipped: this platform or user makes no unreadable file');
+  } else {
+    let unreadable = [];
+    try {
+      unreadable = ledgerOf(passFold(s));
+    } finally {
+      if (process.platform === 'win32') spawnSync('icacls', [file.replace(/\//g, '\\'), '/remove:d', '*S-1-1-0'], { encoding: 'utf8' });
+      else chmodSync(file, 0o644);
+    }
+    ok(unreadable.some((line) => line.startsWith(`${file}: the file cannot be read, so the load left it out: `)), `a file that cannot be read gives a file line (${unreadable.join(' | ')})`);
+    eq(declineId(s.root, 'g'), undefined, '...and loads none of its records');
+  }
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
+section('the ledger pass loads no run of another engine and no run the import wrote, whose folders hold ledger files, a pass run with no state folder prints nothing, and a run the import wrote loads once it gains a launch the import did not write');
+{
+  const s = storeRoot({ project: [PASS_REPO] });
+  writeRun(s.config, 'wf_m', { record: passRecord(s, 'run-m') });
+  writeRun(s.config, 'wf_o', { record: passRecord(s, 'run-o', { workflowName: 'decide-cycle' }) });
+  raw(s.root, (db) => {
+    const runId = db.prepare("INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (1, 'run-i', 'run-i', ?) RETURNING run_id").get(T).run_id;
+    db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, 1, 'develop-cycle', 'imported', ?)").run(runId, T);
+  });
+  for (const key of ['run-o', 'run-i']) writeAt(s.root, `runs/${key}/gate/DISMISSED-x.md`, '# a heading\n');
+  const result = passFold(s);
+  eq(`${json(ledgerOf(result))}|${countOf(s.root, 'import_source')}`, '[]|0', `no folder loads (${linesOf(result).join(' | ')})`);
+  eq(rows(s.root, 'SELECT l.engine FROM launch l JOIN run r USING (run_id) WHERE r.key = ?', 'run-o')[0]?.engine, 'decide-cycle', '...while ingest wrote the run of another engine');
+  raw(s.root, (db) => {
+    db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) SELECT run_id, 2, 'develop-cycle', 'unreserved', ? FROM run WHERE key = 'run-i'").run(T);
+  });
+  const resumed = ledgerOf(passFold(s));
+  eq(json(resumed.map((line) => line.slice(s.root.length + 1))), json([`runs/run-i/gate/DISMISSED-x.md: line 1: ${UNFIT}`]),
+    'a run the import wrote that gains a launch the import did not write loads its folder');
+  eq(checkLines(s.root), '', '...and the store passes check');
+}
+
+section('the state folder: the parent of the newest launch\'s launch_dir, the stateDir of an unreserved launch\'s record, <root>/runs/<run key>, and that folder for a relative stateDir or args that are no JSON');
+{
+  const s = passRoot(`deep/${PASS_RUN}`);
+  writeRun(s.config, 'wf_s', { record: passRecord(s, 'run-s', { args: { stateDir: 'deep/run-s', launchDir: undefined } }) });
+  writeRun(s.config, 'wf_n', { record: passRecord(s, 'run-n') });
+  writeRun(s.config, 'wf_r', { record: passRecord(s, 'run-r') });
+  writeRun(s.config, 'wf_j', { record: passRecord(s, 'run-j') });
+  for (const rel of [`deep/${PASS_RUN}`, `runs/${PASS_RUN}`, 'deep/run-s', 'runs/run-s', 'runs/run-n', 'deep/run-r', 'runs/run-r', 'runs/run-j']) {
+    writeAt(s.root, `${rel}/gate/DISMISSED-x.md`, '# a heading\n');
+  }
+  admin.ingestStore(s.root, { configDir: s.config, now: NOW });
+  raw(s.root, (db) => {
+    db.prepare("UPDATE workflow_run SET args_json = ? WHERE wf_id = 'wf_r'").run(json({ stateDir: 'deep/run-r' }));
+    db.prepare("UPDATE workflow_run SET args_json = '{' WHERE wf_id = 'wf_j'").run();
+  });
+  const folderOf = { [PASS_RUN]: `deep/${PASS_RUN}`, 'run-s': 'deep/run-s', 'run-n': 'runs/run-n', 'run-r': 'runs/run-r', 'run-j': 'runs/run-j' };
+  const expected = rows(s.root, 'SELECT key FROM run ORDER BY run_id').map((row) => folderOf[row.key]);
+  // The load reads args_json too, so args that are no JSON give the folder line of the folder the pass chose.
+  const loaded = ledgerOf(passFold(s)).map((line) => /^(.*?)(\/gate\/|: )/.exec(line)?.[1].slice(s.root.length + 1));
+  eq(loaded.join(','), expected.join(','), 'each pass run loads one folder by the first rule that names one, in the order of run_id');
+  eq(checkLines(s.root), '', '...and the store passes check');
+}
+
+section('a load that fails gives its folder line and the pass loads the next run, a stand-in load that throws gives one pass line, the next command loads the folder, and fold prints the pass lines on stdout at exit 0');
+{
+  const s = storeRoot({ project: [PASS_REPO] });
+  writeRun(s.config, 'wf_a', { record: passRecord(s, 'run-a') });
+  writeRun(s.config, 'wf_b', { record: passRecord(s, 'run-b') });
+  const folderA = writeAt(s.root, 'runs/run-a', 'a file where the state folder belongs\n');
+  const fileB = writeAt(s.root, 'runs/run-b/gate/DISMISSED-x.md', '# a heading\n');
+  const failed = ledgerOf(passFold(s));
+  ok(failed.length === 2 && failed[0].startsWith(`${folderA}: the load wrote nothing for the folder, and the next load tries again: `) && failed[1] === `${fileB}: line 1: ${UNFIT}`,
+    `a folder whose load fails gives its folder line, and the next run loads (${failed.join(' | ')})`);
+  rmSync(folderA);
+  const fileA = writeAt(s.root, 'runs/run-a/gate/DISMISSED-x.md', '# a heading\n');
+  eq(json(ledgerOf(passFold(s))), json([`${fileA}: line 1: ${UNFIT}`]), 'the next command loads the folder whose load failed, and skips the unchanged file of the other run');
+
+  writeAt(s.root, 'runs/run-b/gate/DISMISSED-x.md', '# a heading\n# another heading\n');
+  const standIn = (db, args) => {
+    if (args.folder.endsWith('/run-a')) throw new Error('a stand-in failure');
+    return importer.loadLedgerFolder(db, args);
+  };
+  const thrown = passFold(s, { loadFolder: standIn });
+  eq(json(ledgerOf(thrown)), json([`${s.root}/runs/run-a: the load wrote nothing for the folder, and the next load tries again: a stand-in failure`, `${fileB}: line 1: ${UNFIT}`, `${fileB}: line 2: ${UNFIT}`]),
+    `a load that throws another error gives one folder line, and the pass goes on (${linesOf(thrown).join(' | ')})`);
+
+  rmSync(`${s.root}/runs/run-a`, { recursive: true });
+  writeAt(s.root, 'runs/run-a', 'a file again\n');
+  writeAt(s.root, 'runs/run-b/gate/DISMISSED-x.md', '# a heading\n');
+  const run = cli(['fold', '--root', s.root, '--config-dir', s.config]);
+  const stdout = run.stdout.split('\n').filter(Boolean);
+  ok(run.code === 0 && stdout.length === 2 && stdout[0].startsWith(`${LEAD}${folderA}: the load wrote nothing for the folder`) && stdout[1] === `${LEAD}${fileB}: line 1: ${UNFIT}` && run.stderr === '',
+    `fold prints each pass line on stdout and exits 0 (${run.code}: ${run.stdout}${run.stderr})`);
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
+section('a busy store at a load stops the pass and throws its error with the lines before it and those of the write-back, and fold exits 3');
+{
+  const s = storeRoot({ project: [PASS_REPO] });
+  const alpha = storePlan(s, 'alpha', ['a1'], { project: PASS_REPO });
+  writeRun(s.config, 'wf_a', { record: passRecord(s, 'run-a', { edits: [statusEdit(alpha, 'a1'), statusEdit(alpha, 'zz')] }) });
+  writeRun(s.config, 'wf_b', { record: passRecord(s, 'run-b') });
+  const fileA = writeAt(s.root, 'runs/run-a/gate/DISMISSED-x.md', '# a heading\n');
+  writeAt(s.root, 'runs/run-b/gate/DISMISSED-x.md', '# a heading\n');
+  appendFileSync(alpha, 'An owner line.\n');
+  const busyAtB = (db, args) => {
+    if (args.folder.endsWith('/run-b')) throw new storeDb.StoreError(storeDb.STORE_ERRORS.busy, 'The state store was busy, from a stand-in.');
+    return importer.loadLedgerFolder(db, args);
+  };
+  const busy = passFold(s, { loadFolder: busyAtB });
+  eq(`${busy?.code}|${busy?.message}`, 'STORE_BUSY|The state store was busy, from a stand-in.', 'a busy store at a load throws its own error');
+  eq(json(busy?.lines), json([`wf_a sets block zz of ${alpha}, which the plan holds no block of, so the edit is not applied`, `${LEAD}${fileA}: line 1: ${UNFIT}`,
+    `the plan file ${alpha} keeps its old status lines, since its text is not the text the store last read or wrote`]),
+  '...with the fold\'s line, the pass line of the load before it, then the write-back line of the plan the fold changed');
+  eq(`${foldedAt(s.root, 'wf_a')}|${statusesOf(s.root, alpha).a1}`, `${passClock}|done`, '...after the fold committed');
+  eq(checkLines(s.root), '', '...and the pass stopped by a busy load leaves a store that passes check');
+
+  const t = storeRoot({ project: [PASS_REPO] });
+  writeRun(t.config, 'wf_a', { record: passRecord(t, 'run-a') });
+  writeAt(t.root, 'runs/run-a/gate/DISMISSED-x.md', '# a heading\n');
+  passFold(t);
+  // A host config folder with no run keeps ingest from writing, and no run is left to fold, so the held write lock first stops the load.
+  const lock = new DatabaseSync(join(t.root, 'aipg-store.db'));
+  lock.exec('BEGIN IMMEDIATE');
+  let stopped = null;
+  try { stopped = cli(['fold', '--root', t.root, '--config-dir', tempFolder()]); } finally { lock.exec('ROLLBACK'); lock.close(); }
+  ok(stopped.code === 3 && stopped.stderr.startsWith('store-admin: The state store was busy'), `fold exits 3 for a busy store at a load (${stopped.code}: ${stopped.stderr.trim()})`);
+  eq(checkLines(t.root), '', 'the store passes check');
+}
+
+section('paths: a root named through a link and a stateDir in another letter case load the rows of the real path, and the next command skips each unchanged file');
+{
+  const s = storeRoot({ project: [PASS_REPO] });
+  writeRun(s.config, 'wf_a', { record: passRecord(s, 'run-a') });
+  const fileA = writeAt(s.root, 'runs/run-a/gate/DISMISSED-x.md', `${declined('a')}\n`);
+  const link = join(tempFolder(), 'link');
+  let linked = true;
+  try { symlinkSync(s.root, link, 'junction'); } catch { linked = false; }
+  if (linked) {
+    const viaLink = cli(['fold', '--root', link, '--config-dir', s.config]);
+    eq(`${viaLink.code}|${viaLink.stdout}|${declines(s.root)}`, '0||a:-', `fold --root through a link loads the folder (${viaLink.stderr.trim()})`);
+    eq(rows(s.root, 'SELECT path FROM import_source').map((row) => row.path).join(), fileA, '...and records the real path');
+    const before = allRows(s.root);
+    eq(cli(['fold', '--root', s.root, '--config-dir', s.config]).stdout, '', 'a fold by the real path prints nothing');
+    ok(allRows(s.root) === before, '...and skips the unchanged file');
+  } else {
+    ok(true, 'skipped: this platform makes no link to a folder');
+  }
+  if (FOLDS) {
+    writeRun(s.config, 'wf_c', { record: passRecord(s, 'run-c', { args: { stateDir: `${s.root.toUpperCase()}/runs/run-c`, launchDir: undefined } }) });
+    const fileC = writeAt(s.root, 'runs/run-c/gate/DISMISSED-x.md', `${declined('c')}\n`);
+    eq(`${json(ledgerOf(passFold(s)))}|${declines(s.root)}`, '[]|a:-,c:-', 'a stateDir in another letter case loads its folder');
+    eq(rows(s.root, 'SELECT path FROM import_source ORDER BY import_source_id').map((row) => row.path).join(), `${fileA},${fileC}`, '...and records the real path');
+    const before = allRows(s.root);
+    eq(json(ledgerOf(passFold(s))), '[]', 'the next fold prints no pass line');
+    ok(allRows(s.root) === before, '...and skips the unchanged file');
+  } else {
+    ok(true, 'skipped: this platform does not fold case');
+  }
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
+section('store-admin ingest, check, backup, dump, migrate, restore, load and fold --clear run no ledger pass, and the next fold loads the folder');
+{
+  const s = storeRoot({ project: [PASS_REPO] });
+  writeRun(s.config, 'wf_a', { record: passRecord(s, 'run-a') });
+  const fileA = writeAt(s.root, 'runs/run-a/gate/DISMISSED-x.md', '# a heading\n');
+  const dump = join(tempFolder(), 'dump');
+  const loadRoot = slashed(realpathSync.native(tempFolder()));
+  // restore moves the live store to the trash, so it goes to an XDG trash under os.tmpdir().
+  const trash = { AIPG_TRASH_BACKEND: 'xdg', XDG_DATA_HOME: tempFolder() };
+  const runs = [cli(['ingest', '--root', s.root, '--config-dir', s.config]), cli(['check', '--root', s.root]), cli(['backup', '--root', s.root])];
+  runs.push(cli(['dump', dump, '--root', s.root]), cli(['migrate', '--root', s.root]), cli(['restore', runs[2].stdout.trim(), '--root', s.root], trash));
+  runs.push(cli(['load', dump, '--root', loadRoot]), cli(['fold', '--root', s.root, '--clear', 'wf_a', `${s.root}/plans/none.md`]));
+  eq(runs.map((run) => run.code).join(), '0,0,0,0,0,0,0,1', `each verb runs, and fold --clear of no hold is refused (${runs.map((run) => run.stderr.trim()).join(' | ')})`);
+  ok(runs.every((run) => !run.stdout.split('\n').some((line) => line.startsWith(LEAD))), '...with no pass line');
+  eq(`${countOf(s.root, 'import_source')}|${countOf(loadRoot, 'import_source')}`, '0|0', '...and no load');
+  const next = cli(['fold', '--root', s.root, '--config-dir', s.config]);
+  eq(next.stdout, `${LEAD}${fileA}: line 1: ${UNFIT}\n`, 'the next fold loads the folder');
+  // The dump carries the store_meta key plans_on_store, and load writes no marker, which check reports as a mode line.
+  mode.writeMarker(loadRoot);
+  eq(checkLines(s.root), '', 'the store passes check');
+  eq(checkLines(loadRoot), '', '...and the store that load builds passes check');
+}
+
+section('store-admin import and adopt run no ledger pass, and the first fold after adopt loads the folder of a run that adopt\'s ingest wrote and not that of a run the import wrote');
+{
+  const s = storeRoot({ project: [PASS_REPO], marker: false });
+  writeRun(s.config, 'wf_i', { record: passRecord(s, 'run-i') });
+  writeAt(s.root, 'runs/run-i/gate/DISMISSED-x.md', `${declined('i')}\n# a heading\n`);
+  const imported = cli(['import', '--root', s.root, '--config-dir', s.config]);
+  const importSources = countOf(s.root, 'import_source');
+  writeRun(s.config, 'wf_a', { record: passRecord(s, 'run-a') });
+  const fileA = writeAt(s.root, 'runs/run-a/gate/DISMISSED-x.md', '# a heading\n');
+  const adopted = cli(['adopt', '--root', s.root, '--config-dir', s.config]);
+  eq(`${imported.code}|${adopted.code}`, '0|0', `import and adopt exit 0 (${imported.stderr.trim()} | ${adopted.stderr.trim()})`);
+  ok([imported, adopted].every((run) => !run.stdout.split('\n').some((line) => line.startsWith(LEAD))), '...with no pass line');
+  eq(rows(s.root, 'SELECT r.key, l.reserve_case FROM launch l JOIN run r USING (run_id) ORDER BY r.key').map((row) => `${row.key}:${row.reserve_case}`).join(),
+    'run-a:unreserved,run-i:imported', '...and adopt\'s ingest writes the run the import did not see as unreserved');
+  eq(rows(s.root, 'SELECT count(*) AS n FROM import_source WHERE path = ?', fileA)[0].n, 0, '...and adopt loads no file of it');
+  const next = cli(['fold', '--root', s.root, '--config-dir', s.config]);
+  eq(`${next.stdout}|${countOf(s.root, 'import_source') - importSources}`, `${LEAD}${fileA}: line 1: ${UNFIT}\n|1`, 'the first fold after adopt loads the folder of that run alone');
+  eq(checkLines(s.root), '', 'the store passes check');
+}
+
+section('store-admin --help names fold and the ledger pass, and tools/CLAUDE.md has a row for store-fold.mjs');
 {
   const help = cli(['--help']);
   ok(help.stdout.includes('fold --root <root> [--config-dir <dir>] [--map <file>]') && help.stdout.includes('fold --root <root> --clear <wf id> <plan path>'), 'the usage names both forms of fold');
+  ok(help.stdout.replace(/\s+/g, ' ').includes('then run the ledger pass, which loads the changed ledger files of each develop and refine run with a launch the import did not write'),
+    '...and the ledger pass of fold with its lines');
   ok(/^\| `store-fold\.mjs` \|/m.test(readFileSync(join(REPO_ROOT, 'tools/CLAUDE.md'), 'utf8')), 'tools/CLAUDE.md has a row for store-fold.mjs');
   eq(json(fold.SKIP_REASONS), json({ fileFold: 'file-fold', laterEvent: 'later-event' }), 'SKIP_REASONS is exported');
 }

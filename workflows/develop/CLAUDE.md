@@ -1551,6 +1551,12 @@ mode:
 
 - `args` ingests the root's runs and folds them into the store, as `store-admin.mjs fold` does, before it
   loads the plans it names. `--expect <id>` passes once the store holds that run folded.
+- The ledger files of the run's state folder stay the files you and the agents read and edit, as in a root
+  with no marker. Each `args` loads the changed files of each develop and refine run with a launch the import
+  did not write, and the store follows them. A declined finding, amendment or decision that leaves its file,
+  or that you edit in place, retires its row, and a record that comes back returns it. A question stays in
+  the store when it leaves its file. `args` prints one line for each such change and for each problem it
+  finds, such as a line of no form, and goes on, apart from a busy store, which stops it as before.
 - A status line that you change in the file of a store plan is refused when `args` or `load` reads
   the file, and nothing of the plan loads. The refusal names each such block with its store status. Set
   the line back to the store status, or set the store status with `plan-edit.mjs set`.

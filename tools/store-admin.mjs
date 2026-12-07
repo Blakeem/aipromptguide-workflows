@@ -125,16 +125,19 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   fold --root <root> [--config-dir <dir>] [--map <file>]
                                         on a root whose marker matches this tool's schema, run ingest, then apply
                                         the status edits of each ended run the store has not folded to the plans
-                                        in the store, in the order the runs ended, and write the statuses of each
-                                        store plan into its file when the file holds the text the store last read
-                                        or wrote. The fold applies no edit of a record that ingest prints with a
-                                        fault of the record file itself. Print the lines of ingest that start with
-                                        a runtime id, then one line per edit that the fold leaves out or that
-                                        replaces a status set by hand, per hold or held earlier run, and per run
-                                        whose record it cannot read, each starting with the runtime id of its
-                                        run, then one line per plan whose statuses the fold changed and whose file
-                                        keeps its old status lines, and one line when a busy store stops the
-                                        write-back
+                                        in the store, in the order the runs ended, then run the ledger pass, which
+                                        loads the changed ledger files of each develop and refine run with a launch
+                                        the import did not write, and write the statuses of each store plan into its
+                                        file when the file holds the text the store last read or wrote. The fold
+                                        applies no edit of a record that ingest prints with a fault of the record
+                                        file itself. Print the lines of ingest that start with a runtime id, then
+                                        one line per edit that the fold leaves out or that replaces a status set by
+                                        hand, per hold or held earlier run, and per run whose record it cannot
+                                        read, each starting with the runtime id of its run, then the ledger pass's
+                                        lines, each "ledger " and a line of a load, one per problem a load finds
+                                        and per row that a change of its file retires, keeps or returns, then one
+                                        line per plan whose statuses the fold changed and whose file keeps its old
+                                        status lines, and one line when a busy store stops the write-back
   fold --root <root> --clear <wf id> <plan path>
                                         clear the open hold of the run <wf id> on that plan path, which a fold
                                         sets on a plan that a status line of the run names and that it cannot

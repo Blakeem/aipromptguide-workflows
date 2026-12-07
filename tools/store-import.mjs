@@ -1,6 +1,6 @@
 // tools/store-import.mjs: the import of a state root that the file-based tools wrote into a store that holds no plan,
 // no run and no import_source row. store-admin.mjs runs it as its verb import, which an operator runs and no agent does.
-// It also holds the ledger load, which no command runs yet.
+// It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs.
 //
 //   import { importStore, importReport, loadLedgerFolder } from './store-import.mjs'
 //
@@ -238,7 +238,7 @@ const RUN_FOLDER_WRITTEN = Object.freeze({
   unitBlock: 'unit_block from a round file', source: 'import_source from the run folder phase', seq: 'document with seq above 0',
   planKept: 'launch_plan read from the kept copy', planNewest: 'launch_plan read from the newest revision', input: 'launch_input',
 });
-const IMPORTED_CASE = 'imported';
+export const IMPORTED_CASE = 'imported';
 const REVIEW_ROLE = 'review';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -2507,6 +2507,9 @@ function writeLedgerLoad(db, runId, read, now) {
   return ctx.lines;
 }
 
+/** The folder line of a load of `folder` that `err` stopped before it wrote anything. */
+export const loadFailureLine = (folder, err) => `${folderShown(folder)}: the load wrote nothing for the folder, and the next load tries again: ${err.message}`;
+
 /**
  * Loads the ledger files of the state folder `folder` of the run `runId` into the store `db`, so a row of the four
  * ledger tables is in force when and only when its record stands in its file with no retired mark. A missing folder
@@ -2525,7 +2528,7 @@ export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema =
     return { lines: [...read.lines, ...lines] };
   } catch (err) {
     if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw err;
-    return { lines: [`${folderShown(folder)}: the load wrote nothing for the folder, and the next load tries again: ${err.message}`] };
+    return { lines: [loadFailureLine(folder, err)] };
   }
 }
 

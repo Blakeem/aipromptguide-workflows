@@ -106,12 +106,15 @@ const USAGE = `usage:
       All-or-nothing: one bad edit in any file writes no file at all.
       Under a state root in store mode it first ingests and folds the root's runs into the store
       as store-admin.mjs fold does, and a later refusal keeps that fold and its write-back, so
-      All-or-nothing holds for the steps after it. --expect then needs that run folded in the
-      store. It loads each store plan's file as a draft revision, and a plan file the store does
-      not hold yet into the project of --repo, else of --pack, and prints a store plan's rows from
-      its newest revision, each with its rev. --fold-only loads nothing. The holds of --backlog
-      read the statuses and block text of a store plan from its newest revision, and a store
-      plan they read that a fold holds is refused after the loads, which the refusal keeps.
+      All-or-nothing holds for the steps after it. That fold step also loads the ledger files of
+      each develop and refine run with a launch the import did not write, with its lines on
+      stderr.
+      --expect then needs that run folded in the store. It loads each store plan's file as a
+      draft revision, and a plan file the store does not hold yet into the project of --repo,
+      else of --pack, and prints a store plan's rows from its newest revision, each with its rev.
+      --fold-only loads no plan. The holds of --backlog read the statuses and block text of a
+      store plan from its newest revision, and a store plan they read that a fold holds is
+      refused after the loads, which the refusal keeps.
       --reserve there refuses a block id that two rows of the args hold, and a launch of no
       project or of two: the project is that of --repo, else of the named store plans, else of
       --pack, and the store's run of the stateDir's name must belong to it. After the file
@@ -1472,7 +1475,7 @@ function runStoreSet(request, ctx) {
   });
 }
 
-/** The store steps of `args`: ingest and the fold of the root, then the write-back of each store plan, each line to `note`. */
+/** The store steps of `args`: ingest, the fold of the root and its ledger pass, then the write-back of each store plan, each line to `note`. */
 function foldArgsRoot(ctx, note) {
   let lines = [];
 
