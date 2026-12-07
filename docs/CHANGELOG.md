@@ -2,6 +2,20 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-07
+
+- **A state root in store mode loads the ledger files of its runs, on the `dev` branch.** The declined
+  findings, amendments, decisions and questions of a run stay the files its agents read and edit. Each
+  of the commands `store-admin.mjs fold`, `plan-edit.mjs args` and `plan-edit.mjs refine` loads them.
+  The store then holds in force each record that stands in its file with no retired mark. A question stays
+  in the store when it leaves its file. A load prints one line that starts with `ledger ` for each problem
+  and stops no command.
+- **A loaded ledger row links to the run's records, on the `dev` branch.** A declined finding takes its
+  unit. An amendment or a question takes its round and the agent call that wrote it, once ingest has
+  written them.
+- **The store records more of each launch, on the `dev` branch.** Ingest fills the target repo of a launch
+  and the model and effort of each unit. `--reserve` records the commit the target repo was at.
+
 ### 2026-12-06
 
 - **The plan tools serve a state root in store mode, on the `dev` branch.** No command switches a root yet, so
