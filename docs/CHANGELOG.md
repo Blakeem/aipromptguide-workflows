@@ -25,6 +25,20 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **Each develop halt text and guide step names the command that sets a block status, on the `dev`
   branch.** The command is `plan-edit.mjs set <planPath> <block id> status=<value>`, which works in both
   modes. The develop guide's new section 11 says what a root in store mode changes.
+- **`plan-edit.mjs refine` is the one pre-launch command of refine, on the `dev` branch.** The command is
+  `plan-edit.mjs refine <planPath> --reserve <stateDir> --repo <target.repo>`. It checks the plan, reserves
+  the launch folder and prints the launch args. A replay runs it without `--reserve`. The verb
+  `launch.mjs tools` is removed.
+- **The refine editor saves the plan through the new tool `plan-save.mjs`, on the `dev` branch.** The tool
+  checks a plan file as `plan-block.mjs --list` does. It stores the edits of a store plan as a revision.
+  The plugin ships the fifth launcher `aipg-plan-save`, so a skill asks for access once more after the
+  update.
+- **The refine critic reads the plan through `plan-block.mjs --all`, on the `dev` branch.** For a store
+  plan it reads the revision the launch reserved, then the newest one a save wrote.
+- **`store-admin.mjs adopt` switches a state root to store mode, on the `dev` branch.** It backs the store
+  up, makes a store plan of each plan file under `<root>/plans/` that the store holds, and writes the
+  marker file last. Nothing switches a root back. Run it while no run of the root is in flight. The root
+  `CLAUDE.md` has a new section on the two modes of a state root.
 
 ### 2026-12-05
 
