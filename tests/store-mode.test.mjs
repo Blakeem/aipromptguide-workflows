@@ -374,7 +374,7 @@ section('check prints one line when the marker and the store_meta key plans_on_s
   const root = tempFolder();
   const storePath = admin.initStore(root);
   const markerLine = 'mode: the root holds the marker and the store holds no store_meta key plans_on_store';
-  const keyLine = 'mode: the store holds the store_meta key plans_on_store and the root holds no marker';
+  const keyLine = 'mode: the store holds the store_meta key plans_on_store and the root holds no marker, so run store-admin.mjs adopt, which writes the marker';
   eq(checkLines(root).join(' | '), '', 'a root with neither passes check');
   mode.writeMarker(root);
   eq(checkLines(root).join(' | '), markerLine, 'a marker with no key is one mode line');

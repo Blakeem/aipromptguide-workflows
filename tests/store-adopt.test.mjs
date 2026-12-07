@@ -25,7 +25,7 @@ for (const [rel, module] of [['store-admin', admin], ['store-import', importer],
 const NOW = T + 900_000;
 // The synced: time of the plan the fold case reads, between the ends of its two runs.
 const SYNCED = T + 100_000;
-const KEY_LINE = 'mode: the store holds the store_meta key plans_on_store and the root holds no marker';
+const KEY_LINE = 'mode: the store holds the store_meta key plans_on_store and the root holds no marker, so run store-admin.mjs adopt, which writes the marker';
 const slashed = (text) => text.replace(/\\/g, '/');
 
 const thrown = (fn) => {

@@ -37,7 +37,7 @@ import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs, store-fold.mjs and store-plan.mjs import this module back, so no top-level line here reads their
 // bindings apart from the entry call, which runs only after all have loaded.
 import { clearHolds, foldRoot } from './store-fold.mjs';
-import { FILE_PLAN_SOURCE, importStore, importReport, latestLoadAt, planFiles, REPORT_RULES } from './store-import.mjs';
+import { FILE_PLAN_SOURCE, importStore, importReport, planFiles, REPORT_RULES } from './store-import.mjs';
 import {
   FILE_PLACE_CODES, PLACES, STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, canonicalPathOf, firstLoadIn, placeOf,
 } from './store-plan.mjs';
@@ -68,7 +68,8 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   restore <backup file> --root <root>   move the store to the trash and put the backup in its place. Stop every
                                         run and tool that has the store open first
   dump <folder> --root <root>           write every table as JSON Lines and ${MANIFEST_FILE} into an empty folder
-  load <folder> --root <root>           build a new store from a dump
+  load <folder> --root <root>           build a new store from a dump. It writes no marker, so run adopt after
+                                        a load of a dump of a root in store mode
   migrate --root <root> [--dead <launch id>]...
                                         when the store lacks a migration, back it up into <root>/${BACKUP_FOLDER}/
                                         and apply each one it lacks. A rebuild refuses while a reserved launch has no
@@ -126,7 +127,7 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         on a root whose marker matches this tool's schema, run ingest, then apply
                                         the status edits of each ended run the store has not folded to the plans
                                         in the store, in the order the runs ended, then run the ledger pass, which
-                                        loads the changed ledger files of each develop and refine run with a launch
+                                        loads the ledger files of each develop and refine run with a launch
                                         the import did not write, and write the statuses of each store plan into its
                                         file when the file holds the text the store last read or wrote. The fold
                                         applies no edit of a record that ingest prints with a fault of the record
@@ -269,7 +270,7 @@ const pairLine = (rule, n) => `pair: ${rule.label}: ${rowsText(n, 'breaks', 'bre
 const linkLine = (rule, n) => `link: ${rule.link}: ${rowsText(n, 'ties', 'tie')} two ${rule.scope}`;
 
 // The one check line of an adopt that stopped after its transaction and before the marker, which adopt takes.
-const KEY_WITHOUT_MARKER_LINE = `mode: the store holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker`;
+const KEY_WITHOUT_MARKER_LINE = `mode: the store holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker, so run store-admin.mjs adopt, which writes the marker`;
 
 /** One line when the root's marker and the store's plans_on_store key disagree on whether the plans live in the store. */
 function modeProblems(db, root) {
@@ -1248,13 +1249,9 @@ const earliest = (a, b) => (a === null ? b : b === null ? a : Math.min(a, b));
  * does not cover those files. A row whose ingest_version is not INGEST_VERSION is updated too, since that version
  * derived other values from the same files. A changed record hash clears folded_at, so the fold reads the new record.
  * A job with no project is `no project` only when the store holds neither its workflow run nor its run.
- * A written row's ingested_at is `now`, raised to one past the latest last load of a ledger file when that is not
- * earlier, since the ledger load parses a file for its links when ingest wrote its run after its last load and an
- * ingest takes its `now` before it commits.
  */
 function writeRun(db, existing, { wfId, fault, job }, now) {
   const doneState = fault === null ? INGEST_STATES.unchanged : INGEST_STATES.faultRecorded;
-  let loadAt = null;
 
   if (job === null) {
     if (!existing) return INGEST_STATES.fault;
@@ -1269,14 +1266,13 @@ function writeRun(db, existing, { wfId, fault, job }, now) {
   const place = existing ? heldPlace(db, existing.launch_id) : newPlace(db, job, now);
   if (place === null) return INGEST_STATES.noProject;
   const docPlace = { ...place, wfId, now };
-  loadAt = latestLoadAt(db);
   const row = {
     ...job.workflowRun,
     // A resume moves the record's start time, so the earliest time any ingest saw stays.
     started_at: earliest(existing?.started_at ?? null, job.workflowRun.started_at),
     raw_record_document_id: writeDocument(db, docPlace, RECORD_KIND, 'json', job.recordText, existing?.raw_record_document_id ?? null),
     journal_document_id: writeDocument(db, docPlace, JOURNAL_KIND, 'jsonl', job.journalText, existing?.journal_document_id ?? null),
-    ingested_at: loadAt === null ? now : Math.max(now, loadAt + 1), ingest_version: INGEST_VERSION, ingest_fault: fault,
+    ingested_at: now, ingest_version: INGEST_VERSION, ingest_fault: fault,
     ...(existing && existing.record_sha256 !== job.workflowRun.record_sha256 ? { folded_at: null } : {}),
   };
   let workflowRunId = existing?.workflow_run_id ?? null;

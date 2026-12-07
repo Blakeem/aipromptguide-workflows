@@ -1371,16 +1371,14 @@ const countWritten = (ctx, label) => {
 };
 
 /**
- * The import_source row of a source, added when the store lacks its path and hash. A ledger load writes its own
- * importer version and its loadedAt time on a held row too, since UNIQUE(path, sha256) refuses a second row of a text
- * that returned or that the import read, and that row must be the file's last load.
+ * The import_source row of a source, added when the store lacks its path and hash. A ledger load passes only a text
+ * that differs from the file's last load, and writes its loadedAt time on a held row too, since UNIQUE(path, sha256)
+ * refuses a second row of a text that returned, and that row must be the file's last load.
  */
 function sourceIdOf(ctx, source) {
   const held = ctx.db.prepare('SELECT import_source_id FROM import_source WHERE path = ? AND sha256 = ?').get(source.path, source.sha256);
   const importedAt = ctx.load ? loadedAt(ctx, source.path) : ctx.now;
-  if (held && ctx.load) {
-    ctx.db.prepare('UPDATE import_source SET imported_at = ?, importer_version = ? WHERE import_source_id = ?').run(importedAt, LOADER_VERSION, held.import_source_id);
-  }
+  if (held && ctx.load) ctx.db.prepare('UPDATE import_source SET imported_at = ? WHERE import_source_id = ?').run(importedAt, held.import_source_id);
   if (held) return held.import_source_id;
   countWritten(ctx, RUN_FOLDER_WRITTEN.source);
   return ctx.db.prepare(`INSERT INTO import_source(path, sha256, body_id, imported_at, importer_version)
@@ -2212,10 +2210,8 @@ function writeLedgers(db, work, report, now) {
 
 // ---- ledger load
 
-// The importer_version of each import_source row a load writes, so a reader tells it from a row of the import.
+// The importer_version of each import_source row a load adds, so a reader tells it from a row of the import.
 const LOADER_VERSION = 'ledger-load-1';
-/** The latest imported_at of a last load that a load wrote, or null, which ingest stamps a written run past. */
-export const latestLoadAt = (db) => db.prepare('SELECT max(imported_at) AS at FROM import_source WHERE importer_version = ?').get(LOADER_VERSION).at;
 const LOAD_ACTOR = 'tool';
 const GATE_FOLDER = 'gate';
 const RETIRED_FIELD = 'retired_at_launch_id';
@@ -2308,9 +2304,10 @@ function loadStatements(db) {
     tables,
     unitsByLaunch: db.prepare('SELECT u.unit_id, u.key, l.n FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE l.run_id = ? ORDER BY l.n DESC, u.key'),
     callOfRound: db.prepare("SELECT agent_call_id FROM agent_call WHERE round_id = ? AND role = ? AND part = ''"),
-    lastLoad: db.prepare(`SELECT s.sha256, s.imported_at, s.importer_version, b.text FROM import_source s JOIN document_body b ON b.body_id = s.body_id
+    lastLoad: db.prepare(`SELECT s.import_source_id, s.sha256, b.text FROM import_source s JOIN document_body b ON b.body_id = s.body_id
       WHERE s.path = ? ORDER BY s.imported_at DESC, s.import_source_id DESC LIMIT 1`),
     latestAt: db.prepare('SELECT max(imported_at) AS at FROM import_source WHERE path = ?'),
+    changes: db.prepare('SELECT total_changes() AS n'),
     answer: db.prepare('UPDATE question SET state = ?, answer_body_id = ?, answered_by = ?, answered_at = ? WHERE question_id = ?'),
   };
 }
@@ -2336,32 +2333,27 @@ function rowsOfFile(ctx, table, rel) {
 }
 
 /**
- * The imported_at of a source row the load writes: its now, raised to one past the path's latest row and to one past
- * the newest launch of the run when either is not earlier, and to the latest ingested_at of the run when that is later,
- * so the last load follows the order of commits whatever the callers' clocks give, is later than each launch it saw and
- * is no earlier than each ingest it saw, which isLinkDue needs.
+ * The imported_at of a source row the load writes: its now, raised to one past the path's latest row when that is not
+ * earlier, so the last load follows the order of commits whatever the callers' clocks give.
  */
 function loadedAt(ctx, sourcePath) {
   const latest = ctx.load.latestAt.get(sourcePath).at;
-  return Math.max(ctx.now, latest === null ? ctx.now : latest + 1, ctx.launchedAt === null ? ctx.now : ctx.launchedAt + 1,
-    ctx.ingestedAt ?? ctx.now);
+  return latest === null ? ctx.now : Math.max(ctx.now, latest + 1);
 }
 
-/**
- * Whether a file holds the text of a last load that a load wrote and the run gained no launch dated at or after it,
- * since a gained launch can change the retirement of a marked record or of a row whose record left. The import keeps
- * in force a row whose mark names a launch the run lacks, so a file whose last load is the import's is parsed.
- */
-function isUnchanged(ctx, lastLoad, source) {
-  return lastLoad?.importer_version === LOADER_VERSION && lastLoad.sha256 === source.sha256
-    && (ctx.launchedAt === null || ctx.launchedAt < lastLoad.imported_at);
-}
+/** The import_source id of a file's text: the row of its last load when the text equals it, else the row sourceIdOf writes. */
+const loadSourceId = (ctx, lastLoad, source) => (lastLoad?.sha256 === source.sha256 ? lastLoad.import_source_id : sourceIdOf(ctx, source));
 
 /**
- * Whether ingest wrote or updated a workflow run of the run after the last load of an unchanged file, so the file is
- * parsed for the links of the agent calls that ingest may have written since.
+ * Runs `loadFile`, the writes of one file, and drops the lines it gave when `sameText`, the file's text equals that of
+ * its last load, and it changed no row, so a file whose text and rows agree writes nothing and gives no line.
  */
-const isLinkDue = (ctx, lastLoad) => ctx.ingestedAt !== null && ctx.ingestedAt > lastLoad.imported_at;
+function settleFile(ctx, sameText, loadFile) {
+  const lineCount = ctx.lines.length;
+  const changes = ctx.load.changes.get().n;
+  loadFile();
+  if (sameText && ctx.load.changes.get().n === changes) ctx.lines.length = lineCount;
+}
 
 /** The content key of a marked record's unmarked text. */
 const unmarkedKeyOf = (file, row) => contentKeyOf(file.table, file.name, row.text.replace(MARK_AT_RE, '$1'));
@@ -2515,47 +2507,39 @@ function linkRecords(ctx, file, records) {
 }
 
 /**
- * Loads one ledger file unless it is unchanged since its last load: its unfit lines, its marked records, then its
- * unmarked records, then the rows of the file that no record's key names, then the links of its records. A record whose
- * key an earlier record of the file gave writes nothing. An unchanged file that is link-due is parsed for its links
- * alone, so it writes no column but those of linkRecords, no event and no line, and its last load takes a new
- * imported_at.
+ * Loads one ledger file, as settleFile runs it: its unfit lines, its marked records, then its unmarked records, then
+ * the rows of the file that no record's key names, then the links of its records. A record whose key an earlier record
+ * of the file gave writes nothing.
  */
 function loadLedgerFile(ctx, { rel, source }) {
   const lastLoad = ctx.load.lastLoad.get(source.path);
-  const unchanged = isUnchanged(ctx, lastLoad, source);
-  if (unchanged && !isLinkDue(ctx, lastLoad)) return;
   const parsed = parseLedgerFile(rel, source);
   const file = { ...parsed, path: source.path };
   const records = parsed.rows.map((row) => ({ row, key: contentKeyOf(parsed.table, parsed.name, row.text) }));
-  if (unchanged) {
-    linkRecords(ctx, file, records);
-    sourceIdOf(ctx, source);
-    return;
-  }
   const before = lastLoadKeys(rel, lastLoad);
-  const insert = { sourceId: sourceIdOf(ctx, source), blockOf: ledgerBlockOf(ctx, ctx.run, parsed, ctx.planPaths) };
   const named = new Set(records.map((record) => record.key));
   const done = new Set();
 
-  for (const line of parsed.unfit) recordLine(ctx, file, line.n, line.reason);
-  for (const record of [...records.filter((held) => held.row.retired !== null), ...records.filter((held) => held.row.retired === null)]) {
-    if (done.has(record.key)) continue;
-    done.add(record.key);
-    if (record.row.retired === null) loadUnmarked(ctx, file, record, insert);
-    else loadMarked(ctx, file, record, insert);
-  }
-  for (const row of rowsOfFile(ctx, parsed.table, rel)) {
-    if (!named.has(row.key)) withdrawRow(ctx, file, row, before);
-  }
-  linkRecords(ctx, file, records);
+  settleFile(ctx, lastLoad?.sha256 === source.sha256, () => {
+    const insert = { sourceId: loadSourceId(ctx, lastLoad, source), blockOf: ledgerBlockOf(ctx, ctx.run, parsed, ctx.planPaths) };
+    for (const line of parsed.unfit) recordLine(ctx, file, line.n, line.reason);
+    for (const record of [...records.filter((held) => held.row.retired !== null), ...records.filter((held) => held.row.retired === null)]) {
+      if (done.has(record.key)) continue;
+      done.add(record.key);
+      if (record.row.retired === null) loadUnmarked(ctx, file, record, insert);
+      else loadMarked(ctx, file, record, insert);
+    }
+    for (const row of rowsOfFile(ctx, parsed.table, rel)) {
+      if (!named.has(row.key)) withdrawRow(ctx, file, row, before);
+    }
+    linkRecords(ctx, file, records);
+  });
 }
 
 /**
  * Withdraws the rows in force of each dismissal, amendment and decision file that the folder no longer holds as an
- * entry, and records the empty text as that file's last load, so a restored file is parsed again. A run with no launch
- * keeps those rows in force, so its gone file whose last load is already the empty text is skipped as an unchanged file
- * is, and a run that gains a launch withdraws them on its next load.
+ * entry, as settleFile runs it, and records the empty text as that file's last load, so a restored file is parsed
+ * again. A run with no launch keeps those rows in force, and a run that gains a launch withdraws them on its next load.
  */
 function withdrawGoneFiles(ctx, read) {
   const empty = { text: '', sha256: sha256('') };
@@ -2569,12 +2553,13 @@ function withdrawGoneFiles(ctx, read) {
   for (const [rel, table] of [...gone].sort(([a], [b]) => compareText(a, b))) {
     const file = { table, path: `${read.base}/${rel}` };
     const lastLoad = ctx.load.lastLoad.get(file.path);
-    if (ctx.newest === null && lastLoad?.sha256 === empty.sha256) continue;
     const before = lastLoadKeys(rel, lastLoad);
     const inForce = rowsOfFile(ctx, table, rel).filter((row) => row.retired === null);
-    ctx.lines.push(`${file.path}: the file is gone, so the load reads its text as empty`);
-    sourceIdOf(ctx, { path: file.path, ...empty });
-    for (const row of inForce) withdrawRow(ctx, file, row, before);
+    settleFile(ctx, lastLoad?.sha256 === empty.sha256, () => {
+      ctx.lines.push(`${file.path}: the file is gone, so the load reads its text as empty`);
+      loadSourceId(ctx, lastLoad, { path: file.path, ...empty });
+      for (const row of inForce) withdrawRow(ctx, file, row, before);
+    });
   }
 }
 
@@ -2589,8 +2574,6 @@ function writeLedgerLoad(db, runId, read, now) {
   const ctx = {
     db, sql: ledgerStatements(db), load: loadStatements(db), now, report: null, run, lines: [],
     newest: db.prepare('SELECT launch_id, n FROM launch WHERE run_id = ? ORDER BY n DESC LIMIT 1').get(run.run_id) ?? null,
-    launchedAt: db.prepare('SELECT max(created_at) AS at FROM launch WHERE run_id = ?').get(run.run_id).at,
-    ingestedAt: db.prepare('SELECT max(w.ingested_at) AS at FROM workflow_run w JOIN launch l ON l.launch_id = w.launch_id WHERE l.run_id = ?').get(run.run_id).at,
     planPaths: runPlanPaths(db, run.run_id),
   };
   for (const file of read.files) loadLedgerFile(ctx, file);
@@ -2604,13 +2587,13 @@ export const loadFailureLine = (folder, err) => `${folderShown(folder)}: the loa
 /**
  * Loads the ledger files of the state folder `folder` of the run `runId` into the store `db`, so a row of the four
  * ledger tables is in force when and only when its record stands in its file with no retired mark. A missing folder
- * writes nothing and gives no line, and a folder whose real name is not the run's key gives the folder line. It skips a
- * file whose last load, written by a load and not by the import, read its text and saw each launch of the run, unless
- * ingest wrote a workflow run of the run after that load, when it fills the file's links alone. A row takes its unit,
- * or its round and its agent call, where the store holds them. It reads the files before its one transaction, and returns { lines }: a
- * record line `<path>: line <n>: <cause>`, a row line `<path>: <table> <id>: <cause>`, a file line `<path>: <cause>` or
- * a folder line `<folder>: <cause>`. A busy store throws its StoreError, and any other error rolls the folder back and
- * gives one folder line. Each write checks the store against `schema.version`.
+ * writes nothing and gives no line, and a folder whose real name is not the run's key gives the folder line. It parses
+ * every file it reads, and a file whose text equals that of its last load, the import's or a load's, and whose cases
+ * and links change no row writes nothing and gives no line, so no time decides whether a load writes. A row takes its
+ * unit, or its round and its agent call, where the store holds them. It reads the files before its one transaction,
+ * and returns { lines }: a record line `<path>: line <n>: <cause>`, a row line `<path>: <table> <id>: <cause>`, a file
+ * line `<path>: <cause>` or a folder line `<folder>: <cause>`. A busy store throws its StoreError, and any other error
+ * rolls the folder back and gives one folder line. Each write checks the store against `schema.version`.
  */
 export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema = STORE_SCHEMA }) {
   try {

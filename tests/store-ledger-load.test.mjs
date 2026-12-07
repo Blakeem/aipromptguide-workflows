@@ -1,7 +1,7 @@
 // tools/store-import.mjs loadLedgerFolder: the load of the ledger files of one state folder into a store that holds
-// rows, its cases against the rows an earlier load or import wrote, its skip, its events, its lines and its one
-// transaction, and the rows the import's ledger phase and the load write for one root. Every root, store and host
-// config folder lies under os.tmpdir().
+// rows, its cases against the rows an earlier load or import wrote, its load of an unchanged text, its events, its
+// lines and its one transaction, and the rows the import's ledger phase and the load write for one root. Every root,
+// store and host config folder lies under os.tmpdir().
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, chmodSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -96,7 +96,9 @@ function loadFolder(s, { folder = s.stateDir, runId = s.runId, now = (clock += 1
   }
 }
 
-const launchIdOf = (s, n) => rows(s.root, 'SELECT launch_id FROM launch WHERE run_id = ? AND n = ?', s.runId, n)[0]?.launch_id;
+/** Inserts launch `n` of the run of `s` with the created_at `at`, as a reserve of another command commits it. */
+const gainLaunch = (s, n, at) => raw(s.root, (db) => db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, ?, 'develop-cycle', 'unreserved', ?)").run(s.runId, n, at));
+const launchIdOf = (s, n) =>rows(s.root, 'SELECT launch_id FROM launch WHERE run_id = ? AND n = ?', s.runId, n)[0]?.launch_id;
 const lastEvent = (s) => rows(s.root, 'SELECT coalesce(max(status_event_id), 0) AS n FROM status_event')[0].n;
 const countOf = (s, table) => rows(s.root, `SELECT count(*) AS n FROM ${table}`)[0].n;
 
@@ -163,9 +165,19 @@ function eventsSince(s, spec, since, now) {
   return events.map((e) => `${e.subject_table === spec.table ? ids.get(e.subject_id) ?? e.subject_id : e.subject_table}.${e.field === 'retired_at_launch_id' ? 'retired' : e.field}:${shown(e.old_value)}>${shown(e.new_value)}`).join(',');
 }
 
+/** Checks that a load of the unchanged folder of `s` at a now earlier than, equal to and later than `at` writes no row and gives no line. */
+function settles(s, name, at) {
+  const before = allRows(s.root);
+  for (const [order, now] of [['earlier than', at - 500], ['equal to', at], ['later than', at + 500]]) {
+    const again = loadFolder(s, { now });
+    ok(json(again.lines) === '[]' && allRows(s.root) === before,
+      `${name}: a load of the unchanged folder at a now ${order} the last load's writes no row, source row, key or event and gives no line (${again.lines.join(' | ')})`);
+  }
+}
+
 /**
  * Writes the items of a file of `spec`, loads the folder, and checks that the rows in force of the file are those its
- * unmarked records name and that the store passes check. Returns { lines, events, state, text, path }.
+ * unmarked records name, that the store passes check and that the folder settles. Returns { lines, events, state, text, path }.
  */
 function step(s, spec, items, name) {
   const text = textOf(spec, items);
@@ -176,7 +188,9 @@ function step(s, spec, items, name) {
   const unmarked = [...new Set(items.filter((item) => item !== '!' && !item.includes(':')))].sort().map((id) => `${id}:-`).join(',');
   eq(state.filter((row) => row.label.endsWith(':-')).map((row) => row.label).sort().join(','), unmarked, `${name}: the rows in force of the file are those its unmarked records name`);
   eq(checkText(s.root), '', `${name}: the store passes check`);
-  return { lines: out.lines, events: eventsSince(s, spec, since, out.now), state, text, path: `${s.stateDir}/${spec.rel}` };
+  const events = eventsSince(s, spec, since, out.now);
+  settles(s, name, out.now);
+  return { lines: out.lines, events, state, text, path: `${s.stateDir}/${spec.rel}` };
 }
 
 if ([importer, admin, planEdit, mode, storeDb].some((module) => module.loadError)) {
@@ -201,7 +215,7 @@ for (const spec of SPECS) {
   const before = allRows(s.root);
   const again = loadFolder(s);
   eq(json(again.lines), '[]', 'a second load of the unchanged folder gives no line');
-  ok(allRows(s.root) === before, '...and writes no row, event or source row, since it parses no file');
+  ok(allRows(s.root) === before, '...and writes no row, event or source row, since no file\'s text or rows changed');
 
   r = step(s, spec, ['!', 'A', 'B', '1:C', 'D'], 'a line added');
   eq(labels(r.state), 'A:-,B:-,C:1,D:-', 'a line added inserts its row in force, and the held rows write nothing (held, marked held)');
@@ -321,7 +335,7 @@ section('the cases of a run with no launch: a marked new row stands in force, an
     'a gone file of a run with no launch gives its file line and the row lines of the records its last load held');
   const beforeAgain = allRows(s.root);
   const goneAgain = loadFolder(s);
-  ok(json(goneAgain.lines) === '[]' && allRows(s.root) === beforeAgain, `...and the next load skips it, with no line and no write (${goneAgain.lines.join(' | ')})`);
+  ok(json(goneAgain.lines) === '[]' && allRows(s.root) === beforeAgain, `...and the next load gives no line and writes nothing (${goneAgain.lines.join(' | ')})`);
   eq(labels(stateOf(s, spec)), 'A:-,B:-,C:-', '...and its rows stay in force');
   eq(checkText(s.root), '', '...and the store passes check');
   raw(s.root, (db) => db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, 1, 'develop-cycle', 'unreserved', ?)").run(s.runId, T));
@@ -339,17 +353,17 @@ section('the cases of a run with no launch: a marked new row stands in force, an
     `a file whose path holds no last load gives the row line of each row that stays (${out.lines.join(' | ')})`);
 }
 
-section('a launch gained after an unchanged file\'s last load: the file is parsed again, and the load after skips it');
+section('a launch gained after an unchanged file\'s last load: the next load retires its rows, and the load after writes nothing');
 {
   const s = launchlessRoot('run-g');
   const spec = SPECS[0];
   const emptied = { ...spec, rel: 'gate/DISMISSED-blk-b.md' };
   const write = (sp, text) => writeAt(s.root, `runs/run-g/${sp.rel}`, text);
-  const gain = (n, at) => raw(s.root, (db) => db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, ?, 'develop-cycle', 'unreserved', ?)").run(s.runId, n, at));
+  const gain = (n, at) => gainLaunch(s, n, at);
   const skips = (name) => {
     const before = allRows(s.root);
     const again = loadFolder(s);
-    ok(json(again.lines) === '[]' && allRows(s.root) === before, `${name}: the load after skips each file, with no line and no write (${again.lines.join(' | ')})`);
+    ok(json(again.lines) === '[]' && allRows(s.root) === before, `${name}: the load after gives no line and writes nothing (${again.lines.join(' | ')})`);
   };
   write(spec, textOf(spec, ['A', '1:B']));
   write(emptied, textOf(emptied, ['C']));
@@ -371,7 +385,8 @@ section('a launch gained after an unchanged file\'s last load: the file is parse
   write(spec, textOf(spec, ['A', '1:B', '3:D']));
   last = loadFolder(s);
   eq(labels(stateOf(s, spec)), 'A:-,B:1,D:1', 'a mark of a launch the run lacks is retired with the newest launch');
-  // A launch dated after the next load's now, as from a caller's clock, still counts as seen by that load.
+  const textAt = last.now;
+  // A launch dated after the next load's now, as from a caller's clock.
   gain(2, last.now + 1);
   const ahead = last.now + 10_000;
   gain(3, ahead);
@@ -380,7 +395,7 @@ section('a launch gained after an unchanged file\'s last load: the file is parse
   eq(`${labels(stateOf(s, spec))}|${eventsSince(s, spec, since, last.now)}|${json(last.lines)}`, 'A:-,B:1,D:3|D.retired:L1>L3|[]',
     'a gained launch that a mark names moves the row to the mark\'s launch with one event and no line');
   const lastLoadAt = () => rows(s.root, 'SELECT max(imported_at) AS at FROM import_source WHERE path = ?', `${s.stateDir}/${spec.rel}`)[0].at;
-  eq(lastLoadAt(), ahead + 1, '...and the source row takes one past the newest launch\'s time when that is not earlier than the load\'s now');
+  eq(lastLoadAt(), textAt, '...and the source row keeps the time of the load that read the text, since a load of an unchanged text re-dates no source row');
   skips('a launch dated after the load\'s now');
   eq(checkText(s.root), '', '...and the store passes check');
 
@@ -391,8 +406,55 @@ section('a launch gained after an unchanged file\'s last load: the file is parse
   since = lastEvent(s);
   last = loadFolder(s);
   eq(`${labels(stateOf(s, spec))}|${eventsSince(s, spec, since, last.now)}|${json(last.lines)}`, 'A:-,B:1,D:3,E:4|E.retired:L3>L4|[]',
-    'a launch dated at the last load\'s time counts as gained, so the file is parsed and the mark takes its launch');
+    'a launch dated at the last load\'s time gives the mark its launch');
   skips('a launch dated at the last load\'s time');
+}
+
+section('a launch dated between a load\'s now and the time its source row took: the next load of the unchanged file retires the row whose record left');
+{
+  const s = launchlessRoot('run-p');
+  const spec = SPECS[0];
+  const path = `${s.stateDir}/${spec.rel}`;
+  const base = (clock += 100_000);
+  writeAt(s.root, `runs/run-p/${spec.rel}`, textOf(spec, ['A', 'B']));
+  loadFolder(s, { now: base + 20_000 });
+  writeAt(s.root, `runs/run-p/${spec.rel}`, textOf(spec, ['A']));
+  const second = loadFolder(s, { now: base + 5_000 });
+  const bId = idOf(stateOf(s, spec), 'B:-');
+  eq(`${rows(s.root, 'SELECT max(imported_at) AS at FROM import_source WHERE path = ?', path)[0].at}|${json(second.lines)}`,
+    `${base + 20_001}|${json([`${path}: dismissal ${bId}: its record left the file, and the run has no launch, so the row stays in force`])}`,
+    'a load whose now is earlier than the last load takes one past it, and a run with no launch keeps the row whose record left in force with its line');
+  gainLaunch(s, 1, base + 10_000);
+  const since = lastEvent(s);
+  const third = loadFolder(s, { now: base + 11_000 });
+  eq(`${labels(stateOf(s, spec))}|${eventsSince(s, spec, since, third.now)}`, 'A:-,B:1|B.retired:->L1',
+    'the next load of the unchanged text retires that row with the launch dated before the source row\'s time');
+  eq(json(third.lines), json([`${path}: dismissal ${bId}: its record left the file, so the row is retired with launch 1`]), '...and gives its row line');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'the retirement of a launch dated before the source row\'s time', third.now);
+}
+
+section('a mark of a launch the run lacks, then that launch dated before the load: the retirement takes the mark\'s launch in either order of the two commits');
+{
+  for (const order of ['the load', 'the launch']) {
+    const s = launchlessRoot('run-m');
+    const spec = SPECS[0];
+    gainLaunch(s, 1, T);
+    writeAt(s.root, `runs/run-m/${spec.rel}`, textOf(spec, ['A', '2:B']));
+    const at = (clock += 1_000);
+    if (order === 'the launch') gainLaunch(s, 2, at - 500);
+    const first = loadFolder(s, { now: at });
+    if (order === 'the load') {
+      eq(labels(stateOf(s, spec)), 'A:-,B:1', `${order} first: the load retires the marked row with the newest launch, since the run lacks launch 2`);
+      gainLaunch(s, 2, at - 500);
+    }
+    const since = lastEvent(s);
+    const next = loadFolder(s);
+    eq(`${labels(stateOf(s, spec))}|${eventsSince(s, spec, since, next.now)}|${json(next.lines)}`, `A:-,B:2|${order === 'the load' ? 'B.retired:L1>L2' : ''}|[]`,
+      `${order} first: the row is retired with launch 2 after the next load, ${order === 'the load' ? 'which moves it with one event' : 'which writes nothing'}, and no line (${json(first.lines)})`);
+    eq(checkText(s.root), '', `${order} first: the store passes check`);
+    settles(s, `${order} first`, next.now);
+  }
 }
 
 section('a question: inserted open or answered, answered between two loads, kept when its answer section or its record leaves the file');
@@ -412,6 +474,7 @@ section('a question: inserted open or answered, answered between two loads, kept
   eq(eventsSince(s, spec, since, out.now), 'Q1.state:->open,Q2.state:->answered', '...each with its state event');
   eq(json(rows(s.root, 'SELECT answered_by, answered_at FROM question ORDER BY question_id').map((row) => [row.answered_by, row.answered_at])), json([[null, null], ['operator', null]]),
     '...and a question inserted answered takes answered_by operator and no answered_at, as the import inserts it');
+  settles(s, 'a question inserted', out.now);
   since = lastEvent(s);
   write([question(1), answer(1), question(2), answer(2)]);
   out = loadFolder(s);
@@ -419,6 +482,7 @@ section('a question: inserted open or answered, answered between two loads, kept
   eq(eventsSince(s, spec, since, out.now), 'Q1.state:open>answered', '...with one event whose old_value is open');
   eq(json(rows(s.root, "SELECT q.answered_by, q.answered_at, b.text FROM question q JOIN document_body b ON b.body_id = q.answer_body_id WHERE q.body_id = (SELECT body_id FROM document_body WHERE text = ?)", question(1))
     .map((row) => [row.answered_by, row.answered_at, row.text])), json([['operator', out.now, answer(1)]]), '...by operator at the load\'s now, with the answer section as its answer body');
+  settles(s, 'a question answered between two loads', out.now);
   since = lastEvent(s);
   write([question(1), question(2), answer(2)]);
   out = loadFolder(s);
@@ -429,6 +493,7 @@ section('a question: inserted open or answered, answered between two loads, kept
   eq(json(out.lines), json([`${path}: question ${q1}: its record left the file, and a question stays in the store`]), 'a question removed from its file gives its row line');
   eq(labels(stateOf(s, spec)), 'Q1:answered,Q2:answered', '...and stays');
   eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a question removed from its file', out.now);
   write([question(2), answer(2), question(3)]);
   out = loadFolder(s);
   eq(`${labels(stateOf(s, spec))}|${json(out.lines)}`, 'Q1:answered,Q2:answered,Q3:open|[]', 'a later text that adds a question gives no row line again for the question that left at an earlier load');
@@ -462,13 +527,14 @@ section('a file gone: a dismissal, amendment and decision file each withdraw the
       '...and its last load is the empty text');
   }
   eq(rows(s.root, 'SELECT count(*) AS n FROM status_event WHERE status_event_id > ?', since)[0].n, 3, '...with one event per withdrawn row');
-  eq(json(loadFolder(s).lines), '[]', 'a load after that gives no line');
+  settles(s, 'a gone file', out.now);
   for (const spec of files) renameSync(`${held}/${spec.table}.md`, `${s.stateDir}/${spec.rel}`);
   const back = loadFolder(s);
   for (const spec of files) {
     eq(labels(stateOf(s, spec)), 'A:-,B:1', `a restored ${spec.table} file is parsed and its record returns its row to force`);
     ok(back.lines.some((line) => line.startsWith(`${s.stateDir}/${spec.rel}: line 1: the row ${spec.table} ${ids[spec.table]} returns to force`)), '...with its record line');
   }
+  settles(s, 'a restored file', back.now);
   writeFileSync(`${s.stateDir}/DECISIONS.md`, Buffer.from([0xff, 0xfe, 0x00]));
   const notText = loadFolder(s);
   eq(labels(stateOf(s, SPECS[2])), 'A:-,B:1', 'a file of no UTF-8 text withdraws nothing');
@@ -520,7 +586,7 @@ section('the files: a file of no UTF-8 text, a folder at a ledger file\'s name, 
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
-section('the skip: a text that returns is parsed once then skipped, and a folder named through a link or in another case skips an unchanged file');
+section('an unchanged text: a text that returns writes once then nothing, and a folder named through a link or in another case writes nothing for an unchanged file');
 {
   const s = reservedRoot();
   const spec = SPECS[0];
@@ -539,16 +605,16 @@ section('the skip: a text that returns is parsed once then skipped, and a folder
   const sources = rows(s.root, 'SELECT importer_version, imported_at FROM import_source WHERE path = ? ORDER BY import_source_id', path);
   eq(json(sources.map((row) => [row.importer_version, row.imported_at])), json([['ledger-load-1', returned.now], ['ledger-load-1', returned.now - 1_000]]),
     '...its held source row takes the load\'s now, and the file keeps one source row per text');
-  eq(json(loadFolder(s).lines), '[]', '...and the next load skips it');
+  eq(json(loadFolder(s).lines), '[]', '...and the next load gives no line');
   const link = `${tempFolder()}/linked`;
   symlinkSync(s.stateDir, link, 'junction');
   const before = allRows(s.root);
-  eq(json(loadFolder(s, { folder: link }).lines), '[]', 'a folder named through a link skips an unchanged file');
+  eq(json(loadFolder(s, { folder: link }).lines), '[]', 'a folder named through a link gives no line for an unchanged file');
   if (FOLDS) eq(json(loadFolder(s, { folder: s.stateDir.toUpperCase() }).lines), '[]', '...and so does a folder named in another letter case');
   ok(allRows(s.root) === before, '...and writes nothing');
 }
 
-section('the order of loads: at equal times and at times earlier than the last load, the last load committed is the last load, and a replay skips');
+section('the order of loads: at equal times and at times earlier than the last load, the last load committed is the last load, and a replay writes nothing');
 {
   for (const [name, offsets] of [['equal times', [0, 0, 0, 0]], ['times earlier than the last load', [20, 10, 15, 5]]]) {
     const s = reservedRoot();
@@ -757,12 +823,14 @@ section('the links: an amendment and a develop, a refine and an investigate ques
   eq(checkText(v.root), '', '...and the store passes check');
 }
 
-section('the links of a file loaded before ingest wrote its run\'s calls: the next load after that ingest fills them with no row, event or line, a load after an ingest that wrote nothing skips the file, an ingest at the time of the load leaves nothing to fill, and an ingest whose now is not later than a load before it stamps its run past that load');
+section('the links of a file loaded before ingest wrote its run\'s calls: the next load after that ingest fills them with no row or event, a load after an ingest that wrote nothing writes nothing, an ingest at the time of the load leaves nothing to fill, and a load then an ingest at one now leave no link empty after the next load');
 {
   const s = reservedRoot({ ingested: false });
   const amended = writeAt(s.root, `runs/${RUN}/AMENDED-blk-a.md`, 'Stray text.\n\n## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n');
   writeAt(s.root, `runs/${RUN}/NEEDS-USER.md`, '## Question: blk-a r1, launch 1\n\nShould we?\n');
-  eq(json(loadFolder(s).lines), json([`${amended}: line 1: text before the first amendment heading`]), 'a load before ingest wrote the run gives the line of the unfit text');
+  const unfitLine = `${amended}: line 1: text before the first amendment heading`;
+  const first = loadFolder(s);
+  eq(json(first.lines), json([unfitLine]), 'a load before ingest wrote the run gives the line of the unfit text');
   eq(json([...callsOf(s, 'amendment'), ...callsOf(s, 'question')]), json(['## Plan amendment: blk-a r1, launch 1=-', '## Question: blk-a r1, launch 1=-']),
     '...and the amendment and the question take no call, since the store holds none');
   eq(json([...placesOf(s, 'amendment'), ...placesOf(s, 'question')]), json(['blk-a r- unresolved blk-a', 'blk-a r-']), '...and no round, since the store holds none');
@@ -770,24 +838,24 @@ section('the links of a file loaded before ingest wrote its run\'s calls: the ne
   raw(s.root, (db) => { for (const table of ['amendment', 'question']) db.prepare(`UPDATE ${table} SET unit_id = NULL, block_id = NULL`).run(); });
   const ingestedNow = (clock += 1_000);
   s.ingest(ingestedNow);
-  eq(rows(s.root, 'SELECT ingested_at FROM workflow_run')[0]?.ingested_at, ingestedNow, 'an ingest whose now is later than the last load stamps its run at its now');
+  eq(rows(s.root, 'SELECT ingested_at FROM workflow_run')[0]?.ingested_at, ingestedNow, 'an ingest stamps its run at its now');
   const counts = ledgerCounts(s);
   const linked = loadFolder(s);
-  eq(json(linked.lines), '[]', 'the load after ingest wrote the run\'s calls gives no line, since it parses the unchanged file for its links alone');
+  eq(json(linked.lines), json([unfitLine]), 'the load after ingest wrote the run\'s calls gives the lines of each file whose links it fills');
   eq(json([...callsOf(s, 'amendment'), ...callsOf(s, 'question')]), json(['## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1', '## Question: blk-a r1, launch 1=develop blk-a@1 r1']),
     '...and fills the call of each heading');
   eq(json([...placesOf(s, 'amendment'), ...placesOf(s, 'question')]), json(['blk-a r1 linked blk-a', 'blk-a r1']), '...and the round of each heading, so a row\'s round agrees with its call\'s');
   eq(ledgerCounts(s), counts, '...with no row, source row or event');
-  eq(rows(s.root, 'SELECT imported_at FROM import_source WHERE path = ?', amended).map((row) => row.imported_at).join(), String(linked.now), '...and its last load takes the load\'s now');
+  eq(rows(s.root, 'SELECT imported_at FROM import_source WHERE path = ?', amended).map((row) => row.imported_at).join(), String(first.now), '...and its last load keeps its time, since its text is unchanged');
   eq(checkText(s.root), '', '...and the store passes check');
   const settled = allRows(s.root);
   eq(json(loadFolder(s).lines), '[]', 'the load after it gives no line');
-  ok(allRows(s.root) === settled, '...and writes nothing, since it skips each unchanged file');
+  ok(allRows(s.root) === settled, '...and writes nothing, since no file\'s text or rows changed');
   s.ingest(clock += 1_000);
   const replayed = allRows(s.root);
   ok(replayed === settled, 'an ingest of the unchanged record writes nothing');
   loadFolder(s);
-  ok(allRows(s.root) === replayed, '...and the load after it skips each unchanged file');
+  ok(allRows(s.root) === replayed, '...and the load after it writes nothing');
 
   const same = reservedRoot({ ingested: false });
   writeAt(same.root, `runs/${RUN}/AMENDED-blk-a.md`, '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n');
@@ -797,7 +865,7 @@ section('the links of a file loaded before ingest wrote its run\'s calls: the ne
   eq(json(callsOf(same, 'amendment')), json(['## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1']), 'a load at the time of the ingest before it fills the call');
   const sameRows = allRows(same.root);
   loadFolder(same);
-  ok(allRows(same.root) === sameRows, '...and the load after it skips the unchanged file, since ingest wrote the run no later than the last load');
+  ok(allRows(same.root) === sameRows, '...and the load after it writes nothing');
 
   const marked = reservedRoot({ ingested: false });
   const heading = '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n';
@@ -812,24 +880,18 @@ section('the links of a file loaded before ingest wrote its run\'s calls: the ne
   eq(checkText(marked.root), '', '...and the store passes check');
 
   // An ingest takes its now when it starts and may commit a run after a load of another command that started later.
-  for (const [order, lag] of [['earlier than', 500], ['equal to', 0]]) {
+  for (const [order, lag] of [['earlier than', 500], ['equal to', 0], ['later than', -500]]) {
     const late = reservedRoot({ ingested: false });
     const lateFile = writeAt(late.root, `runs/${RUN}/AMENDED-blk-a.md`, '## Plan amendment: blk-a r1, launch 1\n\n**Defect:** tools/x.mjs:1 gist\n');
-    loadFolder(late);
-    const loadedAt = rows(late.root, 'SELECT imported_at FROM import_source WHERE path = ?', lateFile)[0]?.imported_at;
-    raw(late.root, (db) => db.prepare(`INSERT INTO import_source(path, sha256, body_id, imported_at, importer_version)
-      SELECT 'imported.md', sha256, body_id, imported_at + 10000, 'import-1' FROM import_source LIMIT 1`).run());
+    const loadedAt = loadFolder(late).now;
     late.ingest(loadedAt - lag);
-    eq(rows(late.root, 'SELECT ingested_at FROM workflow_run')[0]?.ingested_at, loadedAt + 1,
-      `an ingest whose now is ${order} the last load stamps its run one past that load, and past no later source row of the import`);
+    eq(rows(late.root, 'SELECT ingested_at FROM workflow_run')[0]?.ingested_at, loadedAt - lag, `an ingest whose now is ${order} the last load stamps its run at its now`);
     const asked = writeAt(late.root, `runs/${RUN}/NEEDS-USER.md`, '## Question: blk-a r1, launch 1\n\nShould we?\n');
     loadFolder(late, { now: loadedAt - lag });
-    eq(json(callsOf(late, 'amendment')), json(['## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1']), '...so the load after it fills the call');
-    eq(rows(late.root, 'SELECT imported_at FROM import_source WHERE path = ?', asked)[0]?.imported_at, loadedAt + 1,
-      '...and a load whose now is earlier than that stamp loads a new file at the stamp');
-    const settledLate = allRows(late.root);
-    loadFolder(late, { now: loadedAt - lag });
-    ok(allRows(late.root) === settledLate, '...so the load after it skips each unchanged file');
+    eq(json(callsOf(late, 'amendment')), json(['## Plan amendment: blk-a r1, launch 1=develop blk-a@1 r1']), '...so the next load, at the ingest\'s now, fills the call of the unchanged file');
+    eq(json([rows(late.root, 'SELECT imported_at FROM import_source WHERE path = ?', lateFile)[0]?.imported_at, rows(late.root, 'SELECT imported_at FROM import_source WHERE path = ?', asked)[0]?.imported_at]),
+      json([loadedAt, loadedAt - lag]), '...and the unchanged file keeps its last load\'s time, and a new file takes the load\'s now');
+    settles(late, `an ingest whose now is ${order} the last load`, loadedAt - lag);
   }
 }
 
@@ -973,15 +1035,21 @@ section('one code path: the import of a root and the load of its state folders i
     const runId = rows(imported.root, 'SELECT run_id FROM run WHERE key = ?', key)[0]?.run_id;
     return loadFolder({ root: imported.root }, { folder: `${imported.root}/runs/${key}`, runId, now }).lines;
   });
+  const agreeing = ['runs/run-dev/DECISIONS.md', 'runs/run-ref-refine/DISMISSED-PLAN.md', 'runs/run-nl/DECISIONS.md', 'runs/run-nl/gate/DISMISSED-n.md'];
+  const ofAgreeing = (root, line) => agreeing.some((rel) => line.startsWith(`${root}/${rel}:`));
+  const sourcesOf = (root) => json(rows(root, 'SELECT * FROM import_source ORDER BY import_source_id'));
+  const importSources = sourcesOf(imported.root);
+  ok(lines.some((line) => ofAgreeing(loaded.root, line)), `...the load gives lines for the unfit lines and lacking marks of the files whose rows agree with the import (${lines.join(' | ')})`);
   const reloaded = reload(T + 9_500_000);
-  eq(json(reloaded.map((line) => line.replace(imported.root, loaded.root))), json(lines),
-    'a first load of the imported root parses each file the import read and gives the lines of the load of the same files');
+  eq(json(reloaded.map((line) => line.replace(imported.root, loaded.root))), json(lines.filter((line) => !ofAgreeing(loaded.root, line))),
+    'a first load of the imported root gives the lines of the load of the same files, apart from a file whose rows already agree with the import, which repeats no line');
+  ok(sourcesOf(imported.root) === importSources, '...and writes no source row, since each text equals the text the import read');
   ok(json([...ledgerRows(imported.root)].sort()) === json([...got].sort()), '...retires the row of the lacking mark with the newest launch, so its rows are those of the load');
   eq(json(ledgerEvents(imported.root)), json(ledgerEvents(loaded.root)), '...with that retirement\'s event');
   eq(checkText(imported.root), '', '...and the store passes check');
   const importedRows = allRows(imported.root);
   const again = reload(T + 9_600_000);
-  ok(json(again) === '[]' && allRows(imported.root) === importedRows, `the load after skips each unchanged file, with no line and no write (${again.join(' | ')})`);
+  ok(json(again) === '[]' && allRows(imported.root) === importedRows, `the load after gives no line and writes nothing (${again.join(' | ')})`);
 }
 
 }

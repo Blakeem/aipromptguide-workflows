@@ -649,7 +649,7 @@ const declines = (root) => rows(root, 'SELECT d.gist, l.n FROM dismissal d LEFT 
 const declineId = (root, id) => rows(root, 'SELECT dismissal_id FROM dismissal WHERE gist = ? ORDER BY dismissal_id', `gist ${id}`)[0]?.dismissal_id;
 const countOf = (root, table) => rows(root, `SELECT count(*) AS n FROM ${table}`)[0].n;
 
-section('the ledger pass: the first fold after a run loads each ledger form of its state folder, prints a load line after `ledger ` between the fold\'s lines and the write-back lines, and a second fold parses no file');
+section('the ledger pass: the first fold after a run loads each ledger form of its state folder, prints a load line after `ledger ` between the fold\'s lines and the write-back lines, and a second fold writes nothing');
 {
   const s = passRoot();
   const dismissed = writeAt(s.root, `runs/${PASS_RUN}/gate/DISMISSED-blk-a.md`, `${declined('a')}\n${declined('b')}\n# a heading\n`);
@@ -669,10 +669,10 @@ section('the ledger pass: the first fold after a run loads each ledger form of i
   eq(checkLines(s.root), '', '...and the store passes check');
   const before = allRows(s.root);
   eq(json(ledgerOf(passFold(s))), '[]', 'a second fold prints no pass line');
-  ok(allRows(s.root) === before, '...and writes no row, since it parses no unchanged file');
+  ok(allRows(s.root) === before, '...and writes no row, since no file\'s text or rows changed');
 }
 
-section('the ledger pass after a resumed run: the fold folds its changed record again, and the pass loads its folder, gives the pass line of a changed file and skips an unchanged one');
+section('the ledger pass after a resumed run: the fold folds its changed record again, and the pass loads its folder, gives the pass line of a changed file and writes nothing for an unchanged one');
 {
   const s = passRoot();
   const rel = `runs/${PASS_RUN}/gate/DISMISSED-blk-a.md`;
@@ -690,13 +690,12 @@ section('the ledger pass after a resumed run: the fold folds its changed record 
   eq(statusesOf(s.root, s.file)['blk-a'], 'skip', '...and its edit sets the block');
   eq(json(ledgerOf(resumed)), json([`${s.stateDir}/gate/DISMISSED-blk-a.md: dismissal ${b}: its record left the file, so the row is retired with launch 1`]),
     '...and the pass gives the pass line of the changed file');
-  const keptNow = rows(s.root, 'SELECT * FROM import_source WHERE path = ?', kept);
-  ok(keptSource !== '[]' && json(keptNow.map((row) => ({ ...row, imported_at: null }))) === json(JSON.parse(keptSource).map((row) => ({ ...row, imported_at: null })))
-    && keptNow[0]?.imported_at === passClock, `...and parses the unchanged file for its links alone, since ingest wrote the run again, which sets only its last load's imported_at (${keptSource})`);
+  const keptNow = json(rows(s.root, 'SELECT * FROM import_source WHERE path = ?', kept));
+  ok(keptSource !== '[]' && keptNow === keptSource, `...and writes no source row for the unchanged file, though ingest wrote the run again (${keptNow})`);
   eq(checkLines(s.root), '', '...and the store passes check');
 }
 
-section('the ledger pass and the links: a file loaded before ingest wrote its run\'s calls is parsed for its links by the fold after that ingest, with no row, event or line, and the fold after it skips the file');
+section('the ledger pass and the links: a file loaded before ingest wrote its run\'s calls takes its links at the fold after that ingest, with no row, event or line, and the fold after it writes nothing');
 {
   const s = passRoot();
   writeAt(s.root, `runs/${PASS_RUN}/gate/DISMISSED-blk-a.md`, `${declined('a')}\n`);
@@ -711,16 +710,17 @@ section('the ledger pass and the links: a file loaded before ingest wrote its ru
   eq(json(ledgerOf(passFold(s))), '[]', 'a fold before the run wrote a record loads the folder');
   eq(links(), '1|- at -|- at -', '...and the declined finding takes its unit, while the amendment and the question take no call and no round, since the store holds none');
   const counts = ledgerCounts();
+  const amendedAt = rows(s.root, 'SELECT imported_at FROM import_source WHERE path = ?', amended)[0]?.imported_at;
   writeRun(s.config, 'wf_p', { record: passRecord(s, PASS_RUN), agents: [{ id: 'ag1', index: 0, label: 'develop blk-a r1' }] });
   const linked = passFold(s);
   eq(json(ledgerOf(linked)), '[]', `the fold after ingest wrote the run's calls gives no pass line (${linesOf(linked).join(' | ')})`);
   eq(links(), '1|develop r1 at r1|develop r1 at r1', '...and the amendment and the question take the call and the round of their heading');
   eq(ledgerCounts(), counts, '...with no row, source row or event');
-  eq(rows(s.root, 'SELECT imported_at FROM import_source WHERE path = ?', amended)[0]?.imported_at, passClock, '...and the last load of each file takes the fold\'s now');
+  eq(rows(s.root, 'SELECT imported_at FROM import_source WHERE path = ?', amended)[0]?.imported_at, amendedAt, '...and the last load of each file keeps its time, since its text is unchanged');
   eq(checkLines(s.root), '', '...and the store passes check');
   const before = allRows(s.root);
   eq(json(ledgerOf(passFold(s))), '[]', 'the fold after it gives no pass line');
-  ok(allRows(s.root) === before, '...and writes no row, since ingest did not write the run again and the pass skips each unchanged file');
+  ok(allRows(s.root) === before, '...and writes no row, since no file\'s text or rows changed');
 }
 
 section('the ledger pass across commands of a killed run with no record: an added line, a removed line, a line edited in place, a line that returns, a mark of the next launch, a decline again after a retirement, a file removed and restored, a question that leaves its file and each line form');
@@ -859,7 +859,7 @@ section('a load that fails gives its folder line and the pass loads the next run
     `a folder whose load fails gives its folder line, and the next run loads (${failed.join(' | ')})`);
   rmSync(folderA);
   const fileA = writeAt(s.root, 'runs/run-a/gate/DISMISSED-x.md', '# a heading\n');
-  eq(json(ledgerOf(passFold(s))), json([`${fileA}: line 1: ${UNFIT}`]), 'the next command loads the folder whose load failed, and skips the unchanged file of the other run');
+  eq(json(ledgerOf(passFold(s))), json([`${fileA}: line 1: ${UNFIT}`]), 'the next command loads the folder whose load failed, and gives no line for the unchanged file of the other run');
 
   writeAt(s.root, 'runs/run-b/gate/DISMISSED-x.md', '# a heading\n# another heading\n');
   const standIn = (db, args) => {
@@ -914,7 +914,7 @@ section('a busy store at a load stops the pass and throws its error with the lin
   eq(checkLines(t.root), '', 'the store passes check');
 }
 
-section('paths: a root named through a link and a stateDir in another letter case load the rows of the real path, and the next command skips each unchanged file');
+section('paths: a root named through a link and a stateDir in another letter case load the rows of the real path, and the next command writes nothing for each unchanged file');
 {
   const s = storeRoot({ project: [PASS_REPO] });
   writeRun(s.config, 'wf_a', { record: passRecord(s, 'run-a') });
@@ -928,7 +928,7 @@ section('paths: a root named through a link and a stateDir in another letter cas
     eq(rows(s.root, 'SELECT path FROM import_source').map((row) => row.path).join(), fileA, '...and records the real path');
     const before = allRows(s.root);
     eq(cli(['fold', '--root', s.root, '--config-dir', s.config]).stdout, '', 'a fold by the real path prints nothing');
-    ok(allRows(s.root) === before, '...and skips the unchanged file');
+    ok(allRows(s.root) === before, '...and writes nothing for the unchanged file');
   } else {
     ok(true, 'skipped: this platform makes no link to a folder');
   }
@@ -939,7 +939,7 @@ section('paths: a root named through a link and a stateDir in another letter cas
     eq(rows(s.root, 'SELECT path FROM import_source ORDER BY import_source_id').map((row) => row.path).join(), `${fileA},${fileC}`, '...and records the real path');
     const before = allRows(s.root);
     eq(json(ledgerOf(passFold(s))), '[]', 'the next fold prints no pass line');
-    ok(allRows(s.root) === before, '...and skips the unchanged file');
+    ok(allRows(s.root) === before, '...and writes nothing for the unchanged file');
   } else {
     ok(true, 'skipped: this platform does not fold case');
   }
@@ -963,10 +963,11 @@ section('store-admin ingest, check, backup, dump, migrate, restore, load and fol
   eq(`${countOf(s.root, 'import_source')}|${countOf(loadRoot, 'import_source')}`, '0|0', '...and no load');
   const next = cli(['fold', '--root', s.root, '--config-dir', s.config]);
   eq(next.stdout, `${LEAD}${fileA}: line 1: ${UNFIT}\n`, 'the next fold loads the folder');
-  // The dump carries the store_meta key plans_on_store, and load writes no marker, which check reports as a mode line.
-  mode.writeMarker(loadRoot);
   eq(checkLines(s.root), '', 'the store passes check');
-  eq(checkLines(loadRoot), '', '...and the store that load builds passes check');
+  eq(checkLines(loadRoot), 'mode: the store holds the store_meta key plans_on_store and the root holds no marker, so run store-admin.mjs adopt, which writes the marker',
+    '...and check of the store that load builds from a dump of a root in store mode names adopt as the way on');
+  const adopted = cli(['adopt', '--root', loadRoot, '--config-dir', tempFolder()]);
+  eq(`${adopted.code}|${checkLines(loadRoot)}`, '0|', `...and after adopt that store passes check (${adopted.stderr.trim()})`);
 }
 
 section('store-admin import and adopt run no ledger pass, and the first fold after adopt loads the folder of a run that adopt\'s ingest wrote and not that of a run the import wrote');
@@ -993,7 +994,7 @@ section('store-admin --help names fold and the ledger pass, and tools/CLAUDE.md 
 {
   const help = cli(['--help']);
   ok(help.stdout.includes('fold --root <root> [--config-dir <dir>] [--map <file>]') && help.stdout.includes('fold --root <root> --clear <wf id> <plan path>'), 'the usage names both forms of fold');
-  ok(help.stdout.replace(/\s+/g, ' ').includes('then run the ledger pass, which loads the changed ledger files of each develop and refine run with a launch the import did not write'),
+  ok(help.stdout.replace(/\s+/g, ' ').includes('then run the ledger pass, which loads the ledger files of each develop and refine run with a launch the import did not write'),
     '...and the ledger pass of fold with its lines');
   ok(/^\| `store-fold\.mjs` \|/m.test(readFileSync(join(REPO_ROOT, 'tools/CLAUDE.md'), 'utf8')), 'tools/CLAUDE.md has a row for store-fold.mjs');
   eq(json(fold.SKIP_REASONS), json({ fileFold: 'file-fold', laterEvent: 'later-event' }), 'SKIP_REASONS is exported');
