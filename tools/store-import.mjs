@@ -139,6 +139,8 @@ const TRIAGE_MARKER = 'Triage';
 const TRIAGE_NOTE = 'triage';
 const LINK_RE = /\b(Supersedes|Pulled):([^\r\n]*)/g;
 const LINK_KINDS = Object.freeze({ Supersedes: 'supersedes', Pulled: 'carries-pulled' });
+const ORIGIN_INSERT = `INSERT INTO entry_origin(entry_id, block_id, origin_case, origin_text, created_at, import_source_id, source_ordinal)
+  VALUES (?, ?, ?, ?, ?, ?, ?)`;
 // The categories that name exactly one kind. Every other category leaves the kind null until a reading sets it.
 const CATEGORY_KINDS = Object.freeze({
   defect: [
@@ -1099,19 +1101,21 @@ function writePlan(db, plan, projectId, sourceIds, now) {
  * later: `linked` to the block of a `<plan path>#<block id>` value whose plan the store holds for that path, else `none`.
  */
 function writeOrigins(db, entries, now) {
-  const insert = db.prepare(`INSERT INTO entry_origin(entry_id, block_id, origin_case, origin_text, created_at, import_source_id,
-      source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?)`);
+  const insert = db.prepare(ORIGIN_INSERT);
   const findBlock = db.prepare('SELECT block_id FROM block WHERE plan_id = ? AND key = ?');
   for (const entry of entries) {
-    for (const origin of entry.origins) {
-      const plan = origin.planPath === null ? null : heldPlanOf(db, origin.planPath);
-      const block = plan === null ? undefined : findBlock.get(plan.plan_id, origin.blockKey);
-      const linked = block !== undefined;
-      insert.run(entry.id, linked ? block.block_id : null, linked ? LINK_CASES.linked : LINK_CASES.none, linked ? null : origin.text,
-        now, entry.sourceId, origin.line);
-    }
+    for (const origin of entry.origins) insert.run(entry.id, ...originColumns(origin, originBlockOf(db, findBlock, origin)), now, entry.sourceId, origin.line);
   }
 }
+
+/** The block of key `<id>` that a `<plan path>#<id>` origin names in the plan heldPlanOf finds for its path, else null. */
+function originBlockOf(db, findBlock, origin) {
+  const plan = origin.planPath === null ? null : heldPlanOf(db, origin.planPath);
+  return plan === null ? null : findBlock.get(plan.plan_id, origin.blockKey)?.block_id ?? null;
+}
+
+/** The block_id, origin_case and origin_text of an origin's entry_origin row: linked to `blockId`, else none with its text. */
+const originColumns = (origin, blockId) => (blockId === null ? [null, LINK_CASES.none, origin.text] : [blockId, LINK_CASES.linked, null]);
 
 /** One status_event per covered entry field whose value is not null, with the effective time of the entry's plan. */
 function entryEvents(db, entries) {
@@ -2004,6 +2008,7 @@ function ledgerStatements(db) {
     unitsOfRun: db.prepare('SELECT u.unit_id, u.key FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE l.run_id = ?'),
     unitBlocks: db.prepare('SELECT block_id FROM unit_block WHERE unit_id = ?'),
     blockOfKey: db.prepare('SELECT block_id FROM block WHERE plan_id = ? AND key = ?'),
+    blocksOfKeyInProject: db.prepare('SELECT b.block_id FROM block b JOIN plan p ON p.plan_id = b.plan_id WHERE p.project_id = ? AND b.key = ? ORDER BY b.block_id'),
     held: Object.fromEntries(Object.keys(LEDGER_PARSERS).map((table) => [table, db.prepare(`SELECT 1 FROM ${table} WHERE run_id = ? AND content_key = ?`)])),
     insert: {
       dismissal: db.prepare(`INSERT INTO dismissal(run_id, block_id, domain, kind, file_path, line_from, line_to, place_class, gist, reason,
@@ -2060,6 +2065,32 @@ function roundOfRun(ctx, runId, key, n) {
   return ctx.sql.roundOfRunByMember.get(runId, key, n)?.round_id ?? null;
 }
 
+/** The writer line of a block title that fits WRITER_TITLE as { run, key, members }, `run` undefined when the store lacks it, else null. */
+function titleWriterLine(db, title) {
+  const writer = WRITER_TITLE.exec(title ?? '');
+  return writer === null ? null : { run: heldRunOf(db, writer[2]), key: writer[1], members: true };
+}
+
+/** The unit unitOfRun gives a writer line { run, key, members }, else null. */
+const writerUnitOf = (ctx, line) => (line.run === undefined ? null : unitOfRun(ctx, line.run.run_id, line.key, { members: line.members }));
+
+/** The run, block key and round number of a `**Closed by:**` section of the tool form, `run` undefined when the store lacks it, else null. */
+function closingLineOf(db, note) {
+  const closed = CLOSED_BY_RE.exec(note ?? '');
+  return closed === null ? null : { run: heldRunOf(db, closed[3]), key: closed[1], n: safeNumber(closed[2]) };
+}
+
+/** The round roundOfRun gives a closing line, else null. */
+const roundOfLine = (ctx, line) => (line?.run === undefined ? null : roundOfRun(ctx, line.run.run_id, line.key, line.n));
+
+const holdKeyOf = (note) => PARKED_WITH.exec(note ?? '')?.[1];
+
+/** The one block of the project `projectId` whose key a `**Parked with:**` section names, else null. */
+function holdBlockOf(ctx, projectId, note) {
+  const blockKey = holdKeyOf(note);
+  return blockKey === undefined ? null : oneOf(ctx.sql.blocksOfKeyInProject.all(projectId, blockKey).map((row) => row.block_id));
+}
+
 /** Links the writer of each backlog plan whose title names one, and its entries, and the writer of each audit issue file's entries. */
 function linkWriters(ctx) {
   const { db } = ctx;
@@ -2070,19 +2101,17 @@ function linkWriters(ctx) {
   const linkPlan = db.prepare("UPDATE plan SET writer_case = 'linked', writer_unit_id = ?, writer_block_id = ? WHERE plan_id = ?");
 
   for (const { plan_id: planId } of db.prepare("SELECT plan_id FROM plan WHERE writer_case = 'unresolved' ORDER BY plan_id").all()) {
-    const writer = titles.all(planId).map((row) => WRITER_TITLE.exec(row.title)).find((match) => match !== null);
-    const run = writer === undefined ? undefined : heldRunOf(db, writer[2]);
-    const unitId = run === undefined ? null : unitOfRun(ctx, run.run_id, writer[1]);
+    const line = titleWriterLine(db, titles.all(planId).map((row) => row.title).find((title) => WRITER_TITLE.test(title)));
+    const unitId = line === null ? null : writerUnitOf(ctx, line);
     if (unitId === null) continue;
-    linkPlan.run(unitId, oneOf(memberBlocks(ctx, unitId, writer[1])), planId);
+    linkPlan.run(unitId, oneOf(memberBlocks(ctx, unitId, line.key)), planId);
     linkEntries.run(unitId, planId);
   }
   // An audit issue file's plan name is `runs/<run>/issues/<file>`.
   for (const plan of db.prepare("SELECT plan_id, name FROM plan WHERE kind = 'audit-issues' ORDER BY plan_id").all()) {
     const runName = plan.name.split('/')[1];
     const unitKey = JSON.parse(keysOf.get(plan.plan_id)?.file_keys_json ?? 'null')?.frontmatter?.unit;
-    const run = isText(unitKey) ? heldRunOf(db, runName) : undefined;
-    const unitId = run === undefined ? null : unitOfRun(ctx, run.run_id, unitKey, { members: false });
+    const unitId = isText(unitKey) ? writerUnitOf(ctx, { run: heldRunOf(db, runName), key: unitKey, members: false }) : null;
     if (unitId !== null) linkEntries.run(unitId, plan.plan_id);
   }
 }
@@ -2090,18 +2119,14 @@ function linkWriters(ctx) {
 /** Links the round of each entry's closing line of the tool form, and the block of each `**Parked with:**` line. */
 function linkClosedAndHeld(ctx) {
   const { db } = ctx;
-  const blocksOfKey = db.prepare('SELECT b.block_id FROM block b JOIN plan p ON p.plan_id = b.plan_id WHERE p.project_id = ? AND b.key = ? ORDER BY b.block_id');
   const linkClosed = db.prepare("UPDATE entry SET closed_by_case = 'linked', closed_by_round_id = ?, closed_by_note = NULL WHERE entry_id = ?");
   const linkHeld = db.prepare("UPDATE entry SET held_case = 'linked', held_for_block_id = ?, hold_note = NULL WHERE entry_id = ?");
   for (const entry of db.prepare("SELECT entry_id, closed_by_note FROM entry WHERE closed_by_case = 'unresolved' ORDER BY entry_id").all()) {
-    const closed = CLOSED_BY_RE.exec(entry.closed_by_note ?? '');
-    const run = closed === null ? undefined : heldRunOf(db, closed[3]);
-    const roundId = run === undefined ? null : roundOfRun(ctx, run.run_id, closed[1], safeNumber(closed[2]));
+    const roundId = roundOfLine(ctx, closingLineOf(db, entry.closed_by_note));
     if (roundId !== null) linkClosed.run(roundId, entry.entry_id);
   }
   for (const entry of db.prepare("SELECT entry_id, project_id, hold_note FROM entry WHERE held_case = 'unresolved' ORDER BY entry_id").all()) {
-    const blockKey = PARKED_WITH.exec(entry.hold_note ?? '')?.[1];
-    const blockId = blockKey === undefined ? null : oneOf(blocksOfKey.all(entry.project_id, blockKey).map((row) => row.block_id));
+    const blockId = holdBlockOf(ctx, entry.project_id, entry.hold_note);
     if (blockId !== null) linkHeld.run(blockId, entry.entry_id);
   }
 }
@@ -2686,6 +2711,9 @@ const COMPARED_COLUMNS = [
 ];
 const TEXT_PARTS = Object.values(BODY_MARKERS);
 const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
+// The entry_link kinds of the Supersedes: and Pulled: lists, which the load owns, and the label of each kind's list.
+const LIST_KINDS = Object.values(LINK_KINDS);
+const LIST_LABELS = new Map(Object.entries(LINK_KINDS).map(([label, kind]) => [kind, label]));
 // The causes of a gone mark of the sweep, each the first words of the cause its entry line gives.
 const SWEEP_CAUSES = Object.freeze({
   noFile: 'no file is there',
@@ -2802,74 +2830,224 @@ function compareTriage(ctx, entryId, triage) {
 }
 
 /**
- * Brings the row of an entry in line with the entry: a gone row returns, each compared column that differs is set, with
- * an event for a covered one, and its texts, its file path and its triage notes are compared. Returns the row's id.
+ * The statements of the entry load's links: whether a linked unit or round still fits its line, the key of a block,
+ * an entry's origins, and its links of the list kinds with each target's original_key, else key.
  */
-function updateEntry(ctx, row, entry, blockId, covered) {
-  const changed = [...COMPARED_COLUMNS.map(([column, field]) => [column, entry[field]]), [BLOCK_FIELD, blockId]]
-    .filter(([column, value]) => row[column] !== value);
+function entryLinkStatements(db) {
+  const holdsMember = (key) => `EXISTS (SELECT 1 FROM unit_block ub JOIN block b ON b.block_id = ub.block_id WHERE ub.unit_id = u.unit_id AND b.key = ${key})`;
+  return {
+    unitFits: db.prepare(`SELECT 1 FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE u.unit_id = ?1 AND l.run_id = ?2
+      AND (u.key = ?3 OR (?4 = 1 AND ${holdsMember('?3')}))`),
+    roundFits: db.prepare(`SELECT 1 FROM round o JOIN unit u ON u.unit_id = o.unit_id JOIN launch l ON l.launch_id = u.launch_id
+      WHERE o.round_id = ?1 AND o.n = ?2 AND l.run_id = ?3 AND (u.key = ?4 OR ${holdsMember('?4')})`),
+    blockKey: db.prepare('SELECT key FROM block WHERE block_id = ?'),
+    origins: db.prepare('SELECT block_id, origin_case, origin_text FROM entry_origin WHERE entry_id = ? ORDER BY entry_origin_id'),
+    insertOrigin: db.prepare(ORIGIN_INSERT),
+    links: db.prepare(`SELECT k.to_entry_id, k.kind, coalesce(t.original_key, t.key) AS heading FROM entry_link k JOIN entry t ON t.entry_id = k.to_entry_id
+      WHERE k.from_entry_id = ? AND k.kind IN (${LIST_KINDS.map(() => '?').join(', ')})`),
+    inForce: db.prepare(`SELECT entry_id FROM entry WHERE project_id = ? AND coalesce(original_key, key) = ? AND retired_at_launch_id IS NULL
+      AND gone_at IS NULL ORDER BY entry_id`),
+    insertLink: db.prepare('INSERT INTO entry_link(from_entry_id, to_entry_id, kind) VALUES (?, ?, ?)'),
+  };
+}
+
+/** Sets each column of `pairs`, [column, value] pairs of names from this module's constants, of an entry row in one statement. */
+function setEntryColumns(db, entryId, pairs) {
+  if (pairs.length === 0) return;
+  db.prepare(`UPDATE entry SET ${pairs.map(([column]) => `${column} = ?`).join(', ')} WHERE entry_id = ?`).run(...pairs.map(([, value]) => value), entryId);
+}
+
+/** The case of a link: none when the file has no line for it, linked when `target` is not null, else unresolved. */
+const linkCaseOf = (hasLine, target) => (!hasLine ? LINK_CASES.none : target === null ? LINK_CASES.unresolved : LINK_CASES.linked);
+
+/**
+ * The writer line of the file as { run, key, members }: the first block title that fits WRITER_TITLE of a backlog file,
+ * or the frontmatter `unit` key in the run of an audit issue file's folder, else null.
+ */
+function fileWriterLine(ctx) {
+  const { family, run } = ctx.candidate;
+  if (family === FAMILIES.backlog) return titleWriterLine(ctx.db, ctx.parsed.blocks.map((block) => block.title).find((title) => WRITER_TITLE.test(title)));
+  if (family !== FAMILIES.issues) return null;
+  const unitKey = frontmatterKeys(ctx.source.text)?.unit;
+  return { run: isText(unitKey) ? heldRunOf(ctx.db, run) : undefined, key: unitKey ?? null, members: false };
+}
+
+/**
+ * The writer unit of a writer line: the unit `linkedId` a row links while it fits the line, by a member block only when
+ * the line's `members` is set, else writerUnitOf's, else null.
+ */
+function lineUnitOf(ctx, line, linkedId) {
+  const fits = linkedId !== null && line.run !== undefined
+    && ctx.linkSql.unitFits.get(linkedId, line.run.run_id, line.key, line.members ? 1 : 0) !== undefined;
+  return fits ? linkedId : writerUnitOf(ctx, line);
+}
+
+/**
+ * Brings the writer of the plan `planId` in line with the writer line `line` of a backlog file, null for another file,
+ * with no event since no writer column is covered. A kept unit keeps its writer block while that block's key is the
+ * line's. Returns the plan's writer columns.
+ */
+function comparePlanWriter(ctx, planId, line) {
+  const plan = ctx.db.prepare('SELECT writer_case, writer_unit_id, writer_block_id FROM plan WHERE plan_id = ?').get(planId);
+  const linkedId = plan.writer_case === LINK_CASES.linked ? plan.writer_unit_id : null;
+  const unitId = line === null ? null : lineUnitOf(ctx, line, linkedId);
+  const blockFits = unitId !== null && unitId === linkedId && ctx.linkSql.blockKey.get(plan.writer_block_id)?.key === line.key;
+  const blockId = unitId === null ? null : blockFits ? plan.writer_block_id : oneOf(memberBlocks(ctx, unitId, line.key));
+  const wanted = { writer_case: linkCaseOf(line !== null, unitId), writer_unit_id: unitId, writer_block_id: blockId };
+
+  if (Object.entries(wanted).some(([column, value]) => plan[column] !== value)) {
+    ctx.db.prepare('UPDATE plan SET writer_case = ?, writer_unit_id = ?, writer_block_id = ? WHERE plan_id = ?').run(wanted.writer_case, unitId, blockId, planId);
+  }
+  return wanted;
+}
+
+/**
+ * The link columns of an entry against its row `row`, null for a new entry: the writer, from the plan's writer columns
+ * `planWriter` for a backlog file and from `line` for another file, the hold and the closing round. A linked target that
+ * still fits its line stays, else the link resolves anew, else it is unresolved and keeps its section's text as its note.
+ */
+function linkColumnsOf(ctx, { projectId, planWriter, line }, entry, row) {
+  const linkedOf = (caseColumn, idColumn) => (row?.[caseColumn] === LINK_CASES.linked ? row[idColumn] : null);
+  const writerId = linkedOf('writer_case', 'writer_unit_id');
+  const writerUnit = ctx.candidate.family === FAMILIES.backlog ? planWriter.writer_unit_id : line === null ? null : lineUnitOf(ctx, line, writerId);
+  const writerCase = ctx.candidate.family === FAMILIES.backlog ? planWriter.writer_case : linkCaseOf(line !== null, writerUnit);
+  const heldId = linkedOf('held_case', 'held_for_block_id');
+  const heldKey = holdKeyOf(entry.holdNote);
+  const holdFits = heldId !== null && heldKey !== undefined && ctx.linkSql.blockKey.get(heldId)?.key === heldKey;
+  const holdBlock = entry.holdNote === null ? null : holdFits ? heldId : holdBlockOf(ctx, projectId, entry.holdNote);
+  const closedId = linkedOf('closed_by_case', 'closed_by_round_id');
+  const closing = closingLineOf(ctx.db, entry.closedNote);
+  const roundFits = closedId !== null && closing?.run !== undefined && ctx.linkSql.roundFits.get(closedId, closing.n, closing.run.run_id, closing.key) !== undefined;
+  const round = entry.closedNote === null ? null : roundFits ? closedId : roundOfLine(ctx, closing);
+
+  return [
+    ['writer_case', writerCase], ['writer_unit_id', writerUnit],
+    ['held_case', linkCaseOf(entry.holdNote !== null, holdBlock)], ['held_for_block_id', holdBlock], ['hold_note', holdBlock === null ? entry.holdNote : null],
+    ['closed_by_case', linkCaseOf(entry.closedNote !== null, round)], ['closed_by_round_id', round], ['closed_by_note', round === null ? entry.closedNote : null],
+  ];
+}
+
+/**
+ * Writes the origins of an entry again, one entry_origin per `- origin:` value in file order, when its rows in
+ * entry_origin_id order differ from them: a linked row equals a value while its block is the one originBlockOf gives,
+ * and a none row while its text is the value.
+ */
+function compareOrigins(ctx, entryId, origins) {
+  const wanted = origins.map((origin) => originColumns(origin, originBlockOf(ctx.db, ctx.sql.blockOfKey, origin)));
+  const held = ctx.linkSql.origins.all(entryId)
+    .map((row) => [row.block_id, row.origin_case, row.origin_case === LINK_CASES.linked ? null : row.origin_text]);
+
+  if (JSON.stringify(held) === JSON.stringify(wanted)) return;
+  ctx.db.prepare('DELETE FROM entry_origin WHERE entry_id = ?').run(entryId);
+  origins.forEach((origin, i) => ctx.linkSql.insertOrigin.run(entryId, ...wanted[i], ctx.now, ctx.sourceId, origin.line));
+}
+
+/**
+ * Brings the supersedes and carries-pulled links of each entry of the file in line with its Supersedes: and Pulled:
+ * lists. A link row whose target's original_key, else key, is a listed id stays, also when its target is gone, and any
+ * other listed id links to the one row in force of the project that holds it. An id that no row in force holds, or that
+ * two or more hold, gives no link and an entry line on a new text. When the links differ, the entry's links of the two
+ * kinds are written again.
+ */
+function compareEntryLinks(ctx, projectId, entryIds) {
+  for (const entry of ctx.work.entries) {
+    const fromId = entryIds.get(entry.id);
+    const held = ctx.linkSql.links.all(fromId, ...LIST_KINDS);
+    const wanted = new Map();
+    const listed = new Map(entry.links.map((link) => [`${link.kind}\n${link.id}`, link]));
+
+    for (const link of listed.values()) {
+      const kept = held.filter((row) => row.kind === link.kind && row.heading === link.id).map((row) => row.to_entry_id);
+      const targets = kept.length > 0 ? kept : ctx.linkSql.inForce.all(projectId, link.id).map((row) => row.entry_id);
+      if (kept.length === 0 && targets.length !== 1) {
+        const named = targets.length === 0 ? 'no entry' : `${targets.length} entries`;
+        if (ctx.textLines) ctx.lines.push(entryIdLine(ctx.source.path, entry.id, `the ${LIST_LABELS.get(link.kind)}: id ${link.id} names ${named} in force of the project, so the load links it to none`));
+        continue;
+      }
+      for (const to of targets) wanted.set(`${to}\n${link.kind}`, [to, link.kind]);
+    }
+    if (held.length === wanted.size && held.every((row) => wanted.has(`${row.to_entry_id}\n${row.kind}`))) continue;
+    ctx.db.prepare(`DELETE FROM entry_link WHERE from_entry_id = ? AND kind IN (${LIST_KINDS.map(() => '?').join(', ')})`).run(fromId, ...LIST_KINDS);
+    for (const [to, kind] of wanted.values()) ctx.linkSql.insertLink.run(fromId, to, kind);
+  }
+}
+
+/**
+ * Brings the row of an entry in line with the entry: a gone row returns, each compared column and link column of
+ * `columns` that differs is set, with an event for a covered one, and its texts, its file path, its triage notes and
+ * its origins are compared. Returns the row's id.
+ */
+function updateEntry(ctx, row, entry, columns, covered) {
+  const changed = [...COMPARED_COLUMNS.map(([column, field]) => [column, entry[field]]), ...columns].filter(([column, value]) => row[column] !== value);
 
   if (row.gone_at !== null) {
     ctx.db.prepare('UPDATE entry SET gone_at = NULL WHERE entry_id = ?').run(row.entry_id);
     writeEvent(ctx, 'entry', row.entry_id, GONE_FIELD, String(row.gone_at), null);
     ctx.lines.push(entryIdLine(ctx.source.path, entry.id, `the entry stands in the file again, so its row of key ${row.key} is no longer gone`));
   }
+  // One statement, since a CHECK of entry ties each link case to its target column.
+  setEntryColumns(ctx.db, row.entry_id, changed);
   for (const [column, value] of changed) {
-    ctx.db.prepare(`UPDATE entry SET ${column} = ? WHERE entry_id = ?`).run(value, row.entry_id);
     if (covered.includes(column)) writeEvent(ctx, 'entry', row.entry_id, column, asText(row[column]), asText(value));
   }
   compareTexts(ctx, row.entry_id, entry);
   compareFile(ctx, row.entry_id, entry.file);
   compareTriage(ctx, row.entry_id, entry.triage);
+  compareOrigins(ctx, row.entry_id, entry.origins);
   return row.entry_id;
 }
 
 /**
  * Inserts an entry the rows of its plan lack, with the key freeKey gives against the rows of its project that no launch
- * retired, its origins unlinked, and one event per covered field it sets. Returns its id.
+ * retired, the block and link columns of `columns`, its origins, and one event per covered field it sets. Returns its id.
  */
-function insertLoadedEntry(ctx, plan, entry, blockId, covered) {
+function insertLoadedEntry(ctx, plan, entry, columns, covered) {
   const held = ctx.db.prepare('SELECT 1 FROM entry WHERE project_id = ? AND key = ? AND retired_at_launch_id IS NULL');
   const key = freeKey(entry.id, (candidate) => held.get(plan.project_id, candidate) !== undefined);
+  // insertEntry writes no link target, which a linked case's CHECK needs, so the row starts unlinked and the link columns
+  // are set after it, before the events read the row.
   const loaded = {
-    ...entry, key, originalKey: key === entry.id ? null : entry.id, ...entrySourceOf(ctx.candidate, entry, ctx.runNames),
-    writerCase: writerCasesOf(ctx.candidate.family, ctx.parsed.blocks).entry,
+    ...entry, key, originalKey: key === entry.id ? null : entry.id, ...entrySourceOf(ctx.candidate, entry, ctx.runNames), writerCase: LINK_CASES.none,
   };
   const { entryId } = insertEntry(ctx.db, ctx.inserts, loaded, {
-    projectId: plan.project_id, planId: plan.plan_id, blockId, actor: LOAD_ACTOR, text: ctx.source.text, sourceId: ctx.sourceId, now: ctx.now,
+    projectId: plan.project_id, planId: plan.plan_id, blockId: new Map(columns).get(BLOCK_FIELD), actor: LOAD_ACTOR, text: ctx.source.text,
+    sourceId: ctx.sourceId, now: ctx.now,
   });
-  const insertOrigin = ctx.db.prepare(`INSERT INTO entry_origin(entry_id, block_id, origin_case, origin_text, created_at, import_source_id,
-    source_ordinal) VALUES (?, NULL, ?, ?, ?, ?, ?)`);
-  const row = ctx.db.prepare('SELECT * FROM entry WHERE entry_id = ?').get(entryId);
 
-  for (const origin of entry.origins) insertOrigin.run(entryId, LINK_CASES.none, origin.text, ctx.now, ctx.sourceId, origin.line);
+  setEntryColumns(ctx.db, entryId, columns.filter(([column]) => column !== BLOCK_FIELD));
+  compareOrigins(ctx, entryId, entry.origins);
+  const row = ctx.db.prepare('SELECT * FROM entry WHERE entry_id = ?').get(entryId);
   if (key !== entry.id) ctx.lines.push(entryIdLine(ctx.source.path, entry.id, `another entry of the project holds the key ${entry.id}, so the row takes the key ${key}`));
   for (const field of covered.filter((name) => row[name] !== null)) writeEvent(ctx, 'entry', entryId, field, null, String(row[field]));
   return entryId;
 }
 
 /**
- * Compares the entries of the file with the rows of its plan that no launch retired, matched by heading id: it inserts
- * an entry with no row, updates the row of each other entry and marks gone each row in force that no entry matches.
+ * Compares the entries of the file with the rows of its plan that no launch retired, matched by heading id: it sets the
+ * plan's writer, inserts an entry with no row, updates the row of each other entry, marks gone each row in force that no
+ * entry matches, then compares the entry links, so a link sees the rows in force once the file's rows are written.
  * Returns the entry id of each heading id of the file.
  */
 function compareEntries(ctx, plan, blockIds) {
   const rows = ctx.db.prepare('SELECT * FROM entry WHERE plan_id = ? AND retired_at_launch_id IS NULL ORDER BY entry_id').all(plan.plan_id);
   const covered = ctx.db.prepare("SELECT field FROM covered_field WHERE subject_table = 'entry' ORDER BY field").all().map((row) => row.field);
+  const line = fileWriterLine(ctx);
+  const writers = { projectId: plan.project_id, planWriter: comparePlanWriter(ctx, plan.plan_id, ctx.candidate.family === FAMILIES.backlog ? line : null), line };
   const rowOf = new Map();
   const entryIds = new Map();
 
   for (const row of rows) if (!rowOf.has(headingIdOf(row))) rowOf.set(headingIdOf(row), row);
   for (const entry of ctx.work.entries) {
     const row = rowOf.get(entry.id);
-    const blockId = blockIds.get(entry.blockKey);
-    entryIds.set(entry.id, row === undefined ? insertLoadedEntry(ctx, plan, entry, blockId, covered) : updateEntry(ctx, row, entry, blockId, covered));
+    const columns = [[BLOCK_FIELD, blockIds.get(entry.blockKey)], ...linkColumnsOf(ctx, writers, entry, row ?? null)];
+    entryIds.set(entry.id, row === undefined ? insertLoadedEntry(ctx, plan, entry, columns, covered) : updateEntry(ctx, row, entry, columns, covered));
   }
   const matched = new Set(entryIds.values());
   for (const row of rows.filter((held) => !matched.has(held.entry_id) && held.gone_at === null)) {
     markGone(ctx, row.entry_id);
     ctx.lines.push(entryIdLine(ctx.source.path, headingIdOf(row), `the entry left the file, so its row of key ${row.key} is marked gone`));
   }
+  compareEntryLinks(ctx, plan.project_id, entryIds);
   return entryIds;
 }
 
@@ -2947,7 +3125,9 @@ function loadEntryFile(db, walk, candidate, before) {
   const plan = db.prepare('SELECT * FROM plan WHERE working_path = ?').get(source.path) ?? null;
   const ctx = {
     ...base, sourceId: loadSourceId(base, lastLoad, source), inserts: entryStatements(db), lines: [], candidate, source, parsed, work,
-    runNames: walk.runNames,
+    runNames: walk.runNames, sql: ledgerStatements(db), linkSql: entryLinkStatements(db),
+    // A text first left out for its project gave only its project line, so the lines of its text come when its plan is written.
+    textLines: isNew || plan === null,
   };
   const leftOut = (cause) => (isNew ? [entryFileLine(source.path, cause)] : []);
 
@@ -2956,8 +3136,7 @@ function loadEntryFile(db, walk, candidate, before) {
   if (plan?.source === STORE_SOURCE) return leftOut('the store holds the file as a store plan, which holds no fix block, so the load leaves it out');
   const projectIds = plan === null ? walk.projectsOf(db, candidate) : null;
   if (projectIds !== null && projectIds.length !== 1) return leftOut(projectCause(db, projectIds));
-  // A text first left out for its project gave only its project line, so its unfit lines come when its plan is written.
-  if (isNew || plan === null) ctx.lines.push(...unfitLines(source, work));
+  if (ctx.textLines) ctx.lines.push(...unfitLines(source, work));
   if (plan === null) writeNewPlan(ctx, projectIds[0]);
   else if (db.prepare('SELECT source_sha256 FROM plan_revision WHERE plan_id = ? ORDER BY rev DESC LIMIT 1').get(plan.plan_id)?.source_sha256 === source.sha256) {
     compareEntries(ctx, plan, new Map([...blockRowsByKey(db, plan.plan_id)].map(([key, row]) => [key, row.block_id])));

@@ -10,7 +10,7 @@ import path, { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
-import { OTHER, REPO, T, block, raw, removeTempFolders, rows, storeRoot, tempFolder, writeAt } from './store-fixtures.mjs';
+import { OTHER, REPO, T, block, raw, record, removeTempFolders, rows, storeRoot, tempFolder, writeAt, writeRun } from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 // Imported at run time, so a tree without a tool fails the assertions of this file and not its load.
@@ -176,6 +176,53 @@ const notTextLine = (filePath) => `entry ${filePath}: the file is no UTF-8 text,
 const FIRST_CHECK_READ = 'FROM plan WHERE working_path IS NOT NULL ORDER BY plan_id';
 const SWEEP_READ = 'FROM plan p WHERE p.working_path IS NOT NULL';
 const busyRead = () => Object.assign(new Error('database is locked'), { code: 'ERR_SQLITE_ERROR', errcode: 5 });
+
+/**
+ * Adds launch `n` of run `runKey` of the project REPO, and the run when the store lacks it, with one unit per item of
+ * `units` as { key, members, rounds }: `members` the keys of the project's blocks the unit holds, `rounds` its round
+ * numbers. Returns the id of each unit by its key and of each round as `<unit key> r<n>`.
+ */
+function addLaunch(s, runKey, n, units) {
+  return raw(s.root, (db) => {
+    const runId = db.prepare('SELECT run_id FROM run WHERE key = ?').get(runKey)?.run_id
+      ?? db.prepare('INSERT INTO run(project_id, key, run_id_arg, created_at) VALUES (1, ?, ?, ?) RETURNING run_id').get(runKey, runKey, T).run_id;
+    const launchId = db.prepare("INSERT INTO launch(run_id, n, engine, reserve_case, created_at) VALUES (?, ?, 'develop-cycle', 'unreserved', ?) RETURNING launch_id").get(runId, n, T).launch_id;
+    const blocksOfKey = db.prepare('SELECT b.block_id FROM block b JOIN plan p USING (plan_id) WHERE p.project_id = 1 AND b.key = ?');
+    const ids = {};
+    for (const { key, members = [], rounds = [] } of units) {
+      ids[key] = db.prepare("INSERT INTO unit(launch_id, key, kind, created_at) VALUES (?, ?, 'block', ?) RETURNING unit_id").get(launchId, key, T).unit_id;
+      for (const member of members.flatMap((blockKey) => blocksOfKey.all(blockKey))) db.prepare('INSERT INTO unit_block(unit_id, block_id) VALUES (?, ?)').run(ids[key], member.block_id);
+      for (const round of rounds) {
+        ids[`${key} r${round}`] = db.prepare('INSERT INTO round(unit_id, n, is_closing, created_at) VALUES (?, ?, 0, ?) RETURNING round_id').get(ids[key], round, T).round_id;
+      }
+    }
+    return ids;
+  });
+}
+
+const blockIdOf = (s, plan, key) => rows(s.root, 'SELECT b.block_id FROM block b JOIN plan p USING (plan_id) WHERE p.name = ? AND b.key = ?', plan, key)[0]?.block_id;
+const orDash = (value) => value ?? '-';
+/** The writer of the plan `name` as `<case>:<unit key>@<launch n>:<writer block key>`, a dash for no value. */
+const planWriterOf = (s, name) => rows(s.root, `SELECT p.writer_case, u.key AS unit, l.n, b.key AS block FROM plan p LEFT JOIN unit u ON u.unit_id = p.writer_unit_id
+  LEFT JOIN launch l ON l.launch_id = u.launch_id LEFT JOIN block b ON b.block_id = p.writer_block_id WHERE p.name = ?`, name)
+  .map((p) => `${p.writer_case}:${orDash(p.unit)}@${orDash(p.n)}:${orDash(p.block)}`)[0];
+/** The writer of the newest entry row of key `key` as `<case>:<unit key>@<launch n>`. */
+const writerOf = (s, key) => rows(s.root, `SELECT e.writer_case, u.key AS unit, l.n FROM entry e LEFT JOIN unit u ON u.unit_id = e.writer_unit_id
+  LEFT JOIN launch l ON l.launch_id = u.launch_id WHERE e.key = ? ORDER BY e.entry_id DESC LIMIT 1`, key).map((e) => `${e.writer_case}:${orDash(e.unit)}@${orDash(e.n)}`)[0];
+/** The hold of the entry row of key `key` as `<case>:<plan name>#<block key>:<note>`. */
+const holdOf = (s, key) => rows(s.root, `SELECT e.held_case, p.name AS plan, b.key AS block, e.hold_note FROM entry e LEFT JOIN block b ON b.block_id = e.held_for_block_id
+  LEFT JOIN plan p ON p.plan_id = b.plan_id WHERE e.key = ?`, key).map((e) => `${e.held_case}:${orDash(e.plan)}#${orDash(e.block)}:${orDash(e.hold_note)}`)[0];
+/** The closing round of the entry row of key `key` as `<case>:<unit key>@<launch n>r<round n>:<note>`. */
+const closingOf = (s, key) => rows(s.root, `SELECT e.closed_by_case, u.key AS unit, l.n, o.n AS round, e.closed_by_note FROM entry e
+  LEFT JOIN round o ON o.round_id = e.closed_by_round_id LEFT JOIN unit u ON u.unit_id = o.unit_id LEFT JOIN launch l ON l.launch_id = u.launch_id WHERE e.key = ?`, key)
+  .map((e) => `${e.closed_by_case}:${orDash(e.unit)}@${orDash(e.n)}r${orDash(e.round)}:${orDash(e.closed_by_note)}`)[0];
+/** The origins of the entry row of key `key` in entry_origin_id order, each `<case>:<plan name>#<block key>:<text>`. */
+const originsOf = (s, key) => rows(s.root, `SELECT o.origin_case, p.name AS plan, b.key AS block, o.origin_text FROM entry_origin o JOIN entry e ON e.entry_id = o.entry_id
+  LEFT JOIN block b ON b.block_id = o.block_id LEFT JOIN plan p ON p.plan_id = b.plan_id WHERE e.key = ? ORDER BY o.entry_origin_id`, key)
+  .map((o) => `${o.origin_case}:${orDash(o.plan)}#${orDash(o.block)}:${orDash(o.origin_text)}`);
+/** Every entry_link row as `<from key>><to key>:<kind>`, sorted. */
+const entryLinksOf = (s) => rows(s.root, `SELECT f.key AS from_key, t.key AS to_key, k.kind FROM entry_link k JOIN entry f ON f.entry_id = k.from_entry_id
+  JOIN entry t ON t.entry_id = k.to_entry_id ORDER BY 1, 2, 3`).map((k) => `${k.from_key}>${k.to_key}:${k.kind}`);
 
 /** A connection whose prepare throws `makeErr()` for each SQL text that holds `part`, so a test fails one read of a pass. */
 function refusing(conn, part, makeErr) {
@@ -1025,6 +1072,292 @@ section('what a pass leaves alone: a root with no entry file and no plan row to 
     ok(allRows(s.root) === before, `${name}: ...and writes nothing`);
     eq(checkText(s.root), '', `${name}: ...and the store passes check`);
   }
+}
+
+section('the writer of a backlog plan and its entries: linked once the store gains the run of its title, kept while its unit fits the title, taken by an appended entry, by a member block, and unresolved or none when the title changes');
+{
+  const s = storeRoot();
+  const w = 'backlog/app/w.md';
+  const wText = (run, ids, key = 'w1') => fixText('wb', ids.map((id) => entryText(id)), { title: run === null ? 'Free fix' : `backlog from block ${key} of run ${run}` });
+  const writers = () => `${planWriterOf(s, 'backlog/app/w')}|${writerOf(s, 'wb-one')}|${writerOf(s, 'wb-two')}`;
+  writeAt(s.root, 'plans/feat.md', `${fixText('w1', [entryText('f-one')])}${fixText('w2', [entryText('f-two')])}`);
+  writeAt(s.root, w, wText('run-w', ['wb-one']));
+  pass(s);
+  eq(`${planWriterOf(s, 'backlog/app/w')}|${writerOf(s, 'wb-one')}|${writerOf(s, 'f-one')}`, 'unresolved:-@-:-|unresolved:-@-|none:-@-',
+    'a writer title whose run the store lacks leaves the plan and its entry unresolved, and an entry of a plans/ file takes none');
+  addLaunch(s, 'run-w', 1, [{ key: 'w1', members: ['w1'] }]);
+  const since = lastEvent(s);
+  const linked = pass(s);
+  eq(json(linked.lines), '[]', 'a writer the store gains gives no line');
+  eq(`${planWriterOf(s, 'backlog/app/w')}|${writerOf(s, 'wb-one')}`, 'linked:w1@1:w1|linked:w1@1',
+    '...and on the next pass links the plan to the unit of the title\'s key with its member block, and the entry to that unit');
+  eq(json(eventsSince(s, since, linked.now)), '[]', '...with no event, since no writer column is covered');
+  eq(checkText(s.root), '', 'the store passes check');
+  settles(s, 'a linked writer');
+  addLaunch(s, 'run-w', 2, [{ key: 'w1', members: ['w1'] }]);
+  settles(s, 'a linked writer whose run gains a newer launch with a unit of its key');
+  eq(planWriterOf(s, 'backlog/app/w'), 'linked:w1@1:w1', '...so the plan keeps the unit it links while that unit fits its title');
+  writeAt(s.root, w, wText('run-w', ['wb-one', 'wb-two']));
+  pass(s);
+  eq(writerOf(s, 'wb-two'), 'linked:w1@1', 'an entry appended to a linked backlog plan takes the plan\'s writer');
+  settles(s, 'an appended entry');
+  writeAt(s.root, 'backlog/app/v.md', fixText('vb', [entryText('vb-one')], { title: 'backlog from block w1 of run run-w' }));
+  pass(s);
+  eq(`${planWriterOf(s, 'backlog/app/v')}|${writerOf(s, 'vb-one')}`, 'linked:w1@2:w1|linked:w1@2', 'a new backlog plan links its writer and its entries on the pass that writes them, to the unit of the newest launch');
+  settles(s, 'a new linked plan');
+  addLaunch(s, 'run-m', 1, [{ key: 'pass-1', members: ['w1', 'w2'] }]);
+  writeAt(s.root, w, wText('run-m', ['wb-one', 'wb-two']));
+  pass(s);
+  eq(writers(), 'linked:pass-1@1:w1|linked:pass-1@1|linked:pass-1@1',
+    'a title changed to another run links the unit that holds a member block of its key, with that block, and each entry follows');
+  settles(s, 'a writer by a member block');
+  writeAt(s.root, w, wText('run-m', ['wb-one', 'wb-two'], 'w2'));
+  pass(s);
+  eq(writers(), 'linked:pass-1@1:w2|linked:pass-1@1|linked:pass-1@1',
+    'a title changed to another member key of the linked unit keeps the unit and takes the member block of the new key');
+  settles(s, 'a writer block of a new member key');
+  writeAt(s.root, 'plans/feat2.md', fixText('w2', [entryText('f2-two')]));
+  pass(s);
+  const pass1 = rows(s.root, "SELECT u.unit_id FROM unit u JOIN launch l USING (launch_id) JOIN run r USING (run_id) WHERE r.key = 'run-m' AND u.key = 'pass-1'")[0].unit_id;
+  raw(s.root, (db) => db.prepare('INSERT INTO unit_block(unit_id, block_id) VALUES (?, ?)').run(pass1, blockIdOf(s, 'plans/feat2', 'w2')));
+  settles(s, 'a writer block whose unit gains a second member block of its key');
+  eq(planWriterOf(s, 'backlog/app/w'), 'linked:pass-1@1:w2', '...so the plan keeps its writer block while that block\'s key is its title\'s');
+  writeAt(s.root, w, wText('run-x', ['wb-one', 'wb-two']));
+  pass(s);
+  eq(writers(), 'unresolved:-@-:-|unresolved:-@-|unresolved:-@-', 'a title changed to a run the store lacks leaves the plan and its entries unresolved');
+  settles(s, 'an unresolved writer');
+  writeAt(s.root, w, wText('run-w', ['wb-one', 'wb-two']));
+  pass(s);
+  writeAt(s.root, w, wText(null, ['wb-one', 'wb-two']));
+  const noneSince = lastEvent(s);
+  const none = pass(s);
+  eq(writers(), 'none:-@-:-|none:-@-|none:-@-', 'a linked writer whose title no longer fits WRITER_TITLE gives none to the plan and its entries');
+  eq(json(eventsSince(s, noneSince, none.now)), '[]', '...with no event');
+  eq(checkText(s.root), '', 'the store passes check');
+  settles(s, 'a writer of none');
+}
+
+section('the writer of an audit issue entry: the unit of its folder\'s run whose key is the frontmatter unit, kept while it fits, else unresolved');
+{
+  const s = storeRoot();
+  const issue = (unit, ids) => `${unit === null ? '' : `---\nunit: ${unit}\n---\n\n`}${fixText('iu', ids.map((id) => entryText(id)))}`;
+  const u = 'runs/run-a/issues/u.md';
+  writeAt(s.root, u, issue('lens-a', ['a-one', 'a-two']));
+  writeAt(s.root, 'runs/run-a/issues/z.md', issue('lens-z', ['z-one']));
+  writeAt(s.root, 'plans/lens.md', fixText('lens-b', [entryText('l-one')]));
+  pass(s);
+  eq(['a-one', 'z-one'].map((key) => writerOf(s, key)).join(), 'unresolved:-@-,unresolved:-@-', 'an audit issue entry whose run the store lacks is unresolved');
+  addLaunch(s, 'run-a', 1, [{ key: 'lens-a', members: ['lens-b'] }, { key: 'lens-b' }]);
+  const since = lastEvent(s);
+  const out = pass(s);
+  eq(['a-one', 'a-two', 'z-one'].map((key) => writerOf(s, key)).join(), 'linked:lens-a@1,linked:lens-a@1,unresolved:-@-',
+    'each entry of an audit issue file links on the next pass to the unit of its run whose key is the frontmatter unit, and a key no unit holds stays unresolved');
+  eq(json(eventsSince(s, since, out.now)), '[]', '...with no event');
+  settles(s, 'a linked audit writer');
+  addLaunch(s, 'run-a', 2, [{ key: 'lens-a' }]);
+  settles(s, 'a linked audit writer whose run gains a newer launch with a unit of its key');
+  eq(writerOf(s, 'a-one'), 'linked:lens-a@1', '...so the entry keeps the unit it links while that unit fits');
+  writeAt(s.root, 'runs/run-a/issues/n.md', issue('lens-a', ['n-one']));
+  pass(s);
+  eq(writerOf(s, 'n-one'), 'linked:lens-a@2', 'a new audit entry links on the pass that writes it, to the unit of the newest launch');
+  writeAt(s.root, u, issue('lens-b', ['a-one', 'a-two']));
+  pass(s);
+  eq(['a-one', 'a-two'].map((key) => writerOf(s, key)).join(), 'linked:lens-b@1,linked:lens-b@1', 'a frontmatter unit changed to another unit of the run relinks each entry, also from a unit that holds a member block of the new key');
+  settles(s, 'a relinked audit writer');
+  writeAt(s.root, u, issue(null, ['a-one', 'a-two']));
+  pass(s);
+  eq(['a-one', 'a-two'].map((key) => writerOf(s, key)).join(), 'unresolved:-@-,unresolved:-@-', 'an audit issue file with no frontmatter unit leaves its entries unresolved');
+  eq(checkText(s.root), '', 'the store passes check');
+  settles(s, 'an audit writer with no unit');
+}
+
+section('the hold and the closing round of an entry: linked once the store holds the target, kept while it fits its line, relinked or unresolved when the line changes, none when the line leaves, and a **Closed:** section that stays unresolved');
+{
+  const s = storeRoot();
+  const h = 'backlog/app/h.md';
+  const hText = (entries) => fixText('hb', entries.map(([id, more]) => entryText(id, { more })));
+  const parked = (key) => `**Parked with:** block ${key}`;
+  const closedBy = (n) => `**Closed by:** block w1 r${n} of run run-w.`;
+  const free = ['c-free', ['**Closed:** by hand.']];
+  writeAt(s.root, 'plans/feat.md', `${fixText('w1', [entryText('f-one')])}${fixText('w2', [entryText('f-two')])}`);
+  writeAt(s.root, h, hText([['h-one', [parked('w1')]], ['c-one', [closedBy(2)]], free]));
+  pass(s);
+  eq(`${holdOf(s, 'h-one')}|${closingOf(s, 'c-one')}`, `unresolved:-#-:${parked('w1')}|unresolved:-@-r-:${closedBy(2)}`,
+    'a hold whose block the store lacks and a closing round whose run it lacks are unresolved with their section\'s text');
+  const first = addLaunch(s, 'run-w', 1, [{ key: 'w1', members: ['w1'], rounds: [1, 2] }]);
+  const w1 = blockIdOf(s, 'plans/feat', 'w1');
+  const w2 = blockIdOf(s, 'plans/feat', 'w2');
+  const since = lastEvent(s);
+  const linked = pass(s);
+  eq(json(linked.lines), '[]', 'a hold and a closing round the store gains give no line');
+  eq(`${holdOf(s, 'h-one')}|${closingOf(s, 'c-one')}|${closingOf(s, 'c-free')}`, 'linked:plans/feat#w1:-|linked:w1@1r2:-|unresolved:-@-r-:**Closed:** by hand.',
+    '...and link on the next pass with no note, and a **Closed:** section stays unresolved with its text');
+  eq(json(eventsSince(s, since, linked.now)), json(['h-one.held_case:unresolved>linked', `h-one.held_for_block_id:->${w1}`,
+    'c-one.closed_by_case:unresolved>linked', `c-one.closed_by_round_id:->${first['w1 r2']}`]), '...with one event per covered field that changes');
+  settles(s, 'a linked hold and closing round');
+  writeAt(s.root, 'plans/feat2.md', fixText('w1', [entryText('g-one')]));
+  const second = addLaunch(s, 'run-w', 2, [{ key: 'w1', rounds: [2] }]);
+  pass(s);
+  settles(s, 'a linked hold whose key a second plan gains and a linked closing round whose number a later launch holds');
+  eq(`${holdOf(s, 'h-one')}|${closingOf(s, 'c-one')}`, 'linked:plans/feat#w1:-|linked:w1@1r2:-', '...so each keeps the target it links while that target fits its line');
+  const kept = [['h-one', [parked('w1')]], ['c-one', [closedBy(2)]], free];
+  writeAt(s.root, h, hText([...kept, ['h-two', [parked('w1')]], ['c-two', [closedBy(2)]], ['h-new', [parked('w2')]]]));
+  const addedSince = lastEvent(s);
+  const added = pass(s);
+  eq(`${holdOf(s, 'h-two')}|${closingOf(s, 'c-two')}|${holdOf(s, 'h-new')}`, `unresolved:-#-:${parked('w1')}|linked:w1@2r2:-|linked:plans/feat#w2:-`,
+    'a new entry links its closing round to the newest launch that holds it and its hold to the one block of its key, and a hold whose key two plans hold stays unresolved');
+  const addedEvents = eventsSince(s, addedSince, added.now);
+  ok(['c-two.closed_by_case:->linked', `c-two.closed_by_round_id:->${second['w1 r2']}`, 'h-new.held_case:->linked', `h-new.held_for_block_id:->${w2}`, 'h-two.held_case:->unresolved']
+    .every((event) => addedEvents.includes(event)) && !addedEvents.some((event) => event.startsWith('h-two.held_for_block_id')), `...with the events of each covered field it sets (${addedEvents.join(' | ')})`);
+  settles(s, 'new linked rows');
+  const added3 = [['h-two', [parked('w1')]], ['c-two', [closedBy(2)]], ['h-new', [parked('w2')]]];
+  writeAt(s.root, h, hText([['h-one', [parked('w2')]], ['c-one', [closedBy(1)]], free, ...added3]));
+  const changedSince = lastEvent(s);
+  const changed = pass(s);
+  eq(`${holdOf(s, 'h-one')}|${closingOf(s, 'c-one')}`, 'linked:plans/feat#w2:-|linked:w1@1r1:-', 'a line changed to another target relinks');
+  eq(json(eventsSince(s, changedSince, changed.now)), json([`h-one.held_for_block_id:${w1}>${w2}`, `c-one.closed_by_round_id:${first['w1 r2']}>${first['w1 r1']}`]), '...with an event per target that changes');
+  writeAt(s.root, h, hText([['h-one', [parked('w9')]], ['c-one', [closedBy(9)]], free, ...added3]));
+  const lostSince = lastEvent(s);
+  const lost = pass(s);
+  eq(`${holdOf(s, 'h-one')}|${closingOf(s, 'c-one')}`, `unresolved:-#-:${parked('w9')}|unresolved:-@-r-:${closedBy(9)}`, 'a line changed to a target the store lacks is unresolved with its text');
+  eq(json(eventsSince(s, lostSince, lost.now)), json(['h-one.held_case:linked>unresolved', `h-one.held_for_block_id:${w2}>-`,
+    'c-one.closed_by_case:linked>unresolved', `c-one.closed_by_round_id:${first['w1 r1']}>-`]), '...with an event per covered field that changes');
+  settles(s, 'unresolved links');
+  writeAt(s.root, h, hText([['h-one', [parked('w2')]], ['c-one', []], free, ...added3]));
+  const leftSince = lastEvent(s);
+  const left = pass(s);
+  eq(`${holdOf(s, 'h-one')}|${closingOf(s, 'c-one')}`, 'linked:plans/feat#w2:-|none:-@-r-:-', 'an unresolved line changed to a target the store holds links, and an unresolved section that leaves gives none');
+  eq(json(eventsSince(s, leftSince, left.now)), json(['h-one.held_case:unresolved>linked', `h-one.held_for_block_id:->${w2}`, 'c-one.closed_by_case:unresolved>none']),
+    '...with an event per covered field that changes');
+  writeAt(s.root, h, hText([['h-one', []], ['c-one', []], free, ...added3]));
+  const goneSince = lastEvent(s);
+  const removed = pass(s);
+  eq(`${holdOf(s, 'h-one')}|${closingOf(s, 'c-one')}`, 'none:-#-:-|none:-@-r-:-', 'a hold or closing section that leaves the entry gives none with no note');
+  eq(json(eventsSince(s, goneSince, removed.now)), json(['h-one.held_case:linked>none', `h-one.held_for_block_id:${w2}>-`]), '...with an event per covered field that changes');
+  eq(checkText(s.root), '', 'the store passes check');
+  settles(s, 'links of none');
+  const m = 'backlog/app/m.md';
+  const closedIn = (run) => `**Closed by:** block w1 r2 of run ${run}.`;
+  const member = addLaunch(s, 'run-m', 1, [{ key: 'pass-1', members: ['w1'], rounds: [2] }]);
+  writeAt(s.root, m, fixText('mb', [entryText('c-member', { more: [closedIn('run-m')] })]));
+  pass(s);
+  eq(closingOf(s, 'c-member'), 'linked:pass-1@1r2:-', 'a closing line links the round of a unit of its run that holds a member block of its key');
+  const byKey = addLaunch(s, 'run-m', 2, [{ key: 'w1', rounds: [2] }]);
+  settles(s, 'a closing round of a member unit whose run gains a newer unit of its key with that round');
+  eq(closingOf(s, 'c-member'), 'linked:pass-1@1r2:-', '...so the entry keeps the round of the member unit while it fits its line');
+  writeAt(s.root, m, fixText('mb', [entryText('c-member', { more: [closedIn('run-w')] })]));
+  const toWSince = lastEvent(s);
+  const toW = pass(s);
+  eq(json(eventsSince(s, toWSince, toW.now)), json([`c-member.closed_by_round_id:${member['pass-1 r2']}>${second['w1 r2']}`]),
+    'a closing line changed to another run relinks from the round of the member unit to the round of the new run');
+  writeAt(s.root, m, fixText('mb', [entryText('c-member', { more: [closedIn('run-m')] })]));
+  const toMSince = lastEvent(s);
+  const toM = pass(s);
+  eq(json(eventsSince(s, toMSince, toM.now)), json([`c-member.closed_by_round_id:${second['w1 r2']}>${byKey['w1 r2']}`]),
+    'a closing line changed back to its first run relinks to the round of the unit of its key there, though the round it leaves has the same key and number');
+  eq(checkText(s.root), '', 'the store passes check');
+  settles(s, 'a closing round relinked across runs');
+}
+
+section('the origins of an entry: a <path>#<id> value links to the block of another plan of the project, a value whose plan the store lacks stays none with its text and links once the plan is loaded, and a changed list is written again');
+{
+  const s = storeRoot();
+  const o = 'backlog/app/o.md';
+  const oText = (values) => fixText('ob', [entryText('o-one', { keys: values.length === 0 ? [] : [`origin: ${values.join(', ')}`] })]);
+  const feat = `${s.root}/plans/feat.md#w1`;
+  const later = `${s.root}/plans/later.md#l1`;
+  writeAt(s.root, 'plans/feat.md', `${fixText('w1', [entryText('f-one')])}${fixText('w2', [entryText('f-two')])}`);
+  writeAt(s.root, o, oText([feat, later, 'a free origin']));
+  pass(s);
+  eq(json(originsOf(s, 'o-one')), json([`none:-#-:${feat}`, `none:-#-:${later}`, 'none:-#-:a free origin']), 'a <path>#<id> value whose plan the store lacks is none with its text, as is a free value');
+  const since = lastEvent(s);
+  pass(s);
+  eq(json(originsOf(s, 'o-one')), json(['linked:plans/feat#w1:-', `none:-#-:${later}`, 'none:-#-:a free origin']),
+    '...and on the next pass a value links to the block of another plan of the project once the store holds it, with no text');
+  eq(lastEvent(s), since, '...with no event');
+  settles(s, 'a linked origin');
+  writeAt(s.root, 'plans/later.md', fixText('l1', [entryText('l-one')]));
+  pass(s);
+  pass(s);
+  eq(json(originsOf(s, 'o-one')), json(['linked:plans/feat#w1:-', 'linked:plans/later#l1:-', 'none:-#-:a free origin']), 'a value whose plan the store lacked links once that plan is loaded');
+  settles(s, 'a late origin');
+  writeAt(s.root, o, oText(['a free origin', `${s.root}/plans/feat.md#w2`]));
+  pass(s);
+  eq(json(originsOf(s, 'o-one')), json(['none:-#-:a free origin', 'linked:plans/feat#w2:-']), 'a reordered and changed list is written again in file order, a value changed to another block linking to it');
+  writeAt(s.root, o, oText([`${s.root}/plans/feat.md#w9`]));
+  pass(s);
+  eq(json(originsOf(s, 'o-one')), json([`none:-#-:${s.root}/plans/feat.md#w9`]), 'a value whose block the plan lacks is none with its text');
+  writeAt(s.root, o, oText([]));
+  pass(s);
+  eq(json(originsOf(s, 'o-one')), '[]', 'an origin line that leaves the entry leaves no origin row');
+  writeAt(s.root, 'backlog/app/p.md', fixText('pb', [entryText('p-one', { keys: [`origin: ${feat}`] })]));
+  pass(s);
+  eq(json(originsOf(s, 'p-one')), json(['linked:plans/feat#w1:-']), 'a new entry links its origin on the pass that writes it');
+  eq(checkText(s.root), '', 'the store passes check');
+  settles(s, 'origins');
+}
+
+section('the entry links: a Supersedes: or Pulled: id with one row in force links, an id with no row or with two gives an entry line on its text, a gone row does not count, and a link whose target goes gone stays');
+{
+  const s = storeRoot();
+  const a = 'backlog/app/a.md';
+  const l = 'backlog/app/l.md';
+  const lText = (lists) => fixText('fl', [entryText('l-one', { more: lists })]);
+  const linkLine = (label, id, named) => `entry ${s.root}/${l}: entry l-one: the ${label}: id ${id} names ${named} in force of the project, so the load links it to none`;
+  writeAt(s.root, a, fixText('fa', [entryText('t-one'), entryText('t-gone')]));
+  writeAt(s.root, 'backlog/app/b.md', fixText('fb', [entryText('t-dup')]));
+  writeAt(s.root, 'backlog/app/c.md', fixText('fc', [entryText('t-dup')]));
+  pass(s);
+  writeAt(s.root, a, fixText('fa', [entryText('t-one')]));
+  pass(s);
+  writeAt(s.root, l, lText(['Supersedes: t-one, t-none, t-dup, t-gone', 'Pulled: t-one, t-none']));
+  const since = lastEvent(s);
+  const out = pass(s);
+  eq(json(out.lines), json([linkLine('Supersedes', 't-none', 'no entry'), linkLine('Supersedes', 't-dup', '2 entries'), linkLine('Supersedes', 't-gone', 'no entry'),
+    linkLine('Pulled', 't-none', 'no entry')]), 'an id that no row in force holds, a gone row not counted, and an id two rows in force hold each give one entry line on a new text');
+  eq(json(entryLinksOf(s)), json(['l-one>t-one:carries-pulled', 'l-one>t-one:supersedes']), '...and an id one row in force holds links, a Supersedes: id as supersedes and a Pulled: id as carries-pulled');
+  eq(json(eventsSince(s, since, out.now)), json(['backlog/app/l.state:->draft', 'fl.status:->todo', ...insertEvents('l-one', 'fl', 'backlog/app/l')]), '...with no event for a link');
+  settles(s, 'entry links');
+  writeAt(s.root, a, fixText('fa', []));
+  pass(s);
+  eq(json(entriesOf(s).filter((row) => row.includes('t-one'))), json(['backlog/app/a:fa:t-one gone']), 'the target of a link goes gone');
+  eq(json(entryLinksOf(s)), json(['l-one>t-one:carries-pulled', 'l-one>t-one:supersedes']), '...and the links to it stay');
+  settles(s, 'a link to a gone row');
+  writeAt(s.root, a, fixText('fa', [entryText('t-none')]));
+  eq(json(pass(s).lines), '[]', 'an id whose row the store gains on an earlier file of the pass gives no line');
+  eq(json(entryLinksOf(s)), json(['l-one>t-none:carries-pulled', 'l-one>t-none:supersedes', 'l-one>t-one:carries-pulled', 'l-one>t-one:supersedes']), '...and links on that pass');
+  settles(s, 'a link the store gains');
+  writeAt(s.root, l, lText(['Supersedes: t-none']));
+  pass(s);
+  eq(json(entryLinksOf(s)), json(['l-one>t-none:supersedes']), 'a changed list writes the entry\'s links again');
+  writeAt(s.root, l, lText([]));
+  pass(s);
+  eq(json(entryLinksOf(s)), '[]', 'a list that leaves the entry leaves no link');
+  eq(checkText(s.root), '', 'the store passes check');
+  settles(s, 'no entry link');
+}
+
+section('a store whose import linked each link of its entry files gives no write on a pass over the same files');
+{
+  const s = storeRoot();
+  writeAt(s.root, 'plans/feat.md', fixText('w1', [entryText('f-one')]));
+  writeAt(s.root, 'backlog/app/w.md', fixText('wb', [
+    entryText('wb-one', { keys: [`origin: ${s.root}/plans/feat.md#w1`], more: ['**Parked with:** block w1', '**Closed by:** block w1 r2 of run run-w.'] }),
+    entryText('wb-two', { more: ['Supersedes: wb-one'] }),
+  ], { title: 'backlog from block w1 of run run-w' }));
+  writeAt(s.root, 'runs/run-aud/issues/u.md', `---\nunit: Unit One\n---\n\n${fixText('iu', [entryText('a-one')])}`);
+  const develop = record(s, { runId: 'run-w' });
+  writeRun(s.config, 'wf_w', {
+    record: { ...develop, args: { ...develop.args, plans: [{ id: 'w1', planPath: `${s.root}/plans/feat.md` }] } },
+    agents: [{ index: 1, id: 'w-a1', label: 'develop w1 r1' }, { index: 2, id: 'w-a2', label: 'develop w1 r2' }],
+  });
+  const audit = record(s, { runId: 'run-aud', workflowName: 'audit' });
+  writeRun(s.config, 'wf_aud', { record: { ...audit, args: { ...audit.args, units: [{ id: 'Unit One' }] } }, agents: [{ index: 1, id: 'aud-a1', label: 'review:Unit One/sec' }] });
+  importRoot(s, ['plans/feat', 'backlog/app/w']);
+  eq([planWriterOf(s, 'backlog/app/w'), writerOf(s, 'wb-one'), holdOf(s, 'wb-one'), closingOf(s, 'wb-one'), ...originsOf(s, 'wb-one'), ...entryLinksOf(s), writerOf(s, 'a-one')].join(' | '),
+    'linked:w1@1:w1 | linked:w1@1 | linked:plans/feat#w1:- | linked:w1@1r2:- | linked:plans/feat#w1:- | wb-two>wb-one:supersedes | linked:Unit One@1',
+    'the import links the writer, hold, closing round, origin and entry link of each entry');
+  settles(s, 'an imported root whose entry files hold each link');
 }
 
 }
