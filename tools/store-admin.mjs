@@ -128,7 +128,9 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         the status edits of each ended run the store has not folded to the plans
                                         in the store, in the order the runs ended, then run the ledger pass, which
                                         loads the ledger files of each develop and refine run with a launch
-                                        the import did not write, and write the statuses of each store plan into its
+                                        the import did not write, then the entry pass, which loads every backlog
+                                        file, audit issue file and plan file under <root>/plans/ with a fix block,
+                                        and write the statuses of each store plan into its
                                         file when the file holds the text the store last read or wrote. The fold
                                         applies no edit of a record that ingest prints with a fault of the record
                                         file itself. Print the lines of ingest that start with a runtime id, then
@@ -136,7 +138,9 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         hand, per hold or held earlier run, and per run whose record it cannot
                                         read, each starting with the runtime id of its run, then the ledger pass's
                                         lines, each "ledger " and a line of a load, one per problem a load finds
-                                        and per row that a change of its file retires, keeps or returns, then one
+                                        and per row that a change of its file retires, keeps or returns, then the
+                                        entry pass's lines, each "entry " and a line of the pass, one per problem it
+                                        finds, such as a file of no project, and per entry it marks gone, then one
                                         line per plan whose statuses the fold changed and whose file keeps its old
                                         status lines, and one line when a busy store stops the write-back
   fold --root <root> --clear <wf id> <plan path>
@@ -1531,7 +1535,7 @@ function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clea
   if (verb === 'init') return { lines: [initStore(root, { schema })], exit: EXIT.ok };
   if (verb === 'ingest') return { lines: ingestStore(root, { configDir, mapFile, schema }).lines, exit: EXIT.ok };
   if (verb === 'fold' && clear !== null) return { lines: clearHolds(root, clear.wfId, clear.planPath, { schema }), exit: EXIT.ok };
-  if (verb === 'fold') return { lines: foldRoot(root, { configDir, mapFile, schema }), exit: EXIT.ok };
+  if (verb === 'fold') return { lines: foldRoot(root, { configDir, mapFile, schema, entries: { named: [], hint: null } }), exit: EXIT.ok };
   if (verb === 'import') return { lines: importReport(importStore(root, { configDir, mapFile, schema })), exit: EXIT.ok };
   if (verb === 'adopt') return { lines: adoptStore(root, { configDir, mapFile, schema }), exit: EXIT.ok };
   if (verb === 'check') {

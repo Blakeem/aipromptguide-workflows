@@ -1558,6 +1558,12 @@ mode:
   the store when it leaves its file. `args` prints one line for each such change and for each problem it
   finds, such as a line of no form, and goes on, apart from a busy store, which stops it with an error that
   says to run it again.
+- The entry files, each backlog file and audit issue file that holds a fix block and each plan file under
+  `<root>/plans/` that holds one, stay the files you and the agents read and edit. Each `args` loads
+  every entry file after it writes its own files and before it reserves, so the store holds a hand edit of
+  an entry file after the next `args`. An entry that leaves its file stays in the store marked gone. `args`
+  prints one line for each problem it finds, such as a file of no project, and goes on, apart from a busy
+  store, which stops it with an error that says to run it again.
 - A status line that you change in the file of a store plan is refused when `args` or `load` reads
   the file, and nothing of the plan loads. The refusal names each such block with its store status. Set
   the line back to the store status, or set the store status with `plan-edit.mjs set`.

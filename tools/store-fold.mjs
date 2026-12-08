@@ -4,12 +4,14 @@
 // operator set later stands. A status item of a run that cannot be read holds back the run's edits of the plan it names.
 // Ingest stores no record that has a fault of its own, so the fold applies none of that record's edits.
 //
-//   import { SKIP_REASONS, foldStore, openHolds, holdRecoveries, foldRoot, clearHolds, writeBackLine } from './store-fold.mjs'
+//   import { SKIP_REASONS, foldStore, openHolds, holdRecoveries, foldRoot, clearHolds, writeBackLine, entryPass } from './store-fold.mjs'
 //
 // foldStore runs one withWrite transaction per workflow run on a connection its caller opened. foldRoot is the verb
 // `store-admin.mjs fold`, which `plan-edit.mjs args` and `refine` run too: ingest, the fold, the ledger pass, which
 // loads, through loadLedgerFolder of store-import.mjs, the state folder of each develop and refine run with a launch
-// the import did not write, then the write-back of each store plan, and clearHolds is its `--clear` form. An expected
+// the import did not write, with its `entries` option the entry pass, which loads every entry file of the root through
+// loadEntryFiles of store-import.mjs, then the write-back of each store plan, and clearHolds is its `--clear` form.
+// `plan-edit.mjs args` folds with no `entries` and runs entryPass itself after it writes its files. An expected
 // failure throws a StoreError, a StorePlanError or an Error whose message names its cause. This module, store-plan.mjs,
 // store-admin.mjs and store-import.mjs import each other in a cycle, so no top-level line here reads one of their
 // bindings.
@@ -18,7 +20,10 @@ import path from 'node:path';
 import { namesPlan, runRecordOf } from './plan-edit.mjs';
 import { folded, heldPlanOf, ingestStore, openCheckedStore } from './store-admin.mjs';
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, withWrite } from './store-db.mjs';
-import { DEFAULT_STATUS, IMPORTED_CASE, OPERATOR_ACTOR, loadFailureLine, loadLedgerFolder, planFiles } from './store-import.mjs';
+import { STORE_FILE as PROJECTS_FILE, readStore as readProjects } from './project-settings.mjs';
+import {
+  DEFAULT_STATUS, FAMILIES, IMPORTED_CASE, OPERATOR_ACTOR, loadEntryFiles, loadFailureLine, loadLedgerFolder, planFiles, writeProjects,
+} from './store-import.mjs';
 import { checkMarker, samePath } from './store-mode.mjs';
 import {
   STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, WRITE_BACK, canonicalPathOf, firstLoadIn, newestEvent, setBlockStatus,
@@ -460,16 +465,67 @@ function ledgerPass(db, root, { now, schema, loadFolder }) {
 }
 
 /**
+ * The canonical form of `p`, or `p` as given when canonicalPathOf refuses it, such as a blank path or a real path that
+ * cannot be read, since then it names no entry file.
+ */
+function canonicalOrGiven(p) {
+  try {
+    return canonicalPathOf(p);
+  } catch {
+    return p;
+  }
+}
+
+/**
+ * The project rule of the entry pass, as the `projectsOf` of loadEntryFiles: a backlog file takes each project whose
+ * name, folded, is its folder name, once a project row stands for each key of the root's projects.json, and an audit
+ * issue file takes the project of each run whose key, folded, is its run folder name. A file these give no project
+ * takes `hint`, a { key, projects } or null, when `named`, canonical paths, holds its path.
+ */
+function entryProjectsOf(root, { named, hint, now }) {
+  const projectsPath = path.join(path.resolve(root), PROJECTS_FILE);
+
+  return (conn, file) => {
+    let ids = [];
+    if (file.family === FAMILIES.backlog) {
+      const projects = readProjects(projectsPath);
+      writeProjects(conn, Object.keys(projects), projects, now);
+      ids = conn.prepare('SELECT project_id, name FROM project ORDER BY project_id').all()
+        .filter((row) => folded(row.name) === folded(file.folder)).map((row) => row.project_id);
+    } else if (file.family === FAMILIES.issues) {
+      ids = [...new Set(conn.prepare('SELECT project_id, key FROM run ORDER BY run_id').all()
+        .filter((row) => folded(row.key) === folded(file.run)).map((row) => row.project_id))];
+    }
+    if (ids.length > 0 || hint === null || !named.some((p) => samePath(p, file.path))) return ids;
+    return [writeProjects(conn, [hint.key], hint.projects, now).get(folded(hint.key))];
+  };
+}
+
+/**
+ * The entry pass: loadEntryFiles over `root` with the project rule of entryProjectsOf, for the plan paths `named` and
+ * the project `hint`. Returns its lines, each starting `entry `, and throws only a busy store's StoreError, whose
+ * `lines` hold the lines before it.
+ */
+export function entryPass(db, root, { now = Date.now(), schema = STORE_SCHEMA, named = [], hint = null } = {}) {
+  const projectsOf = entryProjectsOf(root, { named: named.map(canonicalOrGiven), hint, now });
+  return loadEntryFiles(db, { root, now, schema, projectsOf }).lines;
+}
+
+/**
  * The verb `store-admin.mjs fold`: on a root whose marker passes checkMarker, ingest, then the fold, then the ledger
- * pass, then the write-back of each store plan. Returns the lines of ingest that start with a runtime id, the fold's
- * lines, the pass lines and the lines of the write-back. When the fold of a run fails, the pass does not run, and when
- * the store is busy at a load, the pass stops. Either way it writes back, then throws the error with all the lines
+ * pass, then with `entries`, a { named, hint } that entryPass takes, the entry pass, then the write-back of each store
+ * plan. Returns the lines of ingest that start with a runtime id, the fold's lines, the ledger pass's lines, the entry
+ * pass's lines and the lines of the write-back. When the fold of a run fails, neither pass runs, and when the store is
+ * busy at a load, the pass of that load stops. Either way it writes back, then throws the error with all the lines
  * before it and those of the write-back in its `lines`. A test passes `loadFolder` in the place of loadLedgerFolder.
  */
-export function foldRoot(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now(), loadFolder = loadLedgerFolder } = {}) {
+export function foldRoot(root, {
+  configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now(), loadFolder = loadLedgerFolder, entries = null,
+} = {}) {
   let db = null;
   let result = null;
   let passLines = [];
+  let entryLines = [];
 
   checkMarker(root, { schemaPath: schema.path });
   const { runLines } = ingestStore(root, { configDir, mapFile, schema, now });
@@ -478,12 +534,13 @@ export function foldRoot(root, { configDir = null, mapFile = null, schema = STOR
     try {
       result = foldStore(db, root, { now, schema });
       passLines = ledgerPass(db, root, { now, schema, loadFolder });
+      if (entries !== null) entryLines = entryPass(db, root, { now, schema, ...entries });
     } catch (err) {
       const changedPlans = result?.changedPlans ?? err.changedPlans ?? [];
-      err.lines = [...runLines, ...(result?.lines ?? []), ...(err.lines ?? []), ...writeBackAll(db, root, changedPlans, schema.version)];
+      err.lines = [...runLines, ...(result?.lines ?? []), ...passLines, ...(err.lines ?? []), ...writeBackAll(db, root, changedPlans, schema.version)];
       throw err;
     }
-    return [...runLines, ...result.lines, ...passLines, ...writeBackAll(db, root, result.changedPlans, schema.version)];
+    return [...runLines, ...result.lines, ...passLines, ...entryLines, ...writeBackAll(db, root, result.changedPlans, schema.version)];
   } finally {
     db.close();
   }

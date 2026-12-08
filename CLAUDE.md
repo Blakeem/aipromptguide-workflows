@@ -114,12 +114,16 @@ display of the store that each `plan-edit.mjs` command writes back. `plan-edit.m
 and `plan-save.mjs` read an edit of the file into a new revision. A plan file under `<root>/plans/`
 becomes a store plan at its first load, by `store-admin.mjs adopt` or by a `plan-edit.mjs` command that
 loads it, such as `load`, `args` or `refine`. A plan file that holds a fix block and every backlog file
-stay file plans in store mode. In store mode the ledger files of a run, its declined findings, amendments,
-decisions and questions, stay the files its agents read and edit. Each command that folds,
-`store-admin.mjs fold`, `plan-edit.mjs args` and `plan-edit.mjs refine`, loads the ledger files of
-each develop and refine run with a launch the import did not write. So the store holds in force each record
-that stands in its file with no retired mark, apart from a question, which stays when it leaves its file. A
-load prints a line for each problem it finds and stops no command, apart from a busy store, which stops the
+stay file plans in store mode. In store mode the entry files, each backlog file and audit issue file that
+holds a fix block and each plan file under `<root>/plans/` that holds one, stay the files that agents, the
+engine and the operator read and edit. Each command that folds, `store-admin.mjs fold`, `plan-edit.mjs args`
+and `plan-edit.mjs refine`, loads every entry file into the store, `plan-edit.mjs args` after its own file
+writes. An entry that leaves its file stays in the store marked gone. In store mode the ledger files of a
+run, its declined findings, amendments, decisions and questions, stay the files its agents read and edit.
+Each command that folds loads the ledger files of each develop and refine run with a launch the import did
+not write. So the store holds in force each record that stands in its file with no retired mark, apart from a
+question, which stays when it leaves its file. The load of the entry files and the load of the ledger files
+each print a line for each problem they find and stop no command, apart from a busy store, which stops the
 command with an error that says to run it again.
 
 `node tools/store-admin.mjs adopt --root <root>` switches a root whose store `store-admin.mjs import`

@@ -41,8 +41,9 @@
 // state root in store mode a set of a key other than status runs its two loads and its file write in one
 // transaction, so a failure leaves the store as it was and puts the file's text back. The write-back of each
 // command commits in a transaction of its own after that, so a failed write-back prints a line at exit 0. `args`
-// there first folds the root's runs into the store and writes back the working files of its store plans, which a
-// later refusal keeps. A refusal of a store plan that the holds of --backlog read also keeps the loads of `args`.
+// there first folds the root's runs into the store and writes back the working files of its store plans, and loads the
+// entry files after its file writes, and a later refusal keeps each of these. A refusal of a store plan that the holds
+// of --backlog read also keeps the loads of `args`.
 // --reserve there writes its launch in one transaction after the file writes, and removes its launch folder when
 // that transaction fails, so the file writes stay. `refine` there loads, checks and refuses in one transaction, so a
 // refusal loads nothing, and a missing working file it wrote before a refusal stays, which its next load records.
@@ -106,10 +107,13 @@ const USAGE = `usage:
       the command fails or finds nothing to build, and it refuses --fold-only.
       All-or-nothing: one bad edit in any file writes no file at all.
       Under a state root in store mode it first ingests and folds the root's runs into the store
-      as store-admin.mjs fold does, and a later refusal keeps that fold and its write-back, so
-      All-or-nothing holds for the steps after it. That fold step also loads the ledger files of
-      each develop and refine run with a launch the import did not write, with its lines on
-      stderr.
+      as store-admin.mjs fold does. That fold step also loads the ledger files of each develop and
+      refine run with a launch the import did not write, with its lines on stderr. After its file
+      writes, and before --fold-only returns and --reserve reserves, args loads every entry file
+      of the root, each backlog file, audit issue file and plan file under <root>/plans/ with a
+      fix block, into the store, with its lines on stderr, and refine loads them in its fold step.
+      A later refusal of args keeps that fold, its write-back and the load of the entry files, so
+      All-or-nothing holds for the steps after them.
       --expect then needs that run folded in the store. It loads each store plan's file as a
       draft revision, and a plan file the store does not hold yet into the project of --repo,
       else of --pack, and prints a store plan's rows from its newest revision, each with its rev.
@@ -1320,15 +1324,44 @@ export function refuseHeld(ctx, db, path, command, role = '', tail = '') {
  * `runKey` is the run key of a launch that --reserve writes, whose run rules of the import map ingest reads first, else null.
  */
 function repoProjectOf(ctx, repo, runKey = null) {
+  const found = repoKeyOf(ctx, repo, runKey);
+
+  if (found.key === null) {
+    throw new Error(`no key of ${join(ctx.root, 'projects.json')} and no rule of its import map names the project of the repo ${repo}. Add the repo to projects.json, then run this again`);
+  }
+  return found;
+}
+
+/** repoProjectOf with a `key` of null in the place of its refusal. */
+function repoKeyOf(ctx, repo, runKey) {
   const { projects, map } = ctx.store.admin.rootProjects(ctx.root);
   // A load has no run, and a catch-all run rule such as "*" matches the empty run key, so no run rule decides it.
   const key = runKey === null ? ctx.store.admin.runProject('', { target: { repo } }, projects, { ...map, runs: [] })
     : ctx.store.admin.runProject(runKey, { target: { repo } }, projects, map);
 
-  if (key === null) {
-    throw new Error(`no key of ${join(ctx.root, 'projects.json')} and no rule of its import map names the project of the repo ${repo}. Add the repo to projects.json, then run this again`);
-  }
   return { key, projects };
+}
+
+/**
+ * The hint project of the entry pass, the project of the resolved `repo` as repoProjectOf gives it, as { key, projects },
+ * or null when `repo` is null or no rule names its project, since the pass refuses no command.
+ */
+function hintProjectOf(ctx, repo) {
+  const found = repo === null ? null : repoKeyOf(ctx, repo, null);
+  return found?.key === null ? null : found;
+}
+
+/** Runs `work`, a store step that returns its lines, and notes each line, those of a failed step before it throws. */
+function noteStoreLines(note, work) {
+  let lines = [];
+
+  try {
+    lines = work();
+  } catch (err) {
+    for (const line of err.lines ?? []) note(`${line}\n`);
+    throw err;
+  }
+  for (const line of lines) note(`${line}\n`);
 }
 
 /**
@@ -1476,18 +1509,13 @@ function runStoreSet(request, ctx) {
   });
 }
 
-/** The store steps of `args`: ingest, the fold of the root and its ledger pass, then the write-back of each store plan, each line to `note`. */
-function foldArgsRoot(ctx, note) {
-  let lines = [];
-
-  try {
-    // configDir null, so the store steps read the host config folder that the file fold reads.
-    lines = ctx.store.fold.foldRoot(ctx.root, { configDir: null, now: ctx.now });
-  } catch (err) {
-    for (const line of err.lines ?? []) note(`${line}\n`);
-    throw err;
-  }
-  for (const line of lines) note(`${line}\n`);
+/**
+ * The store steps of `args` and `refine`: ingest, the fold of the root and its ledger pass, with `entries` the entry pass
+ * as foldRoot takes it, then the write-back of each store plan, each line to `note`.
+ */
+function foldArgsRoot(ctx, note, entries = null) {
+  // configDir null, so the store steps read the host config folder that the file fold reads.
+  noteStoreLines(note, () => ctx.store.fold.foldRoot(ctx.root, { configDir: null, now: ctx.now, entries }));
 }
 
 /** Throws unless the store holds the workflow run `wfId` folded, which its end and the fold of `args` give it. */
@@ -1827,13 +1855,14 @@ function reserveDevelop(ctx, db, stateDir, args, reservation) {
 /**
  * `args` under a state root in store mode: the store steps, the check of --expect, the load of each plan the store
  * holds or takes, the file fold of every other plan and of the --backlog files, the refusals of --reserve, then the
- * write of each changed file plan and backlog file, the launch of --reserve and the write-back of each loaded store
- * plan. A store plan's rows come from the store, each with its `rev`.
+ * write of each changed file plan and backlog file, the entry pass, the launch of --reserve and the write-back of each
+ * loaded store plan. A store plan's rows come from the store, each with its `rev`.
  */
 function runStoreArgs(request, ctx, note, invokedScript, env) {
   // Input
   const paths = request.paths.map(resolveRoadmap);
   const expect = request.flags['--expect'] ?? null;
+  const hintRepo = request.flags['--repo'] ?? request.flags['--pack'] ?? null;
   const toolArgs = toolArgsOf(invokedScript, env);
   let records = [];
 
@@ -1843,6 +1872,7 @@ function runStoreArgs(request, ctx, note, invokedScript, env) {
   return withStore(ctx, (db) => {
     let printed = null;
     let launch = {};
+    let hint = null;
     if (expect !== null) checkExpected(ctx, db, expect);
     // The refusals of --reserve run in the transaction of the loads, so each one loads none.
     const { named, folded, backlog, args, holders, reservation } = ctx.store.db.withWrite(db, (conn) => {
@@ -1856,6 +1886,9 @@ function runStoreArgs(request, ctx, note, invokedScript, env) {
     // Output
     named.forEach((entry, i) => { if (folded[i] !== null && folded[i].text !== entry.file.text) writeFileSync(entry.file.path, folded[i].text); });
     for (const f of backlog) if (f.text !== f.original) writeFileSync(f.path, f.text);
+    // After the file writes, so the store holds what this fold wrote, and before the reserve reads the backlog blocks.
+    hint = hintProjectOf(ctx, hintRepo === null ? null : resolve(hintRepo));
+    noteStoreLines(note, () => ctx.store.fold.entryPass(db, ctx.root, { now: ctx.now, named: paths, hint }));
     if (request.foldOnly) return '';
     if (args === null) throw nothingToBuild(request.flags['--backlog']);
     printed = args;
@@ -1990,7 +2023,7 @@ function runStoreRefine(request, ctx, note, invokedScript, env) {
   const toolArgs = toolArgsOf(invokedScript, env);
 
   // Process
-  foldArgsRoot(ctx, note);
+  foldArgsRoot(ctx, note, { named: [path], hint: hintProjectOf(ctx, request.repo) });
   return withStore(ctx, (db) => {
     let launch = {};
     const { storePlan, reservation } = ctx.store.db.withWrite(db, (conn) => {

@@ -109,6 +109,8 @@ const allRows = (root) => raw(root, (db) => db.prepare("SELECT name FROM sqlite_
 
 // The --backlog folder of the args cases, below the root.
 const BACKLOG_REL = 'backlog/app';
+// The tables whose rows the entry pass writes for a new backlog file of a project and a new one of no project.
+const ENTRY_PASS_TABLES = 'block,block_revision,document_body,entry,entry_file,entry_revision,import_source,plan,plan_revision,revision_entry,status_event';
 
 /**
  * A backlog file of the one fix block `name`, whose header names block `writer` of run run-w as its writer unless
@@ -1012,7 +1014,9 @@ section('args --reserve refuses a shared block id, no project, two projects, a -
   const packed = [writeAt(s.root, 'backlog/packed/a2.md', backlogText('a2', null, [['a2-1', 'src/a2.js']])),
     writeAt(s.root, 'backlog/packed/c.md', backlogText('c', null, [['c-1', 'src/c.js']]))];
   const files = [s.file, beta, gamma, `${dir}/b.md`, sharing, ...packed];
-  const snapshot = () => `${allRows(s.root)}\n${files.map((f) => readFileSync(f, 'utf8')).join('\n')}`;
+  const filesText = () => files.map((f) => readFileSync(f, 'utf8')).join('\n');
+  const snapshot = () => `${allRows(s.root)}\n${filesText()}`;
+  const tableLines = () => new Map(allRows(s.root).split('\n').map((line) => [line.slice(0, line.indexOf(':')), line]));
   const refusals = [
     [[s.file, beta], (out) => out.startsWith(`error: the block id a1 is in ${s.file} and in ${beta}`), 'a block id two named plans hold'],
     [[s.file, '--backlog', `${s.root}/backlog/sharing`], (out) => out.startsWith(`error: the block id a1 is in ${s.file} and in ${resolve(sharing)}`),
@@ -1042,11 +1046,18 @@ section('args --reserve refuses a shared block id, no project, two projects, a -
     `...and the refusal of a plan file the store did not hold rolls back its first load (${deltaOut}, revisions ${revisions(s.root, delta)})`);
   raw(s.root, (db) => db.prepare('DELETE FROM run WHERE key = ?').run(RUN_KEY));
   eq(snapshot(), before, '...and none writes a row or changes a file');
+  const beforeTables = tableLines();
+  const beforeFiles = filesText();
   writeFileSync(join(s.root, 'store-backups'), 'a file where the backup folder belongs');
   const backupOut = argsIn(s.config, s.file, '--reserve', stateDir).out;
   ok(backupOut.startsWith('error: the daily backup step of the store, which writes a backup and moves old ones to the trash, failed, so --reserve made no launch folder'),
     `a failed daily backup fails the command (${backupOut})`);
-  eq(snapshot(), before, '...with no row and no file change');
+  const changedTables = [...tableLines()].filter(([name, line]) => beforeTables.get(name) !== line).map(([name]) => name);
+  eq(`${filesText() === beforeFiles}|${changedTables.join()}`, `true|${ENTRY_PASS_TABLES}`,
+    '...with no file change, and the rows differ only in the tables the entry pass writes for an entry file');
+  eq(planRows(s.root).map((p) => p.working_path).filter((p) => p.includes('/backlog/')).join(), `${dir}/b.md`,
+    '...whose one new plan is the backlog file of a project, since the folders sharing and packed name none');
+  const passed = snapshot();
   rmSync(join(s.root, 'store-backups'));
   mkdirSync(join(s.root, 'store-backups'));
   for (let days = 2; days < 10; days++) {
@@ -1063,7 +1074,7 @@ section('args --reserve refuses a shared block id, no project, two projects, a -
   }
   ok(pruneOut.startsWith('error: the daily backup step of the store') && /was written, and the old daily backup .* could not be moved to the trash/.test(pruneOut),
     `a daily backup written whose prune of an old one fails also fails the command, and names both (${pruneOut})`);
-  eq(snapshot(), before, '...with no row and no file change');
+  eq(snapshot(), passed, '...with no row and no file change, since its entry pass finds each file as the first left it');
   ok(!existsSync(stateDir), 'no refusal makes a folder');
 }
 
@@ -1097,7 +1108,7 @@ section('a backlog-only args --reserve with --pack writes a pass unit and no lau
   writeAt(s.root, `${BACKLOG_REL}/c.md`, backlogText('c', null, [['c-1', 'src/c.js']]));
   const { out } = argsIn(s.config, '--backlog', dir, '--pack', REPO, '--reserve', stateDir);
   eq(`${rowsOf(out)}|${printedOf(out).launchDir}`, `b-plus-1:todo|${stateDir}/launch-1`, 'the two backlog files pack into one pass');
-  eq(unitsOf(s.root), '1:b-plus-1:pass:', 'the pass row gets a unit of kind pass, whose backlog blocks the store holds no row of');
+  eq(unitsOf(s.root), '1:b-plus-1:pass:b+c', 'the pass row gets a unit of kind pass that holds both backlog blocks, which the entry pass loaded before the reserve');
   eq(`${readsOf(s.root)}|${launchesOf(s.root)[0]?.project_key}`,`|${REPO}`, '...no launch_plan row, and the launch is in the project of --pack');
   eq(checkLines(s.root), '', 'the store passes check');
 }

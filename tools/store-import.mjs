@@ -1,7 +1,7 @@
 // tools/store-import.mjs: the import of a state root that the file-based tools wrote into a store that holds no plan,
 // no run and no import_source row. store-admin.mjs runs it as its verb import, which an operator runs and no agent does.
-// It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs, and the entry load, which no
-// command runs yet.
+// It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs, and the entry load, which the
+// entry pass of store-fold.mjs runs.
 //
 //   import { importStore, importReport, loadLedgerFolder, loadEntryFiles } from './store-import.mjs'
 //
@@ -49,7 +49,7 @@ const READ_KINDS = Object.freeze({
   stateFolder: 'state folder', launchPlace: 'launch place', notesFolder: 'notes folder',
 });
 // The family of a plan bus file, named by the folder that holds it.
-const FAMILIES = Object.freeze({ plans: 'plans', backlog: 'backlog', issues: 'issues' });
+export const FAMILIES = Object.freeze({ plans: 'plans', backlog: 'backlog', issues: 'issues' });
 const FAMILY_READ_KINDS = Object.freeze({
   [FAMILIES.plans]: READ_KINDS.planFile, [FAMILIES.backlog]: READ_KINDS.backlogFile, [FAMILIES.issues]: READ_KINDS.issueFile,
 });
@@ -945,7 +945,7 @@ function projectKeysOf(projects, map) {
 const countRows = (db, tables) => Object.fromEntries(tables.map((table) => [table, db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n]));
 
 /** Adds a project row for each key the store lacks and returns the project id of each key, folded. */
-function writeProjects(db, keys, projects, now) {
+export function writeProjects(db, keys, projects, now) {
   const ids = new Map(db.prepare('SELECT project_id, key FROM project').all().map((row) => [folded(row.key), row.project_id]));
   const insert = db.prepare('INSERT INTO project(key, name, settings_json, created_at) VALUES (?, ?, ?, ?) RETURNING project_id');
   for (const key of keys) {
