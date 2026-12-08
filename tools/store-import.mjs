@@ -1,8 +1,9 @@
 // tools/store-import.mjs: the import of a state root that the file-based tools wrote into a store that holds no plan,
 // no run and no import_source row. store-admin.mjs runs it as its verb import, which an operator runs and no agent does.
-// It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs.
+// It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs, and the entry load, which no
+// command runs yet.
 //
-//   import { importStore, importReport, loadLedgerFolder } from './store-import.mjs'
+//   import { importStore, importReport, loadLedgerFolder, loadEntryFiles } from './store-import.mjs'
 //
 // The import reads every file of the plan bus phase, the run folder phase and the ledger phase before its first write,
 // then writes in this order: the plan bus phase in one transaction, the ingest phase through ingestStore of
@@ -10,7 +11,9 @@
 // one transaction. On `dev` a store is created again whenever
 // the schema or the importer changes, so no import matches a file to a row an earlier import made, and a failure after
 // the first commit asks for a new store. The ledger load matches the records of a state folder's ledger files to the
-// rows an earlier import or load wrote, through the parsers and inserts of the ledger phase.
+// rows an earlier import or load wrote, through the parsers and inserts of the ledger phase. The entry load matches the
+// entries of each entry file of a store root to the rows of the file's plan, through the parsers and inserts of the plan
+// bus phase, one transaction per file.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -30,7 +33,7 @@ import {
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, storeBody, withWrite } from './store-db.mjs';
 import { canonicalPath } from './store-mode.mjs';
 // store-plan.mjs imports this module back, so no top-level line here reads one of its bindings.
-import { addEvent } from './store-plan.mjs';
+import { STORE_SOURCE, addEvent, canonicalPathOf } from './store-plan.mjs';
 import {
   DEVELOP_ENGINE, DEVELOP_ROLE, MAIN_UNIT, UNIT_KINDS, developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder,
   readRuntimeRecord, runIdOfKey, slashed,
@@ -88,8 +91,8 @@ const PLAN_BUS_TABLES = [
   'revision_entry', 'entry_file', 'entry_origin', 'entry_link', 'entry_note',
 ];
 // A store that holds a row of one of these was filled before, and import fills only a new one. Beside import, only the
-// ledger load writes import_source, and only into a store that holds a run, so it marks a store whose import wrote no
-// plan and no run.
+// ledger load, into a store that holds a run, and the entry load write import_source, so it marks a store whose import
+// wrote no plan and no run.
 const HELD_TABLES = ['plan', 'run', 'import_source'];
 // The file keys a plan_revision column holds. file_keys_json keeps every other one.
 const COLUMN_FILE_KEYS = ['goal', 'ordered', 'suite', 'sweep'];
@@ -664,6 +667,15 @@ function planKindOf(family, blocks) {
   return blocks.every((block) => block.mode === FIX_MODE) ? PLAN_KINDS.handInventory : PLAN_KINDS.authored;
 }
 
+/**
+ * The writer_case of the plan of a plan bus file of `family` with `blocks`, unresolved for a backlog file one of whose
+ * block titles fits WRITER_TITLE, and that of its entries, also unresolved for an audit issue file.
+ */
+function writerCasesOf(family, blocks) {
+  const plan = family === FAMILIES.backlog && blocks.some((block) => WRITER_TITLE.test(block.title)) ? LINK_CASES.unresolved : LINK_CASES.none;
+  return { plan, entry: plan === LINK_CASES.unresolved || family === FAMILIES.issues ? LINK_CASES.unresolved : LINK_CASES.none };
+}
+
 /** The source and source_ref of an entry of `file`, by the family of the file, the category and the block title. */
 function entrySourceOf(file, entry, runNames) {
   const writerRun = WRITER_TITLE.exec(entry.blockTitle)?.[2] ?? null;
@@ -764,22 +776,24 @@ function reportUnfit(source, entries, unfit, report) {
   }
 }
 
+/** The key an entry of heading id `id` takes: the id when `isHeld` says no row holds it, else `<id>-dup-<n>` with the smallest free n from 2. */
+function freeKey(id, isHeld) {
+  let n = FIRST_DUP;
+  if (!isHeld(id)) return id;
+  while (isHeld(`${id}${DUP_SUFFIX}${n}`)) n += 1;
+  return `${id}${DUP_SUFFIX}${n}`;
+}
+
 /** The entries of `plans` with the key each gets in its project, in the order of `plans`, and the count of suffixed keys. */
 function keyedPlans(plans) {
   const held = new Map();
-  const freeKey = (id, keys) => {
-    let n = FIRST_DUP;
-    if (!keys.has(id)) return id;
-    while (keys.has(`${id}${DUP_SUFFIX}${n}`)) n += 1;
-    return `${id}${DUP_SUFFIX}${n}`;
-  };
   const keyed = plans.map((plan) => {
     const keys = held.get(folded(plan.projectKey)) ?? new Set();
     held.set(folded(plan.projectKey), keys);
     return {
       ...plan,
       entries: plan.entries.map((entry) => {
-        const key = freeKey(entry.id, keys);
+        const key = freeKey(entry.id, (candidate) => keys.has(candidate));
         keys.add(key);
         return { ...entry, key, originalKey: key === entry.id ? null : entry.id };
       }),
@@ -880,14 +894,13 @@ function planBusWork(rootPath, index, projects, map, report) {
     const approved = index.some((entry) => entry.engine === DEVELOP_ENGINE && entry.planPaths.has(planKey));
     const fileRevision = revisionOf(source, parsed, approved ? 'approved' : 'draft');
     const revisions = [...snapshotsOf(planKey, index, sharedKept, report, keptCounted), fileRevision];
-    const writerCase = kind === PLAN_KINDS.backlog && parsed.blocks.some((block) => WRITER_TITLE.test(block.title)) ? LINK_CASES.unresolved : LINK_CASES.none;
-    const entryWriterCase = writerCase === LINK_CASES.unresolved || file.family === FAMILIES.issues ? LINK_CASES.unresolved : LINK_CASES.none;
+    const writer = writerCasesOf(file.family, parsed.blocks);
     sources.push(...revisions.map((revision) => revision.source));
     reportUnfit(source, work.entries, work.unfit, report);
     plans.push({
-      name: planNameOf(file.rel), planKey, projectKey: projectKeys[0], state: approved ? 'approved' : 'draft', kind, writerCase,
+      name: planNameOf(file.rel), planKey, projectKey: projectKeys[0], state: approved ? 'approved' : 'draft', kind, writerCase: writer.plan,
       source, revisions, blocks: blockRowsOf(revisions, planKey, index), ...effectiveTime(fileRevision, planKey, index),
-      entries: work.entries.map((entry) => ({ ...entry, ...entrySourceOf(file, entry, runNames), writerCase: entryWriterCase })),
+      entries: work.entries.map((entry) => ({ ...entry, ...entrySourceOf(file, entry, runNames), writerCase: writer.entry })),
     });
   }
   report.leftOut[LEFT_OUT.keptOfLeftOut] = keptCopiesOfLeftOut(index, new Set(plans.map((plan) => plan.planKey)), keptCounted);
@@ -954,39 +967,63 @@ function writeSources(db, sources, now) {
 
 const bodyIdOf = (db, text) => (text === null || text === undefined || text === '' ? null : storeBody(db, text).body_id);
 
+/** The statements that write an entry of a plan bus file, its revisions, its file path, its triage notes and its plan revisions. */
+function entryStatements(db) {
+  return {
+    entry: db.prepare(`INSERT INTO entry(project_id, plan_id, block_id, key, original_key, status, decision, kind,
+        source, source_ref, severity, size, lens, theme, loc, branch, writer_case, held_case, hold_note, closed_by_case,
+        closed_by_note, is_placeholder, keys_json, created_at, import_source_id, source_ordinal)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING entry_id`),
+    revision: db.prepare(`INSERT INTO entry_revision(entry_id, n, title, what_body_id, fix_body_id, evidence_body_id,
+        options_body_id, recommendation_body_id, actor, created_at, import_source_id, source_ordinal)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING entry_revision_id`),
+    revisionEntry: db.prepare('INSERT INTO revision_entry(plan_revision_id, entry_revision_id, block_id, position) VALUES (?, ?, ?, ?)'),
+    file: db.prepare('INSERT INTO entry_file(entry_id, position, file_path, line_from, line_to) VALUES (?, 1, ?, ?, ?)'),
+    note: db.prepare(`INSERT INTO entry_note(entry_id, kind, actor, body_id, created_at, import_source_id, source_ordinal)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`),
+  };
+}
+
+/** Inserts revision `n` of an entry from the title and texts of `entry`, and returns its id. */
+function insertEntryRevision(db, sql, entryId, n, entry, { actor, sourceId, now }) {
+  const { what, fix, evidence, options, recommendation } = entry.bodies;
+  return sql.revision.get(entryId, n, entry.title, bodyIdOf(db, what), bodyIdOf(db, fix), bodyIdOf(db, evidence), bodyIdOf(db, options),
+    bodyIdOf(db, recommendation), actor, now, sourceId, entry.line).entry_revision_id;
+}
+
+/** Inserts one triage note of the actor operator per triage text of an entry of the file text `text`. */
+function insertTriage(db, sql, entryId, triage, { text, sourceId, now }) {
+  for (const note of triage) sql.note.run(entryId, TRIAGE_NOTE, OPERATOR_ACTOR, storeBody(db, note.text).body_id, now, sourceId, lineOf(text, note.at));
+}
+
+/**
+ * Inserts one entry of a plan bus file, which holds its key, originalKey, source, sourceRef and writerCase beside the
+ * values of entryOf, with revision 1 by `actor`, its file path and its triage notes, and returns { entryId, revisionId }.
+ */
+function insertEntry(db, sql, entry, { projectId, planId, blockId, actor, text, sourceId, now }) {
+  const caseOf = (note) => (note === null ? LINK_CASES.none : LINK_CASES.unresolved);
+  const entryId = sql.entry.get(projectId, planId, blockId, entry.key, entry.originalKey, entry.status, entry.decision, entry.kind,
+    entry.source, entry.sourceRef, entry.severity, entry.size, entry.lens, entry.theme, entry.loc, entry.branch, entry.writerCase,
+    caseOf(entry.holdNote), entry.holdNote, caseOf(entry.closedNote), entry.closedNote, entry.isPlaceholder, entry.keysJson, now,
+    sourceId, entry.line).entry_id;
+  const revisionId = insertEntryRevision(db, sql, entryId, 1, entry, { actor, sourceId, now });
+
+  if (entry.file !== null) sql.file.run(entryId, entry.file.path, entry.file.lineFrom, entry.file.lineTo);
+  insertTriage(db, sql, entryId, entry.triage, { text, sourceId, now });
+  return { entryId, revisionId };
+}
+
 /**
  * Writes the entries of a plan into its file revision, `revisionId`, with the block ids `blockIds`, and returns each
  * written entry as { id, ref, origins }.
  */
 function writeEntries(db, plan, projectId, planId, revisionId, blockIds, sourceId, now) {
-  const insertEntry = db.prepare(`INSERT INTO entry(project_id, plan_id, block_id, key, original_key, status, decision, kind,
-      source, source_ref, severity, size, lens, theme, loc, branch, writer_case, held_case, hold_note, closed_by_case,
-      closed_by_note, is_placeholder, keys_json, created_at, import_source_id, source_ordinal)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING entry_id`);
-  const insertRevision = db.prepare(`INSERT INTO entry_revision(entry_id, n, title, what_body_id, fix_body_id, evidence_body_id,
-      options_body_id, recommendation_body_id, actor, created_at, import_source_id, source_ordinal)
-    VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING entry_revision_id`);
-  const insertRevisionEntry = db.prepare('INSERT INTO revision_entry(plan_revision_id, entry_revision_id, block_id, position) VALUES (?, ?, ?, ?)');
-  const insertFile = db.prepare('INSERT INTO entry_file(entry_id, position, file_path, line_from, line_to) VALUES (?, 1, ?, ?, ?)');
-  const insertNote = db.prepare(`INSERT INTO entry_note(entry_id, kind, actor, body_id, created_at, import_source_id, source_ordinal)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`);
-
+  const sql = entryStatements(db);
   return plan.entries.map((entry) => {
     const blockId = blockIds.get(entry.blockKey);
-    const caseOf = (note) => (note === null ? LINK_CASES.none : LINK_CASES.unresolved);
-    const entryId = insertEntry.get(projectId, planId, blockId, entry.key, entry.originalKey, entry.status, entry.decision, entry.kind,
-      entry.source, entry.sourceRef, entry.severity, entry.size, entry.lens, entry.theme, entry.loc, entry.branch, entry.writerCase,
-      caseOf(entry.holdNote), entry.holdNote, caseOf(entry.closedNote), entry.closedNote, entry.isPlaceholder, entry.keysJson, now,
-      sourceId, entry.line).entry_id;
-    const { what, fix, evidence, options, recommendation } = entry.bodies;
-    const revisionEntryId = insertRevision.get(entryId, entry.title, bodyIdOf(db, what), bodyIdOf(db, fix), bodyIdOf(db, evidence),
-      bodyIdOf(db, options), bodyIdOf(db, recommendation), IMPORT_ACTOR, now, sourceId, entry.line).entry_revision_id;
-    insertRevisionEntry.run(revisionId, revisionEntryId, blockId, entry.position);
-    if (entry.file !== null) insertFile.run(entryId, entry.file.path, entry.file.lineFrom, entry.file.lineTo);
-    for (const note of entry.triage) {
-      insertNote.run(entryId, TRIAGE_NOTE, OPERATOR_ACTOR, storeBody(db, note.text).body_id, now, sourceId, lineOf(plan.source.text, note.at));
-    }
-    return { id: entryId, ref: entryRef(plan.projectKey, entry.key), origins: entry.origins, sourceId };
+    const written = insertEntry(db, sql, entry, { projectId, planId, blockId, actor: IMPORT_ACTOR, text: plan.source.text, sourceId, now });
+    sql.revisionEntry.run(revisionId, written.revisionId, blockId, entry.position);
+    return { id: written.entryId, ref: entryRef(plan.projectKey, entry.key), origins: entry.origins, sourceId };
   });
 }
 
@@ -1014,23 +1051,35 @@ export function insertBlockRevisions(db, revisionId, blocks, blockIds) {
   });
 }
 
+/**
+ * Inserts the plan row of source `file` of a plan bus file, whose `source` is the file's text and `synced` its synced:
+ * value, and returns its id.
+ */
+function insertFilePlan(db, { projectId, name, kind, state, source, synced, writerCase, sourceId, now }) {
+  return db.prepare(`INSERT INTO plan(project_id, name, kind, state, working_path, source, working_body_id,
+      file_synced_at, writer_case, created_at, import_source_id, source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    RETURNING plan_id`)
+    .get(projectId, name, kind, state, source.path, FILE_PLAN_SOURCE, storeBody(db, source.text).body_id, synced, writerCase, now, sourceId).plan_id;
+}
+
+/** Inserts the row of a block { key, status, line } of a plan, read from the source `sourceId`, and returns its id. */
+function insertBlockRow(db, planId, block, sourceId, now) {
+  return db.prepare(`INSERT INTO block(plan_id, key, status, created_at, import_source_id, source_ordinal)
+    VALUES (?, ?, ?, ?, ?, ?) RETURNING block_id`).get(planId, block.key, block.status, now, sourceId, block.line).block_id;
+}
+
 /** Writes one plan with its revisions, blocks, block revisions and entries, and returns its status events and entries. */
 function writePlan(db, plan, projectId, sourceIds, now) {
   const blockIds = new Map();
-  const insertBlock = db.prepare(`INSERT INTO block(plan_id, key, status, created_at, import_source_id, source_ordinal)
-    VALUES (?, ?, ?, ?, ?, ?) RETURNING block_id`);
-  const planId = db.prepare(`INSERT INTO plan(project_id, name, kind, state, working_path, source, working_body_id,
-      file_synced_at, writer_case, created_at, import_source_id, source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
-    RETURNING plan_id`)
-    .get(projectId, plan.name, plan.kind, plan.state, plan.source.path, FILE_PLAN_SOURCE, storeBody(db, plan.source.text).body_id,
-      plan.revisions.at(-1).synced, plan.writerCase, now, sourceIds.get(sourceKey(plan.source))).plan_id;
+  const planId = insertFilePlan(db, {
+    projectId, name: plan.name, kind: plan.kind, state: plan.state, source: plan.source, synced: plan.revisions.at(-1).synced,
+    writerCase: plan.writerCase, sourceId: sourceIds.get(sourceKey(plan.source)), now,
+  });
   const revisionIds = plan.revisions.map((revision, i) => insertPlanRevision(db, {
     planId, rev: i + 1, revision, loadedBy: IMPORT_ACTOR, sourceId: sourceIds.get(sourceKey(revision.source)), now,
   }));
 
-  for (const block of plan.blocks) {
-    blockIds.set(block.key, insertBlock.get(planId, block.key, block.status, now, sourceIds.get(sourceKey(block.source)), block.line).block_id);
-  }
+  for (const block of plan.blocks) blockIds.set(block.key, insertBlockRow(db, planId, block, sourceIds.get(sourceKey(block.source)), now));
   plan.revisions.forEach((revision, i) => insertBlockRevisions(db, revisionIds[i], revision.blocks, blockIds));
   const entries = writeEntries(db, plan, projectId, planId, revisionIds.at(-1), blockIds, sourceIds.get(sourceKey(plan.source)), now);
   return {
@@ -1365,15 +1414,16 @@ function mappedProjectId(ctx, name) {
   return writeProjects(ctx.db, [key], ctx.projects, ctx.now).get(folded(key));
 }
 
-/** Adds one to the report count `label`, which a ledger load skips, since it keeps no report. */
+/** Adds one to the report count `label`, which a ledger load and an entry load skip, since they keep no report. */
 const countWritten = (ctx, label) => {
   if (ctx.report !== null) ctx.report.written[label] += 1;
 };
 
 /**
- * The import_source row of a source, added when the store lacks its path and hash. A ledger load passes only a text
- * that differs from the file's last load, and writes its loadedAt time on a held row too, since UNIQUE(path, sha256)
- * refuses a second row of a text that returned, and that row must be the file's last load.
+ * The import_source row of a source, added when the store lacks its path and hash. A ledger load and an entry load pass
+ * only a text that differs from the file's last load, with their importer_version in `ctx.load.version`, and write their
+ * loadedAt time on a held row too, since UNIQUE(path, sha256) refuses a second row of a text that returned, and that row
+ * must be the file's last load.
  */
 function sourceIdOf(ctx, source) {
   const held = ctx.db.prepare('SELECT import_source_id FROM import_source WHERE path = ? AND sha256 = ?').get(source.path, source.sha256);
@@ -1383,7 +1433,7 @@ function sourceIdOf(ctx, source) {
   countWritten(ctx, RUN_FOLDER_WRITTEN.source);
   return ctx.db.prepare(`INSERT INTO import_source(path, sha256, body_id, imported_at, importer_version)
     VALUES (?, ?, ?, ?, ?) RETURNING import_source_id`)
-    .get(source.path, source.sha256, storeBody(ctx.db, source.text).body_id, importedAt, ctx.load ? LOADER_VERSION : IMPORTER_VERSION).import_source_id;
+    .get(source.path, source.sha256, storeBody(ctx.db, source.text).body_id, importedAt, ctx.load ? ctx.load.version : IMPORTER_VERSION).import_source_id;
 }
 
 /**
@@ -2210,7 +2260,8 @@ function writeLedgers(db, work, report, now) {
 
 // ---- ledger load
 
-// The importer_version of each import_source row a load adds, so a reader tells it from a row of the import.
+// The importer_version of each import_source row the ledger load adds, so a reader tells it from a row of the import
+// and from a row of the entry load, whose version is ENTRY_LOADER_VERSION.
 const LOADER_VERSION = 'ledger-load-1';
 const LOAD_ACTOR = 'tool';
 const GATE_FOLDER = 'gate';
@@ -2284,7 +2335,18 @@ function readLedgerFolder(folder) {
   return { base, files, lines, present: new Set(entries.map((entry) => entry.rel)) };
 }
 
-/** The statements the load runs, each prepared once: per table of LEDGER_PARSERS, and the shared ones. */
+/**
+ * The statements of a load that find the last load of a path and the path's latest imported_at, and the importer_version
+ * `version` of the source rows it adds, which sourceIdOf reads.
+ */
+const sourceStatements = (db, version) => ({
+  lastLoad: db.prepare(`SELECT s.import_source_id, s.sha256, b.text FROM import_source s JOIN document_body b ON b.body_id = s.body_id
+    WHERE s.path = ? ORDER BY s.imported_at DESC, s.import_source_id DESC LIMIT 1`),
+  latestAt: db.prepare('SELECT max(imported_at) AS at FROM import_source WHERE path = ?'),
+  version,
+});
+
+/** The statements the ledger load runs, each prepared once: per table of LEDGER_PARSERS, and the shared ones. */
 function loadStatements(db) {
   const tables = Object.fromEntries(Object.keys(LEDGER_PARSERS).map((table) => {
     const id = `${table}_id`;
@@ -2301,12 +2363,10 @@ function loadStatements(db) {
     }];
   }));
   return {
+    ...sourceStatements(db, LOADER_VERSION),
     tables,
     unitsByLaunch: db.prepare('SELECT u.unit_id, u.key, l.n FROM unit u JOIN launch l ON l.launch_id = u.launch_id WHERE l.run_id = ? ORDER BY l.n DESC, u.key'),
     callOfRound: db.prepare("SELECT agent_call_id FROM agent_call WHERE round_id = ? AND role = ? AND part = ''"),
-    lastLoad: db.prepare(`SELECT s.import_source_id, s.sha256, b.text FROM import_source s JOIN document_body b ON b.body_id = s.body_id
-      WHERE s.path = ? ORDER BY s.imported_at DESC, s.import_source_id DESC LIMIT 1`),
-    latestAt: db.prepare('SELECT max(imported_at) AS at FROM import_source WHERE path = ?'),
     changes: db.prepare('SELECT total_changes() AS n'),
     answer: db.prepare('UPDATE question SET state = ?, answer_body_id = ?, answered_by = ?, answered_at = ? WHERE question_id = ?'),
   };
@@ -2605,6 +2665,322 @@ export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema =
     if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw err;
     return { lines: [loadFailureLine(folder, err)] };
   }
+}
+
+// ---- entry load
+
+// The importer_version of each import_source row the entry load adds, so a reader tells it from a row of the import
+// and from a row of the ledger load.
+const ENTRY_LOADER_VERSION = 'entry-load-1';
+const ENTRY_LINE_LEAD = 'entry ';
+const NEW_PLAN_STATE = 'draft';
+const NEW_PLAN_REVISION = 'draft';
+const CHANGED_PLAN_REVISION = 'amended';
+const GONE_FIELD = 'gone_at';
+const BLOCK_FIELD = 'block_id';
+// The entry columns the load compares with an entry of its file, each with the field of entryOf that gives its value.
+const COMPARED_COLUMNS = [
+  ['status', 'status'], ['decision', 'decision'], ['kind', 'kind'], ['severity', 'severity'], ['size', 'size'], ['lens', 'lens'],
+  ['theme', 'theme'], ['loc', 'loc'], ['branch', 'branch'], ['is_placeholder', 'isPlaceholder'], ['keys_json', 'keysJson'],
+];
+const TEXT_PARTS = Object.values(BODY_MARKERS);
+const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
+
+const entryFileLine = (filePath, cause) => `${ENTRY_LINE_LEAD}${filePath}: ${cause}`;
+const entryPlaceLine = (filePath, n, cause) => entryFileLine(filePath, `line ${n}: ${cause}`);
+const entryIdLine = (filePath, id, cause) => entryFileLine(filePath, `entry ${id}: ${cause}`);
+const asText = (value) => (value === null ? null : String(value));
+// bodyIdOf stores no body for an empty text, so an empty text and no text compare equal.
+const bodyTextOf = (text) => (text === undefined || text === '' ? null : text);
+// The id an entry row's file gave it, which a row with a minted key keeps as original_key.
+const headingIdOf = (row) => row.original_key ?? row.key;
+
+/**
+ * Whether a parsed candidate of `family` is an entry file: a backlog or audit issue file that the parser refuses or that
+ * holds a fix block, or a file under plans/ that the parser takes and that holds a fix block.
+ */
+function isEntryFile(family, parsed) {
+  const holdsFix = parsed.blocks.some((block) => block.mode === FIX_MODE);
+  return family === FAMILIES.plans ? parsed.error === null && holdsFix : parsed.error !== null || holdsFix;
+}
+
+/**
+ * The candidates of the entry load as { path, rel, family, folder, run } in the order of their paths below the root,
+ * `path` in canonical form, with the root's canonical path and the folded names of the folders under runs/.
+ */
+function entryCandidates(root) {
+  const rootPath = canonicalPathOf(root);
+  const { files, runNames } = planBusFiles(rootPath);
+  const candidates = files.map((file) => ({
+    path: canonicalPath(`${rootPath}/${file.rel}`), rel: file.rel, family: file.family, folder: file.folder ?? null, run: file.run ?? null,
+  }));
+  return { rootPath, runNames, candidates: candidates.sort((a, b) => compareText(a.rel, b.rel)) };
+}
+
+/** A candidate read and parsed before any transaction, as { source, parsed, line }, `line` its file line when it gives one. */
+function readCandidate(rootPath, candidate) {
+  let source = null;
+  try {
+    source = { ...readSource(`${rootPath}/${candidate.rel}`), path: candidate.path };
+  } catch (err) {
+    return { source: null, parsed: null, line: entryFileLine(candidate.path, `the file cannot be read, so the load left it out: ${err.message}`) };
+  }
+  if (!isUtf8Text(source)) return { source, parsed: null, line: entryFileLine(candidate.path, 'the file is no UTF-8 text, so the load left it out') };
+  return { source, parsed: parsePlan(source), line: null };
+}
+
+/** The source of a candidate read inside its transaction, or null when no file is there. */
+function rereadCandidate(rootPath, candidate) {
+  let source = null;
+  try {
+    source = { ...readSource(`${rootPath}/${candidate.rel}`), path: candidate.path };
+  } catch (err) {
+    if (ABSENT_CODES.has(err.code)) return null;
+    throw err;
+  }
+  if (!isUtf8Text(source)) throw new Error('the file is no UTF-8 text');
+  return source;
+}
+
+/** The place lines of the lines of a file's entries that fit no form, and the entry lines of its absolute entry file paths. */
+const unfitLines = (source, work) => [
+  ...work.unfit.map((line) => entryPlaceLine(source.path, lineOf(source.text, line.at), line.reason)),
+  ...work.entries.filter((entry) => entry.file?.absolute).map((entry) => entryIdLine(source.path, entry.id, UNFIT.absoluteFile)),
+];
+
+/** The cause of the file line of an entry file whose project ids, from projectsOf, are not one. */
+function projectCause(db, projectIds) {
+  if (projectIds.length === 0) return 'the file belongs to no project, so the load leaves it out';
+  const keys = db.prepare(`SELECT key FROM project WHERE project_id IN (${projectIds.map(() => '?').join(', ')}) ORDER BY key`).all(...projectIds);
+  return `the file belongs to the projects ${joinNames(keys.map((row) => row.key))}, so the load leaves it out`;
+}
+
+/** The block rows of a plan by key. */
+const blockRowsByKey = (db, planId) => new Map(db.prepare('SELECT block_id, key, status FROM block WHERE plan_id = ?').all(planId).map((row) => [row.key, row]));
+
+/** Writes a new revision of an entry when its title or a text under a body marker differs from its newest revision. */
+function compareTexts(ctx, entryId, entry) {
+  const parts = TEXT_PARTS.map((part) => `(SELECT text FROM document_body WHERE body_id = r.${part}_body_id) AS ${part}`).join(', ');
+  const newest = ctx.db.prepare(`SELECT r.n, r.title, ${parts} FROM entry_revision r WHERE r.entry_id = ? ORDER BY r.n DESC LIMIT 1`).get(entryId);
+  const same = newest.title === entry.title && TEXT_PARTS.every((part) => newest[part] === bodyTextOf(entry.bodies[part]));
+
+  if (!same) insertEntryRevision(ctx.db, ctx.inserts, entryId, newest.n + 1, entry, { actor: LOAD_ACTOR, sourceId: ctx.sourceId, now: ctx.now });
+}
+
+/** Replaces the entry_file row at position 1 of an entry when its `- file:` value differs, and removes it when the line left. */
+function compareFile(ctx, entryId, file) {
+  const held = ctx.db.prepare('SELECT file_path, line_from, line_to FROM entry_file WHERE entry_id = ? AND position = 1').get(entryId) ?? null;
+  const same = held === null || file === null
+    ? held === file
+    : held.file_path === file.path && held.line_from === file.lineFrom && held.line_to === file.lineTo;
+
+  if (same) return;
+  ctx.db.prepare('DELETE FROM entry_file WHERE entry_id = ? AND position = 1').run(entryId);
+  if (file !== null) ctx.inserts.file.run(entryId, file.path, file.lineFrom, file.lineTo);
+}
+
+/** Writes the triage notes of an entry again, in file order, when their texts differ from those of its notes in id order. */
+function compareTriage(ctx, entryId, triage) {
+  const held = ctx.db.prepare(`SELECT b.text FROM entry_note n JOIN document_body b ON b.body_id = n.body_id
+    WHERE n.entry_id = ? AND n.kind = ? ORDER BY n.entry_note_id`).all(entryId, TRIAGE_NOTE).map((row) => row.text);
+
+  if (JSON.stringify(held) === JSON.stringify(triage.map((note) => note.text))) return;
+  ctx.db.prepare('DELETE FROM entry_note WHERE entry_id = ? AND kind = ?').run(entryId, TRIAGE_NOTE);
+  insertTriage(ctx.db, ctx.inserts, entryId, triage, { text: ctx.source.text, sourceId: ctx.sourceId, now: ctx.now });
+}
+
+/**
+ * Brings the row of an entry in line with the entry: a gone row returns, each compared column that differs is set, with
+ * an event for a covered one, and its texts, its file path and its triage notes are compared. Returns the row's id.
+ */
+function updateEntry(ctx, row, entry, blockId, covered) {
+  const changed = [...COMPARED_COLUMNS.map(([column, field]) => [column, entry[field]]), [BLOCK_FIELD, blockId]]
+    .filter(([column, value]) => row[column] !== value);
+
+  if (row.gone_at !== null) {
+    ctx.db.prepare('UPDATE entry SET gone_at = NULL WHERE entry_id = ?').run(row.entry_id);
+    writeEvent(ctx, 'entry', row.entry_id, GONE_FIELD, String(row.gone_at), null);
+    ctx.lines.push(entryIdLine(ctx.source.path, entry.id, `the entry stands in the file again, so its row of key ${row.key} is no longer gone`));
+  }
+  for (const [column, value] of changed) {
+    ctx.db.prepare(`UPDATE entry SET ${column} = ? WHERE entry_id = ?`).run(value, row.entry_id);
+    if (covered.includes(column)) writeEvent(ctx, 'entry', row.entry_id, column, asText(row[column]), asText(value));
+  }
+  compareTexts(ctx, row.entry_id, entry);
+  compareFile(ctx, row.entry_id, entry.file);
+  compareTriage(ctx, row.entry_id, entry.triage);
+  return row.entry_id;
+}
+
+/**
+ * Inserts an entry the rows of its plan lack, with the key freeKey gives against the rows of its project that no launch
+ * retired, its origins unlinked, and one event per covered field it sets. Returns its id.
+ */
+function insertLoadedEntry(ctx, plan, entry, blockId, covered) {
+  const held = ctx.db.prepare('SELECT 1 FROM entry WHERE project_id = ? AND key = ? AND retired_at_launch_id IS NULL');
+  const key = freeKey(entry.id, (candidate) => held.get(plan.project_id, candidate) !== undefined);
+  const loaded = {
+    ...entry, key, originalKey: key === entry.id ? null : entry.id, ...entrySourceOf(ctx.candidate, entry, ctx.runNames),
+    writerCase: writerCasesOf(ctx.candidate.family, ctx.parsed.blocks).entry,
+  };
+  const { entryId } = insertEntry(ctx.db, ctx.inserts, loaded, {
+    projectId: plan.project_id, planId: plan.plan_id, blockId, actor: LOAD_ACTOR, text: ctx.source.text, sourceId: ctx.sourceId, now: ctx.now,
+  });
+  const insertOrigin = ctx.db.prepare(`INSERT INTO entry_origin(entry_id, block_id, origin_case, origin_text, created_at, import_source_id,
+    source_ordinal) VALUES (?, NULL, ?, ?, ?, ?, ?)`);
+  const row = ctx.db.prepare('SELECT * FROM entry WHERE entry_id = ?').get(entryId);
+
+  for (const origin of entry.origins) insertOrigin.run(entryId, LINK_CASES.none, origin.text, ctx.now, ctx.sourceId, origin.line);
+  if (key !== entry.id) ctx.lines.push(entryIdLine(ctx.source.path, entry.id, `another entry of the project holds the key ${entry.id}, so the row takes the key ${key}`));
+  for (const field of covered.filter((name) => row[name] !== null)) writeEvent(ctx, 'entry', entryId, field, null, String(row[field]));
+  return entryId;
+}
+
+/**
+ * Compares the entries of the file with the rows of its plan that no launch retired, matched by heading id: it inserts
+ * an entry with no row, updates the row of each other entry and marks gone each row in force that no entry matches.
+ * Returns the entry id of each heading id of the file.
+ */
+function compareEntries(ctx, plan, blockIds) {
+  const rows = ctx.db.prepare('SELECT * FROM entry WHERE plan_id = ? AND retired_at_launch_id IS NULL ORDER BY entry_id').all(plan.plan_id);
+  const covered = ctx.db.prepare("SELECT field FROM covered_field WHERE subject_table = 'entry' ORDER BY field").all().map((row) => row.field);
+  const rowOf = new Map();
+  const entryIds = new Map();
+
+  for (const row of rows) if (!rowOf.has(headingIdOf(row))) rowOf.set(headingIdOf(row), row);
+  for (const entry of ctx.work.entries) {
+    const row = rowOf.get(entry.id);
+    const blockId = blockIds.get(entry.blockKey);
+    entryIds.set(entry.id, row === undefined ? insertLoadedEntry(ctx, plan, entry, blockId, covered) : updateEntry(ctx, row, entry, blockId, covered));
+  }
+  const matched = new Set(entryIds.values());
+  for (const row of rows.filter((held) => !matched.has(held.entry_id) && held.gone_at === null)) {
+    ctx.db.prepare('UPDATE entry SET gone_at = ? WHERE entry_id = ?').run(ctx.now, row.entry_id);
+    writeEvent(ctx, 'entry', row.entry_id, GONE_FIELD, null, String(ctx.now));
+    ctx.lines.push(entryIdLine(ctx.source.path, headingIdOf(row), `the entry left the file, so its row of key ${row.key} is marked gone`));
+  }
+  return entryIds;
+}
+
+/** Writes one revision_entry per entry of the file into the plan revision, at the entry's newest revision. */
+function writeRevisionEntries(ctx, revisionId, entryIds, blockIds) {
+  const newest = ctx.db.prepare('SELECT entry_revision_id FROM entry_revision WHERE entry_id = ? ORDER BY n DESC LIMIT 1');
+  for (const entry of ctx.work.entries) {
+    ctx.inserts.revisionEntry.run(revisionId, newest.get(entryIds.get(entry.id)).entry_revision_id, blockIds.get(entry.blockKey), entry.position);
+  }
+}
+
+/** Writes the plan of an entry file the store lacks: its row, its blocks, revision 1 and its entries, with their events. */
+function writeNewPlan(ctx, projectId) {
+  const { db, candidate, source, parsed, sourceId, now } = ctx;
+  const revision = revisionOf(source, parsed, NEW_PLAN_REVISION);
+  const blocks = revision.blocks.map((block) => ({ ...block, status: block.status ?? DEFAULT_STATUS }));
+  const planId = insertFilePlan(db, {
+    projectId, name: planNameOf(candidate.rel), kind: planKindOf(candidate.family, parsed.blocks), state: NEW_PLAN_STATE, source,
+    synced: revision.synced, writerCase: writerCasesOf(candidate.family, parsed.blocks).plan, sourceId, now,
+  });
+  const blockIds = new Map(blocks.map((block) => [block.key, insertBlockRow(db, planId, block, sourceId, now)]));
+  const revisionId = insertPlanRevision(db, { planId, rev: 1, revision, loadedBy: LOAD_ACTOR, sourceId, now });
+
+  writeEvent(ctx, 'plan', planId, 'state', null, NEW_PLAN_STATE);
+  for (const block of blocks) writeEvent(ctx, 'block', blockIds.get(block.key), 'status', null, block.status);
+  insertBlockRevisions(db, revisionId, revision.blocks, blockIds);
+  writeRevisionEntries(ctx, revisionId, compareEntries(ctx, { plan_id: planId, project_id: projectId }, blockIds), blockIds);
+}
+
+/**
+ * Brings the plan of a changed entry file in line with it: its blocks, its entries, a revision of kind amended and its
+ * working text. The plan's state stays, and a block that left the file keeps its row and its status.
+ */
+function writeChangedPlan(ctx, plan) {
+  const { db, source, parsed, sourceId, now } = ctx;
+  const revision = revisionOf(source, parsed, CHANGED_PLAN_REVISION);
+  const rows = blockRowsByKey(db, plan.plan_id);
+  const blockIds = new Map([...rows].map(([key, row]) => [key, row.block_id]));
+  const rev = (db.prepare('SELECT max(rev) AS rev FROM plan_revision WHERE plan_id = ?').get(plan.plan_id).rev ?? 0) + 1;
+
+  for (const block of revision.blocks) {
+    const status = block.status ?? DEFAULT_STATUS;
+    const row = rows.get(block.key);
+    if (row === undefined) {
+      blockIds.set(block.key, insertBlockRow(db, plan.plan_id, { ...block, status }, sourceId, now));
+      writeEvent(ctx, 'block', blockIds.get(block.key), 'status', null, status);
+    } else if (row.status !== status) {
+      db.prepare('UPDATE block SET status = ? WHERE block_id = ?').run(status, row.block_id);
+      writeEvent(ctx, 'block', row.block_id, 'status', row.status, status);
+    }
+  }
+  const entryIds = compareEntries(ctx, plan, blockIds);
+  const revisionId = insertPlanRevision(db, { planId: plan.plan_id, rev, revision, loadedBy: LOAD_ACTOR, sourceId, now });
+  insertBlockRevisions(db, revisionId, revision.blocks, blockIds);
+  writeRevisionEntries(ctx, revisionId, entryIds, blockIds);
+  db.prepare('UPDATE plan SET working_body_id = ?, file_synced_at = ? WHERE plan_id = ?').run(storeBody(db, source.text).body_id, revision.synced, plan.plan_id);
+}
+
+/**
+ * Loads one entry file inside its withWrite transaction and returns its lines. It reads the file again, finds its plan
+ * row by the exact text of its canonical path, and applies the first case that fits: refused or an entry with no
+ * decision line or no What text, store plan, new plan or no project, same text, changed text.
+ */
+function loadEntryFile(db, walk, candidate, before) {
+  const source = rereadCandidate(walk.rootPath, candidate);
+  if (source === null) return [];
+  const parsed = source.sha256 === before.source.sha256 ? before.parsed : parsePlan(source);
+  if (!isEntryFile(candidate.family, parsed)) return [];
+  const base = { db, now: walk.now, report: null, load: sourceStatements(db, ENTRY_LOADER_VERSION) };
+  const lastLoad = base.load.lastLoad.get(source.path);
+  const isNew = lastLoad?.sha256 !== source.sha256;
+  const work = parsed.error === null ? fileEntries(source, parsed) : null;
+  const plan = db.prepare('SELECT * FROM plan WHERE working_path = ?').get(source.path) ?? null;
+  const ctx = {
+    ...base, sourceId: loadSourceId(base, lastLoad, source), inserts: entryStatements(db), lines: [], candidate, source, parsed, work,
+    runNames: walk.runNames,
+  };
+  const leftOut = (cause) => (isNew ? [entryFileLine(source.path, cause)] : []);
+
+  if (work === null) return leftOut(`the parser refuses the file, so the load leaves its rows as they are: ${parsed.error}`);
+  if (work.missing !== null) return leftOut(`entry ${work.missing.id} ${work.missing.missing}, so the load leaves the file's rows as they are`);
+  if (plan?.source === STORE_SOURCE) return leftOut('the store holds the file as a store plan, which holds no fix block, so the load leaves it out');
+  const projectIds = plan === null ? walk.projectsOf(db, candidate) : null;
+  if (projectIds !== null && projectIds.length !== 1) return leftOut(projectCause(db, projectIds));
+  // A text first left out for its project gave only its project line, so its unfit lines come when its plan is written.
+  if (isNew || plan === null) ctx.lines.push(...unfitLines(source, work));
+  if (plan === null) writeNewPlan(ctx, projectIds[0]);
+  else if (db.prepare('SELECT source_sha256 FROM plan_revision WHERE plan_id = ? ORDER BY rev DESC LIMIT 1').get(plan.plan_id)?.source_sha256 === source.sha256) {
+    compareEntries(ctx, plan, new Map([...blockRowsByKey(db, plan.plan_id)].map(([key, row]) => [key, row.block_id])));
+  } else writeChangedPlan(ctx, plan);
+  return ctx.lines;
+}
+
+/**
+ * The walk of the entry load: it brings the plan, revision, block and entry rows of each entry file of the store root
+ * `root` in line with the file, one withWrite transaction per file, checked against `schema.version`. It lists and reads
+ * every candidate first, then loads each entry file in the order of its path below the root. `projectsOf(conn, file)`
+ * gives the project ids of an entry file the store holds no plan row for, with file { path, rel, family, folder, run }.
+ * Returns { lines }, each starting `entry `. An error in a file's transaction rolls that file back and gives its file
+ * line, and a busy store throws its StoreError, whose `lines` hold the lines given before it.
+ */
+export function loadEntryFiles(db, { root, now = Date.now(), schema = STORE_SCHEMA, projectsOf }) {
+  const lines = [];
+  let walk = null;
+
+  try {
+    walk = { ...entryCandidates(root), now, projectsOf };
+  } catch (err) {
+    return { lines: [entryFileLine(folderShown(root), `the load listed no entry file, and the next pass tries again: ${err.message}`)] };
+  }
+  const read = walk.candidates.map((candidate) => ({ candidate, before: readCandidate(walk.rootPath, candidate) }));
+  for (const { candidate, before } of read) {
+    if (before.line !== null) lines.push(before.line);
+    if (before.line !== null || !isEntryFile(candidate.family, before.parsed)) continue;
+    try {
+      lines.push(...withWrite(db, (conn) => loadEntryFile(conn, walk, candidate, before), { schemaVersion: schema.version }));
+    } catch (err) {
+      if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw Object.assign(err, { lines });
+      lines.push(entryFileLine(candidate.path, `the load wrote nothing for the file, and the next pass tries again: ${err.message}`));
+    }
+  }
+  return { lines };
 }
 
 /** The sources of projects.json and the map file, those that exist, counting each as read. */

@@ -14,7 +14,8 @@
 // missing or busy store, throws the StoreError of store-db.mjs, whose code a caller maps as store-admin.mjs maps it. A
 // path or marker that cannot be read throws the node:fs error that store-mode.mjs passes on. store-fold.mjs also imports
 // canonicalPathOf, newestEvent, setBlockStatus and STORE_SOURCE, store-admin.mjs imports canonicalPathOf,
-// firstLoadIn, FILE_PLACE_CODES, PLACES and STORE_SOURCE, and store-import.mjs imports addEvent.
+// firstLoadIn, FILE_PLACE_CODES, PLACES and STORE_SOURCE, and store-import.mjs imports addEvent, canonicalPathOf and
+// STORE_SOURCE.
 // This module, store-fold.mjs, store-admin.mjs and store-import.mjs import each other in a cycle, so no top-level line
 // here reads one of their bindings.
 
