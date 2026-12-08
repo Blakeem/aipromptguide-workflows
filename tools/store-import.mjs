@@ -13,7 +13,8 @@
 // the first commit asks for a new store. The ledger load matches the records of a state folder's ledger files to the
 // rows an earlier import or load wrote, through the parsers and inserts of the ledger phase. The entry load matches the
 // entries of each entry file of a store root to the rows of the file's plan, through the parsers and inserts of the plan
-// bus phase, one transaction per file.
+// bus phase, one transaction per file, then marks gone the entries of each plan whose file left or holds no fix block,
+// one transaction per plan, after a first check that writes nothing when a plan row lies outside the root.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -30,7 +31,7 @@ import {
   FOLDS_CASE, IMPORT_MAP_FILE, canonicalOrResolved, folded, heldPlanOf, hostConfigDir, ingestStore, keyForm, lastSegment, mapMatch,
   openCheckedStore, planPathKey, readImportMap, runProject, skippedState, storePathOf,
 } from './store-admin.mjs';
-import { STORE_ERRORS, STORE_SCHEMA, StoreError, storeBody, withWrite } from './store-db.mjs';
+import { STORE_ERRORS, STORE_SCHEMA, StoreError, asBusyError, storeBody, withWrite } from './store-db.mjs';
 import { canonicalPath } from './store-mode.mjs';
 // store-plan.mjs imports this module back, so no top-level line here reads one of its bindings.
 import { STORE_SOURCE, addEvent, canonicalPathOf } from './store-plan.mjs';
@@ -2685,6 +2686,12 @@ const COMPARED_COLUMNS = [
 ];
 const TEXT_PARTS = Object.values(BODY_MARKERS);
 const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
+// The causes of a gone mark of the sweep, each the first words of the cause its entry line gives.
+const SWEEP_CAUSES = Object.freeze({
+  noFile: 'no file is there',
+  otherPath: (real) => `the file's real path is ${real}`,
+  noFix: 'the file holds no fix block',
+});
 
 const entryFileLine = (filePath, cause) => `${ENTRY_LINE_LEAD}${filePath}: ${cause}`;
 const entryPlaceLine = (filePath, n, cause) => entryFileLine(filePath, `line ${n}: ${cause}`);
@@ -2694,22 +2701,27 @@ const asText = (value) => (value === null ? null : String(value));
 const bodyTextOf = (text) => (text === undefined || text === '' ? null : text);
 // The id an entry row's file gave it, which a row with a minted key keeps as original_key.
 const headingIdOf = (row) => row.original_key ?? row.key;
+const holdsFixBlock = (parsed) => parsed.blocks.some((block) => block.mode === FIX_MODE);
+
+/** Marks the entry row `entryId` gone at the load's now, with its event. */
+function markGone(ctx, entryId) {
+  ctx.db.prepare('UPDATE entry SET gone_at = ? WHERE entry_id = ?').run(ctx.now, entryId);
+  writeEvent(ctx, 'entry', entryId, GONE_FIELD, null, String(ctx.now));
+}
 
 /**
  * Whether a parsed candidate of `family` is an entry file: a backlog or audit issue file that the parser refuses or that
  * holds a fix block, or a file under plans/ that the parser takes and that holds a fix block.
  */
 function isEntryFile(family, parsed) {
-  const holdsFix = parsed.blocks.some((block) => block.mode === FIX_MODE);
-  return family === FAMILIES.plans ? parsed.error === null && holdsFix : parsed.error !== null || holdsFix;
+  return family === FAMILIES.plans ? parsed.error === null && holdsFixBlock(parsed) : parsed.error !== null || holdsFixBlock(parsed);
 }
 
 /**
- * The candidates of the entry load as { path, rel, family, folder, run } in the order of their paths below the root,
- * `path` in canonical form, with the root's canonical path and the folded names of the folders under runs/.
+ * The candidates of the entry load below the root's canonical path `rootPath` as { path, rel, family, folder, run } in the
+ * order of their paths below the root, `path` in canonical form, with the folded names of the folders under runs/.
  */
-function entryCandidates(root) {
-  const rootPath = canonicalPathOf(root);
+function entryCandidates(rootPath) {
   const { files, runNames } = planBusFiles(rootPath);
   const candidates = files.map((file) => ({
     path: canonicalPath(`${rootPath}/${file.rel}`), rel: file.rel, family: file.family, folder: file.folder ?? null, run: file.run ?? null,
@@ -2855,8 +2867,7 @@ function compareEntries(ctx, plan, blockIds) {
   }
   const matched = new Set(entryIds.values());
   for (const row of rows.filter((held) => !matched.has(held.entry_id) && held.gone_at === null)) {
-    ctx.db.prepare('UPDATE entry SET gone_at = ? WHERE entry_id = ?').run(ctx.now, row.entry_id);
-    writeEvent(ctx, 'entry', row.entry_id, GONE_FIELD, null, String(ctx.now));
+    markGone(ctx, row.entry_id);
     ctx.lines.push(entryIdLine(ctx.source.path, headingIdOf(row), `the entry left the file, so its row of key ${row.key} is marked gone`));
   }
   return entryIds;
@@ -2918,15 +2929,17 @@ function writeChangedPlan(ctx, plan) {
 }
 
 /**
- * Loads one entry file inside its withWrite transaction and returns its lines. It reads the file again, finds its plan
- * row by the exact text of its canonical path, and applies the first case that fits: refused or an entry with no
- * decision line or no What text, store plan, new plan or no project, same text, changed text.
+ * Loads one entry file inside its withWrite transaction and returns its lines. It reads the file again, adds its path to
+ * `walk.loaded` when that text is an entry file, finds its plan row by the exact text of its canonical path, and applies
+ * the first case that fits: refused or an entry with no decision line or no What text, store plan, new plan or no
+ * project, same text, changed text.
  */
 function loadEntryFile(db, walk, candidate, before) {
   const source = rereadCandidate(walk.rootPath, candidate);
   if (source === null) return [];
   const parsed = source.sha256 === before.source.sha256 ? before.parsed : parsePlan(source);
   if (!isEntryFile(candidate.family, parsed)) return [];
+  walk.loaded.add(source.path);
   const base = { db, now: walk.now, report: null, load: sourceStatements(db, ENTRY_LOADER_VERSION) };
   const lastLoad = base.load.lastLoad.get(source.path);
   const isNew = lastLoad?.sha256 !== source.sha256;
@@ -2952,22 +2965,115 @@ function loadEntryFile(db, walk, candidate, before) {
   return ctx.lines;
 }
 
+/** Throws a busy store's StoreError for `err`, its `lines` the lines given before it, and returns any other error. */
+function throwIfBusy(err, lines) {
+  const busy = asBusyError(err);
+  if (busy instanceof StoreError && busy.code === STORE_ERRORS.busy) throw Object.assign(busy, { lines });
+  return err;
+}
+
 /**
- * The walk of the entry load: it brings the plan, revision, block and entry rows of each entry file of the store root
- * `root` in line with the file, one withWrite transaction per file, checked against `schema.version`. It lists and reads
- * every candidate first, then loads each entry file in the order of its path below the root. `projectsOf(conn, file)`
- * gives the project ids of an entry file the store holds no plan row for, with file { path, rel, family, folder, run }.
- * Returns { lines }, each starting `entry `. An error in a file's transaction rolls that file back and gives its file
- * line, and a busy store throws its StoreError, whose `lines` hold the lines given before it.
+ * The first check: the root line of the first plan row, in the order of plan_id, whose working_path does not start with
+ * the root's canonical path `rootPath`, or the canonical path of its plans/, backlog/ or runs/ folder, and a slash, as
+ * exact text, else null.
+ */
+function outsideRootLine(db, rootPath) {
+  // The walk and adopt read a top folder that is a link through it, so a row's canonical path may lie under its target.
+  const prefixes = [rootPath, ...[PLANS_FOLDER, BACKLOG_FOLDER, RUNS_FOLDER].map((folder) => folderShown(`${rootPath}/${folder}`))]
+    .map((folder) => `${folder}/`);
+  const outside = db.prepare('SELECT plan_id, working_path FROM plan WHERE working_path IS NOT NULL ORDER BY plan_id').all()
+    .find((plan) => !prefixes.some((prefix) => plan.working_path.startsWith(prefix)));
+
+  if (outside === undefined) return null;
+  return entryFileLine(rootPath, `the plan ${outside.plan_id} names its file at ${outside.working_path}, outside the root, so the pass wrote nothing, since a moved root would read as every file gone. Move the root, or point its plans/, backlog/ or runs/ link, back to where that path lies, and the next pass runs`);
+}
+
+/**
+ * The cause that marks gone the rows in force of the plan whose working_path is `workingPath`, or null when they stay: no
+ * file there, a real path that differs from it as text, or a UTF-8 text the parser takes that holds no fix block. A file
+ * that cannot be read, that is no UTF-8 text, that the parser refuses or that holds a fix block keeps its rows.
+ */
+function sweepCause(workingPath) {
+  let source = null;
+  let real = null;
+
+  try {
+    if (!statSync(workingPath).isFile()) return SWEEP_CAUSES.noFile;
+    real = canonicalPath(workingPath);
+  } catch (err) {
+    if (ABSENT_CODES.has(err.code)) return SWEEP_CAUSES.noFile;
+    throw err;
+  }
+  if (real !== workingPath) return SWEEP_CAUSES.otherPath(real);
+  try {
+    source = readSource(workingPath);
+  } catch {
+    return null;
+  }
+  if (!isUtf8Text(source)) return null;
+  const parsed = parsePlan(source);
+  return parsed.error === null && !holdsFixBlock(parsed) ? SWEEP_CAUSES.noFix : null;
+}
+
+/**
+ * One visit of the sweep, inside its withWrite transaction: it reads the rows in force of `plan` again and, when the
+ * file at its working_path gives a sweep cause, marks each gone at `now` with its event and entry line. Returns the lines.
+ */
+function sweepPlan(db, plan, now) {
+  const rows = db.prepare('SELECT entry_id, key, original_key FROM entry WHERE plan_id = ? AND retired_at_launch_id IS NULL AND gone_at IS NULL ORDER BY entry_id')
+    .all(plan.plan_id);
+  const cause = rows.length === 0 ? null : sweepCause(plan.working_path);
+  const ctx = { db, now };
+
+  if (cause === null) return [];
+  for (const row of rows) markGone(ctx, row.entry_id);
+  return rows.map((row) => entryIdLine(plan.working_path, headingIdOf(row), `${cause}, so its row of key ${row.key} is marked gone`));
+}
+
+/**
+ * The plan rows the sweep visits, in the order of plan_id: each that holds a row in force and whose working_path is not
+ * in `loaded`.
+ */
+const sweptPlans = (db, loaded) => db.prepare(`SELECT p.plan_id, p.working_path FROM plan p WHERE p.working_path IS NOT NULL
+  AND EXISTS (SELECT 1 FROM entry e WHERE e.plan_id = p.plan_id AND e.retired_at_launch_id IS NULL AND e.gone_at IS NULL) ORDER BY p.plan_id`).all()
+  .filter((plan) => !loaded.has(plan.working_path));
+
+/**
+ * The entry pass over the store root `root`, in three steps, each write in its own withWrite transaction checked against
+ * `schema.version`. The first check returns one root line and writes nothing when a plan row's working_path lies outside
+ * the root, since a moved root would read as every file gone, or when its read of the plan rows fails. The walk brings
+ * the plan, revision, block and entry rows of each entry file in line with the file: it lists and reads every candidate
+ * first, then loads each entry file in the order of its path below the root. `projectsOf(conn, file)` gives the project
+ * ids of an entry file the store holds no plan row for, with file { path, rel, family, folder, run }. The sweep then
+ * visits, in the order of plan_id, each plan that holds a row in force and whose working_path the walk loaded no entry
+ * file at, and marks those rows gone when sweepCause gives a cause, so a moved run folder makes the entries of its issue
+ * files gone. A failed read of the plans it visits gives one root line after the walk's lines. Returns { lines }, each
+ * starting `entry `. An error in one transaction rolls it back and gives its file line, and a busy store throws its
+ * StoreError, whose `lines` hold the lines given before it.
  */
 export function loadEntryFiles(db, { root, now = Date.now(), schema = STORE_SCHEMA, projectsOf }) {
   const lines = [];
+  const listFailure = (err) => ({ lines: [entryFileLine(folderShown(root), `the load listed no entry file, and the next pass tries again: ${err.message}`)] });
+  let rootPath = null;
+  let rootLine = null;
   let walk = null;
+  let swept = [];
 
   try {
-    walk = { ...entryCandidates(root), now, projectsOf };
+    rootPath = canonicalPathOf(root);
   } catch (err) {
-    return { lines: [entryFileLine(folderShown(root), `the load listed no entry file, and the next pass tries again: ${err.message}`)] };
+    return listFailure(err);
+  }
+  try {
+    rootLine = outsideRootLine(db, rootPath);
+  } catch (err) {
+    rootLine = entryFileLine(rootPath, `the pass read no plan row, so it wrote nothing, and the next pass tries again: ${throwIfBusy(err, lines).message}`);
+  }
+  if (rootLine !== null) return { lines: [rootLine] };
+  try {
+    walk = { ...entryCandidates(rootPath), now, projectsOf, loaded: new Set() };
+  } catch (err) {
+    return listFailure(err);
   }
   const read = walk.candidates.map((candidate) => ({ candidate, before: readCandidate(walk.rootPath, candidate) }));
   for (const { candidate, before } of read) {
@@ -2976,8 +3082,19 @@ export function loadEntryFiles(db, { root, now = Date.now(), schema = STORE_SCHE
     try {
       lines.push(...withWrite(db, (conn) => loadEntryFile(conn, walk, candidate, before), { schemaVersion: schema.version }));
     } catch (err) {
-      if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw Object.assign(err, { lines });
-      lines.push(entryFileLine(candidate.path, `the load wrote nothing for the file, and the next pass tries again: ${err.message}`));
+      lines.push(entryFileLine(candidate.path, `the load wrote nothing for the file, and the next pass tries again: ${throwIfBusy(err, lines).message}`));
+    }
+  }
+  try {
+    swept = sweptPlans(db, walk.loaded);
+  } catch (err) {
+    lines.push(entryFileLine(rootPath, `the sweep read no plan row, and the next pass tries again: ${throwIfBusy(err, lines).message}`));
+  }
+  for (const plan of swept) {
+    try {
+      lines.push(...withWrite(db, (conn) => sweepPlan(conn, plan, now), { schemaVersion: schema.version }));
+    } catch (err) {
+      lines.push(entryFileLine(plan.working_path, `the sweep wrote nothing for the file, and the next pass tries again: ${throwIfBusy(err, lines).message}`));
     }
   }
   return { lines };

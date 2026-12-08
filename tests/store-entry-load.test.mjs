@@ -1,11 +1,12 @@
 // tools/store-import.mjs loadEntryFiles: the walk of the entry load over the entry files of a store root, its cases of
 // a file against its plan row and of an entry against the rows of its plan, its keys, its gone marks and returns, its
-// lines, its one transaction per file, and a second pass that writes nothing. Every root and store lies under
-// os.tmpdir(), and a stand-in gives the projects of a file.
+// lines, its one transaction per file, the first check of the root before it, the sweep of the plans whose file left
+// or holds no fix block after it, and a second pass that writes nothing. Every root and store lies under os.tmpdir(),
+// and a stand-in gives the projects of a file.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import path, { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
@@ -18,6 +19,7 @@ const importer = await load('tools/store-import.mjs');
 const admin = await load('tools/store-admin.mjs');
 const storeDb = await load('tools/store-db.mjs');
 const planEdit = await load('tools/plan-edit.mjs');
+const storePlan = await load('tools/store-plan.mjs');
 
 const NOW = T + 50_000;
 const FOLDS = foldsCase(process.platform);
@@ -165,8 +167,69 @@ function allowRead(target) {
   else chmodSync(target, 0o644);
 }
 
-if ([importer, admin, storeDb, planEdit].some((module) => module.loadError)) {
-  ok(false, `the store tools load (${[importer, admin, storeDb, planEdit].find((module) => module.loadError).loadError.message})`);
+const NO_FILE = 'no file is there';
+const NO_FIX = 'the file holds no fix block';
+const goneLine = (filePath, id, cause) => `entry ${filePath}: entry ${id}: ${cause}, so its row of key ${id} is marked gone`;
+const returnLine = (filePath, id) => `entry ${filePath}: entry ${id}: the entry stands in the file again, so its row of key ${id} is no longer gone`;
+const notTextLine = (filePath) => `entry ${filePath}: the file is no UTF-8 text, so the load left it out`;
+// The SQL text of the first check's read and of the sweep's read of the plans it visits.
+const FIRST_CHECK_READ = 'FROM plan WHERE working_path IS NOT NULL ORDER BY plan_id';
+const SWEEP_READ = 'FROM plan p WHERE p.working_path IS NOT NULL';
+const busyRead = () => Object.assign(new Error('database is locked'), { code: 'ERR_SQLITE_ERROR', errcode: 5 });
+
+/** A connection whose prepare throws `makeErr()` for each SQL text that holds `part`, so a test fails one read of a pass. */
+function refusing(conn, part, makeErr) {
+  return new Proxy(conn, {
+    get(target, prop) {
+      if (prop === 'prepare') {
+        return (sql) => {
+          if (sql.includes(part)) throw makeErr();
+          return target.prepare(sql);
+        };
+      }
+      const value = Reflect.get(target, prop, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
+/** A pass over the root of `s` on a connection with busy_timeout 0 while a second connection holds the write lock, as { out, err }. */
+function passUnderLock(s) {
+  const conn = admin.openCheckedStore(s.root, storeDb.STORE_SCHEMA);
+  const lock = new DatabaseSync(join(s.root, 'aipg-store.db'));
+  let out = null;
+  let err = null;
+  conn.exec('PRAGMA busy_timeout = 0');
+  lock.exec('BEGIN IMMEDIATE');
+  try {
+    out = importer.loadEntryFiles(conn, { root: s.root, now: clock += 1_000, projectsOf: firstProject });
+  } catch (caught) {
+    err = caught;
+  } finally {
+    lock.exec('ROLLBACK');
+    lock.close();
+    conn.close();
+  }
+  return { out, err };
+}
+
+/** A pass over the root of `s` on a connection that `wrap` wraps. */
+function passWrapped(s, wrap) {
+  const conn = admin.openCheckedStore(s.root, storeDb.STORE_SCHEMA);
+  let caught = null;
+  let out = null;
+  try {
+    out = pass(s, { conn: wrap(conn) });
+  } catch (err) {
+    caught = err;
+  } finally {
+    conn.close();
+  }
+  return { out, err: caught };
+}
+
+if ([importer, admin, storeDb, planEdit, storePlan].some((module) => module.loadError)) {
+  ok(false, `the store tools load (${[importer, admin, storeDb, planEdit, storePlan].find((module) => module.loadError).loadError.message})`);
 } else {
 
 eq(typeof importer.loadEntryFiles, 'function', 'tools/store-import.mjs exports loadEntryFiles');
@@ -707,6 +770,261 @@ section('the times: a pass at a now earlier than, equal to and later than the la
   eq(json(eventsSince(imported, since, out.now, later)), json(['t-one.status:open>fixed']), 'an event of a field whose newest event, the import\'s, is dated after the pass\'s now takes that later time');
   eq(checkText(imported.root), '', '...and the store passes check');
   settles(imported, 'an event at a later time');
+}
+
+section('the sweep: a removed backlog file, a run folder moved away as the trash moves it, a clean marker, and a plans/ file and a store plan that lose their fix block mark their rows gone, and a restored file\'s rows return');
+{
+  const s = storeRoot();
+  const at = (rel) => `${s.root}/${rel}`;
+  const rmText = fixText('rm', [entryText('rm-one'), entryText('rm-two')]);
+  const texts = {
+    'backlog/app/keep.md': fixText('kp', [entryText('kp-one')]), 'backlog/app/rm.md': rmText, 'plans/lose.md': fixText('pl', [entryText('pl-one')]),
+    'plans/sp.md': fixText('sp', [entryText('sp-one')]), 'runs/run-c/issues/c.md': fixText('ic', [entryText('ic-one')]),
+    'runs/run-t/issues/u.md': fixText('iu', [entryText('iu-one')]),
+  };
+  for (const [rel, text] of Object.entries(texts)) writeAt(s.root, rel, text);
+  pass(s);
+  rmSync(at('backlog/app/rm.md'));
+  renameSync(at('runs/run-t'), `${tempFolder()}/run-t`);
+  writeAt(s.root, 'runs/run-c/issues/c.md', '---\nunit: clean unit\n---\n\nNo findings.\n');
+  writeAt(s.root, 'plans/lose.md', block('feat'));
+  writeAt(s.root, 'plans/sp.md', block('spf'));
+  const conn = admin.openCheckedStore(s.root, storeDb.STORE_SCHEMA);
+  try {
+    storeDb.withWrite(conn, (d) => storePlan.firstLoadIn(d, s.root, at('plans/sp.md'), REPO, { now: clock += 1_000 }));
+  } finally {
+    conn.close();
+  }
+  eq(rows(s.root, "SELECT source FROM plan WHERE name = 'plans/sp'")[0]?.source, 'store', 'a first load of plans/sp.md makes its plan a store plan, which keeps its entry rows');
+  const since = lastEvent(s);
+  const out = pass(s);
+  eq(json(out.lines), json([
+    goneLine(at('backlog/app/rm.md'), 'rm-one', NO_FILE), goneLine(at('backlog/app/rm.md'), 'rm-two', NO_FILE), goneLine(at('plans/lose.md'), 'pl-one', NO_FIX),
+    goneLine(at('plans/sp.md'), 'sp-one', NO_FIX), goneLine(at('runs/run-c/issues/c.md'), 'ic-one', NO_FIX), goneLine(at('runs/run-t/issues/u.md'), 'iu-one', NO_FILE),
+  ]), 'the sweep gives one entry line per row it marks gone, in the order of plan_id, then of entry_id, each naming its cause');
+  eq(json(eventsSince(s, since, out.now)), json(['rm-one', 'rm-two', 'pl-one', 'sp-one', 'ic-one', 'iu-one'].map((key) => `${key}.gone_at:->${out.now}`)),
+    '...one gone_at event per row it marks');
+  eq(json(entriesOf(s)), json([
+    'backlog/app/keep:kp:kp-one', 'backlog/app/rm:rm:rm-one gone', 'backlog/app/rm:rm:rm-two gone', 'plans/lose:pl:pl-one gone', 'plans/sp:sp:sp-one gone',
+    'runs/run-c/issues/c:ic:ic-one gone', 'runs/run-t/issues/u:iu:iu-one gone',
+  ]), '...each row of a plan whose file left or holds no fix block is gone, and the row of a loaded file stays in force');
+  eq(json(rows(s.root, 'SELECT DISTINCT gone_at FROM entry WHERE gone_at IS NOT NULL').map((row) => row.gone_at)), json([out.now]), '...at the pass\'s now');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'the sweep');
+  writeAt(s.root, 'backlog/app/rm.md', rmText);
+  const back = pass(s);
+  eq(json(back.lines), json([returnLine(at('backlog/app/rm.md'), 'rm-one'), returnLine(at('backlog/app/rm.md'), 'rm-two')]), 'a file restored with its earlier text returns its rows');
+  ok(!entriesOf(s).some((label) => label.startsWith('backlog/app/rm:') && label.endsWith(' gone')), '...which are in force again');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a restored file');
+}
+
+section('the sweep: a folder at the path and a file renamed in letter case mark their rows gone, and a plans/ file the parser refuses and a file that holds a fix block again when its visit reads it keep theirs');
+{
+  const s = storeRoot();
+  const at = (rel) => `${s.root}/${rel}`;
+  const refused = (id) => `${fixText(id, [entryText(`${id}-one`)])}## Plan bad-header\n\nText.\n`;
+  const nText = fixText('fn', [entryText('n-one')]);
+  writeAt(s.root, 'backlog/app/a.md', fixText('fa', [entryText('a-one')]));
+  writeAt(s.root, 'backlog/app/dir.md', fixText('fd', [entryText('d-one')]));
+  writeAt(s.root, 'backlog/app/n.md', nText);
+  writeAt(s.root, 'plans/case.md', fixText('pc', [entryText('pc-one')]));
+  writeAt(s.root, 'plans/ref.md', fixText('pr', [entryText('pr-one')]));
+  pass(s);
+  rmSync(at('backlog/app/dir.md'));
+  mkdirSync(at('backlog/app/dir.md'));
+  writeAt(s.root, 'plans/case.md', refused('pc'));
+  renameSync(at('plans/case.md'), at('plans/CASE.md'));
+  writeAt(s.root, 'plans/ref.md', refused('pr'));
+  writeFileSync(at('backlog/app/n.md'), Buffer.from([0xc3, 0x28]));
+  const { out } = passWrapped(s, (conn) => seamed(conn, () => writeAt(s.root, 'backlog/app/n.md', nText)));
+  const caseCause = FOLDS ? `the file's real path is ${at('plans/CASE.md')}` : NO_FILE;
+  eq(json(out?.lines), json([notTextLine(at('backlog/app/n.md')), goneLine(at('backlog/app/dir.md'), 'd-one', NO_FILE), goneLine(at('plans/case.md'), 'pc-one', caseCause)]),
+    'a folder at the path and a file renamed in letter case give their gone lines, and the kept files give none from the sweep');
+  eq(json(entriesOf(s)), json([
+    'backlog/app/a:fa:a-one', 'backlog/app/dir:fd:d-one gone', 'backlog/app/n:fn:n-one', 'plans/case:pc:pc-one gone', 'plans/ref:pr:pr-one',
+  ]), '...a refused plans/ file and a file that the walk could not read but that holds a fix block when its visit reads it keep their rows');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'the kept and renamed files');
+  const raced = passWrapped(s, (conn) => seamed(conn, () => rmSync(at('backlog/app/a.md'))));
+  eq(json(raced.out?.lines), '[]', 'a file that leaves after the walk loaded it keeps its rows on that pass, since the sweep skips each path the walk loaded');
+  eq(json(pass(s).lines), json([goneLine(at('backlog/app/a.md'), 'a-one', NO_FILE)]), '...and the next pass marks them gone');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('the sweep: a visit that fails rolls back with its file line on each pass, and the next visit marks its rows');
+{
+  const s = storeRoot();
+  const at = (rel) => `${s.root}/${rel}`;
+  writeAt(s.root, 'backlog/app/fa.md', fixText('fa', [entryText('fa-one')]));
+  writeAt(s.root, 'backlog/app/fb.md', fixText('fb', [entryText('fb-one')]));
+  pass(s);
+  rmSync(at('backlog/app/fa.md'));
+  rmSync(at('backlog/app/fb.md'));
+  raw(s.root, (db) => db.exec("CREATE TRIGGER test_refusal BEFORE UPDATE OF gone_at ON entry WHEN NEW.key = 'fa-one' BEGIN SELECT RAISE(ABORT, 'refused by the test'); END"));
+  const since = lastEvent(s);
+  const failed = pass(s);
+  const failLead = `entry ${at('backlog/app/fa.md')}: the sweep wrote nothing for the file, and the next pass tries again: `;
+  ok(failed.lines.length === 2 && failed.lines[0].startsWith(failLead) && failed.lines[0].includes('refused by the test') && failed.lines[1] === goneLine(at('backlog/app/fb.md'), 'fb-one', NO_FILE),
+    `a visit that fails gives its file line with the cause, and the next visit marks its rows (${failed.lines.join(' | ')})`);
+  eq(json(eventsSince(s, since, failed.now)), json([`fb-one.gone_at:->${failed.now}`]), '...the failed visit writes no event');
+  eq(json(entriesOf(s)), json(['backlog/app/fa:fa:fa-one', 'backlog/app/fb:fb:fb-one gone']), '...and its rows stay in force');
+  eq(json(pass(s).lines), json([failed.lines[0]]), '...and its file line comes again on the next pass, with no gone line');
+  raw(s.root, (db) => db.exec('DROP TRIGGER test_refusal'));
+  eq(json(pass(s).lines), json([goneLine(at('backlog/app/fa.md'), 'fa-one', NO_FILE)]), 'the pass after the cause is gone marks the rows of the failed visit');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a failed visit');
+}
+
+section('the sweep: a path whose stat fails other than as absent, at a loop of links, keeps its rows and gives its file line on each pass');
+{
+  const s = storeRoot();
+  const at = (rel) => `${s.root}/${rel}`;
+  let statCode = '';
+  writeAt(s.root, 'backlog/app/lp.md', fixText('fl', [entryText('l-one')]));
+  pass(s);
+  rmSync(at('backlog/app/lp.md'));
+  // Two junctions at each other need no symlink privilege on Windows and give ELOOP to a stat on every platform.
+  symlinkSync(at('backlog/app/loop-y'), at('backlog/app/lp.md'), 'junction');
+  symlinkSync(at('backlog/app/lp.md'), at('backlog/app/loop-y'), 'junction');
+  try { statSync(at('backlog/app/lp.md')); } catch (err) { statCode = err.code ?? ''; }
+  ok(statCode !== '' && statCode !== 'ENOENT' && statCode !== 'ENOTDIR', `a stat of the looped path fails other than as absent (${statCode})`);
+  const since = lastEvent(s);
+  const looped = pass(s);
+  const loopLead = `entry ${at('backlog/app/lp.md')}: the sweep wrote nothing for the file, and the next pass tries again: ${statCode}`;
+  ok(looped.lines.length === 1 && looped.lines[0].startsWith(loopLead), `the visit gives its file line with the stat's error (${looped.lines.join(' | ')})`);
+  eq(json(eventsSince(s, since, looped.now)), '[]', '...writes no event');
+  eq(json(entriesOf(s)), json(['backlog/app/lp:fl:l-one']), '...and its row stays in force');
+  eq(json(pass(s).lines), json(looped.lines), '...and its file line comes again on the next pass');
+  rmSync(at('backlog/app/lp.md'), { recursive: true, force: true });
+  rmSync(at('backlog/app/loop-y'), { recursive: true, force: true });
+  eq(json(pass(s).lines), json([goneLine(at('backlog/app/lp.md'), 'l-one', NO_FILE)]), 'once the loop is removed, the pass marks the row gone');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('the first check: a plan row whose working_path lies outside the root, a sibling root that shares its prefix included, writes nothing and gives the root line on each pass');
+{
+  const s = storeRoot();
+  const at = (rel) => `${s.root}/${rel}`;
+  writeAt(s.root, 'backlog/app/a.md', fixText('fa', [entryText('a-one')]));
+  writeAt(s.root, 'backlog/app/b.md', fixText('fb', [entryText('b-one')]));
+  pass(s);
+  const outside = `${s.root}-sibling/plans/out.md`;
+  raw(s.root, (db) => db.prepare("INSERT INTO plan(project_id, name, kind, state, working_path, source, writer_case, created_at) VALUES (1, 'plans/out', 'authored', 'draft', ?, 'store', 'none', ?)")
+    .run(outside, T));
+  const outsideId = rows(s.root, "SELECT plan_id FROM plan WHERE name = 'plans/out'")[0].plan_id;
+  writeAt(s.root, 'backlog/app/a.md', fixText('fa', [entryText('a-one', { title: 'Changed' })]));
+  rmSync(at('backlog/app/b.md'));
+  const before = allRows(s.root);
+  const rootLine = (rootPath, id, workingPath) => `entry ${rootPath}: the plan ${id} names its file at ${workingPath}, outside the root, so the pass wrote nothing, since a moved root would read as every file gone. Move the root, or point its plans/, backlog/ or runs/ link, back to where that path lies, and the next pass runs`;
+  const out = pass(s);
+  eq(json(out.lines), json([rootLine(s.root, outsideId, outside)]), 'a plan row outside the root gives the root line alone');
+  ok(allRows(s.root) === before, '...and the pass writes nothing, neither the changed file nor the gone mark');
+  eq(json(pass(s).lines), json(out.lines), '...and gives the root line again on the next pass');
+  ok(allRows(s.root) === before, '...and writes nothing again');
+  raw(s.root, (db) => db.prepare('DELETE FROM plan WHERE plan_id = ?').run(outsideId));
+  const cleared = pass(s);
+  eq(json(cleared.lines), json([goneLine(at('backlog/app/b.md'), 'b-one', NO_FILE)]), 'once the row outside the root is gone, the walk and the sweep run again');
+  eq(json(revisionsOf(s, 'a-one')), json(['1:Title of a-one:tool', '2:Changed:tool']), '...and the walk loads the changed file');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a cleared root');
+  if (FOLDS) {
+    const upper = `${path.posix.dirname(s.root)}/${path.posix.basename(s.root).toUpperCase()}`;
+    const held = allRows(s.root);
+    renameSync(s.root, upper);
+    let moved = null;
+    try { moved = pass(s, { root: upper }); } finally { renameSync(upper, s.root); }
+    const first = rows(s.root, 'SELECT plan_id, working_path FROM plan ORDER BY plan_id')[0];
+    eq(json(moved?.lines), json([rootLine(upper, first.plan_id, first.working_path)]), 'a root renamed on disk only in letter case counts as moved, and the line names the first row by plan_id');
+    ok(allRows(s.root) === held, '...and the pass writes nothing');
+  } else {
+    ok(true, 'skipped: this platform does not fold case');
+  }
+}
+
+section('the first check: a plan row whose working_path lies under the target of a runs/ folder that is a link passes, so the walk and the sweep run on each pass');
+{
+  const s = storeRoot();
+  const target = tempFolder();
+  writeAt(s.root, 'backlog/app/a.md', fixText('fa', [entryText('a-one')]));
+  writeAt(target, 'run-a/issues/u.md', fixText('fu', [entryText('u-one')]));
+  symlinkSync(target, `${s.root}/runs`, 'junction');
+  pass(s);
+  const linked = rows(s.root, "SELECT working_path FROM plan WHERE name = 'runs/run-a/issues/u'")[0]?.working_path ?? '';
+  ok(linked.endsWith('/run-a/issues/u.md') && !linked.startsWith(`${s.root}/`), `the walk names the issue file at its real path, outside the root (${linked})`);
+  writeAt(s.root, 'backlog/app/a.md', fixText('fa', [entryText('a-one', { title: 'Changed' })]));
+  eq(json(pass(s).lines), '[]', 'the next pass gives no root line');
+  eq(json(revisionsOf(s, 'a-one')), json(['1:Title of a-one:tool', '2:Changed:tool']), '...and the walk loads the changed file');
+  rmSync(`${target}/run-a/issues/u.md`);
+  eq(json(pass(s).lines), json([goneLine(linked, 'u-one', NO_FILE)]), 'an issue file removed under the link target is marked gone by the sweep');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a root whose runs/ folder is a link');
+}
+
+section('the first check: a plan row whose working_path lies under the target of a plans/ or backlog/ folder that is a link passes, so the walk loads a changed file on the next pass');
+{
+  const s = storeRoot();
+  const plansTarget = tempFolder();
+  const backlogTarget = tempFolder();
+  writeAt(plansTarget, 'p.md', fixText('fp', [entryText('p-one')]));
+  writeAt(backlogTarget, 'app/b.md', fixText('fb', [entryText('b-one')]));
+  symlinkSync(plansTarget, `${s.root}/plans`, 'junction');
+  symlinkSync(backlogTarget, `${s.root}/backlog`, 'junction');
+  pass(s);
+  const linked = rows(s.root, 'SELECT working_path FROM plan ORDER BY plan_id').map((plan) => plan.working_path);
+  ok(linked.length === 2 && linked.every((workingPath) => !workingPath.startsWith(`${s.root}/`)),
+    `the walk names each file at its real path, outside the root (${linked.join(', ')})`);
+  writeAt(plansTarget, 'p.md', fixText('fp', [entryText('p-one', { title: 'Changed' })]));
+  writeAt(backlogTarget, 'app/b.md', fixText('fb', [entryText('b-one', { title: 'Changed' })]));
+  eq(json(pass(s).lines), '[]', 'the next pass gives no root line');
+  eq(json([...revisionsOf(s, 'p-one'), ...revisionsOf(s, 'b-one')]),
+    json(['1:Title of p-one:tool', '2:Changed:tool', '1:Title of b-one:tool', '2:Changed:tool']), '...and the walk loads both changed files');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a root whose plans/ and backlog/ folders are links');
+}
+
+section('the reads outside a transaction: a failed read of the first check or of the sweep gives its root line and writes nothing, a busy read throws, and a busy visit throws with the lines before it');
+{
+  const s = storeRoot();
+  const at = (rel) => `${s.root}/${rel}`;
+  writeAt(s.root, 'backlog/app/g.md', fixText('fg', [entryText('g-one')]));
+  pass(s);
+  rmSync(at('backlog/app/g.md'));
+  writeFileSync(at('backlog/app/n.md'), Buffer.from([0xc3, 0x28]));
+  const before = allRows(s.root);
+  const refused = () => new Error('read refused by the test');
+  const firstFailed = passWrapped(s, (conn) => refusing(conn, FIRST_CHECK_READ, refused));
+  eq(json(firstFailed.out?.lines), json([`entry ${s.root}: the pass read no plan row, so it wrote nothing, and the next pass tries again: read refused by the test`]),
+    'a failed read of the first check gives its root line alone');
+  const sweepFailed = passWrapped(s, (conn) => refusing(conn, SWEEP_READ, refused));
+  eq(json(sweepFailed.out?.lines), json([notTextLine(at('backlog/app/n.md')), `entry ${s.root}: the sweep read no plan row, and the next pass tries again: read refused by the test`]),
+    'a failed read of the sweep gives the walk\'s lines, then its root line');
+  ok(allRows(s.root) === before, '...and neither writes anything');
+  const firstBusy = passWrapped(s, (conn) => refusing(conn, FIRST_CHECK_READ, busyRead));
+  eq(`${firstBusy.err?.code}|${json(firstBusy.err?.lines)}`, 'STORE_BUSY|[]', 'a busy read of the first check throws the busy StoreError with no line');
+  const sweepBusy = passWrapped(s, (conn) => refusing(conn, SWEEP_READ, busyRead));
+  eq(`${sweepBusy.err?.code}|${json(sweepBusy.err?.lines)}`, `STORE_BUSY|${json([notTextLine(at('backlog/app/n.md'))])}`, 'a busy read of the sweep throws the busy StoreError with the walk\'s lines');
+  const visitBusy = passUnderLock(s);
+  eq(`${visitBusy.err?.code}|${json(visitBusy.err?.lines)}`, `STORE_BUSY|${json([notTextLine(at('backlog/app/n.md'))])}`, 'a busy store at a visit of the sweep throws the busy StoreError with the lines before it');
+  ok(allRows(s.root) === before, '...and nothing is written');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('what a pass leaves alone: a root with no entry file and no plan row to sweep, and a plan whose rows are all gone, open no write transaction');
+{
+  const empty = storeRoot();
+  const gone = storeRoot();
+  writeAt(gone.root, 'backlog/app/g.md', fixText('fg', [entryText('g-one')]));
+  pass(gone);
+  rmSync(`${gone.root}/backlog/app/g.md`);
+  eq(json(pass(gone).lines), json([goneLine(`${gone.root}/backlog/app/g.md`, 'g-one', NO_FILE)]), 'a removed file marks its one row gone');
+  for (const [name, s] of [['a root with no entry file and no plan row', empty], ['a root whose one plan holds only gone rows', gone]]) {
+    const before = allRows(s.root);
+    const { out, err } = passUnderLock(s);
+    eq(`${err?.code ?? 'no error'}|${json(out?.lines)}`, 'no error|[]', `${name}: a pass while another connection holds the write lock returns no line and throws nothing`);
+    ok(allRows(s.root) === before, `${name}: ...and writes nothing`);
+    eq(checkText(s.root), '', `${name}: ...and the store passes check`);
+  }
 }
 
 }
