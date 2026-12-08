@@ -2,6 +2,22 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-08
+
+- **A state root in store mode loads its backlog entries and issue entries, on the `dev` branch.** The
+  backlog files, the audit issue files and the plan files with a fix block stay the files that agents and
+  the operator read and edit. Each of the commands `store-admin.mjs fold`, `plan-edit.mjs args` and
+  `plan-edit.mjs refine` loads them. The store then holds one row per entry with its status, its text and
+  each earlier text. An entry that leaves its file is marked gone and keeps its history. A load prints one
+  line that starts with `entry ` for each problem and stops no command.
+- **The read views leave out or flag a gone entry, on the `dev` branch.** `api_v1_entry` and the entry
+  counts of `api_v1_plan` and `api_v1_block` leave out a gone entry. Each other view that carries an entry
+  gains the column `entry_is_gone`.
+- **The view `api_v1_unit_result` holds each result a develop unit reported, on the `dev` branch.** One row
+  joins a reported issue or a pulled backlog entry to its entry, plan and block.
+- **A store made before this change is made again, on the `dev` branch.** The schema gained the column
+  `entry.gone_at`, and a store holds the hash of the schema it was made with.
+
 ### 2026-12-07
 
 - **A state root in store mode loads the ledger files of its runs, on the `dev` branch.** The declined
