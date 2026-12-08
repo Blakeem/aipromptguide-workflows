@@ -4,6 +4,17 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 
 ### 2026-12-08
 
+- **A decision row of the store names its unit, round, block, agent call and backlog entry, on the `dev`
+  branch.** The import and the ledger load fill them for a line of `DECISIONS.md` that names its block id,
+  round and launch after its tag, such as `ESCALATED blk-a r2, launch 1:`. The backlog entry is read from a
+  closing sentence `Backlog entry <id>.` of such a line. A line of another form keeps these links empty.
+- **The import links an entry and a pulled entry by the rule of the entry load, on the `dev` branch.** An
+  id of a `Supersedes:` or `Pulled:` list links the one entry that holds it, and an id that two or
+  more entries hold gives no link and one report line. A pulled id of a launch resolves as the view
+  `api_v1_unit_result` resolves it. A store that an earlier import filled is made again to hold these rows.
+- **A plan file under a linked `plans/` folder loads into the store, on the `dev` branch.** The first load
+  refused such a file as outside the root. The lines of `store-admin.mjs adopt` and the holds of the fold
+  now name that file by its canonical path, so `fold --clear` finds the hold.
 - **A state root in store mode loads its backlog entries and issue entries, on the `dev` branch.** The
   backlog files, the audit issue files and the plan files with a fix block stay the files that agents and
   the operator read and edit. Each of the commands `store-admin.mjs fold`, `plan-edit.mjs args` and
