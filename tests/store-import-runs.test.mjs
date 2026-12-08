@@ -367,6 +367,46 @@ section('import ties the files of each run folder to its run, launch, unit and r
   ok(allRows(loaded) === allRows(s.storePath), 'the filled store dumps and loads with equal rows in every table');
 }
 
+section('each document of a develop or refine round kind but the commit message takes the agent call that wrote it, and every other document takes none');
+{
+  const s = setup();
+  const runs = `${s.root}/runs`;
+  writeFile(s.root, 'plans/run-call/plan.md', block('blk-a'));
+  const files = {
+    'run-call/launch-1': ['gate/quality-review-blk-a-r1.md', 'gate/quality-review-blk-a-r2.md', 'acceptance-review-blk-a-r1.md',
+      'risk-blk-a-r1.md', 'risk-blk-a-r2.md', 'risk-blk-a-r3.md', 'commit-blk-a.txt', 'PULLED-blk-a.md', 'PULLED-blk-b.md', 'SWEEP.md'],
+    'run-call-refine/launch-1': ['plan-critique-1.md', 'plan-read-1.md', 'plan-save-1.txt'],
+    'run-idea/launch-1': ['variations/bold/a.md'],
+  };
+  for (const [folder, rels] of Object.entries(files)) for (const rel of rels) writeFile(s.root, `runs/${folder}/${rel}`);
+  // develop-closing blk-a runs in round 2, one past the highest develop round, and blk-b holds no round 1.
+  writeRun(s.config, 'wf_call_dev', record(s.root, {
+    runId: 'run-call', launchDir: `${runs}/run-call/launch-1`,
+    plans: [{ id: 'blk-a', planPath: 'plans/run-call/plan.md' }, { id: 'blk-b', planPath: 'plans/run-call/plan.md' }],
+  }, 'develop-cycle'), ['develop blk-a r1', 'quality blk-a r1', 'acceptance blk-a r1', 'develop-closing blk-a', 'quality blk-a r2', 'final-sweep',
+    'develop blk-b r2']);
+  writeRun(s.config, 'wf_call_ref', record(s.root, { runId: 'run-call', planPath: 'plans/run-call/plan.md', launchDir: `${runs}/run-call-refine/launch-1` },
+    'refine-cycle'), ['plan-critic r1', 'plan-editor r1']);
+  writeRun(s.config, 'wf_call_idea', record(s.root, { runId: 'run-idea', brief: 'b', launchDir: `${runs}/run-idea/launch-1` }, 'brainstorm-cycle'), ['generate:bold']);
+  const run = importCli(s);
+  eq(run.code, 0, `import of the call fixture exits 0 (${run.stderr.trim()})`);
+  const calls = rows(s.storePath, `SELECT d.title, c.role, cu.key AS unit, co.n AS round, co.is_closing, c.launch_id = d.launch_id AS same FROM document d
+    LEFT JOIN agent_call c ON c.agent_call_id = d.created_by_call_id LEFT JOIN unit cu ON cu.unit_id = c.unit_id LEFT JOIN round co ON co.round_id = c.round_id
+    WHERE d.title LIKE 'runs/%'`).map((d) => `${d.title.slice('runs/'.length)}=${d.role === null ? 'none'
+    : `${d.role}@${d.unit ?? '-'}/${d.round ?? '-'}${d.is_closing === 1 ? ' closing' : ''}${d.same === 1 ? '' : ' of another launch'}`}`);
+  eq(calls.sort().join(' ; '), [
+    'run-call/launch-1/gate/quality-review-blk-a-r1.md=quality@blk-a/1', 'run-call/launch-1/gate/quality-review-blk-a-r2.md=quality@blk-a/2 closing',
+    'run-call/launch-1/acceptance-review-blk-a-r1.md=acceptance@blk-a/1', 'run-call/launch-1/risk-blk-a-r1.md=develop@blk-a/1',
+    'run-call/launch-1/risk-blk-a-r2.md=develop@blk-a/2 closing', 'run-call/launch-1/PULLED-blk-a.md=develop@blk-a/1',
+    'run-call/launch-1/SWEEP.md=sweep@-/-', 'run-call-refine/launch-1/plan-critique-1.md=critic@main/1', 'run-call-refine/launch-1/plan-read-1.md=critic@main/1',
+    'run-call-refine/launch-1/plan-save-1.txt=editor@main/1', 'run-call/launch-1/commit-blk-a.txt=none', 'run-call/launch-1/risk-blk-a-r3.md=none',
+    'run-call/launch-1/PULLED-blk-b.md=none', 'run-idea/launch-1/variations/bold/a.md=none',
+  ].sort().join(' ; '), 'each round kind takes the call of its role in its unit and round, the closing risk file the call of develop-closing, a pulled list the '
+    + 'develop call of its unit\'s round 1 and the sweep report the launch\'s sweep call, and a commit message, a round no label names, a unit with no '
+    + 'round 1 and a brainstorm variation take none');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
 section('a root with an empty runs folder, an empty state folder and an empty notes folder writes no row of the phase');
 {
   const s = setup();

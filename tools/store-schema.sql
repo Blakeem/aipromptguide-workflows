@@ -963,16 +963,18 @@ LEFT JOIN entry e ON e.entry_id = q.entry_id
 LEFT JOIN document_body bt ON bt.body_id = q.body_id LEFT JOIN document_body nt ON nt.body_id = q.answer_body_id
 LEFT JOIN import_source s ON s.import_source_id = q.import_source_id;
 
--- A document with a launch holds no run_id, so its run is the run of its launch.
+-- A document with a launch holds no run_id, so its run is the run of its launch. call_id and call_role name the agent
+-- call that wrote the document, and both are null where the document names no call.
 CREATE VIEW api_v1_document AS
 SELECT d.document_id, d.project_id, p.key AS project_key, coalesce(d.run_id, l.run_id) AS run_id, r.key AS run_key,
   d.launch_id, l.n AS launch_n, d.unit_id, u.key AS unit_key, d.round_id, rd.n AS round_n, d.scope_case, d.kind,
-  d.part, d.seq, d.title, d.format, d.is_current, d.replaces_document_id, d.body_id, bd.bytes, bd.sha256,
-  bd.redacted_at IS NOT NULL AS is_redacted,
+  d.part, d.seq, d.title, d.format, d.is_current, d.replaces_document_id, d.created_by_call_id AS call_id,
+  dc.role AS call_role, d.body_id, bd.bytes, bd.sha256, bd.redacted_at IS NOT NULL AS is_redacted,
   strftime('%Y-%m-%dT%H:%M:%fZ', d.created_at / 1000.0, 'unixepoch') AS created_at, s.path AS source_path
 FROM document d JOIN project p ON p.project_id = d.project_id JOIN document_body bd ON bd.body_id = d.body_id
 LEFT JOIN launch l ON l.launch_id = d.launch_id LEFT JOIN run r ON r.run_id = coalesce(d.run_id, l.run_id)
 LEFT JOIN unit u ON u.unit_id = d.unit_id LEFT JOIN round rd ON rd.round_id = d.round_id
+LEFT JOIN agent_call dc ON dc.agent_call_id = d.created_by_call_id
 LEFT JOIN import_source s ON s.import_source_id = d.import_source_id;
 
 -- api_v1_document_text holds only document_id and the text, and its parents are those of api_v1_document, so a reader

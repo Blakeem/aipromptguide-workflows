@@ -235,6 +235,14 @@ const ENGINE_KINDS = Object.freeze({
   'brainstorm-cycle': ['variation'],
   'investigate-cycle': ['determination', 'investigate-acceptance'],
 });
+// The role of the agent call that writes a document of each develop and refine round kind but the commit message, in the
+// unit and round of the document. A pulled list sits at unit scope and is written in its unit's round 1. The commit
+// message names no round, and a round kind of another engine maps to no role, so neither takes a call.
+const DOCUMENT_CALL_ROLES = new Map([
+  ['quality-review', 'quality'], ['acceptance-review', 'acceptance'], ['risk', DEVELOP_ROLE], [PULLED_KIND, DEVELOP_ROLE],
+  ['sweep-report', 'sweep'], ['critique', 'critic'], ['plan-read', 'critic'], ['save-output', 'editor'],
+]);
+const PULLED_ROUND = 1;
 const ALL_DOC_KINDS = [...new Set([...ROUND_FORMS, ...RUN_FORMS].map((form) => form.kind).concat(Object.values(DOC_KINDS)))];
 const FORMATS = ['md', 'json', 'txt', 'patch'];
 const DEFAULT_FORMAT = 'text';
@@ -1442,8 +1450,28 @@ function sourceIdOf(ctx, source) {
 }
 
 /**
+ * The agent call of the launch, with part '', that wrote a document of `kind` at `place`: the call of the role
+ * DOCUMENT_CALL_ROLES gives, in the document's unit and round, or in round 1 of its unit for a pulled list. Null for a
+ * kind with no role and for a call the store lacks.
+ */
+function documentCallId(ctx, place, kind) {
+  const role = DOCUMENT_CALL_ROLES.get(kind);
+  const { launchId = null, unitId = null } = place;
+  let roundId = place.roundId ?? null;
+  if (role === undefined) return null;
+  if (kind === PULLED_KIND) {
+    roundId = ctx.db.prepare('SELECT round_id FROM round WHERE unit_id = ? AND n = ?').get(unitId, PULLED_ROUND)?.round_id ?? null;
+    if (roundId === null) return null;
+  }
+  // The expressions of the agent_call_key index, so the query reads that index.
+  return ctx.db.prepare(`SELECT agent_call_id FROM agent_call WHERE launch_id = ? AND ifnull(unit_id, 0) = ? AND ifnull(round_id, 0) = ?
+    AND role = ? AND part = ''`).get(launchId, unitId ?? 0, roundId ?? 0, role)?.agent_call_id ?? null;
+}
+
+/**
  * Writes one current document of `place` { projectId, runId?, launchId?, unitId?, roundId? } from a source, with the
- * next free seq of its key, and returns its id. Its scope is the most specific column it sets.
+ * next free seq of its key and the agent call documentCallId gives, and returns its id. Its scope is the most specific
+ * column it sets.
  */
 function writeRunDocument(ctx, place, kind, part, source, title) {
   const { projectId, runId = null, launchId = null, unitId = null, roundId = null } = place;
@@ -1454,9 +1482,10 @@ function writeRunDocument(ctx, place, kind, part, source, title) {
     AND ifnull(launch_id, 0) = ? AND ifnull(unit_id, 0) = ? AND ifnull(round_id, 0) = ? AND part = ? AND kind = ? AND is_current = 1`)
     .get(projectId, runId ?? 0, launchId ?? 0, unitId ?? 0, roundId ?? 0, part, kind).seq;
   const documentId = ctx.db.prepare(`INSERT INTO document(project_id, run_id, launch_id, unit_id, round_id, part, kind, seq, title, format,
-      body_id, is_current, scope_case, created_at, import_source_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?) RETURNING document_id`)
+      body_id, is_current, scope_case, created_at, created_by_call_id, import_source_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?) RETURNING document_id`)
     .get(projectId, runId, launchId, unitId, roundId, part, kind, seq, title, FORMATS.includes(extension) ? extension : DEFAULT_FORMAT,
-      storeBody(ctx.db, source.text).body_id, scope, ctx.now, sourceIdOf(ctx, source)).document_id;
+      storeBody(ctx.db, source.text).body_id, scope, ctx.now, documentCallId(ctx, place, kind), sourceIdOf(ctx, source)).document_id;
   ctx.report.written[docLabel(kind)] += 1;
   if (seq > 0) ctx.report.written[RUN_FOLDER_WRITTEN.seq] += 1;
   return documentId;
@@ -3374,9 +3403,9 @@ const ENDS = Object.freeze({
 });
 // The links between rows of a project or a run that no project or run rule of the schema checks, each as [table, link
 // column, kind of the end it names, kind and column of the row's own end, the rows it covers]. A ledger row with a unit
-// has its block checked by a trigger. A link to an agent call is left out, since the load fills it only from a call of
-// the row's own run. The cause run of a status_event and the subject of a status_edit are left out, since the fold of
-// store-fold.mjs applies a run's edit to a plan of another project than the run's.
+// has its block checked by a trigger. A link to an agent call is left out, since the load and writeRunDocument fill it
+// only from a call of the row's own run. The cause run of a status_event and the subject of a status_edit are left out,
+// since the fold of store-fold.mjs applies a run's edit to a plan of another project than the run's.
 const UNCHECKED_LINKS = [
   ['unit_entry', 'entry_id', 'entry', 'unit', 'unit_id'], ['round_entry', 'entry_id', 'entry', 'round', 'round_id'],
   ['launch_input', 'document_id', 'document', 'launch', 'launch_id'], ['entry_link', 'to_entry_id', 'entry', 'entry', 'from_entry_id'],

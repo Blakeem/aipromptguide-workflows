@@ -51,7 +51,7 @@ function insert(db, table, row) {
  * Decision 3 and question 3 link entry 3, which launch 3 retired and whose key the live entry 2 also holds. Decision 5
  * and question 4 link entry 4, which is gone and has its gone_at event.
  * Six documents sit at the five scopes: the project and run documents share one body, the launch document's body is
- * redacted, and the current unit document replaces an older one. block 1's status has three events, two of one
+ * redacted, and the current unit document replaces an older one and names the call that wrote it. block 1's status has three events, two of one
  * effective_at, entry 1 has events of two fields, and each other covered table has a subject with one event.
  */
 function seededRoot() {
@@ -153,7 +153,7 @@ function seededRoot() {
       document({ document_id: 6, project_id: 1, launch_id: 1, unit_id: 1, part: 'unit', kind: 'review', seq: 1, body_id: body('review old'),
         is_current: 0, scope_case: 'unit', created_at: T + 44 });
       document({ document_id: 4, project_id: 1, launch_id: 1, unit_id: 1, part: 'unit', kind: 'review', seq: 1, body_id: body('review new'),
-        replaces_document_id: 6, scope_case: 'unit', created_at: T + 45 });
+        replaces_document_id: 6, scope_case: 'unit', created_at: T + 45, created_by_call_id: 1 });
       document({ document_id: 5, project_id: 2, launch_id: 3, unit_id: 2, round_id: 2, part: 'round', kind: 'risk', seq: 2, title: 'Risk',
         body_id: body('risk text'), scope_case: 'round', created_at: T + 46 });
 
@@ -289,7 +289,8 @@ section('api_v1_document holds one row per document with its scope parents, its 
   const shared = bodies['shared text'];
   const doc = (fields) => ({ document_id: null, ...P_ONE, run_id: null, run_key: null, launch_id: null, launch_n: null, unit_id: null,
     unit_key: null, round_id: null, round_n: null, scope_case: null, kind: null, part: null, seq: 1, title: null, format: 'md', is_current: 1,
-    replaces_document_id: null, body_id: null, bytes: null, sha256: null, is_redacted: 0, created_at: null, source_path: null, ...fields });
+    replaces_document_id: null, call_id: null, call_role: null, body_id: null, bytes: null, sha256: null, is_redacted: 0, created_at: null,
+    source_path: null, ...fields });
   const sized = (text) => ({ body_id: bodies[text].body_id, bytes: bodies[text].bytes, sha256: bodies[text].sha256 });
   const unitA = { ...RUN_A, launch_id: 1, launch_n: 2, unit_id: 1, unit_key: 'u-a' };
   eq(json(rows.api_v1_document), json([
@@ -298,13 +299,14 @@ section('api_v1_document holds one row per document with its scope parents, its 
     doc({ document_id: 2, ...RUN_A, scope_case: 'run', kind: 'decisions', part: 'run', ...sized('shared text'), created_at: iso(T + 42) }),
     doc({ document_id: 3, ...RUN_A, launch_id: 2, launch_n: 3, scope_case: 'launch', kind: 'journal', part: 'launch', format: 'json',
       body_id: bodies.redacted.body_id, bytes: 0, sha256: null, is_redacted: 1, created_at: iso(T + 43) }),
-    doc({ document_id: 4, ...unitA, scope_case: 'unit', kind: 'review', part: 'unit', replaces_document_id: 6, ...sized('review new'),
-      created_at: iso(T + 45) }),
+    doc({ document_id: 4, ...unitA, scope_case: 'unit', kind: 'review', part: 'unit', replaces_document_id: 6, call_id: 1, call_role: 'developer',
+      ...sized('review new'), created_at: iso(T + 45) }),
     doc({ document_id: 5, ...RUN_B, launch_id: 3, launch_n: 1, unit_id: 2, unit_key: 'u-c', round_id: 2, round_n: 1, scope_case: 'round',
       kind: 'risk', part: 'round', seq: 2, title: 'Risk', ...sized('risk text'), created_at: iso(T + 46) }),
     doc({ document_id: 6, ...unitA, scope_case: 'unit', kind: 'review', part: 'unit', is_current: 0, ...sized('review old'),
       created_at: iso(T + 44) }),
-  ]), 'each scope gives its parents, a redacted body reads is_redacted 1 with a null sha256, and a replaced document reads is_current 0');
+  ]), 'each scope gives its parents, a redacted body reads is_redacted 1 with a null sha256, a replaced document reads is_current 0, and the '
+    + 'document that names a call gives its id and role while every other document gives null in both');
   eq(rows.api_v1_document.filter((row) => row.body_id === shared.body_id).length, 2, '...and two documents that share one body have one row each');
   ok(rows.api_v1_document.every((row) => !('text' in row)), '...and no row holds a text column');
 }
