@@ -853,6 +853,51 @@ FROM unit_entry ue JOIN unit u ON u.unit_id = ue.unit_id JOIN launch l ON l.laun
   JOIN plan pl ON pl.plan_id = e.plan_id JOIN block b ON b.block_id = e.block_id
   JOIN entry_revision er ON er.entry_revision_id = ue.entry_revision_id;
 
+-- api_v1_unit_result holds one row per unit, reported item and joined entry. A reported item is an element of the list
+-- results or pulled of the unit's reported_json that is a JSON object, so a null or missing list, a list that is no
+-- JSON array, an element of another type and a reported_json that is no valid JSON give no row. The item is the row's
+-- own thing, so issue_id keeps its name, its list and status are report_list and report_status, and is_confirmed is a
+-- pulled item's confirmed as 1 or 0 and null for a results item.
+-- The entry is a linked row, so its columns take the prefix entry, and plan_id, plan_name, block_id and block_key name
+-- its plan and block. A results item joins each entry of a member block of the unit, and a pulled item each entry of
+-- the backlog plan of the unit's project whose name's last segment after a / is the item's issue_id with its last -<n>
+-- cut, <n> one or more digits. Either joins only an entry whose original_key, or key when that is null, is the item's
+-- issue_id, a retired or gone entry included. An item that joins no entry has null entry, plan and block columns, and
+-- one that two entries fit has a row for each.
+-- heading is MATERIALIZED so SQLite indexes heading_id for the join, since a scan of entry per item took 240 ms
+-- on 839 items and 1,056 entries, and the index 11 ms.
+-- The JSON guards sit in nested CASEs inside json_each's argument, since a WHERE term on u alone may run first, and
+-- json_type raises on text that is no valid JSON.
+CREATE VIEW api_v1_unit_result AS
+WITH heading AS MATERIALIZED (SELECT entry_id, key, block_id, plan_id, retired_at_launch_id, gone_at,
+    coalesce(original_key, key) AS heading_id
+  FROM entry)
+SELECT i.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
+  p.key AS project_key, i.report_list, i.issue_id, i.report_status, i.is_confirmed, e.entry_id, e.key AS entry_key,
+  e.plan_id, pl.name AS plan_name, e.block_id, b.key AS block_key,
+  CASE WHEN e.entry_id IS NOT NULL THEN e.retired_at_launch_id IS NOT NULL END AS entry_is_retired,
+  CASE WHEN e.entry_id IS NOT NULL THEN e.gone_at IS NOT NULL END AS entry_is_gone
+FROM (SELECT k.unit_id, k.report_list, k.issue_id, k.report_status, k.is_confirmed,
+    CASE WHEN length(k.stem) < length(k.issue_id) AND substr(k.stem, -1) = '-'
+      THEN substr(k.stem, 1, length(k.stem) - 1) END AS backlog_name
+  FROM (SELECT u.unit_id, s.list AS report_list, j.value ->> '$.issue_id' AS issue_id,
+      j.value ->> '$.status' AS report_status,
+      CASE s.list WHEN 'pulled' THEN j.value ->> '$.confirmed' END AS is_confirmed,
+      rtrim(j.value ->> '$.issue_id', '0123456789') AS stem
+    FROM unit u JOIN (SELECT 'results' AS list UNION ALL SELECT 'pulled') s
+      JOIN json_each(CASE WHEN json_valid(u.reported_json) THEN CASE json_type(u.reported_json, '$.' || s.list)
+        WHEN 'array' THEN u.reported_json END END, '$.' || s.list) j
+    WHERE j.type = 'object') k) i
+JOIN unit u ON u.unit_id = i.unit_id JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id
+  JOIN project p ON p.project_id = r.project_id
+LEFT JOIN heading e ON e.heading_id = i.issue_id AND CASE i.report_list
+    WHEN 'results' THEN EXISTS (SELECT 1 FROM unit_block ub WHERE ub.unit_id = i.unit_id AND ub.block_id = e.block_id)
+    ELSE EXISTS (SELECT 1 FROM plan bp WHERE bp.plan_id = e.plan_id AND bp.project_id = r.project_id
+      AND bp.kind = 'backlog'
+      AND substr(bp.name, -length(i.backlog_name) - 1) = '/' || i.backlog_name)
+  END
+LEFT JOIN plan pl ON pl.plan_id = e.plan_id LEFT JOIN block b ON b.block_id = e.block_id;
+
 CREATE VIEW api_v1_dismissal AS
 SELECT d.dismissal_id, d.run_id, r.key AS run_key, r.project_id, p.key AS project_key, d.unit_id, u.key AS unit_key,
   u.launch_id, l.n AS launch_n, d.round_id, rd.n AS round_n, d.block_id, b.key AS block_key, b.plan_id,
