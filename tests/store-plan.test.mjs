@@ -2,7 +2,7 @@
 // the status change by hand, the render of a revision and the write-back of the store statuses into the file. Each case
 // runs on a root under os.tmpdir() with a store and a marker, and ends with a store that passes check.
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
@@ -303,6 +303,25 @@ section('a load of a file whose synced: value differs from the one the first loa
   eq(planRow(root).file_synced_at, Date.parse(SYNCED), '...and so does a load of a file whose synced: key the owner removed');
 }
 
+/** One check per [label, path, place, reason] case that placeOf gives the place, with a reason that holds `reason`, or none for null. */
+function checkPlaces(db, root, cases) {
+  for (const [label, path, place, reason] of cases) {
+    const got = (() => { try { return plan.placeOf(db, root, path); } catch (err) { return err; } })();
+    const shown = got instanceof Error ? `error: ${got.message}` : `${got?.place}|${got?.reason ?? ''}`;
+    ok(got?.place === place && (reason === null ? got.reason === null : got.reason?.includes(reason)), `${label}: ${place}${reason === null ? '' : ` with "${reason}"`} (${shown})`);
+  }
+}
+
+/** checkPlaces on the store of `root`, opened read-only. */
+function checkPlacesInStore(root, cases) {
+  const db = storeDb.openStore(join(root, 'aipg-store.db'), { readOnly: true });
+  try {
+    checkPlaces(db, root, cases);
+  } finally {
+    db.close();
+  }
+}
+
 section('placeOf gives store for a store plan, unloaded for a plan file a first load would read, and file with its reason for every other path');
 {
   const { root, file } = loaded();
@@ -325,11 +344,7 @@ section('placeOf gives store for a store plan, unloaded for a plan file a first 
   ];
   const db = storeDb.openStore(join(root, 'aipg-store.db'), { readOnly: true });
   try {
-    for (const [label, path, place, reason] of cases) {
-      const got = (() => { try { return plan.placeOf(db, root, path); } catch (err) { return err; } })();
-      const shown = got instanceof Error ? `error: ${got.message}` : `${got?.place}|${got?.reason ?? ''}`;
-      ok(got?.place === place && (reason === null ? got.reason === null : got.reason?.includes(reason)), `${label}: ${place}${reason === null ? '' : ` with "${reason}"`} (${shown})`);
-    }
+    checkPlaces(db, root, cases);
     eq(json(plan.placeOf(db, root, file).project), json({ project_id: 1, key: PROJECT }), 'a store plan gives its project row');
     eq(plan.placeOf(db, root, fresh).project, null, 'any other place gives no project');
     const stateOf = (path) => { try { return json(plan.planStateOf(db, path)); } catch (err) { return `error: ${err.message}`; } };
@@ -351,6 +366,44 @@ section('placeOf gives store for a store plan, unloaded for a plan file a first 
   } finally {
     db.close();
   }
+}
+
+section('a plans/ folder that is a link: a first load, a load, a status change and placeOf take a plan file under it, and placeOf still refuses a file outside it');
+{
+  const { root } = storeRoot();
+  const outer = slashed(realpathSync.native(tempFolder()));
+  const target = `${outer}/t`;
+  mkdirSync(target);
+  symlinkSync(target, `${root}/plans`, process.platform === 'win32' ? 'junction' : 'dir');
+  const file = `${root}/plans/sub/alpha.md`;
+  writeAt(root, 'plans/sub/alpha.md', `${head()}${block('a1', 'todo')}`);
+  const first = thrown(() => plan.firstLoad(root, file, PROJECT, { now: T }));
+  eq(`${first?.message ?? null}|${planRow(root)?.name}|${planRow(root)?.working_path}`, `null|plans/sub/alpha|${target}/sub/alpha.md`,
+    'a first load of a plan file under the link passes, names the plan below plans/ and keeps the working path in the link target\'s form');
+  writeAt(root, 'plans/sub/alpha.md', `${head()}${block('a1', 'todo')}${block('a2', null)}`);
+  eq(thrown(() => plan.load(root, file, 'draft', { now: T + 1 }))?.message ?? null, null, '...a load of its edit passes');
+  eq(thrown(() => plan.setStatus(root, file, 'a1', 'done', { now: T + 2 }))?.message ?? null, null, '...and so does a status change');
+  eq(json(statusesOf(root)), json({ a1: 'done', a2: 'todo' }), '...which sets the block\'s store status');
+  const cases = [
+    ['the store plan under the link', file, 'store', null],
+    ['the store plan typed by its target path', `${target}/sub/alpha.md`, 'store', null],
+    ['a plan file under the link the store holds no row for', writeAt(root, 'plans/beta.md', `${head()}${block('b1')}`), 'unloaded', null],
+    ['a file in a scratch folder under the link', writeAt(root, 'plans/scratch/s.md', `${head()}${block('s1')}`), 'file', 'is no plan file'],
+    ['a file under the root outside plans/', writeAt(root, 'backlog/app/b.md', `${head()}${block('c1')}`), 'file', 'does not lie under'],
+    ['a file in a folder whose name starts with the link target\'s name', writeAt(outer, 't-x/a.md', `${head()}${block('d1')}`), 'file', 'does not lie under'],
+    ['a file in the folder that holds the link target', writeAt(outer, 'a.md', `${head()}${block('e1')}`), 'file', 'does not lie under'],
+  ];
+  checkPlacesInStore(root, cases);
+  eq(checkLines(root), '', 'the store passes check');
+}
+
+section('a plans/ link that loops: placeOf refuses a file outside plans/ as outside it and throws no error of the loop');
+{
+  const { root } = storeRoot();
+  // Two junctions at each other need no symlink privilege on Windows and give ELOOP to a realpath on every platform.
+  symlinkSync(`${root}/loop-y`, `${root}/plans`, 'junction');
+  symlinkSync(`${root}/plans`, `${root}/loop-y`, 'junction');
+  checkPlacesInStore(root, [['a file under the root outside plans/', writeAt(root, 'other.md', `${head()}${block('o1')}`), 'file', 'does not lie under']]);
 }
 
 section('writeMissingIn writes the render of the newest revision to a missing working file and records it, and refuses every other path');

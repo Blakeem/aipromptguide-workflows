@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
-import { T, block, planText, raw, record, removeTempFolders, rows, storeRoot, tempFolder, writeAt, writeRun } from './store-fixtures.mjs';
+import { T, block, fixBlock, planText, raw, record, removeTempFolders, rows, storeRoot, tempFolder, writeAt, writeRun } from './store-fixtures.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 
 // Imported at run time, so a tree without a tool fails the assertions of this file and not its load.
@@ -895,6 +895,47 @@ section('the links of a file loaded before ingest wrote its run\'s calls: the ne
   }
 }
 
+/** Each decision row as `<unit key>@<launch n> r<round n> <block key> <call role> <entry key>`, `-` for an empty column, in the order of its id. */
+const decisionLinksOf = (s) => rows(s.root, `SELECT u.key AS unit, l.n AS launch, o.n AS round, k.key AS block, c.role, e.key AS entry FROM decision t
+  LEFT JOIN unit u ON u.unit_id = t.unit_id LEFT JOIN launch l ON l.launch_id = u.launch_id LEFT JOIN round o ON o.round_id = t.round_id
+  LEFT JOIN block k ON k.block_id = t.block_id LEFT JOIN agent_call c ON c.agent_call_id = t.created_by_call_id LEFT JOIN entry e ON e.entry_id = t.entry_id
+  ORDER BY t.decision_id`).map((row) => `${row.unit ?? '-'}@${row.launch ?? '-'} r${row.round ?? '-'} ${row.block ?? '-'} ${row.role ?? '-'} ${row.entry ?? '-'}`);
+
+section('the links of a decision: a line "[<tag>] <block id> r<n>, launch <n>" takes the unit, block, round and develop call of its key and a line that ends "Backlog entry <id>." the one entry in force of that heading id, each once the store holds it, a launch the run lacks leaves the place empty and not the entry, an id two entries hold leaves the entry empty, a line of an older form leaves both empty, and a second load writes nothing');
+{
+  const s = reservedRoot({ ingested: false });
+  writeAt(s.root, `runs/${RUN}/DECISIONS.md`, [
+    `blk-a r1, launch 1 ${EM} amendment for defect tools/x.mjs:3 ${EM} AMENDED-blk-a.md`,
+    `ESCALATED blk-a r1, launch 1: tools/x.mjs:4 ${EM} the default. Backlog entry bl-x-one.`,
+    `- ESCALATED blk-a r1, launch 3: tools/x.mjs:5 ${EM} a launch the run lacks. Backlog entry bl-x-one.`,
+    `ESCALATED blk-a r1, launch 1: tools/x.mjs:7 ${EM} an id two entries hold. Backlog entry bl-y-one.`,
+    `ESCALATED blk-a r1: tools/x.mjs:6 ${EM} an older form. Backlog entry bl-x-one.`,
+  ].join('\n'));
+  const first = loadFolder(s);
+  eq(json(first.lines), '[]', 'a load of a decision log whose lines name a key gives no line');
+  eq(json(decisionLinksOf(s)), json(['blk-a@1 r- blk-a - -', 'blk-a@1 r- blk-a - -', '-@- r- - - -', 'blk-a@1 r- blk-a - -', '-@- r- - - -']),
+    '...a line of a launch the store holds takes the unit and block of its key before ingest wrote its rounds, and a line of a launch the run lacks or of an older form takes none');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a decision log loaded before ingest and before its entries', first.now);
+
+  writeAt(s.root, 'plans/fix-x.md', fixBlock('bl-x'));
+  writeAt(s.root, 'plans/fix-y1.md', fixBlock('bl-y'));
+  writeAt(s.root, 'plans/fix-y2.md', fixBlock('bl-y'));
+  const conn = admin.openCheckedStore(s.root, storeDb.STORE_SCHEMA);
+  try { importer.loadEntryFiles(conn, { root: s.root, now: clock += 1_000, projectsOf: () => [1] }); } finally { conn.close(); }
+  eq(rows(s.root, 'SELECT key, original_key FROM entry ORDER BY entry_id').map((row) => `${row.key}<${row.original_key ?? '-'}`).join(), 'bl-x-one<-,bl-y-one<-,bl-y-one-dup-2<bl-y-one',
+    'the entry load writes the entry bl-x-one and two entries whose heading id is bl-y-one');
+  s.ingest(clock += 1_000);
+  const counts = ledgerCounts(s);
+  const linked = loadFolder(s);
+  eq(json(linked.lines), '[]', 'the load after the entries and the ingest gives no line');
+  eq(json(decisionLinksOf(s)), json(['blk-a@1 r1 blk-a develop -', 'blk-a@1 r1 blk-a develop bl-x-one', '-@- r- - - bl-x-one', 'blk-a@1 r1 blk-a develop -', '-@- r- - - -']),
+    '...fills the round and develop call of each line whose key names a round the store now holds, and the entry of a line whose id one entry in force holds, also when its launch is one the run lacks, and leaves empty an id two entries hold and a line of an older form');
+  eq(ledgerCounts(s), counts, '...with no row, source row or event');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settles(s, 'a decision log whose links the load filled', linked.now);
+}
+
 // The ledger forms the import tests read, for the code path case.
 const PARITY_LEDGERS = {
   'runs/run-dev/gate/DISMISSED-blk-a.md': [
@@ -980,7 +1021,7 @@ function ledgerRows(root) {
 }
 
 // The link column of each ledger table that the load fills and the import does not.
-const LINK_COLUMNS = { dismissal: 'unit_id', amendment: 'created_by_call_id', question: 'created_by_call_id' };
+const LINK_COLUMNS = { dismissal: 'unit_id', amendment: 'created_by_call_id', decision: 'created_by_call_id', question: 'created_by_call_id' };
 const linkColumnOf = (key) => LINK_COLUMNS[key.split('|')[0]] ?? null;
 /** The links of the rows of ledgerRows, as sorted `<table>|<run key>|<link>` lines. */
 const linksOf = (ledger) => [...ledger].filter(([key, row]) => linkColumnOf(key) !== null && row[linkColumnOf(key)] !== null)
@@ -1020,9 +1061,9 @@ section('one code path: the import of a root and the load of its state folders i
   eq(json(linksOf(want)), '[]', '...the import fills no link');
   eq(json(linksOf(got)), json([
     'amendment|run-dev|develop blk-a@1 r1', 'amendment|run-dev|develop blk-a@1 r2', 'amendment|run-dev|develop pass-plus-2@1 r1',
-    ...Array(9).fill('dismissal|run-dev|blk-a@2'), 'dismissal|run-dev|pass-plus-2@1',
+    'decision|run-dev|develop blk-a@1 r2', ...Array(9).fill('dismissal|run-dev|blk-a@2'), 'dismissal|run-dev|pass-plus-2@1',
     'question|run-dev|develop blk-a@1 r1', 'question|run-dev|develop blk-a@1 r2', 'question|run-ref-refine|critic main@1 r1',
-  ]), '...and the load fills the unit of each develop declined finding and the call of each heading whose round the store holds');
+  ]), '...and the load fills the unit of each develop declined finding and the call of each heading and decision key whose round the store holds');
   eq(`${want.get(lacking)?.retired_at_launch_id}|${got.get(lacking)?.retired_at_launch_id}`, 'null|run-dev:2',
     '...a mark that names a launch a run with launches lacks stands in force in the import and is retired with the newest launch in the load');
   const lackingKey = lacking?.split('|')[2];
@@ -1035,7 +1076,7 @@ section('one code path: the import of a root and the load of its state folders i
     const runId = rows(imported.root, 'SELECT run_id FROM run WHERE key = ?', key)[0]?.run_id;
     return loadFolder({ root: imported.root }, { folder: `${imported.root}/runs/${key}`, runId, now }).lines;
   });
-  const agreeing = ['runs/run-dev/DECISIONS.md', 'runs/run-ref-refine/DISMISSED-PLAN.md', 'runs/run-nl/DECISIONS.md', 'runs/run-nl/gate/DISMISSED-n.md'];
+  const agreeing = ['runs/run-ref-refine/DISMISSED-PLAN.md', 'runs/run-nl/DECISIONS.md', 'runs/run-nl/gate/DISMISSED-n.md'];
   const ofAgreeing = (root, line) => agreeing.some((rel) => line.startsWith(`${root}/${rel}:`));
   const sourcesOf = (root) => json(rows(root, 'SELECT * FROM import_source ORDER BY import_source_id'));
   const importSources = sourcesOf(imported.root);

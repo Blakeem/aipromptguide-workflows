@@ -105,27 +105,48 @@ function requirePaths(root, planPath) {
  */
 export const canonicalPathOf = (p) => canonicalPath(p).replace(/\/$/, '');
 
+/** The part of `file` after `prefix`, compared as samePath compares, or null when `file` does not start with it. */
+const belowPrefix = (file, prefix) => (file.length > prefix.length && samePath(file.slice(0, prefix.length), prefix) ? file.slice(prefix.length) : null);
+
 /**
- * The canonical path of a plan file and its plan name, the path below the root without `.md` with the plans folder
- * spelled `plans` as the import spells it in any case on disk, for a file under `<root>/plans/` that the import
- * reads as a plan.
+ * The part of `file` below the canonical path of the plans folder of `rootPath`, or null when it lies elsewhere or that
+ * folder has no canonical path, such as a link that loops, which leads to no file.
+ */
+function belowPlansTarget(file, rootPath) {
+  let target = null;
+
+  try {
+    target = canonicalPathOf(`${rootPath}/${PLANS_FOLDER}`);
+  } catch {
+    return null;
+  }
+  return belowPrefix(file, `${target}/`);
+}
+
+/**
+ * The canonical path of a plan file and its plan name, `plans/` and the path below the plans folder without `.md`, as
+ * the import spells it in any case of the folder on disk, for a file under `<root>/plans/`, or under the canonical path
+ * of `<root>/plans` when that folder is a link, that the import reads as a plan.
  */
 function placeUnderRoot(root, planPath) {
   let rootPath = null;
   let file = null;
   let plansPrefix = null;
+  let below = null;
 
   requirePaths(root, planPath);
   rootPath = canonicalPathOf(root);
   file = canonicalPathOf(planPath);
   plansPrefix = `${rootPath}/${PLANS_FOLDER}/`;
-  if (file.length <= plansPrefix.length || !samePath(file.slice(0, plansPrefix.length), plansPrefix)) {
+  // canonicalPath resolves a file under a plans/ link to the link's target, and the import and the entry walk read through the link.
+  below = belowPrefix(file, plansPrefix) ?? belowPlansTarget(file, rootPath);
+  if (below === null) {
     throw new StorePlanError(STORE_PLAN_ERRORS.outside, `the plan file ${file} does not lie under ${plansPrefix}, where the plans of the root ${rootPath} lie. Move it there`);
   }
-  if (!isPlanFileBelowPlans(file.slice(plansPrefix.length))) {
+  if (!isPlanFileBelowPlans(below)) {
     throw new StorePlanError(STORE_PLAN_ERRORS.notPlanFile, `the file ${file} is no plan file, since the import reads as a plan only a file under ${plansPrefix} whose name ends in ${PLAN_EXTENSION} and that lies in no scratch folder. Give the plan file such a path`);
   }
-  return { file, name: planNameBelowPlans(file.slice(plansPrefix.length)) };
+  return { file, name: planNameBelowPlans(below) };
 }
 
 /**
@@ -197,8 +218,9 @@ function storePlanOf(db, file) {
 
 /**
  * The place of `planPath` under the root `root`, as { place, reason, project }. `place` is a value of PLACES: `store` for
- * a store plan, whose project row { project_id, key } is `project`, `unloaded` for a plan file under `<root>/plans/` that
- * a first load would read, and `file` for every other path, with the reason a first load would refuse it as `reason`.
+ * a store plan, whose project row { project_id, key } is `project`, `unloaded` for a plan file under `<root>/plans/`, or
+ * under the canonical path of `<root>/plans` when that folder is a link, that a first load would read, and `file` for
+ * every other path, with the reason a first load would refuse it as `reason`.
  */
 export function placeOf(db, root, planPath) {
   const plan = heldStorePlanOf(db, resolvedOf(planPath));
@@ -292,8 +314,9 @@ function writeRevision(db, { plan, file, read, parsed, kind, loadedBy, stateTime
 }
 
 /**
- * What a first load reads, before it writes: the plan file under `<root>/plans/`, parsed, its project row, and the plan
- * row the store holds for it as a file plan, or null. With `adopting` it takes a root with no marker.
+ * What a first load reads, before it writes: the plan file under `<root>/plans/`, or under the canonical path of
+ * `<root>/plans` when that folder is a link, parsed, its project row, and the plan row the store holds for it as a file
+ * plan, or null. With `adopting` it takes a root with no marker.
  */
 function firstLoadTarget(db, root, planPath, projectKey, adopting) {
   let held = null;
@@ -327,10 +350,11 @@ function firstLoadTarget(db, root, planPath, projectKey, adopting) {
 }
 
 /**
- * The first load of a plan file under `<root>/plans/` that the store holds no row for, or holds as a file plan: the plan
- * becomes a store plan, each block's store status becomes its file status, and the file's text becomes the recorded
- * text. Returns { planId, revision, statuses }. The option `adopting`, which `store-admin.mjs adopt` alone passes, takes
- * a root with no marker, since adopt writes the marker after its first loads commit.
+ * The first load of a plan file under `<root>/plans/`, or under the canonical path of `<root>/plans` when that folder is
+ * a link, that the store holds no row for, or holds as a file plan: the plan becomes a store plan, each block's store
+ * status becomes its file status, and the file's text becomes the recorded text. Returns { planId, revision, statuses }.
+ * The option `adopting`, which `store-admin.mjs adopt` alone passes, takes a root with no marker, since adopt writes the
+ * marker after its first loads commit.
  */
 export function firstLoadIn(db, root, planPath, projectKey, { now = Date.now(), adopting = false } = {}) {
   let revision = null;

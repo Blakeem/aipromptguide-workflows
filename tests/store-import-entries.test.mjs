@@ -163,21 +163,21 @@ section('import loads backlog files, hand inventories, fix blocks under plans/ a
     'read: plan file: 2', 'read: backlog file: 8', 'read: audit issue file: 5', 'read: entry in plan kind backlog: 9',
     'read: entry in plan kind audit-issues: 4', 'read: entry in plan kind authored: 1', 'read: entry in plan kind hand-inventory: 1',
     'written: entry: 11', 'written: entry_revision: 11', 'written: revision_entry: 11', 'written: entry_file: 11', 'written: entry_origin: 2',
-    'written: entry_link: 2', 'written: entry_note: 2', 'written: key with a -dup-<n> suffix: 2',
+    'written: entry_link: 1', 'written: entry_note: 2', 'written: key with a -dup-<n> suffix: 2',
     'written: entry of kind defect: 5', 'written: entry of kind feature: 0', 'written: entry of kind enhancement: 2', 'written: entry of kind cleanup: 1',
     'written: entry of no kind: 3', 'written: entry of source run: 2', 'written: entry of source park: 1', 'written: entry of source audit: 3',
     'written: entry of source survey: 2', 'written: entry of source operator: 3', 'written: entry of source enhance: 0',
     'left out: the parser refuses it: 1', 'left out: an entry with no decision line or no What text: 2',
     'left out: audit issue file with no plan block, left for the run folder phase: 1', 'left out: no project: 2',
     'unfit: line under no marker: 1', 'unfit: line with a label that is no marker: 1', 'unfit: repeated marker whose text no row holds: 1',
-    'unfit: entry file path that is absolute: 1', 'unfit: link id that names no entry: 1', 'unfit: link id that other entries hold as original_key: 1',
+    'unfit: entry file path that is absolute: 1', 'unfit: link id that names no entry: 1', 'unfit: link id that two or more entries hold: 1',
   ]) ok(lines.includes(line), `the report holds "${line}"`);
   const backlog = `${s.root}/backlog/${settings.projectName(REPO, FOLDS)}`;
   for (const line of [
     `left out: ${backlog}/nodecision.md: entry nd-one has no decision line`, `left out: ${backlog}/nowhat.md: entry nw-one has no What text`,
     `left out: ${s.root}/backlog/nokey-folder/k.md: no project`, `left out: ${s.root}/runs/run-z/issues/unit.md: no project`,
     `unfit: ${backlog}/b1.md: entry b1-two: supersedes nope-id: link id that names no entry`,
-    `unfit: ${backlog}/b1.md: entry b1-two: carries-pulled dup-id: link id that other entries hold as original_key`,
+    `unfit: ${backlog}/b1.md: entry b1-two: carries-pulled dup-id: link id that two or more entries hold`,
     `unfit: ${backlog}/p1.md: entry p-two: entry file path that is absolute`,
   ]) ok(lines.includes(line), `the report lists "${line}"`);
   ok(lines.some((line) => line.startsWith(`left out: ${backlog}/bad.md: malformed "## Plan:" header(s)`)), 'the report lists a backlog file the parser refuses, with the message');
@@ -236,7 +236,7 @@ section('import loads backlog files, hand inventories, fix blocks under plans/ a
   'linked|null|l1 ; none|a free origin text|null', 'an origin that names a plan read after its own file is linked to the block, and free text is none with its text');
   eq(rows(s.storePath, `SELECT f.key AS from_key, t.key AS to_key, l.kind FROM entry_link l JOIN entry f ON f.entry_id = l.from_entry_id
     JOIN entry t ON t.entry_id = l.to_entry_id ORDER BY t.key`).map((l) => `${l.from_key}>${l.to_key}|${l.kind}`).join(' ; '),
-  'b1-two>b1-one|carries-pulled ; b1-two>dup-id|carries-pulled', 'a Pulled line with two ids and prose after them gives two links, and an id that names no entry gives none');
+  'b1-two>b1-one|carries-pulled', 'a Pulled line with two ids and prose after them links the one entry whose heading id is an id, and an id that names no entry or that three entries hold gives none');
 
   const sources = rows(s.storePath, 'SELECT key, source, source_ref, kind, writer_case FROM entry ORDER BY key').map((e) => `${e.key}|${e.source}|${e.source_ref}|${e.kind}|${e.writer_case}`);
   for (const expected of ['s-one|survey|null|cleanup|none', 'q-one|survey|null|defect|none', 'p-one|park|null|null|unresolved', 'p-two|operator|null|enhancement|unresolved',

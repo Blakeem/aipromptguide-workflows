@@ -144,6 +144,8 @@ const DECISIONS = [
   'ESCALATED blk-a r1: the default', '- Options: one, two', '- Default taken: one', '```bash', '# run the gate', 'blk-a r3 in a fence', '```', '',
   '## A heading record', 'Its text.',
   'blk-a r2 picked the cheap path',
+  `ESCALATED blk-a r1, launch 1: tools/q.mjs:2 ${EM} the default. Backlog entry k-closed.`,
+  `ESCALATED blk-a r1, launch 9: tools/q.mjs:3 ${EM} a launch the run lacks. Backlog entry k-closed.`,
 ].join('\n');
 const REFINE_QUESTIONS = [
   '## launch 1 r1 critic', '', 'A critic question?', '',
@@ -177,10 +179,16 @@ function mainFixture() {
   writeFile(s.root, `${backlog}/w-pass.md`, fixBlock('wp', 'backlog from block blk-p of run run-dev', entry('p-one') + entry('dup-id')));
   writeFile(s.root, `${backlog}/w-gone.md`, fixBlock('wg', 'backlog from block blk-x of run hand-1203', entry('g-one')));
   writeFile(s.root, `${backlog}/free.md`, fixBlock('fr', 'loose findings', entry('f-one')));
+  // A pulled id names its backlog file: a-old.md keeps the bare key of bl-alpha-1, and two bl-twice.md files hold bl-twice-1.
+  writeFile(s.root, `${backlog}/a-old.md`, fixBlock('ao', 'loose findings', entry('bl-alpha-1')));
+  writeFile(s.root, `${backlog}/bl-alpha.md`, fixBlock('ba', 'loose findings', entry('bl-alpha-1') + entry('bl-alpha-2')));
+  writeFile(s.root, `${backlog}/bl-twice.md`, fixBlock('bt', 'loose findings', entry('bl-twice-1')));
+  writeFile(s.root, 'backlog/other/bl-twice.md', fixBlock('bo', 'loose findings', entry('bl-twice-1')));
+  writeFile(s.root, 'import-map.json', json({ plans: { 'backlog/other/bl-twice': REPO } }));
   writeFile(s.root, 'runs/run-aud/issues/unit_one.md', `---\nunit: Unit One\n---\n\n${fixBlock('unit-one', 'Issues of unit one', entry('a-one'))}`);
   writeFile(s.root, 'runs/run-aud/issues/gone.md', `---\nunit: Gone Unit\n---\n\n${fixBlock('gone-unit', 'Issues of gone unit', entry('a-two'))}`);
 
-  writeFile(s.root, 'runs/run-dev/launch-1/PULLED-blk-a.md', `${BOM}k-closed\nnot an id!\n\nno-such-entry\ndup-id\nk-closed\n`);
+  writeFile(s.root, 'runs/run-dev/launch-1/PULLED-blk-a.md', `${BOM}bl-alpha-1\nnot an id!\n\nno-such-entry-1\nbl-twice-1\nbl-alpha-1\nbl-alpha-2\nk-closed\n`);
   writeFile(s.root, 'runs/run-dev/gate/DISMISSED-blk-a.md', `${DEV_DISMISSED}\n`);
   writeFile(s.root, 'runs/run-dev/gate/DISMISSED-nounit.md', `${dismissed('x.mjs:1', 'g', 'SKIPPED: y')}\n`);
   writeFile(s.root, 'runs/run-dev/gate/DISMISSED-pass-plus-2.md', `${dismissed('y.mjs:1', 'g', 'SKIPPED: y')}\n`);
@@ -273,11 +281,14 @@ section('import reads each ledger and question file into rows, links the entries
   ].join('\n'), 'a refine ledger line gives its kind and domain refine, with the block of its key in the plan the run\'s record names in args.planPath, else none');
   ok(lines.includes(`unfit: ${s.root}/runs/run-ref-refine/DISMISSED-PLAN.md: line 5: a line that fits no form of a refine ledger line`), '...and a line of no refine form is listed as unfit');
 
-  const decisions = rows(s.storePath, `SELECT d.kind, d.unit_id, d.round_id, d.block_id, l.n AS retired, b.text FROM decision d JOIN run r ON r.run_id = d.run_id
+  const decisions = rows(s.storePath, `SELECT d.kind, u.key AS unit, o.n AS round, k.key AS block, e.key AS entry, l.n AS retired, b.text FROM decision d
+    JOIN run r ON r.run_id = d.run_id LEFT JOIN unit u ON u.unit_id = d.unit_id LEFT JOIN round o ON o.round_id = d.round_id
+    LEFT JOIN block k ON k.block_id = d.block_id LEFT JOIN entry e ON e.entry_id = d.entry_id
     LEFT JOIN launch l ON l.launch_id = d.retired_at_launch_id JOIN document_body b ON b.body_id = d.what_body_id WHERE r.key = 'run-dev' ORDER BY d.source_ordinal`);
-  eq(decisions.map((d) => `${d.kind}|${d.retired}|${d.unit_id}|${d.round_id}|${d.block_id}`).join(','),
-    'focused|null|null|null|null,amend-pointer|null|null|null|null,amendment-pointer|1|null|null|null,amendment-pointer|1|null|null|null,escalated|null|null|null|null,heading|null|null|null|null,untagged|null|null|null|null',
-    'a decision record starts at a tag, plain or after "- ", at a heading or at "<block id> r<N>", a retired pointer line takes its launch, plain or after "- ", and no record takes a unit, round or block');
+  eq(decisions.map((d) => `${d.kind}|${d.retired}|${d.unit}|${d.round}|${d.block}|${d.entry}`).join(','),
+    'focused|null|null|null|null|null,amend-pointer|null|blk-a|1|blk-a|null,amendment-pointer|1|blk-a|2|blk-a|null,amendment-pointer|1|blk-a|null|blk-a|null,'
+    + 'escalated|null|null|null|null|null,heading|null|null|null|null|null,untagged|null|null|null|null|null,escalated|null|blk-a|1|blk-a|k-closed,escalated|null|null|null|null|k-closed',
+    'a decision record starts at a tag, plain or after "- ", at a heading or at "<block id> r<N>", a retired pointer line takes its launch, plain or after "- ", a line "<tag>[:] <block id> r<n>, launch <n>" takes the unit, block and held round of its key, a line that ends "Backlog entry <id>." its entry, also when its launch is one the run lacks, and a line of an older form none');
   eq(decisions[2]?.text, 'RETIRED launch 1: AMENDMENT POINTER blk-a r2, launch 1, tools/y.mjs:3, AMENDED-blk-a.md',
     '...a retired pointer line written as a list item starts its own record, so the record before it holds none of it');
   eq(decisions[4]?.text, 'ESCALATED blk-a r1: the default\n- Options: one, two\n- Default taken: one\n```bash\n# run the gate\nblk-a r3 in a fence\n```',
@@ -324,7 +335,7 @@ section('import reads each ledger and question file into rows, links the entries
   const plans = rows(s.storePath, `SELECT p.name, p.writer_case, u.key AS unit, b.key AS block FROM plan p LEFT JOIN unit u ON u.unit_id = p.writer_unit_id
     LEFT JOIN block b ON b.block_id = p.writer_block_id WHERE p.kind = 'backlog' ORDER BY p.name`);
   eq(plans.map((p) => `${p.name.slice(p.name.lastIndexOf('/') + 1)}|${p.writer_case}|${p.unit}|${p.block}`).join(','),
-    'free|none|null|null,w-gone|unresolved|null|null,w-key|linked|blk-a|blk-a,w-pass|linked|pass-plus-2|blk-p',
+    'a-old|none|null|null,bl-alpha|none|null|null,bl-twice|none|null|null,free|none|null|null,w-gone|unresolved|null|null,w-key|linked|blk-a|blk-a,w-pass|linked|pass-plus-2|blk-p,bl-twice|none|null|null',
     'a writer title links the unit of its key, or the unit whose member block its id names, with that member block; one whose run the store lacks stays unresolved and a free title none');
   const entries = rows(s.storePath, `SELECT e.key, e.writer_case, w.key AS writer, e.closed_by_case, o.n AS round, e.closed_by_note, e.held_case, h.key AS held, e.hold_note
     FROM entry e LEFT JOIN unit w ON w.unit_id = e.writer_unit_id LEFT JOIN round o ON o.round_id = e.closed_by_round_id LEFT JOIN block h ON h.block_id = e.held_for_block_id ORDER BY e.key`);
@@ -342,20 +353,22 @@ section('import reads each ledger and question file into rows, links the entries
 
   eq(rows(s.storePath, `SELECT u.key AS unit, e.key, ue.via, ue.entry_revision_id = (SELECT max(entry_revision_id) FROM entry_revision WHERE entry_id = e.entry_id) AS newest
     FROM unit_entry ue JOIN unit u ON u.unit_id = ue.unit_id JOIN entry e ON e.entry_id = ue.entry_id ORDER BY e.key`).map((r) => `${r.unit}|${r.key}|${r.via}|${r.newest}`).join(','),
-  'blk-a|dup-id|pulled|1,blk-a|k-closed|pulled|1', 'each id of a pulled list gives one unit_entry row of via pulled at the entry\'s newest revision');
+  'blk-a|bl-alpha-1-dup-2|pulled|1,blk-a|bl-alpha-2|pulled|1,blk-a|bl-twice-1|pulled|1,blk-a|bl-twice-1-dup-2|pulled|1',
+  'each id of a pulled list gives one unit_entry row of via pulled at the entry\'s newest revision per entry of its heading id in the backlog plan the id names, the one of bl-alpha and not of a-old, and two for an id two such plans hold');
   for (const line of [
     `unfit: ${dev}/launch-1/PULLED-blk-a.md: line 2: pulled not an id!: link id that names no entry`,
-    `unfit: ${dev}/launch-1/PULLED-blk-a.md: line 4: pulled no-such-entry: link id that names no entry`,
-    `unfit: ${dev}/launch-1/PULLED-blk-a.md: line 5: pulled dup-id: link id that other entries hold as original_key`,
-  ]) ok(lines.includes(line), `...an id that names no entry, or that other entries hold as original_key, is listed: "${line}"`);
+    `unfit: ${dev}/launch-1/PULLED-blk-a.md: line 4: pulled no-such-entry-1: link id that names no entry`,
+    `unfit: ${dev}/launch-1/PULLED-blk-a.md: line 5: pulled bl-twice-1: link id that two or more entries hold`,
+    `unfit: ${dev}/launch-1/PULLED-blk-a.md: line 8: pulled k-closed: link id that names no entry`,
+  ]) ok(lines.includes(line), `...an id that names no entry, the key of an entry of no backlog plan it names included, or that two or more entries hold, is listed: "${line}"`);
   ok(!lines.some((line) => line.includes('PULLED-blk-a.md: line 1:')), '...and the byte order mark before the first id is no part of that id');
 
   for (const line of [
     'written: dismissal: 17', 'written: dismissal of kind skipped: 9', 'written: dismissal of kind escalated: 2', 'written: dismissal of kind later: 1',
     'written: dismissal of kind legacy-spec: 1', 'written: dismissal of kind declined: 2', 'written: dismissal of kind part-dropped: 1', 'written: dismissal of kind user-ruled: 1',
-    'written: decision: 7', 'written: decision of kind amendment-pointer: 2', 'written: amendment: 8', 'written: amendment of round_case linked: 5',
+    'written: decision: 9', 'written: decision of kind amendment-pointer: 2', 'written: amendment: 8', 'written: amendment of round_case linked: 5',
     'written: amendment of round_case unresolved: 2', 'written: amendment of round_case none: 1', 'written: question: 5', 'written: question of state answered: 2',
-    'written: question of state open: 3', 'written: unit_entry: 2', 'written: plan.writer_case linked: 2', 'written: plan.writer_case unresolved: 1',
+    'written: question of state open: 3', 'written: unit_entry: 4', 'written: plan.writer_case linked: 2', 'written: plan.writer_case unresolved: 1',
     'written: entry.closed_by_case linked: 1', 'written: entry.held_case linked: 1', 'written: entry.writer_case linked: 10', 'unfit: ledger line or section of no form: 10',
   ]) ok(lines.includes(line), `the report counts "${line}" (${lines.filter((held) => held.startsWith(line.slice(0, line.lastIndexOf(':')))).join(' | ')})`);
 

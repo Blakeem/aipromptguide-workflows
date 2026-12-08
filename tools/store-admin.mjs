@@ -1386,7 +1386,8 @@ function canonicalPlanRows(db) {
 /** Each plan file under `<root>/plans/` that the store holds no row for and that a first load would read, in canonical form. */
 function unloadedPlanFiles(db, root) {
   const rootPath = canonicalPathOf(root);
-  return planFiles(rootPath).files.map((rel) => `${rootPath}/${rel}`)
+  // planFiles walks through a plans/ link, and the line names the canonical path that a load writes.
+  return planFiles(rootPath).files.map((rel) => canonicalPathOf(`${rootPath}/${rel}`))
     .filter((file) => heldPlanOf(db, file) === null && placeOf(db, root, file).place === PLACES.unloaded);
 }
 

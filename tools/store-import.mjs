@@ -73,7 +73,7 @@ const UNFIT = Object.freeze({
   noGate: 'block with no gate line', goallessSweep: 'plan file that plan-block refuses for a goal-coverage sweep with no goal',
   noMarker: 'line under no marker', otherLabel: 'line with a label that is no marker',
   repeated: 'repeated marker whose text no row holds', absoluteFile: 'entry file path that is absolute',
-  noTarget: 'link id that names no entry', sharedTarget: 'link id that other entries hold as original_key',
+  noTarget: 'link id that names no entry', manyTargets: 'link id that two or more entries hold',
   otherFile: 'run folder file of no form, kept as a document of kind other',
   ledgerForm: 'ledger line or section of no form', repeatedRecord: 'ledger record whose content key a row of its run holds',
   retiredNoLaunch: 'retired mark that names a launch its run lacks',
@@ -806,35 +806,35 @@ function keyedPlans(plans) {
 }
 
 /**
- * The entry links of `plans` as { from, to, kind } entry refs, once each. It lists in `report` each id that names no
- * entry of its project, which gives no link, and each id that other entries hold as original_key.
+ * The entry links of `plans` as { from, to, kind } entry refs, once each, by the entry load's rule: an id links the one
+ * entry of its project whose heading id, its original_key, else its key, is the id. It lists in `report` each id that
+ * names no entry and each id that two or more entries hold, which give no link.
  */
 function linkWork(plans, report) {
-  const keys = new Set();
-  const originals = new Set();
+  const holders = new Map();
   const links = new Map();
   const list = (plan, entry, link, kind) => {
     report.unfit[kind] += 1;
     report.listed.push({ section: SECTIONS.unfit, path: plan.source.path, reason: `entry ${entry.id}: ${link.kind} ${link.id}: ${kind}` });
   };
 
+  // An entry's id is its heading id, since keyedPlans keeps the id as original_key when it suffixes the key.
   for (const plan of plans) {
     for (const entry of plan.entries) {
-      keys.add(entryRef(plan.projectKey, entry.key));
-      if (entry.originalKey !== null) originals.add(entryRef(plan.projectKey, entry.originalKey));
+      const heading = entryRef(plan.projectKey, entry.id);
+      holders.set(heading, [...(holders.get(heading) ?? []), entryRef(plan.projectKey, entry.key)]);
     }
   }
   for (const plan of plans) {
     for (const entry of plan.entries) {
       for (const link of entry.links) {
         const from = entryRef(plan.projectKey, entry.key);
-        const to = entryRef(plan.projectKey, link.id);
-        if (!keys.has(to)) {
-          list(plan, entry, link, UNFIT.noTarget);
+        const targets = holders.get(entryRef(plan.projectKey, link.id)) ?? [];
+        if (targets.length !== 1) {
+          list(plan, entry, link, targets.length === 0 ? UNFIT.noTarget : UNFIT.manyTargets);
           continue;
         }
-        if (originals.has(to)) list(plan, entry, link, UNFIT.sharedTarget);
-        links.set(`${from}\n${to}\n${link.kind}`, { from, to, kind: link.kind });
+        links.set(`${from}\n${targets[0]}\n${link.kind}`, { from, to: targets[0], kind: link.kind });
       }
     }
   }
@@ -1755,6 +1755,16 @@ const CLOSED_BY_RE = /^\*\*Closed by:\*\* block ([a-z0-9]+(?:-[a-z0-9]+)*) r(\d+
 // The link columns the report counts per case once the link step has run.
 const LINK_COLUMNS = [['plan', 'writer_case'], ['entry', 'writer_case'], ['entry', 'closed_by_case'], ['entry', 'held_case']];
 const PULLED_VIA = 'pulled';
+// The backlog file name of a pulled id, the id without its last -<n>, as api_v1_unit_result and the develop engine cut it.
+const PULLED_BACKLOG_RE = /^(.*)-\d+$/;
+// The entries in force of a project whose heading id, original_key else key, is an id. The entry load links a listed
+// id by it, and the ledger phase and the ledger load link a decision row's backlog entry by it.
+const ENTRY_IN_FORCE = `SELECT entry_id FROM entry WHERE project_id = ? AND coalesce(original_key, key) = ? AND retired_at_launch_id IS NULL
+  AND gone_at IS NULL ORDER BY entry_id`;
+// The head a decision line may name after its tag, its unit or block key, round and launch, and the closing sentence
+// that names the backlog entry a default went to. The develop prompt prescribes neither, so other wording links nothing.
+const DECISION_KEY_RE = new RegExp(`^(?:- )?(?:(?:${DECISION_TAGS.join('|')}):?\\s+)?([a-z0-9]+(?:-[a-z0-9]+)*) r(\\d+), launch (\\d+)\\b`);
+const BACKLOG_ENTRY_RE = /\bBacklog entry ([a-z0-9]+(?:-[a-z0-9]+)*)\.$/;
 
 // A number bound to a STRICT INTEGER column, which refuses a number past the safe range as REAL.
 const safeNumber = (text) => (Number.isSafeInteger(Number(text)) ? Number(text) : null);
@@ -1829,16 +1839,25 @@ function parseDismissals(text, domain) {
   return { rows, unfit };
 }
 
-/** The kind and retired launch of a line that starts a decision record, or null for a line that continues one. */
+/**
+ * The kind, retired launch and head of a line that starts a decision record, or null for a line that continues one. The
+ * head is the { blockKey, round, launch } the line names after its tag, each null for a line of another form.
+ */
 function decisionStart(line) {
   const unmarked = line.replace(LIST_MARKER_RE, '');
   const { retired, body } = retiredPrefix(RETIRED_RE.test(unmarked) ? unmarked : line);
   const tag = DECISION_TAG_RE.exec(body)?.[1];
   const kind = tag ? tag.toLowerCase().replaceAll(' ', '-') : MARKDOWN_HEADING_RE.test(body) ? 'heading' : UNTAGGED_RE.test(body) ? 'untagged' : null;
-  return kind === null ? null : { kind, retired };
+  const key = DECISION_KEY_RE.exec(body);
+  const head = key === null ? { blockKey: null, round: null, launch: null } : { blockKey: key[1], round: Number(key[2]), launch: Number(key[3]) };
+  return kind === null ? null : { kind, retired, head };
 }
 
-/** The decision records of a decision log, each its start line outside a fence and every line up to the next start. */
+/**
+ * The decision records of a decision log, each its start line outside a fence and every line up to the next start,
+ * with the head of its start line and, for a head that names a key, the id of the backlog entry its text ends on, else
+ * null, so a line of an older form keeps every link empty.
+ */
 function parseDecisions(text) {
   const starts = [];
   const unfit = [];
@@ -1850,7 +1869,11 @@ function parseDecisions(text) {
     if (start !== null) starts.push({ ...line, ...start });
     else if (starts.length === 0) unfit.push({ n: line.n, reason: 'a line before the first decision record' });
   }
-  const rows = starts.map((start, i) => ({ n: start.n, kind: start.kind, retired: start.retired, text: text.slice(start.at, starts[i + 1]?.at ?? text.length).trimEnd() }));
+  const rows = starts.map((start, i) => {
+    const recordText = text.slice(start.at, starts[i + 1]?.at ?? text.length).trimEnd();
+    const entryKey = start.head.blockKey === null ? null : BACKLOG_ENTRY_RE.exec(recordText)?.[1] ?? null;
+    return { n: start.n, kind: start.kind, retired: start.retired, head: start.head, entryKey, text: recordText };
+  });
   return { rows, unfit };
 }
 
@@ -2009,13 +2032,14 @@ function ledgerStatements(db) {
     unitBlocks: db.prepare('SELECT block_id FROM unit_block WHERE unit_id = ?'),
     blockOfKey: db.prepare('SELECT block_id FROM block WHERE plan_id = ? AND key = ?'),
     blocksOfKeyInProject: db.prepare('SELECT b.block_id FROM block b JOIN plan p ON p.plan_id = b.plan_id WHERE p.project_id = ? AND b.key = ? ORDER BY b.block_id'),
+    entriesInForce: db.prepare(ENTRY_IN_FORCE),
     held: Object.fromEntries(Object.keys(LEDGER_PARSERS).map((table) => [table, db.prepare(`SELECT 1 FROM ${table} WHERE run_id = ? AND content_key = ?`)])),
     insert: {
       dismissal: db.prepare(`INSERT INTO dismissal(run_id, block_id, domain, kind, file_path, line_from, line_to, place_class, gist, reason,
           cited_path, cited_line, retired_at_launch_id, content_key, created_at, import_source_id, source_ordinal)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING dismissal_id AS id`),
-      decision: db.prepare(`INSERT INTO decision(run_id, kind, what_body_id, retired_at_launch_id, content_key, created_at, import_source_id,
-          source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING decision_id AS id`),
+      decision: db.prepare(`INSERT INTO decision(run_id, unit_id, round_id, block_id, kind, what_body_id, entry_id, retired_at_launch_id,
+          content_key, created_at, import_source_id, source_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING decision_id AS id`),
       amendment: db.prepare(`INSERT INTO amendment(run_id, unit_id, round_id, round_case, block_id, body_id, clause_body_id, defect_path,
           defect_line, defect_why_body_id, built_body_id, retired_at_launch_id, content_key, created_at, import_source_id, source_ordinal)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING amendment_id AS id`),
@@ -2133,16 +2157,18 @@ function linkClosedAndHeld(ctx) {
 
 /**
  * Writes one unit_entry row of via pulled per id of each pulled list the run folder phase wrote as a document of its
- * unit, for the entry of that key in the run's project at its newest revision. It lists each id that names no entry,
- * which gives no row, and each id that other entries hold as original_key.
+ * unit and per entry the id names at its newest revision, by the rule of api_v1_unit_result: each entry of a backlog
+ * plan of the run's project whose name ends in `/<the id without its last -<n>>`, whose original_key, else key, is the
+ * id, a retired or gone entry included. It lists each id that names no entry, which gives no row, and each id that two
+ * or more entries hold.
  */
 function writePulled(ctx) {
   const { db } = ctx;
   const lists = db.prepare(`SELECT d.unit_id, b.text, s.path, r.project_id FROM document d JOIN document_body b ON b.body_id = d.body_id
     JOIN import_source s ON s.import_source_id = d.import_source_id JOIN unit u ON u.unit_id = d.unit_id
     JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id WHERE d.kind = ? ORDER BY d.document_id`).all(PULLED_KIND);
-  const entryOfKey = db.prepare('SELECT entry_id FROM entry WHERE project_id = ? AND key = ? AND retired_at_launch_id IS NULL');
-  const sharedKey = db.prepare('SELECT 1 FROM entry WHERE project_id = ? AND original_key = ?');
+  const entriesOfId = db.prepare(`SELECT e.entry_id FROM entry e JOIN plan p ON p.plan_id = e.plan_id WHERE p.project_id = ?1 AND p.kind = ?2
+    AND substr(p.name, -length(?3) - 1) = '/' || ?3 AND coalesce(e.original_key, e.key) = ?4 ORDER BY e.entry_id`);
   const newest = db.prepare('SELECT entry_revision_id FROM entry_revision WHERE entry_id = ? ORDER BY n DESC LIMIT 1');
   const insert = db.prepare('INSERT OR IGNORE INTO unit_entry(unit_id, entry_id, via, entry_revision_id) VALUES (?, ?, ?, ?)');
   const list = (pulled, line, id, kind) => {
@@ -2154,13 +2180,14 @@ function writePulled(ctx) {
     for (const line of linesOf(pulled.text).filter((held) => !isBlank(held.text))) {
       // trim also drops a byte order mark before the first id.
       const id = line.text.trim();
-      const entry = entryOfKey.get(pulled.project_id, id);
-      if (entry === undefined) {
+      const backlogName = PULLED_BACKLOG_RE.exec(id)?.[1];
+      const entries = backlogName === undefined ? [] : entriesOfId.all(pulled.project_id, PLAN_KINDS.backlog, backlogName, id);
+      if (entries.length === 0) {
         list(pulled, line, id, UNFIT.noTarget);
         continue;
       }
-      if (sharedKey.get(pulled.project_id, id)) list(pulled, line, id, UNFIT.sharedTarget);
-      insert.run(pulled.unit_id, entry.entry_id, PULLED_VIA, newest.get(entry.entry_id).entry_revision_id);
+      if (entries.length > 1) list(pulled, line, id, UNFIT.manyTargets);
+      for (const entry of entries) insert.run(pulled.unit_id, entry.entry_id, PULLED_VIA, newest.get(entry.entry_id).entry_revision_id);
     }
   }
 }
@@ -2188,6 +2215,9 @@ function ledgerTime(ctx, run, source) {
   return ends.length > 0 ? { effectiveAt: Math.max(...ends), note: null } : { effectiveAt: source.mtime, note: MTIME_NOTE };
 }
 
+/** The one entry in force of the project `projectId` whose heading id is `id`, else null, as the entry load links a listed id. */
+const entryInForce = (ctx, projectId, id) => (id === null ? null : oneOf(ctx.sql.entriesInForce.all(projectId, id).map((row) => row.entry_id)));
+
 /** The unit, round and round case of a heading that names a block or unit key, a launch and a round. */
 function headingPlace(ctx, run, { unitKey, launch, round }) {
   const launchId = launchIdByN(ctx, run.run_id, launch ?? 0);
@@ -2205,7 +2235,11 @@ function insertLedgerRow(ctx, run, file, row, common) {
         row.citedPath, row.citedLine, common.retiredId, ...values).id;
   }
   if (file.table === 'decision') {
-    return sql.insert.decision.get(run.run_id, row.kind, storeBody(db, row.text).body_id, common.retiredId, ...values).id;
+    const place = row.head.blockKey === null ? { unitId: null, roundId: null }
+      : headingPlace(ctx, run, { unitKey: row.head.blockKey, launch: row.head.launch, round: row.head.round });
+    const blockId = place.unitId === null ? null : oneOf(memberBlocks(ctx, place.unitId, row.head.blockKey));
+    return sql.insert.decision.get(run.run_id, place.unitId, place.roundId, blockId, row.kind, storeBody(db, row.text).body_id,
+        entryInForce(ctx, run.project_id, row.entryKey), common.retiredId, ...values).id;
   }
   if (file.table === 'amendment') {
     const place = row.head.blockKey === null ? { unitId: null, roundId: null, roundCase: LINK_CASES.none }
@@ -2303,14 +2337,18 @@ const LINK_UPDATES = Object.freeze({
   dismissal: `UPDATE dismissal SET unit_id = ?1 WHERE dismissal_id = ?2 AND unit_id IS NULL
     AND (block_id IS NULL OR EXISTS (SELECT 1 FROM unit_block ub WHERE ub.unit_id = ?1 AND ub.block_id = dismissal.block_id))`,
   amendment: 'UPDATE amendment SET created_by_call_id = ? WHERE amendment_id = ? AND created_by_call_id IS NULL',
+  decision: 'UPDATE decision SET created_by_call_id = ? WHERE decision_id = ? AND created_by_call_id IS NULL',
   question: 'UPDATE question SET created_by_call_id = ? WHERE question_id = ? AND created_by_call_id IS NULL',
 });
 // The place a row whose round was unresolved takes once the store holds the round, as insertLedgerRow gives it, so
 // the row's round agrees with the round of its call.
 const PLACE_UPDATES = Object.freeze({
   amendment: `UPDATE amendment SET unit_id = ?, round_id = ?, round_case = '${LINK_CASES.linked}', block_id = ? WHERE amendment_id = ? AND round_id IS NULL`,
+  decision: 'UPDATE decision SET unit_id = ?, round_id = ?, block_id = ? WHERE decision_id = ? AND round_id IS NULL',
   question: 'UPDATE question SET unit_id = ?, round_id = ? WHERE question_id = ? AND round_id IS NULL',
 });
+// The backlog entry a decision row takes once the store holds it, set only while empty.
+const ENTRY_UPDATES = Object.freeze({ decision: 'UPDATE decision SET entry_id = ? WHERE decision_id = ? AND entry_id IS NULL' });
 
 /** The folder as canonicalPath gives it, or as given when that form cannot be made. */
 function folderShown(folder) {
@@ -2386,6 +2424,7 @@ function loadStatements(db) {
       rekey: isQuestion ? null : db.prepare(`UPDATE ${table} SET content_key = ? WHERE ${id} = ?`),
       link: LINK_UPDATES[table] === undefined ? null : db.prepare(LINK_UPDATES[table]),
       place: PLACE_UPDATES[table] === undefined ? null : db.prepare(PLACE_UPDATES[table]),
+      entry: ENTRY_UPDATES[table] === undefined ? null : db.prepare(ENTRY_UPDATES[table]),
     }];
   }));
   return {
@@ -2555,10 +2594,11 @@ function slugUnitOf(ctx, file) {
 }
 
 /**
- * The links of an amendment's or a question's heading as { place, callId }. The place is the values of PLACE_UPDATES
- * from the round headingPlace finds from the heading's unit, launch and round, with an amendment's block as
- * insertLedgerRow gives it, else null. The call is the one call of a role the heading names, with part '', on that
- * round, else null. An amendment heading of no `Plan amendment:` form names no unit, so it finds neither.
+ * The links of an amendment's or a question's heading, or of a decision's head, as { place, callId }. The place is the
+ * values of PLACE_UPDATES from the round headingPlace finds from the heading's unit, launch and round, with an
+ * amendment's or a decision's block as insertLedgerRow gives it, else null. The call is the one call of a role the
+ * heading names, with part '', on that round, else null. An amendment heading of no `Plan amendment:` form and a
+ * decision line of no `<block id> r<n>, launch <n>` form name no unit, so they find neither.
  */
 function headingLinksOf(ctx, file, row) {
   const isQuestion = file.table === 'question';
@@ -2571,8 +2611,9 @@ function headingLinksOf(ctx, file, row) {
 
 /**
  * Fills the empty links of the rows that the records of a file name by their key, and a marked record also by its
- * unmarked key: a develop dismissal's unit when that unit holds its block or it has none, and an amendment's or a
- * question's round, when it was unresolved, and agent call. A link the store cannot give stays empty for a later load.
+ * unmarked key: a develop dismissal's unit when that unit holds its block or it has none, an amendment's, a decision's
+ * or a question's round, when it was unresolved, and agent call, and a decision's backlog entry. A link the store
+ * cannot give stays empty for a later load.
  */
 function linkRecords(ctx, file, records) {
   const sql = ctx.load.tables[file.table];
@@ -2584,10 +2625,12 @@ function linkRecords(ctx, file, records) {
     const heading = isDismissal ? null : headingLinksOf(ctx, file, row);
     const place = heading?.place ?? null;
     const target = isDismissal ? unitId : heading.callId;
+    const entryId = sql.entry === null ? null : entryInForce(ctx, ctx.run.project_id, row.entryKey);
     for (const named of row.retired === null ? [key] : [key, unmarkedKeyOf(file, row)]) {
       const held = sql.byKey.get(ctx.run.run_id, named);
       if (held && place !== null) sql.place.run(...place, held.id);
       if (held && target !== null) sql.link.run(target, held.id);
+      if (held && entryId !== null) sql.entry.run(entryId, held.id);
     }
   }
 }
@@ -2676,10 +2719,11 @@ export const loadFailureLine = (folder, err) => `${folderShown(folder)}: the loa
  * writes nothing and gives no line, and a folder whose real name is not the run's key gives the folder line. It parses
  * every file it reads, and a file whose text equals that of its last load, the import's or a load's, and whose cases
  * and links change no row writes nothing and gives no line, so no time decides whether a load writes. A row takes its
- * unit, or its round and its agent call, where the store holds them. It reads the files before its one transaction,
- * and returns { lines }: a record line `<path>: line <n>: <cause>`, a row line `<path>: <table> <id>: <cause>`, a file
- * line `<path>: <cause>` or a folder line `<folder>: <cause>`. A busy store throws its StoreError, and any other error
- * rolls the folder back and gives one folder line. Each write checks the store against `schema.version`.
+ * unit, or its round and its agent call, and a decision its backlog entry, where the store holds them. It reads the
+ * files before its one transaction, and returns { lines }: a record line `<path>: line <n>: <cause>`, a row line
+ * `<path>: <table> <id>: <cause>`, a file line `<path>: <cause>` or a folder line `<folder>: <cause>`. A busy store
+ * throws its StoreError, and any other error rolls the folder back and gives one folder line. Each write checks the
+ * store against `schema.version`.
  */
 export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema = STORE_SCHEMA }) {
   try {
@@ -2845,8 +2889,7 @@ function entryLinkStatements(db) {
     insertOrigin: db.prepare(ORIGIN_INSERT),
     links: db.prepare(`SELECT k.to_entry_id, k.kind, coalesce(t.original_key, t.key) AS heading FROM entry_link k JOIN entry t ON t.entry_id = k.to_entry_id
       WHERE k.from_entry_id = ? AND k.kind IN (${LIST_KINDS.map(() => '?').join(', ')})`),
-    inForce: db.prepare(`SELECT entry_id FROM entry WHERE project_id = ? AND coalesce(original_key, key) = ? AND retired_at_launch_id IS NULL
-      AND gone_at IS NULL ORDER BY entry_id`),
+    inForce: db.prepare(ENTRY_IN_FORCE),
     insertLink: db.prepare('INSERT INTO entry_link(from_entry_id, to_entry_id, kind) VALUES (?, ?, ?)'),
   };
 }

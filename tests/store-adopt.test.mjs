@@ -200,6 +200,25 @@ section('adopt through a link to the root, and on win32 through the root typed i
   }
 }
 
+section('adopt on a root whose plans/ folder is a link loads the plan under it and names a file with no row by its canonical path');
+{
+  const s = newRoot();
+  const target = `${slashed(realpathSync.native(tempFolder()))}/t`;
+  mkdirSync(target);
+  symlinkSync(target, `${s.root}/plans`, process.platform === 'win32' ? 'junction' : 'dir');
+  writeAt(s.root, 'plans/one/plan.md', planText(['a1']));
+  importer.importStore(s.root, { configDir: s.config, now: T });
+  writeAt(s.root, 'plans/late/plan.md', planText(['l1']));
+  const lines = adopt(s);
+  const text = Array.isArray(lines) ? lines : [];
+  ok(Array.isArray(lines), `adopt returns its lines (${lines?.message ?? ''})`);
+  eq(rows(s.root, 'SELECT source FROM plan WHERE working_path = ?', `${target}/one/plan.md`)[0]?.source, 'store', 'the plan under the link is a store plan at its canonical path');
+  ok(text.includes(`${target}/late/plan.md has no plan row. Load it with node tools/plan-edit.mjs load "${target}/late/plan.md" --repo <repo>, where <repo> is a repo of its project`),
+    `...and the file with no row is named by its canonical path (${text.filter((line) => line.includes('no plan row'))})`);
+  eq(text.slice(-3).join(' | '), 'store plans: 1 | file plans: 0 | files with no row: 1', '...and the counts hold one store plan and one file with no row');
+  eq(checkText(s.root), '', '...and check passes');
+}
+
 section('a marker write that fails after the transaction carries the lines of the committed work, and a second adopt writes the marker');
 {
   const s = mixedRoot();

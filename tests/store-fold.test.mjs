@@ -373,6 +373,25 @@ section('a cut status line that names a plan file the store lacks loads that fil
   eq(checkLines(s.root), '', '...and the store passes check');
 }
 
+section('a cut status line and an edit that name a file under a plans/ link that does not parse open one hold at its canonical path, which --clear of the link path closes');
+{
+  const s = storeRoot();
+  const target = `${slashed(realpathSync.native(tempFolder()))}/t`;
+  mkdirSync(target);
+  symlinkSync(target, `${s.root}/plans`, process.platform === 'win32' ? 'junction' : 'dir');
+  const linked = writeAt(s.root, 'plans/broken.md', `${head()}## Plan: z1 - Z\nmode: bogus\ngate: green\n\nBody.\n`);
+  const cut = `status-sync [{"planPath":${json(linked)},"id":"z1",\n\n... [500 characters truncated] ...\n\n"key":"status","value":"done"}]`;
+  writeRun(s.config, 'wf_cut', { record: record(s, { status: 'failed', logs: [cut, `status-sync ${json([statusEdit(linked, 'z1')])}`] }) });
+  const lines = linesOf(doFold(s));
+  eq(holdRows(s.root).map((h) => `${h.wf_id}:${h.plan_path}:${h.cleared_at}`).join(','), `wf_cut:${target}/broken.md:null`,
+    'the file gets one open hold at the canonical path under the link target');
+  ok(lines.filter((line) => line.startsWith('wf_cut holds ')).length === 1 && lines.some((line) => line.endsWith(`--clear wf_cut "${target}/broken.md"`)),
+    `...with one line that names the clear command with that path (${lines.join(' | ')})`);
+  const cleared = (() => { try { return fold.clearHolds(s.root, 'wf_cut', linked, { now: NOW }); } catch (err) { return err; } })();
+  eq(linesOf(cleared).join(' | '), `wf_cut holds ${target}/broken.md no more`, '...and a clear that names the file by its link path closes the hold');
+  eq(checkLines(s.root), '', '...and the store passes check');
+}
+
 section('an edit whose plan path has no readable real path prints one line, and a write-back that fails that way stops no fold');
 {
   const s = storeRoot();

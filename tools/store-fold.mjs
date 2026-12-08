@@ -145,7 +145,7 @@ function holdsByUnread(db, ctx, run, record, plan, out) {
 /**
  * The store plan the edit of a plan file the store holds no row for goes to, after the first load of that file with
  * the run's project, or null when the edit goes nowhere or to the file fold. The first load refuses a path outside
- * `<root>/plans/`, which holds a path outside the root, before it reads the file.
+ * `<root>/plans/` and outside the canonical path of `<root>/plans` before it reads the file.
  */
 function firstLoaded(db, ctx, run, file, out) {
   const leftToFileFold = [STORE_PLAN_ERRORS.outside, STORE_PLAN_ERRORS.notPlanFile, STORE_PLAN_ERRORS.fixBlock];
@@ -172,7 +172,8 @@ function firstLoaded(db, ctx, run, file, out) {
  */
 function unreadOnlyFiles(db, ctx, record) {
   const rootPath = canonicalPathOf(ctx.root);
-  return planFiles(rootPath).files.map((rel) => `${rootPath}/${rel}`)
+  // planFiles walks through a plans/ link, and a hold, its clear and the route of an edit compare canonical paths.
+  return planFiles(rootPath).files.map((rel) => canonicalPathOf(`${rootPath}/${rel}`))
     .filter((file) => heldPlanOf(db, file) === null && record.unread.some((item) => namesPlan(item.text, file)));
 }
 
