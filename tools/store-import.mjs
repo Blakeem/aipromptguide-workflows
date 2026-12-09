@@ -57,7 +57,7 @@ const FAMILY_READ_KINDS = Object.freeze({
   [FAMILIES.plans]: READ_KINDS.planFile, [FAMILIES.backlog]: READ_KINDS.backlogFile, [FAMILIES.issues]: READ_KINDS.issueFile,
 });
 const PLAN_KINDS = Object.freeze({ authored: 'authored', backlog: 'backlog', auditIssues: 'audit-issues', handInventory: 'hand-inventory' });
-const LEFT_OUT = Object.freeze({
+export const LEFT_OUT = Object.freeze({
   scratch: 'in a scratch folder', link: 'a link the import does not follow', noBlock: 'no plan block', refused: 'the parser refuses it',
   badEntry: 'an entry with no decision line or no What text', runFolder: 'audit issue file with no plan block, left for the run folder phase',
   noProject: 'no project', manyProjects: 'records of two or more projects', keptOfLeftOut: 'kept copy of a plan left out',
@@ -84,7 +84,7 @@ const UNFIT = Object.freeze({
 export const UNLINKED_UNITS = 'develop unit with no unit_block row whose record names a held plan';
 const DUP_KEYS = 'key with a -dup-<n> suffix';
 export const MTIME_NOTE = "effective time from the file's modification time";
-const SECTIONS = Object.freeze({
+export const SECTIONS = Object.freeze({
   read: 'read', written: 'written', leftOut: 'left out', unfit: 'unfit', pair: 'pair', rule: 'rule', link: 'link', ingest: 'ingest',
 });
 // The pair triggers of tools/store-schema.sql a row of the run folder phase may break, so the phase checks the pair first.
@@ -101,8 +101,8 @@ const HELD_TABLES = ['plan', 'run', 'import_source'];
 // The file keys a plan_revision column holds. file_keys_json keeps every other one.
 const COLUMN_FILE_KEYS = ['goal', 'ordered', 'suite', 'sweep'];
 export const PLANS_FOLDER = 'plans';
-const BACKLOG_FOLDER = 'backlog';
-const RUNS_FOLDER = 'runs';
+export const BACKLOG_FOLDER = 'backlog';
+export const RUNS_FOLDER = 'runs';
 const ISSUES_FOLDER = 'issues';
 const SCRATCH_FOLDER = 'scratch';
 export const PLAN_EXTENSION = '.md';
@@ -3853,10 +3853,13 @@ export function ruleReport(db, leftOut) {
   return lines;
 }
 
-/** The one error of a failure after the plan bus phase committed: the phase that failed and the phases that committed. */
+/**
+ * The one error of a failure after the plan bus phase committed: the phase that failed and the phases that committed.
+ * It carries the failed phase as `phase`, which store-admin.mjs preview names in a message of its own.
+ */
 function phaseFailure(phase, committed, storePath, err) {
   const phases = `${joinNames(committed)} ${committed.length === 1 ? 'phase' : 'phases'}`;
-  return new Error(`The import failed in the ${phase} phase after the ${phases} committed, so the store holds part of the import. ${recreateStep(storePath)} Cause: ${err.message}`, { cause: err });
+  return Object.assign(new Error(`The import failed in the ${phase} phase after the ${phases} committed, so the store holds part of the import. ${recreateStep(storePath)} Cause: ${err.message}`, { cause: err }), { phase });
 }
 
 /**

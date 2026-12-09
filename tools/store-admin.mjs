@@ -1,20 +1,23 @@
 // tools/store-admin.mjs: the operator's command for the care of the state store <root>/aipg-store.db. It creates the
 // store, checks it, backs it up, restores a backup, dumps the store to JSON Lines and loads a dump into a new store,
 // applies the migrations the store lacks, ingests the runtime runs of its root that store-runtime.mjs reads, runs the
-// import of store-import.mjs and the fold of store-fold.mjs, and switches a root to store mode.
+// import of store-import.mjs and the fold of store-fold.mjs, previews what an import of a root would hold, and switches
+// a root to store mode.
 //
 //   node tools/store-admin.mjs <verb> ... --root <root>     the verbs and exit codes are in USAGE below
-//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore, adoptStore } from './store-admin.mjs'
+//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore, previewStore, adoptStore } from './store-admin.mjs'
 //
 // An operator runs it and no agent does. Every write of the store goes through store-db.mjs, and every removal of a
-// file the operator owns goes through trash.mjs. An expected failure throws a StoreError, a TrashError or an Error
-// whose message names its cause, and the CLI prints it as one line. Each verb takes the schema store-db.mjs names
-// STORE_SCHEMA, and a test passes its own schema and migrations in its place.
+// file the operator owns goes through trash.mjs, apart from the preview store with its side files, the report file and
+// a store that the same run of preview made, which preview removes by plain removal since each is its own output. An
+// expected failure throws a StoreError, a TrashError or an Error whose message names its cause, and the CLI prints it
+// as one line. Each verb takes the schema store-db.mjs names STORE_SCHEMA, and a test passes its own schema and
+// migrations in its place.
 
 import { randomUUID } from 'node:crypto';
 import {
   chmodSync, closeSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync,
-  readdirSync, realpathSync, rmSync, statSync, writeFileSync,
+  readdirSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -37,7 +40,10 @@ import { foldsCase, trash } from './trash.mjs';
 // store-import.mjs, store-fold.mjs and store-plan.mjs import this module back, so no top-level line here reads their
 // bindings apart from the entry call, which runs only after all have loaded.
 import { clearHolds, foldRoot } from './store-fold.mjs';
-import { FILE_PLAN_SOURCE, importStore, importReport, planFiles, REPORT_RULES } from './store-import.mjs';
+import {
+  BACKLOG_FOLDER, FILE_PLAN_SOURCE, LEFT_OUT, PLANS_FOLDER, RUNS_FOLDER, SECTIONS, importStore, importReport, planFiles,
+  REPORT_RULES,
+} from './store-import.mjs';
 import {
   FILE_PLACE_CODES, PLACES, STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, canonicalPathOf, firstLoadIn, placeOf,
 } from './store-plan.mjs';
@@ -46,6 +52,10 @@ export const STORE_FILE = 'aipg-store.db';
 export const BACKUP_FOLDER = 'store-backups';
 export const MANIFEST_FILE = 'manifest.json';
 export const IMPORT_MAP_FILE = 'import-map.json';
+export const PREVIEW_FILE = 'aipg-store.preview.db';
+export const REPORT_FILE = 'aipg-store.report.txt';
+// The tables whose row counts open the summary of preview, in its order.
+const PREVIEW_TABLES = Object.freeze(['project', 'plan', 'entry', 'run', 'launch', 'document']);
 export const DAILY_KEEP = 7;
 export const DAILY_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const EXIT = Object.freeze({ ok: 0, failed: 1, problems: 2, busy: 3 });
@@ -53,8 +63,10 @@ const BACKUP_NAME_RE = /^aipg-store-(daily|manual|migrate)-(\d{4})(\d{2})(\d{2})
 // Dump writes and load reads a table file in chunks of about this many characters or bytes, so a table is never one
 // string, which Node caps at about 512 MiB.
 const TABLE_CHUNK_SIZE = 1 << 20;
-const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0, adopt: 0, fold: 0 });
+const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0, preview: 0, adopt: 0, fold: 0 });
 const RUNTIME_VERBS = Object.freeze(['ingest', 'import', 'adopt', 'fold']);
+// preview reads the runtime records through import, and the map at its one default place.
+const CONFIG_DIR_VERBS = Object.freeze([...RUNTIME_VERBS, 'preview']);
 
 export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
@@ -110,6 +122,21 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         and left out for a pair rule, then per pair trigger, cross-column or
                                         cross-table rule and unchecked link of the schema the rows of the store
                                         that break it
+  preview --root <root> [--config-dir <dir>]
+                                        show what import would put in the store of a root in file mode, and
+                                        change no mode. It refuses a root that holds the marker ${MODE_FILE}, the
+                                        store or a side file of it, naming adopt for a store that holds the
+                                        store_meta key ${PLANS_ON_STORE_KEY}. It removes an earlier
+                                        <root>/${PREVIEW_FILE}, makes the store, runs import with the map
+                                        <root>/${IMPORT_MAP_FILE} and check, writes the report of import to
+                                        <root>/${REPORT_FILE} and a copy of the store to <root>/${PREVIEW_FILE},
+                                        and removes the store. A failure after it made the store removes the
+                                        store and both files. Its removals skip the trash, since each file is its
+                                        own output. Print the rows of project, plan, entry, run, launch and
+                                        document, each left out and unfit count above 0, the state and notes
+                                        folders no run names, which stay outside the store for good, and the
+                                        plan, backlog and audit issue files of no project or of two projects, each
+                                        with how it loads after the switch, then the lines of check
   adopt --root <root> [--config-dir <dir>] [--map <file>]
                                         switch a root whose store import filled to store mode: back the store up,
                                         run ingest, then in one transaction put the path of each plan in canonical
@@ -1475,6 +1502,170 @@ export function adoptStore(root, { configDir = null, mapFile = null, schema = ST
   return lines;
 }
 
+// ---- preview
+
+/** Removes each of `files` that exists by plain removal, with no move to the trash, and returns each it could not remove with its cause. */
+function removeFiles(files) {
+  const left = [];
+
+  for (const file of files) {
+    try {
+      unlinkSync(file);
+    } catch (err) {
+      if (err.code !== 'ENOENT') left.push(`${file} (${err.message})`);
+    }
+  }
+  return left;
+}
+
+/** Whether the store at `storePath` holds the store_meta key plans_on_store, or null when it cannot be read as a store. */
+function storeKeyOf(storePath) {
+  let db = null;
+
+  try {
+    db = openStore(storePath, { readOnly: true });
+    return db.prepare('SELECT 1 FROM store_meta WHERE key = ?').get(PLANS_ON_STORE_KEY) !== undefined;
+  } catch (err) {
+    const failure = asBusyError(err);
+    if (failure.code === STORE_ERRORS.busy) throw failure;
+    return null;
+  } finally {
+    if (db?.isOpen) db.close();
+  }
+}
+
+/**
+ * Refuses a root that holds the marker, the store or a side file of it, before preview writes. A read of the store's key
+ * may leave the -wal and -shm of a read-only connection, which the refusal names.
+ */
+function refusePreviewRoot(root) {
+  const rootPath = path.resolve(root);
+  const storePath = storePathOf(root);
+  const marked = readMarker(root) !== null;
+  const hasStore = existsSync(storePath);
+  let held = [];
+
+  if (marked && hasStore) {
+    throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds the marker ${MODE_FILE} and the store ${storePath}, so it is in store mode, and preview changed nothing.`);
+  }
+  if (marked) {
+    throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds the marker ${MODE_FILE} and no store ${storePath}, so preview changed nothing. The backups of its store lie in ${path.join(rootPath, BACKUP_FOLDER)}${path.sep}.`);
+  }
+  if (!hasStore && sideFiles(storePath).every((file) => !existsSync(file))) return;
+  if (hasStore && storeKeyOf(storePath) === true) {
+    throw new StoreError(STORE_ERRORS.badInput, `The state store ${storePath} holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker ${MODE_FILE}, so an adopt stopped before its marker, and preview changed nothing. Run store-admin.mjs adopt, which writes the marker.`);
+  }
+  held = [storePath, ...sideFiles(storePath)].filter((file) => existsSync(file));
+  throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds ${held.join(' and ')}, and preview makes a store of its own there, so it changed nothing. Move ${held.length === 1 ? 'that file' : 'those files'} to the trash, then run preview again.`);
+}
+
+/** Writes a VACUUM INTO copy of the store at `storePath` to `target`, and returns the summary's row count lines. */
+function copyStore(storePath, target) {
+  const db = openStore(storePath, { readOnly: true });
+
+  try {
+    const counts = PREVIEW_TABLES.map((table) => `rows: ${table}: ${db.prepare(`SELECT count(*) AS n FROM ${quoteName(table)}`).get().n}`);
+    db.prepare('VACUUM INTO ?').run(target);
+    return counts;
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * The gap lines of the summary from the left-out lines of an import report whose paths lie below `rootPath`: the state
+ * and notes folders no run names, which stay outside the store, and the plan, backlog and audit issue files of no
+ * project or of two projects, which load after the switch, each kind with one line on what follows.
+ */
+export function gapLines(rootPath, listed) {
+  const stays = [
+    { reason: LEFT_OUT.noRunFolder, label: 'state folders with no run and no project', n: 0 },
+    { reason: LEFT_OUT.noRunNotes, label: 'notes folders with no run and no project', n: 0 },
+  ];
+  const closes = [
+    { folder: PLANS_FOLDER, label: 'plan files under plans/', n: 0, note: 'A plan file under plans/ loads at the first plan-edit.mjs args or refine that names it with --repo, and one that holds no fix block also loads with plan-edit.mjs load <file> --repo <repo>.' },
+    { folder: BACKLOG_FOLDER, label: 'backlog files', n: 0, note: 'A backlog file loads at the first fold after projects.json holds a key whose backlog folder name is its folder.' },
+    { folder: RUNS_FOLDER, label: 'audit issue files', n: 0, note: 'An audit issue file loads at the first fold after the store holds a run whose key is its run folder name.' },
+  ];
+  const lines = [];
+
+  for (const { path: file, reason } of listed.filter((line) => line.section === SECTIONS.leftOut)) {
+    const stay = stays.find((kind) => reason.startsWith(kind.reason));
+    const closesLater = reason === LEFT_OUT.noProject || reason.startsWith(LEFT_OUT.manyProjects);
+    // path.resolve keeps the trailing separator of a drive root, so a slice of the root text's length cannot find the folder.
+    const topFolder = folded(path.relative(rootPath, file).split(path.sep)[0]);
+    const close = closesLater ? closes.find((kind) => folded(kind.folder) === topFolder) : undefined;
+    if (stay) stay.n += 1;
+    if (close) close.n += 1;
+  }
+  for (const kind of stays.filter((held) => held.n > 0)) lines.push(`gap that stays: ${kind.label}: ${kind.n}`);
+  if (lines.length > 0) lines.push('A state folder or notes folder that the store lacks at the switch to store mode stays outside the store for good, with its documents and ledger rows.');
+  for (const kind of closes.filter((held) => held.n > 0)) lines.push(`gap that closes later: ${kind.label}: ${kind.n}`, kind.note);
+  return lines;
+}
+
+/** The error of a preview that failed at `step` after it made its store, which keeps the code of a StoreError cause. */
+function previewFailure(err, step, left) {
+  const inPhase = typeof err.phase === 'string';
+  // An import phase failure tells the user to run init and import again, so its cause stands in its place.
+  const cause = asBusyError(inPhase ? err.cause : err);
+  const where = inPhase ? `the ${err.phase} phase of the import` : `the ${step}`;
+  const leftText = left.length > 0 ? `, apart from ${left.join(' and ')}, which the root still holds` : '';
+  const message = `The preview failed in ${where}, so it removed the store it made, the report file and the preview store${leftText}. Cause: ${cause.message}`;
+
+  return cause instanceof StoreError ? new StoreError(cause.code, message, { cause: err }) : new Error(message, { cause: err });
+}
+
+/**
+ * The verb `preview`: on a root in file mode with no store, it removes an earlier preview store, makes the store, fills
+ * it through `importRoot` with the map <root>/import-map.json, checks it, writes the report file and a VACUUM INTO copy
+ * as the preview store, and removes the store, so the root keeps its mode. Returns { summary, problems }, where
+ * `problems` are the lines of check. A failure after the store was made removes the store, its side files, the report
+ * file and the preview store by plain removal. `importRoot` is a test's seam in the place of importStore.
+ */
+export function previewStore(root, { configDir = null, schema = STORE_SCHEMA, now = Date.now(), importRoot = importStore } = {}) {
+  const rootPath = path.resolve(root);
+  const storePath = storePathOf(root);
+  const previewPath = path.join(rootPath, PREVIEW_FILE);
+  const reportPath = path.join(rootPath, REPORT_FILE);
+  let step = 'import';
+  let report = null;
+  let problems = [];
+  let rows = [];
+  let left = [];
+
+  refusePreviewRoot(root);
+  left = removeFiles([previewPath, ...sideFiles(previewPath)]);
+  if (left.length > 0) {
+    throw new Error(`preview made no store, since it cannot remove the earlier preview file ${left.join(' and ')}. Close each program that holds it open, then run preview again.`);
+  }
+  initStore(root, { schema });
+  try {
+    report = importRoot(root, { configDir, schema, now });
+    step = 'check';
+    problems = checkStore(root, { schema });
+    step = `write of ${reportPath}`;
+    writeFileSync(reportPath, importReport(report).map((line) => `${line}\n`).join(''));
+    step = `copy into ${previewPath}`;
+    rows = copyStore(storePath, previewPath);
+    step = `removal of ${storePath}`;
+    left = removeFiles([storePath, ...sideFiles(storePath)]);
+    if (left.length > 0) throw new Error(`the store or a side file of it could not be removed after the copy: ${left.join(' and ')}`);
+  } catch (err) {
+    left = removeFiles([storePath, ...sideFiles(storePath), reportPath, previewPath, ...sideFiles(previewPath)]);
+    throw previewFailure(err, step, left);
+  }
+  return {
+    summary: [
+      ...rows,
+      ...Object.entries(report.leftOut).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.leftOut}: ${reason}: ${n}`),
+      ...Object.entries(report.unfit).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.unfit}: ${reason}: ${n}`),
+      ...gapLines(rootPath, report.listed),
+    ],
+    problems,
+  };
+}
+
 // ---- CLI
 
 class UsageError extends Error {}
@@ -1506,7 +1697,7 @@ export function parseArgs(argv) {
       const id = rest[++i] ?? '';
       if (!/^[1-9]\d*$/.test(id)) throw new UsageError(`--dead needs a launch id, a whole number above 0, and got ${JSON.stringify(id)}`);
       dead.push(Number(id));
-    } else if (arg === '--config-dir' && RUNTIME_VERBS.includes(verb)) {
+    } else if (arg === '--config-dir' && CONFIG_DIR_VERBS.includes(verb)) {
       configDir = rest[++i] ?? null;
       if (!configDir || configDir.startsWith('--')) throw new UsageError('--config-dir needs a folder');
     } else if (arg === '--map' && RUNTIME_VERBS.includes(verb)) {
@@ -1547,6 +1738,10 @@ function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clea
   if (verb === 'fold' && clear !== null) return { lines: clearHolds(root, clear.wfId, clear.planPath, { schema }), exit: EXIT.ok };
   if (verb === 'fold') return { lines: foldRoot(root, { configDir, mapFile, schema, entries: { named: [], hint: null } }), exit: EXIT.ok };
   if (verb === 'import') return { lines: importReport(importStore(root, { configDir, mapFile, schema })), exit: EXIT.ok };
+  if (verb === 'preview') {
+    const { summary, problems } = previewStore(root, { configDir, schema });
+    return { lines: [...summary, ...problems], exit: problems.length > 0 ? EXIT.problems : EXIT.ok };
+  }
   if (verb === 'adopt') return { lines: adoptStore(root, { configDir, mapFile, schema }), exit: EXIT.ok };
   if (verb === 'check') {
     const problems = checkStore(root, { schema });
