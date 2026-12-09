@@ -117,6 +117,23 @@ const callsOf = (s) => rows(s.root, `SELECT d.title, c.role, o.n FROM document d
   .map((row) => `${row.title.slice(`${LAUNCH_REL}/`.length)}=${row.role === null ? '-' : `${row.role}@${row.n ?? '-'}`}`).join(',');
 const countOf = (s, table) => rows(s.root, `SELECT count(*) AS n FROM ${table}`)[0].n;
 
+const NO_ENTRY = 'link id that names no entry';
+const MANY_ENTRIES = 'link id that two or more entries hold';
+// Built from its code point, since the character itself is invisible in an editor.
+const BOM = String.fromCharCode(0xfeff);
+/** A backlog file text with one entry per id, each with the what text `what`. */
+const backlogText = (ids, what = 'w') => `## Plan: fx - Fix\nmode: fix\ngate: green\n\n${ids.map((id) => `### [${id}] Title of ${id}\n- decision: ACTIONABLE\n\n**What:** ${what}\n\n`).join('')}`;
+/** Runs the entry load over the root of `s`, each file of project 1, the project of run run-r. */
+function loadEntries(s) {
+  const db = admin.openCheckedStore(s.root, storeDb.STORE_SCHEMA);
+  try { return importer.loadEntryFiles(db, { root: s.root, now: clock += 1_000, projectsOf: () => [1] }).lines; } finally { db.close(); }
+}
+/** Each pull row as `<unit key>|<entry key>|r<revision n>`, in unit key and entry key order. */
+const pullsOf = (s) => rows(s.root, `SELECT u.key AS unit, e.key, r.n FROM unit_entry ue JOIN unit u ON u.unit_id = ue.unit_id JOIN entry e ON e.entry_id = ue.entry_id
+  JOIN entry_revision r ON r.entry_revision_id = ue.entry_revision_id WHERE ue.via = 'pulled' ORDER BY u.key, e.key`).map((row) => `${row.unit}|${row.key}|r${row.n}`).join(',');
+/** The pull line of the pulled list `PULLED-<slug>.md` of `s`. */
+const pullLine = (s, slug, n, id, cause) => `${s.folder}/PULLED-${slug}.md: line ${n}: pulled ${id}: ${cause}`;
+
 /** Denies reading the file at `target` where the platform and user allow it, and returns whether it did. */
 function denyRead(target) {
   if (process.platform === 'win32') return spawnSync('icacls', [target.replace(/\//g, '\\'), '/deny', '*S-1-1-0:(RD)'], { encoding: 'utf8' }).status === 0;
@@ -316,8 +333,9 @@ section('the files: a file that cannot be read and one of no UTF-8 text give the
 section('the unit and the round: each develop and refine kind takes its unit, round and scope, a slug two unit keys give takes the first in key order, a round is added with is_closing 0, and a round past the safe range fits no form');
 {
   const s = launchRoot({ units: ['blk-b', 'blk_a', 'blk.a'] });
+  // An empty pulled list names no id, so it gives no pull line among the lines this section pins.
   for (const rel of ['gate/quality-review-blk-a-r1.md', 'acceptance-review-blk-a-r1.md', 'risk-blk-a-r2.md', 'commit-blk-a.txt', 'PULLED-blk-a.md', 'SWEEP.md',
-    'risk-blk-b-r99999999999999999999.md']) put(s, rel);
+    'risk-blk-b-r99999999999999999999.md']) put(s, rel, rel.startsWith('PULLED-') ? '' : undefined);
   eq(json(loadLaunch(s).lines), json([`${s.folder}/risk-blk-b-r99999999999999999999.md: ${NO_FORM('develop-cycle')}`]), 'a round past the safe range fits no form');
   eq(docsOf(s).sort().join(','), [
     'PULLED-blk-a.md|pulled-list|unit|blk.a|-|seq 0|current|-', 'SWEEP.md|sweep-report|launch|-|-|seq 0|current|-',
@@ -468,6 +486,111 @@ section('the orders of arrival: a file before its record, a record before its fi
   eq(roundsOf(s), 'blk-a r1 0,blk-a r2 1', '...and the rounds as they are');
   eq(checkText(s.root), '', '...and the store passes check');
   settled(s, 'the replay');
+}
+
+section('the pulls: an id takes a row per entry it names, a held row keeps its revision, a retired, gone or moved entry keeps its row, an id removed from the text drops its row, and each unfit id gives one line at its first line on a new text');
+{
+  const s = launchRoot();
+  writeAt(s.root, 'backlog/app/bl-one.md', backlogText(['bl-one-1', 'bl-one-2', 'bl-one-3']));
+  writeAt(s.root, 'backlog/app/bl-two.md', backlogText(['bl-two-1']));
+  writeAt(s.root, 'backlog/old/bl-two.md', backlogText(['bl-two-1']));
+  loadEntries(s);
+  put(s, 'PULLED-blk-a.md', `${BOM}bl-one-1\nbl-two-1\n\nbl-none-1\nbl-one\n  \nbl-one-1\nbl-none-1\nbl-one-2\nbl-one-3\n`);
+  eq(json(loadLaunch(s).lines), json([
+    pullLine(s, 'blk-a', 2, 'bl-two-1', MANY_ENTRIES), pullLine(s, 'blk-a', 4, 'bl-none-1', NO_ENTRY), pullLine(s, 'blk-a', 5, 'bl-one', NO_ENTRY),
+  ]), 'an id two entries hold, an id that names no entry and an id with no -<n> ending each give one line at the first line that names it, and a blank line, the byte order mark and an id named twice give none');
+  eq(pullsOf(s), 'blk-a|bl-one-1|r1,blk-a|bl-one-2|r1,blk-a|bl-one-3|r1,blk-a|bl-two-1|r1,blk-a|bl-two-1-dup-2|r1',
+    '...and each entry an id names takes one row at its newest revision, two for the id two entries hold');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settled(s, 'the pulls');
+
+  writeAt(s.root, 'backlog/app/bl-one.md', backlogText(['bl-one-1', 'bl-one-2'], 'a newer what'));
+  loadEntries(s);
+  raw(s.root, (db) => db.prepare("UPDATE entry SET retired_at_launch_id = ? WHERE key = 'bl-two-1'").run(s.launchId));
+  eq(rows(s.root, `SELECT e.key, max(r.n) AS n, e.gone_at IS NOT NULL AS gone FROM entry e JOIN entry_revision r ON r.entry_id = e.entry_id
+    WHERE e.key LIKE 'bl-one-%' GROUP BY e.entry_id ORDER BY e.key`).map((row) => `${row.key} r${row.n}${row.gone ? ' gone' : ''}`).join(','),
+  'bl-one-1 r2,bl-one-2 r2,bl-one-3 r1 gone', 'the entry load gives two entries a newer revision and marks the third gone');
+  settled(s, 'a newer revision, a retired and a gone entry');
+  eq(pullsOf(s), 'blk-a|bl-one-1|r1,blk-a|bl-one-2|r1,blk-a|bl-one-3|r1,blk-a|bl-two-1|r1,blk-a|bl-two-1-dup-2|r1',
+    '...so each held row keeps the revision of its pull, and the rows of the retired and the gone entry stay');
+
+  raw(s.root, (db) => db.prepare("UPDATE plan SET name = 'backlog/app/moved' WHERE name = 'backlog/app/bl-one'").run());
+  put(s, 'PULLED-blk-a.md', 'bl-one-1\nbl-none-1\nbl-two-1\n');
+  eq(json(loadLaunch(s).lines), json([pullLine(s, 'blk-a', 1, 'bl-one-1', NO_ENTRY), pullLine(s, 'blk-a', 2, 'bl-none-1', NO_ENTRY), pullLine(s, 'blk-a', 3, 'bl-two-1', MANY_ENTRIES)]),
+    'a changed text gives the line of each unfit id, an id whose entry no longer fits the rule included');
+  eq(pullsOf(s), 'blk-a|bl-one-1|r1,blk-a|bl-two-1|r1,blk-a|bl-two-1-dup-2|r1',
+    '...and the ids removed from the text drop their rows, the gone entry\'s included, while the row of an entry that no longer fits the rule stays');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settled(s, 'the removed ids');
+}
+
+section('the orders of arrival of a pull: the entry first, the pulled list first, whose row a later load adds with no line, and a replay of the same text');
+{
+  const entryFirst = launchRoot();
+  writeAt(entryFirst.root, 'backlog/app/bl-one.md', backlogText(['bl-one-1']));
+  loadEntries(entryFirst);
+  put(entryFirst, 'PULLED-blk-a.md', 'bl-one-1\n');
+  eq(json(loadLaunch(entryFirst).lines), '[]', 'entry first: the load gives no line');
+  eq(pullsOf(entryFirst), 'blk-a|bl-one-1|r1', 'entry first: ...and writes the row');
+  eq(checkText(entryFirst.root), '', 'entry first: ...and the store passes check');
+  settled(entryFirst, 'entry first');
+
+  const listFirst = launchRoot();
+  put(listFirst, 'PULLED-blk-a.md', 'bl-one-1\n');
+  eq(json(loadLaunch(listFirst).lines), json([pullLine(listFirst, 'blk-a', 1, 'bl-one-1', NO_ENTRY)]), 'list first: the id gives its line');
+  eq(pullsOf(listFirst), '', 'list first: ...and no row');
+  writeAt(listFirst.root, 'backlog/app/bl-one.md', backlogText(['bl-one-1']));
+  loadEntries(listFirst);
+  eq(json(loadLaunch(listFirst).lines), '[]', 'list first: the load after the entry arrives gives no line');
+  eq(pullsOf(listFirst), 'blk-a|bl-one-1|r1', 'list first: ...and adds the row');
+  eq(checkText(listFirst.root), '', 'list first: ...and the store passes check');
+  settled(listFirst, 'list first');
+
+  put(listFirst, 'PULLED-blk-a.md', 'bl-one-1\n');
+  settled(listFirst, 'a replay of the same text');
+}
+
+section('the units of the pulls: a unit with pull rows and no pulled list keeps them, and two units of one launch each follow their own list');
+{
+  const s = launchRoot({ units: ['blk-a', 'blk-b', 'blk-c'] });
+  writeAt(s.root, 'backlog/app/bl-one.md', backlogText(['bl-one-1', 'bl-one-2']));
+  loadEntries(s);
+  raw(s.root, (db) => db.prepare(`INSERT INTO unit_entry(unit_id, entry_id, via, entry_revision_id) SELECT u.unit_id, e.entry_id, 'pulled', r.entry_revision_id
+    FROM unit u, entry e JOIN entry_revision r ON r.entry_id = e.entry_id WHERE u.key = 'blk-c' AND e.key = 'bl-one-1'`).run());
+  put(s, 'PULLED-blk-a.md', 'bl-one-1\n');
+  put(s, 'PULLED-blk-b.md', 'bl-one-2\n');
+  eq(json(loadLaunch(s).lines), '[]', 'two pulled lists of fitting ids give no line');
+  eq(pullsOf(s), 'blk-a|bl-one-1|r1,blk-b|bl-one-2|r1,blk-c|bl-one-1|r1', '...and each unit takes the rows of its own list, and blk-c, with no pulled list, keeps its row');
+  put(s, 'PULLED-blk-a.md', 'bl-one-2\n');
+  eq(json(loadLaunch(s).lines), '[]', 'a changed list of fitting ids gives no line');
+  eq(pullsOf(s), 'blk-a|bl-one-2|r1,blk-b|bl-one-2|r1,blk-c|bl-one-1|r1', '...and moves the rows of its unit alone');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settled(s, 'the units');
+}
+
+section('the pull lines: a removed pulled list keeps its rows and gives no line, and a unit follows its newest pulled-list document');
+{
+  const s = launchRoot();
+  writeAt(s.root, 'backlog/app/bl-one.md', backlogText(['bl-one-1', 'bl-one-2']));
+  loadEntries(s);
+  put(s, 'PULLED-blk-a.md', 'bl-one-1\nbl-none-1\n');
+  eq(json(loadLaunch(s).lines), json([pullLine(s, 'blk-a', 2, 'bl-none-1', NO_ENTRY)]), 'a pulled list of a new text gives its line');
+  rmSync(`${s.folder}/PULLED-blk-a.md`);
+  writeAt(s.root, 'backlog/app/bl-none.md', backlogText(['bl-none-1']));
+  loadEntries(s);
+  eq(json(loadLaunch(s).lines), '[]', 'a removed pulled list gives no line');
+  eq(pullsOf(s), 'blk-a|bl-none-1|r1,blk-a|bl-one-1|r1', '...and its document keeps its rows and adds the row of an entry the store now holds');
+  eq(checkText(s.root), '', '...and the store passes check');
+  settled(s, 'the removed pulled list');
+
+  const copy = `${s.root}/runs/${RUN}/launch-1-copy`;
+  writeAt(copy, 'PULLED-blk-a.md', 'bl-one-2\nbl-none-2\n');
+  eq(json(loadLaunch(s, { folder: copy }).lines), json([`${copy}/PULLED-blk-a.md: line 2: pulled bl-none-2: ${NO_ENTRY}`]),
+    'a second pulled-list document of the unit, read from another folder of the launch, gives its line');
+  eq(pullsOf(s), 'blk-a|bl-one-2|r1', '...and the unit follows that newest document');
+  eq(json(loadLaunch(s).lines), '[]', 'a load of the first folder gives no line');
+  eq(pullsOf(s), 'blk-a|bl-one-2|r1', '...and keeps the rows of the newest document');
+  eq(checkText(s.root), '', '...and the store passes check');
 }
 
 section('the import writes its documents and report counts through the shared writer as before');

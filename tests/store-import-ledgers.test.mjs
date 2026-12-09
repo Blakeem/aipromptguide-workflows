@@ -17,6 +17,7 @@ const CLI = join(REPO_ROOT, 'tools/store-admin.mjs');
 const load = (rel) => import(pathToFileURL(join(REPO_ROOT, rel)).href).catch((err) => ({ loadError: err }));
 const admin = await load('tools/store-admin.mjs');
 const settings = await load('tools/project-settings.mjs');
+const slug = await load('workflows/shared/slug.mjs');
 
 const T = 1_790_000_000_000;
 const REPO = 'E:/repos/app';
@@ -511,6 +512,45 @@ section('a failure in the ledger phase names it and the committed phases, and ro
       (SELECT count(*) FROM decision) + (SELECT count(*) FROM amendment) + (SELECT count(*) FROM question) AS ledgerRows`)),
   json({ closed: 'unresolved', held: 'unresolved', writers: 0, pulled: 0, ledgerRows: 0 }), '...and the link step\'s updates and every ledger row roll back');
   ok(one(s.storePath, "SELECT count(*) AS n FROM import_source WHERE path LIKE '%/DECISIONS.md'").n > 0, '...while the run folder phase\'s rows stay');
+}
+
+section('a pulled list that names an unfit id on two lines lists it once, at its first line, with one count');
+{
+  const s = setup();
+  writeFile(s.root, 'import-map.json', json({ runs: { 'run-m': REPO } }));
+  writeFile(s.root, `backlog/${settings.projectName(REPO, FOLDS)}/bl-m.md`, fixBlock('bm', 'loose findings', entry('bl-m-1')));
+  writeFile(s.root, 'runs/run-m/launch-1/PULLED-blk-m.md', 'no-such-1\nbl-m-1\nno-such-1\nbl-m-1\n');
+  const run = importCli(s);
+  const pulledPath = `${s.root}/runs/run-m/launch-1/PULLED-blk-m.md`;
+  eq(run.code, 0, `import exits 0 (${run.stderr.trim()})`);
+  eq(json(run.lines.filter((line) => line.includes('PULLED-blk-m.md'))), json([`unfit: ${pulledPath}: line 1: pulled no-such-1: link id that names no entry`]),
+    'the unfit id is listed once, at the first line that names it');
+  ok(run.lines.includes('unfit: link id that names no entry: 1') && run.lines.includes('written: unit_entry: 1'), '...with one count, and the fitting id named twice gives one row');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
+section('a unit with two pulled lists, by the hashed and the cut slug of one key, follows its newest one');
+{
+  const s = setup();
+  const key = `blk-${'w'.repeat(70)}`;
+  writeFile(s.root, 'plans/run-w/plan.md', block(key));
+  writeRun(s.config, 'wf_w', s.root, { runId: 'run-w', launchDir: `${s.root}/runs/run-w/launch-1`, plans: [{ id: key, planPath: 'plans/run-w/plan.md' }] },
+    'develop-cycle', [`develop ${key} r1`]);
+  writeFile(s.root, `backlog/${settings.projectName(REPO, FOLDS)}/bl-w.md`, fixBlock('bw', 'loose findings', entry('bl-w-1') + entry('bl-w-2')));
+  writeFile(s.root, `runs/run-w/launch-1/PULLED-${slug.hashedSlug(key)}.md`, 'bl-w-1\nno-hashed-1\n');
+  writeFile(s.root, `runs/run-w/launch-1/PULLED-${slug.cutSlug(key, 60)}.md`, 'bl-w-2\nno-cut-1\n');
+  const run = importCli(s);
+  eq(run.code, 0, `import exits 0 (${run.stderr.trim()})`);
+  eq(json(one(s.storePath, "SELECT count(DISTINCT unit_id) AS units, count(*) AS lists FROM document WHERE kind = 'pulled-list' AND is_current = 1")),
+    json({ units: 1, lists: 2 }), 'both pulled lists are current documents of one unit');
+  const newest = one(s.storePath, `SELECT s.path, b.text FROM document d JOIN import_source s ON s.import_source_id = d.import_source_id
+    JOIN document_body b ON b.body_id = d.body_id WHERE d.kind = 'pulled-list' AND d.is_current = 1 ORDER BY d.document_id DESC LIMIT 1`);
+  const [pulledId, unfitId] = (newest.text ?? '').split('\n');
+  eq(json(rows(s.storePath, "SELECT coalesce(e.original_key, e.key) AS id FROM unit_entry ue JOIN entry e ON e.entry_id = ue.entry_id WHERE ue.via = 'pulled'")),
+    json([{ id: pulledId }]), '...whose pull rows follow the newest of them');
+  eq(json(run.lines.filter((line) => line.includes('/PULLED-'))), json([`unfit: ${newest.path}: line 2: pulled ${unfitId}: link id that names no entry`]),
+    '...and only its unfit id is listed');
+  eq(checkText(s.root), '', '...and the store passes check');
 }
 
 section('an empty ledger and a ledger of blank lines give no row and no unfit line');

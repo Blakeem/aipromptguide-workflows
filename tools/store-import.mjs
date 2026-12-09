@@ -1812,6 +1812,12 @@ const LINK_COLUMNS = [['plan', 'writer_case'], ['entry', 'writer_case'], ['entry
 const PULLED_VIA = 'pulled';
 // The backlog file name of a pulled id, the id without its last -<n>, as api_v1_unit_result and the develop engine cut it.
 const PULLED_BACKLOG_RE = /^(.*)-\d+$/;
+// The newest current document of the kind ?1 of each unit, its pulled list, with its id, what alignPulls reads and its
+// source path. A unit follows one list, since PULLED files of a hashed and a cut slug of one key name the same unit.
+const PULLED_LISTS = `SELECT d.document_id, d.unit_id, b.text, s.path, r.project_id FROM document d JOIN document_body b ON b.body_id = d.body_id
+  JOIN import_source s ON s.import_source_id = d.import_source_id JOIN unit u ON u.unit_id = d.unit_id
+  JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id WHERE d.kind = ?1 AND d.is_current = 1
+  AND d.document_id = (SELECT max(other.document_id) FROM document other WHERE other.unit_id = d.unit_id AND other.kind = ?1 AND other.is_current = 1)`;
 // The entries in force of a project whose heading id, original_key else key, is an id. The entry load links a listed
 // id by it, and the ledger phase and the ledger load link a decision row's backlog entry by it.
 const ENTRY_IN_FORCE = `SELECT entry_id FROM entry WHERE project_id = ? AND coalesce(original_key, key) = ? AND retired_at_launch_id IS NULL
@@ -2211,38 +2217,49 @@ function linkClosedAndHeld(ctx) {
 }
 
 /**
- * Writes one unit_entry row of via pulled per id of each pulled list the run folder phase wrote as a document of its
- * unit and per entry the id names at its newest revision, by the rule of api_v1_unit_result: each entry of a backlog
- * plan of the run's project whose name ends in `/<the id without its last -<n>>`, whose original_key, else key, is the
- * id, a retired or gone entry included. It lists each id that names no entry, which gives no row, and each id that two
- * or more entries hold.
+ * Brings the unit_entry rows of via pulled of the unit of one pulled-list document `pulled` { unit_id, text, project_id }
+ * in line with the ids of its text, each distinct trimmed line that is not blank. Each entry an id names by the rule of
+ * api_v1_unit_result, an entry of a backlog plan of the run's project whose name ends in `/<the id without its last
+ * -<n>>` and whose original_key, else key, is the id, a retired or gone entry included, gets a row at its newest
+ * revision when the unit holds none, and a held row keeps the revision of the pull. A row stays while its entry's
+ * heading id is an id of the text, and every other pull row of the unit is deleted. Returns { id, n, cause } at the
+ * first line n of each id that names no entry and of each id that two or more entries hold.
  */
-function writePulled(ctx) {
-  const { db } = ctx;
-  const lists = db.prepare(`SELECT d.unit_id, b.text, s.path, r.project_id FROM document d JOIN document_body b ON b.body_id = d.body_id
-    JOIN import_source s ON s.import_source_id = d.import_source_id JOIN unit u ON u.unit_id = d.unit_id
-    JOIN launch l ON l.launch_id = u.launch_id JOIN run r ON r.run_id = l.run_id WHERE d.kind = ? ORDER BY d.document_id`).all(PULLED_KIND);
+function alignPulls(db, pulled) {
   const entriesOfId = db.prepare(`SELECT e.entry_id FROM entry e JOIN plan p ON p.plan_id = e.plan_id WHERE p.project_id = ?1 AND p.kind = ?2
     AND substr(p.name, -length(?3) - 1) = '/' || ?3 AND coalesce(e.original_key, e.key) = ?4 ORDER BY e.entry_id`);
   const newest = db.prepare('SELECT entry_revision_id FROM entry_revision WHERE entry_id = ? ORDER BY n DESC LIMIT 1');
   const insert = db.prepare('INSERT OR IGNORE INTO unit_entry(unit_id, entry_id, via, entry_revision_id) VALUES (?, ?, ?, ?)');
-  const list = (pulled, line, id, kind) => {
-    ctx.report.unfit[kind] += 1;
-    ctx.report.listed.push({ section: SECTIONS.unfit, path: pulled.path, reason: `line ${line.n}: pulled ${id}: ${kind}` });
-  };
+  const drop = db.prepare('DELETE FROM unit_entry WHERE unit_id = ? AND entry_id = ? AND via = ?');
+  const held = db.prepare(`SELECT ue.entry_id, coalesce(e.original_key, e.key) AS heading_id FROM unit_entry ue JOIN entry e ON e.entry_id = ue.entry_id
+    WHERE ue.unit_id = ? AND ue.via = ?`).all(pulled.unit_id, PULLED_VIA);
+  const firstLines = new Map();
+  const unfit = [];
 
-  for (const pulled of lists) {
-    for (const line of linesOf(pulled.text).filter((held) => !isBlank(held.text))) {
-      // trim also drops a byte order mark before the first id.
-      const id = line.text.trim();
-      const backlogName = PULLED_BACKLOG_RE.exec(id)?.[1];
-      const entries = backlogName === undefined ? [] : entriesOfId.all(pulled.project_id, PLAN_KINDS.backlog, backlogName, id);
-      if (entries.length === 0) {
-        list(pulled, line, id, UNFIT.noTarget);
-        continue;
-      }
-      if (entries.length > 1) list(pulled, line, id, UNFIT.manyTargets);
-      for (const entry of entries) insert.run(pulled.unit_id, entry.entry_id, PULLED_VIA, newest.get(entry.entry_id).entry_revision_id);
+  for (const line of linesOf(pulled.text)) {
+    // trim also drops a byte order mark before the first id.
+    const id = line.text.trim();
+    if (!isBlank(id) && !firstLines.has(id)) firstLines.set(id, line.n);
+  }
+  for (const row of held) if (!firstLines.has(row.heading_id)) drop.run(pulled.unit_id, row.entry_id, PULLED_VIA);
+  for (const [id, n] of firstLines) {
+    const backlogName = PULLED_BACKLOG_RE.exec(id)?.[1];
+    const entries = backlogName === undefined ? [] : entriesOfId.all(pulled.project_id, PLAN_KINDS.backlog, backlogName, id);
+    if (entries.length !== 1) unfit.push({ id, n, cause: entries.length === 0 ? UNFIT.noTarget : UNFIT.manyTargets });
+    for (const entry of entries) insert.run(pulled.unit_id, entry.entry_id, PULLED_VIA, newest.get(entry.entry_id).entry_revision_id);
+  }
+  return unfit;
+}
+
+/** The reason of one id alignPulls returns, as the import lists it and the round load gives it after the file's path. */
+const pullReason = ({ id, n, cause }) => `line ${n}: pulled ${id}: ${cause}`;
+
+/** Runs alignPulls on the newest pulled-list document of each unit, and lists each id it returns once. */
+function writePulled(ctx) {
+  for (const pulled of ctx.db.prepare(`${PULLED_LISTS} ORDER BY d.document_id`).all(PULLED_KIND)) {
+    for (const pull of alignPulls(ctx.db, pulled)) {
+      ctx.report.unfit[pull.cause] += 1;
+      ctx.report.listed.push({ section: SECTIONS.unfit, path: pulled.path, reason: pullReason(pull) });
     }
   }
 }
@@ -2853,7 +2870,8 @@ function roundUnitId(ctx, launchId, form) {
 /**
  * Loads one file of a launch folder, `file` { rel, path, title }: a file that cannot be read or is no UTF-8 text gives
  * its file line, and every other file is loaded as settleFile runs it, with its source row, then its line of no form or
- * no unit, or its document through writeRunDocument.
+ * no unit, or its document through writeRunDocument. A pulled list of a new text keeps its document id and path in
+ * `ctx.newPulled`.
  */
 function loadRoundFile(ctx, launch, forms, folder, file) {
   let source = null;
@@ -2868,8 +2886,9 @@ function loadRoundFile(ctx, launch, forms, folder, file) {
     return;
   }
   const lastLoad = ctx.load.lastLoad.get(source.path);
+  const sameText = lastLoad?.sha256 === source.sha256;
 
-  settleFile(ctx, lastLoad?.sha256 === source.sha256, () => {
+  settleFile(ctx, sameText, () => {
     const sourceId = loadSourceId(ctx, lastLoad, source);
     const form = fittingForm(file.rel, forms);
     const unitId = form === null ? null : roundUnitId(ctx, launch.launch_id, form);
@@ -2883,8 +2902,22 @@ function loadRoundFile(ctx, launch, forms, folder, file) {
       return;
     }
     const roundId = unitId !== null && form.round !== null ? roundIdOf(ctx, unitId, form.round) : null;
-    writeRunDocument(ctx, { projectId: launch.project_id, launchId: launch.launch_id, unitId, roundId }, form.kind, '', source, file.title, sourceId);
+    const documentId = writeRunDocument(ctx, { projectId: launch.project_id, launchId: launch.launch_id, unitId, roundId }, form.kind, '', source, file.title, sourceId);
+    if (form.kind === PULLED_KIND && !sameText) ctx.newPulled.set(documentId, source.path);
   });
+}
+
+/**
+ * Runs alignPulls for each unit of the launch, in key order, on its newest current pulled-list document, so a unit with
+ * none keeps its pull rows, and gives a pull line per id it returns only for a document of a pulled list of a new text.
+ */
+function loadRoundPulls(ctx, launchId) {
+  const lists = ctx.db.prepare(`${PULLED_LISTS} AND l.launch_id = ?2 ORDER BY u.key`).all(PULLED_KIND, launchId);
+  for (const pulled of lists) {
+    const pulls = alignPulls(ctx.db, pulled);
+    const filePath = ctx.newPulled.get(pulled.document_id);
+    if (filePath !== undefined) ctx.lines.push(...pulls.map((pull) => `${filePath}: ${pullReason(pull)}`));
+  }
 }
 
 /** The writes of one round load, inside withWrite, which returns its file lines. */
@@ -2898,7 +2931,7 @@ function writeRoundLoad(db, { launchId, folder, base, runsFolder, now }) {
   }
   const rels = roundFolderFiles(folder);
   const ctx = {
-    db, now, report: null, lines: [], units: new Map(),
+    db, now, report: null, lines: [], units: new Map(), newPulled: new Map(),
     load: { ...sourceStatements(db, ROUND_LOADER_VERSION), changes: db.prepare('SELECT total_changes() AS n') },
   };
   const forms = ROUND_FORMS.filter((form) => ENGINE_KINDS[launch.engine].includes(form.kind));
@@ -2906,6 +2939,7 @@ function writeRoundLoad(db, { launchId, folder, base, runsFolder, now }) {
 
   if (rels === null) return [];
   for (const rel of rels) loadRoundFile(ctx, launch, forms, folder, { rel, path: `${base}/${rel}`, title: `${titleStem}/${rel}` });
+  loadRoundPulls(ctx, launch.launch_id);
   return ctx.lines;
 }
 
@@ -2921,7 +2955,9 @@ function writeRoundLoad(db, { launchId, folder, base, runsFolder, now }) {
  * new or its writes changed a row:
  * a file that fits no form of the launch's engine and a round file whose unit the launch lacks give one line and no
  * document. A round file takes the round of its number, added with is_closing 0 at `now` when the store lacks it, and
- * adds no unit. A busy store throws its StoreError, and any other error rolls the folder back and gives one folder line.
+ * adds no unit. Then alignPulls brings the pull rows of each unit with a pulled-list document in line with its ids, and
+ * a pulled list whose text this load read as new gives a line per id that names no entry or that two or more hold. A
+ * busy store throws its StoreError, and any other error rolls the folder back and gives one folder line.
  */
 export function loadRoundFiles(db, { root, launchId, folder, now = Date.now(), schema = STORE_SCHEMA }) {
   try {
