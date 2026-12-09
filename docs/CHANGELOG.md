@@ -2,6 +2,24 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-09
+
+- **A state root in store mode loads the round files of its launches and its notes folders, on the `dev`
+  branch.** The reviews, the risk files, the pulled lists, the commit messages and the survey answers stay
+  the files that agents write. Each of the commands `store-admin.mjs fold`, `plan-edit.mjs args` and
+  `plan-edit.mjs refine` loads them as documents of their unit and round. A file whose text changed keeps
+  its earlier text as an older document. The load prints one line that starts with `round ` for each
+  problem and stops no command.
+- **A document names the agent call that wrote it, on the `dev` branch.** The view `api_v1_document` gains
+  the columns `call_id` and `call_role` for the round files of a develop or refine launch.
+- **The pulled entries of a launch follow its pulled list, on the `dev` branch.** The import and the load
+  use one rule. A unit that holds two pulled lists follows the newest one.
+- **The view `api_v1_round_report` holds the outcome of each round, on the `dev` branch.** One row per round
+  of a develop or refine launch gives the values its agents returned, such as the build result, the issue
+  count of the blind review and whether acceptance passed.
+- **A store made before this change is made again, on the `dev` branch.** The schema gained the view and
+  lost thirteen columns of the table `round` that no code wrote.
+
 ### 2026-12-08
 
 - **A decision row of the store names its unit, round, block, agent call and backlog entry, on the `dev`
