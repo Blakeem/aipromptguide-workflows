@@ -398,6 +398,21 @@ section('the rows of a new develop run: run, launch, workflow run, documents, un
   eq(checkText(s.root), '', '...and the store passes check');
 }
 
+section('a held round that a closing call names takes is_closing 1, and a held round that no closing call names keeps 0');
+{
+  const s = setup();
+  const launchDir = `${s.root}/runs/run-a/launch-1`;
+  const roundsText = () => rows(s.storePath, 'SELECT u.key, r.n, r.is_closing FROM round r JOIN unit u USING (unit_id) ORDER BY u.key, r.n').map((r) => `${r.key}:${r.n}:${r.is_closing}`).join(',');
+  // With no closing label in the first record, round 2 of each unit is held with is_closing 0.
+  writeRun(s.config, 'wf_open', { record: record(s.root, { launchDir }), agents: [{ id: 'o1', index: 1, label: 'quality blk r2' }, { id: 'o2', index: 2, label: 'quality other r2' }] });
+  ingest(s);
+  eq(roundsText(), 'blk:2:0,other:2:0', 'the first record holds round 2 of each unit with is_closing 0');
+  writeRun(s.config, 'wf_closing', { record: record(s.root, { launchDir }), agents: [{ id: 'c1', index: 1, label: 'develop blk r1' }, { id: 'c2', index: 2, label: 'develop-closing blk' }] });
+  ingest(s);
+  eq(roundsText(), 'blk:1:0,blk:2:1,other:2:0', 'a record whose closing label names round 2 of blk gives that held round is_closing 1, and round 2 of the other unit keeps 0');
+  eq(checkText(s.root), '', '...and the store passes check');
+}
+
 section('heldPlanOf finds a plan by its path with case folded where case folds, so a develop record that spells the plan path in another case links its unit');
 {
   const OTHER_REPO = 'E:/repos/other';

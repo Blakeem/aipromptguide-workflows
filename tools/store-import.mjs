@@ -1,9 +1,9 @@
 // tools/store-import.mjs: the import of a state root that the file-based tools wrote into a store that holds no plan,
 // no run and no import_source row. store-admin.mjs runs it as its verb import, which an operator runs and no agent does.
-// It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs, and the entry load, which the
-// entry pass of store-fold.mjs runs.
+// It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs, the entry load, which the
+// entry pass of store-fold.mjs runs, and the round load, which no command runs yet.
 //
-//   import { importStore, importReport, loadLedgerFolder, loadEntryFiles } from './store-import.mjs'
+//   import { importStore, importReport, loadLedgerFolder, loadEntryFiles, loadRoundFiles } from './store-import.mjs'
 //
 // The import reads every file of the plan bus phase, the run folder phase and the ledger phase before its first write,
 // then writes in this order: the plan bus phase in one transaction, the ingest phase through ingestStore of
@@ -14,7 +14,9 @@
 // rows an earlier import or load wrote, through the parsers and inserts of the ledger phase. The entry load matches the
 // entries of each entry file of a store root to the rows of the file's plan, through the parsers and inserts of the plan
 // bus phase, one transaction per file, then marks gone the entries of each plan whose file left or holds no fix block,
-// one transaction per plan, after a first check that writes nothing when a plan row lies outside the root.
+// one transaction per plan, after a first check that writes nothing when a plan row lies outside the root. The round
+// load matches the round files of one launch folder to the documents an earlier load wrote, through the shared writer
+// writeRunDocument of the run folder phase, in one transaction.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -36,7 +38,7 @@ import { canonicalPath } from './store-mode.mjs';
 // store-plan.mjs imports this module back, so no top-level line here reads one of its bindings.
 import { STORE_SOURCE, addEvent, canonicalPathOf } from './store-plan.mjs';
 import {
-  DEVELOP_ENGINE, DEVELOP_ROLE, MAIN_UNIT, UNIT_KINDS, developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder,
+  DEVELOP_ENGINE, DEVELOP_ROLE, MAIN_UNIT, REFINE_ENGINE, UNIT_KINDS, developUnitBlocks, findRuntimeRuns, isAbsolutePath, isObject, isText, pathUnder,
   readRuntimeRecord, runIdOfKey, slashed,
 } from './store-runtime.mjs';
 
@@ -92,8 +94,8 @@ const PLAN_BUS_TABLES = [
   'revision_entry', 'entry_file', 'entry_origin', 'entry_link', 'entry_note',
 ];
 // A store that holds a row of one of these was filled before, and import fills only a new one. Beside import, only the
-// ledger load, into a store that holds a run, and the entry load write import_source, so it marks a store whose import
-// wrote no plan and no run.
+// ledger load and the round load, into a store that holds a run, and the entry load write import_source, so it marks a
+// store whose import wrote no plan and no run.
 const HELD_TABLES = ['plan', 'run', 'import_source'];
 // The file keys a plan_revision column holds. file_keys_json keeps every other one.
 const COLUMN_FILE_KEYS = ['goal', 'ordered', 'suite', 'sweep'];
@@ -1251,7 +1253,12 @@ function folderFiles(rootPath, name, isState, report) {
  */
 function roundFormOf(relPlace, source, keptFiles) {
   if (KEPT_FORM_RE.test(relPlace) && keptFiles.has(planPathKey(source.path))) return { kind: KEPT_KIND };
-  for (const form of ROUND_FORMS) {
+  return fittingForm(relPlace, ROUND_FORMS);
+}
+
+/** The form of the first of `forms`, taken from ROUND_FORMS, that fits the path `relPlace` below a launch place, or null. */
+function fittingForm(relPlace, forms) {
+  for (const form of forms) {
     const match = form.re.exec(relPlace);
     const groups = match?.groups ?? {};
     const round = groups.round === undefined ? null : Number(groups.round);
@@ -1427,16 +1434,16 @@ function mappedProjectId(ctx, name) {
   return writeProjects(ctx.db, [key], ctx.projects, ctx.now).get(folded(key));
 }
 
-/** Adds one to the report count `label`, which a ledger load and an entry load skip, since they keep no report. */
+/** Adds one to the report count `label`, which a ledger load, an entry load and a round load skip, since they keep no report. */
 const countWritten = (ctx, label) => {
   if (ctx.report !== null) ctx.report.written[label] += 1;
 };
 
 /**
- * The import_source row of a source, added when the store lacks its path and hash. A ledger load and an entry load pass
- * only a text that differs from the file's last load, with their importer_version in `ctx.load.version`, and write their
- * loadedAt time on a held row too, since UNIQUE(path, sha256) refuses a second row of a text that returned, and that row
- * must be the file's last load.
+ * The import_source row of a source, added when the store lacks its path and hash. A ledger load, an entry load and a
+ * round load pass only a text that differs from the file's last load, with their importer_version in `ctx.load.version`,
+ * and write their loadedAt time on a held row too, since UNIQUE(path, sha256) refuses a second row of a text that
+ * returned, and that row must be the file's last load.
  */
 function sourceIdOf(ctx, source) {
   const held = ctx.db.prepare('SELECT import_source_id FROM import_source WHERE path = ? AND sha256 = ?').get(source.path, source.sha256);
@@ -1469,25 +1476,44 @@ function documentCallId(ctx, place, kind) {
 }
 
 /**
- * Writes one current document of `place` { projectId, runId?, launchId?, unitId?, roundId? } from a source, with the
- * next free seq of its key and the agent call documentCallId gives, and returns its id. Its scope is the most specific
- * column it sets.
+ * Writes the current document of `place` { projectId, runId?, launchId?, unitId?, roundId? }, `part` and `title` from a
+ * source, and returns its id. It finds the current document of that place, part and title, whose kind is no part of the
+ * find. With none it adds one with the next free seq of its place, kind and part. One with the source's body and `kind`
+ * stays, and takes the agent call documentCallId gives when it holds none. Any other one turns is_current 0, and a row
+ * with `kind`, the source's body and its seq, or the next free seq of `kind` when its kind differs, replaces it. A row
+ * it adds takes that call and the import_source row `sourceId`. Its scope is the most specific column it sets.
  */
-function writeRunDocument(ctx, place, kind, part, source, title) {
+function writeRunDocument(ctx, place, kind, part, source, title, sourceId = sourceIdOf(ctx, source)) {
   const { projectId, runId = null, launchId = null, unitId = null, roundId = null } = place;
   const scope = roundId !== null ? SCOPES.round : unitId !== null ? SCOPES.unit : launchId !== null ? SCOPES.launch : runId !== null ? SCOPES.run : SCOPES.project;
   const extension = path.posix.extname(title).slice(1).toLowerCase();
-  // The expressions of the document_key index, so the query reads that index.
-  const seq = ctx.db.prepare(`SELECT coalesce(max(seq) + 1, 0) AS seq FROM document WHERE project_id = ? AND ifnull(run_id, 0) = ?
-    AND ifnull(launch_id, 0) = ? AND ifnull(unit_id, 0) = ? AND ifnull(round_id, 0) = ? AND part = ? AND kind = ? AND is_current = 1`)
-    .get(projectId, runId ?? 0, launchId ?? 0, unitId ?? 0, roundId ?? 0, part, kind).seq;
+  const keyValues = [projectId, runId ?? 0, launchId ?? 0, unitId ?? 0, roundId ?? 0, part];
+  const bodyId = storeBody(ctx.db, source.text).body_id;
+  const callId = documentCallId(ctx, place, kind);
+  // The expressions of the document_key index, so both queries read that index.
+  const held = ctx.db.prepare(`SELECT document_id, kind, seq, body_id, created_by_call_id FROM document WHERE project_id = ? AND ifnull(run_id, 0) = ?
+    AND ifnull(launch_id, 0) = ? AND ifnull(unit_id, 0) = ? AND ifnull(round_id, 0) = ? AND part = ? AND is_current = 1 AND title = ?
+    ORDER BY document_id LIMIT 1`).get(...keyValues, title);
+  let seq = held?.kind === kind ? held.seq : null;
+
+  if (held?.body_id === bodyId && held.kind === kind) {
+    if (held.created_by_call_id === null && callId !== null) ctx.db.prepare('UPDATE document SET created_by_call_id = ? WHERE document_id = ?').run(callId, held.document_id);
+    return held.document_id;
+  }
+  if (held) ctx.db.prepare('UPDATE document SET is_current = 0 WHERE document_id = ?').run(held.document_id);
+  // A held row of another kind gives no seq, since a current row of the new kind may hold its seq in document_key.
+  if (seq === null) {
+    seq = ctx.db.prepare(`SELECT coalesce(max(seq) + 1, 0) AS seq FROM document WHERE project_id = ? AND ifnull(run_id, 0) = ?
+      AND ifnull(launch_id, 0) = ? AND ifnull(unit_id, 0) = ? AND ifnull(round_id, 0) = ? AND part = ? AND kind = ? AND is_current = 1`)
+      .get(...keyValues, kind).seq;
+  }
   const documentId = ctx.db.prepare(`INSERT INTO document(project_id, run_id, launch_id, unit_id, round_id, part, kind, seq, title, format,
-      body_id, is_current, scope_case, created_at, created_by_call_id, import_source_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?) RETURNING document_id`)
+      body_id, replaces_document_id, is_current, scope_case, created_at, created_by_call_id, import_source_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?) RETURNING document_id`)
     .get(projectId, runId, launchId, unitId, roundId, part, kind, seq, title, FORMATS.includes(extension) ? extension : DEFAULT_FORMAT,
-      storeBody(ctx.db, source.text).body_id, scope, ctx.now, documentCallId(ctx, place, kind), sourceIdOf(ctx, source)).document_id;
-  ctx.report.written[docLabel(kind)] += 1;
-  if (seq > 0) ctx.report.written[RUN_FOLDER_WRITTEN.seq] += 1;
+      bodyId, held?.document_id ?? null, scope, ctx.now, callId, sourceId).document_id;
+  countWritten(ctx, docLabel(kind));
+  if (seq > 0) countWritten(ctx, RUN_FOLDER_WRITTEN.seq);
   return documentId;
 }
 
@@ -1555,7 +1581,7 @@ function slugUnitId(ctx, run, launchId, slug) {
 function roundIdOf(ctx, unitId, n) {
   const held = ctx.db.prepare('SELECT round_id FROM round WHERE unit_id = ? AND n = ?').get(unitId, n);
   if (held) return held.round_id;
-  ctx.report.written[RUN_FOLDER_WRITTEN.round] += 1;
+  countWritten(ctx, RUN_FOLDER_WRITTEN.round);
   return ctx.db.prepare('INSERT INTO round(unit_id, n, is_closing, created_at) VALUES (?, ?, 0, ?) RETURNING round_id').get(unitId, n, ctx.now).round_id;
 }
 
@@ -2349,8 +2375,9 @@ function writeLedgers(db, work, report, now) {
 
 // ---- ledger load
 
-// The importer_version of each import_source row the ledger load adds, so a reader tells it from a row of the import
-// and from a row of the entry load, whose version is ENTRY_LOADER_VERSION.
+// The importer_version of each import_source row the ledger load adds, so a reader tells it from a row of the import,
+// from a row of the entry load, whose version is ENTRY_LOADER_VERSION, and from a row of the round load, whose version is
+// ROUND_LOADER_VERSION.
 const LOADER_VERSION = 'ledger-load-1';
 const LOAD_ACTOR = 'tool';
 const GATE_FOLDER = 'gate';
@@ -2378,6 +2405,9 @@ const PLACE_UPDATES = Object.freeze({
 });
 // The backlog entry a decision row takes once the store holds it, set only while empty.
 const ENTRY_UPDATES = Object.freeze({ decision: 'UPDATE decision SET entry_id = ? WHERE decision_id = ? AND entry_id IS NULL' });
+
+const unreadableCause = (err) => `the file cannot be read, so the load left it out: ${err.message}`;
+const NOT_TEXT_CAUSE = 'the file is no UTF-8 text, so the load left it out';
 
 /** The folder as canonicalPath gives it, or as given when that form cannot be made. */
 function folderShown(folder) {
@@ -2419,11 +2449,11 @@ function readLedgerFolder(folder) {
     try {
       source = { ...readSource(`${folder}/${rel}`), path: filePath };
     } catch (err) {
-      lines.push(`${filePath}: the file cannot be read, so the load left it out: ${err.message}`);
+      lines.push(`${filePath}: ${unreadableCause(err)}`);
       continue;
     }
     if (isUtf8Text(source)) files.push({ rel, source });
-    else lines.push(`${filePath}: the file is no UTF-8 text, so the load left it out`);
+    else lines.push(`${filePath}: ${NOT_TEXT_CAUSE}`);
   }
   return { base, files, lines, present: new Set(entries.map((entry) => entry.rel)) };
 }
@@ -2766,10 +2796,150 @@ export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema =
   }
 }
 
+// ---- round load
+
+// The importer_version of each import_source row the round load adds, so a reader tells it from a row of the import,
+// of the ledger load and of the entry load.
+const ROUND_LOADER_VERSION = 'round-load-1';
+const PASS_ENGINES = [DEVELOP_ENGINE, REFINE_ENGINE];
+// The folders directly in a launch folder that hold no round file: scripts, which the import leaves out too, and the
+// kept copies of launch.mjs --keep.
+const ROUND_LEFT_OUT_FOLDERS = [SCRIPTS_FOLDER, KEPT_FOLDER];
+
+/**
+ * Whether a folder is at `folder`, which a missing path, a path through a file and a path that names a file are not.
+ * Any other stat error throws, so it reaches the load's folder line, where isFolder would read it as no folder.
+ */
+function isFolderThere(folder) {
+  try {
+    return statSync(folder).isDirectory();
+  } catch (err) {
+    if (ABSENT_CODES.has(err.code)) return false;
+    throw err;
+  }
+}
+
+/**
+ * The paths below the launch folder `folder` of its files in the order of their paths, apart from those of a scratch
+ * folder at any depth and of a left-out folder directly in it, or null when the folder is gone. It follows no link.
+ */
+function roundFolderFiles(folder) {
+  const rels = [];
+  const walk = (rel) => {
+    for (const dirent of readdirSync(rel === '' ? folder : `${folder}/${rel}`, { withFileTypes: true })) {
+      const child = rel === '' ? dirent.name : `${rel}/${dirent.name}`;
+      const leftOut = isScratchFolder(dirent.name) || (rel === '' && ROUND_LEFT_OUT_FOLDERS.includes(folded(dirent.name)));
+      if (dirent.isFile()) rels.push(child);
+      else if (dirent.isDirectory() && !leftOut) walk(child);
+    }
+  };
+
+  if (!isFolderThere(folder)) return null;
+  walk('');
+  return rels.sort(compareText);
+}
+
+/**
+ * The unit id of a form in the launch: the first unit in key order whose key gives the form's slug by hashedSlug, or the
+ * unit main, undefined when the launch lacks it, and null for a form of launch scope.
+ */
+function roundUnitId(ctx, launchId, form) {
+  const units = launchUnits(ctx, launchId);
+  if (form.unit === UNIT_FORMS.slug) return units.find((unit) => hashedSlug(unit.key) === form.slug)?.unit_id;
+  if (form.unit === UNIT_FORMS.main) return units.find((unit) => unit.key === MAIN_UNIT)?.unit_id;
+  return null;
+}
+
+/**
+ * Loads one file of a launch folder, `file` { rel, path, title }: a file that cannot be read or is no UTF-8 text gives
+ * its file line, and every other file is loaded as settleFile runs it, with its source row, then its line of no form or
+ * no unit, or its document through writeRunDocument.
+ */
+function loadRoundFile(ctx, launch, forms, folder, file) {
+  let source = null;
+  try {
+    source = { ...readSource(`${folder}/${file.rel}`), path: file.path };
+  } catch (err) {
+    ctx.lines.push(`${file.path}: ${unreadableCause(err)}`);
+    return;
+  }
+  if (!isUtf8Text(source)) {
+    ctx.lines.push(`${file.path}: ${NOT_TEXT_CAUSE}`);
+    return;
+  }
+  const lastLoad = ctx.load.lastLoad.get(source.path);
+
+  settleFile(ctx, lastLoad?.sha256 === source.sha256, () => {
+    const sourceId = loadSourceId(ctx, lastLoad, source);
+    const form = fittingForm(file.rel, forms);
+    const unitId = form === null ? null : roundUnitId(ctx, launch.launch_id, form);
+    const unitName = form?.unit === UNIT_FORMS.slug ? `whose key gives the slug ${form.slug}` : MAIN_UNIT;
+    if (form === null) {
+      ctx.lines.push(`${file.path}: the file fits no form of the engine ${launch.engine}, so the load wrote no document for it`);
+      return;
+    }
+    if (unitId === undefined) {
+      ctx.lines.push(`${file.path}: the launch holds no unit ${unitName}, so the load wrote no document, and the next load tries again`);
+      return;
+    }
+    const roundId = unitId !== null && form.round !== null ? roundIdOf(ctx, unitId, form.round) : null;
+    writeRunDocument(ctx, { projectId: launch.project_id, launchId: launch.launch_id, unitId, roundId }, form.kind, '', source, file.title, sourceId);
+  });
+}
+
+/** The writes of one round load, inside withWrite, which returns its file lines. */
+function writeRoundLoad(db, { launchId, folder, base, runsFolder, now }) {
+  const launch = db.prepare('SELECT l.launch_id, l.engine, l.reserve_case, r.project_id FROM launch l JOIN run r ON r.run_id = l.run_id WHERE l.launch_id = ?')
+    .get(launchId);
+  if (launch === undefined) throw new StoreError(STORE_ERRORS.badInput, `The store holds no launch of launch_id ${launchId}.`);
+  if (launch.reserve_case === IMPORTED_CASE) throw new StoreError(STORE_ERRORS.badInput, `The launch ${launchId} is no pass launch, since the import wrote it.`);
+  if (!PASS_ENGINES.includes(launch.engine)) {
+    throw new StoreError(STORE_ERRORS.badInput, `The launch ${launchId} is no pass launch, since its engine ${launch.engine} is neither ${DEVELOP_ENGINE} nor ${REFINE_ENGINE}.`);
+  }
+  const rels = roundFolderFiles(folder);
+  const ctx = {
+    db, now, report: null, lines: [], units: new Map(),
+    load: { ...sourceStatements(db, ROUND_LOADER_VERSION), changes: db.prepare('SELECT total_changes() AS n') },
+  };
+  const forms = ROUND_FORMS.filter((form) => ENGINE_KINDS[launch.engine].includes(form.kind));
+  const titleStem = `${RUNS_FOLDER}/${base.slice(runsFolder.length + 1)}`;
+
+  if (rels === null) return [];
+  for (const rel of rels) loadRoundFile(ctx, launch, forms, folder, { rel, path: `${base}/${rel}`, title: `${titleStem}/${rel}` });
+  return ctx.lines;
+}
+
+/**
+ * Loads the round files of the folder `folder` of the pass launch `launchId`, a launch of develop-cycle or refine-cycle
+ * that the import did not write, into documents through the shared writer writeRunDocument, so the store holds one
+ * current document per round file, and returns { lines }. A missing folder writes nothing and gives no line, and a
+ * folder whose canonical path does not start with that of `<root>/runs` and a slash gives one folder line, each with no
+ * transaction. One withWrite transaction, checked against `schema.version`, reads the launch, lists the folder and
+ * reads each file, so a load that waited on a busy store writes the text the file holds then. A link gives no document
+ * and no line. A file that cannot be read or is no UTF-8 text gives its file line on each load. Every other file writes
+ * the import_source row of a new text with importer_version round-load-1, and gives its lines only where its text is
+ * new or its writes changed a row:
+ * a file that fits no form of the launch's engine and a round file whose unit the launch lacks give one line and no
+ * document. A round file takes the round of its number, added with is_closing 0 at `now` when the store lacks it, and
+ * adds no unit. A busy store throws its StoreError, and any other error rolls the folder back and gives one folder line.
+ */
+export function loadRoundFiles(db, { root, launchId, folder, now = Date.now(), schema = STORE_SCHEMA }) {
+  try {
+    if (!isFolderThere(folder)) return { lines: [] };
+    const base = canonicalPath(folder);
+    const runsFolder = canonicalPath(`${canonicalPath(root)}/${RUNS_FOLDER}`);
+    if (!base.startsWith(`${runsFolder}/`)) return { lines: [`${base}: the folder lies outside the runs folder ${runsFolder}, so the load read no file of it`] };
+    return { lines: withWrite(db, (conn) => writeRoundLoad(conn, { launchId, folder, base, runsFolder, now }), { schemaVersion: schema.version }) };
+  } catch (err) {
+    if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw err;
+    return { lines: [loadFailureLine(folder, err)] };
+  }
+}
+
 // ---- entry load
 
-// The importer_version of each import_source row the entry load adds, so a reader tells it from a row of the import
-// and from a row of the ledger load.
+// The importer_version of each import_source row the entry load adds, so a reader tells it from a row of the import,
+// of the ledger load and of the round load.
 const ENTRY_LOADER_VERSION = 'entry-load-1';
 const ENTRY_LINE_LEAD = 'entry ';
 const NEW_PLAN_STATE = 'draft';

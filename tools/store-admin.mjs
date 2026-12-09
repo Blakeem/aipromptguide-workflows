@@ -1118,7 +1118,10 @@ function writeLaunchRepo(db, launchId) {
   if (later) db.prepare('UPDATE launch SET target_repo = ? WHERE launch_id = ?').run(later.target_repo, launchId);
 }
 
-/** The agent call of a parsed label, with its unit and round, each added when the store lacks it. */
+/**
+ * The agent call of a parsed label, with its unit and round, each added when the store lacks it. A held round that a
+ * closing call names takes is_closing 1.
+ */
 function callIdOf(db, place, call, unitIds) {
   const unitKey = call.unitKey;
   let unitId = null;
@@ -1130,6 +1133,8 @@ function callIdOf(db, place, call, unitIds) {
   if (unitId !== null && call.round !== null) {
     roundId = idOf(db, 'round_id', ['SELECT round_id FROM round WHERE unit_id = ? AND n = ?', unitId, call.round],
       ['INSERT INTO round(unit_id, n, is_closing, created_at) VALUES (?, ?, ?, ?)', unitId, call.round, call.isClosing ? 1 : 0, place.now]);
+    // loadRoundFiles of store-import.mjs adds a round with is_closing 0 when it reads a round file before the record.
+    if (call.isClosing) db.prepare('UPDATE round SET is_closing = 1 WHERE round_id = ? AND is_closing = 0').run(roundId);
   }
   return idOf(db, 'agent_call_id', [
     'SELECT agent_call_id FROM agent_call WHERE launch_id = ? AND unit_id IS ? AND round_id IS ? AND role = ? AND part = ?',
