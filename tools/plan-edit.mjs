@@ -108,7 +108,9 @@ const USAGE = `usage:
       All-or-nothing: one bad edit in any file writes no file at all.
       Under a state root in store mode it first ingests and folds the root's runs into the store
       as store-admin.mjs fold does. That fold step also loads the ledger files of each develop and
-      refine run with a launch the import did not write, with its lines on stderr. After its file
+      refine run with a launch the import did not write, with its lines on stderr. That fold step,
+      in args and in refine, then loads the round files of each such launch and the notes folders
+      their runs name, with their lines on stderr. After its file
       writes, and before --fold-only returns and --reserve reserves, args loads every entry file
       of the root, each backlog file, audit issue file and plan file under <root>/plans/ with a
       fix block, into the store, with its lines on stderr, and refine loads them in its fold step.
@@ -1510,8 +1512,8 @@ function runStoreSet(request, ctx) {
 }
 
 /**
- * The store steps of `args` and `refine`: ingest, the fold of the root and its ledger pass, with `entries` the entry pass
- * as foldRoot takes it, then the write-back of each store plan, each line to `note`.
+ * The store steps of `args` and `refine`: ingest, the fold of the root, its ledger pass and its round pass, with
+ * `entries` the entry pass as foldRoot takes it, then the write-back of each store plan, each line to `note`.
  */
 function foldArgsRoot(ctx, note, entries = null) {
   // configDir null, so the store steps read the host config folder that the file fold reads.

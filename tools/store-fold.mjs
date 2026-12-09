@@ -9,8 +9,10 @@
 // foldStore runs one withWrite transaction per workflow run on a connection its caller opened. foldRoot is the verb
 // `store-admin.mjs fold`, which `plan-edit.mjs args` and `refine` run too: ingest, the fold, the ledger pass, which
 // loads, through loadLedgerFolder of store-import.mjs, the state folder of each develop and refine run with a launch
-// the import did not write, with its `entries` option the entry pass, which loads every entry file of the root through
-// loadEntryFiles of store-import.mjs, then the write-back of each store plan, and clearHolds is its `--clear` form.
+// the import did not write, the round pass, which loads the round files of each such launch through loadRoundFiles and
+// the notes folders those runs name through loadNotesFolder, with its `entries` option the entry pass, which loads
+// every entry file of the root through loadEntryFiles of store-import.mjs, then the write-back of each store plan, and
+// clearHolds is its `--clear` form.
 // `plan-edit.mjs args` folds with no `entries` and runs entryPass itself after it writes its files. An expected
 // failure throws a StoreError, a StorePlanError or an Error whose message names its cause. This module, store-plan.mjs,
 // store-admin.mjs and store-import.mjs import each other in a cycle, so no top-level line here reads one of their
@@ -22,22 +24,24 @@ import { folded, heldPlanOf, ingestStore, openCheckedStore } from './store-admin
 import { STORE_ERRORS, STORE_SCHEMA, StoreError, withWrite } from './store-db.mjs';
 import { STORE_FILE as PROJECTS_FILE, readStore as readProjects } from './project-settings.mjs';
 import {
-  DEFAULT_STATUS, FAMILIES, IMPORTED_CASE, OPERATOR_ACTOR, loadEntryFiles, loadFailureLine, loadLedgerFolder, planFiles, writeProjects,
+  DEFAULT_STATUS, FAMILIES, IMPORTED_CASE, OPERATOR_ACTOR, loadEntryFiles, loadFailureLine, loadLedgerFolder, loadNotesFolder, loadRoundFiles,
+  planFiles, writeProjects,
 } from './store-import.mjs';
 import { checkMarker, samePath } from './store-mode.mjs';
 import {
   STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, WRITE_BACK, canonicalPathOf, firstLoadIn, newestEvent, setBlockStatus,
   writeBackIn,
 } from './store-plan.mjs';
-import { DEVELOP_ENGINE, REFINE_ENGINE, isAbsolutePath, isText, pathUnder, slashed } from './store-runtime.mjs';
+import { DEVELOP_ENGINE, REFINE_ENGINE, isAbsolutePath, isObject, isText, pathUnder, slashed } from './store-runtime.mjs';
 
 export const SKIP_REASONS = Object.freeze({ fileFold: 'file-fold', laterEvent: 'later-event' });
 
 const ENGINE_ACTOR = 'engine';
 const STATUS_KEY = 'status';
 const BLOCK_TABLE = 'block';
-// A pass line names a file or a folder and no runtime id, so this lead tells it from a line of the fold.
+// A pass line names a file or a folder and no runtime id, so the lead of its pass tells it from a line of the fold.
 const PASS_LEAD = 'ledger ';
+const ROUND_LEAD = 'round ';
 
 const isoOf = (ms) => new Date(ms).toISOString();
 const planRow = (db, planId) => db.prepare('SELECT plan_id, source, working_path, file_synced_at FROM plan WHERE plan_id = ?').get(planId);
@@ -441,26 +445,91 @@ function stateFolderOf(db, root, run) {
 }
 
 /**
- * The ledger pass: loads the state folder of each run passRuns gives with `loadFolder`, and returns each line of the
- * loads after PASS_LEAD. An error of one load other than a busy store gives one folder line, so one folder stops no
- * command. A busy store throws its error with the lines of the loads before it in `lines`.
+ * Adds each line of `load()`, a load of `folder`, to `lines` after `lead`. An error other than a busy store gives one
+ * folder line, so one folder stops no command. A busy store throws its error with `lines` in its `lines`.
  */
+function addLoadLines(lines, lead, folder, load) {
+  let loaded = null;
+  try {
+    loaded = load().lines;
+  } catch (err) {
+    if (err.code === STORE_ERRORS.busy) {
+      err.lines = lines;
+      throw err;
+    }
+    loaded = [loadFailureLine(folder, err)];
+  }
+  lines.push(...loaded.map((line) => `${lead}${line}`));
+}
+
+/** The ledger pass: loads the state folder of each run passRuns gives with `loadFolder`, its lines after PASS_LEAD. */
 function ledgerPass(db, root, { now, schema, loadFolder }) {
   const lines = [];
 
   for (const run of passRuns(db)) {
     const folder = stateFolderOf(db, root, run);
-    let loaded = null;
-    try {
-      loaded = loadFolder(db, { folder, runId: run.run_id, now, schema }).lines;
-    } catch (err) {
-      if (err.code === STORE_ERRORS.busy) {
-        err.lines = lines;
-        throw err;
-      }
-      loaded = [loadFailureLine(folder, err)];
+    addLoadLines(lines, PASS_LEAD, folder, () => loadFolder(db, { folder, runId: run.run_id, now, schema }));
+  }
+  return lines;
+}
+
+/** The launches of `runId` of develop-cycle or refine-cycle that the import did not write and not numbered 0, in the order of n. */
+function passLaunchesOf(db, runId) {
+  return db.prepare('SELECT launch_id, n, launch_dir FROM launch WHERE run_id = ? AND engine IN (?, ?) AND reserve_case <> ? AND n <> 0 ORDER BY n')
+    .all(runId, DEVELOP_ENGINE, REFINE_ENGINE, IMPORTED_CASE);
+}
+
+/**
+ * The notes dir of an args_json text: its args.notes.dir trimmed and slashed in canonical form, or null when that is no
+ * text, no absolute path or a path whose canonical form cannot be made. The import trims and checks args.notes.dir so too.
+ */
+function notesDirOf(argsJson) {
+  const args = argsOf(argsJson);
+  const dir = isObject(args?.notes) && isText(args.notes.dir) ? slashed(args.notes.dir.trim()) : null;
+
+  if (dir === null || !isAbsolutePath(dir)) return null;
+  try {
+    return canonicalPathOf(dir);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Each distinct notes dir that a workflow run of a run of `runs` names, as { folder, runIds } in the order of its text,
+ * with `runIds` the id of each run of the store that holds a workflow run whose notes dir is the same text.
+ */
+function notesFoldersOf(db, runs) {
+  const passIds = new Set(runs.map((run) => run.run_id));
+  const runIdsOf = new Map();
+  const named = new Set();
+
+  for (const row of db.prepare('SELECT l.run_id, w.args_json FROM workflow_run w JOIN launch l ON l.launch_id = w.launch_id ORDER BY l.run_id').all()) {
+    const dir = notesDirOf(row.args_json);
+    if (dir === null) continue;
+    runIdsOf.set(dir, (runIdsOf.get(dir) ?? new Set()).add(row.run_id));
+    if (passIds.has(row.run_id)) named.add(dir);
+  }
+  return [...named].sort().map((folder) => ({ folder, runIds: [...runIdsOf.get(folder)] }));
+}
+
+/**
+ * The round pass: `loadRounds` on the folder of each launch passLaunchesOf gives of each run passRuns gives, its
+ * launch_dir, else `launch-<n>` in the run's state folder, then `loadNotes` once on each folder notesFoldersOf gives,
+ * each line of the loads after ROUND_LEAD, with the error rule of addLoadLines.
+ */
+function roundPass(db, root, { now, schema, loadRounds, loadNotes }) {
+  const lines = [];
+  const runs = passRuns(db);
+
+  for (const run of runs) {
+    for (const launch of passLaunchesOf(db, run.run_id)) {
+      const folder = isText(launch.launch_dir) ? launch.launch_dir : `${stateFolderOf(db, root, run)}/launch-${launch.n}`;
+      addLoadLines(lines, ROUND_LEAD, folder, () => loadRounds(db, { root, launchId: launch.launch_id, folder, now, schema }));
     }
-    lines.push(...loaded.map((line) => `${PASS_LEAD}${line}`));
+  }
+  for (const { folder, runIds } of notesFoldersOf(db, runs)) {
+    addLoadLines(lines, ROUND_LEAD, folder, () => loadNotes(db, { root, folder, runIds, now, schema }));
   }
   return lines;
 }
@@ -514,18 +583,21 @@ export function entryPass(db, root, { now = Date.now(), schema = STORE_SCHEMA, n
 
 /**
  * The verb `store-admin.mjs fold`: on a root whose marker passes checkMarker, ingest, then the fold, then the ledger
- * pass, then with `entries`, a { named, hint } that entryPass takes, the entry pass, then the write-back of each store
- * plan. Returns the lines of ingest that start with a runtime id, the fold's lines, the ledger pass's lines, the entry
- * pass's lines and the lines of the write-back. When the fold of a run fails, neither pass runs, and when the store is
- * busy at a load, the pass of that load stops. Either way it writes back, then throws the error with all the lines
- * before it and those of the write-back in its `lines`. A test passes `loadFolder` in the place of loadLedgerFolder.
+ * pass, then the round pass, then with `entries`, a { named, hint } that entryPass takes, the entry pass, then the
+ * write-back of each store plan. Returns the lines of ingest that start with a runtime id, the fold's lines, the ledger
+ * pass's lines, the round pass's lines, the entry pass's lines and the lines of the write-back. When the fold of a run
+ * fails, no pass runs, and when the store is busy at a load, the pass of that load stops. Either way it writes back,
+ * then throws the error with all the lines before it and those of the write-back in its `lines`. A test passes
+ * `loadFolder`, `loadRounds` and `loadNotes` in the place of loadLedgerFolder, loadRoundFiles and loadNotesFolder.
  */
 export function foldRoot(root, {
-  configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now(), loadFolder = loadLedgerFolder, entries = null,
+  configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now(), loadFolder = loadLedgerFolder, loadRounds = loadRoundFiles,
+  loadNotes = loadNotesFolder, entries = null,
 } = {}) {
   let db = null;
   let result = null;
   let passLines = [];
+  let roundLines = [];
   let entryLines = [];
 
   checkMarker(root, { schemaPath: schema.path });
@@ -535,13 +607,16 @@ export function foldRoot(root, {
     try {
       result = foldStore(db, root, { now, schema });
       passLines = ledgerPass(db, root, { now, schema, loadFolder });
+      roundLines = roundPass(db, root, { now, schema, loadRounds, loadNotes });
       if (entries !== null) entryLines = entryPass(db, root, { now, schema, ...entries });
     } catch (err) {
       const changedPlans = result?.changedPlans ?? err.changedPlans ?? [];
-      err.lines = [...runLines, ...(result?.lines ?? []), ...passLines, ...(err.lines ?? []), ...writeBackAll(db, root, changedPlans, schema.version)];
+      err.lines = [
+        ...runLines, ...(result?.lines ?? []), ...passLines, ...roundLines, ...(err.lines ?? []), ...writeBackAll(db, root, changedPlans, schema.version),
+      ];
       throw err;
     }
-    return [...runLines, ...result.lines, ...passLines, ...entryLines, ...writeBackAll(db, root, result.changedPlans, schema.version)];
+    return [...runLines, ...result.lines, ...passLines, ...roundLines, ...entryLines, ...writeBackAll(db, root, result.changedPlans, schema.version)];
   } finally {
     db.close();
   }

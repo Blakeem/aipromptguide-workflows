@@ -122,9 +122,11 @@ writes. An entry that leaves its file stays in the store marked gone. In store m
 run, its declined findings, amendments, decisions and questions, stay the files its agents read and edit.
 Each command that folds loads the ledger files of each develop and refine run with a launch the import did
 not write. So the store holds in force each record that stands in its file with no retired mark, apart from a
-question, which stays when it leaves its file. The load of the entry files and the load of the ledger files
-each print a line for each problem they find and stop no command, apart from a busy store, which stops the
-command with an error that says to run it again.
+question, which stays when it leaves its file. Each command that folds also loads, as documents, the round
+files of each launch of engine `develop-cycle` or `refine-cycle` whose `reserve_case` is not `imported`, and
+the notes folders that the runs of those launches name. The load of the entry files, the load of the ledger
+files and the load of the round files and notes folders each print a line for each problem they find and
+stop no command, apart from a busy store, which stops the command with an error that says to run it again.
 
 `node tools/store-admin.mjs adopt --root <root>` switches a root whose store `store-admin.mjs import`
 filled to store mode. The operator runs it while no run of the root is in flight. Nothing switches a root

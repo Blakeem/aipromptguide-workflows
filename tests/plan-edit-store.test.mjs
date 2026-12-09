@@ -1375,29 +1375,31 @@ section('args runs the ledger pass: the first args --reserve of a new run loads 
 {
   const { root, config, file } = loadedRoot();
   const stateDir = `${root}/deep/${RUN_KEY}`;
+  // The round pass reads each launch folder of the run, which lies outside the runs folder here, so each gives its line.
+  const outside = (n) => `round ${stateDir}/launch-${n}: the folder lies outside the runs folder ${root}/runs, so the load read no file of it\n`;
   const gate = writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n# a heading\n`);
   writeAt(root, `runs/${RUN_KEY}/gate/DISMISSED-a1.md`, '# a heading\n');
   const first = argsIn(config, file, '--reserve', stateDir);
   eq(`${first.notes}|${sourceCount(root)}`, '|0', 'the first args --reserve of a new run loads nothing for it');
   const second = argsIn(config, file);
-  eq(second.notes, `${LEAD}${gate}: line 2: ${UNFIT}\n`, 'the next args loads the parent of the launch_dir and notes each pass line');
+  eq(second.notes, `${LEAD}${gate}: line 2: ${UNFIT}\n${outside(1)}`, 'the next args loads the parent of the launch_dir and notes each pass line');
   eq(declinesOf(root), 'x:skipped:-', '...and loads the row of its record');
   writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n`);
   const clean = argsIn(config, file);
-  eq(`${clean.notes}|${clean.out === second.out}`, '|true', 'args with a pass line prints the args of the same command with no problem');
+  eq(`${clean.notes}|${clean.out === second.out}`, `${outside(1)}|true`, 'args with a pass line prints the args of the same command with no problem');
   writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n# a heading\n`);
   const foldOnly = argsIn(config, file, '--fold-only');
-  eq(`${foldOnly.out}|${foldOnly.notes}`, `|${LEAD}${gate}: line 2: ${UNFIT}\n`, 'args --fold-only notes each pass line and prints nothing');
+  eq(`${foldOnly.out}|${foldOnly.notes}`, `|${LEAD}${gate}: line 2: ${UNFIT}\n${outside(1)}`, 'args --fold-only notes each pass line and prints nothing');
   writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `${declined('x')}\n`);
 
   argsIn(config, file, '--reserve', stateDir);
   writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `RETIRED launch 2: ${declined('x')}\n`);
-  eq(`${argsIn(config, file).notes}|${declinesOf(root)}`, '|x:skipped:2', 'the mark of the second launch of the run retires the row');
+  eq(`${argsIn(config, file).notes}|${declinesOf(root)}`, `${outside(1)}${outside(2)}|x:skipped:2`, 'the mark of the second launch of the run retires the row');
 
   const beta = writeAt(root, 'plans/beta.md', planText(['b1']));
   writeAt(root, `deep/${RUN_KEY}/gate/DISMISSED-a1.md`, `RETIRED launch 2: ${declined('x')}\n${declined('y')}\n`);
   const other = argsIn(config, beta, '--repo', REPO, '--reserve', `${root}/runs/run-q`);
-  eq(`${other.notes}|${declinesOf(root)}`, '|x:skipped:2,y:skipped:-', 'args of another chain loads the folder of the run in flight');
+  eq(`${other.notes}|${declinesOf(root)}`, `${outside(1)}${outside(2)}|x:skipped:2,y:skipped:-`, 'args of another chain loads the folder of the run in flight');
   eq(checkLines(root), '', 'the store passes check');
 }
 

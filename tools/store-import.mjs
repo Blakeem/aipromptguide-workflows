@@ -1,7 +1,7 @@
 // tools/store-import.mjs: the import of a state root that the file-based tools wrote into a store that holds no plan,
 // no run and no import_source row. store-admin.mjs runs it as its verb import, which an operator runs and no agent does.
 // It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs, the entry load, which the
-// entry pass of store-fold.mjs runs, and the round load and the notes load, which no command runs yet.
+// entry pass of store-fold.mjs runs, and the round load and the notes load, which the round pass of store-fold.mjs runs.
 //
 //   import { importStore, importReport, loadLedgerFolder, loadEntryFiles, loadRoundFiles, loadNotesFolder } from './store-import.mjs'
 //
