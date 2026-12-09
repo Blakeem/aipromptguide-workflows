@@ -2332,8 +2332,9 @@ function insertLedgerRow(ctx, run, file, row, common) {
 
 /**
  * Writes the rows of one ledger or question file of a run: one per line or section that fits its form and whose content
- * key no row of the run holds, with the launch its retired mark names. It counts and lists the rest in `report`, and
- * adds the status events of question state and of each retirement to ctx.events.
+ * key no row of the run holds, with the launch its retired mark names. It counts and lists the rest in `report`, adds
+ * the status events of question state and of each retirement to ctx.events, then fills the links of its records by
+ * linkRecords, so the import and the ledger load link a row by one rule.
  */
 function writeLedgerFile(ctx, run, file) {
   const sourceId = sourceIdOf(ctx, file.source);
@@ -2341,14 +2342,14 @@ function writeLedgerFile(ctx, run, file) {
   const blockOf = ledgerBlockOf(ctx, run, file, planPaths);
   const time = ledgerTime(ctx, run, file.source);
   const held = ctx.sql.held[file.table];
+  const records = recordsOf(file);
   const listUnfit = (n, kind, reason) => {
     ctx.report.unfit[kind] += 1;
     ctx.report.listed.push({ section: SECTIONS.unfit, path: file.source.path, reason: `line ${n}: ${reason}` });
   };
 
   for (const line of file.unfit) listUnfit(line.n, UNFIT.ledgerForm, line.reason);
-  for (const row of file.rows) {
-    const contentKey = contentKeyOf(file.table, file.name, row.text);
+  for (const { row, key: contentKey } of records) {
     if (held.get(run.run_id, contentKey)) {
       ctx.report.unfit[UNFIT.repeatedRecord] += 1;
       continue;
@@ -2362,16 +2363,18 @@ function writeLedgerFile(ctx, run, file) {
     if (retiredId !== null) ctx.events.push({ table: file.table, id, field: 'retired_at_launch_id', value: String(retiredId), ...time });
     if (file.table === 'question') ctx.events.push({ table: 'question', id, field: 'state', value: row.state, ...time });
   }
+  linkRecords({ ...ctx, run, load: ctx.links }, file, records);
 }
 
 /**
  * The ledger phase, inside withWrite: the link step, which links the writers, closing rounds and held blocks of the
  * entries and writes the unit_entry rows of the pulled lists, then the rows of each ledger and question file of a state
- * folder that got a run. It counts in `report` the rows per table and kind and the links per case, and returns the
- * status events of the history step.
+ * folder that got a run, with their links. It counts in `report` the rows per table and kind and the links per case,
+ * and returns the status events of the history step.
  */
 function writeLedgers(db, work, report, now) {
-  const ctx = { db, sql: ledgerStatements(db), now, report, index: work.index, events: [] };
+  // The load's statements go under `links`, since sourceIdOf reads a ctx that holds `load` as a load's and writes its source time and version.
+  const ctx = { db, sql: ledgerStatements(db), links: loadStatements(db), now, report, index: work.index, events: [] };
   const labels = [
     ...LEDGER_TABLES, ...DISMISSAL_KINDS.map((kind) => `dismissal of kind ${kind}`), ...DECISION_KINDS.map((kind) => `decision of kind ${kind}`),
     ...Object.values(LINK_CASES).map((linkCase) => `amendment of round_case ${linkCase}`), ...Object.values(QUESTION_STATES).map((state) => `question of state ${state}`),
@@ -2562,6 +2565,9 @@ function settleFile(ctx, sameText, loadFile) {
 /** The content key of a marked record's unmarked text. */
 const unmarkedKeyOf = (file, row) => contentKeyOf(file.table, file.name, row.text.replace(MARK_AT_RE, '$1'));
 
+/** The records of a parsed ledger file, each { row, key } with the row's content key, as linkRecords reads them. */
+const recordsOf = (file) => file.rows.map((row) => ({ row, key: contentKeyOf(file.table, file.name, row.text) }));
+
 /** One status_event at the load's now with the actor tool and no cause, through addEvent of store-plan.mjs. */
 function writeEvent(ctx, table, id, field, oldValue, newValue) {
   addEvent(ctx.db, { table, id, field, from: oldValue, to: newValue, actor: LOAD_ACTOR, effectiveAt: ctx.now, note: null, now: ctx.now });
@@ -2723,7 +2729,7 @@ function loadLedgerFile(ctx, { rel, source }) {
   const lastLoad = ctx.load.lastLoad.get(source.path);
   const parsed = parseLedgerFile(rel, source);
   const file = { ...parsed, path: source.path };
-  const records = parsed.rows.map((row) => ({ row, key: contentKeyOf(parsed.table, parsed.name, row.text) }));
+  const records = recordsOf(parsed);
   const before = lastLoadKeys(rel, lastLoad);
   const named = new Set(records.map((record) => record.key));
   const done = new Set();
@@ -3692,9 +3698,10 @@ const ENDS = Object.freeze({
 });
 // The links between rows of a project or a run that no project or run rule of the schema checks, each as [table, link
 // column, kind of the end it names, kind and column of the row's own end, the rows it covers]. A ledger row with a unit
-// has its block checked by a trigger. A link to an agent call is left out, since the load and writeRunDocument fill it
-// only from a call of the row's own run. The cause run of a status_event and the subject of a status_edit are left out,
-// since the fold of store-fold.mjs applies a run's edit to a plan of another project than the run's.
+// has its block checked by a trigger. A link to an agent call is left out, since the ledger phase, the load and
+// writeRunDocument fill it only from a call of the row's own run. The cause run of a status_event and the subject of a
+// status_edit are left out, since the fold of store-fold.mjs applies a run's edit to a plan of another project than
+// the run's.
 const UNCHECKED_LINKS = [
   ['unit_entry', 'entry_id', 'entry', 'unit', 'unit_id'], ['round_entry', 'entry_id', 'entry', 'round', 'round_id'],
   ['launch_input', 'document_id', 'document', 'launch', 'launch_id'], ['entry_link', 'to_entry_id', 'entry', 'entry', 'from_entry_id'],

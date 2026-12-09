@@ -92,6 +92,12 @@ function redRun(repo, args, { mutants = null, env = BASE_ENV, log = join(tmpDir(
   return { ...result, text: result.lines.join('\n'), log, logText };
 }
 
+/** Runs the tool's CLI with `args`, and returns its exit code with its stdout, or with its stderr when it fails. */
+function cliOf(args) {
+  try { return { code: 0, stdout: execFileSync(process.execPath, [join(REPO_ROOT, 'tools/red-run.mjs'), ...args], { encoding: 'utf8', stdio: 'pipe' }) }; }
+  catch (e) { return { code: e.status, stderr: String(e.stderr) }; }
+}
+
 function writeMutants(mutants) {
   const path = join(tmpDir(), 'mutants.json');
   writeFileSync(path, typeof mutants === 'string' ? mutants : JSON.stringify(mutants));
@@ -417,11 +423,20 @@ section('each usage error exits 2, names its reason and starts no run');
   const unmergedStarted = unmergedRun.logText !== null || exportFolders().some((name) => !beforeUnmerged.has(name));
   ok(unmergedRun.code === 2 && unmergedRun.lines[0]?.startsWith('red-run: git write-tree failed in ') && unmergedRun.text.includes('unmerged') && !unmergedStarted,
     `a git call that fails while the tree is resolved exits 2, names the call and leaves no folder (exit ${unmergedRun.code}: ${unmergedRun.lines[0]})`);
-  const cli = (() => {
-    try { return { code: 0, stdout: execFileSync(process.execPath, [join(REPO_ROOT, 'tools/red-run.mjs'), '--tree', 'HEAD'], { encoding: 'utf8', stdio: 'pipe' }) }; }
-    catch (e) { return { code: e.status, stderr: String(e.stderr) }; }
-  })();
+  const cli = cliOf(['--tree', 'HEAD']);
   ok(cli.code === 2 && cli.stderr?.startsWith('red-run: --log is required\nusage: node tools/red-run.mjs'), `the CLI prints a usage error on stderr with exit 2 (exit ${cli.code})`);
+}
+
+section('--help and -h print the usage on stdout and exit 0 wherever they stand, before any usage error');
+{
+  for (const flag of ['--help', '-h']) {
+    // Each lead alone is a usage error: a missing --log, a value flag with no value, an unknown argument.
+    for (const lead of [['--tree', 'HEAD'], ['--tree'], ['--bogus']]) {
+      const help = cliOf([...lead, flag]);
+      ok(help.code === 0 && help.stdout?.startsWith('usage: node tools/red-run.mjs') && !help.stdout.includes('red-run: '),
+        `${JSON.stringify([...lead, flag])} prints the usage on stdout with exit 0 and no error line (exit ${help.code}: ${(help.stdout ?? help.stderr ?? '').split('\n')[0]})`);
+    }
+  }
 }
 
 section('the CLI prints each verdict line on stdout');

@@ -40,7 +40,7 @@ const ENGINE_ACTOR = 'engine';
 const STATUS_KEY = 'status';
 const BLOCK_TABLE = 'block';
 // A pass line names a file or a folder and no runtime id, so the lead of its pass tells it from a line of the fold.
-const PASS_LEAD = 'ledger ';
+const LEDGER_LEAD = 'ledger ';
 const ROUND_LEAD = 'round ';
 
 const isoOf = (ms) => new Date(ms).toISOString();
@@ -462,19 +462,20 @@ function addLoadLines(lines, lead, folder, load) {
   lines.push(...loaded.map((line) => `${lead}${line}`));
 }
 
-/** The ledger pass: loads the state folder of each run passRuns gives with `loadFolder`, its lines after PASS_LEAD. */
+/** The ledger pass: loads the state folder of each run passRuns gives with `loadFolder`, its lines after LEDGER_LEAD. */
 function ledgerPass(db, root, { now, schema, loadFolder }) {
   const lines = [];
 
   for (const run of passRuns(db)) {
     const folder = stateFolderOf(db, root, run);
-    addLoadLines(lines, PASS_LEAD, folder, () => loadFolder(db, { folder, runId: run.run_id, now, schema }));
+    addLoadLines(lines, LEDGER_LEAD, folder, () => loadFolder(db, { folder, runId: run.run_id, now, schema }));
   }
   return lines;
 }
 
 /** The launches of `runId` of develop-cycle or refine-cycle that the import did not write and not numbered 0, in the order of n. */
 function passLaunchesOf(db, runId) {
+  // Ingest gives n 0 to a record with no launch-<n> folder (launchNumberOf of store-admin.mjs), so launch 0 has no folder to load.
   return db.prepare('SELECT launch_id, n, launch_dir FROM launch WHERE run_id = ? AND engine IN (?, ?) AND reserve_case <> ? AND n <> 0 ORDER BY n')
     .all(runId, DEVELOP_ENGINE, REFINE_ENGINE, IMPORTED_CASE);
 }

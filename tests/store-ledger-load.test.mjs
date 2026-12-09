@@ -1020,14 +1020,12 @@ function ledgerRows(root) {
   });
 }
 
-// The link column of each ledger table that the load fills and the import does not.
+// The link column of each ledger table that the load and the import fill by linkRecords.
 const LINK_COLUMNS = { dismissal: 'unit_id', amendment: 'created_by_call_id', decision: 'created_by_call_id', question: 'created_by_call_id' };
 const linkColumnOf = (key) => LINK_COLUMNS[key.split('|')[0]] ?? null;
 /** The links of the rows of ledgerRows, as sorted `<table>|<run key>|<link>` lines. */
 const linksOf = (ledger) => [...ledger].filter(([key, row]) => linkColumnOf(key) !== null && row[linkColumnOf(key)] !== null)
   .map(([key, row]) => `${key.split('|').slice(0, 2).join('|')}|${row[linkColumnOf(key)]}`).sort();
-/** The rows of ledgerRows with each link emptied. */
-const linkless = (ledger) => new Map([...ledger].map(([key, row]) => [key, linkColumnOf(key) === null ? row : { ...row, [linkColumnOf(key)]: null }]));
 
 /** The status events of the four ledger tables as `<table>|<content key of its row>|<field>|<value>`, a launch shown as `<run key>:<n>`, sorted. */
 function ledgerEvents(root) {
@@ -1056,9 +1054,9 @@ section('one code path: the import of a root and the load of its state folders i
   const lacking = [...want.entries()].find(([, row]) => row.gist === 'g gist')?.[0];
   eq([...got.keys()].sort().join('\n'), [...want.keys()].sort().join('\n'), 'the load writes a row for each content key the import writes, and no other');
   ok(want.size > 25, `...over a fixture that holds each ledger form (${want.size} rows)`);
-  const differ = [...want.keys()].filter((key) => json(linkless(want).get(key)) !== json(linkless(got).get(key)));
-  eq(json(differ), json([lacking]), 'each row holds the same columns apart from its link, ids shown as keys and bodies as text, apart from the one difference by design');
-  eq(json(linksOf(want)), '[]', '...the import fills no link');
+  const differ = [...want.keys()].filter((key) => json(want.get(key)) !== json(got.get(key)));
+  eq(json(differ), json([lacking]), 'each row holds the same columns, its link included, ids shown as keys and bodies as text, apart from the one difference by design');
+  eq(json(linksOf(want)), json(linksOf(got)), '...the import fills the unit of a dismissal and the call of an amendment, a decision and a question as the load does');
   eq(json(linksOf(got)), json([
     'amendment|run-dev|develop blk-a@1 r1', 'amendment|run-dev|develop blk-a@1 r2', 'amendment|run-dev|develop pass-plus-2@1 r1',
     'decision|run-dev|develop blk-a@1 r2', ...Array(9).fill('dismissal|run-dev|blk-a@2'), 'dismissal|run-dev|pass-plus-2@1',
@@ -1072,11 +1070,17 @@ section('one code path: the import of a root and the load of its state folders i
   ok(lines.includes(`${loaded.root}/runs/run-dev/gate/DISMISSED-blk-a.md: line 7: RETIRED launch 7: ${NO_ROW_FORM}, so the row is retired with launch 2`)
     && lines.includes(`${loaded.root}/runs/run-nl/DECISIONS.md: line 2: RETIRED launch 1: ${NO_ROW_FORM}, so the row stays in force, since the run has no launch`), `...and the load names each lacking mark (${lines.join(' | ')})`);
   eq(`${checkText(imported.root)}|${checkText(loaded.root)}`, '|', 'both stores pass check');
+  const ledgerSources = rows(imported.root, 'SELECT path, imported_at, importer_version FROM import_source')
+    .filter((row) => Object.keys(PARITY_LEDGERS).some((rel) => row.path.replace(/\\/g, '/').endsWith(`/${rel}`)))
+    .map((row) => `${row.importer_version}|${row.imported_at - T}`);
+  eq(json(ledgerSources), json(Object.keys(PARITY_LEDGERS).map(() => 'import-1|9000000')),
+    'the source row of each ledger file of the import holds the import\'s version and time, though the import links its rows by the load\'s statements');
   const reload = (now) => ['run-dev', 'run-ref-refine', 'run-nl'].flatMap((key) => {
     const runId = rows(imported.root, 'SELECT run_id FROM run WHERE key = ?', key)[0]?.run_id;
     return loadFolder({ root: imported.root }, { folder: `${imported.root}/runs/${key}`, runId, now }).lines;
   });
-  const agreeing = ['runs/run-ref-refine/DISMISSED-PLAN.md', 'runs/run-nl/DECISIONS.md', 'runs/run-nl/gate/DISMISSED-n.md'];
+  // Every file but the one of the lacking mark, since the import gives its rows the links the load gives.
+  const agreeing = Object.keys(PARITY_LEDGERS).filter((rel) => rel !== 'runs/run-dev/gate/DISMISSED-blk-a.md');
   const ofAgreeing = (root, line) => agreeing.some((rel) => line.startsWith(`${root}/${rel}:`));
   const sourcesOf = (root) => json(rows(root, 'SELECT * FROM import_source ORDER BY import_source_id'));
   const importSources = sourcesOf(imported.root);

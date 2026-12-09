@@ -14,7 +14,8 @@
 // <label>: <detail>`, and every run appends a header line and its output to the log. Exit 0 when every run but a
 // baseline run is red, 1 when such a run is BROKEN, GREEN or UNEXPECTED or a failure stops the invocation, and 2
 // when no run started, such as for a usage error or a git call that fails while the tree is resolved, with the
-// reason on stderr. tools/CLAUDE.md holds the contract.
+// reason on stderr. `--help` or `-h` anywhere in the arguments prints the usage on stdout and exits 0. tools/CLAUDE.md
+// holds the contract.
 
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -38,6 +39,7 @@ export const EXPORT_PREFIX = 'aipg-red-run-export-';
 export const WORK_PREFIX = 'aipg-red-run-index-';
 const VALUE_FLAGS = ['--tree', '--log', '--mutants', '--only', '--copy', '--filter', '--expect', '--repo'];
 const FLAGS = [...VALUE_FLAGS, '--keep'];
+const HELP_FLAGS = ['--help', '-h'];
 const MUTANT_REQUIRED = ['file', 'from', 'to'];
 const MUTANT_OPTIONAL = ['name', 'filter', 'expect'];
 // A full suite run prints far more than the default child buffer holds.
@@ -57,6 +59,7 @@ const USAGE = `usage: node tools/red-run.mjs --tree <index|working|rev> --log <f
   --copy    files or folders of the working tree copied over the export before the mutant is applied.
   --filter  the one filter tests/run.mjs takes. --expect is a text one failure line must hold for a red run.
   --keep    keeps each export folder and prints its path. --repo defaults to the repo that holds this script.
+  --help    prints this text on stdout and exits 0 wherever it stands, as -h does.
   Each run ends BROKEN, GREEN, UNEXPECTED or red. Exit 0 when every run but a run with no mutant of a mutants
   file is red, 1 otherwise, 2 when no run started, such as for a usage error.`;
 
@@ -82,10 +85,14 @@ function mustGit(top, args, env = {}) {
   return r.stdout.trim();
 }
 
-/** The flag values, each null when absent, and keep, or an error naming the bad argument. */
+/**
+ * { help: true } when any argument is a help flag, as store-admin.mjs reads --help. Else the flag values, each null
+ * when absent, and keep, or an error naming the bad argument.
+ */
 function parseArgs(argv) {
   const values = Object.fromEntries(VALUE_FLAGS.map((flag) => [flag, null]));
   let keep = false;
+  if (argv.some((arg) => HELP_FLAGS.includes(arg))) return { help: true };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = argv[i + 1];
@@ -364,6 +371,7 @@ export function run(argv, env = process.env) {
   try {
     // Input
     const args = parseArgs(argv);
+    if (args.help) return { lines: [USAGE], code: EXIT.ok };
     const mutants = args['--mutants'] === null ? null : readMutants(args['--mutants']);
     const positions = args['--only'] === null ? null : readOnly(args['--only'], mutants.length);
     const copies = args['--copy'] === null ? [] : args['--copy'].split(',').map((path) => repoRelative(path, '--copy path'));

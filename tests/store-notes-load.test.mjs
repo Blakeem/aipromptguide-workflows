@@ -158,6 +158,7 @@ section('the folder: a missing folder, a file, a folder in a state folder, outsi
     conn.close();
   }
   ok(allRows(s.root) === before, '...and none of them writes a row');
+  eq(checkText(s.root), '', '...and the store passes check');
 
   // The notes form is matched in its letter case, so only the part before it changes case.
   const keyed = notesRoot({ runs: ['run-d', 'run-k-notes'], name: FOLDS ? 'RUN-K-notes' : 'run-k-notes' });
@@ -165,7 +166,6 @@ section('the folder: a missing folder, a file, a folder in a state folder, outsi
   const keyedBefore = allRows(keyed.root);
   eq(json(loadNotes(keyed, { runIds: [keyed.runIds['run-d']] }).lines), '[]', `a folder whose name is the key of a run${FOLDS ? ' in another letter case' : ''} gives no line`);
   ok(allRows(keyed.root) === keyedBefore, '...and writes nothing');
-  eq(checkText(s.root), '', '...and the store passes check');
 }
 
 section('the transaction: an empty folder, a runIds of no held run, a failure in it, a busy store, a later text and a folder gone at the listing');
