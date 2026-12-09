@@ -8,11 +8,11 @@
 //   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore, previewStore, adoptStore } from './store-admin.mjs'
 //
 // An operator runs it and no agent does. Every write of the store goes through store-db.mjs, and every removal of a
-// file the operator owns goes through trash.mjs, apart from the preview store with its side files, the report file and
-// a store that the same run of preview made, which preview removes by plain removal since each is its own output. An
-// expected failure throws a StoreError, a TrashError or an Error whose message names its cause, and the CLI prints it
-// as one line. Each verb takes the schema store-db.mjs names STORE_SCHEMA, and a test passes its own schema and
-// migrations in its place.
+// file the operator owns goes through trash.mjs, apart from the preview store with its side files, the report file, the
+// proposed map and a store that the same run of preview made, which preview removes by plain removal since each is its
+// own output. An expected failure throws a StoreError, a TrashError or an Error whose message names its cause, and
+// the CLI prints it as one line. Each verb takes the schema store-db.mjs names STORE_SCHEMA, and a test passes its
+// own schema and migrations in its place.
 
 import { randomUUID } from 'node:crypto';
 import {
@@ -33,7 +33,7 @@ import {
 } from './store-db.mjs';
 import {
   DEVELOP_ENGINE, REFINE_ENGINE, callsOfLabels, developUnit, findRuntimeRuns, isObject, isText, mainUnit,
-  readRuntimeRecord, readRuntimeRun, runIdArgOf, SCOPES, slashed, USAGE_SOURCES,
+  readRuntimeRecord, readRuntimeRun, runIdArgOf, runIdOfKey, SCOPES, slashed, USAGE_SOURCES,
 } from './store-runtime.mjs';
 import { MODE_FILE, PLANS_ON_STORE_KEY, canonicalPath, readMarker, samePath, schemaHash, writeMarker } from './store-mode.mjs';
 import { foldsCase, trash } from './trash.mjs';
@@ -41,9 +41,10 @@ import { foldsCase, trash } from './trash.mjs';
 // bindings apart from the entry call, which runs only after all have loaded.
 import { clearHolds, foldRoot } from './store-fold.mjs';
 import {
-  BACKLOG_FOLDER, FILE_PLAN_SOURCE, LEFT_OUT, PLANS_FOLDER, RUNS_FOLDER, SECTIONS, importStore, importReport, planFiles,
-  REPORT_RULES,
+  BACKLOG_FOLDER, FILE_PLAN_SOURCE, LEFT_OUT, PLAN_EXTENSION, PLAN_KINDS, PLANS_FOLDER, RUNS_FOLDER, SECTIONS, compareText,
+  importStore, importReport, planFiles, REPORT_RULES, servedFolderOf,
 } from './store-import.mjs';
+import { WRITER_TITLE } from './plan-edit.mjs';
 import {
   FILE_PLACE_CODES, PLACES, STORE_PLAN_ERRORS, STORE_SOURCE, StorePlanError, canonicalPathOf, firstLoadIn, placeOf,
 } from './store-plan.mjs';
@@ -54,6 +55,7 @@ export const MANIFEST_FILE = 'manifest.json';
 export const IMPORT_MAP_FILE = 'import-map.json';
 export const PREVIEW_FILE = 'aipg-store.preview.db';
 export const REPORT_FILE = 'aipg-store.report.txt';
+export const PROPOSED_MAP_FILE = 'import-map.proposed.json';
 // The tables whose row counts open the summary of preview, in its order.
 const PREVIEW_TABLES = Object.freeze(['project', 'plan', 'entry', 'run', 'launch', 'document']);
 export const DAILY_KEEP = 7;
@@ -122,21 +124,33 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         and left out for a pair rule, then per pair trigger, cross-column or
                                         cross-table rule and unchecked link of the schema the rows of the store
                                         that break it
-  preview --root <root> [--config-dir <dir>]
+  preview --root <root> [--config-dir <dir>] [--rest <project key>]
                                         show what import would put in the store of a root in file mode, and
                                         change no mode. It refuses a root that holds the marker ${MODE_FILE}, the
                                         store or a side file of it, naming adopt for a store that holds the
-                                        store_meta key ${PLANS_ON_STORE_KEY}. It removes an earlier
-                                        <root>/${PREVIEW_FILE}, makes the store, runs import with the map
-                                        <root>/${IMPORT_MAP_FILE} and check, writes the report of import to
-                                        <root>/${REPORT_FILE} and a copy of the store to <root>/${PREVIEW_FILE},
-                                        and removes the store. A failure after it made the store removes the
-                                        store and both files. Its removals skip the trash, since each file is its
-                                        own output. Print the rows of project, plan, entry, run, launch and
-                                        document, each left out and unfit count above 0, the state and notes
-                                        folders no run names, which stay outside the store for good, and the
+                                        store_meta key ${PLANS_ON_STORE_KEY}, and a --rest key that is no key of
+                                        ${PROJECTS_FILE}. It removes an earlier <root>/${PREVIEW_FILE}, makes the
+                                        store, runs import with the map <root>/${IMPORT_MAP_FILE} and check,
+                                        writes the report of import to <root>/${REPORT_FILE}, the proposed map
+                                        <root>/${PROPOSED_MAP_FILE} and a copy of the store to
+                                        <root>/${PREVIEW_FILE}, and removes the store. The proposed map is the map
+                                        with an exact text added for each state or notes folder no run names whose
+                                        runId the backlog block titles of one project name as their writer run
+                                        (the writer rule), for each plan file under plans/<folder>/ of no project,
+                                        by the project of the run <folder>, else of the runId <folder> (the plan
+                                        folder rule), and with --rest for each that both rules leave. When the
+                                        rules add no text, it removes an earlier proposed map. A text takes effect
+                                        only once the file is copied over ${IMPORT_MAP_FILE}, and a runs text binds
+                                        each later launch of the same run key. A failure after it made the store
+                                        removes the store and the three files. Its removals skip the trash, since
+                                        each file is its own output. Print the rows of project, plan, entry, run,
+                                        launch and document, each left out and unfit count above 0, the state and
+                                        notes folders no run names, which stay outside the store for good, and the
                                         plan, backlog and audit issue files of no project or of two projects, each
-                                        with how it loads after the switch, then the lines of check
+                                        with how it loads after the switch, then the count of texts by each rule,
+                                        of those folders whose runId two or more projects name and of those
+                                        folders and files left with no text, and the path of the proposed map,
+                                        then the lines of check
   adopt --root <root> [--config-dir <dir>] [--map <file>]
                                         switch a root whose store import filled to store mode: back the store up,
                                         run ingest, then in one transaction put the path of each plan in canonical
@@ -1604,6 +1618,147 @@ export function gapLines(rootPath, listed) {
   return lines;
 }
 
+/** The spelling in projects.json of the project key `rest`, which keyForm gives and savedKey compares, or a refusal that names it. */
+function restKeyOf(rootPath, rest) {
+  const projectsPath = path.join(rootPath, PROJECTS_FILE);
+  const saved = savedKey(readProjects(projectsPath), keyForm(rest), FOLDS_CASE);
+
+  if (saved === null) throw new StoreError(STORE_ERRORS.badInput, `The --rest key ${rest} is no key of ${projectsPath}, so preview changed nothing. Name a key that file holds.`);
+  return saved;
+}
+
+/**
+ * What the rules of the proposed map read from the store at `storePath`: `writers`, the keys of the projects whose
+ * backlog plans name each writer run in a block title of their newest revision, by the folded run id, and `runs`, the
+ * key and project key of each run in key order, as heldRunOf of store-import.mjs reads them.
+ */
+function proposalTies(storePath) {
+  const db = openStore(storePath, { readOnly: true });
+  const writers = new Map();
+  let titles = [];
+  let runs = [];
+
+  try {
+    titles = db.prepare(`SELECT p.key AS project, br.title FROM plan pl JOIN project p ON p.project_id = pl.project_id
+      JOIN plan_revision pr ON pr.plan_id = pl.plan_id JOIN block_revision br ON br.plan_revision_id = pr.plan_revision_id
+      WHERE pl.kind = ? AND pr.rev = (SELECT max(rev) FROM plan_revision WHERE plan_id = pl.plan_id)`).all(PLAN_KINDS.backlog);
+    runs = db.prepare('SELECT r.key, p.key AS project FROM run r JOIN project p ON p.project_id = r.project_id ORDER BY r.key').all();
+  } finally {
+    db.close();
+  }
+  for (const { project, title } of titles) {
+    const runId = WRITER_TITLE.exec(title)?.[2];
+    if (runId !== undefined) writers.set(folded(runId), new Set([...(writers.get(folded(runId)) ?? []), project]));
+  }
+  return { writers, runs };
+}
+
+/**
+ * The texts of the proposed map for the left-out lines of an import report whose paths lie below `rootPath`, as
+ * { runs, plans, counts }, each section a list of [text, project key] in text order. A state or notes folder no run
+ * names takes a runs text of its name for the one project whose writers hold its runId (the writer rule). A plan file
+ * under plans/ of no project takes a plans text of its plan name for the project of the run whose key is its plan
+ * folder, else of the runId equal to that folder (the plan folder rule). With `restKey`, each that both rules leave
+ * takes that key. A text that would end in the prefix mark takes none, since mapMatch would read it as a prefix.
+ */
+export function proposalTexts(rootPath, listed, { writers, runs }, restKey = null) {
+  const texts = { runs: [], plans: [] };
+  const counts = { writer: 0, planFolder: 0, rest: 0, twoProjects: 0, none: 0 };
+  const holders = (runId) => (runId === null ? new Set() : writers.get(folded(runId)) ?? new Set());
+  const writerProject = (runId) => {
+    const keys = holders(runId);
+    return keys.size === 1 ? [...keys][0] : null;
+  };
+  // The key of a develop run may itself end in -refine, so a state folder name that a writer holds is its own runId.
+  const runIdOfState = (name) => (holders(name).size > 0 ? name : runIdOfKey(REFINE_ENGINE, name));
+  const candidates = [];
+
+  for (const { path: file, reason } of listed.filter((line) => line.section === SECTIONS.leftOut)) {
+    const parts = path.relative(rootPath, file).split(path.sep);
+    const isState = reason.startsWith(LEFT_OUT.noRunFolder);
+    if (isState || reason.startsWith(LEFT_OUT.noRunNotes)) {
+      const served = isState ? parts.at(-1) : servedFolderOf(parts.at(-1));
+      const runId = served === null ? null : runIdOfState(served);
+      if (holders(runId).size > 1) counts.twoProjects += 1;
+      candidates.push({ section: 'runs', text: parts.at(-1), key: writerProject(runId), rule: 'writer' });
+    } else if (reason === LEFT_OUT.noProject && folded(parts[0]) === folded(PLANS_FOLDER)) {
+      const folder = parts.length > 2 ? parts[1] : null;
+      const run = folder === null ? undefined : runs.find((held) => folded(held.key) === folded(folder));
+      const text = parts.join('/').slice(0, -PLAN_EXTENSION.length);
+      candidates.push({ section: 'plans', text, key: run?.project ?? writerProject(folder), rule: 'planFolder' });
+    }
+  }
+  for (const { section, text, key, rule } of candidates) {
+    const given = key ?? restKey;
+    if (given === null || text.endsWith(MAP_PREFIX_MARK)) {
+      counts.none += 1;
+      continue;
+    }
+    texts[section].push([text, given]);
+    counts[key === null ? 'rest' : rule] += 1;
+  }
+  for (const entries of Object.values(texts)) entries.sort(([a], [b]) => compareText(a, b));
+  return { ...texts, counts };
+}
+
+/**
+ * The texts of each section of `mapText`, a map that readImportMap accepted, in file order, each once. JSON.parse puts
+ * a text of digits first, so the order comes from a scan of its string and brace tokens.
+ */
+function mapTextOrder(mapText) {
+  const order = {};
+  let depth = 0;
+  let section = null;
+  let isKey = true;
+
+  for (const [token] of mapText.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)) {
+    if (token === '{' || token === '}') {
+      depth += token === '{' ? 1 : -1;
+    } else if (depth === 1) {
+      // JSON.parse keeps a repeated section in its first place with the texts of its last.
+      section = JSON.parse(token);
+      order[section] = new Set();
+      isKey = true;
+    } else if (depth === 2) {
+      if (isKey) order[section].add(JSON.parse(token));
+      isKey = !isKey;
+    }
+  }
+  return order;
+}
+
+/**
+ * The JSON text of the proposed map: each section the map at `mapPath` holds, with its own texts, both in file order,
+ * and the added texts after them, then each section it lacks that gains a text. It is written by hand, since an object
+ * would put a text of digits first.
+ */
+function proposedMapText(mapPath, added) {
+  const own = readImportMap(mapPath);
+  const order = existsSync(mapPath) ? mapTextOrder(readFileSync(mapPath, 'utf8')) : {};
+  const held = Object.keys(order);
+  const sections = [...held, ...MAP_SECTIONS.filter((name) => !held.includes(name) && (added[name] ?? []).length > 0)];
+  const ownEntries = (name) => {
+    const values = new Map(own[name]);
+    return [...(order[name] ?? [])].map((text) => [text, values.get(text)]);
+  };
+  const sectionText = (entries) => (entries.length === 0 ? '{}'
+    : `{\n${entries.map(([text, key]) => `    ${JSON.stringify(text)}: ${JSON.stringify(key)}`).join(',\n')}\n  }`);
+
+  return `{\n${sections.map((name) => `  ${JSON.stringify(name)}: ${sectionText([...ownEntries(name), ...(added[name] ?? [])])}`).join(',\n')}\n}\n`;
+}
+
+/** The proposal lines that close the summary of preview: the count of texts by each rule, of folders of two projects and of those left with no text, and the proposed map. */
+function proposalLines({ counts }, proposedPath, written) {
+  return [
+    `proposal: runs texts by the writer rule: ${counts.writer}`,
+    `proposal: plans texts by the plan folder rule: ${counts.planFolder}`,
+    `proposal: texts by --rest: ${counts.rest}`,
+    `proposal: folders whose runId two or more projects name: ${counts.twoProjects}`,
+    `proposal: folders and files left with no text: ${counts.none}`,
+    written ? `proposed map: ${proposedPath}` : 'proposed map: none, since the proposal adds no text',
+  ];
+}
+
 /** The error of a preview that failed at `step` after it made its store, which keeps the code of a StoreError cause. */
 function previewFailure(err, step, left) {
   const inPhase = typeof err.phase === 'string';
@@ -1611,7 +1766,7 @@ function previewFailure(err, step, left) {
   const cause = asBusyError(inPhase ? err.cause : err);
   const where = inPhase ? `the ${err.phase} phase of the import` : `the ${step}`;
   const leftText = left.length > 0 ? `, apart from ${left.join(' and ')}, which the root still holds` : '';
-  const message = `The preview failed in ${where}, so it removed the store it made, the report file and the preview store${leftText}. Cause: ${cause.message}`;
+  const message = `The preview failed in ${where}, so it removed the store it made, the report file, the proposed map and the preview store${leftText}. Cause: ${cause.message}`;
 
   return cause instanceof StoreError ? new StoreError(cause.code, message, { cause: err }) : new Error(message, { cause: err });
 }
@@ -1619,22 +1774,31 @@ function previewFailure(err, step, left) {
 /**
  * The verb `preview`: on a root in file mode with no store, it removes an earlier preview store, makes the store, fills
  * it through `importRoot` with the map <root>/import-map.json, checks it, writes the report file and a VACUUM INTO copy
- * as the preview store, and removes the store, so the root keeps its mode. Returns { summary, problems }, where
- * `problems` are the lines of check. A failure after the store was made removes the store, its side files, the report
- * file and the preview store by plain removal. `importRoot` is a test's seam in the place of importStore.
+ * as the preview store, and removes the store, so the root keeps its mode. It writes the proposed map when the rules
+ * of proposalTexts add a text, with `rest` the project key of their last rule, and else removes an earlier one. Returns
+ * { summary, problems }, where `problems` are the lines of check. A failure after the store was made removes the store,
+ * its side files, the report file, the proposed map and the preview store by plain removal. `importRoot` is a test's
+ * seam in the place of importStore.
  */
-export function previewStore(root, { configDir = null, schema = STORE_SCHEMA, now = Date.now(), importRoot = importStore } = {}) {
+export function previewStore(root, { configDir = null, rest = null, schema = STORE_SCHEMA, now = Date.now(), importRoot = importStore } = {}) {
   const rootPath = path.resolve(root);
   const storePath = storePathOf(root);
   const previewPath = path.join(rootPath, PREVIEW_FILE);
   const reportPath = path.join(rootPath, REPORT_FILE);
+  const mapPath = path.join(rootPath, IMPORT_MAP_FILE);
+  const proposedPath = path.join(rootPath, PROPOSED_MAP_FILE);
   let step = 'import';
   let report = null;
   let problems = [];
   let rows = [];
   let left = [];
+  let restKey = null;
+  let proposal = null;
+  let proposalWritten = false;
 
   refusePreviewRoot(root);
+  // A root folder that does not exist fails at initStore below with the message of createStore, before any key check.
+  if (rest !== null && isFolder(rootPath)) restKey = restKeyOf(rootPath, rest);
   left = removeFiles([previewPath, ...sideFiles(previewPath)]);
   if (left.length > 0) {
     throw new Error(`preview made no store, since it cannot remove the earlier preview file ${left.join(' and ')}. Close each program that holds it open, then run preview again.`);
@@ -1644,15 +1808,22 @@ export function previewStore(root, { configDir = null, schema = STORE_SCHEMA, no
     report = importRoot(root, { configDir, schema, now });
     step = 'check';
     problems = checkStore(root, { schema });
+    step = 'read of the store for the proposed map';
+    proposal = proposalTexts(rootPath, report.listed, proposalTies(storePath), restKey);
+    proposalWritten = proposal.runs.length + proposal.plans.length > 0;
     step = `write of ${reportPath}`;
     writeFileSync(reportPath, importReport(report).map((line) => `${line}\n`).join(''));
+    step = `${proposalWritten ? 'write' : 'removal'} of ${proposedPath}`;
+    if (proposalWritten) writeFileSync(proposedPath, proposedMapText(mapPath, proposal));
+    else left = removeFiles([proposedPath]);
+    if (left.length > 0) throw new Error(`the earlier proposed map could not be removed: ${left.join(' and ')}`);
     step = `copy into ${previewPath}`;
     rows = copyStore(storePath, previewPath);
     step = `removal of ${storePath}`;
     left = removeFiles([storePath, ...sideFiles(storePath)]);
     if (left.length > 0) throw new Error(`the store or a side file of it could not be removed after the copy: ${left.join(' and ')}`);
   } catch (err) {
-    left = removeFiles([storePath, ...sideFiles(storePath), reportPath, previewPath, ...sideFiles(previewPath)]);
+    left = removeFiles([storePath, ...sideFiles(storePath), reportPath, proposedPath, previewPath, ...sideFiles(previewPath)]);
     throw previewFailure(err, step, left);
   }
   return {
@@ -1661,6 +1832,7 @@ export function previewStore(root, { configDir = null, schema = STORE_SCHEMA, no
       ...Object.entries(report.leftOut).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.leftOut}: ${reason}: ${n}`),
       ...Object.entries(report.unfit).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.unfit}: ${reason}: ${n}`),
       ...gapLines(rootPath, report.listed),
+      ...proposalLines(proposal, proposedPath, proposalWritten),
     ],
     problems,
   };
@@ -1671,11 +1843,12 @@ export function previewStore(root, { configDir = null, schema = STORE_SCHEMA, no
 class UsageError extends Error {}
 
 /**
- * Reads argv into { help } or { verb, root, positional, daily, dead, configDir, mapFile, clear }, or throws a
- * UsageError. `clear` is null, or the { wfId, planPath } of `fold --clear`.
+ * Reads argv into { help } or { verb, root, positional, daily, dead, configDir, mapFile, clear, rest }, or throws a
+ * UsageError. `clear` is null, or the { wfId, planPath } of `fold --clear`, and `rest` is null, or the project key of
+ * `preview --rest`.
  */
 export function parseArgs(argv) {
-  const [verb, ...rest] = argv;
+  const [verb, ...args] = argv;
   const positional = [];
   const dead = [];
   let root = null;
@@ -1683,28 +1856,33 @@ export function parseArgs(argv) {
   let configDir = null;
   let mapFile = null;
   let clear = null;
+  let rest = null;
 
   if (argv.includes('--help')) return { help: true };
   if (!Object.hasOwn(VERB_POSITIONALS, verb ?? '')) throw new UsageError(verb ? `unknown verb ${verb}` : 'no verb given');
-  for (let i = 0; i < rest.length; i++) {
-    const arg = rest[i];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
     if (arg === '--root') {
-      root = rest[++i] ?? null;
+      root = args[++i] ?? null;
       if (!root || root.startsWith('--')) throw new UsageError('--root needs a folder');
     } else if (arg === '--daily' && verb === 'backup') {
       daily = true;
     } else if (arg === '--dead' && verb === 'migrate') {
-      const id = rest[++i] ?? '';
+      const id = args[++i] ?? '';
       if (!/^[1-9]\d*$/.test(id)) throw new UsageError(`--dead needs a launch id, a whole number above 0, and got ${JSON.stringify(id)}`);
       dead.push(Number(id));
     } else if (arg === '--config-dir' && CONFIG_DIR_VERBS.includes(verb)) {
-      configDir = rest[++i] ?? null;
+      configDir = args[++i] ?? null;
       if (!configDir || configDir.startsWith('--')) throw new UsageError('--config-dir needs a folder');
     } else if (arg === '--map' && RUNTIME_VERBS.includes(verb)) {
-      mapFile = rest[++i] ?? null;
+      mapFile = args[++i] ?? null;
       if (!mapFile || mapFile.startsWith('--')) throw new UsageError('--map needs a file');
+    } else if (arg === '--rest' && verb === 'preview') {
+      if (rest !== null) throw new UsageError('--rest takes one project key, and was given twice');
+      rest = args[++i] ?? null;
+      if (!rest || rest.startsWith('--')) throw new UsageError('--rest needs a project key');
     } else if (arg === '--clear' && verb === 'fold') {
-      const [wfId = '', planPath = ''] = [rest[++i], rest[++i]];
+      const [wfId = '', planPath = ''] = [args[++i], args[++i]];
       if (!wfId || !planPath || wfId.startsWith('--') || planPath.startsWith('--')) throw new UsageError('--clear needs a runtime id and a plan path');
       clear = { wfId, planPath };
     } else if (arg.startsWith('--')) {
@@ -1719,7 +1897,7 @@ export function parseArgs(argv) {
   }
   // A clear runs no ingest, so a host config folder or a map has nothing to apply to.
   if (clear !== null && (configDir !== null || mapFile !== null)) throw new UsageError('fold --clear takes no --config-dir or --map');
-  return { help: false, verb, root, positional, daily, dead, configDir, mapFile, clear };
+  return { help: false, verb, root, positional, daily, dead, configDir, mapFile, clear, rest };
 }
 
 function migrateLines(root, result) {
@@ -1732,14 +1910,14 @@ function migrateLines(root, result) {
 }
 
 /** Runs one verb with `schema` and returns { lines, exit }. */
-function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clear }, schema) {
+function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clear, rest }, schema) {
   if (verb === 'init') return { lines: [initStore(root, { schema })], exit: EXIT.ok };
   if (verb === 'ingest') return { lines: ingestStore(root, { configDir, mapFile, schema }).lines, exit: EXIT.ok };
   if (verb === 'fold' && clear !== null) return { lines: clearHolds(root, clear.wfId, clear.planPath, { schema }), exit: EXIT.ok };
   if (verb === 'fold') return { lines: foldRoot(root, { configDir, mapFile, schema, entries: { named: [], hint: null } }), exit: EXIT.ok };
   if (verb === 'import') return { lines: importReport(importStore(root, { configDir, mapFile, schema })), exit: EXIT.ok };
   if (verb === 'preview') {
-    const { summary, problems } = previewStore(root, { configDir, schema });
+    const { summary, problems } = previewStore(root, { configDir, rest, schema });
     return { lines: [...summary, ...problems], exit: problems.length > 0 ? EXIT.problems : EXIT.ok };
   }
   if (verb === 'adopt') return { lines: adoptStore(root, { configDir, mapFile, schema }), exit: EXIT.ok };

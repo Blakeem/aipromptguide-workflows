@@ -56,7 +56,7 @@ export const FAMILIES = Object.freeze({ plans: 'plans', backlog: 'backlog', issu
 const FAMILY_READ_KINDS = Object.freeze({
   [FAMILIES.plans]: READ_KINDS.planFile, [FAMILIES.backlog]: READ_KINDS.backlogFile, [FAMILIES.issues]: READ_KINDS.issueFile,
 });
-const PLAN_KINDS = Object.freeze({ authored: 'authored', backlog: 'backlog', auditIssues: 'audit-issues', handInventory: 'hand-inventory' });
+export const PLAN_KINDS = Object.freeze({ authored: 'authored', backlog: 'backlog', auditIssues: 'audit-issues', handInventory: 'hand-inventory' });
 export const LEFT_OUT = Object.freeze({
   scratch: 'in a scratch folder', link: 'a link the import does not follow', noBlock: 'no plan block', refused: 'the parser refuses it',
   badEntry: 'an entry with no decision line or no What text', runFolder: 'audit issue file with no plan block, left for the run folder phase',
@@ -263,7 +263,7 @@ const safeTime = (value) => (Number.isSafeInteger(value) ? value : null);
 const isFile = (file) => existsSync(file) && statSync(file).isFile();
 const isFolder = (folder) => existsSync(folder) && statSync(folder).isDirectory();
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
-const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+export const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const sourceKey = (source) => `${source.path}\n${source.sha256}`;
 const entryRef = (projectKey, key) => `${folded(projectKey)}\n${key}`;
 const planNameOf = (rel) => rel.slice(0, -PLAN_EXTENSION.length);
@@ -1331,7 +1331,7 @@ function stateFolderWork(name, files, launchFolders, keptFiles) {
 }
 
 /** The state folder a notes folder serves by its name, or null when its name names none. */
-function servedFolderOf(name) {
+export function servedFolderOf(name) {
   const served = name.endsWith('-notes-refine') ? `${name.slice(0, -'-notes-refine'.length)}-refine` : name.replace(/-notes(?:-\d+|-dev)?$/, '');
   return served === name ? null : served;
 }
