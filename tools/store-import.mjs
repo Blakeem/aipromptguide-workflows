@@ -1,9 +1,9 @@
 // tools/store-import.mjs: the import of a state root that the file-based tools wrote into a store that holds no plan,
 // no run and no import_source row. store-admin.mjs runs it as its verb import, which an operator runs and no agent does.
 // It also holds the ledger load, which the ledger pass of foldRoot in store-fold.mjs runs, the entry load, which the
-// entry pass of store-fold.mjs runs, and the round load, which no command runs yet.
+// entry pass of store-fold.mjs runs, and the round load and the notes load, which no command runs yet.
 //
-//   import { importStore, importReport, loadLedgerFolder, loadEntryFiles, loadRoundFiles } from './store-import.mjs'
+//   import { importStore, importReport, loadLedgerFolder, loadEntryFiles, loadRoundFiles, loadNotesFolder } from './store-import.mjs'
 //
 // The import reads every file of the plan bus phase, the run folder phase and the ledger phase before its first write,
 // then writes in this order: the plan bus phase in one transaction, the ingest phase through ingestStore of
@@ -15,8 +15,9 @@
 // entries of each entry file of a store root to the rows of the file's plan, through the parsers and inserts of the plan
 // bus phase, one transaction per file, then marks gone the entries of each plan whose file left or holds no fix block,
 // one transaction per plan, after a first check that writes nothing when a plan row lies outside the root. The round
-// load matches the round files of one launch folder to the documents an earlier load wrote, through the shared writer
-// writeRunDocument of the run folder phase, in one transaction.
+// load matches the round files of one launch folder, and the notes load the files of one notes folder, to the documents
+// an earlier import or load wrote, through the shared writer writeRunDocument of the run folder phase, in one
+// transaction.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -94,8 +95,8 @@ const PLAN_BUS_TABLES = [
   'revision_entry', 'entry_file', 'entry_origin', 'entry_link', 'entry_note',
 ];
 // A store that holds a row of one of these was filled before, and import fills only a new one. Beside import, only the
-// ledger load and the round load, into a store that holds a run, and the entry load write import_source, so it marks a
-// store whose import wrote no plan and no run.
+// ledger load, the round load and the notes load, into a store that holds a run, and the entry load write import_source,
+// so it marks a store whose import wrote no plan and no run.
 const HELD_TABLES = ['plan', 'run', 'import_source'];
 // The file keys a plan_revision column holds. file_keys_json keeps every other one.
 const COLUMN_FILE_KEYS = ['goal', 'ordered', 'suite', 'sweep'];
@@ -1335,6 +1336,12 @@ function servedFolderOf(name) {
   return served === name ? null : served;
 }
 
+/** The kind of the file at `rel` below a notes folder, which the import and the notes load both give it. */
+function notesKindOf(rel, text) {
+  if (rel === SURVEY_DIGEST_FILE) return DOC_KINDS.surveyDigest;
+  return !rel.includes('/') && SURVEY_ANSWER_RE.test(text) ? DOC_KINDS.surveyAnswers : DOC_KINDS.notes;
+}
+
 /**
  * A notes folder as { name, runKeys, fileCount, files }: runKeys the run keys of the records that name it in
  * args.notes.dir, in key order, else the state folder its name serves, and each file with its kind and its path below
@@ -1342,13 +1349,9 @@ function servedFolderOf(name) {
  */
 function notesFolderWork(name, files, namedBy) {
   const served = servedFolderOf(name);
-  const kindOf = (file) => {
-    if (file.rel === SURVEY_DIGEST_FILE) return DOC_KINDS.surveyDigest;
-    return !file.rel.includes('/') && SURVEY_ANSWER_RE.test(file.source.text) ? DOC_KINDS.surveyAnswers : DOC_KINDS.notes;
-  };
   return {
     name, runKeys: namedBy.length > 0 ? namedBy : served === null ? [] : [served], fileCount: files.length,
-    files: files.map((file) => ({ ...file, kind: kindOf(file), part: `${name}/${file.rel}` })),
+    files: files.map((file) => ({ ...file, kind: notesKindOf(file.rel, file.source.text), part: `${name}/${file.rel}` })),
   };
 }
 
@@ -1434,16 +1437,16 @@ function mappedProjectId(ctx, name) {
   return writeProjects(ctx.db, [key], ctx.projects, ctx.now).get(folded(key));
 }
 
-/** Adds one to the report count `label`, which a ledger load, an entry load and a round load skip, since they keep no report. */
+/** Adds one to the report count `label`, which a ledger load, an entry load, a round load and a notes load skip, since they keep no report. */
 const countWritten = (ctx, label) => {
   if (ctx.report !== null) ctx.report.written[label] += 1;
 };
 
 /**
- * The import_source row of a source, added when the store lacks its path and hash. A ledger load, an entry load and a
- * round load pass only a text that differs from the file's last load, with their importer_version in `ctx.load.version`,
- * and write their loadedAt time on a held row too, since UNIQUE(path, sha256) refuses a second row of a text that
- * returned, and that row must be the file's last load.
+ * The import_source row of a source, added when the store lacks its path and hash. A ledger load, an entry load, a round
+ * load and a notes load pass only a text that differs from the file's last load, with their importer_version in
+ * `ctx.load.version`, and write their loadedAt time on a held row too, since UNIQUE(path, sha256) refuses a second row
+ * of a text that returned, and that row must be the file's last load.
  */
 function sourceIdOf(ctx, source) {
   const held = ctx.db.prepare('SELECT import_source_id FROM import_source WHERE path = ? AND sha256 = ?').get(source.path, source.sha256);
@@ -2393,8 +2396,8 @@ function writeLedgers(db, work, report, now) {
 // ---- ledger load
 
 // The importer_version of each import_source row the ledger load adds, so a reader tells it from a row of the import,
-// from a row of the entry load, whose version is ENTRY_LOADER_VERSION, and from a row of the round load, whose version is
-// ROUND_LOADER_VERSION.
+// from a row of the entry load, whose version is ENTRY_LOADER_VERSION, and from a row of the round load and of the notes
+// load, whose version is ROUND_LOADER_VERSION.
 const LOADER_VERSION = 'ledger-load-1';
 const LOAD_ACTOR = 'tool';
 const GATE_FOLDER = 'gate';
@@ -2815,8 +2818,8 @@ export function loadLedgerFolder(db, { folder, runId, now = Date.now(), schema =
 
 // ---- round load
 
-// The importer_version of each import_source row the round load adds, so a reader tells it from a row of the import,
-// of the ledger load and of the entry load.
+// The importer_version of each import_source row the round load and the notes load add, so a reader tells it from a row
+// of the import, of the ledger load and of the entry load.
 const ROUND_LOADER_VERSION = 'round-load-1';
 const PASS_ENGINES = [DEVELOP_ENGINE, REFINE_ENGINE];
 // The folders directly in a launch folder that hold no round file: scripts, which the import leaves out too, and the
@@ -2836,16 +2839,20 @@ function isFolderThere(folder) {
   }
 }
 
+/** The canonical path of the runs folder of the root `root`, which the round load and the notes load check a folder against. */
+const runsFolderOf = (root) => canonicalPath(`${canonicalPath(root)}/${RUNS_FOLDER}`);
+
 /**
- * The paths below the launch folder `folder` of its files in the order of their paths, apart from those of a scratch
- * folder at any depth and of a left-out folder directly in it, or null when the folder is gone. It follows no link.
+ * The paths below the folder `folder` of a load of its files in the order of their paths, apart from those of a scratch
+ * folder at any depth and of a folder directly in it whose folded name `leftOutFolders` holds, or null when the folder
+ * is gone. It follows no link.
  */
-function roundFolderFiles(folder) {
+function loadFolderFiles(folder, leftOutFolders) {
   const rels = [];
   const walk = (rel) => {
     for (const dirent of readdirSync(rel === '' ? folder : `${folder}/${rel}`, { withFileTypes: true })) {
       const child = rel === '' ? dirent.name : `${rel}/${dirent.name}`;
-      const leftOut = isScratchFolder(dirent.name) || (rel === '' && ROUND_LEFT_OUT_FOLDERS.includes(folded(dirent.name)));
+      const leftOut = isScratchFolder(dirent.name) || (rel === '' && leftOutFolders.includes(folded(dirent.name)));
       if (dirent.isFile()) rels.push(child);
       else if (dirent.isDirectory() && !leftOut) walk(child);
     }
@@ -2868,23 +2875,31 @@ function roundUnitId(ctx, launchId, form) {
 }
 
 /**
+ * The source of the file `file` { rel, path } below `folder` of a load, with `file.path` as its path, or null after its
+ * file line when it cannot be read or is no UTF-8 text.
+ */
+function readLoadFile(ctx, folder, file) {
+  let source = null;
+  try {
+    source = { ...readSource(`${folder}/${file.rel}`), path: file.path };
+  } catch (err) {
+    ctx.lines.push(`${file.path}: ${unreadableCause(err)}`);
+    return null;
+  }
+  if (isUtf8Text(source)) return source;
+  ctx.lines.push(`${file.path}: ${NOT_TEXT_CAUSE}`);
+  return null;
+}
+
+/**
  * Loads one file of a launch folder, `file` { rel, path, title }: a file that cannot be read or is no UTF-8 text gives
  * its file line, and every other file is loaded as settleFile runs it, with its source row, then its line of no form or
  * no unit, or its document through writeRunDocument. A pulled list of a new text keeps its document id and path in
  * `ctx.newPulled`.
  */
 function loadRoundFile(ctx, launch, forms, folder, file) {
-  let source = null;
-  try {
-    source = { ...readSource(`${folder}/${file.rel}`), path: file.path };
-  } catch (err) {
-    ctx.lines.push(`${file.path}: ${unreadableCause(err)}`);
-    return;
-  }
-  if (!isUtf8Text(source)) {
-    ctx.lines.push(`${file.path}: ${NOT_TEXT_CAUSE}`);
-    return;
-  }
+  const source = readLoadFile(ctx, folder, file);
+  if (source === null) return;
   const lastLoad = ctx.load.lastLoad.get(source.path);
   const sameText = lastLoad?.sha256 === source.sha256;
 
@@ -2929,7 +2944,7 @@ function writeRoundLoad(db, { launchId, folder, base, runsFolder, now }) {
   if (!PASS_ENGINES.includes(launch.engine)) {
     throw new StoreError(STORE_ERRORS.badInput, `The launch ${launchId} is no pass launch, since its engine ${launch.engine} is neither ${DEVELOP_ENGINE} nor ${REFINE_ENGINE}.`);
   }
-  const rels = roundFolderFiles(folder);
+  const rels = loadFolderFiles(folder, ROUND_LEFT_OUT_FOLDERS);
   const ctx = {
     db, now, report: null, lines: [], units: new Map(), newPulled: new Map(),
     load: { ...sourceStatements(db, ROUND_LOADER_VERSION), changes: db.prepare('SELECT total_changes() AS n') },
@@ -2963,9 +2978,77 @@ export function loadRoundFiles(db, { root, launchId, folder, now = Date.now(), s
   try {
     if (!isFolderThere(folder)) return { lines: [] };
     const base = canonicalPath(folder);
-    const runsFolder = canonicalPath(`${canonicalPath(root)}/${RUNS_FOLDER}`);
+    const runsFolder = runsFolderOf(root);
     if (!base.startsWith(`${runsFolder}/`)) return { lines: [`${base}: the folder lies outside the runs folder ${runsFolder}, so the load read no file of it`] };
     return { lines: withWrite(db, (conn) => writeRoundLoad(conn, { launchId, folder, base, runsFolder, now }), { schemaVersion: schema.version }) };
+  } catch (err) {
+    if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw err;
+    return { lines: [loadFailureLine(folder, err)] };
+  }
+}
+
+// ---- notes load
+
+/**
+ * The run of the notes folder `name` as { run_id, project_id, key }: the first run in key order that holds a current
+ * document of its own whose part starts with the name and a slash and whose title is `runs/` and its part, as exact
+ * text, so a run that names the folder later moves no document, else the first run in key order of `runIds`. A
+ * `runIds` that names no run, or a run the store lacks, throws.
+ */
+function notesRunOf(db, name, runIds) {
+  const ids = Array.isArray(runIds) ? runIds : [];
+  const selectRun = db.prepare('SELECT 1 FROM run WHERE run_id = ?');
+  const missing = ids.find((runId) => selectRun.get(runId) === undefined);
+  if (ids.length === 0) throw new StoreError(STORE_ERRORS.badInput, 'The load names no run of the notes folder, since runIds holds no run id.');
+  if (missing !== undefined) throw new StoreError(STORE_ERRORS.badInput, `The store holds no run of run_id ${missing}.`);
+  // No index leads with run_id, so the query scans document once from its side instead of once per run. The title
+  // tells a notes document from one of a state folder, whose part is its path below that folder.
+  const holder = db.prepare(`SELECT r.run_id, r.project_id, r.key FROM document d JOIN run r ON r.run_id = d.run_id
+    WHERE d.is_current = 1 AND substr(d.part, 1, length(?1)) = ?1 AND d.title = ?2 || d.part ORDER BY r.key LIMIT 1`).get(`${name}/`, `${RUNS_FOLDER}/`);
+  return holder ?? db.prepare('SELECT run_id, project_id, key FROM run WHERE run_id IN (SELECT value FROM json_each(?)) ORDER BY key LIMIT 1').get(JSON.stringify(ids));
+}
+
+/** The writes of one notes load, inside withWrite, which returns its file lines. */
+function writeNotesLoad(db, { folder, base, name, runIds, now }) {
+  const ctx = { db, now, report: null, lines: [], load: sourceStatements(db, ROUND_LOADER_VERSION) };
+  let run = null;
+  let rels = null;
+
+  if (heldRunOf(db, name) !== undefined) return [];
+  run = notesRunOf(db, name, runIds);
+  rels = loadFolderFiles(folder, []);
+  if (rels === null) return [];
+  for (const rel of rels) {
+    const source = readLoadFile(ctx, folder, { rel, path: `${base}/${rel}` });
+    const part = `${name}/${rel}`;
+    if (source === null) continue;
+    writeRunDocument(ctx, { projectId: run.project_id, runId: run.run_id }, notesKindOf(rel, source.text), part, source, `${RUNS_FOLDER}/${part}`,
+      loadSourceId(ctx, ctx.load.lastLoad.get(source.path), source));
+  }
+  return ctx.lines;
+}
+
+/**
+ * Loads the files of the notes folder `folder`, which a workflow run of each run of `runIds` names in args.notes.dir,
+ * into documents of one run through the shared writer writeRunDocument, so the run holds one current document per file,
+ * and returns { lines }. A document the import wrote on the project of a folder no run held then stays current. A
+ * missing folder, a folder not directly in the canonical runs folder of `root` and one whose name does not fit the notes
+ * form write nothing and give no line, with no transaction. One withWrite transaction, checked against
+ * `schema.version`, writes nothing for a name that is the key of a run, compared folded, then finds the run of the
+ * folder by notesRunOf, lists the folder, leaving out a scratch folder at any depth and following no link,
+ * and reads each file. A file that cannot be read or is no UTF-8 text gives its file line on each load. Every other file
+ * writes the import_source row of a new text with importer_version round-load-1 and one document of the notes kind its
+ * path and text give, with part `<name>/<path below the folder>` and title `runs/` and that part. A busy store throws
+ * its StoreError, and any other error rolls the folder back and gives one folder line.
+ */
+export function loadNotesFolder(db, { root, folder, runIds, now = Date.now(), schema = STORE_SCHEMA }) {
+  try {
+    if (!isFolderThere(folder)) return { lines: [] };
+    const base = canonicalPath(folder);
+    const name = lastSegment(base);
+    // The parent of the real folder, so a notes folder that is a link lies outside runs/, as the import skips it.
+    if (path.posix.dirname(base) !== runsFolderOf(root) || !NOTES_FOLDER_RE.test(name)) return { lines: [] };
+    return { lines: withWrite(db, (conn) => writeNotesLoad(conn, { folder, base, name, runIds, now }), { schemaVersion: schema.version }) };
   } catch (err) {
     if (err instanceof StoreError && err.code === STORE_ERRORS.busy) throw err;
     return { lines: [loadFailureLine(folder, err)] };
@@ -2975,7 +3058,7 @@ export function loadRoundFiles(db, { root, launchId, folder, now = Date.now(), s
 // ---- entry load
 
 // The importer_version of each import_source row the entry load adds, so a reader tells it from a row of the import,
-// of the ledger load and of the round load.
+// of the ledger load and of the round load and the notes load.
 const ENTRY_LOADER_VERSION = 'entry-load-1';
 const ENTRY_LINE_LEAD = 'entry ';
 const NEW_PLAN_STATE = 'draft';
