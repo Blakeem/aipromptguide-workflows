@@ -966,7 +966,7 @@ section('a developer records each real defect its zone routing leaves unchanged 
   const CLEANUP = `• CLEANUP (this run's change policy): append ONE entry for each cleanup outside task code, ${OWNED_CODE}, that you noticed and did not make, such as a nit. Route, count, dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: cleanup" and no "- severity:" line. Its **What:** names the cleanup, the code it touches and what it improves.`;
   // Both policies, after the CLEANUP bullet when there is one.
   const FEATURE = `• FEATURE (both change policies): append ONE entry for each feature or refactor you noticed that lies outside this block's scope, ${OWNED_CODE}, instead of building it. Route, count, dedup and number it as a RECORD entry. It takes RECORD's shape with "- category: feature", "- decision: NEEDS_USER" and no "- severity:" line. Its **What:** names the feature or refactor, the code it touches and what it adds or improves. • AMEND (6a)`;
-  const ESCALATION_ENTRY = (id) => `Also append ONE backlog entry for it when the choice lies ${OWNED_CODE}, routed, counted, deduped and numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER" and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:** states the other option. When the default lies in code this block's diff adds or changes, pass --parked-with '${id}' to RECORD's new command, since a park removes that code from the tree. Write to`;
+  const ESCALATION_ENTRY = (id) => `Also append ONE backlog entry for it when the choice lies ${OWNED_CODE}, routed, counted, deduped and numbered as a RECORD entry. It takes RECORD's shape with "- category: decision", "- decision: NEEDS_USER" and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:** states the other option. When the default lies in code this block's diff adds or changes, pass --parked-with '${id}' to RECORD's new command, since a park removes that code from the tree. End the `;
   const CLASS_ENTRY = 'A DISMISSED line that covers a class of places gets one entry. Its "- file:" line names the first place, and its **What:** names the class.';
   const CLOSED_BY = (id, entry) => `node '${ENTRY_TOOL}' closed-by --dir '${BACKLOG}' --entry '${entry}' --block '${id}' --round 1 --run '${baseArgs.runId}'`;
   const CLOSE = (tag, id) => `When you append a ${tag} line below, list the entries of the file the fix changes with the list command above, and for each listed entry whose status is open or needs-attention and whose defect that line's fix closes, run: ${CLOSED_BY(id, '<entry id>')}`;
@@ -2940,7 +2940,7 @@ const proFixBus = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED
 const FRAMES_BY_POLICY = { focused: FRAMES, proactive: [['feature', 'block-a', proBus], ['section', 'block-b', proBus], ['fix', 'fix-a', proFixBus]] };
 const REQUIRED_BY = { feature: 'a criterion of this block', section: 'a criterion of this block', fix: 'an ACTIONABLE entry' };
 // Acceptance's one "Not a regression" item for a removed defect, a logged fix included, and its developer-side mirror.
-const removedDefectItem = (mode, tag, id, zones) => `- a removed defect: a change that closes a finding an earlier review of this block named, the same defect on a sibling path of a change ${REQUIRED_BY[mode]} requires or of such a finding, or a defect that a "${tag} ${id}:" line in ${STATE}/DECISIONS.md names. It is not a regression only when you confirm from the code that the baseline behavior it removes was itself that defect, that the change alters no other behavior, that it lies in code this block's text does not exclude and ${OWNED_CODE}, and that it lies ${zones}.`;
+const removedDefectItem = (mode, tag, id, zones) => `- a removed defect: a change that closes a finding an earlier review of this block named, the same defect on a sibling path of a change ${REQUIRED_BY[mode]} requires or of such a finding, or a defect that a "${tag} ${id} r<n>, launch <n>:" or, from an older engine, "${tag} ${id}:" line in ${STATE}/DECISIONS.md names. It is not a regression only when you confirm from the code that the baseline behavior it removes was itself that defect, that the change alters no other behavior, that it lies in code this block's text does not exclude and ${OWNED_CODE}, and that it lies ${zones}.`;
 const removedDefectExcuse = (tag, zones) => `Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a ${tag} line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and ${OWNED_CODE}, and ${zones}.`;
 const RULE_2 = '2. A pre-existing finding, at any tier, that the ZONE ROUTING above does not fix → DROP + LOG.';
 const RULE_3 = '3. Stops the build/tests/verification → FIX it where the ZONE ROUTING above places the fix, or ESCALATE it (7) where that routing says to.';
@@ -3048,8 +3048,10 @@ section('case 7 proceeding also writes an ESCALATED: line to the ledger the blin
     ok(esc.includes(`the blind reviewer is NOT shown ${STATE}/DECISIONS.md`), `${mode}: with the reason attached`);
     ok(esc.includes(`You CANNOT proceed without the answer: append a FULL, self-contained entry to ${STATE}/question-${id}.md`)
       && esc.includes('and set needs_user=true'), `${mode}: the blocking branch of an unordered run writes the block's question file and stops`);
-    ok(esc.includes(`You can proceed with a defensible default: append an entry to ${STATE}/DECISIONS.md (the choice, the options, the default you took and why), leave needs_user=false`),
-      `${mode}: the proceeding branch writes DECISIONS`);
+    ok(esc.includes(`You can proceed with a defensible default: append an entry to ${STATE}/DECISIONS.md that starts with \`ESCALATED ${id} r1, launch 2:\` (the choice, the options, the default you took and why), leave needs_user=false`),
+      `${mode}: the proceeding branch writes DECISIONS under the head the ledger load links`);
+    ok(esc.includes(`since a park removes that code from the tree. End the ${STATE}/DECISIONS.md entry with the sentence \`Backlog entry <that entry's id>.\` once you wrote it.`),
+      `${mode}: the escalated default names its backlog entry in the closing sentence the ledger load links`);
     ok(esc.includes(`Write to ${STATE}/question-${id}.md only a question the user must answer before a block can finish. Never write an informational note, a test observation, a chore or a default you took to it.`),
       `${mode}: the developer writes only questions to the question file`);
     const accDecisions = flat(r.prompt(`acceptance ${id}`));
@@ -3294,11 +3296,11 @@ section('acceptance lists what is not a regression from one rule, in every mode 
       ok(at('Not a regression:') < at(item) && at(item) < at('Every other such break or change is a regression.')
         && at('Every other such break or change is a regression.') < at('So is a comment or doc sentence that was true in the accepted baseline'),
         `${policy} ${mode}: the definition, then the list, then the rule that everything else counts`);
-      ok((policy === 'proactive') === a.includes(`or a defect that a "PROACTIVE ${id}:" line in`),
-        `${policy} ${mode}: the removed-defect item names a PROACTIVE line ${policy === 'proactive' ? 'and' : 'never'}`);
-      ok((policy === 'focused') === a.includes(`or a defect that a "FOCUSED ${id}:" line in`),
-        `${policy} ${mode}: the removed-defect item names a FOCUSED line ${policy === 'focused' ? 'and' : 'never'}`);
-      ok(!a.includes(`- a behavior change that a "${tag} ${id}:" line in`), `${policy} ${mode}: no separate logged-fix item repeats the confirm rule`);
+      ok((policy === 'proactive') === a.includes(`or a defect that a "PROACTIVE ${id} r<n>, launch <n>:" or, from an older engine, "PROACTIVE ${id}:" line in`),
+        `${policy} ${mode}: the removed-defect item names a PROACTIVE line in the full head and the older form ${policy === 'proactive' ? 'and' : 'never'}`);
+      ok((policy === 'focused') === a.includes(`or a defect that a "FOCUSED ${id} r<n>, launch <n>:" or, from an older engine, "FOCUSED ${id}:" line in`),
+        `${policy} ${mode}: the removed-defect item names a FOCUSED line in the full head and the older form ${policy === 'focused' ? 'and' : 'never'}`);
+      ok(!a.includes(`- a behavior change that a "${tag} ${id}`), `${policy} ${mode}: no separate logged-fix item repeats the confirm rule`);
       const dev = flat(r.prompt(`develop ${id}`));
       ok(dev.includes(removedDefectExcuse(tag, zones)) && otherZones(zones).every((o) => !dev.includes(removedDefectExcuse(tag, o))),
         `${policy} ${mode}: the developer's SELF-REVIEW states acceptance's removed-defect excuse with acceptance's two scope conditions and the same zones`);
@@ -3307,13 +3309,13 @@ section('acceptance lists what is not a regression from one rule, in every mode 
     }
   }
   const feature = passage(bus, 'block-a');
-  const asBlockA = (text, id) => text.replace(`"FOCUSED ${id}:"`, '"FOCUSED block-a:"');
+  const asBlockA = (text, id) => text.replace(`"FOCUSED ${id} r<n>`, '"FOCUSED block-a r<n>').replace(`"FOCUSED ${id}:"`, '"FOCUSED block-a:"');
   const fixAsFeature = asBlockA(passage(fixBus, 'fix-a'), 'fix-a').replaceAll(REQUIRED_BY.fix, REQUIRED_BY.feature).replaceAll("an entry's **Fix:**", "this block's own text").replaceAll(CHANGE_ZONES.diffOnly, CHANGE_ZONES.changedFunction);
   ok(feature !== '' && asBlockA(passage(bus, 'block-b'), 'block-b') === feature && fixAsFeature === feature,
     'focused: every frame renders one passage, apart from the block id, the fix frame\'s ACTIONABLE-entry and **Fix:** wording, and its zones, which leave out a function that holds task code');
-  ok(passage(proBus, 'block-a') !== '' && passage(proBus, 'block-b').replace('"PROACTIVE block-b:"', '"PROACTIVE block-a:"').replace('PULLED-block-b.md', 'PULLED-block-a.md') === passage(proBus, 'block-a'),
+  ok(passage(proBus, 'block-a') !== '' && passage(proBus, 'block-b').replace('"PROACTIVE block-b r<n>', '"PROACTIVE block-a r<n>').replace('"PROACTIVE block-b:"', '"PROACTIVE block-a:"').replace('PULLED-block-b.md', 'PULLED-block-a.md') === passage(proBus, 'block-a'),
     'proactive: the feature and section frames render one passage, apart from the block id');
-  ok(passage(proFixBus, 'fix-a') !== '' && passage(proFixBus, 'fix-a').replace('"PROACTIVE fix-a:"', '"FOCUSED fix-a:"').replace(` ${pulledRegressionItem('fix-a')}`, '') === passage(fixBus, 'fix-a'),
+  ok(passage(proFixBus, 'fix-a') !== '' && passage(proFixBus, 'fix-a').replace('"PROACTIVE fix-a r<n>', '"FOCUSED fix-a r<n>').replace('"PROACTIVE fix-a:"', '"FOCUSED fix-a:"').replace(` ${pulledRegressionItem('fix-a')}`, '') === passage(fixBus, 'fix-a'),
     'a fix block renders one passage under both policies, apart from the logged-fix tag and the proactive pulled-fix item');
 }
 
@@ -4570,7 +4572,7 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
   const close = 'Make THIS block correct, testable and production-safe, make the fixes the ZONE ROUTING allows, and touch nothing else. Return ONLY the decision fields';
   const contest = '• A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above does not fix goes to 7, with the default of leaving it unchanged, since that routing bounds every change you make. • A REGRESSION';
   const FIX_NOUN = 'fix of a defect already in the accepted baseline';
-  const loggedFixRule = (tag, id, mode) => `${tag} (this run's change policy): append ONE line to ${STATE}/DECISIONS.md for each ${FIX_NOUN} that you made, in any zone, without ${REQUIRED_BY[mode]} requiring it, and that no earlier round logged, naming its file:line, what changed and why: \`${tag} ${id}: <file:line> — <what changed> — <why>\``;
+  const loggedFixRule = (tag, id, mode) => `${tag} (this run's change policy): append ONE line to ${STATE}/DECISIONS.md for each ${FIX_NOUN} that you made, in any zone, without ${REQUIRED_BY[mode]} requiring it, and that no earlier round logged, naming its file:line, what changed and why: \`${tag} ${id} r1, launch 2: <file:line> — <what changed> — <why>\``;
   const lastItems = (mode, tag, id, zones) => `${removedDefectItem(mode, tag, id, zones)}${tag === 'PROACTIVE' ? ` ${pulledRegressionItem(id)}` : ''} Every other such break or change is a regression.`;
   const step4 = (id) => `4. REGRESSION: compare the unstaged diff against the accepted baseline. ${baselineExport(id, 1)} Confirm that no previously-accepted behavior was changed or broken, apart from a change that meets an item of the "Not a regression" list above.`;
   const settled = (tag, policy) => `${STATE}/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per ${FIX_NOUN} that this run's ${policy} change policy let the developer make, a record. A ${tag} line is never skipped for its stated reason, since the regression rule below judges each one.`;
@@ -5470,7 +5472,7 @@ section('every backlog writer appends through the entry tool, which keeps an exi
 section('every gate run keeps its entire output in a log under scratch');
 {
   // A background run may not wake a subagent, so the rule names one bounded wait on an exit-code file.
-  const gateRun = (name) => `Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to ${STATE}/scratch/gate-${name}-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell \`&\`, since a job started with \`&\` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to ${STATE}/scratch/gate-${name}-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.`;
+  const gateRun = (name) => `Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to ${STATE}/scratch/gate-${name}-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell \`&\`, since a job started with \`&\` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to ${STATE}/scratch/gate-${name}-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.`;
   const feat = await run({ ...GREEN_RUN, 'final-sweep': SWEEP_OK }, { ...ONE_BLOCK, sweep: 'goal-coverage', goal: 'g' });
   const park = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK }, { ...ONE_BLOCK, maxRounds: 1 });
   const sites = [
@@ -5879,7 +5881,7 @@ section('an index halt names a reported commit and its revert, and says when no 
   const devCommitted = await run({ ...C_RUN, develop: { ...DEV_C, unstaged_confirmed: false }, park: PARK_OK }, COMMIT_ONE);
   ok(String(devCommitted.out.haltReason ?? '').includes('before resuming. HEAD before this block was the HEAD this launch started from, so a newer commit holds work no acceptance landed: list each with `git -C E:/repo log --oneline` and revert it with `git -C E:/repo revert <sha>`.'),
     'a commit-mode halt for an unconfirmed developer names the history check too');
-  ok(flat(bus.prompt('develop block-a')).includes(`Then append ONE POINTER line to ${STATE}/DECISIONS.md: the block id, the round, the launch, the defect's file:line, and the path`),
+  ok(flat(bus.prompt('develop block-a')).includes(`Then append ONE POINTER line to ${STATE}/DECISIONS.md, with NO plan text: \`AMEND pointer: block-a r1, launch 2: <the defect's file:line>, ${STATE}/AMENDED-block-a.md\``),
     'an amendment\'s pointer line names its launch, so a relaunch finds the pointer of an amendment it retires');
 }
 

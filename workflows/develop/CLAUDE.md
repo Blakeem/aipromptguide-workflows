@@ -128,7 +128,7 @@ steps 39 to 44.
 35. (once step 34 landed the run) Run the full gate in the user's checkout (§2 step 6). Output: the gate's
     result.
 36. (once step 34 landed the run) Confirm that the landed code still holds the change of each
-    `PROACTIVE <id>:` or `FOCUSED <id>:` line in `DECISIONS.md` (§2 step 6, §4). Output: each such line
+    `PROACTIVE` or `FOCUSED` line in `DECISIONS.md` (§2 step 6, §4). Output: each such line
     confirmed or left out of the report.
 37. (once step 34 landed the run) Report the run's summary to the user: each landed block, the gate's result
     step 35 gave, each backlog entry, nit and `DISMISSED-<id>.md` path step 28 named, each `DECISIONS.md`
@@ -576,7 +576,8 @@ routing leaves unchanged as §5 Developer says (§10). The policies differ as fo
   only the pulling block, or its park entry, builds that work.
 
 Each fix of a defect the accepted baseline already had that no criterion of the block or ACTIONABLE
-entry requires gets one `FOCUSED <id>:` or `PROACTIVE <id>:` line in `DECISIONS.md`. Acceptance
+entry requires gets one line in `DECISIONS.md` that starts `FOCUSED <id> rN, launch <n>:` or
+`PROACTIVE <id> rN, launch <n>:`. Acceptance
 excuses such a fix from its regression check only when it lies in a zone the policy lets the
 developer change, lies in no code another block of this run owns, removes a real defect, and alters
 no other behavior. Those zones are task code and connected code where the fix closes a defect the
@@ -691,7 +692,10 @@ The roles:
   proceed without goes to `NEEDS-USER.md` in an ordered run, which halts on it, and to the block's
   own `question-<id>.md` in an unordered run, under the heading `## Question: <id> rN, launch <n>`. Park
   copies the latest such entry of its launch into the block's backlog entry either way. A default it
-  took goes to `DECISIONS.md`, beside each plan amendment pointer. In SIBLINGS, for each finding it
+  took goes to `DECISIONS.md` under the head `ESCALATED <id> rN, launch <n>:`, and its record ends on
+  `Backlog entry <entry id>.` when the default also went to a backlog entry. Each plan amendment pointer
+  there starts `AMEND pointer: <id> rN, launch <n>:`. The store's ledger load links a record by these
+  forms. In SIBLINGS, for each finding it
   fixes in any phase and each fix the block requires, it greps for every sibling
   path with the same mechanism and fixes each one, at any tier, that its zone routing fixes (§4). It
   logs every other sibling, and a sibling in code the block's text excludes or that another block of
@@ -1131,8 +1135,8 @@ an ordered plan, the blocks after a parked block depend on it, so build its entr
 them. A park from an older engine left `parked-<id>.patch`
 and a `## Parked block:` entry in `NEEDS-USER.md` in its state dir. Restore that patch by hand with
 a plain `git apply` and finish the block, or redo it. Before you relaunch under `focused` a run that
-an engine from before `strict` was renamed `focused` ran under `strict`, rewrite each `STRICT <id>:` tag
-in its `DECISIONS.md` to `FOCUSED <id>:`. The acceptance and developer prompts name only `FOCUSED <id>:`
+an engine from before `strict` was renamed `focused` ran under `strict`, rewrite each `STRICT` tag
+in its `DECISIONS.md` to `FOCUSED`. The acceptance and developer prompts name only `FOCUSED`
 lines, so acceptance counts a fix logged under the old tag as a regression.
 
 **Run killed mid-block** (operator stop, API error, dead Workflow): the unstaged tree is that block's

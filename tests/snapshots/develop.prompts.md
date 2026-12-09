@@ -6,76 +6,76 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 33939 | every block accepts first time |
+| develop | 1 | 1 | 34128 | every block accepts first time |
 | quality | 1 | 1 | 8998 | every block accepts first time |
-| acceptance | 1 | 1 | 14860 | every block accepts first time |
-| develop | 2 | 1 | 34364 | every block accepts first time |
-| acceptance | 2 | 2 | 15048 | every block accepts first time |
+| acceptance | 1 | 1 | 14926 | every block accepts first time |
+| develop | 2 | 1 | 34553 | every block accepts first time |
+| acceptance | 2 | 2 | 15114 | every block accepts first time |
 | final-sweep | 1 | 1 | 5750 | every block accepts first time |
-| develop | 3 | 2 | 37471 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 14937 | a feature block accepts under the proactive policy |
+| develop | 3 | 2 | 37660 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 15005 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5741 | a feature block accepts under the proactive policy |
-| acceptance | 4 | 3 | 16375 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 32364 | quality flags the first round |
-| acceptance | 5 | 1 | 14868 | quality flags the first round |
-| develop | 5 | 3 | 32734 | quality flags the first round |
-| acceptance | 6 | 2 | 15056 | quality flags the first round |
-| develop | 6 | 3 | 32360 | acceptance finds gaps, then passes |
-| acceptance | 7 | 1 | 14866 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 32730 | acceptance finds gaps, then passes |
-| acceptance | 8 | 2 | 15054 | acceptance finds gaps, then passes |
-| acceptance | 9 | 1 | 15820 | a nit-only review goes to acceptance |
-| develop | 8 | 3 | 32516 | a nit-only review whose acceptance fails |
-| acceptance | 10 | 1 | 15862 | a nit-only review whose acceptance fails |
-| acceptance | 11 | 1 | 15679 | a later round reads the amendments |
-| develop | 9 | 3 | 32751 | a later round reads the amendments |
-| acceptance | 12 | 1 | 15685 | a later round reads the amendments |
-| acceptance | 13 | 1 | 19708 | a later round is judged low risk |
-| acceptance | 14 | 2 | 19896 | a later round is judged low risk |
-| acceptance | 15 | 1 | 15026 | a round that changes no file carries the gate |
+| acceptance | 4 | 3 | 16443 | a proactive feature block accepts with a pulled entry |
+| develop | 4 | 3 | 32553 | quality flags the first round |
+| acceptance | 5 | 1 | 14934 | quality flags the first round |
+| develop | 5 | 3 | 32923 | quality flags the first round |
+| acceptance | 6 | 2 | 15122 | quality flags the first round |
+| develop | 6 | 3 | 32549 | acceptance finds gaps, then passes |
+| acceptance | 7 | 1 | 14932 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 32919 | acceptance finds gaps, then passes |
+| acceptance | 8 | 2 | 15120 | acceptance finds gaps, then passes |
+| acceptance | 9 | 1 | 15886 | a nit-only review goes to acceptance |
+| develop | 8 | 3 | 32705 | a nit-only review whose acceptance fails |
+| acceptance | 10 | 1 | 15928 | a nit-only review whose acceptance fails |
+| acceptance | 11 | 1 | 15745 | a later round reads the amendments |
+| develop | 9 | 3 | 32940 | a later round reads the amendments |
+| acceptance | 12 | 1 | 15751 | a later round reads the amendments |
+| acceptance | 13 | 1 | 19774 | a later round is judged low risk |
+| acceptance | 14 | 2 | 19962 | a later round is judged low risk |
+| acceptance | 15 | 1 | 15092 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9909 | the developer declines a finding |
-| acceptance | 16 | 1 | 16790 | the developer declines a finding |
-| develop | 10 | 3 | 30786 | the gate never goes green |
-| develop-closing | 1 | 1 | 32360 | the gate never goes green |
+| acceptance | 16 | 1 | 16856 | the developer declines a finding |
+| develop | 10 | 3 | 30975 | the gate never goes green |
+| develop-closing | 1 | 1 | 32549 | the gate never goes green |
 | quality | 3 | 1 | 9058 | the gate never goes green |
-| acceptance | 17 | 4 | 17436 | the gate never goes green |
+| acceptance | 17 | 4 | 17502 | the gate never goes green |
 | park | 1 | 1 | 10599 | the gate never goes green |
-| develop | 11 | 3 | 31211 | the gate never goes green |
-| develop-closing | 2 | 1 | 32730 | the gate never goes green |
-| acceptance | 18 | 5 | 17624 | the gate never goes green |
-| acceptance | 19 | 1 | 14930 | a parked block, and the run carries on |
-| acceptance | 20 | 1 | 14994 | a parked block, and the run carries on |
-| acceptance | 21 | 1 | 15058 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 33572 | a parked block, and the run carries on |
-| acceptance | 22 | 4 | 22512 | a parked block, and the run carries on |
-| develop | 12 | 1 | 33921 | an ordered run stops at a parked block |
-| acceptance | 23 | 1 | 14854 | an ordered run stops at a parked block |
-| develop | 13 | 3 | 32342 | an ordered run stops at a parked block |
-| acceptance | 24 | 1 | 14860 | an ordered run stops at a parked block |
-| acceptance | 25 | 1 | 14924 | an ordered run stops at a parked block |
-| acceptance | 26 | 1 | 14988 | an ordered run stops at a parked block |
-| acceptance | 27 | 1 | 15052 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 33554 | an ordered run stops at a parked block |
-| acceptance | 28 | 4 | 22506 | an ordered run stops at a parked block |
+| develop | 11 | 3 | 31400 | the gate never goes green |
+| develop-closing | 2 | 1 | 32919 | the gate never goes green |
+| acceptance | 18 | 5 | 17690 | the gate never goes green |
+| acceptance | 19 | 1 | 14996 | a parked block, and the run carries on |
+| acceptance | 20 | 1 | 15060 | a parked block, and the run carries on |
+| acceptance | 21 | 1 | 15124 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 33761 | a parked block, and the run carries on |
+| acceptance | 22 | 4 | 22578 | a parked block, and the run carries on |
+| develop | 12 | 1 | 34110 | an ordered run stops at a parked block |
+| acceptance | 23 | 1 | 14920 | an ordered run stops at a parked block |
+| develop | 13 | 3 | 32531 | an ordered run stops at a parked block |
+| acceptance | 24 | 1 | 14926 | an ordered run stops at a parked block |
+| acceptance | 25 | 1 | 14990 | an ordered run stops at a parked block |
+| acceptance | 26 | 1 | 15054 | an ordered run stops at a parked block |
+| acceptance | 27 | 1 | 15118 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 33743 | an ordered run stops at a parked block |
+| acceptance | 28 | 4 | 22572 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10611 | an ordered run stops at a parked block |
-| develop | 14 | 4 | 43571 | a fix block closes its issues |
-| acceptance | 29 | 6 | 23148 | a fix block closes its issues |
+| develop | 14 | 4 | 43760 | a fix block closes its issues |
+| acceptance | 29 | 6 | 23214 | a fix block closes its issues |
 | final-sweep | 3 | 1 | 5741 | a fix block closes its issues |
-| develop | 15 | 5 | 47002 | a fix block closes its issues under the proactive policy |
-| acceptance | 30 | 7 | 23432 | a fix block closes its issues under the proactive policy |
-| develop | 16 | 4 | 37175 | a fix block that continues no park closes its issues |
-| acceptance | 31 | 6 | 20204 | a fix block that continues no park closes its issues |
-| develop | 17 | 5 | 43665 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 32 | 7 | 23748 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 33 | 7 | 20488 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 34 | 7 | 24687 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 18 | 6 | 37188 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 35 | 7 | 24183 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 19 | 4 | 44393 | a pass of two fix blocks closes its issues |
-| acceptance | 36 | 6 | 23873 | a pass of two fix blocks closes its issues |
+| develop | 15 | 5 | 47191 | a fix block closes its issues under the proactive policy |
+| acceptance | 30 | 7 | 23500 | a fix block closes its issues under the proactive policy |
+| develop | 16 | 4 | 37364 | a fix block that continues no park closes its issues |
+| acceptance | 31 | 6 | 20270 | a fix block that continues no park closes its issues |
+| develop | 17 | 5 | 43854 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 32 | 7 | 23816 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 33 | 7 | 20556 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 34 | 7 | 24755 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 18 | 6 | 37377 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 35 | 7 | 24251 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 19 | 4 | 44596 | a pass of two fix blocks closes its issues |
+| acceptance | 36 | 6 | 23946 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5817 | a pass of two fix blocks closes its issues |
-| acceptance | 37 | 6 | 23147 | every issue is already fixed |
-| develop | 20 | 4 | 43553 | an ordered run stops on a fix block that closes nothing |
+| acceptance | 37 | 6 | 23213 | every issue is already fixed |
+| develop | 20 | 4 | 43742 | an ordered run stops on a fix block that closes nothing |
 | park | 3 | 1 | 10907 | passed with a regression, not staged |
 | park | 4 | 1 | 10344 | acceptance stages a rejected block |
 | park | 5 | 1 | 10751 | the quality reviewer fails a block without its file |
@@ -89,37 +89,37 @@ this file is stale.
 | park | 13 | 1 | 10678 | the acceptance verifier dies |
 | park | 14 | 1 | 10442 | developer escalates |
 | park | 15 | 1 | 10432 | developer escalates in an ordered run |
-| acceptance | 38 | 6 | 25601 | log line cap before the sweep |
-| acceptance | 39 | 4 | 22256 | a closing acceptance lands the block |
-| develop-closing | 5 | 1 | 33942 | a closing acceptance lands the block |
-| acceptance | 40 | 5 | 22444 | a closing acceptance lands the block |
-| develop-closing | 6 | 1 | 33963 | a closing pass reads the amendments |
-| acceptance | 41 | 4 | 23075 | a closing pass reads the amendments |
-| acceptance | 42 | 4 | 17508 | a closing pass gets a blind review |
-| acceptance | 43 | 5 | 17696 | a closing pass gets a blind review |
-| acceptance | 44 | 4 | 22549 | a closing acceptance finds a blocking gap |
+| acceptance | 38 | 6 | 25667 | log line cap before the sweep |
+| acceptance | 39 | 4 | 22322 | a closing acceptance lands the block |
+| develop-closing | 5 | 1 | 34131 | a closing acceptance lands the block |
+| acceptance | 40 | 5 | 22510 | a closing acceptance lands the block |
+| develop-closing | 6 | 1 | 34152 | a closing pass reads the amendments |
+| acceptance | 41 | 4 | 23141 | a closing pass reads the amendments |
+| acceptance | 42 | 4 | 17574 | a closing pass gets a blind review |
+| acceptance | 43 | 5 | 17762 | a closing pass gets a blind review |
+| acceptance | 44 | 4 | 22615 | a closing acceptance finds a blocking gap |
 | park | 16 | 1 | 10749 | a closing acceptance finds a blocking gap |
-| acceptance | 45 | 5 | 22737 | a closing acceptance finds a blocking gap |
+| acceptance | 45 | 5 | 22803 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10749 | a closing acceptance finds a blocking gap |
-| develop | 21 | 7 | 34110 | every block commits first time |
+| develop | 21 | 7 | 34299 | every block commits first time |
 | quality | 4 | 1 | 9004 | every block commits first time |
-| acceptance | 46 | 8 | 16514 | every block commits first time |
-| develop | 22 | 7 | 34535 | every block commits first time |
-| acceptance | 47 | 9 | 16702 | every block commits first time |
+| acceptance | 46 | 8 | 16580 | every block commits first time |
+| develop | 22 | 7 | 34724 | every block commits first time |
+| acceptance | 47 | 9 | 16768 | every block commits first time |
 | final-sweep | 5 | 1 | 6062 | every block commits first time |
-| develop | 23 | 8 | 43773 | a fix block commits |
-| acceptance | 48 | 10 | 25019 | a fix block commits |
+| develop | 23 | 8 | 43962 | a fix block commits |
+| acceptance | 48 | 10 | 25085 | a fix block commits |
 | final-sweep | 6 | 1 | 5969 | a fix block commits |
 | park | 18 | 1 | 10350 | acceptance commits a rejected block |
-| develop | 24 | 1 | 33955 | every block of a store plan accepts |
-| acceptance | 49 | 1 | 14876 | every block of a store plan accepts |
-| develop | 25 | 1 | 34380 | every block of a store plan accepts |
-| acceptance | 50 | 2 | 15064 | every block of a store plan accepts |
+| develop | 24 | 1 | 34144 | every block of a store plan accepts |
+| acceptance | 49 | 1 | 14942 | every block of a store plan accepts |
+| develop | 25 | 1 | 34569 | every block of a store plan accepts |
+| acceptance | 50 | 2 | 15130 | every block of a store plan accepts |
 | final-sweep | 7 | 1 | 5758 | every block of a store plan accepts |
-| develop | 26 | 1 | 34219 | every block of two store plans accepts |
-| acceptance | 51 | 1 | 15140 | every block of two store plans accepts |
-| develop | 27 | 1 | 34642 | every block of two store plans accepts |
-| acceptance | 52 | 2 | 15326 | every block of two store plans accepts |
+| develop | 26 | 1 | 34408 | every block of two store plans accepts |
+| acceptance | 51 | 1 | 15206 | every block of two store plans accepts |
+| develop | 27 | 1 | 34831 | every block of two store plans accepts |
+| acceptance | 52 | 2 | 15392 | every block of two store plans accepts |
 | final-sweep | 8 | 1 | 5837 | every block of two store plans accepts |
 
 ## develop · variant 1 · schema 1
@@ -219,7 +219,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -415,14 +415,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -431,12 +433,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -762,7 +765,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -805,7 +809,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -1012,7 +1016,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -1208,14 +1212,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -1224,12 +1230,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -1412,7 +1419,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -1457,7 +1465,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -1602,7 +1610,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check the staged diff (`git -C E:/repo diff --staged --stat`): does it plausibly cover every
    block's acceptance? Look for suspiciously-untouched areas the GOAL names.
@@ -1767,7 +1775,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -1967,14 +1975,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -1983,12 +1993,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `PROACTIVE block-a: <file:line> — <what changed> — <why>`
+      `PROACTIVE block-a r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -2199,7 +2210,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "PROACTIVE block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "PROACTIVE block-a r<n>, launch <n>:" or, from an older engine, "PROACTIVE block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code or in connected code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -2242,7 +2254,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -2408,7 +2420,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check the staged diff (`git -C E:/repo diff --staged --stat`): does it plausibly cover every
    block's acceptance? Look for suspiciously-untouched areas the GOAL names.
@@ -2521,7 +2533,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "PROACTIVE block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "PROACTIVE block-a r<n>, launch <n>:" or, from an older engine, "PROACTIVE block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code or in connected code.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-a.md lists. It is not a
@@ -2567,7 +2580,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -2764,7 +2777,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -2960,14 +2973,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -2976,12 +2991,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -3149,7 +3165,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -3192,7 +3209,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -3372,7 +3389,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -3568,14 +3585,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -3584,12 +3603,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -3757,7 +3777,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -3802,7 +3823,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -3978,7 +3999,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -4174,14 +4195,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -4190,12 +4213,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -4363,7 +4387,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -4406,7 +4431,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -4586,7 +4611,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -4782,14 +4807,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -4798,12 +4825,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -4971,7 +4999,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -5016,7 +5045,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -5181,7 +5210,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -5235,7 +5265,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -5412,7 +5442,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -5608,14 +5638,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -5624,12 +5656,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -5797,7 +5830,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -5852,7 +5886,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -6023,7 +6057,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -6066,7 +6101,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -6244,7 +6279,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -6440,14 +6475,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -6456,12 +6493,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -6635,7 +6673,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -6678,7 +6717,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -6843,7 +6882,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -6886,7 +6926,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-a-r2.md
@@ -7083,7 +7123,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -7128,7 +7169,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-b-r2.md
@@ -7325,7 +7366,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -7368,7 +7410,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. Each round since the block's last blind review or last clean risk audit returned a
    snapshot equal to its base, so those rounds changed no file and no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
@@ -7702,7 +7744,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -7748,7 +7791,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -7922,7 +7965,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -8118,14 +8161,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -8134,12 +8179,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -8329,7 +8375,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -8526,14 +8572,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r6, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r6, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r6, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r6, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -8542,12 +8590,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r6, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -8866,7 +8915,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -8916,7 +8966,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -9109,7 +9159,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -9240,7 +9290,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -9436,14 +9486,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -9452,12 +9504,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -9651,7 +9704,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -9848,14 +9901,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r6, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r6, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r6, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r6, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -9864,12 +9919,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r6, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -10045,7 +10101,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -10097,7 +10154,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -10283,7 +10340,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -10327,7 +10385,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -10492,7 +10550,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -10537,7 +10596,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -10702,7 +10761,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -10748,7 +10808,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -10936,7 +10996,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -11133,14 +11193,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r6, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r6, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r6, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r6, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -11149,12 +11211,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r6, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -11330,7 +11393,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -11384,7 +11448,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-a-r6.md
@@ -11640,7 +11704,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -11836,14 +11900,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -11852,12 +11918,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -12040,7 +12107,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -12083,7 +12151,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -12259,7 +12327,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -12455,14 +12523,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -12471,12 +12541,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -12644,7 +12715,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -12687,7 +12759,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -12852,7 +12924,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -12896,7 +12969,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r3-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -13061,7 +13134,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -13106,7 +13180,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r4-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -13271,7 +13345,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -13317,7 +13392,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r5-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -13505,7 +13580,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -13702,14 +13777,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r6, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r6, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r6, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r6, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -13718,12 +13795,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r6, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -13899,7 +13977,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -13953,7 +14032,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r6-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-a-r6.md
@@ -14178,7 +14257,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -14400,7 +14479,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -14596,14 +14675,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-c.md (all
       the detail the user needs to decide) under the heading `## Question: block-c r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -14612,12 +14693,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-c: <file:line> — <what changed> — <why>`
+      `FOCUSED block-c r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -14848,7 +14930,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-c r<n>, launch <n>:" or, from an older engine, "FOCUSED block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -14933,7 +15016,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -15120,7 +15203,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check the staged diff (`git -C E:/repo diff --staged --stat`): does it plausibly cover every
    block's acceptance? Look for suspiciously-untouched areas the GOAL names.
@@ -15351,7 +15434,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -15551,14 +15634,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-c.md (all
       the detail the user needs to decide) under the heading `## Question: block-c r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -15567,12 +15652,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `PROACTIVE block-c: <file:line> — <what changed> — <why>`
+      `PROACTIVE block-c r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -15831,7 +15917,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "PROACTIVE block-c r<n>, launch <n>:" or, from an older engine, "PROACTIVE block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -15916,7 +16003,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -16199,7 +16286,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -16395,14 +16482,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-c.md (all
       the detail the user needs to decide) under the heading `## Question: block-c r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -16411,12 +16500,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-c: <file:line> — <what changed> — <why>`
+      `FOCUSED block-c r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -16639,7 +16729,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-c r<n>, launch <n>:" or, from an older engine, "FOCUSED block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -16713,7 +16804,7 @@ PROCEDURE:
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -17014,7 +17105,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -17214,14 +17305,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-c.md (all
       the detail the user needs to decide) under the heading `## Question: block-c r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -17230,12 +17323,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `PROACTIVE block-c: <file:line> — <what changed> — <why>`
+      `PROACTIVE block-c r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -17505,7 +17599,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "PROACTIVE block-c r<n>, launch <n>:" or, from an older engine, "PROACTIVE block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-c.md lists. It is not a
@@ -17588,7 +17683,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -17817,7 +17912,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "PROACTIVE block-c r<n>, launch <n>:" or, from an older engine, "PROACTIVE block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -17891,7 +17987,7 @@ PROCEDURE:
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -18139,7 +18235,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "PROACTIVE block-c r<n>, launch <n>:" or, from an older engine, "PROACTIVE block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-c.md lists. It is not a
@@ -18227,7 +18324,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -18497,7 +18594,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -18697,14 +18794,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-c.md (all
       the detail the user needs to decide) under the heading `## Question: block-c r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -18713,12 +18812,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • PROACTIVE (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `PROACTIVE block-c: <file:line> — <what changed> — <why>`
+      `PROACTIVE block-c r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -18963,7 +19063,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "PROACTIVE block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "PROACTIVE block-c r<n>, launch <n>:" or, from an older engine, "PROACTIVE block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
   - a behavior change that closes the defect of a backlog entry E:/flow/runs/flow/launch-1/PULLED-block-c.md lists. It is not a
@@ -19051,7 +19152,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -19385,7 +19486,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-plus-1-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-plus-1-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-plus-1-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-plus-1-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -19583,14 +19684,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c-plus-1 r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c-plus-1.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c-plus-1 r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c-plus-1.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-c-plus-1.md (all
       the detail the user needs to decide) under the heading `## Question: block-c-plus-1 r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c-plus-1 r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -19599,12 +19702,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c-plus-1' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-c-plus-1.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-c-plus-1: <file:line> — <what changed> — <why>`
+      `FOCUSED block-c-plus-1 r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -19838,7 +19942,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "FOCUSED block-c-plus-1:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-c-plus-1 r<n>, launch <n>:" or, from an older engine, "FOCUSED block-c-plus-1:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -19927,7 +20032,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-plus-1-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-plus-1-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-plus-1-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-plus-1-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-plus-1-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -20115,7 +20220,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check the staged diff (`git -C E:/repo diff --staged --stat`): does it plausibly cover every
    block's acceptance? Look for suspiciously-untouched areas the GOAL names.
@@ -20226,7 +20331,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-c r<n>, launch <n>:" or, from an older engine, "FOCUSED block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -20311,7 +20417,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -20622,7 +20728,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -20818,14 +20924,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-c r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -20834,12 +20942,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/NEEDS-USER.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-c: <file:line> — <what changed> — <why>`
+      `FOCUSED block-c r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -21066,7 +21175,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -21191,7 +21300,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -21316,7 +21425,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -21441,7 +21550,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -21566,7 +21675,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -21691,7 +21800,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -21816,7 +21925,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
@@ -21945,7 +22054,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -22070,7 +22179,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
@@ -22199,7 +22308,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -22324,7 +22433,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -22449,7 +22558,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
@@ -22578,7 +22687,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a' --ledger 'E:/flow/runs/flow/gate/DISMISSED-block-a.md' --amended 'E:/flow/runs/flow/AMENDED-block-a.md'
    Its --decision value follows the decision sentence at the end of this step.
@@ -22711,7 +22820,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-c r<n>, launch <n>:" or, from an older engine, "FOCUSED block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -22994,7 +23104,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -23201,7 +23311,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -23251,7 +23362,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-a-r2.md
@@ -23496,7 +23607,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -23693,14 +23804,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -23709,12 +23822,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -23890,7 +24004,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -23942,7 +24057,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-b-r2.md
@@ -24185,7 +24300,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -24382,14 +24497,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r2, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r2, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r2, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -24398,12 +24515,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r2, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -24585,7 +24703,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -24635,7 +24754,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-a-r2.md
@@ -24853,7 +24972,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -24904,7 +25024,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -25090,7 +25210,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -25143,7 +25264,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -25329,7 +25450,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -25383,7 +25505,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-a-r2.md
@@ -25608,7 +25730,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -25726,7 +25848,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -25782,7 +25905,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r2-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. No blind review judged the changes of the rounds these risk files cover, since their
    developer judged each change low risk:
      E:/flow/runs/flow/launch-1/risk-block-b-r2.md
@@ -26007,7 +26130,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-b-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-b-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-b-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-b-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-b-7d7451b3.md' --block 'block-b' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-b-7d7451b3^1 aipg-unfinished/flow-block-b-7d7451b3` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-b-7d7451b3' --origin 'E:/flow/plans/bus.md#block-b'
    Its --decision value follows the decision sentence at the end of this step.
@@ -26164,7 +26287,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -26360,14 +26483,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -26376,12 +26501,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -26712,7 +26838,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -26755,7 +26882,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -27000,7 +27127,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -27196,14 +27323,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -27212,12 +27341,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -27405,7 +27535,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -27450,7 +27581,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -27632,7 +27763,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check this launch's commits, each with the command beside its block:
      block-a: `git -C E:/repo show --stat a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`
@@ -27840,7 +27971,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. SANITY-CHECK the runner really executed the tests. If a fix breaks the gate and you
    cannot resolve it within THAT fix's own scope, revert that change surgically, record the entry FAILED
    with the reason, and keep the rest.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 4. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -28036,14 +28167,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-c r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-c.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-c r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-c.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-c.md (all
       the detail the user needs to decide) under the heading `## Question: block-c r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-c r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-c.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -28052,12 +28185,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-c' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-c.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without an ACTIONABLE entry requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-c: <file:line> — <what changed> — <why>`
+      `FOCUSED block-c r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -28293,7 +28427,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change an ACTIONABLE entry requires or of such a finding, or a defect
-    that a "FOCUSED block-c:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-c r<n>, launch <n>:" or, from an older engine, "FOCUSED block-c:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, or in connected code where the change closes a defect the diff introduces or exposes.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -28378,7 +28513,7 @@ prints a block), and, for a feature or section block, the reachability of its wo
 4. REGRESSION: compare the unstaged diff against the accepted baseline. `(b="E:/flow/runs/flow/scratch/block-c-r1-acc-baseline"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C E:/repo --work-tree="$b" read-tree --reset -u c0ffee0000000000000000000000000000000001 && rm "$b.i")` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step. Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
    "Not a regression" list above.
-5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+5. Run the FULL gates (GATES above) once and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-c-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
@@ -28603,7 +28738,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check this launch's commits, each with the command beside its block:
      block-c: `git -C E:/repo show --stat c1d2e3f405162738495a6b7c8d9e0f1234567890`
@@ -28710,7 +28845,7 @@ PROCEDURE:
    commit holds it. When step 1 made no commit, clear nothing.
    Either way, confirm `git -C E:/repo diff` is EMPTY and `git -C E:/repo status --porcelain` lists no
    `??` file of this block apart from build output and caches, and return cleared=true only then. Then
-   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   run the BUILD gate and record whether it is green. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-park-block-a-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. RECORD. Append ONE entry to E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md with this command:
      node 'E:/flow/tools/plan-entry.mjs' new --file 'E:/flow/backlog/repo-0a1b2c3d/flow-block-a-d48cf78a.md' --block 'block-a' --run 'flow' --file-ref '<the first path `git -C E:/repo diff --name-only aipg-unfinished/flow-block-a-d48cf78a^1 aipg-unfinished/flow-block-a-d48cf78a` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch 'aipg-unfinished/flow-block-a-d48cf78a' --origin 'E:/flow/plans/bus.md#block-a'
    Its --decision value follows the decision sentence at the end of this step.
@@ -28866,7 +29001,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -29062,14 +29197,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -29078,12 +29215,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -29266,7 +29404,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -29309,7 +29448,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -29516,7 +29655,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -29712,14 +29851,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -29728,12 +29869,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -29916,7 +30058,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -29961,7 +30104,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -30106,7 +30249,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check the staged diff (`git -C E:/repo diff --staged --stat`): does it plausibly cover every
    block's acceptance? Look for suspiciously-untouched areas the GOAL names.
@@ -30244,7 +30387,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    Then RUN THE GATE until it is GREEN — build: npm run build ; verification: per
    the plan's Test Strategy (npm test). Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Never
    weaken/delete tests to get green. SANITY-CHECK the runner really executed your unit tests.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -30440,14 +30583,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-a r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-a r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-a.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-a r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -30456,12 +30601,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-a' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-a.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-a: <file:line> — <what changed> — <why>`
+      `FOCUSED block-a r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -30644,7 +30790,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-a:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-a r<n>, launch <n>:" or, from an older engine, "FOCUSED block-a:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -30687,7 +30834,7 @@ PROCEDURE:
    block names none, that method is the gate and the tests the block adds or changes.
    The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is unavailable here, say so in the file (do not fake it)
    and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-a-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -30894,7 +31041,7 @@ Use the tools you have, such as web search or a browser, to check how something 
    the runner really executed your unit tests. Some runners silently ignore extra path args, so when in
    doubt run one file per invocation or use the runner's --filter.
    Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run. Build/lint must always pass.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-develop-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 3. HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.
@@ -31090,14 +31237,16 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       `## Plan amendment: block-b r1, launch 1`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
-    file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md, with NO plan text:
+      `AMEND pointer: block-b r1, launch 1: <the defect's file:line>, E:/flow/runs/flow/AMENDED-block-b.md`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r1, launch 1`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to E:/flow/runs/flow/DECISIONS.md that starts with
+      `ESCALATED block-b r1, launch 1:` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       `ESCALATED: <the default you took, ≤15 words>`, because the blind reviewer is NOT shown E:/flow/runs/flow/DECISIONS.md
       and would re-raise your default every round until this block parks.
@@ -31106,12 +31255,13 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with 'block-b' to RECORD's new command, since a park removes that code from the tree.
+      End the E:/flow/runs/flow/DECISIONS.md entry with the sentence `Backlog entry <that entry's id>.` once you wrote it.
     Write to E:/flow/runs/flow/question-block-b.md only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • FOCUSED (this run's change policy): append ONE line to E:/flow/runs/flow/DECISIONS.md for each fix of a defect already in the accepted baseline
     that you made, in any zone, without a criterion of this block requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      `FOCUSED block-b: <file:line> — <what changed> — <why>`
+      `FOCUSED block-b r1, launch 1: <file:line> — <what changed> — <why>`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.
 Return ONLY the decision fields via the schema (no prose report).
@@ -31294,7 +31444,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change a criterion of this block requires or of such a finding, or a defect
-    that a "FOCUSED block-b:" line in E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
+    that a "FOCUSED block-b r<n>, launch <n>:" or, from an older engine, "FOCUSED block-b:" line in
+    E:/flow/runs/flow/DECISIONS.md names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies in code this block's text does not exclude and in code no other block of this run owns, and that it lies in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 Every other such break or change is a regression. So is a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false. Count each one, even when
@@ -31339,7 +31490,7 @@ PROCEDURE:
    gate=red-baseline the authored tests must FAIL as intended (that failing test IS the spec — a valid,
    stageable "done"); for gate=build-only just build green. The EXISTING suite must still be green — reddening it is a regression, not an accepted block. If a configured MCP/tool is
    unavailable here, say so in the file (do not fake it) and return pass=false.
-   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
+   Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-acceptance-block-b-r1-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.
 6. RISK AUDIT. This round's blind review judged the entire block diff, so no risk file needs an audit.
    TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create E:/flow/runs/flow/scratch/ if needed) and never the real index:
@@ -31485,7 +31636,7 @@ PROCEDURE (read-only except step 4):
    replaces or touches. Any hit that should have been converted but wasn't = a gap. Record hit counts.
    Also grep every guide and README in the repo, including those of other components, for each file name,
    phrase or behavior the goal moves or renames.
-2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
+2. Run the gates and record the real outcome. Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell `&`, since a job started with `&` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to E:/flow/runs/flow/scratch/gate-sweep-<build or test>.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once. If the GOAL implies whole-suite green at the end, a red suite is a gap. If a red tail is
    expected, say which failures look expected vs surprising.
 3. Spot-check the staged diff (`git -C E:/repo diff --staged --stat`): does it plausibly cover every
    block's acceptance? Look for suspiciously-untouched areas the GOAL names.

@@ -910,10 +910,13 @@ section('the links of a decision: a line "[<tag>] <block id> r<n>, launch <n>" t
     `- ESCALATED blk-a r1, launch 3: tools/x.mjs:5 ${EM} a launch the run lacks. Backlog entry bl-x-one.`,
     `ESCALATED blk-a r1, launch 1: tools/x.mjs:7 ${EM} an id two entries hold. Backlog entry bl-y-one.`,
     `ESCALATED blk-a r1: tools/x.mjs:6 ${EM} an older form. Backlog entry bl-x-one.`,
+    `FOCUSED blk-a r1, launch 1: tools/x.mjs:8 ${EM} changed ${EM} why`,
+    'AMEND pointer: blk-a r1, launch 1: tools/x.mjs:9, AMENDED-blk-a.md',
   ].join('\n'));
   const first = loadFolder(s);
   eq(json(first.lines), '[]', 'a load of a decision log whose lines name a key gives no line');
-  eq(json(decisionLinksOf(s)), json(['blk-a@1 r- blk-a - -', 'blk-a@1 r- blk-a - -', '-@- r- - - -', 'blk-a@1 r- blk-a - -', '-@- r- - - -']),
+  eq(json(decisionLinksOf(s)), json(['blk-a@1 r- blk-a - -', 'blk-a@1 r- blk-a - -', '-@- r- - - -', 'blk-a@1 r- blk-a - -', '-@- r- - - -', 'blk-a@1 r- blk-a - -',
+    'blk-a@1 r- blk-a - -']),
     '...a line of a launch the store holds takes the unit and block of its key before ingest wrote its rounds, and a line of a launch the run lacks or of an older form takes none');
   eq(checkText(s.root), '', '...and the store passes check');
   settles(s, 'a decision log loaded before ingest and before its entries', first.now);
@@ -929,8 +932,9 @@ section('the links of a decision: a line "[<tag>] <block id> r<n>, launch <n>" t
   const counts = ledgerCounts(s);
   const linked = loadFolder(s);
   eq(json(linked.lines), '[]', 'the load after the entries and the ingest gives no line');
-  eq(json(decisionLinksOf(s)), json(['blk-a@1 r1 blk-a develop -', 'blk-a@1 r1 blk-a develop bl-x-one', '-@- r- - - bl-x-one', 'blk-a@1 r1 blk-a develop -', '-@- r- - - -']),
-    '...fills the round and develop call of each line whose key names a round the store now holds, and the entry of a line whose id one entry in force holds, also when its launch is one the run lacks, and leaves empty an id two entries hold and a line of an older form');
+  eq(json(decisionLinksOf(s)), json(['blk-a@1 r1 blk-a develop -', 'blk-a@1 r1 blk-a develop bl-x-one', '-@- r- - - bl-x-one', 'blk-a@1 r1 blk-a develop -', '-@- r- - - -',
+    'blk-a@1 r1 blk-a develop -', 'blk-a@1 r1 blk-a develop -']),
+    '...fills the round and develop call of each line whose key names a round the store now holds, the logged fix and amendment pointer heads of the develop prompt included, and the entry of a line whose id one entry in force holds, also when its launch is one the run lacks, and leaves empty an id two entries hold and a line of an older form');
   eq(ledgerCounts(s), counts, '...with no row, source row or event');
   eq(checkText(s.root), '', '...and the store passes check');
   settles(s, 'a decision log whose links the load filled', linked.now);

@@ -620,7 +620,7 @@ const SUITE_LINE = SUITE === 'green'
 // foreground sleep may be refused, so the agent polls for an exit-code file inside the shell tool's timeout.
 const GATE_RUN = (name) => {
   const log = `${STATE_DIR}/scratch/gate-${name}-<build or test>`;
-  return `Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to ${log}.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell \`&\`, since a job started with \`&\` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to ${log}.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 45 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.`;
+  return `Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to ${log}.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell \`&\`, since a job started with \`&\` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to ${log}.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.`;
 };
 const roundGateRun = (role, id, round) => GATE_RUN(`${role}-${slug(id)}-r${round}`);
 const ACC_SUITE_LINE = SUITE === 'green'
@@ -858,14 +858,16 @@ ${PROACTIVE ? `  • CLEANUP (this run's change policy): append ONE entry for ea
       \`## Plan amendment: ${id} r${round}, launch ${LAUNCH_N}\`
       then the plan clause you overrode (QUOTED verbatim), the defect (file:line + one line on why it is
       real), and what you built instead.
-    Then append ONE POINTER line to ${DECISIONS}: the block id, the round, the launch, the defect's
-    file:line, and the path ${amendedFile(id)}, with NO plan text. Count every entry you wrote in plan_amendments.
+    Then append ONE POINTER line to ${DECISIONS}, with NO plan text:
+      \`AMEND pointer: ${id} r${round}, launch ${LAUNCH_N}: <the defect's file:line>, ${amendedFile(id)}\`
+    Count every entry you wrote in plan_amendments.
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to ${questionFile(id)} (all
       the detail the user needs to decide) under the heading \`## Question: ${id} r${round}, launch ${LAUNCH_N}\`, and set
       needs_user=true (this block stops and is parked, and the park copies the entry into its backlog entry).
-    - You can proceed with a defensible default: append an entry to ${DECISIONS} (the choice, the
-      options, the default you took and why), leave needs_user=false, AND append ONE terse line to
+    - You can proceed with a defensible default: append an entry to ${DECISIONS} that starts with
+      \`ESCALATED ${id} r${round}, launch ${LAUNCH_N}:\` (the choice, the options, the default you took and why),
+      leave needs_user=false, AND append ONE terse line to
       ${dismissedFile(id)} (create ${GATE_DIR}/ if it does not exist) in the DROP line format above, even when a SKIPPED line already covers the finding, its reason
       \`ESCALATED: <the default you took, ≤15 words>\`, because the blind reviewer is NOT shown ${DECISIONS}
       and would re-raise your default every round until this block parks.
@@ -874,12 +876,13 @@ ${PROACTIVE ? `  • CLEANUP (this run's change policy): append ONE entry for ea
       and no "- severity:" line. Its **What:** states the question and the default you took, and its **Fix:**
       states the other option. When the default lies in code this block's diff adds or changes, pass
       --parked-with ${shq(id)} to RECORD's new command, since a park removes that code from the tree.
+      End the ${DECISIONS} entry with the sentence \`Backlog entry <that entry's id>.\` once you wrote it.
     Write to ${questionFile(id)} only a question the user must answer before a block can finish. Never write an
     informational note, a test observation, a chore or a default you took to it.
   • ${LOGGED_FIX_TAG} (this run's change policy): append ONE line to ${DECISIONS} for each ${BASELINE_FIX}
     that you made, in any zone, without ${requiredBy(mode)} requiring it, and that no earlier round
     logged, naming its file:line, what changed and why:
-      \`${LOGGED_FIX_TAG} ${id}: <file:line> — <what changed> — <why>\`
+      \`${LOGGED_FIX_TAG} ${id} r${round}, launch ${LAUNCH_N}: <file:line> — <what changed> — <why>\`
 Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.`;
 };
@@ -970,7 +973,8 @@ so it is a regression. Not a regression:
   - a line number that another file cites, since every edit moves lines.
   - a removed defect: a change that closes a finding an earlier review of this block named, the same
     defect on a sibling path of a change ${requiredBy(mode)} requires or of such a finding, or a defect
-    that a "${LOGGED_FIX_TAG} ${id}:" line in ${DECISIONS} names. It is not a regression only when you
+    that a "${LOGGED_FIX_TAG} ${id} r<n>, launch <n>:" or, from an older engine, "${LOGGED_FIX_TAG} ${id}:" line in
+    ${DECISIONS} names. It is not a regression only when you
     confirm from the code that the baseline behavior it removes was itself that defect, that the change
     alters no other behavior, that it lies ${UNCLAIMED_CODE}, and that it lies ${changeZones(mode)}.${PROACTIVE && !pulledNone ? `
   - a behavior change that closes the defect of a backlog entry ${pulledFile(id)} lists. It is not a

@@ -1826,7 +1826,7 @@ const PULLED_LISTS = `SELECT d.document_id, d.unit_id, b.text, s.path, r.project
 const ENTRY_IN_FORCE = `SELECT entry_id FROM entry WHERE project_id = ? AND coalesce(original_key, key) = ? AND retired_at_launch_id IS NULL
   AND gone_at IS NULL ORDER BY entry_id`;
 // The head a decision line may name after its tag, its unit or block key, round and launch, and the closing sentence
-// that names the backlog entry a default went to. The develop prompt prescribes neither, so other wording links nothing.
+// that names the backlog entry a default went to. The develop prompt prescribes both, and other wording links nothing.
 const DECISION_KEY_RE = new RegExp(`^(?:- )?(?:(?:${DECISION_TAGS.join('|')}):?\\s+)?([a-z0-9]+(?:-[a-z0-9]+)*) r(\\d+), launch (\\d+)\\b`);
 const BACKLOG_ENTRY_RE = /\bBacklog entry ([a-z0-9]+(?:-[a-z0-9]+)*)\.$/;
 

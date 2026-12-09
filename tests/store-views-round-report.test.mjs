@@ -134,11 +134,12 @@ function seededRoot() {
 
 const rowsOf = (storePath) => raw(storePath, (db) => db.prepare(`SELECT * FROM ${VIEW} ORDER BY round_id`).all().map((row) => ({ ...row })));
 
-const DEVELOP_COLUMNS = ['develop_build_passed', 'develop_test_outcome', 'develop_tests_run', 'develop_suite_outcome', 'develop_review_needed',
-  'develop_risk_snapshot', 'develop_plan_amendments', 'develop_dismissed_count', 'develop_backlog_entries', 'develop_needs_user'];
-const QUALITY_COLUMNS = ['quality_clean', 'quality_issue_count', 'quality_defect_count', 'quality_contested_dismissals', 'quality_is_nit_only'];
+const DEVELOP_COLUMNS = ['develop_build_passed', 'develop_test_outcome', 'develop_tests_run_count', 'develop_suite_outcome',
+  'develop_review_needed', 'develop_risk_snapshot', 'develop_plan_amendment_count', 'develop_dismissed_count', 'develop_backlog_entry_count',
+  'develop_needs_user'];
+const QUALITY_COLUMNS = ['quality_clean', 'quality_issue_count', 'quality_defect_count', 'quality_contested_dismissal_count', 'quality_is_nit_only'];
 const ACCEPTANCE_COLUMNS = ['acceptance_passed', 'acceptance_gap_count', 'acceptance_risk_misclassified', 'acceptance_regression',
-  'acceptance_reachable', 'acceptance_suite_result', 'acceptance_is_committed', 'acceptance_commit_sha'];
+  'acceptance_reachable', 'acceptance_suite_result', 'acceptance_committed', 'acceptance_commit_sha'];
 const CRITIC_COLUMNS = ['critic_gap_count', 'critic_question_count', 'critic_fyi_count'];
 const EDITOR_COLUMNS = ['editor_folded_count', 'editor_declined_count'];
 
