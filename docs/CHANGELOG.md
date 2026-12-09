@@ -19,6 +19,21 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   count of the blind review and whether acceptance passed.
 - **A store made before this change is made again, on the `dev` branch.** The schema gained the view and
   lost thirteen columns of the table `round` that no code wrote.
+- **The develop prompt gives each line of `DECISIONS.md` one head, on the `dev` branch.** A logged fix
+  starts `FOCUSED <id> rN, launch <n>:` or `PROACTIVE <id> rN, launch <n>:`, a default starts
+  `ESCALATED <id> rN, launch <n>:`, and a plan amendment pointer starts `AMEND pointer: <id> rN, launch <n>:`.
+  A default that also went to a backlog entry ends on `Backlog entry <entry id>.` The store links a decision
+  row by these heads. Acceptance still reads a line of the older form `FOCUSED <id>:`.
+- **The import links its ledger rows as the ledger load does, on the `dev` branch.** An amendment, a
+  decision and a question name the agent call that wrote them, and a develop dismissal names its unit.
+- **Five columns of `api_v1_round_report` have new names, on the `dev` branch.** Each integer count ends in
+  `_count`: `develop_tests_run_count`, `develop_plan_amendment_count`, `develop_backlog_entry_count` and
+  `quality_contested_dismissal_count`. `acceptance_is_committed` is now `acceptance_committed`. A store made
+  before this change is made again.
+- **The develop prompt bounds a gate wait loop at 30 checks, on the `dev` branch.** A loop of 45 checks could
+  outlast the shell tool's time limit of 10 minutes.
+- **`red-run.mjs --help` prints the usage and exits 0, on the `dev` branch.** `-h` does the same, wherever
+  it stands among the arguments.
 
 ### 2026-12-08
 
