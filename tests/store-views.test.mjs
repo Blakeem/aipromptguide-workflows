@@ -11,6 +11,7 @@ import { PLAN_VIEWS } from './store-plan-views.mjs';
 import { ENTRY_VIEWS } from './store-entry-views.mjs';
 import { RECORD_VIEWS } from './store-record-views.mjs';
 import { RESULT_VIEW } from './store-result-views.mjs';
+import { ROUND_REPORT_VIEW } from './store-round-report-views.mjs';
 
 // Imported at run time, so a tree without the tools fails one assertion and not the entire file.
 const admin = await import(pathToFileURL(join(REPO_ROOT, 'tools/store-admin.mjs')).href).catch((err) => ({ loadError: err }));
@@ -148,13 +149,13 @@ const rows = Object.fromEntries(Object.keys(VIEWS).map((view) => [view, rowsOf(s
 const byId = (view, idColumn, id) => rows[view].find((row) => row[idColumn] === id);
 const executions = rows.api_v1_agent_execution;
 
-section('a new store holds the twenty-four read views and passes check, and a seeded one passes check');
+section('a new store holds the twenty-five read views and passes check, and a seeded one passes check');
 {
   const fresh = tempFolder();
   admin.initStore(fresh);
   const views = raw(admin.storePathOf(fresh), (db) => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'view' ORDER BY name").all().map((row) => row.name));
   eq(views.join(','), [...Object.keys(VIEWS), ...Object.keys(PLAN_VIEWS), ...Object.keys(ENTRY_VIEWS), ...Object.keys(RECORD_VIEWS),
-    RESULT_VIEW].sort().join(','), 'a new store holds exactly the twenty-four api_v1 views');
+    RESULT_VIEW, ROUND_REPORT_VIEW].sort().join(','), 'a new store holds exactly the twenty-five api_v1 views');
   eq(admin.checkStore(fresh).join(' | '), '', 'a new store passes check');
   eq(admin.checkStore(root).join(' | '), '', 'the seeded store passes check');
 }

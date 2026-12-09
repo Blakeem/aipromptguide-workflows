@@ -291,12 +291,8 @@ CREATE TABLE unit_entry(unit_id INTEGER NOT NULL REFERENCES unit, entry_id INTEG
   FOREIGN KEY(entry_id, entry_revision_id) REFERENCES entry_revision(entry_id, entry_revision_id)) STRICT, WITHOUT ROWID;
 
 CREATE TABLE round(round_id INTEGER PRIMARY KEY NOT NULL, unit_id INTEGER NOT NULL REFERENCES unit, n INTEGER NOT NULL,
-  is_closing INTEGER NOT NULL CHECK (is_closing IN (0, 1)), is_nit_only INTEGER CHECK (is_nit_only IN (0, 1)),
-  reported_build_passed INTEGER, reported_test_outcome TEXT, reported_tests_run INTEGER,
-  reported_suite_outcome TEXT, reported_review_needed INTEGER, reported_risk_snapshot TEXT,
-  reported_issue_count INTEGER, reported_defect_count INTEGER, reported_gap_count INTEGER,
-  reported_acceptance_passed INTEGER, reported_risk_misclassified INTEGER, reported_json TEXT,
-  created_at INTEGER NOT NULL, import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
+  is_closing INTEGER NOT NULL CHECK (is_closing IN (0, 1)), created_at INTEGER NOT NULL,
+  import_source_id INTEGER REFERENCES import_source, source_ordinal INTEGER,
   UNIQUE(unit_id, n), UNIQUE(unit_id, round_id)) STRICT;
 
 CREATE TABLE round_entry(round_id INTEGER NOT NULL REFERENCES round, entry_id INTEGER NOT NULL REFERENCES entry,
@@ -680,6 +676,65 @@ LEFT JOIN (SELECT round_id, count(*) AS execution_count, count(*) FILTER (WHERE 
     sum(cache_write_5m_tokens) AS cache_write_5m_tokens, sum(cache_write_1h_tokens) AS cache_write_1h_tokens,
     sum(spent_tokens) AS spent_tokens
   FROM api_v1_agent_execution GROUP BY round_id) s ON s.round_id = rd.round_id;
+
+-- api_v1_round_report holds one row per round of a develop-cycle or refine-cycle launch, a round with no call included.
+-- The return of a role, develop, quality, acceptance, critic or editor, is the return_json of one execution of a call of
+-- that role at the round: among those whose return_json is a JSON object, the one with the latest
+-- coalesce(ended_at, started_at), then the highest agent_execution_id, a cached one included. An execution with neither
+-- time ranks below each one with a time. The JSON guard sits in a nested CASE, since json_type raises on text that is
+-- no valid JSON. A column holds its field as ->> gives it, so a boolean is 1 or 0 and a missing field or a JSON null
+-- is null. A role with no return gives null in each of its columns, a _count column included, an exception to the
+-- rule above that a count is 0 when the thing has no such child.
+-- quality_is_nit_only is null when the quality return holds no defect_count or a JSON null there. Else it is 1 when
+-- issue_count is above 0, defect_count is the number 0 and contested_dismissals is not above 0, each count compared
+-- as a number as the develop engine does, so a missing count is 0, and it is 0 otherwise. The rule agrees with the
+-- engine's nit-only rule wherever defect_count is not null and issue_count and contested_dismissals are each missing,
+-- null, a number, a boolean or a string that is one decimal number with only ASCII whitespace around it.
+CREATE VIEW api_v1_round_report AS
+WITH ranked AS (SELECT c.round_id, c.role, e.return_json,
+    row_number() OVER (PARTITION BY c.round_id, c.role
+      ORDER BY coalesce(e.ended_at, e.started_at) DESC, e.agent_execution_id DESC) AS rank
+  FROM agent_execution e JOIN agent_call c ON c.agent_call_id = e.agent_call_id
+  WHERE c.role IN ('develop', 'quality', 'acceptance', 'critic', 'editor')
+    AND CASE WHEN json_valid(e.return_json) THEN json_type(e.return_json) = 'object' END),
+returned AS (SELECT round_id, max(CASE role WHEN 'develop' THEN return_json END) AS develop_json,
+    max(CASE role WHEN 'quality' THEN return_json END) AS quality_json,
+    max(CASE role WHEN 'acceptance' THEN return_json END) AS acceptance_json,
+    max(CASE role WHEN 'critic' THEN return_json END) AS critic_json,
+    max(CASE role WHEN 'editor' THEN return_json END) AS editor_json
+  FROM ranked WHERE rank = 1 GROUP BY round_id)
+SELECT rd.round_id, rd.n AS round_n, rd.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id,
+  r.key AS run_key, r.project_id, p.key AS project_key, rd.is_closing,
+  x.develop_json ->> '$.build_passed' AS develop_build_passed, x.develop_json ->> '$.test_outcome' AS develop_test_outcome,
+  x.develop_json ->> '$.tests_run_count' AS develop_tests_run,
+  x.develop_json ->> '$.full_suite_outcome' AS develop_suite_outcome,
+  x.develop_json ->> '$.review_needed' AS develop_review_needed,
+  x.develop_json ->> '$.risk_snapshot' AS develop_risk_snapshot,
+  x.develop_json ->> '$.plan_amendments' AS develop_plan_amendments,
+  x.develop_json ->> '$.dismissed_count' AS develop_dismissed_count,
+  x.develop_json ->> '$.backlog_entries' AS develop_backlog_entries, x.develop_json ->> '$.needs_user' AS develop_needs_user,
+  x.quality_json ->> '$.clean' AS quality_clean, x.quality_json ->> '$.issue_count' AS quality_issue_count,
+  x.quality_json ->> '$.defect_count' AS quality_defect_count,
+  x.quality_json ->> '$.contested_dismissals' AS quality_contested_dismissals,
+  CASE WHEN x.quality_json ->> '$.defect_count' IS NULL THEN NULL
+    WHEN CAST(x.quality_json ->> '$.issue_count' AS REAL) > 0
+      AND json_type(x.quality_json, '$.defect_count') IN ('integer', 'real') AND x.quality_json ->> '$.defect_count' = 0
+      AND NOT ifnull(CAST(x.quality_json ->> '$.contested_dismissals' AS REAL), 0) > 0 THEN 1
+    ELSE 0 END AS quality_is_nit_only,
+  x.acceptance_json ->> '$.pass' AS acceptance_passed, x.acceptance_json ->> '$.gap_count' AS acceptance_gap_count,
+  x.acceptance_json ->> '$.risk_misclassified' AS acceptance_risk_misclassified,
+  x.acceptance_json ->> '$.regression' AS acceptance_regression,
+  x.acceptance_json ->> '$.reachable' AS acceptance_reachable,
+  x.acceptance_json ->> '$.suite_result' AS acceptance_suite_result,
+  x.acceptance_json ->> '$.committed' AS acceptance_is_committed,
+  x.acceptance_json ->> '$.commit_sha' AS acceptance_commit_sha,
+  x.critic_json ->> '$.gap_count' AS critic_gap_count, x.critic_json ->> '$.question_count' AS critic_question_count,
+  x.critic_json ->> '$.fyi_count' AS critic_fyi_count,
+  x.editor_json ->> '$.folded' AS editor_folded_count, x.editor_json ->> '$.declined' AS editor_declined_count
+FROM round rd JOIN unit u ON u.unit_id = rd.unit_id JOIN launch l ON l.launch_id = u.launch_id
+  JOIN run r ON r.run_id = l.run_id JOIN project p ON p.project_id = r.project_id
+LEFT JOIN returned x ON x.round_id = rd.round_id
+WHERE l.engine IN ('develop-cycle', 'refine-cycle');
 
 CREATE VIEW api_v1_unit_block AS
 SELECT ub.unit_id, u.key AS unit_key, u.launch_id, l.n AS launch_n, l.run_id, r.key AS run_key, r.project_id,
