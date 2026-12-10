@@ -2,6 +2,19 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-10
+
+- **A `wt.mjs` verb starts fewer git processes.** Each verb now reads the git common dir and the worktree
+  listing once and reuses the answer. On a small repo, `close` with a rebase goes from 50 git calls to 43,
+  `close` without one from 43 to 36, and `clean --key` from 10 to 7. Every result, refusal and message is
+  unchanged. A test fails when one `close` starts more than 44 git processes.
+- **The worktree tests copy a prepared base repo.** Each test file builds its base repo once, and each case
+  takes a copy in place of 8 git calls. Measured on one Windows machine, the full gate of the old tree took
+  1,158 s and the gate of the new tree 1,020 s and 1,063 s.
+- **A test file that stops early removes its temp folders.** `tempDir` of `tests/harness.mjs` makes a temp
+  folder and removes it when the process exits. A test file that threw before its last line used to leave
+  its folders in the temp folder of the machine. A process that is killed still leaves them.
+
 ### 2026-12-05
 
 - **A plugin update needs no new allow rule.** The plugin ships a `bin/` folder with one command per agent
