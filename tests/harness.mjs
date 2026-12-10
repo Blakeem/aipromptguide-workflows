@@ -19,11 +19,26 @@
 // The static readers at the bottom answer questions about an engine WITHOUT running it.
 
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
+
+/** Removes the folder `path` and everything in it, and does nothing when it is gone. */
+export const removeTree = (path) => rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+
+const tempDirs = [];
+// An exit handler, and not a line at the end of a test file, so a file that throws midway leaves no folder.
+process.on('exit', () => { for (const dir of tempDirs.splice(0)) removeTree(dir); });
+
+/** A new folder under os.tmpdir() whose name starts with `prefix`, removed when this process exits. */
+export function tempDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
 
 /**
  * The session's path with every folder that holds `aipg-plan-block` left out, since the session that runs the gate may

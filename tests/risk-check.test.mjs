@@ -5,10 +5,9 @@
 //
 // Fixtures live under os.tmpdir(), never under tests/fixtures/, as in plan-entry.test.mjs.
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 import { FORMAT, NO_CHANGES, RISK_KEYS, SNAPSHOT_LINE, SWEEP_HEADING, changedNames, codeNames, parseRiskFile, repoPath, run, searchForms, skeleton } from '../tools/risk-check.mjs';
 import * as riskCheck from '../tools/risk-check.mjs';
 
@@ -19,8 +18,7 @@ const invisibleLines = riskCheck.invisibleLines ?? (() => ['<no invisibleLines e
 const cp = (n) => String.fromCodePoint(n);
 
 const UID = typeof process.getuid === 'function' ? process.getuid() : null;
-const dirs = [];
-const tmpDir = () => { const d = mkdtempSync(join(tmpdir(), 'aipg-risk-check-')); dirs.push(d); return d; };
+const tmpDir = () => tempDir('aipg-risk-check-');
 const git = (repo, args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
 
 /** A repo holding `files`, and the tree id of its working tree. */
@@ -613,5 +611,3 @@ section("the risk file constants agree with develop's copies");
     ok(phaseScopeRule.includes(clause) && UNCOVERED_NOTE.includes(clause), `the tool's note and the engine's Develop phase detail both hold "${clause}"`);
   }
 }
-
-for (const d of dirs) rmSync(d, { recursive: true, force: true });

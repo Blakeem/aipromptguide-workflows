@@ -6,13 +6,13 @@
 // Every fixture is removed in `finally`, on pass and on fail alike — worktrees included, since they are
 // created inside the same temp root. The template each fixture copies is removed when the process exits.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { projectName, repoKey } from '../tools/project-settings.mjs';
 import { foldsCase } from '../tools/trash.mjs';
-import { REPO_ROOT, ok, eq } from './harness.mjs';
+import { REPO_ROOT, ok, eq, removeTree, tempDir } from './harness.mjs';
 
 export const SCRIPT = join(REPO_ROOT, 'tools/wt.mjs');
 
@@ -88,6 +88,8 @@ export const excludeFile = (repo) => at(repo, '.git', 'info', 'exclude');
 
 /** The same directory can be spelled with either separator and either case on Windows. */
 export const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+/** A text with each run of separators folded to one `/` and lowercased, so a path matches it also where git doubles each backslash. */
+export const foldSeparatorRuns = (text) => String(text).replace(/[\\/]+/g, '/').toLowerCase();
 export const firstLine = (s) => String(s ?? '').split('\n').map((l) => l.trim()).filter(Boolean)[0] ?? '';
 
 /** The quote character that wt.mjs prints around a path on this platform. */
@@ -107,11 +109,11 @@ export const sha = (repo, ref) => git(repo, ['rev-parse', '--verify', '--quiet',
 export const hookOf = (linkedWorktree) => git(linkedWorktree, ['rev-parse', '--git-path', 'hooks/reference-transaction']).stdout.trim();
 
 const FIXTURE_REPO = 'r';
-const tempRoot = () => realpathSync.native(mkdtempSync(join(tmpdir(), 'aipg-wt-')));
+const TEMP_PREFIX = 'aipg-wt-';
+const tempRoot = () => realpathSync.native(mkdtempSync(join(tmpdir(), TEMP_PREFIX)));
 
-/** A repo whose parent directory is the temp root, so a worktree made with --dir <root> lands beside it and dies with it. */
-function makeFixture() {
-  const root = tempRoot();
+/** A repo in `root`, so a worktree made with --dir <root> lands beside it and dies with it. */
+function makeFixture(root) {
   const repo = join(root, FIXTURE_REPO);
 
   otherRepo(repo);
@@ -142,10 +144,7 @@ export function otherRepo(dir) {
 let template = null;
 
 function templateFixture() {
-  if (template) return template;
-  template = makeFixture();
-  const { root } = template;
-  process.on('exit', () => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  if (!template) template = makeFixture(realpathSync.native(tempDir(TEMP_PREFIX)));
   return template;
 }
 
@@ -155,10 +154,9 @@ function templateFixture() {
  */
 export function rebaseConfig(config, from, to) {
   const asGitWrites = (path) => path.replaceAll('\\', '\\\\');
-  const fold = (text) => text.replace(/[\\/]+/g, '/').toLowerCase();
   // A replacer function, since a `$` in a replacement string is a pattern.
   const rebased = config.replaceAll(asGitWrites(from), () => asGitWrites(to));
-  if (fold(rebased).includes(fold(from))) {
+  if (foldSeparatorRuns(rebased).includes(foldSeparatorRuns(from))) {
     throw new Error(`wt-helpers: a fixture's git config still names the template root ${from} in a spelling the rewrite missed`);
   }
   return rebased;
@@ -187,7 +185,7 @@ export async function withFixture(fn) {
     await fn({ root, repo: copyTemplate(from, root) });
   } finally {
     fixtureRoot = null;
-    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(root);
   }
 }
 

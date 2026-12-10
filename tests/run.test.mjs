@@ -3,19 +3,16 @@
 // temp folder runs those files, so no directory seam is needed and nothing here touches tests/. The one
 // seam is AIPG_RUN_EXEC_PATH, used for the spawn-error case.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 
 const HEAD = "import { section, ok } from './harness.mjs';\nsection('fixture');\n";
 const SLEEP = 'const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n';
-const dirs = [];
 
 /** A temp folder holding the runner, the harness and the fixture test files `files` maps by name. */
 function suite(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'aipg-run-'));
-  dirs.push(dir);
+  const dir = tempDir('aipg-run-');
   for (const name of ['run.mjs', 'harness.mjs']) copyFileSync(join(REPO_ROOT, 'tests', name), join(dir, name));
   for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), HEAD + body);
   return dir;
@@ -31,7 +28,7 @@ function runnerWith(env, dir, ...args) {
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
-try {
+{
   section('a passing file is green and prints its name, its lines and the summary');
   {
     const r = runner(suite({ 'a.test.mjs': "ok(true, 'one'); ok(true, 'two');" }));
@@ -217,6 +214,4 @@ try {
     eq(without.code, 0, 'a folder with no build check runs the matched file');
     ok(without.out.includes('across 1 file(s)') && heads(without.out) === 0, '...alone');
   }
-} finally {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

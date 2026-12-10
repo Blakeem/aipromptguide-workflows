@@ -2,10 +2,10 @@
 // and run records that connect them. Every other suite feeds one side a hand-built fixture, so a format
 // change on one side leaves both green while the handoff between them breaks. Here each side is fed the
 // other's real output.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { runEngine, runTrace, section, ok, eq } from './harness.mjs';
+import { runEngine, runTrace, section, ok, eq, tempDir } from './harness.mjs';
 import { listObject, parseBlocks, parseFileKeys, validate } from '../tools/plan-block.mjs';
 import { envelopeFaults, findRunRecords, run as planEdit } from '../tools/plan-edit.mjs';
 import reviewFlow from '../tools/flows/audit-defects.flow.mjs';
@@ -13,8 +13,7 @@ import reviewFlow from '../tools/flows/audit-defects.flow.mjs';
 const DEVELOP = 'workflows/develop/develop-cycle.mjs';
 const REVIEW = 'workflows/audit/audit.mjs';
 
-const dirs = [];
-const tmpDir = () => { const d = mkdtempSync(join(tmpdir(), 'aipg-plan-bus-')); dirs.push(d); return d; };
+const tmpDir = () => tempDir('aipg-plan-bus-');
 const read = (p) => readFileSync(p, 'utf8');
 
 /** plan-edit args under a config dir, as the parsed args object. */
@@ -279,5 +278,3 @@ section('every recent run record on this machine still has the fields plan-edit 
     ok(!faults.length, `${data.workflowName ?? path} ${data.runId ?? ''} (${data.status}) has ${faults.length ? `no valid ${faults.join(', ')}: the Claude Code run-record format changed, update tools/plan-edit.mjs` : 'every field'}`);
   }
 }
-
-for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

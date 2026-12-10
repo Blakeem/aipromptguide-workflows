@@ -21,7 +21,8 @@ assertions, ends on a signal, or exits with a code its reported failures do not 
 
 A test file runs beside every other test file. It must not depend on another file's module state and must not
 share a resource with one. Keep fixtures in a `mkdtemp` folder of its own. Never write into the checkout,
-use a fixed path or port, or change a global git config.
+use a fixed path or port, or change a global git config. `tempDir` of `tests/harness.mjs` makes a folder that
+the file's process removes when it exits, also after the file throws.
 
 **This is also the gate.** When you run a workflow *against this repo*, point both gates at it:
 

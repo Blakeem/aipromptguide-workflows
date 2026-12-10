@@ -7,10 +7,9 @@
 //
 // Fixtures live under os.tmpdir(), never under tests/fixtures/, as in plan-edit.test.mjs.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 import { parseBlocks } from '../tools/plan-block.mjs';
 import * as planEdit from '../tools/plan-edit.mjs';
 import * as entryTool from '../tools/plan-entry.mjs';
@@ -19,8 +18,7 @@ const { appendEntry, run } = entryTool;
 const { PLACEHOLDER } = planEdit;
 const CLI = join(REPO_ROOT, 'tools/plan-entry.mjs');
 const BOM = String.fromCharCode(0xfeff);
-const dirs = [];
-const tmpDir = () => { const d = mkdtempSync(join(tmpdir(), 'aipg-plan-entry-')); dirs.push(d); return d; };
+const tmpDir = () => tempDir('aipg-plan-entry-');
 const read = (p) => readFileSync(p, 'utf8');
 const BASE = ['--block', 'blk-a', '--run', 'Judgment Review', '--file-ref', 'src/a.js:3', '--category', 'correctness', '--size', 'small', '--decision', 'ACTIONABLE'];
 const newEntry = (path, extra = []) => run(['new', '--file', path, ...BASE, ...extra]);
@@ -285,5 +283,3 @@ section('list and closed-by read a linked backlog file, as args --backlog does')
       'closed-by finds the linked file\'s entry');
   }
 }
-
-for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

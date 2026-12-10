@@ -1,8 +1,7 @@
 // tools/wt.mjs shared helpers: the CLI through a link, filesInTheWay, shell quoting and argv validation.
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 import { shellQuote, shellQuoteFor } from '../tools/wt.mjs';
 // Read off the namespace, so a build without the export fails its own assertions instead of the entire file.
 import * as wtTool from '../tools/wt.mjs';
@@ -15,7 +14,7 @@ section('the CLI still speaks when its own path goes through a symlink or juncti
   // every loud failure in the file (unknown verb, bad flags, missing args) is bypassed. Twin of the
   // plan-block case (tests/CLAUDE.md §1). No git needed, so it sits above the git gate. Skipped where a link
   // cannot be created (no privilege, no support) rather than failing for the machine.
-  const dir = mkdtempSync(join(tmpdir(), 'aipg-wt-link-'));
+  const dir = tempDir('aipg-wt-link-');
   const link = join(dir, 'tools');
   let linked = false;
   try {
@@ -30,7 +29,6 @@ section('the CLI still speaks when its own path goes through a symlink or juncti
   } else {
     ok(true, 'skipped — this machine cannot create a link');
   }
-  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
 
 section('filesInTheWay names a file at, inside or above a path a merge writes, and no other');

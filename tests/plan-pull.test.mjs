@@ -5,16 +5,14 @@
 //
 // Fixtures live under os.tmpdir(), never under tests/fixtures/, as in plan-edit.test.mjs.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 import { PLACEHOLDER } from '../tools/plan-edit.mjs';
 import { run } from '../tools/plan-pull.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plan-pull.mjs');
-const dirs = [];
-const tmpDir = () => { const d = mkdtempSync(join(tmpdir(), 'aipg-plan-pull-')); dirs.push(d); return d; };
+const tmpDir = () => tempDir('aipg-plan-pull-');
 const read = (p) => readFileSync(p, 'utf8');
 
 /** A backlog file named `name`, one fix block with the file's status, and one entry per `entries` item. */
@@ -199,5 +197,3 @@ section('the CLI prints the JSON on stdout and exits 1 with the reason on stderr
   } catch (e) { code = e.status; stderr = String(e.stderr); }
   ok(code === 1 && /^plan-pull: usage:/.test(stderr), `a usage error exits 1 with the reason on stderr (exit ${code})`);
 }
-
-for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

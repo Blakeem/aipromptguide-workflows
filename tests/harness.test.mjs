@@ -4,10 +4,11 @@
 // prove they found every site against the source instead of against a pinned number.
 // A failed `ok()` also fails a test file run on its own.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import * as harness from './harness.mjs';
 import {
   runTrace, readMeta, readRoles, readThrows, readHaltStatus, ENGINES, REPO_ROOT, section, ok, eq,
 } from './harness.mjs';
@@ -242,4 +243,21 @@ section('a test file run alone exits 1 after a failed assertion and 0 after only
 
   const passing = runAlone("ok(true, 'passes');");
   eq(passing.status, 0, 'a file with only passing assertions exits 0');
+}
+
+section('a folder tempDir makes is removed when its process exits, also after the process throws midway');
+{
+  const harnessUrl = pathToFileURL(`${REPO_ROOT}/tests/harness.mjs`).href;
+  ok(typeof harness.tempDir === 'function', 'tests/harness.mjs exports tempDir');
+  // Read off the namespace, so a harness without the export fails these assertions instead of the entire file.
+  const makeTemp = harness.tempDir ?? ((prefix) => mkdtempSync(join(tmpdir(), prefix)));
+  for (const [name, tail, code] of [['a passing process', '', 0], ['a process that throws midway', "throw new Error('midway');", 1]]) {
+    const tmp = makeTemp('aipg-harness-temp-');
+    const child = `import { tempDir } from ${JSON.stringify(harnessUrl)};\nconsole.log(JSON.stringify(tempDir('made-')));\n${tail}\n`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', child], { encoding: 'utf8', env: { ...process.env, TEMP: tmp, TMP: tmp, TMPDIR: tmp } });
+    const made = r.stdout.startsWith('"') ? JSON.parse(r.stdout.split('\n')[0]) : '';
+    eq(r.status, code, `${name} exits ${code}`);
+    eq(dirname(made), tmp, '...and tempDir made its folder under os.tmpdir()');
+    eq(readdirSync(tmp).join(', '), '', '...and the folder is gone once the process has exited');
+  }
 }

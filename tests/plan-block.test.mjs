@@ -4,10 +4,9 @@
 // dangerous cases are the ones that would hand an agent something that LOOKS like a plan: a truncated
 // body, a silently defaulted gate, a duplicate id quietly sharing another plan's review files.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 import { emitList, parseBlocks, parseFileKeys, parseIssues, parsePreamble, readGate, resolveRoadmap, run, validate } from '../tools/plan-block.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/plan-block.mjs');
@@ -201,14 +200,13 @@ section('a file key outside the opening run and above the first block fails, nam
   eq(planFails(`---\ntitle: x\n---\nordered: true\n\n# Title\n\n${ONE()}`), '', 'a non-file key in frontmatter, with the file key under it, is fine');
   eq(planFails(`${ONE()}\nordered: true\n`), '', 'a key line in a block body, below the first header, is body text');
 
-  const dir = mkdtempSync(join(tmpdir(), 'aipg-plan-block-stray-'));
+  const dir = tempDir('aipg-plan-block-stray-');
   const file = join(dir, 'plan.md');
   writeFileSync(file, `# Title\n\nordered: true\n\n${ONE()}`);
   const viaList = cli(file, '--list');
   eq(viaList.code, 1, '--list exits 1');
   ok(/file key "ordered" on line 3/.test(viaList.stderr), 'and the stderr names the key and line');
   eq(cli(file, 'a').code, 1, 'fetching one block fails too, since the file itself is at fault');
-  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
 
 section('a section-mode block flips the FILE defaults, and an explicit key still wins');
@@ -621,7 +619,7 @@ section('the CLI still prints when its own path goes through a symlink or juncti
   // every loud failure above. An installed plugin dir, a subst drive or macOS /tmp -> /private/tmp all
   // trigger it.
   // Skipped where a link cannot be created (no privilege, no support) rather than failing for the machine.
-  const dir = mkdtempSync(join(tmpdir(), 'aipg-plan-block-'));
+  const dir = tempDir('aipg-plan-block-');
   const link = join(dir, 'tools');
   let linked = false;
   try {
@@ -636,5 +634,4 @@ section('the CLI still prints when its own path goes through a symlink or juncti
   } else {
     ok(true, 'skipped — this machine cannot create a link');
   }
-  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

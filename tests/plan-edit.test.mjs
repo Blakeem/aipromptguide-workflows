@@ -8,11 +8,10 @@
 // Fixtures live under os.tmpdir(), never under tests/fixtures/ — the repo-wide CR scan walks that folder
 // and a CRLF fixture would turn it red.
 import { execFileSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { REPO_ROOT, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, pathWithoutLaunchers, section, ok, eq, tempDir } from './harness.mjs';
 import { RUN_KEYS, parseBlocks, resolveRoadmap, validate, run as planBlock } from '../tools/plan-block.mjs';
 import { PLACEHOLDER, STRENGTH, run } from '../tools/plan-edit.mjs';
 
@@ -109,8 +108,7 @@ const TAIL_HEADING = [
   '### [norun] the last line of the file',
 ].join('\n');
 
-const dirs = [];
-const tmpDir = () => { const d = mkdtempSync(join(tmpdir(), 'aipg-plan-edit-')); dirs.push(d); return d; };
+const tmpDir = () => tempDir('aipg-plan-edit-');
 const read = (p) => readFileSync(p, 'utf8');
 
 function fixture(text = PLAN, name = 'roadmap.md', dir = tmpDir()) {
@@ -1710,5 +1708,3 @@ section('args --fold-only writes the folds and cuts, sets no done file to todo, 
   ok(/usage:/.test(argsWith(config, '--backlog', backlog, '--fold-only', '--pack', backlog).err ?? ''), '--fold-only with --pack is a usage error');
   ok(/usage:/.test(argsWith(config, '--fold-only').err ?? ''), 'and so is --fold-only with no plan and no --backlog');
 }
-
-for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

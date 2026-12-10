@@ -17,12 +17,12 @@ function rebaseConfig(...args) {
     return `threw: ${e.message}`;
   }
 }
-/** A path folded to one spelling, whichever separators, doubled backslashes or case a text writes it in. */
-const fold = (text) => String(text).replace(/[\\/]+/g, '/').toLowerCase();
+const fold = helpers.foldSeparatorRuns ?? String;
 
 section('rebaseConfig moves each path under the template root to the copy root, and throws on a spelling it leaves');
 {
   ok(typeof helpers.rebaseConfig === 'function', 'tests/wt-helpers.mjs exports rebaseConfig');
+  ok(typeof helpers.foldSeparatorRuns === 'function', 'tests/wt-helpers.mjs exports foldSeparatorRuns, the fold rebaseConfig checks its result with');
   const windowsConfig = '[core]\n\tautocrlf = false\n\thooksPath = C:\\\\T\\\\aipg-wt-from\\\\r\\\\.git\\\\hooks\n';
   eq(rebaseConfig(windowsConfig, 'C:\\T\\aipg-wt-from', 'C:\\T\\aipg-wt-$&to'),
     '[core]\n\tautocrlf = false\n\thooksPath = C:\\\\T\\\\aipg-wt-$&to\\\\r\\\\.git\\\\hooks\n',

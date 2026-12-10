@@ -10,13 +10,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 import { EXPORT_PREFIX, WORK_PREFIX, run } from '../tools/red-run.mjs';
 
 // exportFolders() lists the temporary folder, so this test and the tool it runs use one of their own, where another
 // process that runs the tool or this test at the same time makes no folder. tests/run.mjs runs each test file in its
 // own process, and os.tmpdir() reads these variables on each call.
-const privateTemp = mkdtempSync(join(tmpdir(), 'aipg-red-run-test-'));
+const privateTemp = tempDir('aipg-red-run-test-');
 for (const key of ['TEMP', 'TMP', 'TMPDIR']) process.env[key] = privateTemp;
 const tmpDir = () => mkdtempSync(join(tmpdir(), 'aipg-red-run-test-'));
 const git = (repo, args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
@@ -431,5 +431,3 @@ section('the CLI prints each verdict line on stdout');
   const out = execFileSync(process.execPath, [join(REPO_ROOT, 'tools/red-run.mjs'), '--repo', repo, '--tree', 'HEAD', '--log', log, '--mutants', writeMutants([CAUGHT])], { encoding: 'utf8', env: BASE_ENV });
   ok(out.startsWith('red 1/1 value goes bad: ') && out.endsWith('1 of 1 red\n'), `exit 0 with the lines on stdout (${out})`);
 }
-
-rmSync(privateTemp, { recursive: true, force: true, maxRetries: 5 });

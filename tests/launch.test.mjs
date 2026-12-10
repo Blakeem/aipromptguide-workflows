@@ -1,16 +1,15 @@
 // tools/launch.mjs — reserves a new launch folder per launch, so no launch writes where another did.
 // Fixtures live under os.tmpdir(), never under tests/fixtures/, as in plan-edit.test.mjs.
 import { execFile, execFileSync } from 'node:child_process';
-import fs, { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, parse, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { REPO_ROOT, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, pathWithoutLaunchers, section, ok, eq, tempDir } from './harness.mjs';
 import { reserve } from '../tools/launch.mjs';
 
-const dirs = [];
-const tmpDir = () => { const d = mkdtempSync(join(tmpdir(), 'aipg-launch-')); dirs.push(d); return d; };
+const tmpDir = () => tempDir('aipg-launch-');
 const slashed = (p) => p.replace(/\\/g, '/');
 const TOOL = join(REPO_ROOT, 'tools', 'launch.mjs');
 
@@ -21,7 +20,7 @@ const cli = (argv, script = TOOL, cwd = tmpdir(), env = process.env) => {
   } catch (e) { return { code: e.status ?? 1, stderr: String(e.stderr || ''), stdout: String(e.stdout || '') }; }
 };
 
-try {
+{
   section('reserve creates a missing stateDir and numbers each launch one past the highest');
   {
     const state = join(tmpDir(), 'runs', 't-refine');
@@ -265,6 +264,4 @@ try {
       ok(true, 'skipped: this machine cannot create a link');
     }
   }
-} finally {
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 }
