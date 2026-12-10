@@ -59,6 +59,7 @@ export const TRASH_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/trash-st
 export const RMDIR_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/rmdir-stub.mjs')).href;
 export const GIT_OVERFLOW_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/git-overflow-stub.mjs')).href;
 export const GIT_RACE_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/git-race-stub.mjs')).href;
+export const GIT_COUNT_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/git-count-stub.mjs')).href;
 /** wt with the fixture module `stub` preloaded in place of a module tools/wt.mjs imports. */
 export const wtStubbed = (stub, argv, env = {}) => runCli(process.execPath, ['--import', stub, SCRIPT, ...argv], { env: { ...fixtureEnv(), ...env } });
 export const cleanStubbed = (stub, repo, key, env = {}) => wtStubbed(stub, ['clean', '--repo', repo, '--key', key], env);

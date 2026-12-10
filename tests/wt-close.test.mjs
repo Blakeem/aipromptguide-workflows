@@ -2,7 +2,7 @@
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { section, ok, eq } from './harness.mjs';
-import { GIT_OVERFLOW_STUB, wtStubbed, at, git, norm, firstLine, readOr, worktreePaths, sha, withFixture, trashedName, trashedAt, stage, commitFile, gateCmd, GATE_GREEN, openIn, closeIn, opened, ledgerGate, ledgerRuns, unchanged, hookIn, hasGit, under } from './wt-helpers.mjs';
+import { GIT_OVERFLOW_STUB, GIT_COUNT_STUB, wtStubbed, at, git, norm, firstLine, readOr, worktreePaths, sha, withFixture, trashedName, trashedAt, stage, commitFile, gateCmd, GATE_GREEN, openIn, closeIn, opened, ledgerGate, ledgerRuns, unchanged, hookIn, hasGit, under } from './wt-helpers.mjs';
 
 if (!hasGit) {
   console.log('  ! SKIPPED — git is not on PATH, and every check in this file drives a real repo');
@@ -281,6 +281,25 @@ await withFixture(({ root, repo }) => {
   eq(rebasedRed.code, 30, 'a red gate on a rebased branch exits 30');
   ok(rebasedRed.stderr.includes(`was at ${tip} before the rebase`), `...naming the tip from before the rebase: ${firstLine(rebasedRed.stderr)}`);
   eq(sha(repo, 'refs/heads/main'), mainMoved, '...and main is untouched');
+});
+
+// The git calls one close with a rebase onto its recorded base started on this fixture once each repeated question
+// was removed.
+const CLOSE_GIT_CALLS = 44;
+
+section(`one close with a rebase onto its recorded base starts at most ${CLOSE_GIT_CALLS} git processes, so a call that asks git a fact the close already holds is seen`);
+await withFixture(({ root, repo }) => {
+  const feat = opened(repo, 'feat');
+  commitFile(feat, 'f.txt', 'feature\n');
+  commitFile(repo, 'm.txt', 'main\n');
+  const log = join(root, 'git-calls.txt');
+  const gate = gateCmd(root, 'green', GATE_GREEN);
+
+  const r = wtStubbed(GIT_COUNT_STUB, ['close', '--repo', repo, '--name', 'feat', '--gate', gate], { AIPG_GIT_COUNT_LOG: log });
+  eq(r.code, 0, `close exits 0 (${firstLine(r.stderr)})`);
+  ok(r.stderr.includes('rebased aipg/feat onto main'), '...after a rebase onto main, the base open recorded');
+  const calls = readOr(log).split('\n').filter(Boolean);
+  ok(calls.length > 0 && calls.length <= CLOSE_GIT_CALLS, `...and starts ${calls.length} git processes${calls.length > CLOSE_GIT_CALLS ? `: ${calls.join('; ')}` : ''}`);
 });
 
 }

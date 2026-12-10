@@ -446,10 +446,23 @@ function hookPath(linkedWorktree) {
   return isAbsolute(out) ? out : resolve(linkedWorktree, out);
 }
 
+const COMMON_DIR_ARGS = ['rev-parse', '--git-common-dir'];
+
+// The git common dir of each folder a verb asked about, keyed by the folder as the caller passed it. A repo's common dir
+// does not change during one verb, so `main` keeps the answers for one call. An export called outside `main` asks git.
+let commonDirs = null;
+
+/** Keeps `out`, git's answer to `--git-common-dir` in `cwd`, as an absolute path and returns it. */
+function keepCommonDir(cwd, out) {
+  const answer = out.trim();
+  const dir = isAbsolute(answer) ? answer : resolve(cwd, answer);
+  commonDirs?.set(cwd, dir);
+  return dir;
+}
+
 /** The repo's git common dir, as an absolute path. git answers a relative one from the main worktree. */
 function gitCommonDir(cwd) {
-  const out = mustGit(cwd, ['rev-parse', '--git-common-dir'], 'resolving the git common dir').trim();
-  return isAbsolute(out) ? out : resolve(cwd, out);
+  return commonDirs?.get(cwd) ?? keepCommonDir(cwd, mustGit(cwd, COMMON_DIR_ARGS, 'resolving the git common dir'));
 }
 
 /**
@@ -482,8 +495,9 @@ function writeHook(path) {
  * `{ dir, derived }`: the worktree root folder, and whether this tool derived it, since only a derived one is removed
  * when empty. `env` and `platform` let a test prove each rule without creating a folder at a drive root or in the home
  * folder. A bare repository is the main entry `git worktree list` gives, so its own path stands in for a main worktree.
+ * `listing` gives the `listWorktrees` entries of `repo`, so a caller that holds them starts no second listing.
  */
-export function worktreeRoot(repo, env = process.env, platform = process.platform) {
+export function worktreeRoot(repo, env = process.env, platform = process.platform, listing = () => listWorktrees(repo)) {
   // Input
   const named = env[WT_ROOT_ENV] ?? '';
   const rule = env[WT_RULE_ENV] ?? '';
@@ -496,21 +510,28 @@ export function worktreeRoot(repo, env = process.env, platform = process.platfor
   }
   if (rule !== '' && rule !== HOME_RULE) throw fail(`${WT_RULE_ENV} "${rule}" is not ${HOME_RULE}, the one rule it can force`);
   if (platform !== 'win32' || rule === HOME_RULE) return { dir: join(homedir(), WT_ROOT_NAME), derived: true };
-  main = listWorktrees(repo).find((e) => e.main);
+  main = listing().find((e) => e.main);
 
   // Output
   return { dir: win32.join(win32.parse(realpathLoose(main.path)).root, WT_ROOT_NAME), derived: true };
+}
+
+/** A `listing` for `worktreeRoot` and `rootHolder` that lists the worktrees of `repo` on its first call only. */
+function listingOnce(repo) {
+  let entries = null;
+  return () => (entries ??= listWorktrees(repo));
 }
 
 /** The folder in the worktree root folder `root` that holds the run worktrees of `repo`, named as its backlog folder is. */
 const projectFolder = (repo, root) => join(root.dir, projectName(repoKey(realpathSync.native(gitCommonDir(repo))), FOLDS_CASE));
 
 /**
- * The checkout of `repo` that holds the worktree root folder `root` when this tool derived it, or null. That
- * checkout's git status and every tool that walks it would read the run worktrees, so `open` and `init` refuse it.
+ * The checkout in `listing`, the worktrees of a repo, that holds the worktree root folder `root` when this tool derived
+ * it, or null. That checkout's git status and every tool that walks it would read the run worktrees, so `open` and
+ * `init` refuse it.
  */
-const rootHolder = (repo, root) => (root.derived
-  ? listWorktrees(repo).find((e) => !e.bare && isWithin(realpathLoose(root.dir), realpathLoose(e.path), FOLDS_CASE)) ?? null
+const rootHolder = (root, listing) => (root.derived
+  ? listing().find((e) => !e.bare && isWithin(realpathLoose(root.dir), realpathLoose(e.path), FOLDS_CASE)) ?? null
   : null);
 
 /**
@@ -540,6 +561,7 @@ function worktreeParent(repo, opt, folder) {
   let dir = '';
   let root = null;
   let holder = null;
+  let listing = null;
 
   // Process
   if (opt.dir !== undefined) {
@@ -549,8 +571,9 @@ function worktreeParent(repo, opt, folder) {
     }
     return { dir, root };
   }
-  root = worktreeRoot(repo);
-  holder = rootHolder(repo, root);
+  listing = listingOnce(repo);
+  root = worktreeRoot(repo, process.env, process.platform, listing);
+  holder = rootHolder(root, listing);
   if (holder) {
     throw unsafe(`the worktree root folder ${root.dir} lies inside the checkout ${holder.path}, so that checkout's git status would list the run worktrees, and no branch or worktree was made. Set ${WT_ROOT_ENV} to the absolute path of a folder outside it.`);
   }
@@ -596,17 +619,17 @@ function removeIfEmpty(folder) {
  * and this tool derived it. `removed` is the path of the worktree a removal just pruned. One that sat in the project
  * folder counts, and so does a `shortName` folder in the worktree root folder, where the move of `trashWorktree` puts
  * it. One that sat in any other folder, such as a `--dir`, leaves every folder in place. A verb that finds no worktree
- * left passes none, so it finishes the removal an earlier stop left. A failure prints one stderr line and leaves the
- * exit code as it was.
+ * left passes none, so it finishes the removal an earlier stop left. `entries`, when given, is the listing of the
+ * worktrees the removal read after its prune. A failure prints one stderr line and leaves the exit code as it was.
  */
-function removeEmptyFolders(repo, removed = null) {
+function removeEmptyFolders(repo, removed = null, entries = null) {
   // Input
   let root = null;
   let project = '';
   let sat = '';
   let counts = false;
   try {
-    root = worktreeRoot(repo);
+    root = worktreeRoot(repo, process.env, process.platform, () => entries ?? listWorktrees(repo));
     project = projectFolder(repo, root);
   } catch (err) {
     process.stderr.write(`left the project folder of ${repo} in place, since finding it failed: ${err.message}\n`);
@@ -744,9 +767,12 @@ function init(opt) {
 // prep — a new branch and its worktree and nothing else, which is what makes N of them concurrent-safe (M26)
 // =============================================================================
 
+/** The shared stash stack as `git stash list` reads it in `worktree`. */
+const stashList = (worktree) => git(worktree, ['stash', 'list']).stdout.trim();
+
 /**
- * '' when the probe changed NOTHING: the shared stash stack still reads exactly as `stashBefore`, and
- * this worktree is clean.
+ * '' when the probe changed NOTHING: the shared stash stack, which reads `stash` now, still reads exactly as
+ * `stashBefore`, and this worktree is clean.
  *
  * The stash half is a DELTA against a baseline, never an emptiness test. `refs/stash` is one stack for
  * the whole repo — the operator's own WIP lives on it — so "the stack is non-empty" says nothing about
@@ -754,8 +780,7 @@ function init(opt) {
  * ever run `git stash` in the target repo. The porcelain half stays absolute: this worktree was created
  * by `prep` seconds earlier and nothing but the probe has touched it.
  */
-function residueOf(worktree, stashBefore) {
-  const stash = git(worktree, ['stash', 'list']).stdout.trim();
+function residueOf(worktree, stashBefore, stash) {
   const porcelain = git(worktree, ['status', '--porcelain']).stdout.trim();
   const parts = [];
   if (stash !== stashBefore) parts.push(`refs/stash CHANGED (top is now ${firstLine(stash) || 'an empty stack'})`);
@@ -774,13 +799,13 @@ function residueOf(worktree, stashBefore) {
 function selfTest(worktree) {
   // Baseline FIRST: whatever is already on the shared stack is the operator's, and the only question
   // this check may ask afterwards is whether the probe moved it (see `residueOf`).
-  const stashBefore = git(worktree, ['stash', 'list']).stdout.trim();
+  const stashBefore = stashList(worktree);
   const probe = resolve(worktree, PROBE_FILE);
   writeFileSync(probe, 'aipg hook probe\n');
   // `--all` and the pathspec: `-u` skips an IGNORED probe, and git then exits 0 with no stash made, so a
   // pop keyed on the exit code alone would pop the operator's own top entry into this worktree.
   const push = git(worktree, ['stash', 'push', '--all', '-m', 'aipg-probe', '--', PROBE_FILE]);
-  const stashAfter = git(worktree, ['stash', 'list']).stdout.trim();
+  const stashAfter = stashList(worktree);
 
   if (push.code === 0 && stashAfter === stashBefore) {
     rmSync(probe, { force: true });
@@ -789,12 +814,13 @@ function selfTest(worktree) {
   if (push.code === 0) {
     const pop = git(worktree, ['stash', 'pop']);          // the stash HAPPENED — take it back off the stack
     rmSync(probe, { force: true });
-    const residue = residueOf(worktree, stashBefore);
+    const residue = residueOf(worktree, stashBefore, stashList(worktree));
     throw unsafe(`hook self-test FAILED in ${worktree}: "git stash push" was ACCEPTED, so the reference-transaction hook is missing or broken — re-run init before starting any agent${residue ? `. CLEAN UP BY HAND: ${residue}${pop.code === 0 ? '' : ` (stash pop: ${firstLine(pop.stderr)})`}` : ''}`);
   }
 
+  // Only the probe's removal runs after `stashAfter` was read, so that read is the stack the refused push left.
   rmSync(probe, { force: true });
-  const residue = residueOf(worktree, stashBefore);
+  const residue = residueOf(worktree, stashBefore, stashAfter);
   if (residue) throw unsafe(`hook self-test left residue in ${worktree}: ${residue}`);
 }
 
@@ -1140,7 +1166,7 @@ function gitPaths(cwd, names) {
  */
 export function worktreeAdminDirs(repo) {
   // Input
-  const [typedRoot] = gitPaths(repo, ['worktrees']);
+  const typedRoot = join(gitCommonDir(repo), 'worktrees');
   // git lists worktree paths in physical form, so a relative gitdir must resolve from the physical root,
   // not from a --repo typed through a symlink, junction or subst drive.
   const root = pathExists(typedRoot) ? realpathSync.native(typedRoot) : typedRoot;
@@ -1220,16 +1246,18 @@ function operationInProgress(path) {
 }
 
 /**
- * Why the existing folder of the worktree at `path` must not go to the trash, or null. `mainPath` is the
- * --repo the in-repo refusal names, and `unlandedAdvice` is what the unlanded-work refusal tells the operator to do.
- * `discard` lets unlanded work and an unfinished operation go with the folder.
+ * Why the existing folder of the worktree at `path` must not go to the trash, or null. `entries` is the caller's
+ * listing of the repo's worktrees, whose main worktree is the --repo the in-repo refusal names, and `unlandedAdvice` is
+ * what the unlanded-work refusal tells the operator to do. `discard` lets unlanded work and an unfinished operation go
+ * with the folder.
  */
-function folderProblem(repo, path, mainPath, { discard, unlandedAdvice }) {
+function folderProblem(repo, path, entries, { discard, unlandedAdvice }) {
   // Input
+  const mainPath = entries[0].path;
   const real = realpathSync.native(path);
   const cwd = realpathSync.native(process.cwd());
   const repoReal = realpathSync.native(repo);
-  const nested = listWorktrees(repo).filter((e) => {
+  const nested = entries.filter((e) => {
     const other = realpathLoose(e.path);
     return other !== real && isWithin(other, real, FOLDS_CASE);
   });
@@ -1348,20 +1376,21 @@ const isLongPathRefusal = (err) => err instanceof TrashError && err.state === 'r
 function shortDestination(repo, path) {
   // Input
   const real = realpathLoose(path);
+  const listing = listingOnce(repo);
   let root = null;
   let parent = dirname(path);
   let taken = null;
   let n = 0;
   let destination = '';
   try {
-    root = worktreeRoot(repo);
+    root = worktreeRoot(repo, process.env, process.platform, listing);
   } catch (err) {
     if (err.exitCode === undefined) throw err;
   }
 
   // Process
   // Real paths, since a link may reach another volume from a folder on this one, and the move uses the link's target.
-  if (root && !rootHolder(repo, root) && sharesPathRoot(realpathLoose(root.dir), real)) parent = root.dir;
+  if (root && !rootHolder(root, listing) && sharesPathRoot(realpathLoose(root.dir), real)) parent = root.dir;
   else root = null;
   // `git worktree move` records the real path, so a destination built through a link would look shorter on every rerun.
   parent = realpathLoose(parent);
@@ -1515,12 +1544,13 @@ function requireStructural(repo, entry) {
  * Refuses, with exit 40 and nothing changed, a worktree whose removal could lose work or reach another
  * folder, and returns whether its folder is present. An engine run leaves its accepted work staged, or
  * committed in develop's commit mode (tests/CLAUDE.md §4). Staged work has not landed, so a dirty tree is
- * refused. A folder already gone skips the checks that read it. `entry` comes from `worktreesForClean`, and
- * `mainPath` is the main worktree's path.
+ * refused. A folder already gone skips the checks that read it. `entries` is a listing from `worktreesForClean`
+ * that no step since has changed by adding, removing or pruning a worktree. `entry` is the worktree's entry in
+ * `entries` or in an earlier listing from `worktreesForClean`.
  * `discard` lets unlanded work and an unfinished operation go to the trash with the folder, and
  * `unlandedAdvice` replaces the land, commit or by-hand trash that the unlanded-work refusal names.
  */
-function checkRemovable(repo, entry, mainPath, { discard = false, unlandedAdvice = '' } = {}) {
+function checkRemovable(repo, entry, entries, { discard = false, unlandedAdvice = '' } = {}) {
   requireStructural(repo, entry);
 
   // Input
@@ -1534,7 +1564,7 @@ function checkRemovable(repo, entry, mainPath, { discard = false, unlandedAdvice
   let problem = null;
 
   // Process
-  problem = present ? folderProblem(repo, path, mainPath, { discard, unlandedAdvice: advice }) : null;
+  problem = present ? folderProblem(repo, path, entries, { discard, unlandedAdvice: advice }) : null;
   if (problem) throw cannotRemove(path, problem);
   if (hasModules) {
     throw cannotRemove(path, `It holds submodule git directories in ${modules}, which "git worktree prune" would delete outside the trash. Trash ${present ? 'the folder and that directory' : 'that directory'} by hand with ${byHand}.`);
@@ -1546,16 +1576,16 @@ function checkRemovable(repo, entry, mainPath, { discard = false, unlandedAdvice
 
 /**
  * Moves a registered worktree's folder to the trash and prunes its registration, once `checkRemovable`
- * passes with `opts`. `git worktree remove` is never run, since it deletes the folder and its ignored files
- * permanently. A folder already gone is pruned. A discard lists on stderr the work it trashed, the
+ * passes with `entries` and `opts`. `git worktree remove` is never run, since it deletes the folder and its ignored
+ * files permanently. A folder already gone is pruned. A discard lists on stderr the work it trashed, the
  * operation whose state the prune deletes, and the detached HEAD of a rebase or bisect. Last, `removeEmptyFolders`
  * removes the folders the worktree leaves empty, judged by the folder it sat in before any move of `trashWorktree`,
  * and a derived worktree root folder created for that move is removed when it is empty.
  */
-function removeWorktree(repo, entry, mainPath, opts = {}) {
+function removeWorktree(repo, entry, entries, opts = {}) {
   // Input
   const { path } = entry;
-  const present = checkRemovable(repo, entry, mainPath, opts);
+  const present = checkRemovable(repo, entry, entries, opts);
   const work = present && opts.discard ? unlandedFiles(path, Infinity) : '';
   const operation = present && opts.discard ? operationInProgress(path) : null;
   // A commit made during a rebase or bisect is reachable only from its detached HEAD, which the prune deletes.
@@ -1564,6 +1594,7 @@ function removeWorktree(repo, entry, mainPath, opts = {}) {
   let ignored = null;
   let ignoredText = '';
   let trashed = { moved: null, at: path, created: null };
+  let pruned = [];
 
   // Process
   if (present) {
@@ -1579,12 +1610,13 @@ function removeWorktree(repo, entry, mainPath, opts = {}) {
     process.stderr.write(`the folder ${path} was already gone, so only its registration is pruned\n`);
   }
   mustGit(repo, ['worktree', 'prune'], 'git worktree prune');
+  pruned = listWorktrees(repo);
 
   // Output
-  if (listWorktrees(repo).some((e) => caseKey(realpathLoose(e.path)) === caseKey(realpathLoose(trashed.at)))) {
+  if (pruned.some((e) => caseKey(realpathLoose(e.path)) === caseKey(realpathLoose(trashed.at)))) {
     throw unsafe(`${trashed.at} is still registered after "git worktree prune". Check its entry in git -C ${shellQuote(repo)} worktree list --porcelain, then run this command again.`);
   }
-  removeEmptyFolders(repo, path);
+  removeEmptyFolders(repo, path, pruned);
   if (trashed.created?.derived) removeIfEmpty(trashed.created.dir);
 }
 
@@ -1598,7 +1630,7 @@ function cleanChain(repo, key) {
     removeEmptyFolders(repo);
     return;
   }
-  removeWorktree(repo, entry, entries[0].path);
+  removeWorktree(repo, entry, entries);
   process.stderr.write(`kept branch ${entry.branch}\n`);
   process.stdout.write(`${entry.path}\n`);
 }
@@ -1632,7 +1664,7 @@ function cleanBatch(repo, batch) {
   const hook = linked ? hookPath(entry.path) : null;
   const lock = linked ? lockPath(entry.path) : null;
   const state = hook ? hookState(hook) : 'unresolved';
-  removeWorktree(repo, entry, entries[0].path);
+  removeWorktree(repo, entry, entries);
   if (lock) removeDeadLock(lock);
 
   if (state === 'ours') {
@@ -2597,9 +2629,10 @@ function deleteIfStaged(repo, branch, into) {
  * worktree that has `into` checked out instead, and `into` stays where it is. A refusal before the rebase changes
  * nothing but the carrier commit of step 3, which holds the staged work as it was. A close run again after a later
  * stop finishes the steps left, since steps 2 to 7 skip what is done. With stage, steps 6 and 7 are skipped when the
- * rebase left the tip where it was and that worktree already holds its change staged.
+ * rebase left the tip where it was and that worktree already holds its change staged. `branchTargets` is the
+ * `localBranchTargets` of `repo` that the caller read, or null.
  */
-function closeInto(repo, name, into, gate, stage = false) {
+function closeInto(repo, name, into, gate, stage = false, branchTargets = null) {
   // Input
   const branch = singleBranch(name);
   const branchRef = headsRef(branch);
@@ -2618,6 +2651,7 @@ function closeInto(repo, name, into, gate, stage = false) {
   let intoAt = '';
   let intoTarget = '';
   let stagedIn = null;
+  let relisted = [];
 
   // Process
   // 1. `into` is a local branch other than the one being closed, no batch's branch, which close would move outside
@@ -2626,7 +2660,7 @@ function closeInto(repo, name, into, gate, stage = false) {
   if (isIntegration(into) || chainParts(into)) {
     throw unsafe(`--into ${into} is a branch of a batch, which only land moves, under the lock that keeps two merges into it apart. Name another --into, or land the change as a chain of that batch.`);
   }
-  targets = localBranchTargets(repo);
+  targets = branchTargets ?? localBranchTargets(repo);
   requireLocalBranch(repo, targets, into, '--into');
   intoTarget = targets.get(into);
   if (intoTarget) throw unsafe(`--into ${into} is a symbolic ref to ${intoTarget}, so a fast-forward of it would move ${intoTarget}. Pass the branch it points at as --into.`);
@@ -2644,7 +2678,7 @@ function closeInto(repo, name, into, gate, stage = false) {
   if (stage && pathExists(entry.path) && headRef(entry.path) === branchRef && !operationInProgress(entry.path)) {
     carryStaged(entry.path, branch, name);
   }
-  present = checkRemovable(repo, entry, entries[0].path, opts);
+  present = checkRemovable(repo, entry, entries, opts);
   head = present ? headRef(entry.path) : '';
   if (present && head !== branchRef) throw offBranch(entry.path, shortBranch(head) || head, branch, exists);
 
@@ -2671,7 +2705,8 @@ function closeInto(repo, name, into, gate, stage = false) {
 
   // 8. Removal, re-read in case the gate's run changed the registration, then the branch `into` contains or, with
   // stage, holds staged.
-  removeWorktree(repo, findBranch(worktreesForClean(repo), branch) ?? entry, entries[0].path, opts);
+  relisted = worktreesForClean(repo);
+  removeWorktree(repo, findBranch(relisted, branch) ?? entry, relisted, opts);
   if (!deleteIfMerged(repo, branch, into) && !(stage && deleteIfStaged(repo, branch, into))) {
     branchAt = commitOf(repo, branchRef);
     throw unsafe(branchAt === tip
@@ -2699,7 +2734,7 @@ function closeDiscard(repo, name) {
 
   // Process
   if (entry) {
-    removeWorktree(repo, entry, entries[0].path, { discard: true });
+    removeWorktree(repo, entry, entries, { discard: true });
   } else {
     git(repo, ['worktree', 'prune']);
     process.stderr.write(`no worktree is on ${branch}, so there is nothing to discard\n`);
@@ -2760,7 +2795,7 @@ function closeChange(repo, name, opt) {
   if (change) throw unsafe(`open recorded no base for ${branch}, so name the branch to merge it into with --into`);
 
   // Output
-  closeInto(repo, name, into, gate, stage);
+  closeInto(repo, name, into, gate, stage, targets);
 }
 
 // =============================================================================
@@ -2852,10 +2887,12 @@ function requireMs(opt, name, dflt) {
   return Number(raw);
 }
 
+/** `--repo`, once git finds a repository there. The check asks for the common dir, which most verbs read later. */
 function requireRepo(opt) {
   const repo = requireAbsolute(opt, 'repo');
-  const r = git(repo, ['rev-parse', '--git-dir']);
+  const r = git(repo, COMMON_DIR_ARGS);
   if (r.code !== 0) throw fail(`--repo ${repo} is not a git repository: ${firstLine(r.stderr)}`);
+  keepCommonDir(repo, r.stdout);
   return repo;
 }
 
@@ -2898,7 +2935,12 @@ export function parseArgv(argv) {
 
 export function main(argv) {
   const { verb, opt } = parseArgv(argv);
-  VERBS[verb].fn(opt);
+  commonDirs = new Map();
+  try {
+    VERBS[verb].fn(opt);
+  } finally {
+    commonDirs = null;
+  }
 }
 
 // Node resolves the MAIN module through realpath by default (`--preserve-symlinks-main` off), so
