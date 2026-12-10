@@ -89,7 +89,12 @@ for (const name of SKILLS) {
       'body asks the user for a target.repo the task does not name, in place of the working directory\'s repo');
     ok(body.replace(/\s+/g, ' ').includes('ask the questions it prints in one AskUserQuestion call and run the save command it prints'),
       'body asks the printed questions together and saves the answers');
-    for (const [label, tool] of [['Onboarding', 'onboard'], ['Project-settings', 'project-settings'], ['Worktree', 'wt']]) {
+    // A ready line that ends with store=preview sends the session through the store steps before the guide.
+    const onboardParagraph = onboardCheck < 0 ? '' : body.slice(onboardCheck, body.indexOf('\n\n', onboardCheck));
+    ok(onboardParagraph.includes('store=preview') && onboardParagraph.includes('${CLAUDE_PLUGIN_ROOT}/tools/store-admin.mjs')
+      && onboardCheck + onboardParagraph.length < handover,
+      'the onboard paragraph names store=preview and the store tool before the handover');
+    for (const [label, tool] of [['Onboarding', 'onboard'], ['Store', 'store-admin'], ['Project-settings', 'project-settings'], ['Worktree', 'wt']]) {
       ok(body.includes(`- ${label} tool (operator-side): \`\${CLAUDE_PLUGIN_ROOT}/tools/${tool}.mjs\``),
         `the path list maps the guide's ${tool} tool`);
     }

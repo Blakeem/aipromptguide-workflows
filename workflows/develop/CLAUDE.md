@@ -26,7 +26,8 @@ steps 39 to 44.
 1. Confirm develop fits the job (§1). Output: each change is a block of behavior, not a one-liner or a
    rename to edit by hand.
 2. Choose the `runId` and `root` args (§4, "Relaunch vs. new run", §8, §9). Output: a value for each.
-3. Run the setup check and save each answer it asks for (§4, "The setup check"). Output: its `ready` line.
+3. Run the setup check and save each answer it asks for (§4, "The setup check"). A `ready` line that
+   ends with `store=preview` takes the store steps before §2 step 1. Output: its `ready` line.
 4. (for the novel work that §2 step 1 names) Send a research subagent before writing that work's blocks.
    Output: each block it informs records the repo's pattern, the chosen method and their sources.
 5. (for a fix-mode file from debug's review) Triage it as `workflows/audit/CLAUDE.md`, kind defects, says
@@ -585,19 +586,30 @@ diff introduces or exposes. Under `focused`, a feature or section block adds the
 function or method that holds task code. Under `proactive`, a feature or section block adds the rest
 of its connected code. Every developer prompt says the policy and the prompt's own scope rules
 override any other instruction about scope, a memory line or a CLAUDE.md included. **The setup
-check.** Every answer a run needs from the user is asked once per repo, together, at the start. Run
+check.** Every answer a run needs from the user is asked once per repo, together, at the start, apart
+from the store question, which is asked once per root. Run
 `node <onboard.mjs> check --root <root> --repo <the user's checkout>` before §2 step 1, where
 `<onboard.mjs>` is this checkout's `tools/onboard.mjs`. It prints
-`ready <key> policy=<policy> delivery=<commit|stage>` once nothing is missing. Otherwise it prints
+`ready <key> policy=<policy> delivery=<commit|stage>` once nothing is missing, and the line ends with
+`store=preview` while the root's store answer is `preview`, the root holds no marker
+`aipg-store.mode` and the Node can open a store. Otherwise it prints
 `ask <key>` and the open questions, with each option's text and the save command. Ask them in one
 AskUserQuestion call, then run the save command with one flag per answer, which prints what check
 prints. When the user declines the access question, the user runs the `/add-dir` command that
 question names for this session, and you pass `--access session` to the save and to each later check
 in this session. A user who declines both gets no run, since the Workflow tool cannot read the
 engine. The answers stay in the user settings and in `<root>/projects.json`, keyed by the repo's
-main checkout, so a worktree takes its main checkout's answers. When check or save exits 1, show the
-user its message, which names the cause, and run it again once the cause is fixed. The same holds
-for `<project-settings.mjs>`, this checkout's `tools/project-settings.mjs`, whose
+main checkout, so a worktree takes its main checkout's answers. The store answer stays in
+`<root>/aipg-store.offer`. On a `ready` line that ends with `store=preview`, take the store steps before
+§2 step 1, where `<store-admin.mjs>` is this checkout's `tools/store-admin.mjs`. Run
+`node <store-admin.mjs> preview --root <root>` and show the user its summary. Settle each gap that stays
+with the user, through the proposed map or `--rest` as preview's `next:` line names, and ask whether to
+move the root now or later. On now, run `node <store-admin.mjs> move --root <root>`. On later, run
+`node <onboard.mjs> save --root <root> --repo <the user's checkout> --store later [--access session]`. A
+session with no person to answer runs neither `move` nor the now-or-later question, and on `ask` it
+answers no question itself and stops with no run, since each answer is the user's. When check or save
+exits 1, show the user its message, which names the cause, and run it again once the cause is fixed. The
+same holds for `<project-settings.mjs>`, this checkout's `tools/project-settings.mjs`, whose
 `node <project-settings.mjs> backlog --root <root> --repo <target.repo>` prints the project's
 backlog folder.
 

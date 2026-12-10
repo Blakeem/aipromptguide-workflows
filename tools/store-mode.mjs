@@ -1,12 +1,14 @@
 // tools/store-mode.mjs: whether a path lies under a state root whose plans live in the store, and the one form in which
 // two spellings of a path compare. A root is in store mode when it holds the marker MODE_FILE beside its store file.
 //
-//   import { MODE_FILE, PLANS_ON_STORE_KEY, canonicalPath, samePath, rootOf, oneRootOf, writeMarker, readMarker,
-//     checkMarker, schemaHash, storeModules } from './store-mode.mjs'
+//   import { MODE_FILE, PLANS_ON_STORE_KEY, NODE_FLOOR, canonicalPath, samePath, rootOf, oneRootOf, writeMarker,
+//     readMarker, checkMarker, schemaHash, nodeVersionProblem, storeModules } from './store-mode.mjs'
 //
 // It loads no node:sqlite when it loads, so a tool asks it about a root without opening the store, and a tool on a root
 // in file mode cannot fail on a store fault. storeModules() loads the store modules, and with them node:sqlite, only
-// when a tool calls it. An expected failure throws an Error whose message names its cause.
+// when a tool calls it. It holds the Node floor rule, nodeVersionProblem with NODE_FLOOR, which store-db.mjs reads, so a
+// tool tells whether this Node can open a store without loading node:sqlite. An expected failure throws an Error whose
+// message names its cause.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -23,11 +25,26 @@ const TRAILING_SLASH_RE = /([^/:])\/+$/;
 // The errors that mean a path is absent. A file where a folder belongs gives ENOTDIR on Linux and macOS.
 const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
 const HASH_RE = /^[0-9a-f]{64}$/;
+export const NODE_FLOOR = '22.16';
+// Node 23 has no DatabaseSync.isTransaction, which came in 22.16 and 24.0, so the floor skips that major.
+const NODE_NEXT_MAJOR = 24;
 
 const slashForm = (text) => text.split(path.sep).join('/').replace(TRAILING_SLASH_RE, '$1');
 const markerPath = (root) => path.join(path.resolve(root), MODE_FILE);
 /** The lower-case hex SHA-256 of the schema source at `schemaPath`, which the marker and a store's tool version hold. */
 export const schemaHash = (schemaPath) => createHash('sha256').update(readFileSync(schemaPath)).digest('hex');
+
+/** The one line that stops a tool on a Node below NODE_FLOOR or on Node 23, or '' when `version` meets the floor. */
+export function nodeVersionProblem(version) {
+  const match = /^(\d+)\.(\d+)\.\d+/.exec(String(version));
+  const [floorMajor, floorMinor] = NODE_FLOOR.split('.').map(Number);
+  const needs = `The state store needs Node ${NODE_FLOOR} or a later Node ${floorMajor}, or Node ${NODE_NEXT_MAJOR} or later`;
+  if (!match) return `${needs}, and the Node version "${version}" cannot be read.`;
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const meetsFloor = major >= NODE_NEXT_MAJOR || (major === floorMajor && minor >= floorMinor);
+  return meetsFloor ? '' : `${needs}, and this is Node ${version}.`;
+}
 
 function requirePathText(p) {
   if (typeof p !== 'string' || p === '') throw new Error(`canonicalPath takes a path as text, and got ${JSON.stringify(p)}`);

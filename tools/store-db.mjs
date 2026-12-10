@@ -17,16 +17,16 @@
 // Every tool that changes the store calls this module, and no other code writes the file. A failure the module
 // expects throws a StoreError whose `code` is a value of STORE_ERRORS. STORE_ERRORS.busy alone means that running
 // the same command again may succeed. Needs Node 22.16 or a later Node 22, or Node 24 or later, and imports node:sqlite
-// with no dependency.
+// with no dependency. The floor rule, nodeVersionProblem with NODE_FLOOR, lives in store-mode.mjs, which loads no
+// node:sqlite, and this module exports it again.
 
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, statSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NODE_FLOOR, nodeVersionProblem } from './store-mode.mjs';
 
-export const NODE_FLOOR = '22.16';
-// Node 23 has no DatabaseSync.isTransaction, which came in 22.16 and 24.0, so the floor skips that major.
-const NODE_NEXT_MAJOR = 24;
+export { NODE_FLOOR, nodeVersionProblem };
 export const SCHEMA_VERSION = 0;
 // 'AIPG' in ASCII, so a file another program made is never taken for a store.
 export const APPLICATION_ID = 0x41495047;
@@ -71,18 +71,6 @@ export class StoreError extends Error {
     this.name = 'StoreError';
     this.code = code;
   }
-}
-
-/** The one line that stops a tool on a Node below NODE_FLOOR or on Node 23, or '' when `version` meets the floor. */
-export function nodeVersionProblem(version) {
-  const match = /^(\d+)\.(\d+)\.\d+/.exec(String(version));
-  const [floorMajor, floorMinor] = NODE_FLOOR.split('.').map(Number);
-  const needs = `The state store needs Node ${NODE_FLOOR} or a later Node ${floorMajor}, or Node ${NODE_NEXT_MAJOR} or later`;
-  if (!match) return `${needs}, and the Node version "${version}" cannot be read.`;
-  const major = Number(match[1]);
-  const minor = Number(match[2]);
-  const meetsFloor = major >= NODE_NEXT_MAJOR || (major === floorMajor && minor >= floorMinor);
-  return meetsFloor ? '' : `${needs}, and this is Node ${version}.`;
 }
 
 /** True for the one experimental warning node:sqlite emits on load. Takes process.emitWarning's first two arguments. */

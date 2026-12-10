@@ -1028,6 +1028,13 @@ section('on a Node below 22.16 or on Node 23 the module stops with one line, and
   for (const version of ['22.16.0', '22.20.3', '24.0.0', '24.22.1', '25.1.0']) eq(problem(version), '', `Node ${version} meets the floor`);
   const unreadable = problem('not-a-version');
   ok(unreadable.includes('"not-a-version" cannot be read') && !unreadable.includes('\n'), `a version that cannot be read gets one line that names it (${unreadable})`);
+  // store-mode.mjs holds the one copy of the rule, so a tool reads it without loading node:sqlite.
+  const mode = await import(pathToFileURL(join(REPO_ROOT, 'tools', 'store-mode.mjs')).href);
+  const modeProblem = mode.nodeVersionProblem ?? (() => 'missing export');
+  for (const version of ['22.15.1', '20.18.0', '18.0.0', '23.3.0', '23.11.0', '22.16.0', '22.20.3', '24.0.0', '24.22.1', '25.1.0', 'not-a-version']) {
+    eq(modeProblem(version), problem(version), `store-mode.mjs gives Node ${version} the line store-db.mjs gives`);
+  }
+  eq(mode.NODE_FLOOR, store.NODE_FLOOR, 'store-mode.mjs and store-db.mjs export one NODE_FLOOR');
   // process.versions.node is configurable, so a child process can pose as Node 23 before it imports the module.
   const stopped = await runNode(`
     Object.defineProperty(process.versions, 'node', { value: '23.3.0' });

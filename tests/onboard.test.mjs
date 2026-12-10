@@ -3,10 +3,15 @@
 // What matters here is that a repo with every answer saved prints one ready line, that each missing answer shows its
 // question and no other, that save writes each answer to its own file, and that a bad argument writes nothing.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
+import { noSqliteHooks } from './store-fixtures.mjs';
 import { grantDir, ruleFor } from '../tools/plugin-access.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/onboard.mjs');
@@ -48,6 +53,7 @@ function withFixture(author, fn, launchersOnPath = false) {
     check: (cwd = root) => run(process.execPath, [CLI, 'check', '--root', state, '--repo', repo], env, cwd),
     save: (...flags) => run(process.execPath, [CLI, 'save', '--root', state, '--repo', repo, ...flags], env, root),
     raw: (...argv) => run(process.execPath, [CLI, ...argv], env, root),
+    preloaded: (preload, ...argv) => run(process.execPath, ['--import', preload, CLI, ...argv, '--root', state, '--repo', repo], env, root),
     settings: () => JSON.parse(readFileSync(fx.settingsPath, 'utf8')),
     store: () => JSON.parse(readFileSync(join(state, 'projects.json'), 'utf8')),
   };
@@ -177,6 +183,8 @@ withFixture(USER, (fx) => {
     [['check', '--root', fx.state, '--repo', fx.repo, '--access', 'allow'], /--access "allow" is none of session/],
     [['save', '--root', fx.state, '--repo', fx.repo, '--delivery', 'on'], /--delivery "on" is none of/],
     [['check', '--root', fx.state, '--repo', fx.repo, '--policy', 'auto'], /unknown flag "--policy" for check/],
+    [['save', '--root', fx.state, '--repo', fx.repo, '--store', 'never'], /--store "never" is none of later \| preview/],
+    [['check', '--root', fx.state, '--repo', fx.repo, '--store', 'later'], /unknown flag "--store" for check/],
     [['check', '--root', fx.state], /check needs --repo/],
     [['nope'], /unknown verb "nope"/],
     [[], /no verb given/],
@@ -206,4 +214,196 @@ withFixture(USER, (fx) => {
     ok(r.stderr.includes(copy) && r.stderr.includes('orphaned plugin copy'), `and ${argv[0]} prints the refusal on stderr`);
   }
   eq(existsSync(fx.settingsPath) || existsSync(join(fx.state, 'projects.json')), false, 'and neither wrote the user settings or the store');
+});
+
+const OFFER = 'aipg-store.offer';
+const MARKER = 'aipg-store.mode';
+const STORE_PHRASES = ['serves every repo that uses this root', 'A preview changes nothing',
+  'the switch is a later step with no way back', 'move only a root whose state can be lost'];
+const storeLineOf = (stdout) => stdout.split('\n').find((l) => l.startsWith('Question "State store"')) ?? '';
+const saveRepoAnswers = (fx) => fx.save('--access', 'allow', '--policy', 'focused', '--delivery', 'stage');
+const readyOf = (fx, field = '') => `ready ${fx.key} policy=focused delivery=stage${field}\n`;
+const utcDay = () => new Date().toISOString().slice(0, 10);
+const linkTo = (target, link) => symlinkSync(target, link, 'junction');
+/** Whether `text` is `answer`, a space and the UTC date of a day from `before` to now, then a line feed. */
+const offerHolds = (text, answer, before) => [`${answer} ${before}\n`, `${answer} ${utcDay()}\n`].includes(text);
+
+section('a root with file state asks the store question once no other question is open, with its text and its options in order');
+for (const [label, makeState] of [
+  ['runs/', (state) => mkdirSync(join(state, 'runs'), { recursive: true })],
+  ['plans/ alone', (state) => mkdirSync(join(state, 'plans'), { recursive: true })],
+  ['backlog/ alone', (state) => mkdirSync(join(state, 'backlog'), { recursive: true })],
+  ['a link named runs to a folder', (state) => {
+    mkdirSync(state, { recursive: true });
+    mkdirSync(join(state, '..', 'elsewhere'));
+    linkTo(join(state, '..', 'elsewhere'), join(state, 'runs'));
+  }],
+]) {
+  withFixture(USER, (fx) => {
+    makeState(fx.state);
+    eq(questionsOf(fx.check().stdout), 'Plugin access, Change policy, Delivery, Attribution',
+      `${label}: while other questions are open, the store question waits`);
+    eq(fx.save('--access', 'allow', '--delivery', 'stage').code, 0, `${label}: the save of two answers exits 0`);
+    eq(questionsOf(fx.check().stdout), 'Change policy', `${label}: with the policy question open, the store question still waits`);
+    const r = fx.save('--policy', 'focused');
+    eq(r.code, 0, `${label}: the save of the last other answer exits 0 (${r.stderr.trim()})`);
+    eq(questionsOf(r.stdout), 'State store', `${label}: ...and prints the store question as the one open question`);
+    eq(optionsOf(r.stdout, 'store'), 'later preview', `${label}: its options are later, then preview`);
+    const line = storeLineOf(r.stdout);
+    ok(line.includes(fx.state) && STORE_PHRASES.every((p) => line.includes(p)),
+      `${label}: its text names the root's absolute path and what the answer does: ${line}`);
+    eq(questionsOf(fx.check().stdout), 'State store', `${label}: check asks it too`);
+  });
+}
+
+section('a root whose runs is a file or a link to a missing folder holds no file state and asks no store question');
+for (const [label, makeRuns] of [
+  ['a file named runs', (state) => writeFileSync(join(state, 'runs'), 'x')],
+  ['a link named runs to a missing folder', (state) => {
+    mkdirSync(join(state, '..', 'gone'));
+    linkTo(join(state, '..', 'gone'), join(state, 'runs'));
+    rmSync(join(state, '..', 'gone'), { recursive: true });
+  }],
+]) {
+  withFixture(USER, (fx) => {
+    mkdirSync(fx.state);
+    makeRuns(fx.state);
+    eq(saveRepoAnswers(fx).stdout, readyOf(fx), `${label}: the save prints the ready line`);
+  });
+}
+
+section('save --store writes the answer and the UTC date to the offer file, replaces it on a second save, and writes no other file');
+withFixture(USER, (fx) => {
+  const offerFile = join(fx.state, OFFER);
+  const before = utcDay();
+  mkdirSync(join(fx.state, 'runs'), { recursive: true });
+  const later = fx.save('--store', 'later');
+  eq(later.code, 0, `save --store later exits 0 (${later.stderr.trim()})`);
+  ok(offerHolds(readFileSync(offerFile, 'utf8'), 'later', before), `the offer file holds later and the date: ${JSON.stringify(readFileSync(offerFile, 'utf8'))}`);
+  eq(questionsOf(later.stdout), 'Plugin access, Change policy, Delivery, Attribution', '...and the save prints the repo questions');
+  const preview = fx.save('--store', 'preview');
+  eq(preview.code, 0, `a second save, of --store preview, exits 0 (${preview.stderr.trim()})`);
+  ok(offerHolds(readFileSync(offerFile, 'utf8'), 'preview', before), `...and replaces the line: ${JSON.stringify(readFileSync(offerFile, 'utf8'))}`);
+  ok(!existsSync(join(fx.state, 'projects.json')) && !existsSync(fx.settingsPath), 'neither save writes projects.json or the user settings');
+});
+
+section('save --store makes the root folder, and goes beside other answers');
+withFixture(USER, (fx) => {
+  const before = utcDay();
+  const r = fx.save('--access', 'allow', '--policy', 'focused', '--delivery', 'stage', '--store', 'later');
+  eq(r.code, 0, `save of every answer exits 0 (${r.stderr.trim()})`);
+  ok(offerHolds(readFileSync(join(fx.state, OFFER), 'utf8'), 'later', before), 'the offer file holds the answer');
+  eq(r.stdout, readyOf(fx), '...and the save prints the ready line');
+});
+
+section('the store question and the store=preview field follow the state of the root, row by row');
+{
+  const rows = [
+    ['no marker, no offer file, no file state', () => {}, readyOf],
+    ['no marker, an offer file of preview', (state) => writeFileSync(join(state, OFFER), 'preview 2026-12-01\n'),
+      (fx) => readyOf(fx, ' store=preview')],
+    ['no marker, an offer file of preview with no date and file state', (state) => {
+      mkdirSync(join(state, 'runs'));
+      writeFileSync(join(state, OFFER), 'preview');
+    }, (fx) => readyOf(fx, ' store=preview')],
+    ['no marker, an offer file of later and file state', (state) => {
+      mkdirSync(join(state, 'runs'));
+      writeFileSync(join(state, OFFER), 'later 2026-12-01\n');
+    }, readyOf],
+    ['no marker, an offer file of previewing', (state) => writeFileSync(join(state, OFFER), 'previewing 2026-12-01\n'), readyOf],
+    ['no marker, an empty offer file and file state', (state) => {
+      mkdirSync(join(state, 'runs'));
+      writeFileSync(join(state, OFFER), '');
+    }, readyOf],
+    ['the marker, an offer file of preview and file state', (state) => {
+      mkdirSync(join(state, 'runs'));
+      writeFileSync(join(state, MARKER), `${'0'.repeat(64)}\n`);
+      writeFileSync(join(state, OFFER), 'preview 2026-12-01\n');
+    }, readyOf],
+    ['the marker and file state, with no offer file', (state) => {
+      mkdirSync(join(state, 'runs'));
+      writeFileSync(join(state, MARKER), `${'0'.repeat(64)}\n`);
+    }, readyOf],
+  ];
+  for (const [label, makeRoot, expected] of rows) {
+    withFixture(USER, (fx) => {
+      mkdirSync(fx.state);
+      makeRoot(fx.state);
+      eq(saveRepoAnswers(fx).stdout, expected(fx), `${label}: the save prints the exact ready line`);
+      eq(fx.check().stdout, expected(fx), `${label}: ...and so does check`);
+    });
+  }
+}
+
+section('a saved answer closes the store question, removing the offer file asks again, and a folder at the marker or offer name counts as none');
+withFixture(USER, (fx) => {
+  mkdirSync(join(fx.state, 'runs'), { recursive: true });
+  eq(saveRepoAnswers(fx).code, 0, 'the save of the repo answers exits 0');
+  eq(fx.save('--store', 'later').stdout, readyOf(fx), 'save --store later prints the ready line with no field');
+  rmSync(join(fx.state, OFFER));
+  eq(questionsOf(fx.check().stdout), 'State store', 'with the offer file removed, check asks again');
+  eq(fx.save('--store', 'preview').stdout, readyOf(fx, ' store=preview'), 'save --store preview prints the ready line with the field');
+  rmSync(join(fx.state, OFFER));
+  mkdirSync(join(fx.state, OFFER));
+  eq(questionsOf(fx.check().stdout), 'State store', 'a folder at the offer file\'s name is no saved answer');
+  rmSync(join(fx.state, OFFER), { recursive: true });
+  mkdirSync(join(fx.state, MARKER));
+  eq(questionsOf(fx.check().stdout), 'State store', 'a folder at the marker\'s name is no marker');
+});
+
+section('check and save load no node:sqlite on a root with file state');
+withFixture(USER, (fx) => {
+  mkdirSync(join(fx.state, 'runs'), { recursive: true });
+  const hooks = noSqliteHooks(fx.root);
+  eq(saveRepoAnswers(fx).code, 0, 'the save of the repo answers exits 0');
+  const asked = fx.preloaded(hooks, 'check');
+  eq(asked.code, 0, `check with node:sqlite blocked exits 0 (${asked.stderr.trim()})`);
+  eq(questionsOf(asked.stdout), 'State store', '...and prints the store question');
+  const saved = fx.preloaded(hooks, 'save', '--store', 'later');
+  eq(saved.code, 0, `save --store later with node:sqlite blocked exits 0 (${saved.stderr.trim()})`);
+  eq(saved.stdout, readyOf(fx), '...and prints the ready line');
+});
+
+section('on a Node that cannot open a store, a root with file state asks no store question, and an offer file of preview adds no field');
+withFixture(USER, (fx) => {
+  mkdirSync(join(fx.state, 'runs'), { recursive: true });
+  const pose = join(fx.root, 'node-23.mjs');
+  writeFileSync(pose, "Object.defineProperty(process.versions, 'node', { value: '23.3.0' });\n");
+  eq(saveRepoAnswers(fx).code, 0, 'the save of the repo answers exits 0');
+  const r = fx.preloaded(pathToFileURL(pose).href, 'check');
+  eq(r.code, 0, `check posed as Node 23.3.0 exits 0 (${r.stderr.trim()})`);
+  eq(r.stdout, readyOf(fx), '...and prints the ready line with no store question');
+  writeFileSync(join(fx.state, OFFER), 'preview 2026-12-01\n');
+  const offered = fx.preloaded(pathToFileURL(pose).href, 'check');
+  eq(offered.code, 0, `check posed as Node 23.3.0 with an offer file of preview exits 0 (${offered.stderr.trim()})`);
+  eq(offered.stdout, readyOf(fx), '...and prints the ready line with no store=preview field, since store-admin.mjs stops on that Node');
+});
+
+section('save --store names a folder at the offer file\'s name, a failed write leaves no temporary file, and a link loop names its path');
+withFixture(USER, (fx) => {
+  const offerFile = join(fx.state, OFFER);
+  const tempsOf = () => readdirSync(fx.state).filter((name) => name.endsWith('.tmp'));
+  const failRename = join(fx.root, 'fail-rename.mjs');
+  writeFileSync(failRename, [
+    "import fs from 'node:fs';",
+    "import { syncBuiltinESMExports } from 'node:module';",
+    'const rename = fs.renameSync;',
+    "fs.renameSync = (from, to) => { if (String(to).endsWith('aipg-store.offer')) throw new Error('EIO: injected'); return rename(from, to); };",
+    'syncBuiltinESMExports();',
+    '',
+  ].join('\n'));
+  mkdirSync(offerFile, { recursive: true });
+  const folder = fx.save('--store', 'later');
+  eq(folder.code, 1, 'save --store later onto a folder at the offer file\'s name exits 1');
+  ok(folder.stderr.includes(`cannot write ${offerFile}: a folder sits at that name`), `...and names the folder: ${folder.stderr.trim()}`);
+  ok(statSync(offerFile).isDirectory() && tempsOf().length === 0, '...keeps the folder and leaves no temporary file');
+  rmSync(offerFile, { recursive: true });
+  const failed = fx.preloaded(pathToFileURL(failRename).href, 'save', '--store', 'later');
+  eq(failed.code, 1, 'save --store later whose rename fails exits 1');
+  ok(failed.stderr.includes(`cannot write ${offerFile}: EIO: injected`), `...and names the file and the cause: ${failed.stderr.trim()}`);
+  ok(!existsSync(offerFile) && tempsOf().length === 0, '...and leaves neither the offer file nor a temporary file');
+  linkTo(join(fx.state, 'runs'), join(fx.state, 'runs'));
+  const loop = fx.check();
+  eq(loop.code, 1, 'check on a root whose runs is a link to itself exits 1');
+  ok(loop.stderr.includes(`cannot read ${join(fx.state, 'runs')}: ELOOP`), `...and names the path and the cause: ${loop.stderr.trim()}`);
 });

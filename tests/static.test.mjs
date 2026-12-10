@@ -1013,3 +1013,16 @@ section('the root CLAUDE.md says what the two modes of a state root are, and the
   ok(!develop.replace(/\s+/g, ' ').includes('no command switches a root to store mode'), '...and no longer says that no command switches a root');
   ok(POINTER.test(beforeRun), 'the refine guide\'s pre-launch steps point to the section');
 }
+
+section('the develop guide\'s setup check names the store answer file and the store steps, and its §0 step 3 the store=preview field');
+{
+  const develop = readFileSync(join(REPO_ROOT, 'workflows', 'develop', 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
+  const flat = develop.replace(/\s+/g, ' ');
+  const setupStart = flat.indexOf('**The setup check.**');
+  const setupCheck = setupStart < 0 ? '' : flat.slice(setupStart, flat.indexOf('Settle a run\'s policy in these steps.', setupStart));
+  const stepThree = (develop.split('\n### Before the run\n')[1] ?? '').split('\n4. ')[0].split('\n3. ')[1]?.replace(/\s+/g, ' ') ?? '';
+  for (const phrase of ['aipg-store.offer', 'store=preview', '`node <store-admin.mjs> preview --root <root>`', '`node <store-admin.mjs> move --root <root>`', '--store later']) {
+    ok(setupCheck.includes(phrase), `the setup check paragraph holds "${phrase}"`);
+  }
+  ok(stepThree.includes('store=preview'), `§0 step 3 holds "store=preview" (${stepThree})`);
+}
