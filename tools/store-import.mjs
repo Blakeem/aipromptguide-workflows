@@ -165,7 +165,7 @@ const SURVEY_TITLE_TEXT = 'exit survey';
 
 // ---- run folder phase constants
 const NOTES_FOLDER_RE = /-notes(-|$)/;
-const LAUNCH_FOLDER_RE = /^launch-(\d+)$/;
+export const LAUNCH_FOLDER_RE = /^launch-(\d+)$/;
 const SCRIPTS_FOLDER = 'scripts';
 // tools/plan-edit.mjs names a pass `<id>-plus-<k>`.
 const PASS_SLUG_RE = /-plus-\d+$/;
@@ -267,7 +267,7 @@ export const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const sourceKey = (source) => `${source.path}\n${source.sha256}`;
 const entryRef = (projectKey, key) => `${folded(projectKey)}\n${key}`;
 const planNameOf = (rel) => rel.slice(0, -PLAN_EXTENSION.length);
-const joinNames = (names) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+export const joinNames = (names) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 const nextLineStart = (text, index) => {
   const newline = text.indexOf('\n', index);
   return newline === -1 ? text.length : newline + 1;
@@ -1414,6 +1414,7 @@ function runFolderWork(rootPath, index, report) {
     const { files, launchFolders } = folderFiles(rootPath, dirent.name, !isNotes, report);
     if (isNotes) {
       report.read[READ_KINDS.notesFolder] += 1;
+      report.notesFolders.push(dirent.name);
       const namedBy = notesRunKeys.get(planPathKey(`${rootPath}/${RUNS_FOLDER}/${dirent.name}`)) ?? [];
       notes.push(notesFolderWork(dirent.name, files, [...new Set(namedBy)].sort(compareText)));
       continue;
@@ -3855,7 +3856,7 @@ export function ruleReport(db, leftOut) {
 
 /**
  * The one error of a failure after the plan bus phase committed: the phase that failed and the phases that committed.
- * It carries the failed phase as `phase`, which store-admin.mjs preview names in a message of its own.
+ * It carries the failed phase as `phase`, which store-admin.mjs preview and move name in a message of their own.
  */
 function phaseFailure(phase, committed, storePath, err) {
   const phases = `${joinNames(committed)} ${committed.length === 1 ? 'phase' : 'phases'}`;
@@ -3864,7 +3865,8 @@ function phaseFailure(phase, committed, storePath, err) {
 
 /**
  * Imports the state root `root` into its store, which must hold no plan, no run and no import_source row, and returns
- * the report as { read, written, leftOut, unfit, pair, listed, rules, ingest }. `configDir` and `mapFile` are those of
+ * the report as { read, written, leftOut, unfit, pair, listed, rules, ingest, notesFolders }, where `notesFolders` are
+ * the names of the folders under runs/ it read as notes folders. `configDir` and `mapFile` are those of
  * ingestStore. It reads the map, projects.json, the record index, every plan bus file and every file of the run folder
  * phase before the plan bus phase, which writes nothing on a refusal, and throws one error that names the failed phase
  * once a phase has committed. After the last commit it reads the lines of ruleReport from the filled store.
@@ -3882,6 +3884,7 @@ export function importStore(root, { configDir = null, mapFile = null, schema = S
     listed: [],
     rules: [],
     ingest: [],
+    notesFolders: [],
   };
   const storePath = storePathOf(root);
   const committed = [];

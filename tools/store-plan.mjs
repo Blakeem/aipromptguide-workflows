@@ -353,8 +353,8 @@ function firstLoadTarget(db, root, planPath, projectKey, adopting) {
  * The first load of a plan file under `<root>/plans/`, or under the canonical path of `<root>/plans` when that folder is
  * a link, that the store holds no row for, or holds as a file plan: the plan becomes a store plan, each block's store
  * status becomes its file status, and the file's text becomes the recorded text. Returns { planId, revision, statuses }.
- * The option `adopting`, which `store-admin.mjs adopt` alone passes, takes a root with no marker, since adopt writes the
- * marker after its first loads commit.
+ * The option `adopting`, which `store-admin.mjs adopt` and `move` alone pass, takes a root with no marker, since
+ * the steps of adopt write the marker after their first loads commit.
  */
 export function firstLoadIn(db, root, planPath, projectKey, { now = Date.now(), adopting = false } = {}) {
   let revision = null;

@@ -135,7 +135,7 @@ section('init creates <root>/aipg-store.db through the store module, prints its 
   ok(/does not exist/.test(noFolder.stderr) && lineCount(noFolder.stderr) === 1, `...with one line that names the cause (${noFolder.stderr.trim()})`);
 }
 
-section('every verb other than init, load and preview refuses with one line when the store is missing');
+section('every verb other than init, load, preview and move refuses with one line when the store is missing');
 {
   const root = tempFolder();
   const backupFile = join(tempFolder(), 'backup.db');

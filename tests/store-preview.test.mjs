@@ -1,11 +1,11 @@
 // tools/store-admin.mjs preview: its arguments, each row of its table of root states, the removal of an earlier
-// preview, the outputs and summary on a root with every kind of gap, the proposed map by each rule and --rest, the
-// problem lines of check, each failure after it made the store, and a busy store. Every root and host config folder
-// lies under os.tmpdir(), and every trash call goes to the Linux backend with an XDG_DATA_HOME in such a folder, so a
-// test sees a move to the trash that preview must not make.
+// preview, the outputs and summary on a root with every kind of gap, the proposed map by each rule and --rest, each
+// form of the next line with its command run as printed, the problem lines of check, each failure after it made the
+// store, and a busy store. Every root and host config folder lies under os.tmpdir(), and every trash call goes to the
+// Linux backend with an XDG_DATA_HOME in such a folder, so a test sees a move to the trash that preview must not make.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, section, ok, eq } from './harness.mjs';
@@ -171,6 +171,17 @@ const proposalSummary = (lines) => lines.filter((line) => line.startsWith('propo
 
 const noRerunStep = (text) => !text.includes('init') && !text.includes('import again');
 
+const RELEASE_LINE = 'Until the release, move only a root that can be lost, since a change of the schema file stops a root in store mode on dev.';
+/** The command of a next: line for `verb` on the root of `s`, with the host config folder unless `config` is false. */
+const printed = (s, verb, flags = '', config = true) => `node "${resolve(CLI)}" ${verb} --root "${resolve(s.root)}"${config ? ` --config-dir "${resolve(s.config)}"` : ''}${flags}`;
+
+/** Runs a command that a next: line prints, `node "<tool>" <verb> ...`, with this Node, its words split at spaces outside quotes. */
+function runPrinted(command) {
+  const [node, ...args] = [...command.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2]);
+  const run = spawnSync(process.execPath, args, { encoding: 'utf8', env: { ...process.env, ...TRASH_ENV } });
+  return { node, code: run.status, stdout: run.stdout, stderr: run.stderr };
+}
+
 if ([admin, storeDb, mode, importer, settings].some((module) => module.loadError)) {
   ok(false, `the store tools load (${[admin, storeDb, mode, importer, settings].find((module) => module.loadError).loadError.message})`);
 } else {
@@ -300,7 +311,9 @@ section('preview writes the report and the preview store, removes the store and 
     'proposal: folders whose runId two or more projects name: 0',
     'proposal: folders and files left with no text: 4',
     'proposed map: none, since the proposal adds no text',
-  ].join('\n'), '...and the counts above 0, each gap line, each with what follows, and the proposal lines');
+    `next: ${printed(s, 'move', ' --with-gaps')}, or ${printed(s, 'preview', ' --rest <project key>')}`,
+    RELEASE_LINE,
+  ].join('\n'), '...and the counts above 0, each gap line, each with what follows, the proposal lines, and with a gap that stays and no proposed map the next step move --with-gaps or preview --rest and the line on the release');
   const preview2 = new DatabaseSync(join(s.root, PREVIEW), { readOnly: true });
   eq(preview2.prepare('PRAGMA journal_mode').get().journal_mode, 'delete', '...and the preview store is a VACUUM INTO copy, which keeps no WAL');
   preview2.close();
@@ -308,6 +321,13 @@ section('preview writes the report and the preview store, removes the store and 
 
   const again = preview(s);
   eq(`${again.code}|${again.stdout}`, `0|${run.stdout}`, 'a second preview gives the same summary');
+
+  const [withGaps, withRest] = lines.find((line) => line.startsWith('next: ')).slice('next: '.length).split(', or ');
+  const gapsRun = runPrinted(withGaps);
+  ok(gapsRun.node === 'node' && gapsRun.code === 1 && /a run may be writing them: runs\/run-x, runs\/run-y \(2 in all\)/.test(gapsRun.stderr),
+    `...and its move --with-gaps, run as printed, passes the gap check and stops at the run guard on the young gap folders (${gapsRun.stderr.trim()})`);
+  const restRun = runPrinted(withRest.replace('<project key>', REPO));
+  eq(restRun.code, 0, `...and its preview --rest, run as printed with a key, exits 0 (${restRun.stderr.trim()})`);
 
   // The report file holds the lines an import of the same root gives.
   eq(cli(['init', '--root', s.root]).code, 0, 'init of the previewed root exits 0');
@@ -318,12 +338,19 @@ section('preview writes the report and the preview store, removes the store and 
   const plain = namedRoot();
   const quiet = preview(plain);
   eq(quiet.code, 0, 'preview of a root with no gap exits 0');
-  ok(linesOf(quiet.stdout).length === 12 && !/gap/.test(quiet.stdout), `...and prints the rows: lines, the proposal lines and no gap line (${linesOf(quiet.stdout).join(' | ')})`);
+  ok(linesOf(quiet.stdout).length === 14 && !/gap/.test(quiet.stdout), `...and prints the rows: lines, the proposal lines, the next line, the line on the release and no gap line (${linesOf(quiet.stdout).join(' | ')})`);
   eq(linesOf(quiet.stdout).slice(6).join(' | '), [
     'proposal: runs texts by the writer rule: 0', 'proposal: plans texts by the plan folder rule: 0', 'proposal: texts by --rest: 0',
     'proposal: folders whose runId two or more projects name: 0', 'proposal: folders and files left with no text: 0',
-    'proposed map: none, since the proposal adds no text',
-  ].join(' | '), '...each proposal line with its count of 0');
+    'proposed map: none, since the proposal adds no text', `next: ${printed(plain, 'move')}`, RELEASE_LINE,
+  ].join(' | '), '...each proposal line with its count of 0, then with no gap that stays the command of move and the line on the release');
+  const moved = runPrinted(linesOf(quiet.stdout).at(-2).slice('next: '.length));
+  eq(moved.code, 0, `...and that command, run as printed, moves the root (${moved.stderr.trim()})`);
+  ok(mode.readMarker(plain.root) !== null, '...and writes the marker');
+
+  const unnamed = namedRoot();
+  const hostRun = cli(['preview', '--root', unnamed.root], { CLAUDE_CONFIG_DIR: unnamed.config });
+  eq(linesOf(hostRun.stdout).at(-2), `next: ${printed(unnamed, 'move', '', false)}`, 'a preview with no --config-dir prints a command of move with none');
 }
 
 section('preview proposes a runs text by the writer rule and a plans text by the plan folder rule, and leaves the rest');
@@ -347,8 +374,10 @@ section('preview proposes a runs text by the writer rule and a plans text by the
   eq(json(admin.readImportMap?.(join(s.root, PROPOSED))), json({ runs: Object.entries(expected.runs), repos: [], plans: Object.entries(expected.plans) }), '...which readImportMap reads');
 
   // The proposal copied over the map ties each folder and file of its texts, so a second preview proposes nothing.
+  const next = `next: copy ${join(s.root, PROPOSED)} over ${join(resolve(s.root), 'import-map.json')}, then run ${printed(s, 'preview')}`;
+  eq(lines.slice(-2).join(' | '), `${next} | ${RELEASE_LINE}`, '...and with a gap that stays and a proposed map, the next step copies it over the map and runs preview again');
   writeFileSync(join(s.root, 'import-map.json'), readFileSync(join(s.root, PROPOSED)));
-  const again = preview(s);
+  const again = runPrinted(next.slice(next.indexOf('node "')));
   const againLines = linesOf(again.stdout);
   eq(again.code, 0, `a preview after the proposal was copied over the map exits 0 (${again.stderr.trim()})`);
   eq(againLines.filter((line) => /^left out: (state|notes) folder/.test(line)).join(' | '),
@@ -366,6 +395,37 @@ section('preview proposes a runs text by the writer rule and a plans text by the
     'proposed map: none, since the proposal adds no text',
   ].join(' | '), '...and gives no text for them again');
   ok(!existsSync(join(s.root, PROPOSED)), '...and removes the earlier proposed map');
+}
+
+section('with a proposed map and no gap that stays, the next step copies the proposed map over the map before a move');
+{
+  const s = namedRoot();
+  writeAt(s.root, 'plans/run-p/other.md', planText(['p2']));
+  const run = preview(s);
+  const lines = linesOf(run.stdout);
+  eq(run.code, 0, `preview of a root whose plan folder rule ties a plan file of no project exits 0 (${run.stderr.trim()})`);
+  ok(!lines.some((line) => line.startsWith('gap that stays')) && existsSync(join(s.root, PROPOSED)), '...with no gap that stays and a proposed map');
+  const next = `next: copy ${join(s.root, PROPOSED)} over ${join(resolve(s.root), 'import-map.json')}, then run ${printed(s, 'preview')}`;
+  eq(lines.at(-2), next, '...and the next step copies the proposed map over the map and runs preview again, and names no move');
+  writeFileSync(join(s.root, 'import-map.json'), readFileSync(join(s.root, PROPOSED)));
+  const again = runPrinted(next.slice(next.indexOf('node "')));
+  eq(again.code, 0, `a preview after the proposal was copied over the map exits 0 (${again.stderr.trim()})`);
+  eq(linesOf(again.stdout).at(-2), `next: ${printed(s, 'move')}`, '...and with no text to add, its next step is the command of move');
+}
+
+section('a path of the next command that a shell expands inside double quotes gets a line that says to quote it');
+{
+  const base = bareRoot();
+  const s = { root: `${base.root}/state$old`, config: join(tempFolder(), 'config%x%') };
+  mkdirSync(s.root);
+  mkdirSync(s.config);
+  writeFileSync(join(s.root, 'projects.json'), JSON.stringify({ [REPO]: {} }));
+  const run = preview(s);
+  const lines = linesOf(run.stdout);
+  eq(run.code, 0, `preview of a root whose name holds $ exits 0 (${run.stderr.trim()})`);
+  const quote = (p) => `quote: the path ${p} holds $, ", %, ! or a backtick, which a shell may expand inside double quotes, so quote it for your shell before you run the command`;
+  eq(lines.slice(-4).join(' | '), [`next: ${printed(s, 'move')}`, RELEASE_LINE, quote(resolve(s.root)), quote(resolve(s.config))].join(' | '),
+    '...and after the next line and the line on the release, one quote line names the root and one the host config folder');
 }
 
 section('the writer rule reads the newest revision of each backlog plan and no authored plan');

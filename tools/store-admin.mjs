@@ -1,23 +1,23 @@
 // tools/store-admin.mjs: the operator's command for the care of the state store <root>/aipg-store.db. It creates the
 // store, checks it, backs it up, restores a backup, dumps the store to JSON Lines and loads a dump into a new store,
 // applies the migrations the store lacks, ingests the runtime runs of its root that store-runtime.mjs reads, runs the
-// import of store-import.mjs and the fold of store-fold.mjs, previews what an import of a root would hold, and switches
-// a root to store mode.
+// import of store-import.mjs and the fold of store-fold.mjs, previews what an import of a root would hold, moves a
+// root to store mode in one command, and switches a root to store mode.
 //
 //   node tools/store-admin.mjs <verb> ... --root <root>     the verbs and exit codes are in USAGE below
-//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore, previewStore, adoptStore } from './store-admin.mjs'
+//   import { initStore, checkStore, backupStore, restoreStore, dumpStore, loadStore, migrateStore, ingestStore, previewStore, moveStore, adoptStore } from './store-admin.mjs'
 //
 // An operator runs it and no agent does. Every write of the store goes through store-db.mjs, and every removal of a
 // file the operator owns goes through trash.mjs, apart from the preview store with its side files, the report file, the
-// proposed map and a store that the same run of preview made, which preview removes by plain removal since each is its
-// own output. An expected failure throws a StoreError, a TrashError or an Error whose message names its cause, and
-// the CLI prints it as one line. Each verb takes the schema store-db.mjs names STORE_SCHEMA, and a test passes its
-// own schema and migrations in its place.
+// proposed map, a store that the same run of preview or move made and the backup that the same run of move wrote, which
+// preview and move remove by plain removal since each is its own output. An expected failure throws a StoreError, a
+// TrashError or an Error whose message names its cause, and the CLI prints it as one line. Each verb takes the schema
+// store-db.mjs names STORE_SCHEMA, and a test passes its own schema and migrations in its place.
 
 import { randomUUID } from 'node:crypto';
 import {
-  chmodSync, closeSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync,
-  readdirSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync,
+  chmodSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync,
+  readSync, readdirSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -41,8 +41,8 @@ import { foldsCase, trash } from './trash.mjs';
 // bindings apart from the entry call, which runs only after all have loaded.
 import { clearHolds, foldRoot } from './store-fold.mjs';
 import {
-  BACKLOG_FOLDER, FILE_PLAN_SOURCE, LEFT_OUT, PLAN_EXTENSION, PLAN_KINDS, PLANS_FOLDER, RUNS_FOLDER, SECTIONS, compareText,
-  importStore, importReport, planFiles, REPORT_RULES, servedFolderOf,
+  BACKLOG_FOLDER, FILE_PLAN_SOURCE, LAUNCH_FOLDER_RE, LEFT_OUT, PLAN_EXTENSION, PLAN_KINDS, PLANS_FOLDER,
+  RUNS_FOLDER, SECTIONS, compareText, importStore, importReport, joinNames, planFiles, REPORT_RULES, servedFolderOf,
 } from './store-import.mjs';
 import { WRITER_TITLE } from './plan-edit.mjs';
 import {
@@ -58,6 +58,14 @@ export const REPORT_FILE = 'aipg-store.report.txt';
 export const PROPOSED_MAP_FILE = 'import-map.proposed.json';
 // The tables whose row counts open the summary of preview, in its order.
 const PREVIEW_TABLES = Object.freeze(['project', 'plan', 'entry', 'run', 'launch', 'document']);
+const RELEASE_LINE = 'Until the release, move only a root that can be lost, since a change of the schema file stops a root in store mode on dev.';
+// What a shell reads inside double quotes: $ and the backtick in PowerShell and sh, % in cmd, ! in bash, and " itself.
+const SHELL_EXPANDED_RE = /[$`"%!]/;
+// The guard of move counts a folder changed within this time as one a run may write, about three times the longest run measured.
+const IN_FLIGHT_HOURS = 48;
+const IN_FLIGHT_MS = IN_FLIGHT_HOURS * 60 * 60 * 1000;
+// The guard of move takes a folder whose newest workflow run ended with this status as one no run writes.
+const ENDED_STATUS = 'completed';
 export const DAILY_KEEP = 7;
 export const DAILY_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const EXIT = Object.freeze({ ok: 0, failed: 1, problems: 2, busy: 3 });
@@ -65,10 +73,10 @@ const BACKUP_NAME_RE = /^aipg-store-(daily|manual|migrate)-(\d{4})(\d{2})(\d{2})
 // Dump writes and load reads a table file in chunks of about this many characters or bytes, so a table is never one
 // string, which Node caps at about 512 MiB.
 const TABLE_CHUNK_SIZE = 1 << 20;
-const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0, preview: 0, adopt: 0, fold: 0 });
+const VERB_POSITIONALS = Object.freeze({ init: 0, check: 0, backup: 0, restore: 1, dump: 1, load: 1, migrate: 0, ingest: 0, import: 0, preview: 0, move: 0, adopt: 0, fold: 0 });
 const RUNTIME_VERBS = Object.freeze(['ingest', 'import', 'adopt', 'fold']);
-// preview reads the runtime records through import, and the map at its one default place.
-const CONFIG_DIR_VERBS = Object.freeze([...RUNTIME_VERBS, 'preview']);
+// preview and move read the runtime records through import, and the map at its one default place.
+const CONFIG_DIR_VERBS = Object.freeze([...RUNTIME_VERBS, 'preview', 'move']);
 
 export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
   init --root <root>                    create <root>/${STORE_FILE} and print its path
@@ -149,8 +157,32 @@ export const USAGE = `usage: node tools/store-admin.mjs <verb> ... --root <root>
                                         plan, backlog and audit issue files of no project or of two projects, each
                                         with how it loads after the switch, then the count of texts by each rule,
                                         of those folders whose runId two or more projects name and of those
-                                        folders and files left with no text, and the path of the proposed map,
-                                        then the lines of check
+                                        folders and files left with no text, and the path of the proposed map.
+                                        When check passes, a line next: names the next step, the copy of a written
+                                        proposed map over ${IMPORT_MAP_FILE} and a second preview, else the command
+                                        of move with no gap that stays, else move --with-gaps or preview --rest,
+                                        and a line says to move only a root that can be lost until the release,
+                                        then one line for each path of the command that holds $, ", %, ! or a
+                                        backtick, which a shell may expand inside double quotes.
+                                        Else it prints the lines of check
+  move --root <root> [--config-dir <dir>] [--with-gaps] [--idle]
+                                        switch a root in file mode to store mode in one command. It refuses a root
+                                        as preview does and removes no earlier preview, makes the store, runs
+                                        import with the map <root>/${IMPORT_MAP_FILE}, writes its report to
+                                        <root>/${REPORT_FILE}, runs check and prints the summary of preview up to
+                                        its gap lines. It refuses a gap that stays unless --with-gaps, and unless
+                                        --idle a folder a run may be writing: a launch folder
+                                        runs/<run>/launch-<n>, or a state folder with no launch folder, that has no
+                                        workflow run or whose newest one has not completed, and whose newest change,
+                                        its own included, is less than ${IN_FLIGHT_HOURS} hours old. It judges no notes folder. It
+                                        then runs the steps of adopt with the default map, and after the marker
+                                        removes <root>/${PREVIEW_FILE} with its side files and
+                                        <root>/${PROPOSED_MAP_FILE}, with a line for each it cannot remove. A check
+                                        problem, a refusal and a failure before the transaction of adopt commits
+                                        remove the store it made and the backup adopt wrote, and a failure before
+                                        the report was written removes the report file. A failure after that commit
+                                        keeps both and names adopt, which writes the marker. Its removals skip the
+                                        trash. It exits 0 once the marker is written
   adopt --root <root> [--config-dir <dir>] [--map <file>]
                                         switch a root whose store import filled to store mode: back the store up,
                                         run ingest, then in one transaction put the path of each plan in canonical
@@ -801,7 +833,7 @@ export const INGEST_STATES = Object.freeze({
 });
 const MAP_SECTIONS = ['runs', 'repos', 'plans'];
 const MAP_PREFIX_MARK = '*';
-const LAUNCH_FOLDER_RE = /\/launch-(\d+)$/;
+const LAUNCH_PATH_RE = /\/launch-(\d+)$/;
 const RECORD_KIND = 'run-record';
 const JOURNAL_KIND = 'journal';
 export const FOLDS_CASE = foldsCase(process.platform);
@@ -1007,7 +1039,7 @@ function unitReports(engine, args, result) {
  * null or another folder. launch.n is a STRICT INTEGER column, which refuses a number past int64, so such a number is 0.
  */
 export function launchNumberOf(launchDir) {
-  const match = launchDir === null ? null : LAUNCH_FOLDER_RE.exec(launchDir);
+  const match = launchDir === null ? null : LAUNCH_PATH_RE.exec(launchDir);
   const n = match === null ? 0 : Number(match[1]);
   return Number.isSafeInteger(n) ? n : 0;
 }
@@ -1481,11 +1513,15 @@ function adoptIn(db, root, now) {
  * backup, runs ingest, runs adoptIn in one transaction and writes the marker last, so a stop before the marker leaves
  * the root in file mode with the key, which a second adopt takes. Returns the backup's line, the lines of ingest that
  * start with a runtime id, and the lines of adoptIn. A failure after the backup throws with the lines of the work that
- * committed before it in its `lines`, which main prints.
+ * committed before it in its `lines`, which main prints, the backup's path in its `backup`, and in its `committed`
+ * whether the transaction of adoptIn committed, which move reads to keep or remove the store and the backup.
  */
 export function adoptStore(root, { configDir = null, mapFile = null, schema = STORE_SCHEMA, now = Date.now() } = {}) {
   let problems = [];
   let lines = [];
+  let backup = null;
+  let adopted = [];
+  let committed = false;
   let db = null;
 
   if (readMarker(root) !== null) {
@@ -1495,14 +1531,16 @@ export function adoptStore(root, { configDir = null, mapFile = null, schema = ST
   if (problems.length > 0) {
     throw new StoreError(STORE_ERRORS.badInput, `The state store at ${storePathOf(root)} holds problems that check reports, so adopt changed nothing. Repair each, then run adopt again: ${problems.join(' | ')}`);
   }
-  lines = [`backup ${backupStore(root, { schema, now }).written}`];
+  backup = backupStore(root, { schema, now }).written;
+  lines = [`backup ${backup}`];
   try {
     lines.push(...ingestStore(root, { configDir, mapFile, schema, now }).runLines);
     db = openCheckedStore(root, schema);
-    lines.push(...withWrite(db, (conn) => adoptIn(conn, root, now), { schemaVersion: schema.version }));
+    adopted = withWrite(db, (conn) => adoptIn(conn, root, now), { schemaVersion: schema.version });
+    committed = true;
+    lines.push(...adopted);
   } catch (err) {
-    err.lines = [...lines, ...(err.lines ?? [])];
-    throw err;
+    throw Object.assign(err, { lines: [...lines, ...(err.lines ?? [])], backup, committed });
   } finally {
     db?.close();
   }
@@ -1510,8 +1548,7 @@ export function adoptStore(root, { configDir = null, mapFile = null, schema = ST
     writeMarker(root, { schemaPath: schema.path });
   } catch (err) {
     const failure = new Error(`adopt committed its transaction, so the store holds its store plans and the store_meta key ${PLANS_ON_STORE_KEY}, and the root holds no marker, which it cannot write: ${err.message}. Repair that cause, then run adopt again, which writes the marker`, { cause: err });
-    failure.lines = lines;
-    throw failure;
+    throw Object.assign(failure, { lines, backup, committed });
   }
   return lines;
 }
@@ -1549,10 +1586,10 @@ function storeKeyOf(storePath) {
 }
 
 /**
- * Refuses a root that holds the marker, the store or a side file of it, before preview writes. A read of the store's key
- * may leave the -wal and -shm of a read-only connection, which the refusal names.
+ * Refuses a root that holds the marker, the store or a side file of it, before `verb`, preview or move, writes. A read of
+ * the store's key may leave the -wal and -shm of a read-only connection, which the refusal names.
  */
-function refusePreviewRoot(root) {
+function refusePreviewRoot(root, verb) {
   const rootPath = path.resolve(root);
   const storePath = storePathOf(root);
   const marked = readMarker(root) !== null;
@@ -1560,30 +1597,42 @@ function refusePreviewRoot(root) {
   let held = [];
 
   if (marked && hasStore) {
-    throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds the marker ${MODE_FILE} and the store ${storePath}, so it is in store mode, and preview changed nothing.`);
+    throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds the marker ${MODE_FILE} and the store ${storePath}, so it is in store mode, and ${verb} changed nothing.`);
   }
   if (marked) {
-    throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds the marker ${MODE_FILE} and no store ${storePath}, so preview changed nothing. The backups of its store lie in ${path.join(rootPath, BACKUP_FOLDER)}${path.sep}.`);
+    throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds the marker ${MODE_FILE} and no store ${storePath}, so ${verb} changed nothing. The backups of its store lie in ${path.join(rootPath, BACKUP_FOLDER)}${path.sep}.`);
   }
   if (!hasStore && sideFiles(storePath).every((file) => !existsSync(file))) return;
   if (hasStore && storeKeyOf(storePath) === true) {
-    throw new StoreError(STORE_ERRORS.badInput, `The state store ${storePath} holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker ${MODE_FILE}, so an adopt stopped before its marker, and preview changed nothing. Run store-admin.mjs adopt, which writes the marker.`);
+    throw new StoreError(STORE_ERRORS.badInput, `The state store ${storePath} holds the store_meta key ${PLANS_ON_STORE_KEY} and the root holds no marker ${MODE_FILE}, so an adopt stopped before its marker, and ${verb} changed nothing. Run store-admin.mjs adopt, which writes the marker.`);
   }
   held = [storePath, ...sideFiles(storePath)].filter((file) => existsSync(file));
-  throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds ${held.join(' and ')}, and preview makes a store of its own there, so it changed nothing. Move ${held.length === 1 ? 'that file' : 'those files'} to the trash, then run preview again.`);
+  throw new StoreError(STORE_ERRORS.badInput, `The state root ${rootPath} holds ${held.join(' and ')}, and ${verb} makes a store of its own there, so it changed nothing. Move ${held.length === 1 ? 'that file' : 'those files'} to the trash, then run ${verb} again.`);
 }
+
+/** The summary's row count lines of the store open on `db`. */
+const rowCountLines = (db) => PREVIEW_TABLES.map((table) => `rows: ${table}: ${db.prepare(`SELECT count(*) AS n FROM ${quoteName(table)}`).get().n}`);
 
 /** Writes a VACUUM INTO copy of the store at `storePath` to `target`, and returns the summary's row count lines. */
 function copyStore(storePath, target) {
   const db = openStore(storePath, { readOnly: true });
 
   try {
-    const counts = PREVIEW_TABLES.map((table) => `rows: ${table}: ${db.prepare(`SELECT count(*) AS n FROM ${quoteName(table)}`).get().n}`);
+    const counts = rowCountLines(db);
     db.prepare('VACUUM INTO ?').run(target);
     return counts;
   } finally {
     db.close();
   }
+}
+
+/** The count of the gaps that stay among the listed lines of an import report, the state folders and the notes folders no run names, as [{ label, n }]. */
+function stayingGapCounts(listed) {
+  const leftOut = listed.filter((line) => line.section === SECTIONS.leftOut);
+  return [
+    { reason: LEFT_OUT.noRunFolder, label: 'state folders with no run and no project' },
+    { reason: LEFT_OUT.noRunNotes, label: 'notes folders with no run and no project' },
+  ].map(({ reason, label }) => ({ label, n: leftOut.filter((line) => line.reason.startsWith(reason)).length }));
 }
 
 /**
@@ -1592,10 +1641,7 @@ function copyStore(storePath, target) {
  * project or of two projects, which load after the switch, each kind with one line on what follows.
  */
 export function gapLines(rootPath, listed) {
-  const stays = [
-    { reason: LEFT_OUT.noRunFolder, label: 'state folders with no run and no project', n: 0 },
-    { reason: LEFT_OUT.noRunNotes, label: 'notes folders with no run and no project', n: 0 },
-  ];
+  const stays = stayingGapCounts(listed);
   const closes = [
     { folder: PLANS_FOLDER, label: 'plan files under plans/', n: 0, note: 'A plan file under plans/ loads at the first plan-edit.mjs args or refine that names it with --repo, and one that holds no fix block also loads with plan-edit.mjs load <file> --repo <repo>.' },
     { folder: BACKLOG_FOLDER, label: 'backlog files', n: 0, note: 'A backlog file loads at the first fold after projects.json holds a key whose backlog folder name is its folder.' },
@@ -1604,12 +1650,10 @@ export function gapLines(rootPath, listed) {
   const lines = [];
 
   for (const { path: file, reason } of listed.filter((line) => line.section === SECTIONS.leftOut)) {
-    const stay = stays.find((kind) => reason.startsWith(kind.reason));
     const closesLater = reason === LEFT_OUT.noProject || reason.startsWith(LEFT_OUT.manyProjects);
     // path.resolve keeps the trailing separator of a drive root, so a slice of the root text's length cannot find the folder.
     const topFolder = folded(path.relative(rootPath, file).split(path.sep)[0]);
     const close = closesLater ? closes.find((kind) => folded(kind.folder) === topFolder) : undefined;
-    if (stay) stay.n += 1;
     if (close) close.n += 1;
   }
   for (const kind of stays.filter((held) => held.n > 0)) lines.push(`gap that stays: ${kind.label}: ${kind.n}`);
@@ -1759,16 +1803,53 @@ function proposalLines({ counts }, proposedPath, written) {
   ];
 }
 
-/** The error of a preview that failed at `step` after it made its store, which keeps the code of a StoreError cause. */
-function previewFailure(err, step, left) {
+/**
+ * The error of `verb` that failed at `step` after it made its store and removed the files `removed` names, which keeps
+ * the code of a StoreError cause.
+ */
+function stepFailure(verb, err, step, removed, left) {
   const inPhase = typeof err.phase === 'string';
   // An import phase failure tells the user to run init and import again, so its cause stands in its place.
   const cause = asBusyError(inPhase ? err.cause : err);
   const where = inPhase ? `the ${err.phase} phase of the import` : `the ${step}`;
-  const leftText = left.length > 0 ? `, apart from ${left.join(' and ')}, which the root still holds` : '';
-  const message = `The preview failed in ${where}, so it removed the store it made, the report file, the proposed map and the preview store${leftText}. Cause: ${cause.message}`;
+  const message = `The ${verb} failed in ${where}, so it removed ${removed}${leftText(left)}. Cause: ${cause.message}`;
 
   return cause instanceof StoreError ? new StoreError(cause.code, message, { cause: err }) : new Error(message, { cause: err });
+}
+
+const leftText = (left) => (left.length > 0 ? `, apart from ${left.join(' and ')}, which the root still holds` : '');
+
+/** The summary lines 1 to 4 of preview and move: the row counts, the left-out and unfit counts above 0 and the gap lines. */
+function summaryLines(rows, report, rootPath) {
+  return [
+    ...rows,
+    ...Object.entries(report.leftOut).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.leftOut}: ${reason}: ${n}`),
+    ...Object.entries(report.unfit).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.unfit}: ${reason}: ${n}`),
+    ...gapLines(rootPath, report.listed),
+  ];
+}
+
+/**
+ * Summary line 6 of a preview whose check passed, `next: <step>`, and the line on the release after it. The step is the
+ * copy of a written proposed map over the map and a second preview, else the command of move with no gap that stays,
+ * else move --with-gaps or preview --rest. A proposed map comes first, since its plans texts tie plan files that are no
+ * gap that stays, and move reads only the map. Each command names this tool, the root and the host config folder by
+ * their absolute paths, so it runs from any folder. No one quoting holds a path for cmd, PowerShell and sh alike, so a
+ * path that one of them expands inside double quotes gets a line that says to quote it.
+ */
+function nextLines(rootPath, configDir, staying, proposedPath, proposalWritten) {
+  const toolPath = fileURLToPath(import.meta.url);
+  const configPath = configDir === null ? null : path.resolve(configDir);
+  const configText = configPath === null ? '' : ` --config-dir "${configPath}"`;
+  const command = (verb, flags = '') => `node "${toolPath}" ${verb} --root "${rootPath}"${configText}${flags}`;
+  let next = '';
+
+  if (proposalWritten) next = `copy ${proposedPath} over ${path.join(rootPath, IMPORT_MAP_FILE)}, then run ${command('preview')}`;
+  else if (staying === 0) next = command('move');
+  else next = `${command('move', ' --with-gaps')}, or ${command('preview', ' --rest <project key>')}`;
+  const quoteLines = [toolPath, rootPath, configPath].filter((p) => p !== null && SHELL_EXPANDED_RE.test(p))
+    .map((p) => `quote: the path ${p} holds $, ", %, ! or a backtick, which a shell may expand inside double quotes, so quote it for your shell before you run the command`);
+  return [`next: ${next}`, RELEASE_LINE, ...quoteLines];
 }
 
 /**
@@ -1776,7 +1857,8 @@ function previewFailure(err, step, left) {
  * it through `importRoot` with the map <root>/import-map.json, checks it, writes the report file and a VACUUM INTO copy
  * as the preview store, and removes the store, so the root keeps its mode. It writes the proposed map when the rules
  * of proposalTexts add a text, with `rest` the project key of their last rule, and else removes an earlier one. Returns
- * { summary, problems }, where `problems` are the lines of check. A failure after the store was made removes the store,
+ * { summary, problems }, where `problems` are the lines of check, and the summary ends with the lines of nextLines
+ * when check passed. A failure after the store was made removes the store,
  * its side files, the report file, the proposed map and the preview store by plain removal. `importRoot` is a test's
  * seam in the place of importStore.
  */
@@ -1795,8 +1877,9 @@ export function previewStore(root, { configDir = null, rest = null, schema = STO
   let restKey = null;
   let proposal = null;
   let proposalWritten = false;
+  let staying = 0;
 
-  refusePreviewRoot(root);
+  refusePreviewRoot(root, 'preview');
   // A root folder that does not exist fails at initStore below with the message of createStore, before any key check.
   if (rest !== null && isFolder(rootPath)) restKey = restKeyOf(rootPath, rest);
   left = removeFiles([previewPath, ...sideFiles(previewPath)]);
@@ -1824,18 +1907,191 @@ export function previewStore(root, { configDir = null, rest = null, schema = STO
     if (left.length > 0) throw new Error(`the store or a side file of it could not be removed after the copy: ${left.join(' and ')}`);
   } catch (err) {
     left = removeFiles([storePath, ...sideFiles(storePath), reportPath, proposedPath, previewPath, ...sideFiles(previewPath)]);
-    throw previewFailure(err, step, left);
+    throw stepFailure('preview', err, step, 'the store it made, the report file, the proposed map and the preview store', left);
   }
+  staying = stayingGapCounts(report.listed).reduce((sum, kind) => sum + kind.n, 0);
   return {
     summary: [
-      ...rows,
-      ...Object.entries(report.leftOut).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.leftOut}: ${reason}: ${n}`),
-      ...Object.entries(report.unfit).filter(([, n]) => n > 0).map(([reason, n]) => `${SECTIONS.unfit}: ${reason}: ${n}`),
-      ...gapLines(rootPath, report.listed),
+      ...summaryLines(rows, report, rootPath),
       ...proposalLines(proposal, proposedPath, proposalWritten),
+      ...(problems.length === 0 ? nextLines(rootPath, configDir, staying, proposedPath, proposalWritten) : []),
     ],
     problems,
   };
+}
+
+// ---- move
+
+// The refusal of the run guard names this many folders, then their count.
+const IN_FLIGHT_NAMED = 20;
+const ADOPT_STEP = 'steps of adopt';
+
+/** The newest modification time of `folder` and of each file and folder below it, read with no link followed, or Infinity when the time of an entry cannot be read. */
+function newestTime(folder) {
+  let newest = 0;
+
+  try {
+    newest = lstatSync(folder).mtimeMs;
+    for (const dirent of readdirSync(folder, { withFileTypes: true })) {
+      const child = path.join(folder, dirent.name);
+      newest = Math.max(newest, dirent.isDirectory() ? newestTime(child) : lstatSync(child).mtimeMs);
+    }
+  } catch {
+    // The guard errs toward a refusal, which --idle lifts.
+    return Number.POSITIVE_INFINITY;
+  }
+  return newest;
+}
+
+/** The launch folders directly in the state folder `statePath`, no link, as { name, n }, or none when it cannot be listed, which leaves the state folder itself to judge. */
+function launchFoldersOf(statePath) {
+  let dirents = [];
+
+  try {
+    dirents = readdirSync(statePath, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return dirents.filter((dirent) => dirent.isDirectory() && LAUNCH_FOLDER_RE.test(dirent.name))
+    .map((dirent) => ({ name: dirent.name, n: Number(LAUNCH_FOLDER_RE.exec(dirent.name)[1]) }));
+}
+
+/** Whether the workflow run `a` is newer than `b`: a later ended_at, a null below every time, then a higher id. */
+function isNewerRun(a, b) {
+  const endA = a.ended_at ?? Number.NEGATIVE_INFINITY;
+  const endB = b.ended_at ?? Number.NEGATIVE_INFINITY;
+  return endA === endB ? a.workflow_run_id > b.workflow_run_id : endA > endB;
+}
+
+/** Whether a folder whose workflow runs are `runs` is open: it has none, or its newest one has another status than completed. */
+function isOpenFolder(runs) {
+  const newest = runs.reduce((best, row) => (best === null || isNewerRun(row, best) ? row : best), null);
+  return newest === null || newest.status !== ENDED_STATUS;
+}
+
+/**
+ * The folders a run may be writing, as paths below the root in text order: each launch folder of a state folder, and
+ * each state folder with no launch folder, that is open and young. A state folder is a folder directly in
+ * `<root>/runs/`, no link, that is none of `notesFolders`. The workflow runs of a folder are those of `workflowRuns`
+ * whose run key equals the state folder's name once folded, and for a launch folder whose launch number is its number.
+ * A launch folder whose number is no safe integer has none, since ingest ties such a run to launch 0. A folder is young
+ * when its newest time is less than IN_FLIGHT_MS before `now`.
+ */
+function foldersInFlight(rootPath, notesFolders, workflowRuns, now) {
+  const runsPath = path.join(rootPath, RUNS_FOLDER);
+  const notes = new Set(notesFolders);
+  const judged = [];
+
+  if (!isFolder(runsPath)) return [];
+  for (const state of readdirSync(runsPath, { withFileTypes: true })) {
+    if (!state.isDirectory() || notes.has(state.name)) continue;
+    const statePath = path.join(runsPath, state.name);
+    const stateRuns = workflowRuns.filter((row) => folded(row.key) === folded(state.name));
+    const launches = launchFoldersOf(statePath);
+    if (launches.length === 0) judged.push({ rel: `${RUNS_FOLDER}/${state.name}`, folder: statePath, runs: stateRuns });
+    for (const { name, n } of launches) {
+      judged.push({ rel: `${RUNS_FOLDER}/${state.name}/${name}`, folder: path.join(statePath, name), runs: stateRuns.filter((row) => row.n === n) });
+    }
+  }
+  return judged.filter(({ folder, runs }) => isOpenFolder(runs) && now - newestTime(folder) < IN_FLIGHT_MS)
+    .map(({ rel }) => rel).sort(compareText);
+}
+
+/** The summary's row count lines of the store at `storePath`, and each workflow run with the key of its run and the number of its launch, which the run guard reads. */
+function moveFacts(storePath) {
+  const db = openStore(storePath, { readOnly: true });
+
+  try {
+    return {
+      rows: rowCountLines(db),
+      workflowRuns: db.prepare(`SELECT r.key, l.n, w.workflow_run_id, w.ended_at, w.status FROM workflow_run w
+        JOIN launch l ON l.launch_id = w.launch_id JOIN run r ON r.run_id = l.run_id`).all(),
+    };
+  } finally {
+    db.close();
+  }
+}
+
+/** The refusal of move by its gap check, unless `withGaps`, and by its run guard, unless `idle`, or null. */
+function moveRefusal(rootPath, report, workflowRuns, { withGaps, idle, now }) {
+  const [states, notes] = stayingGapCounts(report.listed).map((kind) => kind.n);
+  let inFlight = [];
+
+  if (!withGaps && states + notes > 0) {
+    return `The state root ${rootPath} holds ${states} state ${states === 1 ? 'folder' : 'folders'} and ${notes} notes ${notes === 1 ? 'folder' : 'folders'} that no run names, which would stay outside the store for good, so move switched nothing. Tie each to a project with the proposed map of preview or with preview --rest <project key>, or run move --with-gaps to leave them out.`;
+  }
+  if (!idle) inFlight = foldersInFlight(rootPath, report.notesFolders, workflowRuns, now);
+  if (inFlight.length === 0) return null;
+  return `The state root ${rootPath} holds folders that changed in the last ${IN_FLIGHT_HOURS} hours and that have no workflow run or whose newest workflow run has not completed, so a run may be writing them: ${inFlight.slice(0, IN_FLIGHT_NAMED).join(', ')} (${inFlight.length} in all), and move switched nothing. Wait for the run to end, or pass --idle when no run of the root is in flight and none will be resumed.`;
+}
+
+/** The text that names the files a failed move removed: the store, the backup adopt wrote when it wrote one, and the report file when this run wrote none. */
+function moveRemovedText(backup, reportWritten) {
+  return joinNames(['the store it made', ...(backup === null ? [] : [`the backup ${backup}`]), ...(reportWritten ? [] : ['the report file'])]);
+}
+
+const notRemovedLine = (file) => `move could not remove ${file}, so remove it by hand`;
+
+/**
+ * The verb `move`: on a root in file mode with no store, it makes the store, fills it through `importRoot` with the map
+ * <root>/import-map.json, writes the report file, checks the store, refuses a gap that stays unless `withGaps` and a
+ * folder of foldersInFlight unless `idle`, runs adoptStore, and after the marker removes the preview store with its side
+ * files and the proposed map. Returns { summary, problems, lines }: summary lines 1 to 4 of preview, the lines of
+ * check, and the lines of adopt or of the removal after a check problem, with one line per file it could not remove. A
+ * check problem, a refusal and a failure before the commit of adopt remove the store this run made with its side files
+ * and the backup adopt wrote, and a failure before the report file was written removes an earlier one. A failure after
+ * that commit keeps both. A thrown error carries the summary in `lines`. `importRoot` is a test's seam in the place of
+ * importStore.
+ */
+export function moveStore(root, { configDir = null, withGaps = false, idle = false, schema = STORE_SCHEMA, now = Date.now(), importRoot = importStore } = {}) {
+  const rootPath = path.resolve(root);
+  const storePath = storePathOf(root);
+  const reportPath = path.join(rootPath, REPORT_FILE);
+  const previewPath = path.join(rootPath, PREVIEW_FILE);
+  let step = 'import';
+  let report = null;
+  let reportWritten = false;
+  let facts = null;
+  let summary = [];
+  let problems = [];
+  let refusal = null;
+  let adopted = [];
+  let backup = null;
+  let left = [];
+
+  refusePreviewRoot(root, 'move');
+  initStore(root, { schema });
+  try {
+    report = importRoot(root, { configDir, schema, now });
+    step = `write of ${reportPath}`;
+    writeFileSync(reportPath, importReport(report).map((line) => `${line}\n`).join(''));
+    reportWritten = true;
+    step = 'read of the store';
+    facts = moveFacts(storePath);
+    summary = summaryLines(facts.rows, report, rootPath);
+    step = 'check';
+    problems = checkStore(root, { schema });
+    if (problems.length === 0) {
+      step = 'gap check and run guard';
+      refusal = moveRefusal(rootPath, report, facts.workflowRuns, { withGaps, idle, now });
+    }
+    if (problems.length === 0 && refusal === null) {
+      step = ADOPT_STEP;
+      adopted = adoptStore(root, { configDir, schema, now });
+    }
+  } catch (err) {
+    if (err.committed === true) throw Object.assign(err, { lines: [...summary, ...err.lines] });
+    backup = step === ADOPT_STEP ? err.backup ?? null : null;
+    left = removeFiles([storePath, ...sideFiles(storePath), ...(backup === null ? [] : [backup]), ...(reportWritten ? [] : [reportPath])]);
+    throw Object.assign(stepFailure('move', err, step, moveRemovedText(backup, reportWritten), left), { lines: summary });
+  }
+  if (problems.length > 0 || refusal !== null) {
+    left = removeFiles([storePath, ...sideFiles(storePath)]);
+    if (refusal !== null) throw Object.assign(new StoreError(STORE_ERRORS.badInput, `${refusal} It removed the store it made${leftText(left)}.`), { lines: summary });
+    return { summary, problems, lines: left.map(notRemovedLine) };
+  }
+  left = removeFiles([previewPath, ...sideFiles(previewPath), path.join(rootPath, PROPOSED_MAP_FILE)]);
+  return { summary, problems, lines: [...adopted, ...left.map(notRemovedLine)] };
 }
 
 // ---- CLI
@@ -1843,9 +2099,9 @@ export function previewStore(root, { configDir = null, rest = null, schema = STO
 class UsageError extends Error {}
 
 /**
- * Reads argv into { help } or { verb, root, positional, daily, dead, configDir, mapFile, clear, rest }, or throws a
- * UsageError. `clear` is null, or the { wfId, planPath } of `fold --clear`, and `rest` is null, or the project key of
- * `preview --rest`.
+ * Reads argv into { help } or { verb, root, positional, daily, dead, configDir, mapFile, clear, rest, withGaps, idle },
+ * or throws a UsageError. `clear` is null, or the { wfId, planPath } of `fold --clear`, `rest` is null, or the project
+ * key of `preview --rest`, and `withGaps` and `idle` are the flags of `move`.
  */
 export function parseArgs(argv) {
   const [verb, ...args] = argv;
@@ -1857,6 +2113,8 @@ export function parseArgs(argv) {
   let mapFile = null;
   let clear = null;
   let rest = null;
+  let withGaps = false;
+  let idle = false;
 
   if (argv.includes('--help')) return { help: true };
   if (!Object.hasOwn(VERB_POSITIONALS, verb ?? '')) throw new UsageError(verb ? `unknown verb ${verb}` : 'no verb given');
@@ -1867,6 +2125,10 @@ export function parseArgs(argv) {
       if (!root || root.startsWith('--')) throw new UsageError('--root needs a folder');
     } else if (arg === '--daily' && verb === 'backup') {
       daily = true;
+    } else if (arg === '--with-gaps' && verb === 'move') {
+      withGaps = true;
+    } else if (arg === '--idle' && verb === 'move') {
+      idle = true;
     } else if (arg === '--dead' && verb === 'migrate') {
       const id = args[++i] ?? '';
       if (!/^[1-9]\d*$/.test(id)) throw new UsageError(`--dead needs a launch id, a whole number above 0, and got ${JSON.stringify(id)}`);
@@ -1897,7 +2159,7 @@ export function parseArgs(argv) {
   }
   // A clear runs no ingest, so a host config folder or a map has nothing to apply to.
   if (clear !== null && (configDir !== null || mapFile !== null)) throw new UsageError('fold --clear takes no --config-dir or --map');
-  return { help: false, verb, root, positional, daily, dead, configDir, mapFile, clear, rest };
+  return { help: false, verb, root, positional, daily, dead, configDir, mapFile, clear, rest, withGaps, idle };
 }
 
 function migrateLines(root, result) {
@@ -1910,7 +2172,7 @@ function migrateLines(root, result) {
 }
 
 /** Runs one verb with `schema` and returns { lines, exit }. */
-function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clear, rest }, schema) {
+function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clear, rest, withGaps, idle }, schema) {
   if (verb === 'init') return { lines: [initStore(root, { schema })], exit: EXIT.ok };
   if (verb === 'ingest') return { lines: ingestStore(root, { configDir, mapFile, schema }).lines, exit: EXIT.ok };
   if (verb === 'fold' && clear !== null) return { lines: clearHolds(root, clear.wfId, clear.planPath, { schema }), exit: EXIT.ok };
@@ -1919,6 +2181,10 @@ function runVerb({ verb, root, positional, daily, dead, configDir, mapFile, clea
   if (verb === 'preview') {
     const { summary, problems } = previewStore(root, { configDir, rest, schema });
     return { lines: [...summary, ...problems], exit: problems.length > 0 ? EXIT.problems : EXIT.ok };
+  }
+  if (verb === 'move') {
+    const { summary, problems, lines } = moveStore(root, { configDir, withGaps, idle, schema });
+    return { lines: [...summary, ...problems, ...lines], exit: problems.length > 0 ? EXIT.problems : EXIT.ok };
   }
   if (verb === 'adopt') return { lines: adoptStore(root, { configDir, mapFile, schema }), exit: EXIT.ok };
   if (verb === 'check') {
@@ -1965,7 +2231,7 @@ export function main(argv, { schema = STORE_SCHEMA } = {}) {
     return exit;
   } catch (err) {
     const failure = asBusyError(err);
-    // A fold or an adopt that stops part way carries the lines of the work that committed before the stop.
+    // A fold or an adopt that stops part way carries the lines of the work that committed before the stop, and a move its summary too.
     if (Array.isArray(err.lines)) process.stdout.write(err.lines.map((line) => `${oneLine(line)}\n`).join(''));
     process.stderr.write(`store-admin: ${oneLine(failure.message)}\n`);
     return failure.code === STORE_ERRORS.busy ? EXIT.busy : EXIT.failed;
