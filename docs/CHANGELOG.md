@@ -4,6 +4,20 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 
 ### 2026-12-09
 
+- **The state store work is parked on the `db-test` branch.** The `dev` branch was renamed to `db-test`.
+  `main` holds no store code, and a state root stays in file mode there. The build of the setup check's
+  store question was stopped before review and is kept apart on the branch `db-test-wip-onboard-store`.
+- **`store-admin.mjs preview --root <root>` shows what a store made from a root's files would hold, on the
+  `db-test` branch.** It makes the store, imports the root with `<root>/import-map.json`, checks it and
+  writes the report file `aipg-store.report.txt`. It keeps the copy `aipg-store.preview.db` for a look,
+  removes the store and changes no mode. Its summary lists the row counts, each gap and a next step.
+- **`preview` writes a proposed import map, on the `db-test` branch.** `import-map.proposed.json` holds an
+  exact text for each folder and plan file that the writer run of a backlog block title or a plan folder
+  ties to a project. `--rest <project key>` adds one for each that is left. A text acts once the file is
+  copied over `import-map.json`.
+- **`store-admin.mjs move --root <root>` imports, checks and switches a root in one command, on the
+  `db-test` branch.** It refuses a gap that stays unless `--with-gaps`, and it refuses a folder a run may
+  be writing unless `--idle`. A stop before the switch removes the store it made.
 - **A state root in store mode loads the round files of its launches and its notes folders, on the `dev`
   branch.** The reviews, the risk files, the pulled lists, the commit messages and the survey answers stay
   the files that agents write. Each of the commands `store-admin.mjs fold`, `plan-edit.mjs args` and
