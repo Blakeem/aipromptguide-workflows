@@ -20,7 +20,7 @@ await withFixture(({ root, repo }) => {
   eq(git(feat, ['symbolic-ref', 'HEAD']).stdout.trim(), 'refs/heads/aipg/feat', '...which has aipg/feat checked out');
   eq(sha(repo, 'refs/heads/aipg/feat'), sha(repo, 'refs/heads/main'), '...cut from the current branch when --base is omitted');
   eq(git(repo, ['config', '--get', 'branch.aipg/feat.merge']).stdout.trim(), '', '...with no upstream, though branch.autoSetupMerge is always');
-  // makeFixture keeps any hooks path inside the fixture at .git/hooks.
+  // withFixture keeps any hooks path inside the fixture at .git/hooks.
   ok(!existsSync(join(repo, '.git', 'hooks', 'reference-transaction')), '...and no reference-transaction hook');
 
   eq(git(repo, ['switch', '-q', '-c', 'dev']).code, 0, 'branch dev off main');

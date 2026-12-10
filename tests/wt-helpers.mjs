@@ -4,9 +4,9 @@
 // CR-scans the checkout and core.autocrlf=true on a Windows box puts CR bytes into checked-out fixture
 // files, and a stray fixture would also dirty the tree the build's own clean-baseline check reads.
 // Every fixture is removed in `finally`, on pass and on fail alike — worktrees included, since they are
-// created inside the same temp root.
+// created inside the same temp root. The template each fixture copies is removed when the process exits.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -106,10 +106,13 @@ export const worktreePaths = (repo) => git(repo, ['worktree', 'list', '--porcela
 export const sha = (repo, ref) => git(repo, ['rev-parse', '--verify', '--quiet', ref]).stdout.trim();
 export const hookOf = (linkedWorktree) => git(linkedWorktree, ['rev-parse', '--git-path', 'hooks/reference-transaction']).stdout.trim();
 
+const FIXTURE_REPO = 'r';
+const tempRoot = () => realpathSync.native(mkdtempSync(join(tmpdir(), 'aipg-wt-')));
+
 /** A repo whose parent directory is the temp root, so a worktree made with --dir <root> lands beside it and dies with it. */
 function makeFixture() {
-  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'aipg-wt-')));
-  const repo = join(root, 'r');
+  const root = tempRoot();
+  const repo = join(root, FIXTURE_REPO);
 
   otherRepo(repo);
   // Pinned so the fixture's committed bytes are the same on any box.
@@ -134,14 +137,57 @@ export function otherRepo(dir) {
   }
 }
 
+// A test file process builds one repo with git, the template, and each case gets a copy of it, so the git
+// calls that build a repo run once per test file and not once per case.
+let template = null;
+
+function templateFixture() {
+  if (template) return template;
+  template = makeFixture();
+  const { root } = template;
+  process.on('exit', () => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  return template;
+}
+
+/**
+ * `config`, the text of a git config, with the template root `from` replaced by `to` in the form git writes
+ * a path, each backslash doubled. Throws when any spelling of `from` is left, since a case must not reach the template.
+ */
+export function rebaseConfig(config, from, to) {
+  const asGitWrites = (path) => path.replaceAll('\\', '\\\\');
+  const fold = (text) => text.replace(/[\\/]+/g, '/').toLowerCase();
+  // A replacer function, since a `$` in a replacement string is a pattern.
+  const rebased = config.replaceAll(asGitWrites(from), () => asGitWrites(to));
+  if (fold(rebased).includes(fold(from))) {
+    throw new Error(`wt-helpers: a fixture's git config still names the template root ${from} in a spelling the rewrite missed`);
+  }
+  return rebased;
+}
+
+/** The template's repo copied into `root` with file system calls, its git config pointed at `root` and its index refreshed. */
+function copyTemplate(from, root) {
+  const repo = join(root, FIXTURE_REPO);
+  const configFile = join(repo, '.git', 'config');
+  cpSync(from.repo, repo, { recursive: true });
+  writeFileSync(configFile, rebaseConfig(readFileSync(configFile, 'utf8'), from.root, root));
+  // The copied index holds the template files' stat data, such as their inode, which a copied file need not
+  // match, and a plumbing command such as git diff-files reads each such entry as changed until a refresh.
+  const refresh = git(repo, ['update-index', '--refresh']);
+  if (refresh.code !== 0) {
+    throw new Error(`wt-helpers: git update-index --refresh failed in the copied fixture repo ${repo}: ${firstLine(refresh.stderr || refresh.stdout)}`);
+  }
+  return repo;
+}
+
 export async function withFixture(fn) {
-  const fixture = makeFixture();
-  fixtureRoot = fixture.root;
+  const from = templateFixture();
+  const root = tempRoot();
+  fixtureRoot = root;
   try {
-    await fn(fixture);
+    await fn({ root, repo: copyTemplate(from, root) });
   } finally {
     fixtureRoot = null;
-    rmSync(fixture.root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }
 
