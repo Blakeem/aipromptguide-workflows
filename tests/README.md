@@ -34,6 +34,11 @@ A test file runs beside every other test file. It must not depend on another fil
 share a resource with one. Keep fixtures in a `mkdtemp` folder of its own. Never write into the checkout,
 use a fixed path or port, or change a global git config. `tempDir` of `tests/harness.mjs` makes a folder that
 the file's process removes when it exits, also after the file throws.
+A killed process runs no exit handler, so at its start the runner removes each folder directly under
+`os.tmpdir()` whose name is the one `mkdtemp` makes from a prefix that starts with `aipg-`, holds at least one
+more character and ends with `-`, such as `aipg-run-`. It removes such a folder once it was last modified
+over a day ago, unless it holds a `.git` entry or the runner itself. An export that
+`node tools/red-run.mjs --keep` kept is one such folder.
 
 **This is also the gate.** When you run a workflow *against this repo*, point both gates at it:
 

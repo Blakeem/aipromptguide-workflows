@@ -56,7 +56,8 @@ const USAGE = `usage: node tools/red-run.mjs --tree <index|working|rev> --log <f
   --only    the positions, counted from 1, of the mutants to run.
   --copy    files or folders of the working tree copied over the export before the mutant is applied.
   --filter  the one filter tests/run.mjs takes. --expect is a text one failure line must hold for a red run.
-  --keep    keeps each export folder and prints its path. --repo defaults to the repo that holds this script.
+  --keep    keeps each export folder and prints its path. A run of a tests/run.mjs that lies outside a kept
+            export removes it once it is a day old. --repo defaults to the repo that holds this script.
   Each run ends BROKEN, GREEN, UNEXPECTED or red. Exit 0 when every run but a run with no mutant of a mutants
   file is red, 1 otherwise, 2 when no run started, such as for a usage error.`;
 

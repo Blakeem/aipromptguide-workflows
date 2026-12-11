@@ -2,8 +2,9 @@
 // in any way its tally does not explain fails its file. The runner copied beside fixture test files in a
 // temp folder runs those files, so no directory seam is needed and nothing here touches tests/. The one
 // seam is AIPG_RUN_EXEC_PATH, used for the spawn-error case.
-import { spawnSync } from 'node:child_process';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { appendFileSync, chmodSync, copyFileSync, existsSync, lstatSync, lutimesSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 
@@ -216,6 +217,97 @@ function runnerWith(env, dir, ...args) {
     const without = runner(suite({ 'alpha.test.mjs': "ok(true, 'alpha');" }), 'alp');
     eq(without.code, 0, 'a folder with no build check runs the matched file');
     ok(without.out.includes('across 1 file(s)') && heads(without.out) === 0, '...alone');
+  }
+
+  section('at its start the runner removes each aipg- mkdtemp folder of its temp folder last modified over a day ago, and keeps every other entry');
+  {
+    const base = tempDir('aipg-run-sweep-');
+    const temp = join(base, 'temp');
+    const target = join(base, 'target');
+    const at = (name) => join(temp, name);
+    const env = (folder) => ({ TEMP: folder, TMP: folder, TMPDIR: folder });
+    const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+    // Each name but OTHER and WT_ROOT has the shape mkdtemp gives an aipg- prefix, so no name of those keeps its entry.
+    const OLD = 'aipg-sweep-old000';
+    const YOUNG = 'aipg-sweep-young0';
+    const FILE = 'aipg-sweep-file00';
+    const WORKTREE = 'aipg-sweep-tree00';
+    const LINK = 'aipg-sweep-link00';
+    const HELD = 'aipg-sweep-held00';
+    const OTHER = 'other-old000';
+    const WT_ROOT = 'aipg-wt';
+    // A process whose working folder it is holds a folder on Windows, and a folder with no write permission holds its
+    // files on POSIX, apart from root, which ignores that permission.
+    const canHold = process.platform === 'win32' || process.getuid?.() !== 0;
+    mkdirSync(at(`${OLD}/inner`), { recursive: true });
+    writeFileSync(at(`${OLD}/inner/file.txt`), 'x\n');
+    mkdirSync(at(YOUNG));
+    mkdirSync(at(OTHER));
+    writeFileSync(at(FILE), 'x\n');
+    mkdirSync(at(WORKTREE));
+    writeFileSync(at(`${WORKTREE}/.git`), 'gitdir: elsewhere\n');
+    mkdirSync(at(`${WT_ROOT}/proj/aipg-feature`), { recursive: true });
+    writeFileSync(at(`${WT_ROOT}/proj/aipg-feature/.git`), 'gitdir: elsewhere\n');
+    mkdirSync(target);
+    writeFileSync(join(target, 'kept.txt'), 'x\n');
+    symlinkSync(target, at(LINK), 'junction');
+    if (canHold) {
+      mkdirSync(at(HELD));
+      writeFileSync(at(`${HELD}/file.txt`), 'x\n');
+    }
+    for (const path of [at(OLD), at(OTHER), at(FILE), at(WORKTREE), at(WT_ROOT), target, ...(canHold ? [at(HELD)] : [])]) utimesSync(path, old, old);
+    lutimesSync(at(LINK), old, old);
+
+    const dir = suite({ 'a.test.mjs': "ok(true, 'ran');" });
+    let holder = null;
+    let first = null;
+    let second = null;
+    if (canHold && process.platform === 'win32') holder = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000);'], { cwd: at(HELD), stdio: 'ignore' });
+    else if (canHold) chmodSync(at(HELD), 0o555);
+    try {
+      first = runnerWith(env(temp), dir, 'a.test');
+      second = runnerWith(env(temp), dir);
+    } finally {
+      if (holder) {
+        holder.kill();
+        await once(holder, 'exit');
+      } else if (canHold) {
+        chmodSync(at(HELD), 0o755);
+      }
+    }
+    eq(first.code, 0, 'a filtered run exits 0');
+    ok(first.out.includes(`temp sweep: removed 1 aipg-* folder(s) under ${temp} last modified over a day ago\n`), `...and prints the count of folders it removed: ${first.out.match(/^temp sweep: .*/m)?.[0]}`);
+    ok(!existsSync(at(OLD)), 'an old aipg- folder with files in it is gone');
+    ok(existsSync(at(YOUNG)), 'a young aipg- folder stays');
+    ok(existsSync(at(OTHER)), 'an old folder with another name stays');
+    ok(existsSync(at(`${WORKTREE}/.git`)), 'an old aipg- folder that holds a .git entry, such as a worktree of tools/wt.mjs, stays');
+    ok(existsSync(at(`${WT_ROOT}/proj/aipg-feature/.git`)), 'an old aipg- folder whose name mkdtemp does not make, such as the worktree root of tools/wt.mjs, stays');
+    ok(statSync(at(FILE), { throwIfNoEntry: false })?.isFile(), 'an old file named aipg- stays');
+    ok(lstatSync(at(LINK), { throwIfNoEntry: false })?.isSymbolicLink() && existsSync(join(target, 'kept.txt')), 'an old link named aipg- stays, and so does the folder it points at');
+    if (canHold) ok(existsSync(at(HELD)), 'an old aipg- folder the sweep cannot remove in full stays, and the run goes on');
+    else ok(true, 'skipped: root removes a folder with no write permission');
+    ok(second.code === 0 && !second.out.includes('temp sweep:'), 'a run that removes no folder exits 0 and prints no sweep line');
+
+    const unread = runnerWith(env(join(base, 'gone')), dir);
+    ok(unread.code === 0 && !unread.out.includes('temp sweep:'), 'a temp folder that cannot be read leaves the run green with no sweep line');
+  }
+
+  section('the sweep keeps an old aipg- mkdtemp folder that holds the runner, such as a kept red-run export whose suite runs');
+  {
+    const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+    const dir = suite({ 'a.test.mjs': "ok(true, 'ran');" });
+    for (const [where, sub] of [['in a subfolder of', 'tests'], ['directly in', '']]) {
+      const temp = tempDir('aipg-run-own-');
+      const own = join(temp, 'aipg-red-run-export-own000');
+      const runnerDir = join(own, sub);
+      mkdirSync(runnerDir, { recursive: true });
+      for (const name of readdirSync(dir)) copyFileSync(join(dir, name), join(runnerDir, name));
+      utimesSync(own, old, old);
+
+      const r = runnerWith({ TEMP: temp, TMP: temp, TMPDIR: temp }, runnerDir);
+      ok(r.code === 0 && existsSync(join(runnerDir, 'run.mjs')), `a runner ${where} an old aipg- folder exits 0 and keeps that folder: ${r.err}`);
+      ok(!r.out.includes('temp sweep:'), '...and prints no sweep line');
+    }
   }
 
   section('--reuse with a filter exits 1 with the usage text, before any file runs');

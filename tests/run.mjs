@@ -12,11 +12,11 @@
 // automatically). See tests/README.md.
 
 import { fork } from 'node:child_process';
-import { readdirSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
-import { join } from 'node:path';
+import { lstatSync, readdirSync, realpathSync } from 'node:fs';
+import { availableParallelism, tmpdir } from 'node:os';
+import { join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { results, setFile } from './harness.mjs';
+import { removeTree, results, setFile } from './harness.mjs';
 import { GROUP_NAME, currentRecord, hasRecord, isGroupFile, removeRecord, writeRecord } from './reuse.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -24,6 +24,14 @@ const SELF = fileURLToPath(import.meta.url);
 const CHILD_FLAG = '--run-file';   // internal: the parent forks this file with it, one per test file
 const USAGE = 'usage: node tests/run.mjs [filter | --reuse] [--jobs <n>]';
 const BUILD_CHECK = 'build-check.test.mjs';
+const SWEEP_PREFIX = 'aipg-';
+// mkdtemp adds six letters or digits to each aipg- prefix of tests/ and tools/, which ends in `-`. A name matches only
+// when its part after `aipg-` ends in `-` and six letters or digits, so the tools/wt.mjs worktree root `aipg-wt` does not.
+const SWEEP_NAME = new RegExp(`^${SWEEP_PREFIX}.*-[A-Za-z0-9]{6}$`);
+// No run of the suite or of a red run lasts a day, so a folder older than that belongs to no run in flight.
+const SWEEP_AGE_MS = 24 * 60 * 60 * 1000;
+// Windows and macOS volumes compare names without regard to case by default, as foldsCase of tools/trash.mjs says.
+const FOLDS_CASE = process.platform === 'win32' || process.platform === 'darwin';
 
 function fail(message) {
   console.error(`${message}\n${USAGE}`);
@@ -141,6 +149,46 @@ async function runAll(files, jobs) {
   return outcomes;
 }
 
+/** The real path of `path`, or `path` when it cannot be resolved, lower-cased where the volume folds case. */
+function comparablePath(path) {
+  let real = path;
+  try {
+    real = realpathSync.native(path);
+  } catch {}
+  return FOLDS_CASE ? real.toLowerCase() : real;
+}
+
+/**
+ * Removes each folder directly under `root`, no link, whose name matches `SWEEP_NAME`, that was last modified over a
+ * day before `now`, that holds no `.git` entry and that does not hold the comparable path `runnerFolder`, since a
+ * killed test process runs no exit handler and leaves its temp folders. Returns the count removed. A folder it cannot
+ * remove in full keeps what it could not remove, and the run goes on.
+ */
+function sweepTempFolders(root, now, runnerFolder) {
+  let names = [];
+  let removed = 0;
+  try {
+    names = readdirSync(root).filter((name) => SWEEP_NAME.test(name));
+  } catch {
+    return 0;
+  }
+  for (const name of names) {
+    const path = join(root, name);
+    try {
+      const stat = lstatSync(path);
+      if (!stat.isDirectory() || now - stat.mtimeMs <= SWEEP_AGE_MS) continue;
+      // tools/wt.mjs names a worktree `aipg-<name>` under any --dir, and its mtime stays old while it holds work.
+      if (lstatSync(join(path, '.git'), { throwIfNoEntry: false })) continue;
+      // A person reruns the suite of a kept red-run export from inside it, and may have edited files there.
+      const folder = comparablePath(path);
+      if (runnerFolder === folder || runnerFolder.startsWith(folder + sep)) continue;
+      removeTree(path);
+      removed++;
+    } catch {}
+  }
+  return removed;
+}
+
 /** The record of the group's current inputs and whether it exists, or the error that stopped the runner reading it. */
 function readRecord() {
   try {
@@ -182,6 +230,9 @@ const { filter, jobs: requestedJobs, childFile, reuse } = parseArgs(process.argv
 if (childFile) {
   await runOneFile(childFile);
 } else {
+  const tempRoot = tmpdir();
+  const swept = sweepTempFolders(tempRoot, Date.now(), comparablePath(HERE));
+  if (swept > 0) console.log(`temp sweep: removed ${swept} ${SWEEP_PREFIX}* folder(s) under ${tempRoot} last modified over a day ago`);
   const testFiles = readdirSync(HERE).filter((f) => f.endsWith('.test.mjs'));
   const matched = testFiles.filter((f) => !filter || f.includes(filter));
 
