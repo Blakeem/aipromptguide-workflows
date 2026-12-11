@@ -12,10 +12,10 @@
 // The dead-agent cases kept below assert what that sweep cannot see: guard ordering, the next round
 // never spawning, and a round-2 death.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT, runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, runEngine, runTrace, throwsWith, removeTree, section, ok, eq } from './harness.mjs';
 import { pinWriteNotes, pinFileWriteNote } from './role-map-pin.mjs';
 import { fnv1a } from '../workflows/shared/slug.mjs';
 import { loadSpecs } from '../tools/gen-flows.mjs';
@@ -640,7 +640,7 @@ section('every developer round records a snapshot of its tree in its risk file, 
         `${where}: the first snapshot holds the accepted baseline and the first round's files, the new one included`);
     }
   } finally {
-    rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(tmp);
   }
 }
 

@@ -19,7 +19,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, parse, sep } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
 import {
   TrashError, classifyMacos, classifyWindows, ensureTrashSubdirs, exitCodeFor, macosProviderProblem, moveIntoXdgTrash,
   parseMountinfo, parseRecycleInfo, preflight, runPowerShell, selectXdgTrash, spawnFailure, trashMacos, trashWindows,
@@ -94,7 +94,7 @@ section('xdg backend: a directory and a file land in files/ with a valid .trashi
       eq(decodeURIComponent(info.path), original, `${name}.trashinfo Path is the absolute original path`);
       ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(info.date), `${name}.trashinfo DeletionDate is YYYY-MM-DDThh:mm:ss (got ${info.date})`);
     }
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: a name collision takes <name>.2');
@@ -111,7 +111,7 @@ section('xdg backend: a name collision takes <name>.2');
     eq(readOr(join(fx.trash, 'files', 'same', 'sub', 'marker.txt')), 'first', 'the first item is untouched at same');
     eq(readOr(join(fx.trash, 'files', 'same.2', 'sub', 'marker.txt')), 'second', 'the second item landed at same.2');
     eq(decodeURIComponent(readTrashInfo(fx.trash, 'same.2').path), dir, 'same.2.trashinfo records the original path');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: spaces and non-ASCII characters are percent-encoded byte by byte');
@@ -126,7 +126,7 @@ section('xdg backend: spaces and non-ASCII characters are percent-encoded byte b
     ok(info.path.endsWith('sp%20ace%20%C3%BC%E2%82%AC'), `the name is encoded as UTF-8 bytes (got ${info.path})`);
     ok(/^[A-Za-z0-9\-._~/%]+$/.test(info.path), 'Path holds only unreserved characters and escapes');
     eq(decodeURIComponent(info.path), dir, 'Path decodes to the original path');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: a refused move leaves the target in place with no stray info file');
@@ -151,7 +151,7 @@ if (process.platform !== 'win32' && UID === 0) {
   } finally {
     if (held !== null) closeSync(held);
     if (process.platform !== 'win32' && existsSync(join(fx.trash, 'files'))) chmodSync(join(fx.trash, 'files'), 0o700);
-    rmSync(fx.root, { recursive: true, force: true });
+    removeTree(fx.root);
   }
 }
 
@@ -170,7 +170,7 @@ section('xdg backend: an item that changed after the preflight is refused, with 
     eq(readOr(join(dir, 'sub', 'marker.txt')), 'x', 'the item is still in place with its contents');
     eq(readdirSync(join(fx.trash, 'info')).length, 0, 'the info file this call created was removed');
     eq(readdirSync(join(fx.trash, 'files')).length, 0, 'nothing reached files/');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('Windows backend: an item that changed after the preflight is refused before any helper runs');
@@ -184,7 +184,7 @@ section('Windows backend: an item that changed after the preflight is refused be
     const err = thrown(() => trashWindows({ ...pre, ino: pre.ino + 1n }, { ...fixtureCtx(fx), env: { PATH: '' } }));
     ok(err instanceof TrashError && err.state === 'refused' && /changed after the preflight/.test(err.message), `the call is refused (got ${err ? err.message : 'no refusal'})`);
     eq(readOr(join(dir, 'sub', 'marker.txt')), 'x', 'the item is still in place with its contents');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('Windows backend: a refusal carries its measured cause, with the longest path the preflight measured');
@@ -215,7 +215,7 @@ section('Windows backend: a refusal carries its measured cause, with the longest
     const reserved = thrown(() => trashWindows(reservedPre, ctx, helperRun({ PerformHr: '0x80270021', DeleteHr: '0x80270021' })));
     ok(reserved instanceof TrashError && reserved.causeId === 'reserved-name' && reserved.message.includes(`the tree holds ${reservedEntry}, a name Windows reserves for a device`),
       `a tree holding NUL is refused with the reserved name cause (got ${reserved ? `${reserved.causeId}: ${reserved.message}` : 'no refusal'})`);
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('macOS backend: an item that left its path after the preflight is refused before osascript runs');
@@ -229,7 +229,7 @@ section('macOS backend: an item that left its path after the preflight is refuse
     rmSync(dir, { recursive: true });
     const err = thrown(() => trashMacos(pre, fixtureCtx(fx)));
     ok(err instanceof TrashError && err.state === 'refused' && /changed after the preflight/.test(err.message), `the call is refused (got ${err ? err.message : 'no refusal'})`);
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: a top directory trash is chosen when the home trash is on another device');
@@ -262,7 +262,7 @@ section('xdg backend: a top directory trash is chosen when the home trash is on 
     eq(moved.location, join(perUser.dir, 'files', 'tree'), 'the item is reported in the top directory trash');
     eq(readOr(join(perUser.dir, 'files', 'tree', 'sub', 'marker.txt')), 'x', 'the item landed in its files/');
     eq(decodeURIComponent(readTrashInfo(perUser.dir, 'tree').path), join('proj', 'tree'), 'Path is relative to the top directory');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: a cifs mount uses the home trash on it and refuses a top directory trash');
@@ -282,7 +282,7 @@ section('xdg backend: a cifs mount uses the home trash on it and refuses a top d
     const moved = trashXdg(pre, ctx, cifs);
     eq(moved.location, join(fx.trash, 'files', 'tree'), 'the item is reported in the home trash on the same cifs mount');
     eq(readOr(join(fx.trash, 'files', 'tree', 'sub', 'marker.txt')), 'x', 'the item landed in the home trash');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: a target that is a mount point is refused before any trash is created');
@@ -298,7 +298,7 @@ section('xdg backend: a target that is a mount point is refused before any trash
     ok(err instanceof TrashError && err.state === 'refused' && /mount point/.test(err.message), `the mount point is refused (got ${err ? err.message : 'no refusal'})`);
     eq(readOr(join(dir, 'sub', 'marker.txt')), 'x', 'the item is still in place with its contents');
     ok(!existsSync(fx.trash), 'no trash directory was created');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: a name with no room for <name>.trashinfo or for a numbered name is refused in place');
@@ -319,7 +319,7 @@ section('xdg backend: a name with no room for <name>.trashinfo or for a numbered
     ok(tooLong instanceof TrashError && tooLong.state === 'refused' && /too long for a trash info file/.test(tooLong.message), `a name with no room for .trashinfo is too long (got ${tooLong ? tooLong.message : 'no refusal'})`);
     eq(readOr(join(dir, 'sub', 'marker.txt')), 'x', 'the item is still in place with its contents');
     eq(readdirSync(join(fx.trash, 'info')).length, 0, 'no info file was created');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('xdg backend: a files/ that is a link, or a trash subdirectory on another device, is refused in place');
@@ -343,7 +343,7 @@ section('xdg backend: a files/ that is a link, or a trash subdirectory on anothe
     mkdirSync(join(fx.root, 'other-trash'));
     const away = thrown(() => ensureTrashSubdirs(join(fx.root, 'other-trash'), { ...pre, dev: -1n }));
     ok(away instanceof TrashError && away.state === 'refused' && /info is on another device/.test(away.message), `a trash subdirectory on another device is refused (got ${away ? away.message : 'no refusal'})`);
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('a .. segment after a symbolic link is refused, and neither item it could name moves');
@@ -360,7 +360,7 @@ section('a .. segment after a symbolic link is refused, and neither item it coul
     ok(/refused: the path holds a \.\. segment/.test(r.stderr), `stderr names the .. segment (got ${r.stderr.trim()})`);
     eq(readOr(join(fx.work, 'x', 'sub', 'marker.txt')), 'work', 'the x a lexical fold names is still in place');
     eq(readOr(join(fx.root, 'other', 'x', 'sub', 'marker.txt')), 'other', 'the x the kernel resolves is still in place');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('an unexpected backend error with the item still in place is refused');
@@ -376,7 +376,7 @@ section('an unexpected backend error with the item still in place is refused');
     eq(r.code, 2, 'exit 2');
     ok(/refused: unexpected error \(/.test(r.stderr), `stderr reports the unexpected error as a refusal (got ${r.stderr.trim()})`);
     eq(readOr(join(dir, 'sub', 'marker.txt')), 'x', 'the item is still in place with its contents');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('a tree the preflight cannot read for a trash is refused');
@@ -401,11 +401,11 @@ if (process.platform !== 'win32' && UID === 0) {
     eq(readOr(join(dir, 'sub', 'marker.txt')), 'x', 'the item is still in place with its contents');
   } finally {
     // A regression trashes the tree, so the locked directory may sit in the fixture's trash instead.
-    // A failed unlock must not replace the try block's error, and rmSync reports a directory it left locked.
+    // A failed unlock must not replace the try block's error, and removeTree reports a directory it left locked.
     for (const p of [locked, join(fx.trash, 'files', 'tree', 'locked')]) {
       if (existsSync(p)) try { setLocked(p, false); } catch { /* best effort */ }
     }
-    rmSync(fx.root, { recursive: true, force: true });
+    removeTree(fx.root);
   }
 }
 
@@ -507,7 +507,7 @@ section('preflight refuses every unsafe target before any move');
     } else {
       eq(refusal(dirAt(fx.work, 'dotted.'))?.message ?? 'passed', 'passed', 'a name ending in a dot passes where no shell strips it');
     }
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 section('Windows classification: trashed, refused and unknown from fabricated helper output');
@@ -762,7 +762,7 @@ section('CLI exit codes: 0 trashed, 1 usage, 2 refused, 3 unknown');
     eq(exitCodeFor(['trashed', 'trashed']), 0, 'every path trashed maps to 0');
     eq(exitCodeFor(['trashed', 'refused']), 2, 'a refused path with none unknown maps to 2');
     eq(exitCodeFor(['refused', 'unknown', 'trashed']), 3, 'any unknown path maps to 3');
-  } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  } finally { removeTree(fx.root); }
 }
 
 if (process.env.AIPG_TRASH_LIVE === '1') {
@@ -780,7 +780,7 @@ if (process.env.AIPG_TRASH_LIVE === '1') {
   };
   section('live: the real platform backend trashes a temp directory');
   const fx = makeFixture();
-  try { liveTrash(join(fx.work, 'aipg-trash-live')); } finally { rmSync(fx.root, { recursive: true, force: true }); }
+  try { liveTrash(join(fx.work, 'aipg-trash-live')); } finally { removeTree(fx.root); }
   if (process.platform === 'win32') {
     /** Trashes `dir`, whose tree holds `marker` at a path of MAX_PATH or more, and checks that it left its path for the
      *  reported location, or that it stays in place with the long path cause where the volume has no 8.3 short names. */
@@ -805,7 +805,7 @@ if (process.env.AIPG_TRASH_LIVE === '1') {
         makeTree(dir, 'live');
         liveTrashLong(dir, join(dir, 'sub', 'marker.txt'));
       } else liveTrash(dir);
-    } finally { rmSync(deep.root, { recursive: true, force: true }); }
+    } finally { removeTree(deep.root); }
     section('live: the Windows backend trashes a tree that holds a path of MAX_PATH or more, or refuses it in place with the long path cause where the volume has no 8.3 short names');
     const holdsLong = makeFixture();
     try {
@@ -813,7 +813,7 @@ if (process.env.AIPG_TRASH_LIVE === '1') {
       const leaf = join(dir, 'x'.repeat(120), 'y'.repeat(120));
       makeTree(leaf, 'live');
       liveTrashLong(dir, join(leaf, 'sub', 'marker.txt'));
-    } finally { rmSync(holdsLong.root, { recursive: true, force: true }); }
+    } finally { removeTree(holdsLong.root); }
     section('live: the Windows backend refuses a folder that a process holds as its working directory, with every file in place');
     const holder = makeFixture();
     const heldDir = join(holder.work, 'held');
@@ -827,7 +827,7 @@ if (process.env.AIPG_TRASH_LIVE === '1') {
     } finally {
       child.kill();
       await new Promise((done) => { if (child.exitCode !== null || child.signalCode !== null) done(); else child.once('exit', done); });
-      rmSync(holder.root, { recursive: true, force: true });
+      removeTree(holder.root);
     }
     section('live: the Windows helper refuses a path the shell parses as another item');
     const dotted = makeFixture();
@@ -840,7 +840,7 @@ if (process.env.AIPG_TRASH_LIVE === '1') {
       ok(outcome?.Success === false && /the shell parses the path as .*\\name$/.test(outcome.Error ?? ''), `the helper names the parsed path and recycles nothing (got ${run.stdout.trim()})`);
       eq(readOr(join(dotted.work, 'name', 'sub', 'marker.txt')), 'plain', 'the item the shell parsed is still in place');
       eq(readOr(join(dotted.work, 'name.', 'sub', 'marker.txt')), 'dotted', 'the named item is still in place');
-    } finally { rmSync(dotted.root, { recursive: true, force: true }); }
+    } finally { removeTree(dotted.root); }
   }
 } else {
   console.log('  live backend cases skipped (set AIPG_TRASH_LIVE=1 to run them, which trashes temp directories into the real trash)');

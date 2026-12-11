@@ -1,9 +1,9 @@
 // tests/wt-helpers.mjs: withFixture gives each case its own copy of one template repo per test file process.
-import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
 // Read off the namespace, so a helper module without the export fails its own assertions instead of the entire file.
 import * as helpers from './wt-helpers.mjs';
 import { runCli, git, norm, firstLine, readOr, withFixture, commitFile, hasGit } from './wt-helpers.mjs';
@@ -131,7 +131,7 @@ try {
       `a copy whose a.txt differs from the template's makes withFixture throw, naming the refresh and the file: ${refreshLine}`);
     eq(readdirSync(tmp).join(', '), '', 'after the child exits its temp folder is empty, so the template and each case root are gone');
   } finally {
-    rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(tmp);
   }
 }
 

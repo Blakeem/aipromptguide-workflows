@@ -3,10 +3,10 @@
 // What matters here is that a repo with every answer saved prints one ready line, that each missing answer shows its
 // question and no other, that save writes each answer to its own file, and that a bad argument writes nothing.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
+import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, removeTree, section, ok, eq } from './harness.mjs';
 import { grantDir, ruleFor } from '../tools/plugin-access.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/onboard.mjs');
@@ -54,7 +54,7 @@ function withFixture(author, fn, launchersOnPath = false) {
   try {
     fn(fx);
   } finally {
-    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(root);
   }
 }
 

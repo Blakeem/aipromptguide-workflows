@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, rmSync, mkdirSync, mkdtempSync, writeFileSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
 
 const SCRIPT = join(REPO_ROOT, 'workflows/audit/gen-units.mjs');
 
@@ -56,7 +56,7 @@ section('valid caps reach the manifest, and --no-pack is recorded as PACK false'
     eq(caps.UNIT_LOC, 1500, 'an explicit cap is carried through');
     eq(caps.CAP_FILES, 24, 'an absent flag still gets its default');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -79,7 +79,7 @@ section('the --unit-loc default is 3500, and only a single-file unit past it war
       `the unit past the default warns with the measured context: ${r.stderr.trim()}`);
     ok(!r.stderr.includes('src/edge'), 'a unit at the default draws no warning');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -108,7 +108,7 @@ section('a dangling link and a link to its own parent dir are skipped, not follo
     const files = JSON.parse(readFileSync(out, 'utf8')).units.flatMap((u) => u.files.map((f) => f.path)).sort();
     eq(JSON.stringify(files), JSON.stringify(['src/a.mjs', 'src/sub/b.mjs']), 'the manifest holds only the real files');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -134,7 +134,7 @@ section('a retired or unknown flag exits 1 before any walk, naming the fix');
       ok(r.stderr.includes(`unknown flag ${flag} (known: `), `${flag} is named with the known flags: ${r.stderr.split('\n')[0]}`);
     }
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -148,7 +148,7 @@ section('--no-pack given a value exits 1');
     eq(r.code, 1, 'exits 1');
     ok(r.stderr.includes('--no-pack'), `the message names --no-pack: ${r.stderr.split('\n')[0]}`);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -180,7 +180,7 @@ section('--unit-loc bounds the big-file split, the directory split and packing')
     const over = packed.filter((u) => u.loc > 20).map((u) => u.files.map((f) => f.path));
     eq(JSON.stringify(over), JSON.stringify([['src/big.mjs']]), 'next-fit packing leaves no group under a third of 20 LOC here, so only the big file is over 20 LOC');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -203,7 +203,7 @@ section('a packed group under a directory named like an Object member is numbere
     const ids = JSON.parse(readFileSync(out, 'utf8')).units.map((u) => u.id).sort();
     eq(JSON.stringify(ids), JSON.stringify(['__proto__#p1', 'constructor#p1']), 'each prefix gets #p1 for its first packed group');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -239,6 +239,6 @@ section('packing is next-fit, then a leftover group under a third of --unit-loc 
     ok(raised.stderr.includes('warning: unit src#p1 is 3700 LOC') && raised.stderr.includes('lower --unit-loc'),
       `a merge past the 3500-line aim warns when --unit-loc is set above the aim: ${raised.stderr.trim()}`);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }

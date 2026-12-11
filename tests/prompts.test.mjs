@@ -2,10 +2,10 @@
 // prompt edit shows in the diff under every role, mode and round it reaches. Regenerate with
 // `node tools/gen-prompts.mjs` after changing any prompt text. Each role's largest prompt also stays within
 // its budget in tests/prompt-budgets.json.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
 import { git, hasGit, otherRepo, runCli } from './wt-helpers.mjs';
 import { loadSpecs } from '../tools/gen-flows.mjs';
 import { BUDGET_PATH, budgetProblems, collectCalls, readBudgets, renderSnapshot, roleSizes, snapshotPath } from '../tools/gen-prompts.mjs';
@@ -59,7 +59,7 @@ section('budgetProblems names a role over its budget, a role with none and a bud
     try { readBudgets(join(dir, 'bad.json')); } catch (e) { msg = e.message; }
     ok(msg.startsWith(`cannot read the prompt budgets at ${join(dir, 'bad.json')}:`), `a budgets file that does not parse fails naming the file, got: ${msg}`);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -87,7 +87,7 @@ section('an engine that throws a SyntaxError before its first call, or that no s
       [{ name: 'no go', args: {} }, { name: 'go', args: { go: true } }]);
     eq((await collectCalls(guard)).length, 1, 'a scenario that throws before its first call by design still lets the other scenarios snapshot');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -136,7 +136,7 @@ if (!hasGit) {
   } finally {
     if (ceiling === undefined) delete process.env.GIT_CEILING_DIRECTORIES;
     else process.env.GIT_CEILING_DIRECTORIES = ceiling;
-    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(root);
   }
 }
 
@@ -154,7 +154,7 @@ section('--removed-since with no value, a value that is a flag, or beside --chec
     }
     ok(!existsSync(dumpTo), '--removed-since beside --dump writes no dump file');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 

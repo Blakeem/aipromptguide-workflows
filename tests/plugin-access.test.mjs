@@ -6,12 +6,12 @@
 // grant never damages the user's settings file.
 import { execFileSync } from 'node:child_process';
 import {
-  copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, existsSync, lstatSync,
+  copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync, existsSync, lstatSync,
   symlinkSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, delimiter, join } from 'node:path';
-import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, section, ok, eq } from './harness.mjs';
+import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, removeTree, section, ok, eq } from './harness.mjs';
 import * as access from '../tools/plugin-access.mjs';
 import { grantDir, orphanRefusal, ruleFor, withRule } from '../tools/plugin-access.mjs';
 import { foldsCase } from '../tools/trash.mjs';
@@ -126,7 +126,7 @@ section('the CLI checks, grants once, and never damages the settings file');
       ok(bad.code === 1 && /usage:/.test(bad.stderr), `argv ${JSON.stringify(argv)} exits 1 with usage`);
     }
   } finally {
-    rmSync(configDir, { recursive: true, force: true });
+    removeTree(configDir);
   }
 }
 
@@ -148,7 +148,7 @@ section('grant writes through a linked settings file, so a dotfiles link keeps t
         'the dotfile holds the rule');
     }
   } finally {
-    rmSync(linkRoot, { recursive: true, force: true });
+    removeTree(linkRoot);
   }
 }
 
@@ -167,7 +167,7 @@ section('grant refuses a dangling settings link, so the link survives for the do
       ok(!existsSync(join(linkRoot, 'dot')), 'no dotfiles folder is invented');
     }
   } finally {
-    rmSync(linkRoot, { recursive: true, force: true });
+    removeTree(linkRoot);
   }
 }
 
@@ -206,7 +206,7 @@ section('a plugin path through a link grants both the invoked spelling and the r
       ok(true, 'skipped: this machine cannot create a link');
     }
   } finally {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(dir);
   }
 }
 
@@ -258,7 +258,7 @@ section('an orphaned plugin copy refuses with the installed sibling named, and w
     eq(existsSync(join(configDir, 'settings.json')), false, 'and neither wrote the user settings');
     eq(cliAt(join(fresh, 'tools', 'plugin-access.mjs'), configDir, 'check').code, 0, 'a copy with no marker still checks as before');
   } finally {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(dir);
   }
 }
 
@@ -328,7 +328,7 @@ section('launchersOnPath is true only when the first folder on the path with aip
       eq(onPath(plugin, { Path: bin, PATH: other }), false, 'and of two path keys the one that sorts first, PATH, is read');
     }
   } finally {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(dir);
   }
 }
 
@@ -356,7 +356,7 @@ section('with the launchers on the path, the rules add each launcher\'s command 
     eq(cli(configDir, 'check').stdout, `granted ${readRule} in ${settingsPath}\n`,
       'without the launchers on the path check names the Read rule alone');
   } finally {
-    rmSync(configDir, { recursive: true, force: true });
+    removeTree(configDir);
   }
 }
 
@@ -392,6 +392,6 @@ section('accessState reports the missing rules and whether every command rule is
   } finally {
     if (savedConfig === undefined) delete process.env.CLAUDE_CONFIG_DIR;
     else process.env.CLAUDE_CONFIG_DIR = savedConfig;
-    rmSync(configDir, { recursive: true, force: true });
+    removeTree(configDir);
   }
 }

@@ -1,9 +1,9 @@
 // The notes arg: every engine ends each agent prompt with the exit-survey instruction when it is set, changes no
 // prompt when it is unset, and throws on a notes arg that lacks a path. tools/survey.mjs groups the answers.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT, ENGINES, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, ENGINES, runTrace, throwsWith, removeTree, section, ok, eq } from './harness.mjs';
 import { parseAnswers, parseQuestions, renderSurvey, run as survey, SURVEY_FILE } from '../tools/survey.mjs';
 import brainstormFlow from '../tools/flows/brainstorm.flow.mjs';
 import decideFlow from '../tools/flows/decide.flow.mjs';
@@ -136,7 +136,7 @@ section('survey.mjs groups a folder\'s answers by question and counts the "none"
     ok(!section3.includes('- **') && section3.includes('"none" answers: 1 of 1.'), 'Q3 lists no answer when every answer is "none"');
     ok(!text.includes('an earlier summary'), 'an earlier SURVEY.md is not read as answers');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
@@ -158,6 +158,6 @@ section('survey.mjs keeps a wrapped answer, labels a question the survey no long
     try { survey([]); } catch (e) { msg = e.message; }
     ok(msg.startsWith('usage:'), 'no argument prints the usage');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }

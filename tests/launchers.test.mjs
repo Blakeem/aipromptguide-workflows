@@ -2,10 +2,10 @@
 // A process that PowerShell starts finds no sh on its path, and bash there names WSL, so the test never runs bash.
 // Git for Windows' usr/bin/sh.exe fails the launcher from such a process, and its bin/sh.exe runs it.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
 import * as access from '../tools/plugin-access.mjs';
 
 const SH = process.platform === 'win32' ? 'sh.exe' : 'sh';
@@ -60,7 +60,7 @@ try {
     ok(failed.code === 1 && failed.stderr.includes('gone.md'), `a failing call keeps exit 1 and its stderr: ${failed.stderr.trim().slice(0, 90)}`);
   }
 } finally {
-  rmSync(dir, { recursive: true, force: true });
+  removeTree(dir);
 }
 
 section('the engines name each agent tool by the command LAUNCHERS lists and bin/ holds');

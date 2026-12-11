@@ -4,13 +4,13 @@
 // prove they found every site against the source instead of against a pinned number.
 // A failed `ok()` also fails a test file run on its own.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as harness from './harness.mjs';
 import {
-  runTrace, readMeta, readRoles, readThrows, readHaltStatus, ENGINES, REPO_ROOT, section, ok, eq,
+  runTrace, readMeta, readRoles, readThrows, readHaltStatus, ENGINES, REPO_ROOT, removeTree, section, ok, eq,
 } from './harness.mjs';
 
 const INVESTIGATE = 'workflows/investigate/investigate-cycle.mjs';
@@ -233,7 +233,7 @@ section('a test file run alone exits 1 after a failed assertion and 0 after only
       writeFileSync(file, `import { section, ok } from ${JSON.stringify(harnessUrl)};\nsection('scratch');\n${body}\n`);
       return spawnSync(process.execPath, [file], { encoding: 'utf8' });
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTree(dir);
     }
   };
 

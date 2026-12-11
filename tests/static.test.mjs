@@ -1,10 +1,10 @@
 // Static integrity of every engine. These are the checks a compiler would do if this project had one.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ENGINES, REPO_ROOT, eq, maskNonCode, section, ok, throwsWith } from './harness.mjs';
+import { ENGINES, REPO_ROOT, eq, maskNonCode, removeTree, section, ok, throwsWith } from './harness.mjs';
 import * as access from '../tools/plugin-access.mjs';
 import DWFB_CONFIG from '../dwfb.config.mjs';
 
@@ -857,7 +857,7 @@ section('every workflow guide opens with its checklist');
       else ok(failures.length === 1 && failures[0].startsWith(CHECKS[check]), `the ${name} fixture guide fails only "${CHECKS[check]}"${got}`);
     }
   } finally {
-    rmSync(fixtureDir, { recursive: true, force: true });
+    removeTree(fixtureDir);
   }
 
   const repoResults = guideFailures(join(REPO_ROOT, 'workflows'));

@@ -5,10 +5,10 @@
 // its repository search at the fixture, so the machine's own git config never reaches a case.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
 import { foldsCase } from '../tools/trash.mjs';
 import { EFFORTS, MODELS, ROLE_KEYS, STORE_FILE, projectName, repoKey, savedKey, withCommit, withPolicy, withRoles } from '../tools/project-settings.mjs';
 
@@ -74,7 +74,7 @@ function withFixture(fn) {
   try {
     fn(fx);
   } finally {
-    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTree(root);
   }
 }
 

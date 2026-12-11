@@ -1,12 +1,12 @@
 // The runtime rejects an agent return that breaks the schema of its call, so a table return that breaks it
 // draws a path in the generated flow maps and prompt snapshots that no real run takes. The harness checks no
 // schema, so each table scenario runs through the simulator of the dwfb that build-check.test.mjs runs.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadSpecs } from '../tools/gen-flows.mjs';
-import { REPO_ROOT, DWFB_PACKAGE, dwfbRouteOf, dwfbRoutesOf, toResponder, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, DWFB_PACKAGE, dwfbRouteOf, dwfbRoutesOf, toResponder, removeTree, section, ok, eq } from './harness.mjs';
 
 // Well above the low reads of develop.flow.mjs's budget floor, so a change of their count needs no edit here.
 const FLOOR_READ_LIMIT = 10;
@@ -99,7 +99,7 @@ if (route.skip) {
       ok(String(unscripted).startsWith('stopped (breaks-schema): '), `an unscripted label is checked as the {} the harness gives (got ${unscripted})`);
       eq(await stopOfRun(simulate, script, scenarioOf('probe', { name: 'dead', respond: { ask: null } })), null, 'a null return, a dead agent, runs to its end');
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTree(dir);
     }
   }
 

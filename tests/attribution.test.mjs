@@ -3,10 +3,10 @@
 // What matters here is which keys each settings shape reports as shown, that set writes only those keys,
 // and that no failure and no no-op touches the file.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
 import { shownKeys, withHidden } from '../tools/attribution.mjs';
 
 const CLI = join(REPO_ROOT, 'tools/attribution.mjs');
@@ -116,6 +116,6 @@ section('the CLI checks, sets once, and never damages the settings file');
       ok(bad.code === 1 && /usage:/.test(bad.stderr), `argv ${JSON.stringify(argv)} exits 1 with usage`);
     }
   } finally {
-    rmSync(configDir, { recursive: true, force: true });
+    removeTree(configDir);
   }
 }

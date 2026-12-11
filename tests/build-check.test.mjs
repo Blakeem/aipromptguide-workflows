@@ -2,10 +2,10 @@
 // old engine. The check runs the dwfb that package.json pins and npm ci installs in the repo's node_modules.
 // DWFB names a dwfb checkout to run in its place, and DWFB=none skips the check.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { REPO_ROOT, DWFB_PACKAGE as PACKAGE, dwfbRouteOf, dwfbRoutesOf, section, ok, eq } from './harness.mjs';
+import { REPO_ROOT, DWFB_PACKAGE as PACKAGE, dwfbRouteOf, dwfbRoutesOf, removeTree, section, ok, eq } from './harness.mjs';
 
 // npm writes a range such as ^0.1.0 unless told to save exact, and no installed version can equal a range.
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
@@ -57,7 +57,7 @@ section('the installed version');
     writeFileSync(file, '{"name":"x","version":"0.1.0"}');
     eq(versionOf(file), '0.1.0', 'a package.json gives its version field');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTree(dir);
   }
 }
 
