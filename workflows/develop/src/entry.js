@@ -569,10 +569,8 @@ const roundScratch = (p, round, role) => `${slug(p.id)}-r${round}-${role}-`;
 const SUITE_LINE = SUITE === 'green'
   ? 'Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run.'
   : 'Judge only THIS block\'s scoped tests, since the rest of the suite may be intentionally red mid-run. Report full_suite_outcome="scoped-skip".';
-// The shell display cuts long output and a slow suite outlasts the default timeout, so every gate run keeps its
-// entire output in a log the agent reads back. A background run may not wake a subagent when it ends, and a
-// foreground sleep may be refused, so the agent polls for an exit-code file inside the shell tool's timeout.
-// One check can outlast 10 seconds under suite load, so the bound is 30 checks, half of the 600-second timeout.
+// The display cuts long output and a slow suite outlasts the default timeout, so a gate run logs to a file. A background
+// run may not wake a subagent, so the agent polls for an exit-code file, in 30 checks since one can outlast 10 seconds.
 const GATE_RUN = (name) => {
   const log = `${STATE_DIR}/scratch/gate-${name}-<build or test>`;
   return `Run each gate command this step names with the shell tool's timeout set to its maximum (600000 ms), and write its entire output to ${log}.log, replacing that log's earlier content. When two gate commands this step names are the same command, run it once, and that run and its build log serve both. Then read the end of that log and the command's exit code. A gate that may outlast that timeout runs through the shell tool's own background option, never with a shell \`&\`, since a job started with \`&\` may stop when its tool call returns. It writes the same log, and once the command exits, its exit code to ${log}.exit, which you delete before you start it. Wait for it with one bounded loop in the foreground, at that same maximum timeout, that checks every 10 seconds whether that exit-code file exists and stops when it does or after 30 checks. Run that loop again until the file exists, then read the exit code and the end of the log once.`;
