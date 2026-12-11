@@ -323,7 +323,10 @@ against (halt); an unreachable feature does not (flag).
   `UNEXPECTED` means no failure line holds the `--expect` text. `BROKEN` means the export or a `--copy`
   path failed, the run with no mutant of the mutant's filter failed, which leaves the mutant no export,
   the mutant did not apply, the build failed or rewrote the mutated file, or the suite could not start or
-  failed with no `FAILED —` line, such as for a filter that matches no test file.
+  failed with no `FAILED —` line, such as for a filter that matches no test file. The runner of the export
+  runs the mutated code too, so a mutant of code that removes or writes files outside its test fixture,
+  such as `sweepTempFolders` of `tests/run.mjs`, also runs once on the machine's real temp folder. Write
+  such a mutant to change the behavior only for the fixture's folder.
 - **Edit engine template text with the Edit tool or a script file written by the Write tool**, never
   through a Bash command, as `FILE_WRITE_NOTE` in develop-cycle.mjs tells agents. The text of an engine
   built from source is edited in its source, never in the built script. Agents that edited files
