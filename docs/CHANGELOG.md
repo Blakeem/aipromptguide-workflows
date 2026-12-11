@@ -18,6 +18,9 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   of the machine whose name has the shape `aipg-<text>-<six characters>` and that was last modified over a
   day ago. It keeps a folder that holds a `.git` entry or the runner itself. An export kept by
   `node tools/red-run.mjs --keep` is such a folder, so a later suite run removes it once it is a day old.
+- **The gate wait loop of a develop agent stops after 30 checks.** The bound of 45 checks ran past the
+  10-minute limit of the shell tool when one check took longer than 10 seconds under the load of the suite.
+  The loop now runs at the shell tool's maximum timeout and stops after 30 checks.
 
 ### 2026-12-10
 
