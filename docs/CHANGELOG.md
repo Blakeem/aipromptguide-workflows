@@ -2,6 +2,23 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-11
+
+- **`node tests/run.mjs --reuse` leaves out the worktree tests that already passed.** The 15
+  `tests/wt-*.test.mjs` files hold most of the suite's time. A run that passes all of them writes a record
+  keyed by their inputs: those files, the runner, the files under `tests/fixtures/`, every file those load
+  by a relative path, the Node version, the git version, the platform and the CPU architecture. A
+  `--reuse` run leaves the 15 files out when the record of the current inputs exists, and says so in one
+  line. Otherwise it runs them and says why. A run without the flag runs every file. Measured on one Windows
+  machine, in alternating runs, the full suite took 1,088 s and 1,038 s and the `--reuse` run took 147 s
+  and 202 s. `tests/README.md` lists the inputs and says how a develop run uses the flag and still lands
+  on a full run.
+- **The test runner removes old temp folders.** A test process that is killed runs no exit handler and
+  leaves its temp folders. At its start, `node tests/run.mjs` now removes each folder in the temp folder
+  of the machine whose name has the shape `aipg-<text>-<six characters>` and that was last modified over a
+  day ago. It keeps a folder that holds a `.git` entry or the runner itself. An export kept by
+  `node tools/red-run.mjs --keep` is such a folder, so a later suite run removes it once it is a day old.
+
 ### 2026-12-10
 
 - **A `wt.mjs` verb starts fewer git processes.** Each verb now reads the git common dir and the worktree
