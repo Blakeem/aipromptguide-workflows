@@ -3,17 +3,20 @@
 // temp folder runs those files, so no directory seam is needed and nothing here touches tests/. The one
 // seam is AIPG_RUN_EXEC_PATH, used for the spawn-error case.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { REPO_ROOT, section, ok, eq, tempDir } from './harness.mjs';
 
 const HEAD = "import { section, ok } from './harness.mjs';\nsection('fixture');\n";
 const SLEEP = 'const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n';
+// reuse.mjs is absent from a tree older than --reuse, and a red run of that tree still runs every other case here.
+const RUNNER_FILES = ['run.mjs', 'harness.mjs', 'reuse.mjs'].filter((name) => existsSync(join(REPO_ROOT, 'tests', name)));
+const reuseModule = await import('./reuse.mjs').catch(() => ({}));
 
 /** A temp folder holding the runner, the harness and the fixture test files `files` maps by name. */
 function suite(files) {
   const dir = tempDir('aipg-run-');
-  for (const name of ['run.mjs', 'harness.mjs']) copyFileSync(join(REPO_ROOT, 'tests', name), join(dir, name));
+  for (const name of RUNNER_FILES) copyFileSync(join(REPO_ROOT, 'tests', name), join(dir, name));
   for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), HEAD + body);
   return dir;
 }
@@ -213,5 +216,205 @@ function runnerWith(env, dir, ...args) {
     const without = runner(suite({ 'alpha.test.mjs': "ok(true, 'alpha');" }), 'alp');
     eq(without.code, 0, 'a folder with no build check runs the matched file');
     ok(without.out.includes('across 1 file(s)') && heads(without.out) === 0, '...alone');
+  }
+
+  section('--reuse with a filter exits 1 with the usage text, before any file runs');
+  {
+    const dir = suite({ 'wt-a.test.mjs': "import { writeFileSync } from 'node:fs';\nwriteFileSync(new URL('ran', import.meta.url), '');\nok(true, 'a');" });
+    for (const args of [['wt', '--reuse'], ['--reuse', 'wt']]) {
+      const r = runner(dir, ...args);
+      eq(r.code, 1, `${args.join(' ')} exits 1`);
+      ok(r.err.includes('--reuse runs the entire suite, so it takes no filter, got "wt"') && r.err.includes('usage: node tests/run.mjs'),
+        `...naming the flag and printing the usage: ${r.err.split('\n')[0]}`);
+    }
+    ok(!existsSync(join(dir, 'ran')), 'no test file ran');
+  }
+
+  section('the inputs of the real tests/ folder hold every file the worktree test files load');
+  {
+    const tests = join(REPO_ROOT, 'tests');
+    const loaders = readdirSync(tests).filter((name) => /^wt-.*\.test\.mjs$/.test(name) || name === 'wt-helpers.mjs');
+    const named = loaders.flatMap((name) => [...readFileSync(join(tests, name), 'utf8').matchAll(/join\(REPO_ROOT((?:,\s*'[^']*')+)\)/g)]
+      .map((call) => [...call[1].matchAll(/'([^']*)'/g)].map((part) => part[1]).join('/')))
+      .filter((path) => statSync(join(REPO_ROOT, path), { throwIfNoEntry: false })?.isFile());
+    const imported = ['tests/wt-helpers.mjs', 'tests/harness.mjs', 'tools/wt.mjs', 'tools/trash.mjs', 'tools/project-settings.mjs', 'tools/plan-block.mjs'];
+    const required = [...new Set([...imported, ...named, ...loaders.map((name) => `tests/${name}`), 'tests/run.mjs'])];
+    let inputs = [];
+    let error = '';
+    try {
+      inputs = reuseModule.groupInputs(tests, join(tests, 'run.mjs')).map((file) => relative(REPO_ROOT, file).split(sep).join('/'));
+    } catch (e) {
+      error = e.message;
+    }
+    eq(error, '', 'tests/reuse.mjs computes the inputs of tests/');
+    ok(named.length >= 5, `the scan found the files the group loads by a join(REPO_ROOT, ...) path: ${named.join(', ')}`);
+    const lacking = required.filter((path) => !inputs.includes(path));
+    ok(lacking.length === 0, `the inputs hold all ${required.length} required files${lacking.length ? `, and lack ${lacking.join(', ')}` : ''}`);
+  }
+
+  const hasGit = spawnSync('git', ['--version']).status === 0;
+  const LEFT_OUT = /^reuse: left out (\d+) wt-\*\.test\.mjs file\(s\), since a run passed them on the same inputs, key ([0-9a-f]{64})$/m;
+  const NO_RECORD = /^reuse: ran the wt-\*\.test\.mjs files, since no run passed them on their inputs, key [0-9a-f]{64}$/m;
+  const ranGroup = (out) => out.includes('\nwt-a.test.mjs\n');
+  /** `dir` made a git repo of its own, whose git dir holds the record folder. */
+  const inGit = (dir) => {
+    const r = spawnSync('git', ['init', '-q', dir], { encoding: 'utf8', stdio: 'pipe' });
+    if (r.status !== 0) throw new Error(`git init failed in ${dir}: ${r.stderr}`);
+    return dir;
+  };
+  const records = (dir) => {
+    const folder = join(dir, '.git', 'aipg-test-reuse');
+    return existsSync(folder) ? readdirSync(folder) : [];
+  };
+
+  section('a run whose group passes writes a record, the next --reuse run leaves the group out, and a plain run starts it');
+  if (!hasGit) ok(true, 'skipped: git is not on the path');
+  else {
+    const dir = inGit(suite({ 'wt-a.test.mjs': "ok(true, 'a');", 'wt-b.test.mjs': "ok(true, 'b');", 'other.test.mjs': "ok(true, 'other');" }));
+    const first = runner(dir);
+    eq(first.code, 0, 'the first run exits 0');
+    ok(ranGroup(first.out) && !first.out.includes('reuse:'), 'a run without --reuse starts the group and prints no reuse line');
+    eq(records(dir).length, 1, 'the passing run wrote one record');
+
+    const reused = runner(dir, '--reuse');
+    eq(reused.code, 0, 'the --reuse run exits 0');
+    ok(!ranGroup(reused.out) && !reused.out.includes('\nwt-b.test.mjs\n') && reused.out.includes('\nother.test.mjs\n'),
+      'the --reuse run left out both group files and ran the other file');
+    const line = reused.out.match(LEFT_OUT);
+    ok(line?.[1] === '2' && line?.[2] === records(dir)[0], `the line names the count and the key of the record: ${line?.[0]}`);
+    ok(Boolean(line) && reused.out.indexOf(line[0]) < reused.out.indexOf('OK —'), '...before the summary');
+    ok(reused.out.includes('OK — 1 assertions passed across 1 file(s)'), 'the summary counts only the file that ran');
+
+    const plain = runner(dir);
+    ok(ranGroup(plain.out) && plain.out.includes('across 3 file(s)'), 'a run without --reuse starts the group though the record exists');
+  }
+
+  section('a group file that fails leaves no record, and removes the record of the same inputs');
+  if (!hasGit) ok(true, 'skipped: git is not on the path');
+  else {
+    const dir = inGit(suite({
+      'wt-a.test.mjs': "ok(!process.env.AIPG_REUSE_TEST_GROUP_FAIL, 'a');",
+      'other.test.mjs': "ok(!process.env.AIPG_REUSE_TEST_OTHER_FAIL, 'other');",
+    }));
+    const red = runnerWith({ AIPG_REUSE_TEST_GROUP_FAIL: '1' }, dir);
+    eq(red.code, 1, 'a failing group file: exit 1');
+    eq(records(dir).length, 0, '...and no record');
+    runner(dir);
+    eq(records(dir).length, 1, 'a passing run then writes the record');
+    runnerWith({ AIPG_REUSE_TEST_GROUP_FAIL: '1' }, dir);
+    eq(records(dir).length, 0, 'a failure on the same inputs removes it');
+
+    const reused = runner(dir, '--reuse');
+    ok(ranGroup(reused.out) && NO_RECORD.test(reused.out), `so the next --reuse run starts the group and says why: ${reused.out.match(/^reuse: .*/m)?.[0]}`);
+    const otherRed = runnerWith({ AIPG_REUSE_TEST_OTHER_FAIL: '1' }, dir, '--reuse');
+    ok(!ranGroup(otherRed.out) && LEFT_OUT.test(otherRed.out), 'with the record back, --reuse leaves the group out');
+    eq(otherRed.code, 1, '...and exits 1 on the file that ran and failed');
+  }
+
+  section('a filtered run writes the record only when it selects every group file, and a failure of a group file it selects removes it');
+  if (!hasGit) ok(true, 'skipped: git is not on the path');
+  else {
+    const dir = inGit(suite({ 'wt-a.test.mjs': "ok(!process.env.AIPG_REUSE_TEST_GROUP_FAIL, 'a');", 'wt-b.test.mjs': "ok(true, 'b');" }));
+    eq(runner(dir, 'wt-a').code, 0, 'a filter that selects one of two group files passes');
+    eq(records(dir).length, 0, '...and writes no record, since the other group file never ran');
+    eq(runner(dir, 'wt-').code, 0, 'a filter that selects every group file passes');
+    eq(records(dir).length, 1, '...and writes the record');
+    eq(runnerWith({ AIPG_REUSE_TEST_GROUP_FAIL: '1' }, dir, 'wt-a').code, 1, 'a filter that selects one group file, which fails: exit 1');
+    eq(records(dir).length, 0, '...and the failure removes the record');
+  }
+
+  section('one byte changed in each kind of input makes the next --reuse run start the group');
+  if (!hasGit) ok(true, 'skipped: git is not on the path');
+  else {
+    const dir = inGit(suite({ 'wt-a.test.mjs': "const { deep } = await import('./helper.mjs');\nok(deep === 1, 'a');" }));
+    writeFileSync(join(dir, 'helper.mjs'), "import './side.mjs';\nexport { deep } from './deep.mjs';\n");
+    writeFileSync(join(dir, 'deep.mjs'), 'export const deep = 1;\n');
+    writeFileSync(join(dir, 'side.mjs'), 'export {};\n');
+    mkdirSync(join(dir, 'fixtures', 'nested'), { recursive: true });
+    writeFileSync(join(dir, 'fixtures', 'nested', 'data.txt'), 'data\n');
+    writeFileSync(join(dir, 'fixtures', 'stub.mjs'), "import '../stub-dep.mjs';\n");
+    writeFileSync(join(dir, 'stub-dep.mjs'), 'export {};\n');
+    runner(dir);
+    const kinds = [['a group test file', 'wt-a.test.mjs'], ['a file two imports away', 'deep.mjs'], ['a file a bare import statement loads', 'side.mjs'], ['a file under fixtures/', 'fixtures/nested/data.txt'], ['a file only a fixture module imports', 'stub-dep.mjs'], ['the runner', 'run.mjs']];
+    for (const [kind, file] of kinds) {
+      ok(!ranGroup(runner(dir, '--reuse').out), `before ${kind} changes, --reuse leaves the group out`);
+      appendFileSync(join(dir, file), '\n');
+      ok(ranGroup(runner(dir, '--reuse').out), `one byte added to ${kind}, ${file}, makes --reuse start the group`);
+    }
+  }
+
+  section('a run whose inputs change or vanish while it runs, or whose record cannot be written, writes none and says why, and a failure removes the record it started on');
+  if (!hasGit) ok(true, 'skipped: git is not on the path');
+  else {
+    const changing = inGit(suite({ 'wt-a.test.mjs': "import { appendFileSync } from 'node:fs';\nappendFileSync(new URL('fixtures/data.txt', import.meta.url), '\\n');\nok(true, 'a');" }));
+    mkdirSync(join(changing, 'fixtures'));
+    writeFileSync(join(changing, 'fixtures', 'data.txt'), 'data\n');
+    const changed = runner(changing, '--reuse');
+    ok(changed.code === 0 && changed.out.includes('\nreuse: wrote no record, since the inputs changed during the run\n'), `an input changed by the run: ${changed.out.match(/^reuse: wrote.*/m)?.[0]}`);
+    eq(records(changing).length, 0, '...leaves no record');
+
+    const failing = inGit(suite({ 'wt-a.test.mjs': "import { appendFileSync } from 'node:fs';\nif (process.env.AIPG_REUSE_TEST_GROUP_FAIL) appendFileSync(new URL('fixtures/data.txt', import.meta.url), '\\n');\nok(!process.env.AIPG_REUSE_TEST_GROUP_FAIL, 'a');" }));
+    mkdirSync(join(failing, 'fixtures'));
+    writeFileSync(join(failing, 'fixtures', 'data.txt'), 'data\n');
+    runner(failing);
+    eq(records(failing).length, 1, 'a passing run writes the record of the first inputs');
+    runnerWith({ AIPG_REUSE_TEST_GROUP_FAIL: '1' }, failing);
+    eq(records(failing).length, 0, 'a failure that changes an input during the run still removes the record of the inputs it started on');
+
+    const vanishing = inGit(suite({ 'wt-a.test.mjs': "import { rmSync } from 'node:fs';\nif (process.env.AIPG_REUSE_TEST_NEVER) await import('./helper.mjs');\nrmSync(new URL('helper.mjs', import.meta.url));\nok(true, 'a');" }));
+    writeFileSync(join(vanishing, 'helper.mjs'), 'export {};\n');
+    const vanished = runner(vanishing, '--reuse');
+    ok(vanished.code === 0 && vanished.out.includes('reuse: wrote no record, since the runner could not compute the key or read the record after the run: wt-a.test.mjs imports ./helper.mjs, which resolves to no file'),
+      `an input removed by the run: ${vanished.out.match(/^reuse: wrote.*/m)?.[0]}`);
+    eq(records(vanishing).length, 0, '...leaves no record');
+
+    const blocked = inGit(suite({ 'wt-a.test.mjs': "ok(true, 'a');" }));
+    writeFileSync(join(blocked, '.git', 'aipg-test-reuse'), 'a file where the record folder goes\n');
+    const unwritten = runner(blocked, '--reuse');
+    ok(unwritten.code === 0 && /^reuse: could not write the record .*aipg-test-reuse[\\/][0-9a-f]{64}: /m.test(unwritten.out),
+      `a record that cannot be written leaves the run green and is named: ${unwritten.out.match(/^reuse: could.*/m)?.[0]}`);
+
+    const stuck = inGit(suite({ 'wt-a.test.mjs': "ok(!process.env.AIPG_REUSE_TEST_GROUP_FAIL, 'a');" }));
+    runner(stuck);
+    const recordPath = join(stuck, '.git', 'aipg-test-reuse', records(stuck)[0] ?? 'none');
+    rmSync(recordPath, { force: true });
+    mkdirSync(join(recordPath, 'inner'), { recursive: true });
+    const unremoved = runnerWith({ AIPG_REUSE_TEST_GROUP_FAIL: '1' }, stuck, '--reuse');
+    ok(ranGroup(unremoved.out), 'a folder at the record path is no record, so --reuse starts the group');
+    ok(unremoved.code === 1 && /^reuse: could not remove the record .*[0-9a-f]{64}: /m.test(unremoved.out),
+      `a record that cannot be removed after a failure is named, and the run stays red: ${unremoved.out.match(/^reuse: could.*/m)?.[0]}`);
+  }
+
+  section('a copy outside a git repo, a group file that imports no file, or a record check that throws runs the group under --reuse');
+  if (!hasGit) ok(true, 'skipped: git is not on the path');
+  else {
+    const outside = suite({ 'wt-a.test.mjs': "ok(true, 'a');" });
+    const env = { GIT_CEILING_DIRECTORIES: dirname(outside) };
+    const probe = spawnSync('git', ['rev-parse', '--git-dir'], { cwd: outside, env: { ...process.env, ...env }, stdio: 'pipe' });
+    ok(probe.status !== 0, 'the copy is outside every git repo');
+    eq(runnerWith(env, outside).code, 0, 'a plain run passes there');
+    const r = runnerWith(env, outside, '--reuse');
+    ok(r.code === 0 && ranGroup(r.out), 'the --reuse run after it starts the group and exits 0');
+    ok(/^reuse: ran the wt-\*\.test\.mjs files, since the runner could not compute their key or read their record: git rev-parse --git-common-dir exited with code \d+/m.test(r.out),
+      `...and names the failed git call: ${r.out.match(/^reuse: .*/m)?.[0]}`);
+
+    const missing = inGit(suite({ 'wt-a.test.mjs': "if (process.env.AIPG_REUSE_TEST_NEVER) await import('./gone.mjs');\nok(true, 'a');" }));
+    runner(missing);
+    const gone = runner(missing, '--reuse');
+    ok(gone.code === 0 && ranGroup(gone.out) && gone.out.includes('wt-a.test.mjs imports ./gone.mjs, which resolves to no file'),
+      `an import that resolves to no file starts the group and is named: ${gone.out.match(/^reuse: .*/m)?.[0]}`);
+
+    // No setup that works on every platform makes the stat of the record fail, so the copy's record check throws instead.
+    const unreadable = inGit(suite({ 'wt-a.test.mjs': "ok(true, 'a');" }));
+    const reuseCopy = join(unreadable, 'reuse.mjs');
+    const stub = "export const hasRecord = () => { throw new Error('stat of the record failed'); };";
+    const stubbed = existsSync(reuseCopy) ? readFileSync(reuseCopy, 'utf8').replace(/^export const hasRecord = .*$/m, () => stub) : '';
+    ok(stubbed.includes(stub), 'the copy of tests/reuse.mjs holds a record check that throws');
+    if (stubbed) writeFileSync(reuseCopy, stubbed);
+    eq(runner(unreadable).code, 0, 'a plain run passes though the record check throws');
+    const failedCheck = runner(unreadable, '--reuse');
+    ok(failedCheck.code === 0 && ranGroup(failedCheck.out), 'the --reuse run starts the group and exits 0');
+    ok(failedCheck.out.includes('\nreuse: ran the wt-*.test.mjs files, since the runner could not compute their key or read their record: stat of the record failed\n'),
+      `...and names the failed record check: ${failedCheck.out.match(/^reuse: .*/m)?.[0]}`);
   }
 }

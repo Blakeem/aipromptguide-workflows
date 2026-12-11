@@ -1,5 +1,7 @@
-// Test runner. `node tests/run.mjs [filter] [--jobs <n>]` — exit 0 green, 1 red. DWFB=none skips the dwfb checks.
+// Test runner. `node tests/run.mjs [filter | --reuse] [--jobs <n>]` — exit 0 green, 1 red.
+// DWFB=none skips the dwfb checks.
 // A filtered run includes build-check.test.mjs, since engine tests run the built script, never its source.
+// --reuse leaves out the wt-*.test.mjs files when a run passed them on the same inputs (tests/reuse.mjs).
 // This IS the project's build+test gate: point args.gates.build/test at it when running a workflow
 // against this repo.
 //
@@ -15,11 +17,12 @@ import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { results, setFile } from './harness.mjs';
+import { GROUP_NAME, currentRecord, hasRecord, isGroupFile, removeRecord, writeRecord } from './reuse.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SELF = fileURLToPath(import.meta.url);
 const CHILD_FLAG = '--run-file';   // internal: the parent forks this file with it, one per test file
-const USAGE = 'usage: node tests/run.mjs [filter] [--jobs <n>]';
+const USAGE = 'usage: node tests/run.mjs [filter | --reuse] [--jobs <n>]';
 const BUILD_CHECK = 'build-check.test.mjs';
 
 function fail(message) {
@@ -27,14 +30,17 @@ function fail(message) {
   process.exit(1);
 }
 
-/** Reads the filter and --jobs off argv. A bad argument exits 1 before any file runs. */
+/** Reads the filter, --jobs and --reuse off argv. A bad argument exits 1 before any file runs. */
 function parseArgs(argv) {
   let filter = '';
   let jobs = null;
   let childFile = '';
+  let reuse = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--jobs') {
+    if (arg === '--reuse') {
+      reuse = true;
+    } else if (arg === '--jobs') {
       const value = argv[++i] ?? '';
       if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < 1) fail(`--jobs must be a positive integer, got ${JSON.stringify(value)}`);
       jobs = Number(value);
@@ -48,7 +54,8 @@ function parseArgs(argv) {
       filter = arg;
     }
   }
-  return { filter, jobs, childFile };
+  if (reuse && filter) fail(`--reuse runs the entire suite, so it takes no filter, got ${JSON.stringify(filter)}`);
+  return { filter, jobs, childFile, reuse };
 }
 
 /** Child mode: run one test file in this process, then send its tally to the parent. */
@@ -134,7 +141,43 @@ async function runAll(files, jobs) {
   return outcomes;
 }
 
-const { filter, jobs: requestedJobs, childFile } = parseArgs(process.argv.slice(2));
+/** The record of the group's current inputs and whether it exists, or the error that stopped the runner reading it. */
+function readRecord() {
+  try {
+    const record = currentRecord(HERE, SELF);
+    return { record, found: hasRecord(record), error: null };
+  } catch (error) {
+    return { record: null, found: false, error };
+  }
+}
+
+/**
+ * Writes the record `before` once every group file ran and passed on inputs that the run left as they were, and
+ * removes it once a group file that ran failed. `ranAll` says whether every group file ran. Returns the lines that say
+ * why --reuse ran the group and what became of the record.
+ */
+function settleRecord(before, groupOutcomes, ranAll) {
+  if (before.error) return [`reuse: ran the ${GROUP_NAME} files, since the runner could not compute their key or read their record: ${before.error.message}`];
+  const lines = [`reuse: ran the ${GROUP_NAME} files, since no run passed them on their inputs, key ${before.record.key}`];
+  const passed = groupOutcomes.every((o) => o.failed === 0);
+  if (passed && !ranAll) return lines;
+  // A failure withdraws the record of the inputs it started on, whatever became of those inputs during the run.
+  if (passed) {
+    const after = readRecord();
+    if (after.error) return [...lines, `reuse: wrote no record, since the runner could not compute the key or read the record after the run: ${after.error.message}`];
+    if (after.record.key !== before.record.key) return [...lines, 'reuse: wrote no record, since the inputs changed during the run'];
+  }
+
+  try {
+    if (passed) writeRecord(before.record);
+    else removeRecord(before.record);
+  } catch (e) {
+    lines.push(`reuse: could not ${passed ? 'write' : 'remove'} the record ${before.record.path}: ${e.message}`);
+  }
+  return lines;
+}
+
+const { filter, jobs: requestedJobs, childFile, reuse } = parseArgs(process.argv.slice(2));
 
 if (childFile) {
   await runOneFile(childFile);
@@ -149,8 +192,19 @@ if (childFile) {
 
   const addBuildCheck = Boolean(filter) && testFiles.includes(BUILD_CHECK) && !matched.includes(BUILD_CHECK);
   const files = (addBuildCheck ? [...matched, BUILD_CHECK] : matched).sort();
+  const groupSize = testFiles.filter(isGroupFile).length;
+  const selectedGroupSize = files.filter(isGroupFile).length;
+  // Only a run of every group file can vouch for the group, but a failure of any group file withdraws its record.
+  const ranAllGroup = selectedGroupSize === groupSize;
+  const before = selectedGroupSize > 0 ? readRecord() : null;
+  const leaveOut = reuse && Boolean(before?.found);
+  const ran = leaveOut ? files.filter((f) => !isGroupFile(f)) : files;
 
-  const outcomes = await runAll(files, Math.min(requestedJobs ?? availableParallelism(), files.length));
+  const outcomes = await runAll(ran, Math.min(requestedJobs ?? availableParallelism(), ran.length));
+  let reuseLines = [];
+  if (leaveOut) reuseLines = [`reuse: left out ${groupSize} ${GROUP_NAME} file(s), since a run passed them on the same inputs, key ${before.record.key}`];
+  else if (before) reuseLines = settleRecord(before, outcomes.filter((o, i) => isGroupFile(ran[i])), ranAllGroup);
+  if (reuse && reuseLines.length) console.log(`\n${reuseLines.join('\n')}`);
   const passed = outcomes.reduce((n, o) => n + o.passed, 0);
   const failed = outcomes.reduce((n, o) => n + o.failed, 0);
   const total = passed + failed;
@@ -160,5 +214,5 @@ if (childFile) {
     for (const line of outcomes.flatMap((o) => o.failures)) console.log(`  ✗ ${line}`);
     process.exit(1);
   }
-  console.log(`OK — ${total} assertions passed across ${files.length} file(s)`);
+  console.log(`OK — ${total} assertions passed across ${ran.length} file(s)`);
 }

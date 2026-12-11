@@ -4,6 +4,7 @@
 node tests/run.mjs              # everything, several files at once
 node tests/run.mjs develop      # files matching "develop", plus build-check.test.mjs
 node tests/run.mjs --jobs 1     # one file at a time
+node tests/run.mjs --reuse      # everything but the wt-*.test.mjs files that passed on the same inputs
 ```
 
 Exit 0 green, 1 red. The suite needs no config or network. Its one dependency is dwfb, which
@@ -15,9 +16,19 @@ to install the version that `package.json` pins. `DWFB` names a dwfb checkout, o
 `DWFB=none` skips both dwfb checks.
 
 The runner runs each test file in its own child process, at most `--jobs` at once. The default is the CPU count,
-capped at the number of selected files. A `--jobs` value that is not a positive integer exits 1. Each file's
+capped at the number of files that run. A `--jobs` value that is not a positive integer exits 1. Each file's
 output prints as one chunk, in sorted file order. A file fails when its process ends without reporting its
 assertions, ends on a signal, or exits with a code its reported failures do not explain.
+
+The `wt-*.test.mjs` files hold most of the suite's time, and `--reuse` leaves them out when a run passed them on
+the same inputs. Their inputs are those files, the runner, every file under `tests/fixtures/`, and every file those
+import by a literal relative path. The key of a record hashes each input's path and bytes, the Node version,
+the output of `git --version`, the platform and the CPU architecture. A plain run, a filtered run or a
+`--reuse` run in which every `wt-*.test.mjs` file ran and passed on inputs it left unchanged writes the record
+`<git common dir>/aipg-test-reuse/<key>`, and a run in which one failed removes it. Every worktree of the repo
+shares that folder. A `--reuse` run leaves the files out only when the record of the current key exists, and
+prints a line that names the count and the key. Otherwise it runs them and prints why, such as a folder outside
+a git repo. `--reuse` takes no filter. A run without `--reuse` runs every file and prints no reuse line.
 
 A test file runs beside every other test file. It must not depend on another file's module state and must not
 share a resource with one. Keep fixtures in a `mkdtemp` folder of its own. Never write into the checkout,
@@ -30,6 +41,10 @@ the file's process removes when it exits, also after the file throws.
 "gates": { "build": "node /abs/path/to/aipg/tests/run.mjs",
            "test":  "node /abs/path/to/aipg/tests/run.mjs" }
 ```
+
+A round's gate may pass `--reuse`. A landing gate, such as the `--gate` of `tools/wt.mjs close`, runs without it,
+so every file runs on the commit that lands. The develop workflow passes its `gates.test`, else its `gates.build`, to
+`close` as that gate, so the gates above carry no `--reuse`.
 
 ## How it works
 
