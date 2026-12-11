@@ -22,7 +22,10 @@ assertions, ends on a signal, or exits with a code its reported failures do not 
 
 The `wt-*.test.mjs` files hold most of the suite's time, and `--reuse` leaves them out when a run passed them on
 the same inputs. Their inputs are those files, the runner, every file under `tests/fixtures/`, and every file those
-import by a literal relative path. The key of a record hashes each input's path and bytes, the Node version,
+import by a literal path that starts with `./` or `../`, or name by a literal relative path in a
+`new URL(<path>, import.meta.url)`. A file so named that is no JavaScript or TypeScript module, such as
+`tools/trash-windows.ps1`, is an input whose text is not searched, and a folder so named adds no input.
+The key of a record hashes each input's path and bytes, the Node version,
 the output of `git --version`, the platform and the CPU architecture. A plain run, a filtered run or a
 `--reuse` run in which every `wt-*.test.mjs` file ran and passed on inputs it left unchanged writes the record
 `<git common dir>/aipg-test-reuse/<key>`, and a run in which one failed removes it. Every worktree of the repo
@@ -47,9 +50,12 @@ over a day ago, unless it holds a `.git` entry or the runner itself. An export t
            "test":  "node /abs/path/to/aipg/tests/run.mjs" }
 ```
 
-A round's gate may pass `--reuse`. A landing gate, such as the `--gate` of `tools/wt.mjs close`, runs without it,
-so every file runs on the commit that lands. The develop workflow passes its `gates.test`, else its `gates.build`, to
-`close` as that gate, so the gates above carry no `--reuse`.
+A workflow run against this repo may instead set `gates.build` to `npx --no dwfb build --check` and
+`gates.test` to `node tests/run.mjs --reuse`. The develop workflow passes its `gates.test`, else its
+`gates.build`, to `tools/wt.mjs close` as the landing gate, so such a run lands with `--reuse`. For every
+file to run on the commit that lands, the person who starts the run tells develop to pass
+`node tests/run.mjs` to `close` in place of that `gates.test`, or runs `node tests/run.mjs` in the checkout
+once the run landed.
 
 ## How it works
 

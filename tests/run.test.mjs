@@ -330,7 +330,8 @@ function runnerWith(env, dir, ...args) {
       .map((call) => [...call[1].matchAll(/'([^']*)'/g)].map((part) => part[1]).join('/')))
       .filter((path) => statSync(join(REPO_ROOT, path), { throwIfNoEntry: false })?.isFile());
     const imported = ['tests/wt-helpers.mjs', 'tests/harness.mjs', 'tools/wt.mjs', 'tools/trash.mjs', 'tools/project-settings.mjs', 'tools/plan-block.mjs'];
-    const required = [...new Set([...imported, ...named, ...loaders.map((name) => `tests/${name}`), 'tests/run.mjs'])];
+    const namedByUrl = ['tools/trash-windows.ps1'];
+    const required = [...new Set([...imported, ...namedByUrl, ...named, ...loaders.map((name) => `tests/${name}`), 'tests/run.mjs'])];
     let inputs = [];
     let error = '';
     try {
@@ -419,15 +420,31 @@ function runnerWith(env, dir, ...args) {
   if (!hasGit) ok(true, 'skipped: git is not on the path');
   else {
     const dir = inGit(suite({ 'wt-a.test.mjs': "const { deep } = await import('./helper.mjs');\nok(deep === 1, 'a');" }));
-    writeFileSync(join(dir, 'helper.mjs'), "import './side.mjs';\nexport { deep } from './deep.mjs';\n");
+    writeFileSync(join(dir, 'helper.mjs'), "import './side.mjs';\nexport { deep } from './deep.mjs';\nexport const script = new URL('./script.ps1', import.meta.url);\nexport const folder = new URL('./sub/', import.meta.url);\nexport const bare = new URL('bare.txt', import.meta.url);\nexport const off = [new URL('https://example.com/x', import.meta.url), new URL('/absent.ps1', import.meta.url), new URL('C:/absent.ps1', import.meta.url)];\nexport const typed = () => import('./typed.jsx');\nexport const typedUrl = new URL('./typed.jsx', import.meta.url);\nexport const child = new URL('./child.mts', import.meta.url);\n");
+    // Node runs no .jsx module without a hook, so no call loads typed.jsx. Its new URL() comes last, so the walk reaches
+    // it first through the new URL(), and the import must still have its text searched.
+    writeFileSync(join(dir, 'typed.jsx'), "export { deep } from './typed-dep.mjs';\n");
+    writeFileSync(join(dir, 'typed-dep.mjs'), 'export const deep = 1;\n');
+    writeFileSync(join(dir, 'child.mts'), "import './child-dep.mjs';\n");
+    writeFileSync(join(dir, 'child-dep.mjs'), 'export {};\n');
+    // A folder a new URL() names, a URL with a scheme or a drive, and an absolute path are no input, so none of them
+    // may make every --reuse run start the group.
+    mkdirSync(join(dir, 'sub'));
+    writeFileSync(join(dir, 'bare.txt'), 'bare\n');
     writeFileSync(join(dir, 'deep.mjs'), 'export const deep = 1;\n');
     writeFileSync(join(dir, 'side.mjs'), 'export {};\n');
+    // A search of this text would find an import of a file that does not exist, and so start the group on every run.
+    writeFileSync(join(dir, 'script.ps1'), "# import './absent.mjs'\n");
     mkdirSync(join(dir, 'fixtures', 'nested'), { recursive: true });
     writeFileSync(join(dir, 'fixtures', 'nested', 'data.txt'), 'data\n');
     writeFileSync(join(dir, 'fixtures', 'stub.mjs'), "import '../stub-dep.mjs';\n");
     writeFileSync(join(dir, 'stub-dep.mjs'), 'export {};\n');
+    writeFileSync(join(dir, 'fixtures', 'pre.js'), "import '../pre-dep.mjs';\n");
+    writeFileSync(join(dir, 'pre-dep.mjs'), 'export {};\n');
+    writeFileSync(join(dir, 'fixtures', 'pre.mts'), "import '../mts-pre-dep.mjs';\n");
+    writeFileSync(join(dir, 'mts-pre-dep.mjs'), 'export {};\n');
     runner(dir);
-    const kinds = [['a group test file', 'wt-a.test.mjs'], ['a file two imports away', 'deep.mjs'], ['a file a bare import statement loads', 'side.mjs'], ['a file under fixtures/', 'fixtures/nested/data.txt'], ['a file only a fixture module imports', 'stub-dep.mjs'], ['the runner', 'run.mjs']];
+    const kinds = [['a group test file', 'wt-a.test.mjs'], ['a file two imports away', 'deep.mjs'], ['a file a bare import statement loads', 'side.mjs'], ['a file under fixtures/', 'fixtures/nested/data.txt'], ['a file only a fixture module imports', 'stub-dep.mjs'], ['a file only a .js fixture module imports', 'pre-dep.mjs'], ['a file only a new URL(..., import.meta.url) names', 'script.ps1'], ['a file a new URL() names with no ./ prefix', 'bare.txt'], ['a file only an imported .jsx module imports', 'typed-dep.mjs'], ['a file only a .mts module a new URL() names imports', 'child-dep.mjs'], ['a file only a .mts fixture module imports', 'mts-pre-dep.mjs'], ['the runner', 'run.mjs']];
     for (const [kind, file] of kinds) {
       ok(!ranGroup(runner(dir, '--reuse').out), `before ${kind} changes, --reuse leaves the group out`);
       appendFileSync(join(dir, file), '\n');
@@ -477,7 +494,7 @@ function runnerWith(env, dir, ...args) {
       `a record that cannot be removed after a failure is named, and the run stays red: ${unremoved.out.match(/^reuse: could.*/m)?.[0]}`);
   }
 
-  section('a copy outside a git repo, a group file that imports no file, or a record check that throws runs the group under --reuse');
+  section('a copy outside a git repo, a group file whose import or new URL() path names nothing on disk, or a record check that throws runs the group under --reuse');
   if (!hasGit) ok(true, 'skipped: git is not on the path');
   else {
     const outside = suite({ 'wt-a.test.mjs': "ok(true, 'a');" });
@@ -495,6 +512,12 @@ function runnerWith(env, dir, ...args) {
     const gone = runner(missing, '--reuse');
     ok(gone.code === 0 && ranGroup(gone.out) && gone.out.includes('wt-a.test.mjs imports ./gone.mjs, which resolves to no file'),
       `an import that resolves to no file starts the group and is named: ${gone.out.match(/^reuse: .*/m)?.[0]}`);
+
+    const missingUrl = inGit(suite({ 'wt-a.test.mjs': "const script = new URL('./gone.ps1', import.meta.url);\nok(true, 'a');" }));
+    runner(missingUrl);
+    const goneUrl = runner(missingUrl, '--reuse');
+    ok(goneUrl.code === 0 && ranGroup(goneUrl.out) && goneUrl.out.includes('wt-a.test.mjs names ./gone.ps1 in a new URL(), which resolves to no file'),
+      `a new URL() path that resolves to no file starts the group and is named: ${goneUrl.out.match(/^reuse: .*/m)?.[0]}`);
 
     // No setup that works on every platform makes the stat of the record fail, so the copy's record check throws instead.
     const unreadable = inGit(suite({ 'wt-a.test.mjs': "ok(true, 'a');" }));

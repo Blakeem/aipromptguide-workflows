@@ -20,21 +20,40 @@ const IMPORT_PATTERNS = [
   /\bimport\s*(['"])(\.\.?\/[^'"\n]+)\1/g,
   /\bimport\s*\(\s*(['"`])(\.\.?\/[^'"`$\n]+)\1\s*\)/g,
 ];
+// A file such as tools/trash.mjs names the script it spawns this way. Unlike a bare import specifier, a path with no
+// `./` names a file beside the module, so any path counts that has no URL scheme or drive and is not absolute.
+const URL_PATTERN = /\bnew\s+URL\s*\(\s*(['"`])((?![A-Za-z][A-Za-z0-9+.-]*:|[\\/])[^'"`$\n]+)\1\s*,\s*import\.meta\.url\s*\)/g;
+// A new URL() may name a script such as trash-windows.ps1, where a match loads nothing, so only a module it names is
+// searched, and Node 24 runs a .ts, .mts or .cts module. A file an import reaches is searched whatever its name,
+// since a module hook may load any extension.
+const isModule = (file) => /\.[cm]?[jt]s$/.test(file);
 
-/** Whether `path` is a file. throwIfNoEntry covers only ENOENT, and a POSIX path under a file fails with ENOTDIR. */
-function isFile(path) {
+/** The stats of `path`, or undefined. throwIfNoEntry covers only ENOENT, and a POSIX path under a file fails with ENOTDIR. */
+function statOf(path) {
   try {
-    return statSync(path, { throwIfNoEntry: false })?.isFile() === true;
+    return statSync(path, { throwIfNoEntry: false });
   } catch (error) {
-    if (error.code === 'ENOTDIR') return false;
+    if (error.code === 'ENOTDIR') return undefined;
     throw error;
   }
 }
 
+const isFile = (path) => statOf(path)?.isFile() === true;
+const isFolder = (path) => statOf(path)?.isDirectory() === true;
+
 const pathIn = (dir, file) => relative(dir, file).split(sep).join('/');
 
-function relativeImports(text) {
-  return IMPORT_PATTERNS.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => match[2]));
+/**
+ * Each file `text` loads by a literal relative path, as its path, the words that name the load in an error, and
+ * whether a new URL() names it, which may name a folder, as tests/harness.mjs does, or a script.
+ */
+function relativeLoads(text) {
+  const imports = IMPORT_PATTERNS.flatMap((pattern) => [...text.matchAll(pattern)]);
+  const urls = [...text.matchAll(URL_PATTERN)];
+  return [
+    ...imports.map((match) => ({ path: match[2], load: `imports ${match[2]}`, byUrl: false })),
+    ...urls.map((match) => ({ path: match[2], load: `names ${match[2]} in a new URL()`, byUrl: true })),
+  ];
 }
 
 function git(cwd, args) {
@@ -47,7 +66,8 @@ function git(cwd, args) {
 
 /**
  * The inputs of the group in `dir`, as sorted absolute paths: the group files, the runner `runner`, every file under
- * fixtures/, and every file those reach through imports. An import that resolves to no file throws.
+ * fixtures/, and every file those reach through imports and new URL() paths. A path that names no file throws, apart
+ * from a new URL() path that names a folder.
  */
 export function groupInputs(dir, runner) {
   const inputs = new Set();
@@ -55,17 +75,23 @@ export function groupInputs(dir, runner) {
   const fixtureNames = existsSync(fixtures) ? readdirSync(fixtures, { recursive: true }) : [];
   const fixtureFiles = fixtureNames.map((name) => resolve(fixtures, name)).filter(isFile);
   // A group child preloads a fixture module with `node --import`, so its imports are code the group runs.
-  const fixtureModules = fixtureFiles.filter((file) => file.endsWith('.mjs'));
-  const queue = [...readdirSync(dir).filter(isGroupFile).map((name) => resolve(dir, name)), resolve(runner), ...fixtureModules];
+  const fixtureModules = fixtureFiles.filter(isModule);
+  const starts = [...readdirSync(dir).filter(isGroupFile).map((name) => resolve(dir, name)), resolve(runner), ...fixtureModules];
+  const queue = starts.map((file) => ({ file, byUrl: false }));
+  const searched = new Set();
 
   while (queue.length) {
-    const file = queue.pop();
-    if (inputs.has(file)) continue;
+    const { file, byUrl } = queue.pop();
     inputs.add(file);
-    for (const specifier of relativeImports(readFileSync(file, 'utf8'))) {
-      const target = resolve(dirname(file), specifier);
-      if (!isFile(target)) throw new Error(`${pathIn(dir, file)} imports ${specifier}, which resolves to no file`);
-      queue.push(target);
+    if (searched.has(file) || (byUrl && !isModule(file))) continue;
+    searched.add(file);
+    for (const { path, load, byUrl: targetByUrl } of relativeLoads(readFileSync(file, 'utf8'))) {
+      const target = resolve(dirname(file), path);
+      // A folder, such as the repo root tests/harness.mjs names, is a base for paths. Its files would put the entire
+      // repo in the key, .git with the record folder included, so no record would ever match.
+      if (targetByUrl && isFolder(target)) continue;
+      if (!isFile(target)) throw new Error(`${pathIn(dir, file)} ${load}, which resolves to no file`);
+      queue.push({ file: target, byUrl: targetByUrl });
     }
   }
   for (const file of fixtureFiles) inputs.add(file);
