@@ -11,14 +11,17 @@ import { REPO_ROOT, DWFB_PACKAGE, dwfbRouteOf, dwfbRoutesOf, toResponder, remove
 // Well above the low reads of develop.flow.mjs's budget floor, so a change of their count needs no edit here.
 const FLOOR_READ_LIMIT = 10;
 
+// 120,000 per call leaves the run under the floor after block-a, where the table's floor stops it.
+const DEVELOP_FLOOR = {
+  budget: (budget) => ({ total: budget.total, spent: 0, spentPerCall: 120_000 }),
+  settle: settleFloor,
+};
+
 // simulate takes a budget of numbers only, and these table budgets hold functions.
 const BUDGET_STAND_INS = {
   develop: {
-    'token budget floor': {
-      // 120,000 per call leaves the run under the floor after block-a, where the table's floor stops it.
-      budget: (budget) => ({ total: budget.total, spent: 0, spentPerCall: 120_000 }),
-      settle: settleFloor,
-    },
+    'token budget floor': DEVELOP_FLOOR,
+    'token budget floor before the sweep': DEVELOP_FLOOR,
   },
   investigate: {
     'token budget floor': {

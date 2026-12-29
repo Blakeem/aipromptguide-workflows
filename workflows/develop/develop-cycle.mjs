@@ -299,20 +299,18 @@ function fixTracker(p, logLine) {
   // A STALE report closes its entry once the block lands, so acceptance confirms it too. One still in
   // claimedEver is this block's own fix and is already on the FIXED list.
   const stale = () => [...reported].filter(([id, s]) => s === 'STALE' && !claimedEver.has(id)).map(([id]) => id);
-  // A later FAILED report is a reverted fix, so acceptance must not hold the block open on it.
-  const claimed = () => [...claimedEver].filter((id) => reported.get(id) !== 'FAILED');
+  // A later FAILED or SKIPPED report withdraws the fix, so acceptance must not hold the block open on it.
+  const claimed = () => [...claimedEver].filter((id) => !['FAILED', 'SKIPPED'].includes(reported.get(id)));
   const unreported = (ids) => [...ids].filter((id) => !reported.has(id));
   return {
     /** This round's results, recorded before any halt so an escalated block still reaches the ledger. */
     record(dev) {
-      const results = Array.isArray(dev.results) ? dev.results : [];
-      for (const r of results) {
+      for (const r of Array.isArray(dev.results) ? dev.results : []) {
         if (r && typeof r.issue_id === 'string' && typeof r.status === 'string') {
           reported.set(r.issue_id, r.status);
           if (r.status === 'FIXED') claimedEver.add(r.issue_id);
         }
       }
-      return results;
     },
     ledger: () => [...reported].map(([issue_id, status]) => ({ issue_id, status })),
     /** The developer's last report per id, which a later round starts from. */
@@ -923,8 +921,8 @@ const __dwfb_roles_developer_mjs_faf35049 = Object.freeze(Object.defineProperty(
 // `restored_branches`, `dismissed_count`, `plan_amendments`, `backlog_entries`, `backlog_blocks` and `gate_output`. The
 // work lives in the unstaged diff of the repo and in the run-state files the prompt names.
 
-// A fix worker returns per-issue `results`, from which the engine derives whether a round closed anything,
-// so a round that only SKIPPED entries cannot claim work it never did. `closing` marks the closing pass.
+// A fix worker returns per-issue `results`, from which the engine derives whether the block closed anything,
+// so a block that only SKIPPED entries cannot claim work it never did. `closing` marks the closing pass.
 // `round1` false drops the fields only round 1 reports.
 const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, closing, round1) => ({
   type: 'object',
@@ -1551,7 +1549,9 @@ const GATES       = A.gates ?? {};                          // { build, test, te
 // The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
 const num = numWith('It is not coerced — a bound that absorbs garbage parks every block without ever spawning a developer, or never stops at the token floor.');
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // develop rounds per block, before the closing pass
-const MIN_PLAN_BUDGET = num(A.minPlanBudget, 'minPlanBudget', 0, 150_000); // token floor to start another block
+// Token floor to start another block or the sweep. At least 1, since agent() throws on a spent budget and loses the run's return.
+const MIN_PLAN_BUDGET = Math.max(1, num(A.minPlanBudget, 'minPlanBudget', 0, 150_000));
+const underBudgetFloor = () => Boolean(budget.total) && budget.remaining() < MIN_PLAN_BUDGET;
 // A typo that coerced would silently widen or narrow every developer's diff.
 const { CHANGE_POLICY, PROACTIVE } = changePolicyOf(A.changePolicy, "it sets the developer's build aim and whether it fixes a pre-existing defect it notices in connected code.");
 // The string "false" is truthy, so a coerced value could commit every accepted block the operator meant to stage.
@@ -3039,6 +3039,7 @@ const parkReason = (haltKind, id) => ({
     : `acceptance rejected the block but staged it anyway; inspect \`${stagedSinceView()}\` and unstage this block's files`,
   'review-unwritten': 'a reviewer reported a failing verdict but did not confirm writing its review file',
   'passed-regression': 'acceptance passed the block but flagged a regression and staged nothing, so its work must never be staged as it is',
+  'passed-unclaimed': 'acceptance passed a block that closed no issue, but its tree may hold work no entry claims',
 }[haltKind] || `the run halted (${haltKind || 'unknown halt'})`);
 
 // The park entry names the entries a closing pass listed, so its reader sees each fix that still needs a blind review.
@@ -3110,18 +3111,21 @@ if (typeof A.gates?.build !== 'string' || !A.gates.build.trim()) {
 //   runOnly: [ids]  — build exactly these blocks (in array order).
 // =============================================================================
 const TODO = ALL_PLANS.filter((p) => p.status === 'todo');
-// Shape before ids: a string runOnly would fall to null and silently build and stage every todo block.
+// Shape before ids. An empty list is a slice that selected no block, never a request for every todo block.
 if (A.runOnly !== undefined && A.runOnly !== null
-    && (!Array.isArray(A.runOnly) || A.runOnly.some((id) => typeof id !== 'string' || !id.trim()))) {
-  throw new Error(`Invalid slice arg: args.runOnly must be an ARRAY of block id strings; got ${JSON.stringify(A.runOnly)}. It is not coerced — a non-array drops the scope silently and builds every todo block in the roadmap.`);
+    && (!Array.isArray(A.runOnly) || !A.runOnly.length || A.runOnly.some((id) => typeof id !== 'string' || !id.trim()))) {
+  throw new Error(`Invalid slice arg: args.runOnly must be an ARRAY that names at least one block id string. Got ${JSON.stringify(A.runOnly)}. It is not coerced, since a dropped scope silently builds every todo block in the roadmap. To build every todo block, leave the arg out.`);
 }
-const runOnly = Array.isArray(A.runOnly) && A.runOnly.length ? A.runOnly : null;
+const runOnly = A.runOnly ?? null;
 let pending = TODO;
 if (runOnly) {
-  // A dropped id builds fewer blocks than asked, and an all-typo list builds nothing and reports success.
+  // A dropped id, unknown or not todo, builds fewer blocks than asked and reports the slice complete.
   const unknown = runOnly.filter((id) => !ALL_PLANS.some((p) => p.id === id));
   if (unknown.length) throw new Error(`args.runOnly ${unknown.map((id) => `"${id}"`).join(', ')} matches no plan id. Valid ids: ${ALL_PLANS.map((p) => p.id).join(', ')}`);
   pending = TODO.filter((p) => runOnly.includes(p.id));
+  const notTodo = ALL_PLANS.filter((p) => p.status !== 'todo' && runOnly.includes(p.id));
+  // A slice with no todo block at all reaches the nothing-to-run terminal below.
+  if (pending.length && notTodo.length) throw new Error(`args.runOnly names a block that is not todo beside one that is: ${notTodo.map((p) => `"${p.id}" (status ${p.status})`).join(', ')}. Leave its id out of args.runOnly. To build a blocked block, resolve its halt and set its \`status:\` back to \`todo\` as the develop guide §2 step 5 says. A backlogged block's work continues from its backlog entry.`);
 }
 const isFullRun = !runOnly;
 
@@ -3136,7 +3140,7 @@ const reviewTrail = `Numbered review files show every iteration of this launch: 
 // A terminal, not a throw: an all-done relaunch is legitimate, and the caller must tell it from bad args.
 if (!pending.length) {
   logLine(`develop: no todo blocks selected out of ${ALL_PLANS.length} — nothing to run`);
-  // A halt resolved to done by hand (an INSPECT_LANDING keep, passed-unstaged, log-cap) leaves no later
+  // A halt resolved to done by hand (an INSPECT_LANDING keep, passed-unstaged, log-cap, budget) leaves no later
   // run that sweeps, so an all-done relaunch is the last place to say the sweep may never have run.
   // A backlogged block's work lands through its park entry's own fix block, so no run of this plan sweeps it.
   const nonSkipPlans = ALL_PLANS.filter((p) => p.status !== 'skip');
@@ -3191,7 +3195,7 @@ let haltReason = '';
 // A value, so the status line never parses haltReason prose. Every halt site sets it.
 let haltKind = '';
 const doneIds = [];
-// Fix blocks that ended on the round-1 no-changes terminal. A value, so the result never parses a status.
+// Fix blocks that ended on the no-changes terminal. A value, so the result never parses a status.
 const noChangeIds = [];
 // Each commit-mode pass's landing state by block id. A value, so the result never parses a status.
 const landingStates = new Map();
@@ -3305,7 +3309,7 @@ for (const p of pending) {
   if (halted) break;
   // Budget guard: when the user set a token target (e.g. "+500k"), stop CLEANLY between blocks rather
   // than letting an agent() call throw mid-block. Accepted blocks stay staged, or committed in commit mode; resume continues.
-  if (budget.total && budget.remaining() < MIN_PLAN_BUDGET) {
+  if (underBudgetFloor()) {
     halted = true;   // so the reason + resume instruction surface in the return value
     haltKind = 'budget';
     haltReason = `Stopped before block ${p.id}: ~${Math.round(budget.remaining() / 1000)}k tokens remain (< minPlanBudget). Relaunch with ${FRESH_ARGS}: it applies this run's statuses, so the relaunch builds only the blocks still todo.`;
@@ -3332,9 +3336,20 @@ for (const p of pending) {
   const absentFiles = () => ({ ...files.absent(), pulled: pulled.none() });
   const lastReports = (round, carryFrom) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree), carryFrom, nitPath: reviewNitPath });
   for (const b of p.blocks ?? [p]) startedBacklogFiles.add(backlogFile(b.id));
-  // The round-1 fix terminal this block ended on: 'no-changes' or 'restore-failed' ('' = none). Neither
+  // The fix terminal this block ended on: 'no-changes' or 'restore-failed' ('' = none). Neither
   // parks: the tree is clean, so park would have nothing to save.
   let fixTerminal = '';
+  // The terminal parks nothing, so each caller passes the proof that the tree holds no work of the block.
+  const endNoChanges = (round, treeProof) => {
+    fixTerminal = 'no-changes';
+    noChangeIds.push(p.id);
+    rec.status = 'no-changes (the fix block closed no issue: every entry was skipped or none was reported)';
+    if (ORDERED) {
+      halted = true;
+      haltKind = 'no-changes';
+      haltReason = `Fix block ${p.id} produced no changes in ${roundName(round)}: every entry it reported was SKIPPED (or it reported none), so nothing was fixed and nothing was staged. This is an ORDERED run, so the blocks after it were not attempted. Read the block itself — an entry only gets fixed while its \`- decision:\` line says ACTIONABLE, its \`- status:\` is not fixed or stale and it carries no \`- pulled:\` line and no line that starts with \`**Parked with:**\` — then flip it back to todo once ${RUN_FOLDED}, and relaunch. ${treeProof}`;
+    }
+  };
   // The latest review file the next stage must read. Empty until a reviewer writes one, and never replaced
   // by a path nobody wrote. Only an escalated park can see it empty, and its entry then names no review file.
   let reviewPath = '';
@@ -3350,6 +3365,8 @@ for (const p of pending) {
   const unreviewedRounds = [];
   // Per round, the tree id its developer returned as risk_snapshot, or null, which acceptance reads as no risk file.
   const riskSnapshots = {};
+  // The unfinished branches round 1 restored into the tree. Only round 1 returns the count, and a later round still needs it.
+  let restoredBranches = 0;
   // The latest round whose gate the engine counted as satisfied, by a run or by a carry, or null.
   let satisfiedRound = null;
   // A round since the last blind review judged a change not low risk or returned no boolean judgment.
@@ -3372,6 +3389,8 @@ for (const p of pending) {
   // `escalated` marks the halts that park their work. A halt that sets none skips the park: a round-1 baseline
   // halt (dirty-baseline, staged-baseline) changed nothing, and relayed-request may leave developer changes.
   let escalated = false;
+  // An agent-dead halt's text on where its parked work continues, apart from haltReason, since an unsafe park makes it false.
+  let deadRecovery = '';
   // The escalation's kind when it parks without halting the run (needs-user in an unordered run).
   let parkKind = '';
   let round = 0;
@@ -3412,17 +3431,24 @@ for (const p of pending) {
       halted = true;
       escalated = true;   // it may have touched the tree before dying → park rather than abandon
       haltKind = 'agent-dead';
-      haltReason = `Developer for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — no work can be assumed either way. ${deadAgentRecovery(p)}`;
+      haltReason = `Developer for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — no work can be assumed either way.`;
+      deadRecovery = ` ${deadAgentRecovery(p)}`;
       rec.status = 'BLOCKED (agent died)';
       // It may have appended a backlog entry before it died.
       backlogUnknown = true;
       logLine(`  ✋ ${p.id} r${round}: developer returned nothing (agent skipped or died) → halting before any review agent`);
       break;
     }
-    // Counted before every halt below, since a developer that halts may already have appended.
+    // All three are recorded before every halt below, since a developer that halts may already have appended a
+    // backlog entry, marked its pulled entries or amended the plan.
     recordBacklog(p, round, 'developer', dev.backlog_entries, dev.backlog_blocks);
-    // Recorded before every halt below too, since a developer that halts may already have marked its pulled entries.
     pulled.record(dev);
+    // MATRIX 6a: only the count travels. Coerced so garbage cannot poison the ledger total.
+    const amendments = Number(dev.plan_amendments) || 0;
+    if (amendments > 0) {
+      rec.planAmendments += amendments;
+      logLine(`  ⚠ ${p.id} r${round}: ${amendments} plan amendment(s) recorded — see ${amendedFile(p.id)}`);
+    }
 
     // ---- PRECONDITION: no user request was relayed into the developer's context ----------------------
     // A run launched inside a user turn relays that message to every agent, the blind reviewer included. It
@@ -3494,8 +3520,10 @@ for (const p of pending) {
 
     // ---- FIX MODE: the per-issue results ARE the round's record ------------------------------------
     // Recorded before the halts below so an escalated block still reaches the ledger.
-    const results = fix ? fix.record(dev) : [];
-    if (fix) rec.results = fix.ledger();
+    if (fix) {
+      fix.record(dev);
+      rec.results = fix.ledger();
+    }
     // ---- PRECONDITION: the work is still UNSTAGED ---------------------------------------------------
     // Self-staged work would skip both reviewers and be inherited as the accepted baseline. It follows the
     // dead-agent, dirty-baseline and plan_obtained guards, since a null return also fails `!== true`, and
@@ -3549,12 +3577,6 @@ for (const p of pending) {
     if (dev?.dismissed_count) {
       logLine(`  ${p.id} r${round}: developer wrote ${dev.dismissed_count} DISMISSED line(s) → ${dismissedFile(p.id)} (acceptance judges them)`);
     }
-    // MATRIX 6a: only the count travels. Coerced so garbage cannot poison the ledger total.
-    const amendments = Number(dev?.plan_amendments) || 0;
-    if (amendments > 0) {
-      rec.planAmendments += amendments;
-      logLine(`  ⚠ ${p.id} r${round}: ${amendments} plan amendment(s) recorded — see ${amendedFile(p.id)}`);
-    }
     // ---- RISK: the developer's judgment of this round's changes -------------------------------------
     unreviewedRounds.push(round);
     const snapshot = trimmedText(dev.risk_snapshot);
@@ -3566,6 +3588,7 @@ for (const p of pending) {
       logLine(`  ⚠ ${p.id} r${round}: developer returned no risk judgment (review_needed=${JSON.stringify(dev.review_needed)}) → counted as needing a blind review`);
     }
     if (dev.review_needed !== false) riskDue = true;
+    if (round === 1 && Number.isInteger(dev.restored_branches)) restoredBranches = dev.restored_branches;
 
     // ---- CLOSING PASS: its listed entries park nothing, since the closing acceptance sorts each gap ----
     if (closing) {
@@ -3593,33 +3616,42 @@ for (const p of pending) {
       continue;
     }
 
-    // ---- FIX MODE, ROUND 1 ONLY: nothing produced over a green gate --------------------------------
-    // Derived from the results, so a round that only SKIPPED or found STALE entries cannot claim work it
-    // never did. A STALE claim, alone or beside SKIPPED entries, is one acceptance must confirm, so it falls
-    // through. All SKIPPED or no report closed nothing. Round 1 only: a later results:[] can follow a real fix.
+    // ---- FIX MODE, A ROUND WITH A SATISFIED GATE: the block closed nothing --------------------------
+    // Derived from the block's record over all rounds, since an earlier round may hold the real report, and
+    // from this round's raw results, since an id reported twice keeps only its last status in the record.
+    // A STALE claim, alone or beside SKIPPED entries, is one acceptance must confirm, so it falls through. All
+    // SKIPPED or no report closed nothing.
     // A restored branch is unstaged work no result reflects, so it falls through to the reviews, and a park saves it.
-    // A pulled entry's change is unstaged work too, so a round that built one falls through to the reviews.
-    const produced = results.some((r) => r?.status === 'FIXED' || r?.status === 'FAILED') || pulled.reported().length > 0;
-    if (fix && !produced && round === 1) {
-      const staleCount = results.filter((r) => r?.status === 'STALE').length;
-      const restoredCount = Number.isInteger(dev?.restored_branches) ? dev.restored_branches : 0;
-      if (restoredCount > 0) {
-        logLine(`  ⚠ ${p.id}: closed no issue, but its round 1 restored ${restoredCount} unfinished branch(es) into the tree → the reviews judge that work`);
+    // A pulled entry's change is unstaged work too, so a block that built one falls through to the reviews.
+    const statuses = fix ? fix.reported().map(([, status]) => status) : [];
+    const isWork = (status) => status === 'FIXED' || status === 'FAILED';
+    const reportedWork = Array.isArray(dev.results) && dev.results.some((r) => isWork(r?.status));
+    // The record closed nothing, so a pass of the block closed nothing either.
+    const closedNothing = fix !== null && !statuses.some((status) => isWork(status) || status === 'STALE') && pulled.reported().length === 0;
+    const produced = statuses.some(isWork) || reportedWork || pulled.reported().length > 0;
+    // A snapshot equal to the accepted index proves that the tree holds no edit, so it outweighs every sign below.
+    const treeProven = riskSnapshots[round] !== null && riskSnapshots[round] === indexTree;
+    // Halt-reason text for each held value that says the tree may hold work although the record closed nothing.
+    const workSigns = treeProven ? [] : [
+      riskSnapshots[round] !== null && indexTree !== null ? `the developer's snapshot of that round is tree ${riskSnapshots[round]}, while the index held tree ${indexTree}` : '',
+      restoredBranches > 0 ? `round 1 restored ${restoredBranches} unfinished branch(es) into the tree` : '',
+      reportedWork ? 'the developer also reported an entry FIXED or FAILED in that round' : '',
+    ].filter(Boolean);
+    if (fix && !produced && gateSatisfied) {
+      const staleCount = statuses.filter((status) => status === 'STALE').length;
+      if (round === 1 && restoredBranches > 0) {
+        logLine(`  ⚠ ${p.id}: closed no issue, but its round 1 restored ${restoredBranches} unfinished branch(es) into the tree → the reviews judge that work`);
       } else if (staleCount > 0) {
-        const claim = staleCount === results.length
+        const claim = staleCount === statuses.length
           ? `every issue reported already resolved (all ${staleCount} STALE)`
           : `${staleCount} issue(s) reported already resolved (STALE), the rest SKIPPED`;
         logLine(`  ${p.id}: ${claim} — acceptance confirms each claim`);
+      } else if (round === 1 ? workSigns.length > 0 : !treeProven) {
+        // The terminal parks nothing. Round 1 started on a clean tree, so there a missing snapshot is no sign of work.
+        logLine(`  ⚠ ${p.id} r${round}: closed no issue, but its snapshot does not prove that the tree holds no work → the reviews judge the tree`);
       } else {
-        fixTerminal = 'no-changes';
-        noChangeIds.push(p.id);
-        rec.status = 'no-changes (the fix block closed no issue: every entry was skipped or none was reported)';
-        logLine(`  ⚠ ${p.id}: no changes produced — ${results.length ? 'every entry was skipped' : 'the developer reported no entries at all'}; the block is NOT done and its issues stay open`);
-        if (ORDERED) {
-          halted = true;
-          haltKind = 'no-changes';
-          haltReason = `Fix block ${p.id} produced no changes in round 1: every entry it reported was SKIPPED (or it reported none), so nothing was fixed and nothing was staged. This is an ORDERED run, so the blocks after it were not attempted. Read the block itself — an entry only gets fixed while its \`- decision:\` line says ACTIONABLE, its \`- status:\` is not fixed or stale and it carries no \`- pulled:\` line and no line that starts with \`**Parked with:**\` — then flip it back to todo once ${RUN_FOLDED}, and relaunch. The tree is clean.`;
-        }
+        logLine(`  ⚠ ${p.id}: no changes produced — ${statuses.length ? 'every entry was skipped' : 'the developer reported no entries at all'}; the block is NOT done and its issues stay open`);
+        endNoChanges(round, 'The tree is clean.');
         break;
       }
     }
@@ -3639,7 +3671,8 @@ for (const p of pending) {
         halted = true;
         escalated = true;
         haltKind = 'agent-dead';
-        haltReason = `Quality reviewer for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — that is NOT a clean review. ${deadAgentRecovery(p)}`;
+        haltReason = `Quality reviewer for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — that is NOT a clean review.`;
+        deadRecovery = ` ${deadAgentRecovery(p)}`;
         rec.status = 'BLOCKED (agent died)';
         logLine(`  ✋ ${p.id} r${round}: quality reviewer returned nothing (agent skipped or died) → halting`);
         break;
@@ -3721,7 +3754,8 @@ for (const p of pending) {
       halted = true;
       escalated = true;
       haltKind = 'agent-dead';
-      haltReason = `Acceptance verifier for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — that is NOT a gap verdict. ${deadAcceptanceCheck(p)} ${deadAgentRecovery(p)}`;
+      haltReason = `Acceptance verifier for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — that is NOT a gap verdict. ${deadAcceptanceCheck(p)}`;
+      deadRecovery = ` ${deadAgentRecovery(p)}`;
       rec.status = 'BLOCKED (agent died)';
       // A fix verifier or the closing acceptance may have appended a backlog entry before it died.
       if (fix || closing) backlogUnknown = true;
@@ -3738,6 +3772,9 @@ for (const p of pending) {
       logLine(`  ✋ ${p.id} r${round}: acceptance never got its plan → halting`);
       break;
     }
+    // Set before every halt below, so a park copies this verdict's gaps and not those of a review the developer
+    // already answered. An unconfirmed file keeps the earlier path.
+    if (isAttested(acc, 'wrote_file')) reviewPath = acceptanceFile(p.id, round);
     // Only a fix verifier and the closing acceptance append to the backlog. Counted before the index halt below.
     if (fix || closing) recordBacklog(p, round, 'acceptance', acc.backlog_entries, acc.backlog_blocks);
     const landing = COMMIT ? landingOf(acc) : null;
@@ -3779,10 +3816,6 @@ for (const p of pending) {
     // none when the field is omitted.
     if (typeof acc.regression === 'boolean') rec.regression = acc.regression;
     else if (acc.pass === true) rec.regression = false;
-    // Only a landing deletes or lists branches, so a kept branch on any other verdict is the expected state.
-    if (fix && acc.pass === true && Array.isArray(acc.branches_kept)) {
-      for (const kept of acc.branches_kept.map(trimmedText).filter(Boolean)) keptBranches.push({ id: p.id, branch: kept });
-    }
     const refutedClaims = pulled.judge(acc);
     // The closing acceptance reverts each pulled change it refutes, so only an earlier pass contradicts itself on one.
     const refutedPulled = closing ? [] : refutedClaims;
@@ -3795,12 +3828,53 @@ for (const p of pending) {
       // Flag every contradiction. Halt only on the regression: staged work becomes every later baseline.
       // A reported commit holds the block's work whatever staged reports, so it lands below as a staged pass.
       const committedUnstaged = landing?.claimed === true && acc.staged !== true;
-      rec.contradicted = acc?.regression === true || verdict.open || Number(acc?.gap_count) > 0 || acc?.risk_misclassified === true || committedUnstaged || refutedPulled.length > 0;
+      const indexMoved = acceptedTree !== null && indexTree !== null && indexTree !== acceptedTree;
+      const reportsLanding = acc.staged === true || committedUnstaged;
+      const signs = landing && acc.tree_clean !== true ? [...workSigns, `acceptance reported tree_clean=${JSON.stringify(acc.tree_clean)}`] : workSigns;
+      // With an index id missing on either side, a staged=true beside a sign of work is the only word on the index.
+      const stagedUnread = acc.staged === true && (acceptedTree === null || indexTree === null) && signs.length > 0;
+      // The acceptance prompt has a commit-mode no-op return staged=true, so that value proves no landing there.
+      const landsWork = reportsLanding && landing?.state !== 'no-op';
+      const unclaimedWork = closedNothing && landsWork && (indexMoved || stagedUnread || landing?.claimed === true);
+      // Acceptance fails any change that no claim accounts for, so its pass of a block that closed nothing stands for an
+      // empty diff only while no value the engine holds says otherwise.
+      const treeHoldsNothing = !unclaimedWork && !indexMoved && signs.length === 0;
+      const unlandedWork = closedNothing && !unclaimedWork && !treeHoldsNothing;
+      rec.contradicted = acc?.regression === true || verdict.open || Number(acc?.gap_count) > 0 || acc?.risk_misclassified === true || committedUnstaged || unclaimedWork || unlandedWork || refutedPulled.length > 0;
       const scoreNote = verdict.score ? ` — ${verdict.score}` : '';
       const thinNote = rec.thinEvidence ? ` ⚠ THIN EVIDENCE (${verdict.evidence}) — audit ${acceptanceFile(p.id, round)}` : '';
-      const contraNote = rec.contradicted ? ` ⚠ CONTRADICTS ITS OWN PASS (regression=${acc?.regression}, ${verdict.contraDetail}, risk_misclassified=${acc?.risk_misclassified}, gap_count=${acc?.gap_count}${committedUnstaged ? `, staged=${acc.staged} beside commit ${landedSha || JSON.stringify(acc.commit_sha)}` : ''}${refutedPulled.length ? `, refuted pulled claims=${refutedPulled.join(',')}` : ''}) — audit ${acceptanceFile(p.id, round)}` : '';
+      const contraNote = rec.contradicted ? ` ⚠ CONTRADICTS ITS OWN PASS (regression=${acc?.regression}, ${verdict.contraDetail}, risk_misclassified=${acc?.risk_misclassified}, gap_count=${acc?.gap_count}${committedUnstaged ? `, staged=${acc.staged} beside commit ${landedSha || JSON.stringify(acc.commit_sha)}` : ''}${unclaimedWork ? ', landed work that no entry claims' : ''}${unlandedWork ? ', left work that no entry may claim' : ''}${refutedPulled.length ? `, refuted pulled claims=${refutedPulled.join(',')}` : ''}) — audit ${acceptanceFile(p.id, round)}` : '';
       if (!isAttested(acc, 'wrote_file')) logLine(`  ⚠ ${p.id} r${round}: acceptance verifier did not confirm writing ${acceptanceFile(p.id, round)}`);
-      if (acc?.staged === true || committedUnstaged) {
+      if (closedNothing && treeHoldsNothing && acc.regression !== true) {
+        logLine(`  ⚠ ${p.id} r${round}: acceptance passed a block that closed no issue → the block is NOT done and its issues stay open${contraNote}`);
+        endNoChanges(round, `Acceptance passed the block, which it does only on an empty diff (${acceptanceCite(acc, p.id, round)}).`);
+        break;
+      }
+      // The passed-unstaged halt below would sync the block done and have the operator stage work no entry claims.
+      if (unlandedWork && acc.regression !== true) {
+        halted = true;
+        escalated = true;   // park saves the unstaged work and clears the tree
+        const passed = `Acceptance PASSED block ${p.id} in ${roundName(round)}, which closed no issue`;
+        if (indexMoved) {
+          haltKind = 'staging-unconfirmed';
+          haltReason = `${passed}, and reported staged=${JSON.stringify(acc.staged)} beside an index that holds tree ${indexTree} and no longer tree ${acceptedTree}, the tree id this run last recorded for it (${acceptanceCite(acc, p.id, round)}). So work that no entry claims may sit in the accepted baseline. Inspect \`${stagedSinceView(acceptedTree)}\` and unstage what no acceptance staged before resuming.${unlandedCommitsNote()}`;
+          rec.status = 'BLOCKED (the index changed outside acceptance)';
+          // The moved tree is no accepted block's, so the park and its entry diff against the tree from before it.
+          indexTree = acceptedTree;
+        } else {
+          haltKind = 'passed-unclaimed';
+          haltReason = `${passed} (${acceptanceCite(acc, p.id, round)}). It passes such a block only on an empty diff, but the working tree may hold work that no entry claims, since ${signs.join(', and ')}. Never stage that work as it is.`;
+          rec.status = 'BLOCKED (acceptance passed a block that closed no issue, whose tree may hold work no entry claims)';
+        }
+        logLine(`  ✋ ${p.id} r${round}: acceptance passed a block that closed no issue and may have left work behind → parking it, halting${contraNote}`);
+        break;
+      }
+      // nextStep has the operator delete each listed branch, so the two exits above list none, and neither does the
+      // passed-regression halt below, which parks its work.
+      if (fix && (reportsLanding || acc.regression !== true) && Array.isArray(acc.branches_kept)) {
+        for (const kept of acc.branches_kept.map(trimmedText).filter(Boolean)) keptBranches.push({ id: p.id, branch: kept });
+      }
+      if (reportsLanding) {
         accepted = true;
         rec.staged = true;
         // Only the landing round's nit-only review had no develop round after it, so its nits stay open.
@@ -3834,7 +3908,6 @@ for (const p of pending) {
         escalated = true;   // park saves the unstaged work and clears the tree
         haltKind = 'passed-regression';
         rec.status = 'BLOCKED (acceptance passed a flagged regression and staged nothing)';
-        if (isAttested(acc, 'wrote_file')) reviewPath = acceptanceFile(p.id, round);
         haltReason = `Acceptance PASSED block ${p.id} in ${roundName(round)} but flagged a regression and staged nothing (${acceptanceCite(acc, p.id, round)}). Its work was left UNSTAGED and is flagged as a regression, so never stage it as it is.`;
         logLine(`  ✋ ${p.id} r${round}: acceptance passed but flagged a REGRESSION and staged nothing → parking its work, halting${contraNote}`);
         break;
@@ -3881,7 +3954,6 @@ for (const p of pending) {
     // found every listed round clean, so the next acceptance audits only the rounds after it.
     if (acc.risk_misclassified === true) misclassified = true;
     else if (acc.risk_misclassified === false) unreviewedRounds.length = 0;
-    reviewPath = acceptanceFile(p.id, round);
     reviewNitPath = roundNitPath;
     earlierReviews.add(reviewPath);
     const gaps = `${acc?.gap_count ?? '?'} gap(s)${acc?.regression ? ' [REGRESSION]' : ''}${acc.risk_misclassified === true ? ' [RISK MISCLASSIFIED]' : ''}`;
@@ -3907,8 +3979,8 @@ for (const p of pending) {
     continue;
   }
 
-  // Neither fix-mode round-1 terminal (no-changes, restore-failed) parks: the developer changed nothing, so
-  // there is no work to save and nothing to clear. It never counts done, and in an ORDERED run it has already halted.
+  // Neither fix-mode terminal (no-changes, restore-failed) parks: the tree holds no work of the block, so
+  // there is nothing to save or clear. It never counts done, and in an ORDERED run it has already halted.
   if (fixTerminal) {
     finishBlock(p, rec, 'blocked', fix, pulled);
     if (halted) break;
@@ -3932,7 +4004,7 @@ for (const p of pending) {
     const heldHalt = HELD_PARK_HALTS.has(haltKind);
     // reviewPath may be empty on an escalated park: see its declaration.
     const pk = await callAgent(parkPrompt(p, {
-      lastReviewPath: reviewPath, escalated, haltKind: parkKind || haltKind, haltText: haltReason, stopsRun: halted,
+      lastReviewPath: reviewPath, escalated, haltKind: parkKind || haltKind, haltText: `${haltReason}${deadRecovery}`, stopsRun: halted,
       needsUser: rec.needsUser === true, closingRecorded, heldHalt, fixedIds: fix ? fix.lastFixed() : [], pulledIds: pulled.onBranch(), pulledKnown: pulled.ids(), pulledNone: pulled.none(), absent: files.absent(),
     }), roleOpts('develop', {
       // park reads agentTypes.develop: the engine looks up no agentTypes.park key.
@@ -3977,23 +4049,16 @@ for (const p of pending) {
     const inspectBranch = `\`git -C ${REPO} log -1 --stat ${branch}\``;
     // A tree we could not clear (or a broken build) is unsafe for whatever comes next, so those DO halt
     // even in an unordered run, where a plain park does not.
+    let parkFailure = '';
     if (contradictory) {
-      halted = true;
-      haltKind = 'park-unsafe';
-      haltReason = `Park reported saved=false for block ${p.id} but reported commit ${reportedSha} on the branch ${branch} — the report contradicts itself. The commit may be real; inspect ${inspectBranch} before continuing (the tree was ${pk?.cleared === true ? 'already cleared' : 'left as-is'}).`;
+      parkFailure = `Park reported saved=false for block ${p.id} but reported commit ${reportedSha} on the branch ${branch} — the report contradicts itself. The commit may be real; inspect ${inspectBranch} before continuing (the tree was ${pk?.cleared === true ? 'already cleared' : 'left as-is'}).`;
     } else if (!pk) {
-      halted = true;
-      haltKind = 'park-unsafe';
-      haltReason = `The park agent for block ${p.id} returned nothing (skipped or died), so whether its work is on the branch ${branch} or still in the working tree is unknown: inspect both with ${inspectBranch} and \`git -C ${REPO} status --porcelain\`. The tree is unsafe for whatever runs next until you do.`;
+      parkFailure = `The park agent for block ${p.id} returned nothing (skipped or died), so whether its work is on the branch ${branch} or still in the working tree is unknown: inspect both with ${inspectBranch} and \`git -C ${REPO} status --porcelain\`. The tree is unsafe for whatever runs next until you do.`;
     } else if (pk.cleared !== true) {
-      halted = true;
-      haltKind = 'park-unsafe';
-      haltReason = `Block ${p.id} could not be cleared from the working tree${pk.saved === true ? ` (its work IS saved on the branch ${branch})` : ' and its work was NOT saved — the tree still holds it'}; the tree is unsafe for whatever runs next. Inspect the tree before resuming.`;
+      parkFailure = `Block ${p.id} could not be cleared from the working tree${pk.saved === true ? ` (its work IS saved on the branch ${branch})` : ' and its work was NOT saved — the tree still holds it'}; the tree is unsafe for whatever runs next. Inspect the tree before resuming.`;
     } else if (pk?.gates_green === false) {
       // A cleared tree with a red build is not safe to resume into.
-      halted = true;
-      haltKind = 'park-unsafe';
-      haltReason = `The build gate is not green after parking block ${p.id}; the tree is unsafe for whatever runs next. Inspect the tree before resuming.`;
+      parkFailure = `The build gate is not green after parking block ${p.id}; the tree is unsafe for whatever runs next. Inspect the tree before resuming.`;
     } else if (halted) {
       // The run is stopping, so say where the work went (see rec.branch). An escalated block's nextStep line
       // carries its own research-first instruction, so the suffix stops at the tree state.
@@ -4007,7 +4072,14 @@ for (const p of pending) {
       else if (!parkBuildable(p)) resumeHint = `; fix mode cannot build that entry, since ${unbuildableWhy(p)}, so nextStep says how to rebuild the block from todo${heldHalt ? ' once its halt is resolved' : ''}.`;
       else if (heldHalt) resumeHint = '; its halt holds the park, so nextStep\'s rule for a held park picks whether that entry or the block continues its work.';
       else if (rec.needsUser) resumeHint = '.';
-      haltReason += `${savedTo}${entryNote}, and the tree is CLEAN${resumeHint}`;
+      haltReason += `${deadRecovery}${savedTo}${entryNote}, and the tree is CLEAN${resumeHint}`;
+    }
+    if (parkFailure) {
+      // The earlier reason may be the only text that says where unreviewed work sits, such as a commit of a dead acceptance.
+      const priorReason = halted ? ` Before the park, the run had already halted. That reason follows, and what it says of a branch holds only once you confirm that branch: ${haltReason}` : '';
+      halted = true;
+      haltKind = 'park-unsafe';
+      haltReason = `${parkFailure}${priorReason}`;
     }
   }
   // A safe park whose entry is confirmed and buildable is `backlogged`, since that entry is where its work
@@ -4051,6 +4123,11 @@ if (SWEEP_MODE === 'goal-coverage' && goalCovered && statusPastCap) {
   halted = true;
   haltKind = 'log-cap';
   haltReason = `Stopped before the goal-coverage sweep: Claude Code keeps only a run's first ${LOG_CAP} log lines, and the last block's status lines fell past them. Every block is done, but the sweep did not run: verify coverage against the goal yourself.`;
+} else if (SWEEP_MODE === 'goal-coverage' && goalCovered && underBudgetFloor()) {
+  halted = true;
+  haltKind = 'budget';
+  haltReason = `Stopped before the goal-coverage sweep: ~${Math.round(budget.remaining() / 1000)}k tokens remain (< minPlanBudget). Every block is done, but the sweep did not run: verify coverage against the goal yourself.`;
+  logLine(`⏸ ${haltReason}`);
 } else if (SWEEP_MODE === 'goal-coverage' && goalCovered) {
   phase('Sweep');
   sweep = await callAgent(sweepPrompt(doneIds, launchCommits), roleOpts('sweep', {
@@ -4154,6 +4231,7 @@ const HALT_STATUS = {
   'staging-unconfirmed': 'BLOCKED (the staged index may hold work no reviewer read: the developer did not confirm its work stayed unstaged, or acceptance found the index changed outside acceptance)',
   'passed-unstaged': 'BLOCKED (a block passed but was not staged)',
   'passed-regression': 'BLOCKED (a block passed but flagged a regression and was not staged - its work is parked)',
+  'passed-unclaimed': 'BLOCKED (a block that closed no issue passed while its tree may hold work no entry claims - that work is parked)',
   'acceptance-regression': 'BLOCKED (a block staged while self-reporting a regression)',
   'rejected-staged': 'BLOCKED (acceptance failed a block but staged it)',
   'commit-unverified': 'BLOCKED (a block passed but its commit did not land as asked)',

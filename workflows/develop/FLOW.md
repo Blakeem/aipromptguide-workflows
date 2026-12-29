@@ -24,25 +24,26 @@ flowchart TD
   t5(["halted (a block was parked - its work is saved on a branch that a backlog entry links; the blocks after it were not attempted)"])
   t6(["run complete (N block(s) blocked)"])
   t7(["halted (a fix block closed no issue - every entry was skipped, and the ordered run stopped there)"])
-  t8(["BLOCKED (a block passed but was not staged)"])
-  t9(["BLOCKED (a block staged while self-reporting a regression)"])
-  t10(["BLOCKED (a block passed but flagged a regression and was not staged - its work is parked)"])
-  t11(["BLOCKED (acceptance failed a block but staged it)"])
-  t12(["BLOCKED (a reviewer failed a block without confirming its review file)"])
-  t13(["BLOCKED (the staged index may hold work no reviewer read: the developer did not confirm its work stayed unstaged, or acceptance found the index changed outside acceptance)"])
-  t14(["BLOCKED (an agent could not obtain its plan - nothing was built from a guess)"])
-  t15(["BLOCKED (an agent returned nothing - it was skipped or died; its work is parked)"])
-  t16(["BLOCKED (working tree was not clean - nothing was built)"])
-  t17(["BLOCKED (needs user input)"])
-  t18(["BLOCKED (a parked block left the tree unsafe)"])
-  t19(["stopped on token budget (fewer tokens remain than minPlanBudget)"])
-  t20(["stopped on the runtime log line cap (no room is left for a status line inside the log lines Claude Code keeps)"])
-  t21(["halted (a fix block could not restore an unfinished branch, and the ordered run stopped there)"])
-  t22(["done (all blocks committed)"])
-  t23(["BLOCKED (the index held staged work - nothing was built)"])
-  t24(["BLOCKED (a block passed but its commit did not land as asked)"])
-  t25(["BLOCKED (acceptance failed a block but staged or committed it)"])
-  t26(["BLOCKED (a user request was relayed into the developer, so the run was launched inside a user turn - nothing was reviewed)"])
+  t8(["BLOCKED (a block that closed no issue passed while its tree may hold work no entry claims - that work is parked)"])
+  t9(["BLOCKED (a block passed but was not staged)"])
+  t10(["BLOCKED (a block staged while self-reporting a regression)"])
+  t11(["BLOCKED (a block passed but flagged a regression and was not staged - its work is parked)"])
+  t12(["BLOCKED (acceptance failed a block but staged it)"])
+  t13(["BLOCKED (a reviewer failed a block without confirming its review file)"])
+  t14(["BLOCKED (the staged index may hold work no reviewer read: the developer did not confirm its work stayed unstaged, or acceptance found the index changed outside acceptance)"])
+  t15(["BLOCKED (an agent could not obtain its plan - nothing was built from a guess)"])
+  t16(["BLOCKED (an agent returned nothing - it was skipped or died; its work is parked)"])
+  t17(["BLOCKED (working tree was not clean - nothing was built)"])
+  t18(["BLOCKED (needs user input)"])
+  t19(["BLOCKED (a parked block left the tree unsafe)"])
+  t20(["stopped on token budget (fewer tokens remain than minPlanBudget)"])
+  t21(["stopped on the runtime log line cap (no room is left for a status line inside the log lines Claude Code keeps)"])
+  t22(["halted (a fix block could not restore an unfinished branch, and the ordered run stopped there)"])
+  t23(["done (all blocks committed)"])
+  t24(["BLOCKED (the index held staged work - nothing was built)"])
+  t25(["BLOCKED (a block passed but its commit did not land as asked)"])
+  t26(["BLOCKED (acceptance failed a block but staged or committed it)"])
+  t27(["BLOCKED (a user request was relayed into the developer, so the run was launched inside a user turn - nothing was reviewed)"])
   x1[/"throw: Invalid args JSON"/]
   x2[/"throw: args.root is required"/]
   x3[/"throw: Invalid numeric arg"/]
@@ -90,7 +91,8 @@ flowchart TD
   x45[/"throw: args.gates.build is required"/]
   x46[/"throw: Invalid slice arg"/]
   x47[/"throw: args.runOnly ... matches no plan id"/]
-  x48[/"throw: args.gates.test is required when any block being built has gate:#quot;green#quot;"/]
+  x48[/"throw: args.runOnly names a block that is not todo beside one that is"/]
+  x49[/"throw: args.gates.test is required when any block being built has gate:#quot;green#quot;"/]
   S0 --> a1
   S0 --> t3
   S0 --> x1
@@ -141,6 +143,7 @@ flowchart TD
   S0 --> x46
   S0 --> x47
   S0 --> x48
+  S0 --> x49
   a1 -.->|"L1 ×5"| a1
   a1 ==>|"next item"| a1
   a1 --> a2
@@ -148,10 +151,10 @@ flowchart TD
   a1 --> a4
   a1 --> a5
   a1 --> t7
-  a1 --> t16
-  a1 --> t21
-  a1 --> t23
-  a1 --> t26
+  a1 --> t17
+  a1 --> t22
+  a1 --> t24
+  a1 --> t27
   a2 -.->|"the block gate is never green · +1 more (×2)"| a3
   a2 -.->|"a block parks and ordered is false · +7 more (×2)"| a4
   a3 -.->|"the blind review finds defects · +1 more (×2)"| a1
@@ -166,25 +169,27 @@ flowchart TD
   a4 --> t2
   a4 --> t4
   a4 --> t6
-  a4 --> t8
+  a4 --> t7
   a4 --> t9
-  a4 --> t19
+  a4 --> t10
   a4 --> t20
-  a4 --> t24
+  a4 --> t21
+  a4 --> t25
   a5 ==>|"next item"| a1
   a5 --> t4
   a5 --> t5
-  a5 --> t10
+  a5 --> t8
   a5 --> t11
   a5 --> t12
   a5 --> t13
   a5 --> t14
   a5 --> t15
-  a5 --> t17
+  a5 --> t16
   a5 --> t18
-  a5 --> t25
+  a5 --> t19
+  a5 --> t26
   a6 --> t1
-  a6 --> t22
+  a6 --> t23
 ```
 
 ## Phases
@@ -201,7 +206,7 @@ flowchart TD
 
 | Loop | Agent | Repeats while |
 |---|---|---|
-| L1 | develop | the block gate is never green |
+| L1 | develop | the block gate is never green · a fix block closes nothing after a red round 1 and returns no snapshot, acceptance passes the empty diff and ordered is true |
 
 ## Edges
 
@@ -221,7 +226,8 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 | run complete (N block(s) parked) | the block gate is never green · a block parks and ordered is false · the developer hits a user-only blocker in an unordered run · the closing acceptance finds a blocking gap | derived |
 | halted (a block was parked - its work is saved on a branch that a backlog entry links; the blocks after it were not attempted) | a block parks and ordered is true | derived |
 | run complete (N block(s) blocked) | a fix block closes nothing and ordered is false · a fix block's round-1 restore of an unfinished branch fails and ordered is false | derived |
-| halted (a fix block closed no issue - every entry was skipped, and the ordered run stopped there) | a fix block closes nothing and ordered is true | derived |
+| halted (a fix block closed no issue - every entry was skipped, and the ordered run stopped there) | a fix block closes nothing and ordered is true · a fix block closes nothing after a red round 1 and returns no snapshot, acceptance passes the empty diff and ordered is true | derived |
+| BLOCKED (a block that closed no issue passed while its tree may hold work no entry claims - that work is parked) | a fix block closes nothing, its snapshot differs from the index, and acceptance passes it | derived |
 | BLOCKED (a block passed but was not staged) | acceptance passes without staging | derived |
 | BLOCKED (a block staged while self-reporting a regression) | acceptance stages while reporting a regression | derived |
 | BLOCKED (a block passed but flagged a regression and was not staged - its work is parked) | acceptance passes, flags a regression and stages nothing | derived |
@@ -233,7 +239,7 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 | BLOCKED (working tree was not clean - nothing was built) | the tree was not clean on round 1 | derived |
 | BLOCKED (needs user input) | the developer hits a user-only blocker in an ordered run | derived |
 | BLOCKED (a parked block left the tree unsafe) | park could not clear the tree · park reports saved=false beside a commit id · the build is red after parking | derived |
-| stopped on token budget (fewer tokens remain than minPlanBudget) | too few tokens left to start the next block | derived |
+| stopped on token budget (fewer tokens remain than minPlanBudget) | too few tokens left to start the next block · too few tokens left to start the final sweep | derived |
 | stopped on the runtime log line cap (no room is left for a status line inside the log lines Claude Code keeps) | the next status line could fall past the runtime's 1,000 kept log lines · the last block's status lines fell past the runtime's 1,000 kept log lines | derived |
 | halted (a fix block could not restore an unfinished branch, and the ordered run stopped there) | a fix block's round-1 restore of an unfinished branch fails and ordered is true | derived |
 | done (all blocks committed) | commit is true and every block accepts and commits · commit is true and a fix block fixes an issue, accepts and commits | derived |
@@ -253,9 +259,9 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 162) |
 | throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 177) |
 | throw: Invalid args.changePolicy | changePolicy is outside focused \| proactive | throw (line 252) |
-| throw: args.plans must be a NON-EMPTY array of { id, planPath, mode, gate, status } entries | the plan-edit.mjs args object is nested under plans | throw (line 1534) |
-| throw: args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] } | a plans array arrives with no runId | throw (line 1537) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 1543) |
+| throw: args.plans must be a NON-EMPTY array of { id, planPath, mode, gate, status } entries | the plan-edit.mjs args object is nested under plans | throw (line 1532) |
+| throw: args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] } | a plans array arrives with no runId | throw (line 1535) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 1541) |
 | throw: Invalid commit arg | commit is the string "true" | throw (line 1559) |
 | throw: args.reviewSeverity is retired | args carry reviewSeverity, any value | throw (line 1564) |
 | throw: args.startAt is retired | args carry a top-level startAt | throw (line 1570) |
@@ -285,13 +291,14 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 | throw: plan title(s) [...] are not one line of text | commit is true and a block title spans two lines | throw (line 1818) |
 | throw: plans [...] carry no planPath | a plans row carries no planPath | throw (line 1838) |
 | throw: duplicate plan id(s) [...] in args.plans | two plans entries share one id | throw (line 1849) |
-| throw: args.gates.build is required | args.gates.build is missing | throw (line 3105) |
-| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3116) |
-| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3123) |
-| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3131) |
+| throw: args.gates.build is required | args.gates.build is missing | throw (line 3106) |
+| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3117) |
+| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3124) |
+| throw: args.runOnly names a block that is not todo beside one that is | runOnly holds a blocked block beside a todo one | throw (line 3128) |
+| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3135) |
 
 ## Coverage
 
-111 scenarios · 6/6 roles · 48/49 throw sites · 19/19 halt statuses · 74 terminal states.
+115 scenarios · 6/6 roles · 49/50 throw sites · 20/20 halt statuses · 76 terminal states.
 
 Uncovered throw (line 146): Missing args.launchDir (allowed: launchDirOf's missing-arg branch, in workflows/shared/launch-dir.mjs, which every launch-folder engine imports; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag)

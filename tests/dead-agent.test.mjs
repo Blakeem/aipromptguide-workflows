@@ -268,7 +268,7 @@ for (const r of results.filter((x) => !x.unspawned && x.killApplied)) {
 
 section('develop: a dead developer, quality reviewer or acceptance verifier inside a FIX block');
 // The sweep kills each role in the FIRST scenario that spawns it, which is always a feature block. The fix
-// frame reaches the same three roles through its own branches (derived `produced`, the round-1 terminals),
+// frame reaches the same three roles through its own branches (derived `produced`, the fix terminals),
 // so each is killed again inside a fix block, and each death must name its own role.
 {
   const FIX_SCENARIO = 'a fix block closes its issues';

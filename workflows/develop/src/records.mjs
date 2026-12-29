@@ -31,20 +31,18 @@ export function fixTracker(p, logLine) {
   // A STALE report closes its entry once the block lands, so acceptance confirms it too. One still in
   // claimedEver is this block's own fix and is already on the FIXED list.
   const stale = () => [...reported].filter(([id, s]) => s === 'STALE' && !claimedEver.has(id)).map(([id]) => id);
-  // A later FAILED report is a reverted fix, so acceptance must not hold the block open on it.
-  const claimed = () => [...claimedEver].filter((id) => reported.get(id) !== 'FAILED');
+  // A later FAILED or SKIPPED report withdraws the fix, so acceptance must not hold the block open on it.
+  const claimed = () => [...claimedEver].filter((id) => !['FAILED', 'SKIPPED'].includes(reported.get(id)));
   const unreported = (ids) => [...ids].filter((id) => !reported.has(id));
   return {
     /** This round's results, recorded before any halt so an escalated block still reaches the ledger. */
     record(dev) {
-      const results = Array.isArray(dev.results) ? dev.results : [];
-      for (const r of results) {
+      for (const r of Array.isArray(dev.results) ? dev.results : []) {
         if (r && typeof r.issue_id === 'string' && typeof r.status === 'string') {
           reported.set(r.issue_id, r.status);
           if (r.status === 'FIXED') claimedEver.add(r.issue_id);
         }
       }
-      return results;
     },
     ledger: () => [...reported].map(([issue_id, status]) => ({ issue_id, status })),
     /** The developer's last report per id, which a later round starts from. */

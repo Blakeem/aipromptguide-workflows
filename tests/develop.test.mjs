@@ -329,7 +329,7 @@ section('fix mode: a later round cannot withdraw an earlier round\'s claimed fix
 }
 
 // ---------------------------------------------------------------------------------------------
-// FIX mode — the derived `produced`, the round-1 no-changes terminal, and the gate a fix block may take
+// FIX mode — the derived `produced`, the no-changes terminal, and the gate a fix block may take
 // Twins of tests/resolve.test.mjs's battery, ported to the block shape: resolve fans batches out of an
 // issue inventory, this engine reads ONE block whose body IS the inventory, so the no-changes terminal
 // moves from a batch record onto the ledger's per-block record.
@@ -337,6 +337,8 @@ section('fix mode: a later round cannot withdraw an earlier round\'s claimed fix
 const FIX_ONE = { ...baseArgs, plans: [onBus({ id: 'fix-a', mode: 'fix', gate: 'green' })] };
 // In fix mode the engine DERIVES whether a round changed anything from `results`.
 const fixDev = (results, extra = {}) => ({ ...DEV_OK, results, ...extra });
+// A round 1 that changed no file, whose snapshot is therefore the index's own tree.
+const idleFixDev = (results) => fixDev(results, { risk_snapshot: DEV_OK.baseline_index_tree });
 const FIX_PASS = { wrote_file: true, pass: true, staged: true, earlier_reviews_read: 0, regression: false, gap_count: 0, fix_checks: [{ issue_id: 'i-1', actually_fixed: true }], backlog_entries: 0, backlog_blocks: [] };
 const FIX_GAP  = { wrote_file: true, pass: false, staged: false, earlier_reviews_read: 0, regression: false, gap_count: 1, fix_checks: [], backlog_entries: 0, backlog_blocks: [] };
 
@@ -1251,17 +1253,17 @@ section('a round-1 fix block that closed nothing is NOT done, and `ordered` deci
 // count done. A block holding a STALE claim acceptance confirms may. The no-changes terminal does not
 // park: the developer changed nothing, so there is nothing to save and nothing to clear.
 {
-  const skipped = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) }, FIX_ONE);
+  const skipped = await run({ develop: idleFixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) }, FIX_ONE);
   eq(skipped.calls.length, 1, 'no reviewer and no park on an empty diff');
   eq(skipped.out.ledger[0].status, 'no-changes (the fix block closed no issue: every entry was skipped or none was reported)', 'the ledger names the terminal');
   eq(skipped.out.plansDone.length, 0, 'the block is NOT done — its issues stay open');
   ok(skipped.out.halted === false, 'an unordered run does not halt on it');
 
-  const empty = await run({ develop: fixDev([]) }, FIX_ONE);
+  const empty = await run({ develop: idleFixDev([]) }, FIX_ONE);
   eq(empty.out.ledger[0].status, 'no-changes (the fix block closed no issue: every entry was skipped or none was reported)', 'an EMPTY results array is the same terminal, never all-stale');
   eq(empty.out.plansDone.length, 0, 'and never counts done either');
 
-  const stop = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) }, { ...FIX_ONE, ordered: true });
+  const stop = await run({ develop: idleFixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) }, { ...FIX_ONE, ordered: true });
   eq(stop.out.status, 'halted (a fix block closed no issue - every entry was skipped, and the ordered run stopped there)', 'ordered status');
   ok(/closed NO issue and are NOT done: fix-a\./.test(stop.out.nextStep), 'the ordered nextStep names it in the no-changes sentence');
   ok(!stop.labels.some((l) => l.startsWith('park')), 'still nothing to park');
@@ -1270,7 +1272,7 @@ section('a round-1 fix block that closed nothing is NOT done, and `ordered` deci
   const TWO = { ...baseArgs, plans: [FIX_ONE.plans[0], BLOCKS[0]] };
   const carry = await run({
     ...GREEN_RUN,
-    develop: (l) => (l.startsWith('develop fix-a') ? fixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) : DEV_OK),
+    develop: (l) => (l.startsWith('develop fix-a') ? idleFixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) : DEV_OK),
   }, TWO);
   ok(carry.out.halted === false, 'an unordered run carries on');
   eq(carry.out.plansDone.join(), 'block-a', 'building the next block, which alone is done');
@@ -1295,10 +1297,174 @@ section('a round-1 fix block that closed nothing is NOT done, and `ordered` deci
     'a fix developer returns restored_branches');
 }
 
+section('a fix block that closed nothing ends on the no-changes terminal in any round with a satisfied gate');
+// A red round 1 says nothing about the entries, so the same all-SKIPPED report in round 2 must not count done.
+{
+  const INDEX_TREE = DEV_OK.baseline_index_tree;
+  const ORDERED_TWO = { ...FIX_ONE, ordered: true, plans: [FIX_ONE.plans[0], BLOCKS[0]] };
+  const SKIP = [{ issue_id: 'i-1', status: 'SKIPPED' }];
+  const NO_CHANGES = 'no-changes (the fix block closed no issue: every entry was skipped or none was reported)';
+  const redThen = (r1, r2, extra = {}) => ({ ...GREEN_RUN, develop: firstRound(fixDev(r1, { test_outcome: 'failed' }), fixDev(r2, extra)), acceptance: FIX_GAP, park: PARK_OK });
+
+  const clean = await run(redThen(SKIP, SKIP, { risk_snapshot: INDEX_TREE }), ORDERED_TWO);
+  eq(clean.labels.join(), 'develop fix-a r1,develop fix-a r2', 'a snapshot equal to the index tree proves a clean tree, so no review and no park runs');
+  eq(clean.out.ledger[0].status, NO_CHANGES, 'round 2 takes the terminal');
+  eq(syncOf(clean.out), 'fix-a=blocked', 'the block syncs blocked, never done');
+  ok(String(clean.out.haltReason ?? '').startsWith('Fix block fix-a produced no changes in round 2:'), 'the ordered halt names the round');
+  const empty = await run(redThen([], [], { risk_snapshot: INDEX_TREE }), FIX_ONE);
+  eq(empty.out.ledger[0].status, NO_CHANGES, 'two empty reports end the same way');
+  const closing = await run({ ...redThen(SKIP, SKIP), 'develop-closing': fixDev(SKIP, { risk_snapshot: INDEX_TREE, recorded_entries: [] }) }, { ...FIX_ONE, maxRounds: 1 });
+  eq(closing.out.ledger[0].status, NO_CHANGES, 'and so does a closing pass whose gate is the first satisfied one');
+
+  for (const [what, extra, develop1] of [
+    ['a snapshot that differs from the index tree', { risk_snapshot: roundTree(2) }, {}],
+    ['no usable snapshot', { risk_snapshot: '' }, {}],
+    ['neither a snapshot nor a recorded index tree', { risk_snapshot: '' }, { baseline_index_tree: '' }],
+  ]) {
+    const unproven = await run({ ...redThen(SKIP, SKIP), develop: firstRound(fixDev(SKIP, { test_outcome: 'failed', ...develop1 }), fixDev(SKIP, extra)) }, { ...FIX_ONE, maxRounds: 2 });
+    ok(unproven.labels.includes('quality fix-a r2') && unproven.labels.includes('acceptance fix-a r2'), `${what} in round 2 sends the block to its reviews`);
+    ok(unproven.logs.some((l) => l.includes('fix-a r2: closed no issue, but its snapshot does not prove')), `${what}: the log says why`);
+  }
+  for (const status of ['FIXED', 'STALE', 'FAILED']) {
+    const earlier = await run(redThen([{ issue_id: 'i-1', status }], [], { risk_snapshot: INDEX_TREE }), { ...FIX_ONE, maxRounds: 2 });
+    ok(earlier.labels.includes('acceptance fix-a r2'), `a ${status} report of the red round 1 still reaches acceptance after an empty round 2`);
+  }
+
+  // A developer that withdraws a rejected fix leaves nothing in the tree, and round 1's green gate must not hide that.
+  const reverted = await run({ ...GREEN_RUN, develop: firstRound(fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), fixDev(SKIP, { risk_snapshot: INDEX_TREE })),
+    acceptance: firstRound({ ...FIX_GAP, index_tree: INDEX_TREE }, FIX_PASS) }, ORDERED_TWO);
+  eq(reverted.labels.join(), 'develop fix-a r1,quality fix-a r1,acceptance fix-a r1,develop fix-a r2', 'a fix reverted after a green round 1 ends in round 2, with no review of the empty diff');
+  eq(reverted.out.ledger[0].status, NO_CHANGES, 'a reverted fix takes the terminal, never done');
+  eq(syncOf(reverted.out), 'fix-a=blocked', 'and the ordered run stops before the next block');
+}
+
+section('a fix block that closed nothing never counts done when acceptance passes its empty diff');
+// With no proof of a clean tree the block goes to its reviews, whose no-op rule passes an empty diff.
+{
+  const INDEX_TREE = DEV_OK.baseline_index_tree;
+  const SKIP = [{ issue_id: 'i-1', status: 'SKIPPED' }];
+  const NO_OP = { ...FIX_PASS, fix_checks: [], index_matched: true, index_tree: INDEX_TREE };
+  const unproven = (acceptance, args = {}, extra = {}) => run({ ...GREEN_RUN, park: PARK_OK, acceptance,
+    develop: firstRound(fixDev(SKIP, { test_outcome: 'failed', ...extra }), fixDev(SKIP, { risk_snapshot: '' })) }, { ...FIX_ONE, ...args });
+
+  const passed = await unproven(NO_OP, { ordered: true, plans: [FIX_ONE.plans[0], BLOCKS[0]] });
+  eq(passed.labels.join(), 'develop fix-a r1,develop fix-a r2,quality fix-a r2,acceptance fix-a r2', 'an ordered run stops after the pass, with no park');
+  ok(passed.out.ledger[0].status.startsWith('no-changes ('), 'the pass ends on the no-changes terminal');
+  eq(passed.out.plansDone.length, 0, 'the block is not done');
+  eq(syncOf(passed.out), 'fix-a=blocked', 'and syncs blocked');
+  ok(/Acceptance passed the block, which it does only on an empty diff/.test(passed.out.haltReason), 'the halt names what stands for the empty tree');
+  for (const [what, acceptance, extra] of [
+    ['a pass that reports staged=false', { ...NO_OP, staged: false }, {}],
+    ['a pass with no recorded index tree', { ...NO_OP, index_tree: '' }, { baseline_index_tree: '' }],
+  ]) {
+    const r = await unproven(acceptance, {}, extra);
+    eq(syncOf(r.out), 'fix-a=blocked', `${what} syncs blocked, never done`);
+    ok(r.out.halted === false, `${what} lets an unordered run go on`);
+  }
+
+  const moved = await unproven({ ...NO_OP, index_tree: roundTree(7) });
+  eq(moved.out.ledger[0].status, 'done (staged)', 'a pass that changed the index landed work, so it stays a staged pass');
+  ok(moved.out.ledger[0].contradicted === true && moved.logs.some((l) => l.includes('landed work that no entry claims')), 'and is flagged as landing work no entry claims');
+  const regressed = await unproven({ ...NO_OP, regression: true });
+  eq(syncOf(regressed.out), 'fix-a=blocked', 'a pass that flags a regression still syncs blocked');
+  ok(regressed.out.halted === true && !regressed.out.ledger[0].status.startsWith('no-changes'), 'through the regression halt, never the no-changes terminal');
+
+  const COMMITTED = { ...NO_OP, committed: true, commit_sha: '', commit_subject: '', tree_matches: true, tree_clean: true };
+  const commit = await unproven(COMMITTED, { commit: true }, { baseline_staged_files: 0 });
+  ok(commit.out.ledger[0].status.startsWith('no-changes ('), 'a commit-mode no-op pass ends on the terminal too');
+  const dirty = await unproven({ ...COMMITTED, tree_clean: false }, { commit: true }, { baseline_staged_files: 0 });
+  ok(/since acceptance reported tree_clean=false/.test(dirty.out.haltReason) && syncOf(dirty.out) === 'fix-a=backlogged', 'a commit-mode no-op whose tree is dirty parks');
+  eq(dirty.out.plansDone.length, 0, 'and is never done');
+  const refused = await unproven({ ...COMMITTED, committed: false, tree_matches: false, tree_clean: false, index_tree: roundTree(7) }, { commit: true }, { baseline_staged_files: 0 });
+  ok(/not committed: committed=false/.test(refused.out.haltReason) && !refused.labels.includes('park:fix-a'), 'a refused commit that left its work staged keeps its commit-unverified halt');
+  const refusedUnread = await unproven({ ...COMMITTED, committed: false, tree_matches: false, tree_clean: false, index_tree: '' }, { commit: true }, { baseline_staged_files: 0 });
+  ok(/not committed: committed=false/.test(refusedUnread.out.haltReason) && !refusedUnread.labels.includes('park:fix-a'), 'and so does one that returned no index id');
+}
+
+section('a pass of a fix block that closed nothing parks when a held value says the tree may hold work');
+// The no-changes terminal parks nothing and passed-unstaged syncs done, so either one strands or lands that work.
+{
+  const INDEX_TREE = DEV_OK.baseline_index_tree;
+  const SKIP = [{ issue_id: 'i-1', status: 'SKIPPED' }];
+  const TWICE = [{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-1', status: 'SKIPPED' }];
+  const NO_OP = { ...FIX_PASS, staged: false, fix_checks: [], index_matched: true, index_tree: INDEX_TREE };
+  const UNCLAIMED = 'BLOCKED (a block that closed no issue passed while its tree may hold work no entry claims - that work is parked)';
+  const TWO = { ...FIX_ONE, plans: [FIX_ONE.plans[0], BLOCKS[0]] };
+  const redFirst = (r1, r2) => firstRound(fixDev(SKIP, { test_outcome: 'failed', ...r1 }), fixDev(SKIP, r2));
+  const pass = (develop, acceptance = NO_OP, args = TWO) => run({ ...GREEN_RUN, develop, acceptance, park: PARK_OK }, args);
+
+  for (const [what, develop, acceptance, sign] of [
+    ['a round-1 snapshot that differs from the index', fixDev(SKIP), NO_OP, `snapshot of that round is tree ${DEV_OK.risk_snapshot}, while the index held tree ${INDEX_TREE}`],
+    ['a round-2 snapshot that differs from the index', redFirst({}, { risk_snapshot: roundTree(2) }), NO_OP, `snapshot of that round is tree ${roundTree(2)}, while the index held tree ${INDEX_TREE}`],
+    ['a restore in this round', fixDev(SKIP, { risk_snapshot: '', restored_branches: 1 }), NO_OP, 'round 1 restored 1 unfinished branch(es) into the tree'],
+    ['a restore in an earlier round', redFirst({ restored_branches: 2 }, { risk_snapshot: '' }), NO_OP, 'round 1 restored 2 unfinished branch(es) into the tree'],
+    ['a FIXED report the same round withdrew', fixDev(TWICE, { risk_snapshot: '' }), NO_OP, 'the developer also reported an entry FIXED or FAILED in that round'],
+    ['staged=true beside an index that still holds the recorded tree', fixDev(SKIP), { ...NO_OP, staged: true }, 'snapshot of that round is tree'],
+  ]) {
+    const { out, labels, logs, prompt } = await pass(develop, acceptance);
+    eq(out.status, UNCLAIMED, `${what}: the run halts on it`);
+    ok(labels.includes('park:fix-a') && !labels.some((l) => l.includes('block-a')), `${what}: the work is parked before the next block starts`);
+    eq(syncOf(out), 'fix-a=backlogged', `${what}: the block never syncs done`);
+    ok(String(out.haltReason ?? '').includes(sign) && /Never stage that work as it is/.test(out.haltReason), `${what}: the reason names it`);
+    ok(out.ledger[0].contradicted === true && logs.some((l) => l.includes('left work that no entry may claim')), `${what}: the pass is flagged`);
+    ok(flat(prompt('park:fix-a')).includes('Halted: acceptance passed a block that closed no issue, but its tree may hold work no entry claims.'), `${what}: the park entry says why`);
+  }
+
+  const proven = await pass(redFirst({ restored_branches: 1 }, { risk_snapshot: INDEX_TREE }));
+  ok(proven.out.ledger[0].status.startsWith('no-changes (') && !proven.labels.includes('park:fix-a'), 'a later snapshot equal to the index proves that a restored branch left the tree');
+  const provenRestore = await pass(fixDev(SKIP, { risk_snapshot: INDEX_TREE, restored_branches: 1 }));
+  ok(provenRestore.labels.includes('acceptance fix-a r1') && provenRestore.out.ledger[0].status.startsWith('no-changes ('), 'a round-1 restore whose snapshot equals the index is reviewed, and its pass ends on the terminal');
+
+  for (const [what, develop, acceptance] of [
+    ['no index id from acceptance', fixDev(SKIP, { risk_snapshot: '', restored_branches: 1 }), { ...NO_OP, staged: true, index_tree: '' }],
+    ['no recorded index id', fixDev(SKIP, { baseline_index_tree: '', restored_branches: 1 }), { ...NO_OP, staged: true }],
+  ]) {
+    const { out, logs } = await pass(develop, acceptance, FIX_ONE);
+    eq(out.ledger[0].status, 'done (staged)', `${what} beside staged=true: the staged pass stands`);
+    ok(out.ledger[0].contradicted === true && logs.some((l) => l.includes('landed work that no entry claims')), `${what} beside staged=true: it is flagged as landing work no entry claims`);
+  }
+
+  const regressed = await pass(fixDev(SKIP), { ...NO_OP, regression: true });
+  eq(regressed.out.status, 'BLOCKED (a block passed but flagged a regression and was not staged - its work is parked)', 'a flagged regression keeps its own halt');
+
+  const COMMIT_NO_OP = { ...NO_OP, committed: true, commit_sha: '', commit_subject: '', tree_matches: true, tree_clean: true };
+  const COMMIT_TWO = { ...TWO, commit: true };
+  for (const [what, acceptance, args] of [
+    ['a pass that staged nothing beside a changed index', { ...NO_OP, index_tree: roundTree(7) }, TWO],
+    ['a commit-mode no-op beside a changed index', { ...COMMIT_NO_OP, staged: true, index_tree: roundTree(7), tree_clean: false }, COMMIT_TWO],
+  ]) {
+    const { out } = await pass(redFirst({ baseline_staged_files: 0 }, { risk_snapshot: '' }), acceptance, args);
+    ok(out.status.startsWith('BLOCKED (the staged index may hold work no reviewer read'), `${what} halts as a changed index`);
+    ok([roundTree(7), `no longer tree ${INDEX_TREE}`, `diff --cached ${INDEX_TREE}`].every((s) => out.haltReason.includes(s)), `${what}: the reason names both trees and the view of the change`);
+    eq(syncOf(out), 'fix-a=blocked', `${what}: its held park syncs blocked, never done`);
+    eq(out.plansDone.length, 0, `${what}: the block is not done`);
+  }
+  for (const [what, r2, acceptance, sign] of [
+    ['a commit-mode no-op beside a snapshot that differs', { risk_snapshot: roundTree(2) }, { ...COMMIT_NO_OP, staged: true }, 'snapshot of that round is tree'],
+    ['a commit-mode no-op with no index id', { risk_snapshot: roundTree(2) }, { ...COMMIT_NO_OP, staged: true, index_tree: '' }, 'snapshot of that round is tree'],
+    ['a commit-mode pass that landed nothing and left a dirty tree', { risk_snapshot: '' }, { ...COMMIT_NO_OP, tree_clean: false }, 'since acceptance reported tree_clean=false'],
+    ['the prescribed commit-mode no-op beside a dirty tree', { risk_snapshot: '' }, { ...COMMIT_NO_OP, staged: true, tree_clean: false }, 'since acceptance reported tree_clean=false'],
+    ['a refused commit beside an index that still holds the recorded tree', { risk_snapshot: '' }, { ...COMMIT_NO_OP, staged: true, committed: false, tree_clean: false }, 'since acceptance reported tree_clean=false'],
+  ]) {
+    const { out, labels } = await pass(redFirst({ baseline_staged_files: 0 }, r2), acceptance, COMMIT_TWO);
+    eq(out.status, UNCLAIMED, `${what}: the run halts on it`);
+    ok(String(out.haltReason ?? '').includes(sign) && labels.includes('park:fix-a'), `${what}: the reason names it and the work is parked`);
+    eq(out.plansDone.length, 0, `${what}: the block is not done`);
+  }
+}
+
+section('a round-1 return that names one id FIXED and then SKIPPED goes to the reviews');
+// The record keeps the last status per id, so the raw report alone shows the change that may sit in the tree.
+for (const status of ['FIXED', 'FAILED']) {
+  const twice = await run({ develop: fixDev([{ issue_id: 'i-1', status }, { issue_id: 'i-1', status: 'SKIPPED' }]), quality: CLEAN, acceptance: FIX_GAP, park: PARK_OK }, { ...FIX_ONE, maxRounds: 1 });
+  ok(twice.labels.includes('quality fix-a r1') && twice.labels.includes('acceptance fix-a r1'), `${status} then SKIPPED: both reviews run`);
+  ok(twice.labels.includes('park:fix-a'), `${status} then SKIPPED: the park saves the work`);
+}
+
 section('a round-2 empty results array takes NO shortcut — the run still reaches acceptance and park');
-// `produced` is per-ROUND while the working tree is CUMULATIVE. From round 2 a developer may legitimately
-// return results:[] having resolved a blind-review finding with no issue id in the block. Taking the
-// round-1 shortcut there breaks out past quality, acceptance AND park, stranding round 1's real edits
+// From round 2 a developer may legitimately return results:[] having resolved a blind-review finding with no
+// issue id in the block. Round 1's FIXED report stays in the block's record, so the no-changes shortcut
+// never fires. Taking it here breaks out past quality, acceptance AND park, stranding round 1's real edits
 // unstaged, unreviewed and attributed to the next block.
 {
   const { out, labels } = await run({
@@ -1975,6 +2141,24 @@ section('a landed fix block names each branch its acceptance could not delete');
     'commit delivery: nextStep names the branch a deletion left behind and how to delete it');
   const rejected = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: { ...FIX_GAP, branches_kept: ['aipg-unfinished/x'] }, park: PARK_OK }, { ...FIX_ONE, maxRounds: 1 });
   ok(!rejected.out.nextStep.includes('hold the work of unfinished branches'), 'a failing verdict keeps its branches by design');
+  // The operator deletes each branch nextStep lists, which may hold the only copy of work a pass did not land.
+  const INDEX_TREE = DEV_OK.baseline_index_tree;
+  const KEPT_NO_OP = { ...FIX_PASS, fix_checks: [], index_matched: true, index_tree: INDEX_TREE, branches_kept: ['aipg-unfinished/x'] };
+  const COMMIT_NO_OP = { ...KEPT_NO_OP, committed: true, commit_sha: '', commit_subject: '', tree_matches: true, tree_clean: true };
+  const restoredSkip = (risk_snapshot) => fixDev([{ issue_id: 'i-1', status: 'SKIPPED' }], { risk_snapshot, restored_branches: 1, baseline_staged_files: 0 });
+  for (const [what, develop, acceptance, args, ending] of [
+    ['a no-changes pass', restoredSkip(INDEX_TREE), KEPT_NO_OP, {}, 'no-changes ('],
+    ['a commit-mode no-changes pass', restoredSkip(INDEX_TREE), COMMIT_NO_OP, { commit: true }, 'no-changes ('],
+    ['a passed-unclaimed pass', restoredSkip(roundTree(2)), KEPT_NO_OP, {}, 'backlogged ('],
+    ['an unstaged pass beside a changed index', restoredSkip(''), { ...KEPT_NO_OP, staged: false, index_tree: roundTree(7) }, {}, 'BLOCKED (the index changed outside acceptance)'],
+    ['an unstaged pass that flags a regression', fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), { ...FIX_PASS, staged: false, regression: true, branches_kept: ['aipg-unfinished/x'] }, {}, 'backlogged ('],
+  ]) {
+    const { out } = await run({ ...GREEN_RUN, develop, acceptance, park: PARK_OK }, { ...FIX_ONE, ...args });
+    ok(out.ledger[0].status.startsWith(ending), `${what} ends as ${ending}: ${out.ledger[0].status}`);
+    ok(!out.nextStep.includes('aipg-unfinished/x'), `${what} landed nothing, so nextStep names no branch to delete`);
+  }
+  const unstaged = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: { ...FIX_PASS, staged: false, branches_kept: ['aipg-unfinished/x'] } }, FIX_ONE);
+  ok(unstaged.out.nextStep.includes('aipg-unfinished/x (fix-a)'), 'a passed-unstaged halt still names the branch, since the operator stages its work');
 }
 
 section('a developer escalation parks first, then stops an ordered run');
@@ -2424,6 +2608,28 @@ section('a block id matching nothing throws instead of building a smaller roadma
   ok(/nope/.test(msg) && /block-a, block-b/.test(msg), `runOnly "nope" throws and lists the valid ids: ${msg.slice(0, 60)}`);
 }
 
+section('a runOnly slice that would drop a named block, or that names none, throws');
+{
+  const [TODO_A, B] = BLOCKS;
+  const MIXED = { ...baseArgs, plans: [TODO_A, { ...B, status: 'blocked' }, onBus({ id: 'block-c', mode: 'feature', gate: 'build-only', status: 'done' })] };
+  const msg = await throwsWith(ENGINE, { args: { ...MIXED, runOnly: ['block-a', 'block-b', 'block-c'] } });
+  ok(msg.startsWith('args.runOnly names a block that is not todo beside one that is: "block-b" (status blocked), "block-c" (status done).')
+    && msg.includes('(status done). Leave its id out of args.runOnly.'), `a named block that is not todo beside a todo one throws, naming each with its status: ${msg.slice(0, 160)}`);
+  const held = await throwsWith(ENGINE, { args: { ...baseArgs, plans: [TODO_A, { ...B, status: 'backlogged' }], runOnly: ['block-a', 'block-b'] } });
+  ok(held.includes('"block-b" (status backlogged). Leave its id out of args.runOnly. To build a blocked block, resolve its halt') && held.endsWith("A backlogged block's work continues from its backlog entry."),
+    `the message sends no backlogged block back to todo: ${held.slice(0, 400)}`);
+  const none = await run({}, { ...MIXED, runOnly: ['block-b'] });
+  eq(none.out.status, 'nothing to run (no todo blocks)', 'a slice with no todo block at all still reaches the terminal');
+  const only = await run(GREEN_RUN, { ...MIXED, runOnly: ['block-a'] });
+  eq(only.out.plansDone.join(), 'block-a', 'a slice that leaves the blocked block out builds');
+
+  const empty = await throwsWith(ENGINE, { args: { ...baseArgs, runOnly: [] } });
+  ok(/^Invalid slice arg: args\.runOnly must be an ARRAY that names at least one block id string\. Got \[\]\./.test(empty) && /leave the arg out/.test(empty),
+    `an empty slice throws, never builds every todo block: ${empty.slice(0, 120)}`);
+  const unset = await run(GREEN_RUN, { ...baseArgs, runOnly: null });
+  eq(unset.out.plansDone.join(), 'block-a,block-b', 'null still means no slice');
+}
+
 section('the token budget stops cleanly between blocks');
 {
   const { out, calls } = await run({}, baseArgs, { total: 400_000, spent: () => 0, remaining: () => 40_000 });
@@ -2432,6 +2638,35 @@ section('the token budget stops cleanly between blocks');
   ok(/^Stopped before block block-a:/.test(out.haltReason), 'halt reason names the block it stopped before');
   ok(out.haltReason.includes("Relaunch with fresh `plan-edit.mjs args` with `--reserve 'E:/r/runs/t'`: it applies") && !/startAt/.test(out.haltReason),
     'and says to relaunch with fresh plan-edit.mjs args, never startAt');
+}
+
+section('a token budget that runs out in the last block stops before the sweep, with the return kept');
+{
+  const SWEPT = { ...baseArgs, sweep: 'goal-coverage', goal: 'g' };
+  // The runtime's agent() throws once the budget is spent, so the scripted one does too.
+  const spentIn = async (left, args) => {
+    let remaining = 400_000;
+    const respond = (label) => {
+      if (remaining <= 0) throw new Error('budget exceeded');
+      if (label === 'acceptance block-b r1') remaining = left;
+      return { develop: DEV_OK, quality: CLEAN, acceptance: ACC_PASS, 'final-sweep': SWEEP_OK }[label.split(' ')[0]];
+    };
+    try {
+      return await run(respond, args, { total: 400_000, spent: () => 400_000 - remaining, remaining: () => remaining });
+    } catch (e) {
+      return { out: { threw: e.message }, logs: [], labels: [] };
+    }
+  };
+  for (const [what, left, args] of [['under the floor', 40_000, SWEPT], ['spent', 0, SWEPT], ['spent with a floor of 0', 0, { ...SWEPT, minPlanBudget: 0 }]]) {
+    const { out, logs, labels } = await spentIn(left, args);
+    eq(out.status, 'stopped on token budget (fewer tokens remain than minPlanBudget)', `${what}: status`);
+    eq(out.haltReason, `Stopped before the goal-coverage sweep: ~${left / 1000}k tokens remain (< minPlanBudget). Every block is done, but the sweep did not run: verify coverage against the goal yourself.`, `${what}: the reason`);
+    ok(logs.some((l) => l === `⏸ ${out.haltReason}`), `${what}: the reason is logged`);
+    eq(String(out.plansDone), 'block-a,block-b', `${what}: every block counts done`);
+    ok(out.sweep === null && JSON.stringify(out.failed) === '[]' && !labels.includes('final-sweep'), `${what}: the sweep did not run, and is not reported dead`);
+  }
+  const unswept = await spentIn(0, { ...baseArgs, sweep: 'none' });
+  eq(unswept.out.status, 'done (all blocks staged)', 'a run with no sweep still ends done on a spent budget');
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -3284,6 +3519,13 @@ section('a recorded amendment is logged, summed into the ledger and named in nex
   }, ONE_BLOCK);
   eq(summed.out.ledger[0].planAmendments, 3, 'rounds SUM into the ledger, never last-write-wins');
 
+  // A developer that halts may already have amended the plan, so the count precedes every halt.
+  for (const [what, halt] of [['needs_user', { needs_user: true }], ['unstaged_confirmed=false', { unstaged_confirmed: false }], ['plan_obtained=false', { plan_obtained: false }]]) {
+    const halted = await run({ ...GREEN_RUN, develop: { ...DEV_OK, plan_amendments: 1, ...halt }, park: PARK_OK }, ONE_BLOCK);
+    eq(halted.out.ledger[0].planAmendments, 1, `an amendment beside ${what} is counted`);
+    ok(/PLAN AMENDED for: block-a\./.test(halted.out.nextStep), `and nextStep names it beside ${what}`);
+  }
+
   const none = await run(GREEN_RUN);
   ok(!none.logs.some((l) => /plan amendment\(s\) recorded/.test(l)), 'a zero report logs nothing');
   eq(none.out.ledger[0].planAmendments, 0, 'the ledger record still carries the field');
@@ -3335,7 +3577,7 @@ section('statusSync maps each fix entry by its report AND by whether its block l
   }, FIX_ONE);
   eq(syncOf(allStale.out), 'fix-a=done,i-1=stale,i-2=stale', 'an all-stale block acceptance confirmed is done and each entry stale');
 
-  const noChanges = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) }, FIX_ONE);
+  const noChanges = await run({ develop: idleFixDev([{ issue_id: 'i-1', status: 'SKIPPED' }]) }, FIX_ONE);
   eq(syncOf(noChanges.out), 'fix-a=blocked', 'a no-changes block is blocked and its SKIPPED entry untouched');
 
   const mixed = await run({
@@ -3862,6 +4104,64 @@ section('a fix the developer reverted and reported FAILED leaves acceptance\'s c
   ok(/- i-2/.test(r2), 'round 2 still lists i-2');
   ok(!/- i-1/.test(r2), 'round 2 drops the reverted i-1');
   ok(!logs.some((l) => /THIN EVIDENCE/.test(l)), 'one check for one live claim is not thin');
+
+  // A fix made for an entry that is not ACTIONABLE is reverted and reported SKIPPED, which withdraws it the same way.
+  const skipped = await run({ ...reports, develop: firstRound(
+    fixDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'FIXED' }]),
+    fixDev([{ issue_id: 'i-1', status: 'SKIPPED' }, { issue_id: 'i-2', status: 'FIXED' }])) }, FIX_ONE);
+  const s2 = skipped.byLabel('acceptance')[1].prompt;
+  ok(/- i-2/.test(claimedList(s2)) && !/- i-1/.test(claimedList(s2)), 'round 2 drops the reverted i-1 it reports SKIPPED');
+  ok(/reports these issues SKIPPED:\n\s*- i-1/.test(s2), 'and names it under SKIPPED alone');
+  ok(!skipped.logs.some((l) => /THIN EVIDENCE/.test(l)), 'and its missing check is not thin');
+}
+
+section('a halt that parks after acceptance copies the gaps of the verdict that halted it');
+// Round 1's blind review was answered, so its findings are closed and the round 2 verdict holds the live gaps.
+{
+  const r1Review = `${LAUNCH_DIR}/gate/quality-review-block-a-r1.md`;
+  const r2Acceptance = `${LAUNCH_DIR}/acceptance-review-block-a-r2.md`;
+  const parkOf = async (acceptance) => flat((await run({ develop: DEV_OK, quality: firstRound(FLAGGED, CLEAN), acceptance, park: PARK_OK }, ONE_BLOCK)).prompt('park:block-a'));
+  for (const [what, verdict] of [['rejected-staged', { ...ACC_FAIL, staged: true }], ['index_matched: false', { ...ACC_FAIL, index_matched: false }]]) {
+    const written = await parkOf(verdict);
+    ok(written.includes(`every finding and gap in ${r2Acceptance}, copied verbatim`) && !written.includes(r1Review), `a ${what} park copies the current acceptance file`);
+    const unattested = await parkOf({ ...verdict, wrote_file: false });
+    ok(unattested.includes(`every finding and gap in ${r1Review}, copied verbatim`) && !unattested.includes(`gap in ${r2Acceptance}`), `a ${what} verdict that did not confirm its file keeps the earlier review`);
+  }
+}
+
+section('an unsafe park keeps the reason of the halt that came before it');
+// That reason may be the only text that says where unreviewed work sits.
+{
+  const PARK_STUCK = { saved: false, cleared: false, gates_green: true, commit_sha: '', entry_written: false };
+  const PARKED_CLAIM = /is parked on a branch|block stays blocked until nextStep/;
+  const UNSAFE = [
+    ['a dead park', null, 'The park agent for block block-a returned nothing'],
+    ['a park that did not clear', PARK_STUCK, 'Block block-a could not be cleared from the working tree'],
+    ['a contradictory park', { ...PARK_OK, saved: false }, 'Park reported saved=false for block block-a but reported commit'],
+    ['a red build after the park', { ...PARK_OK, gates_green: false }, 'The build gate is not green after parking block block-a'],
+  ];
+  for (const [what, park, failure] of UNSAFE) {
+    const dead = await run({ ...GREEN_RUN, develop: { ...DEV_OK, baseline_staged_files: 0 }, acceptance: null, park }, { ...ONE_BLOCK, commit: true });
+    const reason = String(dead.out.haltReason ?? '');
+    eq(dead.out.status, 'BLOCKED (a parked block left the tree unsafe)', `a dead acceptance beside ${what}: status`);
+    ok(reason.startsWith(failure), `${what}: the reason opens with the park failure`);
+    ok(['Before the park, the run had already halted.', 'Acceptance verifier for block block-a returned nothing', 'may have staged or committed', 'HEAD before this block was', 'revert it with `git -C E:/repo revert <sha>`'].every((t) => reason.includes(t)),
+      `${what}: and keeps the dead acceptance's recovery steps`);
+    ok(!PARKED_CLAIM.test(reason), `${what}: with no claim that the work is parked`);
+    ok(dead.out.nextStep.includes(reason), `${what}: nextStep carries the entire reason`);
+  }
+  for (const [what, respond] of [['developer', { develop: null }], ['quality reviewer', { quality: null }]]) {
+    const dead = String((await run({ ...GREEN_RUN, ...respond, park: null }, ONE_BLOCK)).out.haltReason ?? '');
+    ok(/Before the park, the run had already halted\..* for block block-a returned nothing in round 1/.test(dead) && !PARKED_CLAIM.test(dead), `a dead ${what} beside a dead park keeps its reason and claims no parked work`);
+    const safe = await run({ ...GREEN_RUN, ...respond, park: PARK_OK }, ONE_BLOCK);
+    ok(PARKED_CLAIM.test(safe.out.haltReason) && PARKED_CLAIM.test(flat(safe.prompt('park:block-a'))), `a dead ${what} beside a safe park still says where the work continues, in the reason and the park prompt`);
+  }
+
+  const moved = await run({ ...GREEN_RUN, acceptance: { ...ACC_FAIL, index_matched: false }, park: PARK_STUCK }, ONE_BLOCK);
+  ok(String(moved.out.haltReason ?? '').includes('no longer holds tree c0ffee0000000000000000000000000000000001') && String(moved.out.haltReason ?? '').includes('Inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001`'),
+    'a changed index beside a park that did not clear keeps the recorded tree and its diff command');
+  const plain = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: null }, { ...ONE_BLOCK, maxRounds: 1 });
+  ok(plain.out.halted === true && !plain.out.haltReason.includes('Before the park'), 'an unordered park with no earlier halt names none');
 }
 
 section('a park that did not clear, or a dead park, is never reported as having nothing to save');

@@ -295,13 +295,13 @@ reason the code shows.
    that entry (§5 Park). A held park is one whose halt may have left the block's work staged or
    committed (`staging-unconfirmed`, `rejected-staged`, `agent-dead`), whose tree is unsafe
    (`park-unsafe`), or whose plan block no agent could read (`plan-unreadable`). A held park, every
-   other halt, a fix block whose report in round 1 was all SKIPPED or empty and that restored no
-   unfinished branch, and a fix block whose unfinished branch did not apply (§7) → `blocked`. The
+   other halt, a fix block that ended on the `no-changes` terminal (§6), and a fix block whose
+   unfinished branch did not apply (§7) → `blocked`. The
    exception: an accepted block whose verdict also reported a regression (halt
    `acceptance-regression`) syncs `blocked` while its work stays staged or committed, and so does a
    commit-mode block whose commit did not land as asked (§6, "Commit mode"). Their FIXED and STALE
    issues sync `needs-attention`, as in a block that did not land, and §6 says how to resolve both.
-   A fix block whose report in round 1 was all STALE, or STALE plus SKIPPED, counts as accepted only
+   A fix block whose reports were all STALE, or STALE plus SKIPPED, counts as accepted only
    once acceptance confirms each STALE claim. Fix issues map FIXED → `fixed` and STALE → `stale`
    only when their block landed and acceptance confirmed the claim. FAILED in any block →
    `needs-attention`. FIXED or STALE in a block that did not land, or a claim acceptance refuted →
@@ -998,10 +998,20 @@ the gate in each round it judges.
 
 Halts: dirty baseline, needs-user, plan-unreadable, agent-dead, passed-unstaged, acceptance-regression,
 park-unsafe, budget, `relayed-request`, `staging-unconfirmed`, `rejected-staged`, `restore-failed`,
-`review-unwritten`, `passed-regression`, `parked`, `no-changes` and `log-cap`. `no-changes` means a fix block
-in an ordered run closed no issue in round 1, so every entry was skipped or none was reported, and the ordered
-run stopped there. Commit mode adds `staged-baseline` and `commit-unverified`, which **Commit mode** below
-describes.
+`review-unwritten`, `passed-regression`, `passed-unclaimed`, `parked`, `no-changes` and `log-cap`. A fix
+block ends on the `no-changes` terminal in a round with a satisfied gate when its last report of each entry
+was SKIPPED or it reported none, that round reported no entry FIXED or FAILED, and it pulled no entry. The
+tree must also hold no work. In round 1, that means the round restored no unfinished branch and returned no
+`risk_snapshot` that differs from the index's tree id. In a later round, its `risk_snapshot` must equal that
+id. Otherwise the block goes on to its reviews. A passing acceptance that lands no work ends the block on the
+same terminal when the last report of each entry was SKIPPED or none was reported, and it pulled no entry.
+Only an ordered run halts there. When such a pass comes beside a sign that the tree still holds work, the run
+halts `passed-unclaimed` in place of the terminal, and the block parks as §5 Park says. The signs are a
+`risk_snapshot` that differs from the index's tree id, a branch round 1 restored, an entry that round
+reported FIXED or FAILED and, in commit mode, a `tree_clean` that is not true. A `risk_snapshot` equal to the
+index's tree id outweighs the first three. Such a pass beside a changed index halts `staging-unconfirmed`.
+Commit mode adds `staged-baseline` and `commit-unverified`, which **Commit mode**
+below describes.
 `relayed-request` means a developer reported a user request relayed into its context, so the run was launched
 inside a user turn. The halt runs no park and no reviewer, because each would read the same message, and it
 records its block `blocked`. The developer may have changed the run worktree, so settle the tree as §4 says,
@@ -1024,11 +1034,12 @@ means a quality reviewer or acceptance verifier failed a block without confirmin
 `log-cap` stops the run before a block once no room for a status line is left in the runtime's first
 1,000 log lines, and a relaunch builds the rest. A block whose status lines overrun that room still
 finishes. Its lines past 1,000 survive only in the return's `statusSync`, and the next block halts.
-When that block was the last in a `sweep: goal-coverage` run, the run halts before the sweep. Every
-block is then done, so a relaunch has nothing to build, and you verify coverage against the goal
-yourself. Every exit leaves a clean tree except passed-but-unstaged, `relayed-request`, the round-1 baseline
-halts `dirty-baseline` and `staged-baseline`, which change nothing, a commit-mode halt whose reason names
-the tree dirty check, and a `park-unsafe` halt whose park did not confirm a clear. After every
+When that block was the last in a `sweep: goal-coverage` run, the run halts before the sweep. A `budget`
+halt stops the run before a block or that sweep once fewer tokens than `minPlanBudget` remain. After either
+halt before the sweep, every block is done, so a relaunch has nothing to build, and you verify coverage
+against the goal yourself. Every exit leaves a clean tree except passed-but-unstaged, `relayed-request`, the
+round-1 baseline halts `dirty-baseline` and `staged-baseline`, which change nothing, a commit-mode halt whose
+reason names the tree dirty check, and a `park-unsafe` halt whose park did not confirm a clear. After every
 run, grep integration points, read every `AMENDED-<id>.md` and surface `NEEDS-USER.md`,
 `DECISIONS.md`, the files in `backlogFiles`, this launch's `SWEEP.md` (§8) and the path of each
 `DISMISSED-<id>.md` that `nextStep` names and that exists, so the user can audit every judgment call.
@@ -1086,7 +1097,8 @@ Durable state = git staging (HEAD's commits in commit mode) + the plan file's st
 review-file trail in the launch folders (§8). A relaunch with args from a fresh `plan-edit.mjs args`
 with `--reserve <stateDir>` (never the previous args object) takes a new launch folder and rebuilds
 pending from `todo`, with the finished runs already applied. `runOnly` is the one
-explicit slice, and an unknown id throws. When the run-record fold is unavailable (records past
+explicit slice. An empty list, an unknown id, and an id that is not `todo` beside one that is each throw.
+When the run-record fold is unavailable (records past
 `cleanupPeriodDays`, or `--expect` fails), recover with `runOnly` or by editing the statuses in the
 plan file. A `resumeFromRunId` replay of a run launched with a retired arg throws at launch. A
 parked block's work is on its `aipg-unfinished/<backlog file id>` branch, not the tree, unless its
@@ -1223,7 +1235,8 @@ dwfb builds into `develop-cycle.mjs`).
   value. `false` stages each accepted block, and `true` commits it, §6 "Commit mode". In commit mode
   a row's `title`, which `plan-edit.mjs args` prints, is the commit's entire message, a title that
   is not one line of text **throws** naming the row, and a row with no title commits under its id.
-  The launch log line names it) · `minPlanBudget` (**throws** on non-numbers) ·
+  The launch log line names it) · `minPlanBudget` (**throws** on non-numbers. 0 counts as 1, so no
+  block or sweep starts on a spent budget) ·
   `models`/`efforts`/`agentTypes` (`models` and `efforts` map a role key to a value. The role keys
   are `develop` (the developer, the closing pass included), `park`, `quality`, `acceptance` and
   `sweep`. A model is `opus | sonnet | haiku | fable` and an effort is

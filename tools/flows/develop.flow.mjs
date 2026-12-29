@@ -38,7 +38,7 @@ const BLOCKS = [
   { id: 'block-b', planPath: BUS, mode: 'section', gate: 'green' },
 ];
 // The THIRD frame, kept out of BLOCKS so every scenario above stays a two-block run: a fix block's worker
-// returns per-issue results instead of `produced`, and its two round-1 terminals are reachable from no
+// returns per-issue results instead of `produced`, and its two fix terminals are reachable from no
 // other mode. Gate green is the only gate a fix block takes.
 const FIX_BLOCK = { id: 'block-c', planPath: BUS, mode: 'fix', gate: 'green' };
 // The folder `project-settings.mjs backlog` prints, as every launch passes it.
@@ -69,11 +69,12 @@ const CHANGED_SNAPSHOT = 'b2c3d4e5f60718293a4b5c6d7e8f9012345678a1';
 const CLOSING_OK = { ...DEV_OK, review_needed: false, risk_snapshot: CHANGED_SNAPSHOT, recorded_entries: [] };
 
 // The fix frame's returns. Whether a round changed anything is DERIVED from results here, so the status
-// values below decide whether the round-1 no-changes terminal fires.
+// values below decide, with the snapshot, whether the no-changes terminal fires.
 const devFix = (results, extra) => ({ ...DEV_OK, restore_failed: '', restored_branches: 0, results, ...extra });
 const FIX_DONE   = devFix([{ issue_id: 'i-1', status: 'FIXED' }]);
 const FIX_STALE  = devFix([{ issue_id: 'i-1', status: 'STALE' }]);
-const FIX_SKIP   = devFix([{ issue_id: 'i-1', status: 'SKIPPED' }]);
+// A round that changed no file returns the index's own tree as its snapshot.
+const FIX_SKIP   = devFix([{ issue_id: 'i-1', status: 'SKIPPED' }], { risk_snapshot: INDEX_TREE });
 // develop ignores a pulled id outside the backlog id shape or in a plan file the run builds, so this file is neither.
 const PULLED_FILE_ID = 'old-run-blk-0a1b2c3d';
 const ACC_FIX    = { plan_obtained: true, wrote_file: true, pass: true, staged: true, index_matched: true, index_tree: INDEX_TREE, earlier_reviews_read: 0, risk_misclassified: false, regression: false, fix_checks: [{ issue_id: 'i-1', actually_fixed: true }], backlog_entries: 0, backlog_blocks: [], branches_kept: [], gap_count: 0, suite_result: 'green', pulled_checks: [] };
@@ -214,6 +215,7 @@ export default {
     // every todo block in the file.
     { name: 'runOnly is not an array', when: 'runOnly is a bare block id string', args: { ...base, runOnly: 'block-b' } },
     { name: 'runOnly names no block', when: 'runOnly holds an unknown block id', args: { ...base, runOnly: ['nope'] } },
+    { name: 'runOnly names a block that is not todo', when: 'runOnly holds a blocked block beside a todo one', args: { ...base, plans: [BLOCKS[0], { ...BLOCKS[1], status: 'blocked' }], runOnly: ['block-a', 'block-b'] } },
     // Scoped to the PENDING slice, unlike the siblings: an all-done relaunch must reach the nothing-to-run
     // terminal below rather than throw over a command this run would never execute.
     { name: 'no test gate for a green block', when: 'a todo block wants gate green with no test command', args: { ...base, gates: { build: GATES.build } } },
@@ -368,7 +370,7 @@ export default {
       respond: { ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK },
     },
 
-    // ---- fix mode: the third frame, and the two round-1 terminals only it can reach ---------------
+    // ---- fix mode: the third frame, and the two fix terminals only it can reach -------------------
     {
       // The ordinary fix path, drawn so the map shows a fix block running the SAME three roles the other
       // two modes do — the frames differ, the flow does not.
@@ -467,6 +469,30 @@ export default {
       when: 'a fix block closes nothing and ordered is true',
       args: { ...base, ordered: true, plans: [FIX_BLOCK] },
       respond: { develop: FIX_SKIP },
+    },
+    {
+      // A second route into that terminal, which coverage cannot see: with no proof of a clean tree the reviews
+      // judge the empty diff, and acceptance passes a block that closed no issue.
+      name: 'acceptance passes a fix block that closed nothing',
+      when: 'a fix block closes nothing after a red round 1 and returns no snapshot, acceptance passes the empty diff and ordered is true',
+      args: { ...base, ordered: true, plans: [FIX_BLOCK] },
+      respond: {
+        develop: firstRound({ ...FIX_SKIP, test_outcome: 'failed' }, { ...FIX_SKIP, risk_snapshot: '' }),
+        quality: CLEAN,
+        acceptance: { ...ACC_FIX, fix_checks: [] },
+      },
+    },
+    {
+      // The same pass beside a snapshot that differs from the index: the tree may hold work, so it is parked.
+      name: 'acceptance passes a fix block that closed nothing but may hold work',
+      when: 'a fix block closes nothing, its snapshot differs from the index, and acceptance passes it',
+      args: { ...base, plans: [{ ...FIX_BLOCK, continues: false }] },
+      respond: {
+        develop: { ...FIX_SKIP, risk_snapshot: CHANGED_SNAPSHOT },
+        quality: CLEAN,
+        acceptance: { ...ACC_FIX, staged: false, fix_checks: [] },
+        park: { ...PARK_OK, superseded_entries: [] },
+      },
     },
 
     // ---- the remaining halts ---------------------------------------------------------------------
@@ -613,6 +639,15 @@ export default {
       name: 'token budget floor',
       when: 'too few tokens left to start the next block',
       args: base,
+      budget: budgetFloor,
+      respond: { ...GREEN_RUN, acceptance: watch(ACC_PASS) },
+    },
+    {
+      // A second route into the same terminal, which coverage cannot see: the only block spends the budget, so
+      // the run returns before the sweep, whose agent() call would throw.
+      name: 'token budget floor before the sweep',
+      when: 'too few tokens left to start the final sweep',
+      args: { ...base, plans: [BLOCKS[0]] },
       budget: budgetFloor,
       respond: { ...GREEN_RUN, acceptance: watch(ACC_PASS) },
     },

@@ -8,8 +8,8 @@ import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 // `restored_branches`, `dismissed_count`, `plan_amendments`, `backlog_entries`, `backlog_blocks` and `gate_output`. The
 // work lives in the unstaged diff of the repo and in the run-state files the prompt names.
 
-// A fix worker returns per-issue `results`, from which the engine derives whether a round closed anything,
-// so a round that only SKIPPED entries cannot claim work it never did. `closing` marks the closing pass.
+// A fix worker returns per-issue `results`, from which the engine derives whether the block closed anything,
+// so a block that only SKIPPED entries cannot claim work it never did. `closing` marks the closing pass.
 // `round1` false drops the fields only round 1 reports.
 export const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, closing, round1) => ({
   type: 'object',
