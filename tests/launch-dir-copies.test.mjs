@@ -38,7 +38,7 @@ section('a copy that differs in one word is caught');
   const reference = checkOf(src);
   const mutations = [
     src.replace('!/^launch-[1-9]\\d*$/.test', '!/^launch-\\d+$/.test'),
-    src.replace('key(dir.slice(0, cut)) !== key(stateDir)', 'dir.slice(0, cut) !== stateDir'),
+    src.replace('pathKey(dir.slice(0, cut)) !== pathKey(stateDir)', 'dir.slice(0, cut) !== stateDir'),
     src.replace('Missing args.launchDir', 'Missing launchDir'),
   ];
   for (const [i, mutated] of mutations.entries()) {

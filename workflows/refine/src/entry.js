@@ -8,13 +8,13 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith, refuseRetiredArgs } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, refuseRetiredArgs, requireAbsoluteRepo } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
-import { toolFormOf, toolCall } from '../../shared/tool-form.mjs';
+import { toolFormOf, toolCall, shq } from '../../shared/tool-form.mjs';
 import { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
@@ -53,6 +53,7 @@ if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo the plan builds in. There is no default - the critic verifies every block against real code, and an omitted repo would resolve to this workflow tool\'s own directory and clear a plan it never checked.');
 }
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
@@ -145,9 +146,9 @@ ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
 // A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
-const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} '${PLAN_PATH}' --list`;
+const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} ${shq(PLAN_PATH)} --list`;
 // Only the operator runs launch.mjs, and the plugin ships no launcher for it.
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
+const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve ${shq(STATE_DIR)} --keep ${shq(PLAN_PATH)}`)}`;
 const REPLAY = formatReplayStep(LIST_CMD);
 // A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's

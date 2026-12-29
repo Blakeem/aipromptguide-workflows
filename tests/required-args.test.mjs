@@ -23,7 +23,7 @@
 // Exact wording is NOT asserted — only that the engine throws rather than runs. The per-engine test files
 // own the message contracts (investigate.test.mjs keeps its own section: it asserts its two guards cannot
 // pass for each other's message, a distinction this sweep does not make).
-import { runEngine, throwsWith, section, ok } from './harness.mjs';
+import { runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
 
 /**
  * A deep copy of `args` with the single (possibly nested) `path` removed — 'target.repo', 'gates.build'.
@@ -168,6 +168,34 @@ for (const { engine, baseArgs, respond, required } of SWEEP) {
     const msg = await throwsWith(engine, { args: without(from, path), respond });
     ok(msg !== '', `missing ${path}${when ? ` (required when ${when})` : ''} throws: ${msg.slice(0, 50)}`);
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// A relative repo passes a check for a missing one and then resolves under root, so the run would work on the
+// wrong folder. Every engine reads target.repo and root, so every row is swept.
+// ---------------------------------------------------------------------------------------------
+section('every engine refuses a target that is no object, and a target.repo or a root that is no absolute path');
+for (const { engine, baseArgs, respond } of SWEEP) {
+  const label = `${engine.split('/').pop()}${baseArgs.kind ? ` kind ${baseArgs.kind}` : ''}`;
+  for (const repo of ['.', 'my-app', 3]) {
+    const { calls } = await runTrace(engine, { args: { ...baseArgs, target: { repo } }, respond });
+    const msg = await throwsWith(engine, { args: { ...baseArgs, target: { repo } }, respond });
+    // An engine that needs a repo calls a non-string one missing.
+    const missing = typeof repo !== 'string' && msg.startsWith('args.target.repo is required');
+    ok(missing || msg.startsWith(`Invalid arg: args.target.repo must be an absolute path below the file system root; got ${JSON.stringify(repo)}.`), `${label}: target.repo ${JSON.stringify(repo)} throws: ${msg.slice(0, 60)}`);
+    eq(calls.length, 0, `${label}: and no agent runs`);
+  }
+  for (const target of ['E:/repo', ['E:/repo'], 3]) {
+    const { calls } = await runTrace(engine, { args: { ...baseArgs, target }, respond });
+    const msg = await throwsWith(engine, { args: { ...baseArgs, target }, respond });
+    ok(msg.startsWith('args.target.repo is required') || msg.startsWith(`Invalid arg: args.target must be an object; got ${JSON.stringify(target)}.`), `${label}: target ${JSON.stringify(target)} throws: ${msg.slice(0, 60)}`);
+    eq(calls.length, 0, `${label}: and no agent runs`);
+  }
+  for (const repo of ['E:\\repo\\', '/srv/repo']) {
+    eq(await throwsWith(engine, { args: { ...baseArgs, target: { repo } }, respond }), '', `${label}: target.repo ${JSON.stringify(repo)} runs`);
+  }
+  const root = await throwsWith(engine, { args: { ...baseArgs, root: 'aipg' }, respond });
+  ok(root.startsWith('Invalid arg: args.root must be an absolute path other than a bare /; got "aipg".'), `${label}: a relative root throws: ${root.slice(0, 60)}`);
 }
 
 // ---------------------------------------------------------------------------------------------

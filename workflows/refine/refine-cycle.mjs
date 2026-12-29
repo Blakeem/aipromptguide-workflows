@@ -8,8 +8,35 @@ export const meta = {
   ],
 };
 // Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
+// The one path identity rule: an operator may spell one folder with `.`, `..` or repeated slashes, and Windows
+// folds case in a drive or UNC path. A POSIX path keeps its case, so a macOS spelling in another case is another path.
+const pathKey = (p) => {
+  const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
+  const segments = [];
+  for (const segment of p.slice(lead.length).split('/')) {
+    if (segment === '..') segments.pop();
+    else if (segment && segment !== '.') segments.push(segment);
+  }
+  const path = `${lead}${segments.join('/')}`;
+  return lead.length > 1 ? path.toLowerCase() : path;
+};
+const insideRepo = (repo, p) => {
+  const path = pathKey(p);
+  const root = pathKey(repo);
+  // Only a key that is a bare root, such as e:/, ends in a slash.
+  return path === root || path.startsWith(root.endsWith('/') ? root : `${root}/`);
+};
+return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/args.mjs
-const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
 const parseArgs = (raw) => {
@@ -19,20 +46,63 @@ const parseArgs = (raw) => {
     throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
   }
 };
+// A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
+// engine needs lives in that engine's entry.
+const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+;
+;
+// norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
+const ABSOLUTE_PATH = { says: 'an absolute path below the file system root', test: (v) => typeof v === 'string' && isAbsolutePath(norm(v)) };
+
+
+
+
+
+
+
+;
+// Every engine's value checks share this one throw site, so one scenario per flow spec covers it. Static lead
+// clause: gen-flows labels the throw node from it. `consequence` is an optional sentence after the refused value.
+const requireArg = (name, value, form, consequence = '') => {
+  if (form.test(value)) return value;
+  throw new Error(`Invalid arg: args.${name} must be ${form.says}; got ${JSON.stringify(value)}.${consequence ? ` ${consequence}` : ''}`);
+};
+const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
+// An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
+// A target that is no object would read as an absent repo, so the run would never name the one it was given.
+const requireAbsoluteRepo = (target) => {
+  checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
+  if (target?.repo === '') return;
+  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+};
+
+
+
+
+
+
+
+
+;
+// norm() cuts a drive root such as E:/ to E:, and every run-state path under that is still absolute. It cuts a
+// bare / to the empty text, and every run-state path under that is relative.
+const ROOT_FOLDER = { says: 'an absolute path other than a bare /', test: (v) => ABSOLUTE_PATH.test(v) || (typeof v === 'string' && /^[a-zA-Z]:$/.test(norm(v))) };
 // `extra` is the sentence an engine adds to the message, or the empty text.
 const requireRoot = (A, extra) => {
   if (!A.root) {
     throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
   }
+  requireArg('root', A.root, ROOT_FOLDER, 'Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.');
 };
-// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
+// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0, and a
+// fraction floored after its range check could become a 0 that switches a check off.
 // `consequence` is the sentence that names what a bad bound does in the engine.
 const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
+  if (!Number.isInteger(v) || v < min || v > max) {
+    throw new Error(`Invalid numeric arg: args.${name} must be an integer between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
-  return Math.floor(v);
+  return v;
 };
 // Retired args throw, never ignored: an old payload would otherwise run a launch its operator never chose.
 const refuseRetiredArgs = (A, retired) => {
@@ -42,7 +112,7 @@ const refuseRetiredArgs = (A, retired) => {
     }
   }
 };
-return { __proto__: null, numWith, parseArgs, refuseRetiredArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, RECORD, checkArg, numWith, parseArgs, refuseRetiredArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -87,21 +157,6 @@ const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
 };
 const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
 return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/paths.mjs
-const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
-const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-// The caller normalizes backslashes first.
-const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
-const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
-// Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
-// A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
-const pathKey = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
-const insideRepo = (repo, p) => {
-  const path = pathKey(p);
-  const root = pathKey(repo);
-  return path === root || path.startsWith(`${root}/`);
-};
-return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
 const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
@@ -135,7 +190,9 @@ const conventionFilesOf = (value, repo) => {
 };
 return { __proto__: null, conventionFilesOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-dir.mjs
-const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => { const { pathKey } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -143,19 +200,9 @@ const launchDirOf = (value, stateDir) => {
     throw new Error(`Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`);
   }
   const dir = value.trim().replace(/\\/g, '/').replace(/\/+$/, '');
-  // reserve may get another spelling of the stateDir, so both sides drop `.`, `..` and repeated slashes. Windows folds case in a drive or UNC path.
-  const key = (p) => {
-    const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
-    const segments = [];
-    for (const segment of p.slice(lead.length).split('/')) {
-      if (segment === '..') segments.pop();
-      else if (segment && segment !== '.') segments.push(segment);
-    }
-    const path = `${lead}${segments.join('/')}`;
-    return lead.length > 1 ? path.toLowerCase() : path;
-  };
   const cut = dir.lastIndexOf('/');
-  if (cut < 0 || key(dir.slice(0, cut)) !== key(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
+  // reserve may get another spelling of the stateDir, so both sides go through pathKey.
+  if (cut < 0 || pathKey(dir.slice(0, cut)) !== pathKey(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
     throw new Error(`Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir ${stateDir}, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`);
   }
   return dir;
@@ -175,10 +222,12 @@ const toolFormOf = (value, argsCommand) => {
   }
   return form;
 };
+// A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
+const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
 // The call of the tool `file` at `toolPath`, before its arguments. A command form call names no folder, so its
 // allow rule holds across plugin updates.
-const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node '${toolPath}'`);
-return { __proto__: null, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node ${shq(toolPath)}`);
+return { __proto__: null, shq, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -208,6 +257,8 @@ const formatWriteStepWithFolder = (file) => {
 // A replay meets the files its interrupted attempt left in the launch folder, and the Write tool refuses to
 // overwrite a file the agent has not read. An agent that ignores the refusal reports a file it never wrote.
 const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
+
+;
 
 ;
 
@@ -470,7 +521,7 @@ Do NOT modify the target repo. Do NOT stage or commit anything.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
 Return via the schema.`;
 return { __proto__: null, EDITOR_SCHEMA, editorPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatReplayStep, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITIC_SCHEMA, criticPrompt: criticPromptOf } = __dwfb_roles_critic_mjs_3db5f0b3; const { EDITOR_SCHEMA, editorPrompt: editorPromptOf } = __dwfb_roles_editor_mjs_aabc559c;
 
 ;
 ;
@@ -517,6 +568,7 @@ if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo the plan builds in. There is no default - the critic verifies every block against real code, and an omitted repo would resolve to this workflow tool\'s own directory and clear a plan it never checked.');
 }
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
@@ -609,9 +661,9 @@ ${CONVENTION_FILES.map((p) => `  - ${p}`).join('\n')}
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
 // A relaunch parses the plan first, as guide §0 step 5 does, so a plan that fails the parse costs no agent.
-const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} '${PLAN_PATH}' --list`;
+const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} ${shq(PLAN_PATH)} --list`;
 // Only the operator runs launch.mjs, and the plugin ships no launcher for it.
-const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve '${STATE_DIR}' --keep '${PLAN_PATH}'`)}`;
+const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve ${shq(STATE_DIR)} --keep ${shq(PLAN_PATH)}`)}`;
 const REPLAY = formatReplayStep(LIST_CMD);
 // A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's

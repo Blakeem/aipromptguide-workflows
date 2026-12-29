@@ -20,7 +20,7 @@ const OPEN      = { wrote_file: true, relayed_request: false };
 const CHALLENGE = { wrote_file: true, contributed: true };
 const RANKING   = [{ rank: 1, title: 'in-process LRU', combines_with: [], excludes: [2] }, { rank: 2, title: 'redis', combines_with: [], excludes: [1] }];
 const DECIDE    = { wrote_file: true, ranking: RANKING, flip: 'robust', user_checks: 0 };
-const REVIEW    = { wrote_file: true, defects: 0, edits: 0, flags: 0, ranking: RANKING, flip: 'robust' };
+const REVIEW    = { wrote_file: true, defects: 0, edits: 0, flags: 0, ranking: RANKING, flip: 'robust', user_checks: 0 };
 const CLEAN     = { 'investigate i1': OPEN, 'investigate i': CHALLENGE, decide: DECIDE, review: REVIEW };
 
 export default {
@@ -98,7 +98,7 @@ export default {
     // An old payload must learn its arg is gone before any agent runs, never run a chain it did not ask for.
     { name: 'retired arg', when: 'args carry an arg the chain retired, such as lenses or checkTool', args: { ...base, lenses: ['efficiency', 'simplest'] } },
     // One throw site serves every numeric bound. Without it a non-numeric bound coerces, no challenger runs, and a one-investigator decision reads as an ordinary result.
-    { name: 'non-numeric bound', when: 'maxInvestigators is not a number', args: { ...base, maxInvestigators: 'four' } },
+    { name: 'non-numeric bound', when: 'maxInvestigators is not an integer', args: { ...base, maxInvestigators: 'four' } },
     { name: 'no runId', when: 'args carry no runId', args: {} },
     { name: 'no root', when: 'args.root is missing', args: { runId: 'flow' } },
     // A role map that coerced would send an agent to an unintended model or effort without a word in any log line.
@@ -108,6 +108,8 @@ export default {
     { name: 'efforts names an unknown level', when: 'efforts maps a role to a level outside low | medium | high | xhigh | max', args: { ...base, efforts: { investigate: 'ultra' } } },
     { name: 'agentTypes names an unknown role', when: 'agentTypes is not an object, carries a key outside investigate | decide | review, or maps one to a blank name', args: { ...base, agentTypes: { analyst: 'my-analyst' } } },
     { name: 'notes missing a path', when: 'notes lacks dir or survey, or names a relative path', args: { ...base, notes: { dir: 'E:/flow/notes' } } },
+    // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
+    { name: 'a relative target repo', when: 'target is no object, or args.root or target.repo is no absolute path', args: { ...base, target: { repo: 'my-app' } } },
     { name: 'no planPath', when: 'args carry no planPath', args: { runId: 'flow', root: 'E:/flow', launchDir: LAUNCH_DIR } },
     // Each launch writes every file in its own launch folder, so a launch without one, or with a folder
     // outside the stateDir, would write where another launch did.

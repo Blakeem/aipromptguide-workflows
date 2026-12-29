@@ -471,7 +471,8 @@ level other than the run's (§9).
   `plan-block.mjs` every agent reads its block through, is a key of the object `plan-edit.mjs args`
   prints, so the spread args carry it, and the engine throws without it. Never pass it by hand.
   Pre-allowlist each command exactly as agents run it, in the form the printed `toolForm` names. In the
-  path form that is `Bash(node '<blockTool>':*)`. In the path form also
+  path form that is `Bash(node '<blockTool>':*)`, and each path-form rule holds an apostrophe of the
+  tool's path as `'\''`, as the agents' command does. In the path form also
   pre-allowlist `Bash(node '<plan-entry.mjs>':*)`, where `<plan-entry.mjs>` is the `plan-entry.mjs`
   beside `blockTool`, since every backlog writer runs it (§10), and `Bash(node '<risk-check.mjs>':*)`,
   where `<risk-check.mjs>` is the `risk-check.mjs` beside `blockTool`, since every developer and
@@ -1182,9 +1183,9 @@ dwfb builds into `develop-cycle.mjs`).
   `- origin:` line but never a `- branch:` line, so a false row still keeps the origin, ledger and amended
   text, without its branch text, until round 1 reports `pulled_results: []`. A non-boolean **throws**
   naming the row.) ·
-  `target.repo` (**throws** if missing) · `gates.build` (**throws** if missing) · `gates.test`
-  (**throws** when any PENDING block's gate is `green` — deliberately pending-scoped, so an all-done
-  relaunch reaches its terminal) · `backlogDir` (the absolute folder `project-settings.mjs backlog`
+  `target.repo` (absolute, **throws** if missing or relative) · `gates.build` (**throws** if missing) ·
+  `gates.test` (**throws** when any PENDING block's gate is `green` — deliberately pending-scoped, so an
+  all-done relaunch reaches its terminal) · `backlogDir` (the absolute folder `project-settings.mjs backlog`
   prints, §10. **Throws** when missing, relative or inside `target.repo`, and the message names the
   command) · `blockTool` (the `plan-block.mjs` path that `plan-edit.mjs args` prints, so spreading its
   output passes it. **Throws** when missing or blank, and the message names that command) · `launchDir`
@@ -1235,8 +1236,8 @@ dwfb builds into `develop-cycle.mjs`).
   value. `false` stages each accepted block, and `true` commits it, §6 "Commit mode". In commit mode
   a row's `title`, which `plan-edit.mjs args` prints, is the commit's entire message, a title that
   is not one line of text **throws** naming the row, and a row with no title commits under its id.
-  The launch log line names it) · `minPlanBudget` (**throws** on non-numbers. 0 counts as 1, so no
-  block or sweep starts on a spent budget) ·
+  The launch log line names it) · `minPlanBudget` (**throws** unless it is an integer in 0–1000000.
+  0 counts as 1, so no block or sweep starts on a spent budget) ·
   `models`/`efforts`/`agentTypes` (`models` and `efforts` map a role key to a value. The role keys
   are `develop` (the developer, the closing pass included), `park`, `quality`, `acceptance` and
   `sweep`. A model is `opus | sonnet | haiku | fable` and an effort is

@@ -24,8 +24,9 @@ condition in parentheses runs only under it.
 4. Run `node <launch.mjs> tools` in the foreground, where `<launch.mjs>` is this checkout's `launch.mjs`.
    Pre-allowlist the rule of the `toolForm` it prints when the settings lack it: `Bash(aipg-plan-block:*)`
    for `command`, which the access grant of `plugin-access.mjs` adds to the user settings, and
-   `Bash(node '<blockTool>':*)` for `path`, with `<blockTool>` the printed path (§5). Output: the printed
-   `blockTool` and `toolForm`, and that allow rule in the settings.
+   `Bash(node '<blockTool>':*)` for `path`, with `<blockTool>` the printed path and each apostrophe in it
+   written as `'\''`, as the agents' command holds it (§5). Output: the printed `blockTool` and `toolForm`,
+   and that allow rule in the settings.
 5. Check that the `MEMORY.md` index this session loaded at its start, and each topic file it points to,
    holds no line on this run's plan or goal, and when one does, remove the line and launch from a new
    session. Then run `node '<blockTool>' '<planPath>' --list` in the foreground, with step 4's `blockTool`.
@@ -217,13 +218,13 @@ editor`, and `nextStep` names the launch and round whose entries at the end of t
 Full schema + defaults: the Config block atop `workflows/refine/src/entry.js` (the canonical source, which
 dwfb builds into `refine-cycle.mjs`).
 - **Required:** `runId` · `root` · `planPath` (absolute; no inline plan, no default — an omitted
-  path would critique nothing and report a clean plan) · `target.repo` (**throws** if missing — the
-  critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that `node <launch.mjs> tools`
-  prints and that the check `node <plan-block.mjs> <planPath> --list` runs. In the path form of `toolForm`
-  the editor re-validates through it, and the `plan-broken` log line and `nextStep` name it. **Throws**
-  when missing or blank, and the message names that check. Pre-allowlist the rule of the printed
-  `toolForm` when the settings lack it: `Bash(aipg-plan-block:*)` in the command form, which the access
-  grant of `plugin-access.mjs` adds to the user settings, and `Bash(node '<blockTool>':*)` in the path
+  path would critique nothing and report a clean plan) · `target.repo` (absolute, **throws** if missing or
+  relative — the critic greps it) · `blockTool` (the absolute path of the `plan-block.mjs` that `node
+  <launch.mjs> tools` prints and that the check `node <plan-block.mjs> <planPath> --list` runs. In the path
+  form of `toolForm` the editor re-validates through it, and the `plan-broken` log line and `nextStep` name
+  it. **Throws** when missing or blank, and the message names that check. Pre-allowlist the rule of the
+  printed `toolForm` when the settings lack it: `Bash(aipg-plan-block:*)` in the command form, which the
+  access grant of `plugin-access.mjs` adds to the user settings, and `Bash(node '<blockTool>':*)` in the path
   form) · `launchDir` (the absolute path of the `launch-<n>` folder that the
   pre-launch command `node <launch.mjs> reserve <stateDir> --keep <planPath>` prints, newly reserved for
   every launch but a replay, which passes the replayed launch's own (§4). **Throws** when missing, and

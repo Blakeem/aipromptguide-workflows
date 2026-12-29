@@ -11,8 +11,35 @@ export const meta = {
   ],
 };
 // Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
+// The one path identity rule: an operator may spell one folder with `.`, `..` or repeated slashes, and Windows
+// folds case in a drive or UNC path. A POSIX path keeps its case, so a macOS spelling in another case is another path.
+const pathKey = (p) => {
+  const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
+  const segments = [];
+  for (const segment of p.slice(lead.length).split('/')) {
+    if (segment === '..') segments.pop();
+    else if (segment && segment !== '.') segments.push(segment);
+  }
+  const path = `${lead}${segments.join('/')}`;
+  return lead.length > 1 ? path.toLowerCase() : path;
+};
+const insideRepo = (repo, p) => {
+  const path = pathKey(p);
+  const root = pathKey(repo);
+  // Only a key that is a bare root, such as e:/, ends in a slash.
+  return path === root || path.startsWith(root.endsWith('/') ? root : `${root}/`);
+};
+return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/args.mjs
-const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
 const parseArgs = (raw) => {
@@ -22,20 +49,63 @@ const parseArgs = (raw) => {
     throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
   }
 };
+// A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
+// engine needs lives in that engine's entry.
+const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+;
+;
+// norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
+const ABSOLUTE_PATH = { says: 'an absolute path below the file system root', test: (v) => typeof v === 'string' && isAbsolutePath(norm(v)) };
+
+
+
+
+
+
+
+;
+// Every engine's value checks share this one throw site, so one scenario per flow spec covers it. Static lead
+// clause: gen-flows labels the throw node from it. `consequence` is an optional sentence after the refused value.
+const requireArg = (name, value, form, consequence = '') => {
+  if (form.test(value)) return value;
+  throw new Error(`Invalid arg: args.${name} must be ${form.says}; got ${JSON.stringify(value)}.${consequence ? ` ${consequence}` : ''}`);
+};
+const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
+// An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
+// A target that is no object would read as an absent repo, so the run would never name the one it was given.
+const requireAbsoluteRepo = (target) => {
+  checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
+  if (target?.repo === '') return;
+  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+};
+
+
+
+
+
+
+
+
+;
+// norm() cuts a drive root such as E:/ to E:, and every run-state path under that is still absolute. It cuts a
+// bare / to the empty text, and every run-state path under that is relative.
+const ROOT_FOLDER = { says: 'an absolute path other than a bare /', test: (v) => ABSOLUTE_PATH.test(v) || (typeof v === 'string' && /^[a-zA-Z]:$/.test(norm(v))) };
 // `extra` is the sentence an engine adds to the message, or the empty text.
 const requireRoot = (A, extra) => {
   if (!A.root) {
     throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
   }
+  requireArg('root', A.root, ROOT_FOLDER, 'Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.');
 };
-// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
+// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0, and a
+// fraction floored after its range check could become a 0 that switches a check off.
 // `consequence` is the sentence that names what a bad bound does in the engine.
 const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
+  if (!Number.isInteger(v) || v < min || v > max) {
+    throw new Error(`Invalid numeric arg: args.${name} must be an integer between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
-  return Math.floor(v);
+  return v;
 };
 
 
@@ -45,7 +115,7 @@ const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
 
 
 ;
-return { __proto__: null, numWith, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, RECORD, checkArg, numWith, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -90,21 +160,6 @@ const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
 };
 const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
 return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/paths.mjs
-const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
-const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-// The caller normalizes backslashes first.
-const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
-const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
-// Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
-// A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
-const pathKey = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
-const insideRepo = (repo, p) => {
-  const path = pathKey(p);
-  const root = pathKey(repo);
-  return path === root || path.startsWith(`${root}/`);
-};
-return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
 const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
@@ -138,7 +193,9 @@ const conventionFilesOf = (value, repo) => {
 };
 return { __proto__: null, conventionFilesOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-dir.mjs
-const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => { const { pathKey } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -146,19 +203,9 @@ const launchDirOf = (value, stateDir) => {
     throw new Error(`Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`);
   }
   const dir = value.trim().replace(/\\/g, '/').replace(/\/+$/, '');
-  // reserve may get another spelling of the stateDir, so both sides drop `.`, `..` and repeated slashes. Windows folds case in a drive or UNC path.
-  const key = (p) => {
-    const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
-    const segments = [];
-    for (const segment of p.slice(lead.length).split('/')) {
-      if (segment === '..') segments.pop();
-      else if (segment && segment !== '.') segments.push(segment);
-    }
-    const path = `${lead}${segments.join('/')}`;
-    return lead.length > 1 ? path.toLowerCase() : path;
-  };
   const cut = dir.lastIndexOf('/');
-  if (cut < 0 || key(dir.slice(0, cut)) !== key(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
+  // reserve may get another spelling of the stateDir, so both sides go through pathKey.
+  if (cut < 0 || pathKey(dir.slice(0, cut)) !== pathKey(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
     throw new Error(`Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir ${stateDir}, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`);
   }
   return dir;
@@ -178,10 +225,12 @@ const toolFormOf = (value, argsCommand) => {
   }
   return form;
 };
+// A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
+const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
 // The call of the tool `file` at `toolPath`, before its arguments. A command form call names no folder, so its
 // allow rule holds across plugin updates.
-const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node '${toolPath}'`);
-return { __proto__: null, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node ${shq(toolPath)}`);
+return { __proto__: null, shq, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -215,6 +264,8 @@ const formatAddress = (base, name) => `${base}/${name}`;
 const REPLACE_NOTE_RELAUNCH = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
 // A launch folder holds no earlier launch's file, so only an interrupted attempt of the same launch leaves one there.
 const REPLACE_NOTE_ATTEMPT = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
+
+;
 const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
 // Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
 const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
@@ -1495,7 +1546,7 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -1540,6 +1591,7 @@ requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo. There is no default — an omitted repo would silently run every git command (including park\'s checkout/delete) against this workflow tool\'s own directory.');
 }
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
@@ -1650,7 +1702,7 @@ const BLOCK_CALL  = toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL);
 const operatorCall = (name) => toolCall('path', name, toolPath(name));
 // The project's one backlog folder, shared by every run on the repo, so the operator passes the folder the
 // project-settings tool names rather than one this engine derives.
-const backlogCommand = (root) => `${operatorCall('project-settings.mjs')} backlog --root '${root}' --repo '${REPO}'`;
+const backlogCommand = (root) => `${operatorCall('project-settings.mjs')} backlog --root ${shq(root)} --repo ${shq(REPO)}`;
 const BACKLOG_DIR = typeof A.backlogDir === 'string' ? norm(A.backlogDir) : '';
 if (!isAbsolutePath(BACKLOG_DIR)) {
   throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer, fix acceptance and closing acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
@@ -1660,7 +1712,7 @@ if (insideRepo(REPO, BACKLOG_DIR)) {
 }
 // develop reserves its launch folder through its args command, so a missing folder names that command's flag.
 if (typeof A.launchDir !== 'string' || !A.launchDir.trim()) {
-  throw new Error(`Missing args.launchDir: run \`${operatorCall('plan-edit.mjs')} args <planPath> --reserve '${STATE_DIR}'\`, with the other flags the develop guide's pre-launch step names, and spread the object it prints, whose launchDir is a newly reserved launch folder. Every launch reserves its own. Got ${JSON.stringify(A.launchDir)}.`);
+  throw new Error(`Missing args.launchDir: run \`${operatorCall('plan-edit.mjs')} args <planPath> --reserve ${shq(STATE_DIR)}\`, with the other flags the develop guide's pre-launch step names, and spread the object it prints, whose launchDir is a newly reserved launch folder. Every launch reserves its own. Got ${JSON.stringify(A.launchDir)}.`);
 }
 // Each launch writes its round files in its own folder, so a relaunch never replaces a review, a risk file or a
 // sweep report that an earlier launch wrote. The ledgers and questions stay in the stateDir across launches.
@@ -1687,8 +1739,6 @@ const pulledMark = (blockId) => `${RUN_ID}#${blockId}`;
 const PULLED_STATUSES = ['FIXED', 'STALE', 'FAILED'];
 // The backlog entry writer every backlog writer runs. It holds the entry shape and the id rule, so no prompt does.
 const ENTRY_CALL = agentCall('plan-entry.mjs');
-// A run id is free text, so it is quoted for a POSIX shell.
-const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
 // The risk file checker the developer's CLASSIFY phase and acceptance's sweep check run. It holds the risk file
 // format and reruns each sweep search, so no prompt restates the format and no agent reruns a listed search by hand.
 const RISK_CALL = agentCall('risk-check.mjs');
@@ -1870,9 +1920,9 @@ const planCommandsLine = (p) => (p.blocks
 const RUN_PLAN_FILES = PLAN_FILES.filter((f, i) => PLAN_FILES.findIndex((g) => pathKey(g) === pathKey(f)) === i);
 const MANY_PLAN_FILES = RUN_PLAN_FILES.length > 1;
 const OWN_PLAN_FILE = MANY_PLAN_FILES ? "This block's plan file" : "This run's plan file";
-const listedPlanFiles = (files) => `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`;
+const listedPlanFiles = (files) => `${files.map(shq).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`;
 const otherPlanFiles = (p) => (MANY_PLAN_FILES ? `, and this run's other plan files are ${listedPlanFiles(RUN_PLAN_FILES.filter((f) => pathKey(f) !== pathKey(p.planPath)))}` : '');
-const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is '${RUN_PLAN_FILES[0]}'.\n`;
+const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is ${shq(RUN_PLAN_FILES[0])}.\n`;
 const blockRef = (p) => (p.blocks ? passRef(p) : `the output of:  ${blockCommand(p)}
 Run it. Redirect its output to a file under ${STATE_DIR}/scratch/ (create it if needed), never inside the
 target repo or under ${GATE_DIRS}, and read that file, since the Bash display cuts long output. That output is
@@ -2039,8 +2089,8 @@ const acceptanceSchema = (mode, closing) => acceptanceSchemaOf({
 // =============================================================================
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Each launch passes the launch folder its args command reserves.
-const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is ${operatorCall('plan-edit.mjs')} args with --reserve '${STATE_DIR}' beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
-const FRESH_ARGS = `fresh \`plan-edit.mjs args\` with \`--reserve '${STATE_DIR}'\``;
+const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is ${operatorCall('plan-edit.mjs')} args with --reserve ${shq(STATE_DIR)} beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
+const FRESH_ARGS = `fresh \`plan-edit.mjs args\` with \`--reserve ${shq(STATE_DIR)}\``;
 // Each role's wrapper passes its own scratch prefix, so two roles of one round never name a file alike.
 const env = (scratchPrefix) => `${GOAL ? `GOAL (this run's ONE goal, split into the plan file's blocks): ${GOAL}\n` : ''}TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
 ${REFERENCE_P ? `REFERENCE (a COMPLETED example to mirror for the canonical pattern): ${REFERENCE_P}\n` : ''}CONVENTIONS (match these): ${CONVENTIONS}
@@ -2687,7 +2737,7 @@ when its defect no longer exists, FAILED when you reverted its change or could n
 const pullStep = (p) => `PULL READY BACKLOG ENTRIES, in round 1 only. Once you have read your block${p.mode === 'fix' ? ' and restored any unfinished branch' : ''}, and before
 you build, list the files your block will change as repo paths relative to ${REPO}, with forward
 slashes, and run:
-  ${PULL_CALL} pullable --backlog '${BACKLOG_DIR}' --files '<path>,<path>,...' --exclude '${PLAN_FILES.join(',')}'
+  ${PULL_CALL} pullable --backlog ${shq(BACKLOG_DIR)} --files '<path>,<path>,...' --exclude ${shq(PLAN_FILES.join(','))}
 It writes nothing. It prints, as JSON, each ready backlog entry whose "- file:" line names one of those
 files, with the planPath of the file that holds it. When it exits non-zero or prints [], take no entry.
 For each entry it prints, read the entry in its planPath and check it against the CURRENT code as a fix
@@ -3215,7 +3265,7 @@ const RUN_FOLDED = "`plan-edit.mjs args` has applied this run's statuses";
 // their output, so a skipped one shows before the clear.
 const SET_ASIDE_STEPS = `SET IT ASIDE without touching ${COMMIT ? 'HEAD, which holds every accepted block as a commit' : 'the staged index, which holds every accepted block'}, in these steps. (1) Note what \`git -C ${REPO} diff --cached --stat\` prints, then remove the untracked build output and caches, since they regenerate. When \`git -C ${REPO} status --porcelain\` then lists no \`??\` file and \`git -C ${REPO} diff\` is empty, the tree is settled and no later step applies. Output: the noted \`--stat\` text. (2) Mark each remaining \`??\` untracked file with \`git -C ${REPO} add -N -- <file>\`, so the patch carries the new files too. Output: \`git -C ${REPO} status --porcelain\` lists no \`??\` line. (3) Create the state dir if needed (\`mkdir -p ${STATE_DIR}\`) and save \`git -C ${REPO} diff --binary > ${STATE_DIR}/set-aside-<n>.patch\` with an n no file there uses. SAVE BEFORE YOU CLEAR: when that patch does not exist or is empty, stop and clear nothing. Output: the patch path, holding a non-empty patch. (4) Restore the modified tracked files with \`git -C ${REPO} checkout -- <files>\`, and drop each intent-to-add file with \`git -C ${REPO} rm -f -q -- <file>\`. (5) Confirm \`git -C ${REPO} status --porcelain\` lists no \`??\` file, \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} diff --cached --stat\` prints what step 1 noted. Output: those three results. (6) When the dirt was a tracked file the provision command rewrote, such as a lockfile, also fix the command and save it again with \`project-settings.mjs set --provision\`. (7) When the dirt was an earlier interrupted develop run's unfinished block, finish the develop guide's section 7 "Run killed mid-block" steps before you relaunch. Restore the patch later with a plain \`git -C ${REPO} apply <patch>\`, never \`--3way\`, which stages what it restores. An unpathed \`git reset\`, \`git rm\` or \`git stash\` touches the index, which holds the accepted baseline.`;
 // These halts record their block blocked, and a status flip made before the first fold is overwritten.
-const RELAUNCH_STEPS = (settled) => `This run recorded the block as \`blocked\`, so once ${settled} is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block's \`status:\` back to \`todo\`. (3) Run \`plan-edit.mjs args\` again with \`--reserve '${STATE_DIR}'\`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args.`;
+const RELAUNCH_STEPS = (settled) => `This run recorded the block as \`blocked\`, so once ${settled} is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block's \`status:\` back to \`todo\`. (3) Run \`plan-edit.mjs args\` again with \`--reserve ${shq(STATE_DIR)}\`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args.`;
 // A branch that no longer applies holds work only the user can rebuild on the new baseline or drop. The work
 // stays on the branch, since putting it in the baseline would skip both reviews. A skipped entry's origin
 // blocks stay backlogged until their status is set by hand, since that entry never syncs fixed.

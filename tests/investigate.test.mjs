@@ -1363,6 +1363,49 @@ section('every ledger line carries its round, writer and locator, and a critic c
   ok(!rc.includes('no critic has checked'), 'and is not told that no earlier run\'s critic checked them');
 }
 
+section('a quiet first round whose critic re-opened a candidate, or gave no count, buys the next round');
+// The next investigator reads the review that holds the re-open, so it has something to diverge from.
+{
+  const later = { ...INV, disqualified_added: 1 };
+  const { reopened: _, ...noCount } = CRIT;
+  for (const [what, crit, text] of [
+    ['two re-opens', { ...CRIT, reopened: 2 }, 're-opened 2 disqualified candidate(s)'],
+    ['no count', noCount, 'returned no re-open count'],
+    ['a negative count', { ...CRIT, reopened: -1 }, 'returned no re-open count'],
+  ]) {
+    const { out, labels, logs, prompt } = await run({ 'investigate r4': INV, investigate: later, critique: crit }, { ...baseArgs, priorRounds: 3, maxRounds: 2 });
+    eq(labels.slice(0, 3).join(), 'investigate r4,critique r4,investigate r5', `${what}: round 5 runs`);
+    ok(!/^stalled/.test(out.status), `${what}: the run does not stall`);
+    ok(logs.some((l) => l.includes(`r4: the investigator added nothing, but the critic ${text} → another investigator round`)), `${what}: the log names the reason`);
+    ok(!logs.some((l) => l.includes('r4: search continues')), `${what}: the round logs its next step once`);
+    ok(prompt('investigate r5').includes('acceptance-review-r4.md'), `${what}: the next investigator reads the review`);
+  }
+  const quiet = await run({ investigate: INV, critique: { ...CRIT, reopened: 0 } }, { ...baseArgs, priorRounds: 3 });
+  eq(quiet.labels.join(), 'investigate r4,critique r4', 'with no re-open the quiet first round stalls after its critic');
+  eq(quiet.out.status, 'stalled (a round added nothing new and claimed nothing)', 'and keeps the stalled status');
+  ok(!quiet.logs.some((l) => l.includes('added nothing, but the critic')), 'and logs no exception');
+}
+
+section('a source the engine cannot read throws, and is never dropped from the starting set');
+{
+  for (const [sources, at] of [[['the registry', { url: 'x' }], 'sources[1]'], [[null], 'sources[0]'], [{ url: 'x' }, 'sources[0]']]) {
+    const msg = await throwsWith(ENGINE, { args: { ...baseArgs, sources } });
+    ok(msg.startsWith(`Invalid arg: args.${at} must be a string with text, or an object whose`), `sources ${JSON.stringify(sources)} throws: ${msg.slice(0, 60)}`);
+  }
+  const { prompt } = await run({ investigate: INV, critique: CRIT }, { ...baseArgs, sources: ['the registry', { id: 'docs' }, { id: 'x', focus: 'the forum' }, { id: 1, focus: 'the wiki' }] });
+  ok(prompt('investigate r1').includes('  - the registry\n  - docs\n  - the forum\n  - the wiki\n'), 'a string, an id alone and a focus, beside a numeric id too, each name an avenue');
+}
+
+section('a state folder and a repo with an apostrophe reach the hand-back commands quoted for the shell');
+{
+  const stateDir = "E:/O'Brien/t";
+  const args = { ...baseArgs, stateDir, launchDir: `${stateDir}/launch-1`, target: { repo: "E:/O'Brien/app" } };
+  const { out } = await run({ investigate: INV, critique: CRIT }, args);
+  ok(out.nextStep.includes("reserve 'E:/O'\\''Brien/t' --keep options"), 'the reserve command');
+  const dead = await throwsWith(ENGINE, { args, respond: { investigate: null } });
+  ok(dead.includes("git -C 'E:/O'\\''Brien/app' status --short"), 'and the replay command');
+}
+
 section('a round whose only ledger lines are flags runs its critic and is not a stall');
 // Left to a later critic, a flag dies unruled when the next round stalls.
 {

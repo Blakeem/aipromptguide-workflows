@@ -9,11 +9,12 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, requireAbsoluteRepo, focusEntryOf } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { shq } from '../../shared/tool-form.mjs';
 import { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
@@ -31,6 +32,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
+requireAbsoluteRepo(A.target);
 
 const PHASE       = A.phase ?? 'run';                       // 'refine' (critique the criteria, stop) | 'run' (search)
 if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
@@ -96,14 +98,13 @@ const resumedRound = (r) => PRIOR_ROUNDS > 0 && firstRound(r);
 // key: one investigator per round sweeps them all, because the ledger only stays consistent with a
 // single writer at a time.
 const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] : [])
-  .map((s) => (typeof s === 'string' ? s : (s?.focus || s?.id || '')))
-  .filter(Boolean);
+  .map((s, i) => focusEntryOf(`sources[${i}]`, s).focus);
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A new run-phase launch reserves its launch folder and keeps the option files as they were before it.
-const RUN_LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}' --keep options`);
+const RUN_LAUNCH = formatReserveStep(`node <launch.mjs> reserve ${shq(STATE_DIR)} --keep options`);
 // A replay keeps its launch's folder, so its pre-launch command is the refine phase's, which reserves none.
-const REPLAY = formatReplayStep(REPO ? `git -C '${REPO}' status --short` : 'node --version');
+const REPLAY = formatReplayStep(REPO ? `git -C ${shq(REPO)} status --short` : 'node --version');
 // A run launched inside a user turn relays that message to every agent, so the first agent of the launch stops it.
 const haltIfRelayed = (role, relayed, relaunch) => {
   if (relayed === true) {
@@ -367,16 +368,22 @@ while (round < LAST_ROUND) {
     log(`  ✋ r${round}: critic escalated → halting (see ${NEEDS_USER})`);
     break;
   }
+  // A re-open, or a missing count, means a disqualified candidate may still qualify, so it buys a round in
+  // which the next investigator reads the review.
+  const reopened = Number.isInteger(crit?.reopened) && crit.reopened >= 0 ? crit.reopened : null;
+  const reopenedText = reopened === null ? 'returned no re-open count' : `re-opened ${reopened} disqualified candidate(s)`;
   // BACKSTOP — the investigator produced literally nothing: no option, no ledger line (a FLAG is one), no
   // claim (checked below, via `det`) and no escalation (checked above). There is nothing for the next round
   // to diverge FROM, so buying one gets the same empty round at full price. Round 1 counts too: nothing at
   // the start just means we exit. Only a run's first round reaches it with a critic. That critic judged files
   // an earlier attempt left, so its disqualifications close old ground, not new, and the round still stalls.
+  // The exception is a critic that re-opened a candidate or gave no count, since its review is something to diverge from.
   // The `!det` guard is load-bearing. A claiming round and the FINAL round have each been ORDERED to write
   // a DETERMINATION.md and have had it verified, so each keeps its own terminal state; with maxRounds: 1
   // every quiet run is a final round, and relabelling it 'stalled' would hide the partial determination it
   // just wrote behind a status that says nothing was produced.
-  if (!det && added === 0 && invDisq === 0 && invFlags === 0) {
+  const quiet = !det && added === 0 && invDisq === 0 && invFlags === 0;
+  if (quiet && (!crit || reopened === 0)) {
     haltKind = 'stalled';
     stallCritic = crit
       ? `the critic judged the files in ${OPTIONS_DIR}/${critDisq ? `, disqualified ${critDisq} of them (see ${LEDGER})` : ''}, and ${setPhrase()}`
@@ -385,13 +392,11 @@ while (round < LAST_ROUND) {
     log(`  ⏹ r${round}: the investigator added NOTHING — no option, no ledger line, no claim — so another round buys the same; stopping ${stallCritic ? `after ${stallCritic}` : 'unverified'} (see ${SEARCHED})${stallUnchecked ? `. No critic checked the ledger lines tagged ${stallUnchecked}` : ''}`);
     break;
   }
+  if (quiet) log(`  ↻ r${round}: the investigator added nothing, but the critic ${reopenedText} → another investigator round (addresses ${reviewPath})`);
   if (claim) {
     // A termination claim ends the run ONLY when the critic accepted it. Contested — or simply not
     // agreed — it buys another round, which is the whole mechanic: a stop has to survive an attack.
     const contested = crit?.contests_claim === true;
-    // A re-open, or a missing count, means a disqualified candidate may still qualify, so it buys a
-    // round in which the next investigator reads the review.
-    const reopened = Number.isInteger(crit?.reopened) && crit.reopened >= 0 ? crit.reopened : null;
     if (crit?.agree === true && !contested && reopened === 0) {
       haltKind = invClaim === 'saturated' ? 'saturated' : invClaim === 'no_solution' ? 'no-solution' : 'exhausted';
       log(`  ✓ r${round}: critic AGREES — ${haltKind === 'no-solution' ? 'no candidate can qualify'
@@ -402,8 +407,7 @@ while (round < LAST_ROUND) {
     const kind = claimKind === 'saturation' ? 'saturation' : 'termination';
     const why = contested ? 'CONTESTED'
       : crit?.agree !== true ? 'not agreed'
-        : reopened === null ? 'not accepted (the critic returned no re-open count)'
-          : `not accepted (the critic re-opened ${reopened} disqualified candidate(s))`;
+        : `not accepted (the critic ${reopenedText})`;
     rejectedDetRound = round;
     rejectedDetClaim = invClaim === 'saturated' ? 'saturation' : invClaim === 'no_solution' ? 'no-solution' : 'exhaustion';
     if (round < LAST_ROUND) log(`  ↻ r${round}: ${kind} claim ${why} → another investigator round (addresses ${reviewPath})`);
@@ -413,7 +417,7 @@ while (round < LAST_ROUND) {
     log(`  ⚠ r${round}: round budget spent with the search still OPEN — ${optionCount()} option(s) qualified, nothing proved exhaustive (partial ${DETERMINATION}; see ${LEDGER})`);
     break;                       // haltKind stays 'rounds'
   }
-  if (!claim) log(`  ↻ r${round}: search continues → next investigator reads ${critRound === round ? reviewPath : LEDGER}`);
+  if (!claim && !quiet) log(`  ↻ r${round}: search continues → next investigator reads ${critRound === round ? reviewPath : LEDGER}`);
 }
 
 // One string per terminal state: collapsing any pair reports a stopped search as a finished one.

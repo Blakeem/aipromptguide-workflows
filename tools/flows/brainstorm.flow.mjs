@@ -46,7 +46,7 @@ export default {
       terminal: 'nothing produced (every generator failed)',
     },
 
-    // ---- the thirteen throw sites, in the order the engine checks them ---------------------------
+    // ---- the throw sites, in the order the engine checks them ------------------------------------
     // The guard on the parse itself. `args` reaches an engine verbatim from the Workflow tool, so a
     // hand-built payload with a missing `}` arrives as an unparseable STRING rather than an object.
     { name: 'malformed args JSON', when: 'args is a string that is not valid JSON', args: '{broken' },
@@ -64,6 +64,8 @@ export default {
     { name: 'no launch folder', when: 'args.launchDir is missing or blank', args: { ...base, launchDir: undefined } },
     { name: 'launch folder outside the stateDir', when: 'args.launchDir is not a launch-<n> folder directly inside the stateDir', args: { ...base, launchDir: 'E:/flow/runs/other/launch-1' } },
     { name: 'no brief', when: 'neither brief nor planPath', args: { runId: 'flow', root: 'E:/flow', launchDir: LAUNCH_DIR, lenses: ['a'] } },
+    // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
+    { name: 'references passed as one path', when: 'args.root, target, brief, planPath, references or a lens is not of the form the engine reads, such as references passed as one path', args: { ...base, references: 'E:/docs/brand.md' } },
     { name: 'no lenses', when: 'args.lenses is empty', args: { runId: 'flow', root: 'E:/flow', launchDir: LAUNCH_DIR, brief: 'b' } },
     {
       name: 'colliding lens ids',

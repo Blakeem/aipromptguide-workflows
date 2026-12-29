@@ -124,6 +124,8 @@ export default {
     { name: 'conventionFiles is not a path list', when: 'args.conventionFiles is not an array of non-empty paths', args: { ...base, conventionFiles: 'CLAUDE.md', units: [unit('u1')] } },
     { name: 'notes folder inside the repo', when: 'notes.dir lies inside target.repo', args: { ...base, notes: { dir: 'E:/repo/notes', survey: 'E:/aipg/tools/EXIT-SURVEY.md' } } },
     { name: 'no units', when: 'args.units is empty', args: { ...base, units: [] } },
+    // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
+    { name: 'a unit with no readable file list', when: 'args.root, target.repo, a unit or a lens is not of the form the engine reads, such as a relative repo, a unit whose files are path strings or a lens passed as a string', args: { ...base, units: [unit('u1', { files: ['src/u1.js'] })] } },
     { name: 'issue-file collision', when: 'two unit ids map to one issue file', args: { ...base, units: [unit('src/foo-bar'), unit('src/foo_bar')] } },
     { name: 'plan-id collision', when: 'two unit ids map to one plan id', args: { ...base, units: [unit('src/a'), unit('src/a/')] } },
     // A run launched inside a user turn relays that message to every agent, and the first agent says so.

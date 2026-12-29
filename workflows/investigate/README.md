@@ -117,7 +117,8 @@ the avenues left and the premise change that would open new ground. `stalled` me
 investigator found no option, ruled out no candidate and made no claim, so the run stopped instead of
 buying another empty one. That round wrote no determination. An earlier round's determination for a claim
 the critic rejected may remain in the launch folder, and it is not a result. A stall in a run's first round
-still ran the critic over the option files, and that critic may have ruled some of them out.
+still ran the critic over the option files, and that critic may have ruled some of them out. When that critic
+re-opens a candidate an earlier round ruled out, the search goes on instead.
 
 `DISQUALIFIED.md` is worth reading even on a clean run. It is usually the fastest way to see whether your
 criteria were doing what you meant them to.

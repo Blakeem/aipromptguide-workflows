@@ -1,16 +1,43 @@
 export const meta = {
   name: 'decide-cycle',
-  description: 'Convergent decision, lean/file-bus design, as a bounded chain with no loop back. An OPENING INVESTIGATOR searches for every option worth weighing and writes investigations/i1.md. Then up to maxInvestigators - 1 CHALLENGERS run one at a time: each reads the rubric and every earlier investigation file, tries to replace the leading option by rejecting one assumption it rests on, tries to improve any option, a combination of options included, and writes its own file of contributions. Every investigator records each defect it finds in an option as it goes, and a recorded defect counts as a contribution with or without a fix. The chain stops at the first challenger that shows it can add nothing, or at maxInvestigators. ONE DECIDER then scores the options the investigation files hold and the do-nothing option in one weighted matrix, builds no option of its own, and writes decision.md, a ranked list. ONE FINAL REVIEWER first hunts defects in what would be built under the three top-ranked options and in the contributions no later investigator read, then verifies decision.md against the sources, reruns the saved scripts, recomputes the totals, records each defect it shows as a con or a ruled-out entry, corrects each error it can prove in place and writes review.md with its defects, its edits and its flags. The run starts at most maxInvestigators + 2 agents. Each launch writes every file, the investigation files, scripts/, decision.md and review.md, in its own launch folder, the required launchDir arg that tools/launch.mjs reserves in the stateDir, so no launch replaces a file an earlier launch wrote. The harness only routes paths + counts; rich content lives in files.',
+  description: 'Convergent decision, lean/file-bus design, as a bounded chain with no loop back. An OPENING INVESTIGATOR searches for every option worth weighing and writes investigations/i1.md. Then up to maxInvestigators - 1 CHALLENGERS run one at a time: each reads the rubric and every earlier investigation file, tries to replace the leading option by rejecting one assumption it rests on, tries to improve any option, a combination of options included, and writes its own file of contributions. Every investigator records each defect it finds in an option as it goes, and a recorded defect counts as a contribution with or without a fix. The chain stops at the first challenger that shows it can add nothing, or at maxInvestigators. ONE DECIDER then scores the options the investigation files hold and the do-nothing option in one weighted matrix, builds no option of its own, and writes decision.md, a ranked list. ONE FINAL REVIEWER first opens review.md, the log of its defects, its edits and its flags, and logs each defect and edit there before it edits decision.md. It hunts defects in what would be built under the three top-ranked options and in the contributions no later investigator read, then verifies decision.md against the sources, reruns the saved scripts, recomputes the totals, records each defect it shows as a con or a ruled-out entry and corrects each error it can prove in place. The run starts at most maxInvestigators + 2 agents. Each launch writes every file, the investigation files, scripts/, decision.md and review.md, in its own launch folder, the required launchDir arg that tools/launch.mjs reserves in the stateDir, so no launch replaces a file an earlier launch wrote. The harness only routes paths + counts; rich content lives in files.',
   whenToUse: 'Have the AI reach a JUSTIFIED, RANKED answer among approaches, weighing real trade-offs. Rank 1 is the top answer, and the user may combine the entries marked as combinable. The main agent authors the REQUIREMENTS (non-negotiable constraints + weighted criteria, the rubric every agent judges against) in PLAN MODE and approves them with the user, then runs this engine. To explore open-ended creative variations for a HUMAN to pick (no AI verdict) use brainstorm-cycle; to find an answer that already exists against pass/fail criteria use investigate-cycle; to BUILD a pick, author it as a plan file, refine it with refine-cycle, then build it with develop-cycle.',
   phases: [
     { title: 'Investigate', detail: 'A serial chain of at most maxInvestigators agents. The opening investigator reads the requirements (verbatim), searches the web, and the codebase when target.repo is passed, for every option worth weighing and writes investigations/i1.md: the options with their pros and cons, each defect it finds and does not fix written as a con, the assumptions the leader rests on, the standing and the directions searched. Each challenger k reads the requirements and every earlier investigation file in order, tries to replace the leader and to improve any option, a combination of options included, records each defect it comes across, and writes investigations/i<k>.md with its contributions. The chain stops at the first challenger that returns contributed false (dry) or after maxInvestigators agents (cap).' },
     { title: 'Decide', detail: 'One decider reads the requirements and every investigation file, scores the options the files hold and the do-nothing option in one weighted matrix, every cell citing its source or marked own judgment, with each recorded defect no file fixes as a con, and writes decision.md: the ranking, the options, the matrix, the flip check, the options ruled out, the investigation facts its own research changed and the checks for the user, each combination the files do not hold among them as an untested combination. It builds no option and no combination. Returns the ranking index, the flip grade and the count of checks for the user.' },
-    { title: 'Review', detail: 'One final reviewer reads the requirements, every investigation file and decision.md. It first hunts defects: it tests what would be built under each of the three top-ranked options, checks that the parts of a combination fit together, and checks each contribution of the last investigation file (each option when that file is i1.md), since no later investigator read it. Each defect it shows with a concrete failure becomes a con or a ruled-out entry in decision.md and an entry under ## Defects in review.md, with the fix it would take but never written into the option. Then it opens the source behind every cell of the three top-ranked options, every must judgment and every ruled-out entry, reruns each saved script and testbed command they rest on, and recomputes every total. It corrects in decision.md each error a source, a rerun or the arithmetic proves, redoes the flip check when an edit moves rank 1 or rank 2, and writes review.md with its defects, its edits and its flags. Returns the counts, the ranking index and the flip grade after its edits.' },
+    { title: 'Review', detail: 'One final reviewer reads the requirements, every investigation file and decision.md. It first opens review.md, the log of its defects, its edits and its flags, and logs each defect and edit there before it edits decision.md. Then it hunts defects: it tests what would be built under each of the three top-ranked options, checks that the parts of a combination fit together, and checks each contribution of the last investigation file (each option when that file is i1.md), since no later investigator read it. Each defect it shows with a concrete failure becomes a con or a ruled-out entry in decision.md and an entry under ## Defects in review.md, with the fix it would take but never written into the option. Then it opens the source behind every cell of the three top-ranked options, every must judgment and every ruled-out entry, reruns each saved script and testbed command they rest on, and recomputes every total. It corrects in decision.md each error a source, a rerun or the arithmetic proves, and redoes the flip check when an edit moves rank 1 or rank 2. Returns the counts, the ranking index and the flip grade after its edits.' },
   ],
 };
 // Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
+// The one path identity rule: an operator may spell one folder with `.`, `..` or repeated slashes, and Windows
+// folds case in a drive or UNC path. A POSIX path keeps its case, so a macOS spelling in another case is another path.
+const pathKey = (p) => {
+  const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
+  const segments = [];
+  for (const segment of p.slice(lead.length).split('/')) {
+    if (segment === '..') segments.pop();
+    else if (segment && segment !== '.') segments.push(segment);
+  }
+  const path = `${lead}${segments.join('/')}`;
+  return lead.length > 1 ? path.toLowerCase() : path;
+};
+
+
+
+
+
+;
+return { __proto__: null, absUnder, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/args.mjs
-const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
 const parseArgs = (raw) => {
@@ -20,20 +47,63 @@ const parseArgs = (raw) => {
     throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
   }
 };
+// A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
+// engine needs lives in that engine's entry.
+const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+;
+;
+// norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
+const ABSOLUTE_PATH = { says: 'an absolute path below the file system root', test: (v) => typeof v === 'string' && isAbsolutePath(norm(v)) };
+
+
+
+
+
+
+
+;
+// Every engine's value checks share this one throw site, so one scenario per flow spec covers it. Static lead
+// clause: gen-flows labels the throw node from it. `consequence` is an optional sentence after the refused value.
+const requireArg = (name, value, form, consequence = '') => {
+  if (form.test(value)) return value;
+  throw new Error(`Invalid arg: args.${name} must be ${form.says}; got ${JSON.stringify(value)}.${consequence ? ` ${consequence}` : ''}`);
+};
+const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
+// An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
+// A target that is no object would read as an absent repo, so the run would never name the one it was given.
+const requireAbsoluteRepo = (target) => {
+  checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
+  if (target?.repo === '') return;
+  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+};
+
+
+
+
+
+
+
+
+;
+// norm() cuts a drive root such as E:/ to E:, and every run-state path under that is still absolute. It cuts a
+// bare / to the empty text, and every run-state path under that is relative.
+const ROOT_FOLDER = { says: 'an absolute path other than a bare /', test: (v) => ABSOLUTE_PATH.test(v) || (typeof v === 'string' && /^[a-zA-Z]:$/.test(norm(v))) };
 // `extra` is the sentence an engine adds to the message, or the empty text.
 const requireRoot = (A, extra) => {
   if (!A.root) {
     throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
   }
+  requireArg('root', A.root, ROOT_FOLDER, 'Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.');
 };
-// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
+// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0, and a
+// fraction floored after its range check could become a 0 that switches a check off.
 // `consequence` is the sentence that names what a bad bound does in the engine.
 const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
+  if (!Number.isInteger(v) || v < min || v > max) {
+    throw new Error(`Invalid numeric arg: args.${name} must be an integer between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
-  return Math.floor(v);
+  return v;
 };
 // Retired args throw, never ignored: an old payload would otherwise run a launch its operator never chose.
 const refuseRetiredArgs = (A, retired) => {
@@ -43,7 +113,7 @@ const refuseRetiredArgs = (A, retired) => {
     }
   }
 };
-return { __proto__: null, numWith, parseArgs, refuseRetiredArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, RECORD, checkArg, numWith, parseArgs, refuseRetiredArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -88,21 +158,6 @@ const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
 };
 const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
 return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/paths.mjs
-const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
-const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-// The caller normalizes backslashes first.
-const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
-const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
-
-
-;
-
-
-
-
-;
-return { __proto__: null, absUnder, isAbsolutePath, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
 const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
@@ -123,7 +178,9 @@ const makeCallAgent = (notes) => (prompt, opts) => agent(notes
   : prompt, opts);
 return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-dir.mjs
-const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => { const { pathKey } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -131,24 +188,34 @@ const launchDirOf = (value, stateDir) => {
     throw new Error(`Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`);
   }
   const dir = value.trim().replace(/\\/g, '/').replace(/\/+$/, '');
-  // reserve may get another spelling of the stateDir, so both sides drop `.`, `..` and repeated slashes. Windows folds case in a drive or UNC path.
-  const key = (p) => {
-    const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
-    const segments = [];
-    for (const segment of p.slice(lead.length).split('/')) {
-      if (segment === '..') segments.pop();
-      else if (segment && segment !== '.') segments.push(segment);
-    }
-    const path = `${lead}${segments.join('/')}`;
-    return lead.length > 1 ? path.toLowerCase() : path;
-  };
   const cut = dir.lastIndexOf('/');
-  if (cut < 0 || key(dir.slice(0, cut)) !== key(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
+  // reserve may get another spelling of the stateDir, so both sides go through pathKey.
+  if (cut < 0 || pathKey(dir.slice(0, cut)) !== pathKey(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
     throw new Error(`Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir ${stateDir}, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`);
   }
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/tool-form.mjs
+const __dwfb_shared_tool_form_mjs_9a44726a = Object.freeze(Object.defineProperty((() => {
+;
+
+;
+
+
+
+
+
+
+
+
+;
+// A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
+const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+
+
+;
+return { __proto__: null, shq }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -187,11 +254,13 @@ const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an in
 ;
 
 ;
+// A log that is written ahead of the edits it names is the only record of them, so a replay keeps it where it would replace another file.
+const KEEP_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and never replace it unread, since the edits it logs may already be made.';
 const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
 // Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
 const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
 const READ_FIRST_NOTE = 'Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.';
-return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress, formatWriteStep, formatWriteStepWithFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, FILE_WRITE_NOTE, KEEP_NOTE_REPLAY, READ_FIRST_NOTE, REPLACE_NOTE_REPLAY, WROTE_NOTE, formatAddress, formatWriteStep, formatWriteStepWithFolder }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/opening-investigator.mjs
 const __dwfb_roles_opening_investigator_mjs_0c883f16 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { formatWriteStepWithFolder, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 ;
@@ -398,25 +467,27 @@ Do NOT modify any repo, stage, or commit.
 Return via the schema.`;
 return { __proto__: null, DECIDE_SCHEMA, FLIP_GRADES, RANKING, decidePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/reviewer.mjs
-const __dwfb_roles_reviewer_mjs_b0988435 = Object.freeze(Object.defineProperty((() => { const { RANKING, FLIP_GRADES } = __dwfb_roles_decider_mjs_feb459f4; const { formatWriteStep, REPLACE_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+const __dwfb_roles_reviewer_mjs_b0988435 = Object.freeze(Object.defineProperty((() => { const { RANKING, FLIP_GRADES } = __dwfb_roles_decider_mjs_feb459f4; const { formatWriteStep, KEEP_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 ;
 ;
 
 // The final reviewer role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
-// Counts, and the ranking and the flip grade as its edits leave them. Each defect crosses to the user through review.md.
+// Counts, and the ranking, the flip grade and the check count as its edits leave them. Each defect crosses to the user through review.md.
 const REVIEW_SCHEMA = {
   type: 'object',
-  required: ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip'],
+  required: ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip', 'user_checks'],
   properties: {
-    wrote_file: { type: 'boolean', description: 'true if you wrote your review file and the decision file holds every edit it lists' },
+    wrote_file: { type: 'boolean', description: 'true if your review file holds every defect, edit and flag you count and the decision file holds every edit it lists' },
     defects:    { type: 'integer', description: 'count of entries under `## Defects` in your review file (0 when it reads "None.")' },
     edits:      { type: 'integer', description: 'count of lines under `## Edits` in your review file (0 when it reads "None.")' },
     flags:      { type: 'integer', description: 'count of entries under `## Flags` in your review file (0 when it reads "None.")' },
     ranking:    { ...RANKING, description: 'the ranking of the decision file after your edits, best first, as an INDEX only' },
     flip:       { type: 'string', enum: FLIP_GRADES, description: 'the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them' },
+    user_checks: { type: 'integer', description: 'count of entries under `## Checks for the user` in the decision file after your edits (0 when it reads "None.")' },
   },
 };
 
+// review.md is written ahead of each edit it logs, so a replay can tell a dead reviewer's edits from the decider's text.
 // The last investigation file reaches the ranking with no later investigator reading it, so the reviewer hunts there too.
 const reviewPrompt = ({ ENV, TESTBED, list, CONTRIBUTION_DEFECT, TIE_RULE, FLIP_RULE, DECISION_FILE, REVIEW_FILE, SCRIPTS_DIR }, files) => `
 You are the FINAL REVIEWER. Hunt defects in the top options first, then verify the decision file against
@@ -427,40 +498,52 @@ ${list(files)}
 THE DECISION FILE (read it verbatim): ${DECISION_FILE}
 
 PROCEDURE:
-1. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
+1. OPEN THE LOG, before any edit to ${DECISION_FILE}. ${formatWriteStep(REVIEW_FILE)} ${KEEP_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
+   It holds these sections, in this order, and a section with no entry reads \`None.\`:
+   - \`## Defects\`: each defect step 2 showed, with the option id, its failure and the fix it would take
+     when one is within reach
+   - \`## Edits\`: one line per edit you make to the decision file: the section, the text before, the text
+     after and the evidence
+   - \`## Flags\`: each score or order you would judge differently with no proven error, each option without
+     a ruling-out contribution that step 2 flags, and each defect you suspect and cannot show, each with your
+     reason
+   When ${REVIEW_FILE} does not exist, write it with the three headings, each reading \`None.\`
+   When it exists, ${DECISION_FILE} may already hold the edits it lists. Add each heading it lacks and
+   compare each \`## Edits\` entry, in order, with ${DECISION_FILE}. Keep an entry whose text after the edit that
+   file holds, or whose text a later entry changed again. For any other entry, make the edit when its
+   evidence still proves it, and drop the entry when it does not. Keep each \`## Defects\` and \`## Flags\` entry
+   that still holds, and drop the rest. A kept defect that lacks an edit step 2 asks for gets it in step 2.
+   From here on, add each \`## Defects\` and \`## Edits\` entry to ${REVIEW_FILE} BEFORE you make the edit it names,
+   so an interruption never leaves an edit no entry names.
+2. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
    options against the DEFECT RULE. For a combination, check that its parts fit together. Check ${files.length > 1 ? 'each contribution' : 'each option'} of ${files[files.length - 1]}, since no later investigator read it.
-   A defect you show with a concrete failure, cited to the option's text, is an edit to ${DECISION_FILE}:
-   add it as a con under that option in \`## Options\` and rescore the cells it bears on, or move the
-   option to \`## Ruled out\` when the defect breaks a non-negotiable. Then update the totals, the order,
-   the \`combines with\` and \`excludes\` ranks and \`## Flip check\` as steps 3 to 5 say. Never write the
+   A defect you show with a concrete failure, cited to the option's text, is an edit to ${DECISION_FILE},
+   made once its \`## Defects\` and \`## Edits\` entries are logged: add it as a con under that option in
+   \`## Options\` and rescore the cells it bears on, or move the option to \`## Ruled out\` when the defect
+   breaks a non-negotiable. Then update the totals, the order,
+   the \`combines with\` and \`excludes\` ranks and \`## Flip check\` as steps 4 to 6 say. Never write the
    fix into the option, since no agent would check a fix added after the chain. ${CONTRIBUTION_DEFECT}
    Flag the option without that contribution. A defect you suspect and cannot show is a flag.
-2. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
+3. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
    judgment of every ranked option and behind the evidence of every \`## Ruled out\` entry. Rerun each script under ${SCRIPTS_DIR}/${TESTBED ? ' and each testbed command' : ''} such a cell rests on.
    Sample the sources behind the other cells.
-3. Recompute every total. Check that the order follows the TIE RULE: ${TIE_RULE}
+4. Recompute every total. Check that the order follows the TIE RULE: ${TIE_RULE}
    Check that every option an investigation file gives an option id is ranked or ruled out, that each
    entry under the rubric's \`## Given options\` is such an option or a check for the user, and that each
    \`combines with\` and \`excludes\` claim agrees with the entry it names.
-4. Fix in ${DECISION_FILE}, with the Edit tool, each error a source, a rerun or the arithmetic proves,
-   such as a wrong citation, a fact the source contradicts, a wrong total, an order that does not follow
-   the totals, a missing option, a ranked option that fails a non-negotiable (move it to
-   \`## Ruled out\`), or a ruled-out option whose failing non-negotiable a source disproves (score it in
-   \`## Matrix\` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
+5. Fix in ${DECISION_FILE}, with the Edit tool, each error a source, a rerun or the arithmetic proves, once
+   its \`## Edits\` entry is logged. Such errors include a wrong citation, a fact the source contradicts, a wrong
+   total, an order that does not follow the totals, a missing option, a ranked option that fails a
+   non-negotiable (move it to \`## Ruled out\`), or a ruled-out option whose failing non-negotiable a source
+   disproves (score it in \`## Matrix\` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every \`combines with\` and \`excludes\` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+6. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
    build size of either one, or the tie group either one lies in, redo \`## Flip check\` in ${DECISION_FILE}
-   and log it as an edit. The FLIP CHECK is ${FLIP_RULE}
-${formatWriteStep(REVIEW_FILE)} ${REPLACE_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}
-It holds these sections, in this order:
-- \`## Defects\`: each defect step 1 showed, with the option id, its failure and the fix it would take
-  when one is within reach, or \`None.\`
-- \`## Edits\`: one line per edit you made to the decision file: the section, the text before, the text
-  after and the evidence, or \`None.\`
-- \`## Flags\`: each score or order you would judge differently with no proven error, each option without
-  a ruling-out contribution that step 1 flags, and each defect you suspect and cannot show, each with your
-  reason, or \`None.\`
+   once its \`## Edits\` entry is logged. The FLIP CHECK is ${FLIP_RULE}
+\`defects\`, \`edits\` and \`flags\` count every entry the finished ${REVIEW_FILE} holds, the ones you kept from an
+interrupted attempt included. \`wrote_file\` is true once that file holds them and ${DECISION_FILE} holds every
+edit it lists, also when an interrupted attempt left both that way and you had nothing to write.
 Do NOT modify any repo, stage, or commit.
 Return via the schema.`;
 return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
@@ -469,8 +552,9 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
+;
 ;
 ;
 ;
@@ -497,6 +581,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, planPath, launchDir }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
+requireAbsoluteRepo(A.target);
 
 const RETIRED_ARGS = {
   lenses: 'the investigator chain finds the options, so no lens list is passed',
@@ -549,8 +634,8 @@ const REQ_REF     = `the requirements at ${PLAN_PATH} (read them verbatim: the f
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A relaunch reserves a new launch folder. A replay keeps its launch's folder, so its pre-launch command reserves none.
-const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}'`);
-const REPLAY = formatReplayStep(REPO ? `git -C '${REPO}' status --short` : 'node --version');
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve ${shq(STATE_DIR)}`);
+const REPLAY = formatReplayStep(REPO ? `git -C ${shq(REPO)} status --short` : 'node --version');
 const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 
 // =============================================================================
@@ -719,7 +804,8 @@ run: {
   defects = countOf(rev.defects);
   edits = countOf(rev.edits);
   flags = countOf(rev.flags);
-  log(`  ✓ the final reviewer showed ${defects} defect(s), made ${edits} edit(s) and raised ${flags} flag(s), rank 1 = "${ranking[0]?.title ?? '?'}" (flip=${flip || '?'})`);
+  userChecks = countOf(rev.user_checks);
+  log(`  ✓ the final reviewer showed ${defects} defect(s), made ${edits} edit(s) and raised ${flags} flag(s), rank 1 = "${ranking[0]?.title ?? '?'}" (flip=${flip || '?'}, checks=${userChecks})`);
 }
 
 const halted = haltKind !== '';

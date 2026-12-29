@@ -13,19 +13,20 @@ flowchart TD
   t1(["variations produced"])
   t2(["nothing produced (every generator failed)"])
   x1[/"throw: Invalid args JSON"/]
-  x2[/"throw: args.root is required"/]
-  x3[/"throw: Invalid role map"/]
-  x4[/"throw: Unknown role key in a role map"/]
-  x5[/"throw: Illegal role value in a role map"/]
-  x6[/"throw: Invalid agentTypes arg"/]
-  x7[/"throw: Invalid notes arg"/]
-  x8[/"throw: Missing args.launchDir"/]
-  x9[/"throw: Invalid args.launchDir"/]
-  x10[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
-  x11[/"throw: args must include at least { runId, root, launchDir, lenses, brief#124;planPath }"/]
-  x12[/"throw: Provide the problem framing"/]
-  x13[/"throw: args.lenses is required"/]
-  x14[/"throw: lens ids collide after slugging"/]
+  x2[/"throw: Invalid arg"/]
+  x3[/"throw: args.root is required"/]
+  x4[/"throw: Invalid role map"/]
+  x5[/"throw: Unknown role key in a role map"/]
+  x6[/"throw: Illegal role value in a role map"/]
+  x7[/"throw: Invalid agentTypes arg"/]
+  x8[/"throw: Invalid notes arg"/]
+  x9[/"throw: Missing args.launchDir"/]
+  x10[/"throw: Invalid args.launchDir"/]
+  x11[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x12[/"throw: args must include at least { runId, root, launchDir, lenses, brief#124;planPath }"/]
+  x13[/"throw: Provide the problem framing"/]
+  x14[/"throw: args.lenses is required"/]
+  x15[/"throw: lens ids collide after slugging"/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -36,13 +37,14 @@ flowchart TD
   S0 --> x7
   S0 --> x8
   S0 --> x9
-  S0 --> x11
+  S0 --> x10
   S0 --> x12
   S0 --> x13
   S0 --> x14
+  S0 --> x15
   a1 --> t1
   a1 --> t2
-  a1 --> x10
+  a1 --> x11
 ```
 
 ## Phases
@@ -57,21 +59,22 @@ flowchart TD
 |---|---|---|
 | variations produced | every generator returns a variation · one lens produces nothing | declared |
 | nothing produced (every generator failed) | no lens produced anything | declared |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 18) |
-| throw: args.root is required | args.root is missing | throw (line 24) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 54) |
-| throw: Unknown role key in a role map | models carries a key outside generate | throw (line 59) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 62) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside generate, or maps one to a blank name | throw (line 74) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 114) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 129) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 145) |
-| throw: A user request was relayed into the context of the ... ahead of its task | a generator reports a user request relayed into its context | throw (line 162) |
-| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 273) |
-| throw: Provide the problem framing | neither brief nor planPath | throw (line 307) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 322) |
-| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 326) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 45) |
+| throw: Invalid arg | args.root, target, brief, planPath, references or a lens is not of the form the engine reads, such as references passed as one path | throw (line 67) |
+| throw: args.root is required | args.root is missing | throw (line 92) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 124) |
+| throw: Unknown role key in a role map | models carries a key outside generate | throw (line 129) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 132) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside generate, or maps one to a blank name | throw (line 144) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 169) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 186) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 192) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a generator reports a user request relayed into its context | throw (line 229) |
+| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 343) |
+| throw: Provide the problem framing | neither brief nor planPath | throw (line 381) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 395) |
+| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 399) |
 
 ## Coverage
 
-18 scenarios · 1/1 roles · 14/14 throw sites · 0/0 halt statuses · 16 terminal states.
+19 scenarios · 1/1 roles · 15/15 throw sites · 0/0 halt statuses · 17 terminal states.

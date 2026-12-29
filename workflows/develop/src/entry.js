@@ -11,13 +11,13 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, requireAbsoluteRepo } from '../../shared/args.mjs';
 import { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder, isAbsolutePath, pathKey, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
-import { toolFormOf, toolCall } from '../../shared/tool-form.mjs';
+import { toolFormOf, toolCall, shq } from '../../shared/tool-form.mjs';
 import { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } from '../../shared/launch-text.mjs';
 import { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
@@ -54,6 +54,7 @@ requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo. There is no default — an omitted repo would silently run every git command (including park\'s checkout/delete) against this workflow tool\'s own directory.');
 }
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
@@ -164,7 +165,7 @@ const BLOCK_CALL  = toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL);
 const operatorCall = (name) => toolCall('path', name, toolPath(name));
 // The project's one backlog folder, shared by every run on the repo, so the operator passes the folder the
 // project-settings tool names rather than one this engine derives.
-const backlogCommand = (root) => `${operatorCall('project-settings.mjs')} backlog --root '${root}' --repo '${REPO}'`;
+const backlogCommand = (root) => `${operatorCall('project-settings.mjs')} backlog --root ${shq(root)} --repo ${shq(REPO)}`;
 const BACKLOG_DIR = typeof A.backlogDir === 'string' ? norm(A.backlogDir) : '';
 if (!isAbsolutePath(BACKLOG_DIR)) {
   throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer, fix acceptance and closing acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
@@ -174,7 +175,7 @@ if (insideRepo(REPO, BACKLOG_DIR)) {
 }
 // develop reserves its launch folder through its args command, so a missing folder names that command's flag.
 if (typeof A.launchDir !== 'string' || !A.launchDir.trim()) {
-  throw new Error(`Missing args.launchDir: run \`${operatorCall('plan-edit.mjs')} args <planPath> --reserve '${STATE_DIR}'\`, with the other flags the develop guide's pre-launch step names, and spread the object it prints, whose launchDir is a newly reserved launch folder. Every launch reserves its own. Got ${JSON.stringify(A.launchDir)}.`);
+  throw new Error(`Missing args.launchDir: run \`${operatorCall('plan-edit.mjs')} args <planPath> --reserve ${shq(STATE_DIR)}\`, with the other flags the develop guide's pre-launch step names, and spread the object it prints, whose launchDir is a newly reserved launch folder. Every launch reserves its own. Got ${JSON.stringify(A.launchDir)}.`);
 }
 // Each launch writes its round files in its own folder, so a relaunch never replaces a review, a risk file or a
 // sweep report that an earlier launch wrote. The ledgers and questions stay in the stateDir across launches.
@@ -201,8 +202,6 @@ const pulledMark = (blockId) => `${RUN_ID}#${blockId}`;
 const PULLED_STATUSES = ['FIXED', 'STALE', 'FAILED'];
 // The backlog entry writer every backlog writer runs. It holds the entry shape and the id rule, so no prompt does.
 const ENTRY_CALL = agentCall('plan-entry.mjs');
-// A run id is free text, so it is quoted for a POSIX shell.
-const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
 // The risk file checker the developer's CLASSIFY phase and acceptance's sweep check run. It holds the risk file
 // format and reruns each sweep search, so no prompt restates the format and no agent reruns a listed search by hand.
 const RISK_CALL = agentCall('risk-check.mjs');
@@ -384,9 +383,9 @@ const planCommandsLine = (p) => (p.blocks
 const RUN_PLAN_FILES = PLAN_FILES.filter((f, i) => PLAN_FILES.findIndex((g) => pathKey(g) === pathKey(f)) === i);
 const MANY_PLAN_FILES = RUN_PLAN_FILES.length > 1;
 const OWN_PLAN_FILE = MANY_PLAN_FILES ? "This block's plan file" : "This run's plan file";
-const listedPlanFiles = (files) => `${files.map((f) => `'${f}'`).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`;
+const listedPlanFiles = (files) => `${files.map(shq).join(', ')}, whose blocks \`${BLOCK_CALL} '<plan file>' --list\` lists`;
 const otherPlanFiles = (p) => (MANY_PLAN_FILES ? `, and this run's other plan files are ${listedPlanFiles(RUN_PLAN_FILES.filter((f) => pathKey(f) !== pathKey(p.planPath)))}` : '');
-const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is '${RUN_PLAN_FILES[0]}'.\n`;
+const PASS_PLAN_FILES = MANY_PLAN_FILES ? `This run's plan files are ${listedPlanFiles(RUN_PLAN_FILES)}.\n` : `This run's plan file is ${shq(RUN_PLAN_FILES[0])}.\n`;
 const blockRef = (p) => (p.blocks ? passRef(p) : `the output of:  ${blockCommand(p)}
 Run it. Redirect its output to a file under ${STATE_DIR}/scratch/ (create it if needed), never inside the
 target repo or under ${GATE_DIRS}, and read that file, since the Bash display cuts long output. That output is
@@ -553,8 +552,8 @@ const acceptanceSchema = (mode, closing) => acceptanceSchemaOf({
 // =============================================================================
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Each launch passes the launch folder its args command reserves.
-const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is ${operatorCall('plan-edit.mjs')} args with --reserve '${STATE_DIR}' beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
-const FRESH_ARGS = `fresh \`plan-edit.mjs args\` with \`--reserve '${STATE_DIR}'\``;
+const LAUNCH = `${LAUNCH_STEP}. That pre-launch command is ${operatorCall('plan-edit.mjs')} args with --reserve ${shq(STATE_DIR)} beside its other flags, and the launchDir it prints reaches the args with the rest of its object`;
+const FRESH_ARGS = `fresh \`plan-edit.mjs args\` with \`--reserve ${shq(STATE_DIR)}\``;
 // Each role's wrapper passes its own scratch prefix, so two roles of one round never name a file alike.
 const env = (scratchPrefix) => `${GOAL ? `GOAL (this run's ONE goal, split into the plan file's blocks): ${GOAL}\n` : ''}TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
 ${REFERENCE_P ? `REFERENCE (a COMPLETED example to mirror for the canonical pattern): ${REFERENCE_P}\n` : ''}CONVENTIONS (match these): ${CONVENTIONS}
@@ -1201,7 +1200,7 @@ when its defect no longer exists, FAILED when you reverted its change or could n
 const pullStep = (p) => `PULL READY BACKLOG ENTRIES, in round 1 only. Once you have read your block${p.mode === 'fix' ? ' and restored any unfinished branch' : ''}, and before
 you build, list the files your block will change as repo paths relative to ${REPO}, with forward
 slashes, and run:
-  ${PULL_CALL} pullable --backlog '${BACKLOG_DIR}' --files '<path>,<path>,...' --exclude '${PLAN_FILES.join(',')}'
+  ${PULL_CALL} pullable --backlog ${shq(BACKLOG_DIR)} --files '<path>,<path>,...' --exclude ${shq(PLAN_FILES.join(','))}
 It writes nothing. It prints, as JSON, each ready backlog entry whose "- file:" line names one of those
 files, with the planPath of the file that holds it. When it exits non-zero or prints [], take no entry.
 For each entry it prints, read the entry in its planPath and check it against the CURRENT code as a fix
@@ -1729,7 +1728,7 @@ const RUN_FOLDED = "`plan-edit.mjs args` has applied this run's statuses";
 // their output, so a skipped one shows before the clear.
 const SET_ASIDE_STEPS = `SET IT ASIDE without touching ${COMMIT ? 'HEAD, which holds every accepted block as a commit' : 'the staged index, which holds every accepted block'}, in these steps. (1) Note what \`git -C ${REPO} diff --cached --stat\` prints, then remove the untracked build output and caches, since they regenerate. When \`git -C ${REPO} status --porcelain\` then lists no \`??\` file and \`git -C ${REPO} diff\` is empty, the tree is settled and no later step applies. Output: the noted \`--stat\` text. (2) Mark each remaining \`??\` untracked file with \`git -C ${REPO} add -N -- <file>\`, so the patch carries the new files too. Output: \`git -C ${REPO} status --porcelain\` lists no \`??\` line. (3) Create the state dir if needed (\`mkdir -p ${STATE_DIR}\`) and save \`git -C ${REPO} diff --binary > ${STATE_DIR}/set-aside-<n>.patch\` with an n no file there uses. SAVE BEFORE YOU CLEAR: when that patch does not exist or is empty, stop and clear nothing. Output: the patch path, holding a non-empty patch. (4) Restore the modified tracked files with \`git -C ${REPO} checkout -- <files>\`, and drop each intent-to-add file with \`git -C ${REPO} rm -f -q -- <file>\`. (5) Confirm \`git -C ${REPO} status --porcelain\` lists no \`??\` file, \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} diff --cached --stat\` prints what step 1 noted. Output: those three results. (6) When the dirt was a tracked file the provision command rewrote, such as a lockfile, also fix the command and save it again with \`project-settings.mjs set --provision\`. (7) When the dirt was an earlier interrupted develop run's unfinished block, finish the develop guide's section 7 "Run killed mid-block" steps before you relaunch. Restore the patch later with a plain \`git -C ${REPO} apply <patch>\`, never \`--3way\`, which stages what it restores. An unpathed \`git reset\`, \`git rm\` or \`git stash\` touches the index, which holds the accepted baseline.`;
 // These halts record their block blocked, and a status flip made before the first fold is overwritten.
-const RELAUNCH_STEPS = (settled) => `This run recorded the block as \`blocked\`, so once ${settled} is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block's \`status:\` back to \`todo\`. (3) Run \`plan-edit.mjs args\` again with \`--reserve '${STATE_DIR}'\`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args.`;
+const RELAUNCH_STEPS = (settled) => `This run recorded the block as \`blocked\`, so once ${settled} is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block's \`status:\` back to \`todo\`. (3) Run \`plan-edit.mjs args\` again with \`--reserve ${shq(STATE_DIR)}\`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args.`;
 // A branch that no longer applies holds work only the user can rebuild on the new baseline or drop. The work
 // stays on the branch, since putting it in the baseline would skip both reviews. A skipped entry's origin
 // blocks stay backlogged until their status is set by hand, since that entry never syncs fixed.

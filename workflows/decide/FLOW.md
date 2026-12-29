@@ -20,23 +20,24 @@ flowchart TD
   t3(["decided with flags (the final reviewer flags N judgment calls for the user)"])
   t4(["BLOCKED (an agent did not confirm writing its file)"])
   x1[/"throw: Invalid args JSON"/]
-  x2[/"throw: args.root is required"/]
-  x3[/"throw: Invalid numeric arg"/]
-  x4[/"throw: Retired arg"/]
-  x5[/"throw: Invalid role map"/]
-  x6[/"throw: Unknown role key in a role map"/]
-  x7[/"throw: Illegal role value in a role map"/]
-  x8[/"throw: Invalid agentTypes arg"/]
-  x9[/"throw: Invalid notes arg"/]
-  x10[/"throw: Missing args.launchDir"/]
-  x11[/"throw: Invalid args.launchDir"/]
-  x12[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
-  x13[/"throw: args must include at least { runId, root, planPath, launchDir }"/]
-  x14[/"throw: args.planPath is required"/]
-  x15[/"throw: Opening investigator returned nothing"/]
-  x16[/"throw: Challenger returned nothing"/]
-  x17[/"throw: Decider returned nothing"/]
-  x18[/"throw: Reviewer returned nothing"/]
+  x2[/"throw: Invalid arg"/]
+  x3[/"throw: args.root is required"/]
+  x4[/"throw: Invalid numeric arg"/]
+  x5[/"throw: Retired arg"/]
+  x6[/"throw: Invalid role map"/]
+  x7[/"throw: Unknown role key in a role map"/]
+  x8[/"throw: Illegal role value in a role map"/]
+  x9[/"throw: Invalid agentTypes arg"/]
+  x10[/"throw: Invalid notes arg"/]
+  x11[/"throw: Missing args.launchDir"/]
+  x12[/"throw: Invalid args.launchDir"/]
+  x13[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x14[/"throw: args must include at least { runId, root, planPath, launchDir }"/]
+  x15[/"throw: args.planPath is required"/]
+  x16[/"throw: Opening investigator returned nothing"/]
+  x17[/"throw: Challenger returned nothing"/]
+  x18[/"throw: Decider returned nothing"/]
+  x19[/"throw: Reviewer returned nothing"/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -49,25 +50,26 @@ flowchart TD
   S0 --> x9
   S0 --> x10
   S0 --> x11
-  S0 --> x13
+  S0 --> x12
   S0 --> x14
+  S0 --> x15
   a1 --> a2
   a1 --> a3
   a1 --> t4
-  a1 --> x12
-  a1 --> x15
+  a1 --> x13
+  a1 --> x16
   a2 ==>|"next item"| a2
   a2 --> a3
   a2 --> t4
-  a2 --> x16
+  a2 --> x17
   a3 --> a4
   a3 --> t4
-  a3 --> x17
+  a3 --> x18
   a4 --> t1
   a4 --> t2
   a4 --> t3
   a4 --> t4
-  a4 --> x18
+  a4 --> x19
 ```
 
 ## Phases
@@ -76,7 +78,7 @@ flowchart TD
 |---|---|
 | Investigate | A serial chain of at most maxInvestigators agents. The opening investigator reads the requirements (verbatim), searches the web, and the codebase when target.repo is passed, for every option worth weighing and writes investigations/i1.md: the options with their pros and cons, each defect it finds and does not fix written as a con, the assumptions the leader rests on, the standing and the directions searched. Each challenger k reads the requirements and every earlier investigation file in order, tries to replace the leader and to improve any option, a combination of options included, records each defect it comes across, and writes investigations/i&lt;k&gt;.md with its contributions. The chain stops at the first challenger that returns contributed false (dry) or after maxInvestigators agents (cap). |
 | Decide | One decider reads the requirements and every investigation file, scores the options the files hold and the do-nothing option in one weighted matrix, every cell citing its source or marked own judgment, with each recorded defect no file fixes as a con, and writes decision.md: the ranking, the options, the matrix, the flip check, the options ruled out, the investigation facts its own research changed and the checks for the user, each combination the files do not hold among them as an untested combination. It builds no option and no combination. Returns the ranking index, the flip grade and the count of checks for the user. |
-| Review | One final reviewer reads the requirements, every investigation file and decision.md. It first hunts defects: it tests what would be built under each of the three top-ranked options, checks that the parts of a combination fit together, and checks each contribution of the last investigation file (each option when that file is i1.md), since no later investigator read it. Each defect it shows with a concrete failure becomes a con or a ruled-out entry in decision.md and an entry under ## Defects in review.md, with the fix it would take but never written into the option. Then it opens the source behind every cell of the three top-ranked options, every must judgment and every ruled-out entry, reruns each saved script and testbed command they rest on, and recomputes every total. It corrects in decision.md each error a source, a rerun or the arithmetic proves, redoes the flip check when an edit moves rank 1 or rank 2, and writes review.md with its defects, its edits and its flags. Returns the counts, the ranking index and the flip grade after its edits. |
+| Review | One final reviewer reads the requirements, every investigation file and decision.md. It first opens review.md, the log of its defects, its edits and its flags, and logs each defect and edit there before it edits decision.md. Then it hunts defects: it tests what would be built under each of the three top-ranked options, checks that the parts of a combination fit together, and checks each contribution of the last investigation file (each option when that file is i1.md), since no later investigator read it. Each defect it shows with a concrete failure becomes a con or a ruled-out entry in decision.md and an entry under ## Defects in review.md, with the fix it would take but never written into the option. Then it opens the source behind every cell of the three top-ranked options, every must judgment and every ruled-out entry, reruns each saved script and testbed command they rest on, and recomputes every total. It corrects in decision.md each error a source, a rerun or the arithmetic proves, and redoes the flip check when an edit moves rank 1 or rank 2. Returns the counts, the ranking index and the flip grade after its edits. |
 
 ## Terminal states
 
@@ -86,25 +88,26 @@ flowchart TD
 | decided with corrections (the final reviewer made N edits) | the final reviewer shows a defect or proves errors and corrects them | derived |
 | decided with flags (the final reviewer flags N judgment calls for the user) | the final reviewer flags judgment calls it cannot prove wrong | derived |
 | BLOCKED (an agent did not confirm writing its file) | the opening investigator does not confirm writing i1.md · a challenger does not confirm writing its investigation file · the decider does not confirm writing decision.md · the final reviewer does not confirm writing review.md | derived |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 20) |
-| throw: args.root is required | args.root is missing | throw (line 26) |
-| throw: Invalid numeric arg | maxInvestigators is not a number | throw (line 34) |
-| throw: Retired arg | args carry an arg the chain retired, such as lenses or checkTool | throw (line 42) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 56) |
-| throw: Unknown role key in a role map | models carries a key outside investigate \| decide \| review, such as the retired research or check | throw (line 61) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside investigate \| decide \| review, or maps one to a blank name | throw (line 76) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 131) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 147) |
-| throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 164) |
-| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 497) |
-| throw: args.planPath is required | args carry no planPath | throw (line 545) |
-| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 667) |
-| throw: Challenger returned nothing | a challenger dies | throw (line 679) |
-| throw: Decider returned nothing | the decider dies | throw (line 700) |
-| throw: Reviewer returned nothing | the final reviewer dies | throw (line 714) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
+| throw: Invalid arg | target is no object, or args.root or target.repo is no absolute path | throw (line 69) |
+| throw: args.root is required | args.root is missing | throw (line 94) |
+| throw: Invalid numeric arg | maxInvestigators is not an integer | throw (line 104) |
+| throw: Retired arg | args carry an arg the chain retired, such as lenses or checkTool | throw (line 112) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 126) |
+| throw: Unknown role key in a role map | models carries a key outside investigate \| decide \| review, such as the retired research or check | throw (line 131) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 134) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside investigate \| decide \| review, or maps one to a blank name | throw (line 146) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 188) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 194) |
+| throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 231) |
+| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 581) |
+| throw: args.planPath is required | args carry no planPath | throw (line 630) |
+| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 752) |
+| throw: Challenger returned nothing | a challenger dies | throw (line 764) |
+| throw: Decider returned nothing | the decider dies | throw (line 785) |
+| throw: Reviewer returned nothing | the final reviewer dies | throw (line 799) |
 
 ## Coverage
 
-28 scenarios · 4/4 roles · 18/18 throw sites · 1/1 halt statuses · 22 terminal states.
+29 scenarios · 4/4 roles · 19/19 throw sites · 1/1 halt statuses · 23 terminal states.

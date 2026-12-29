@@ -2,7 +2,7 @@
 // Focus: the SCRUBBER, the one auxiliary role whose death cannot stop the run and therefore has to be
 // visible in the log instead. Everything else about this engine is held by tools/flows/docs.flow.mjs
 // (its throw sites, both exits of the gap loop, a dead gatherer, a zero-file source).
-import { runEngine, throwsWith, section, ok, eq } from './harness.mjs';
+import { runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
 import { pinRoleMaps, pinWriteNotes, pinFileWriteNote } from './role-map-pin.mjs';
 
 const ENGINE = 'workflows/docs/docs-cycle.mjs';
@@ -205,6 +205,74 @@ section('a dead gap-fill gatherer records each of its gaps, and the curator stil
   ok(logs.some((l) => /gather:r2 returned nothing \(agent skipped or died\) — the gap-fill gatherer died before returning; .* gaps may stay open: gap-r1-1, gap-r1-2/.test(l)), 'the log says so and names the gaps');
   ok(labels.includes('curate:r2'), 'the round-2 curator still runs');
   ok(/^WARN THE USER FIRST: these gatherers returned nothing, so coverage may be partial: gap-r1-1, gap-r1-2\./.test(out.nextStep), 'and nextStep warns');
+}
+
+section('a source, a brief, an outDir or a sample size the engine cannot use throws before any agent');
+{
+  const respond = { gather: GATHER, scrub: { files_cleaned: 1 }, curate: CURATE };
+  const ENTRY = 'must be a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text';
+  const KIND = 'must be one of web, repo, files';
+  const KIND_TAIL = 'The kind picks the capture rules of its gatherer, so it is not coerced.';
+  const OUT_TAIL = 'Pass the ABSOLUTE path of a fresh folder such as <project>/docs/<system>/, since a relative path would resolve under root.';
+  const cases = [
+    ['a source with neither focus nor id beside a good one', { sources: ['the API reference', { kind: 'web', url: 'https://example.com/m' }] }, `args.sources[1] ${ENTRY}; got {"kind":"web","url":"https://example.com/m"}.`],
+    ['a null source', { sources: ['the API reference', null] }, `args.sources[1] ${ENTRY}; got null.`],
+    ['a blank source', { sources: [' '] }, `args.sources[0] ${ENTRY}; got " ".`],
+    ['the kind file', { sources: [{ focus: 'x', kind: 'file' }] }, `args.sources[0].kind ${KIND}; got "file". ${KIND_TAIL}`],
+    ['the kind Repo', { sources: ['a', { focus: 'x', kind: 'Repo' }] }, `args.sources[1].kind ${KIND}; got "Repo". ${KIND_TAIL}`],
+    ['an empty kind', { sources: [{ focus: 'x', kind: '' }] }, `args.sources[0].kind ${KIND}; got "". ${KIND_TAIL}`],
+    ['a bad kind under the source key', { sources: [{ focus: 'x', source: 'local' }] }, `args.sources[0].source ${KIND}; got "local". ${KIND_TAIL}`],
+    ['an object brief', { brief: { task: 'x' } }, 'args.brief must be a string with text; got {"task":"x"}.'],
+    ['a blank brief', { brief: '   ' }, 'args.brief must be a string with text; got "   ".'],
+    ['a blank planPath', { planPath: ' ' }, 'args.planPath must be a string with text; got " ".'],
+    ['a relative outDir', { outDir: 'docs' }, `args.outDir must be an absolute path below the file system root; got "docs". ${OUT_TAIL}`],
+    ['a non-string outDir', { outDir: false }, `args.outDir must be an absolute path below the file system root; got false. ${OUT_TAIL}`],
+  ];
+  for (const [what, extra, text] of cases) {
+    const args = { ...baseArgs, ...extra };
+    eq(await throwsWith(ENGINE, { args, respond }), `Invalid arg: ${text}`, `${what} throws`);
+    eq((await runTrace(ENGINE, { args, respond })).calls.length, 0, `${what}: no agent runs`);
+  }
+  // A fraction floored to 0 switched the spot-check off with no warning.
+  const half = await throwsWith(ENGINE, { args: { ...baseArgs, fidelitySample: 0.5 }, respond });
+  ok(half.startsWith('Invalid numeric arg: args.fidelitySample must be an integer between 0 and 1000000; got 0.5.'), `fidelitySample 0.5 throws: ${half.slice(0, 90)}`);
+
+  const kinds = await run(respond, { ...baseArgs, target: { repo: 'E:/repo' },
+    sources: [{ id: 'none', focus: 'x' }, { id: 'alias', focus: 'x', kind: 'docs' }, { id: 'key', focus: 'x', source: 'repo' }, { id: 'null-kind', focus: 'x', kind: null, source: 'docs' }, { id: 'only-id' }, { id: 1, focus: 'x' }] });
+  ok(kinds.labels.includes('gather:1'), 'a numeric id beside a focus names its source');
+  ok(kinds.logs.some((l) => l.includes('6 source(s) [web, files, repo, files, web, web]')), 'an absent kind is web, the value docs is files, the key source is read when kind is absent, and an id alone still runs');
+  for (const [outDir, folder] of [['E:\\app\\docs\\pay\\', 'E:/app/docs/pay'], ['/srv/docs', '/srv/docs'], [undefined, 'E:/r/runs/t/docs'], [null, 'E:/r/runs/t/docs'], ['', 'E:/r/runs/t/docs']]) {
+    eq((await run(respond, { ...baseArgs, outDir })).out.outDir, folder, `outDir ${JSON.stringify(outDir)} gives ${folder}`);
+  }
+  eq(await throwsWith(ENGINE, { args: { ...baseArgs, brief: undefined, planPath: 'E:/r/plans/t/brief.md' }, respond }), '', 'a planPath with no brief runs');
+}
+
+section('an empty brief or planPath reads as not given');
+{
+  const respond = { gather: GATHER, scrub: { files_cleaned: 1 }, curate: CURATE };
+  // Caught, so an engine that throws fails each assertion and hides none after it.
+  const gatherPromptWith = async (extra) => {
+    try { return (await run(respond, { ...baseArgs, sources: ['a'], ...extra })).prompt('gather'); } catch (e) { return e.message; }
+  };
+  const inline = await gatherPromptWith({ planPath: '', brief: 'THE BRIEF' });
+  ok(inline.includes('-----\nTHE BRIEF\n-----'), `an empty planPath leaves the brief in use: ${inline.slice(0, 80)}`);
+  const linked = await gatherPromptWith({ planPath: 'E:/p.md', brief: '' });
+  ok(linked.includes('the brief at E:/p.md'), `an empty brief leaves the planPath in use: ${linked.slice(0, 80)}`);
+  const none = await throwsWith(ENGINE, { args: { ...baseArgs, planPath: '', brief: '' }, respond });
+  ok(none.startsWith('Provide the brief:'), `two empty texts throw as no brief does: ${none.slice(0, 60)}`);
+}
+
+section('a source whose agent call throws lands in failed at the stage that threw');
+// The runtime throws from agent() once the token target is spent, and a pipeline drops the item of a stage that throws.
+{
+  const spent = () => { throw new Error('token target reached'); };
+  const { out, logs } = await run({ 'gather:a': spent, 'scrub:b': spent, gather: GATHER, scrub: { files_cleaned: 1 }, curate: CURATE },
+    { ...baseArgs, sources: ['a', 'b', 'c'] });
+  eq(JSON.stringify(out.failed), JSON.stringify([{ id: 'a', stage: 'gather' }, { id: 'b', stage: 'scrub' }]), 'failed holds the thrown gatherer and the thrown scrubber');
+  ok(logs.some((l) => l.includes('the gather agent call of a threw')) && logs.some((l) => l.includes('the scrub agent call of b threw')), 'the log names each source and its stage');
+  ok(logs.some((l) => l.includes('⚠ 1 gatherer(s) died')), 'and counts the thrown scrubber as no dead gatherer');
+  ok(out.nextStep.startsWith('WARN THE USER FIRST: these gatherers returned nothing, so coverage may be partial: a. these sources\' files were NOT scrubbed'),
+    `nextStep warns of both first: ${out.nextStep.slice(0, 130)}`);
 }
 
 section('only a web source gets a scrubber');

@@ -5,7 +5,7 @@
 // Coverage aimed at here: all eight terminal states (they are eight different FACTS — folding any pair is
 // how a stopped search gets reported as a finished one), the critic gate in BOTH directions (skipped over
 // a later round with no option or flag to check, forced open on the last round because a determination is due and on
-// a run's first round), a contested claim of EACH kind buying another round, and each of the eighteen throw sites.
+// a run's first round), a contested claim of EACH kind buying another round, and each of the throw sites.
 
 const base = {
   runId: 'flow',
@@ -188,7 +188,7 @@ export default {
       // One throw site serves every numeric bound. Without it a non-numeric maxRounds coerces to NaN,
       // the round loop never runs, and a zero-agent run comes back dressed as a round-budget exit.
       name: 'non-numeric bound',
-      when: 'maxRounds is not a number',
+      when: 'maxRounds is not an integer',
       args: { ...base, maxRounds: 'three' },
     },
     { name: 'unknown phase', when: 'phase is neither refine nor run', args: { ...base, phase: 'Refine' } },
@@ -201,6 +201,8 @@ export default {
     { name: 'notes missing a path', when: 'notes lacks dir or survey, or names a relative path', args: { ...base, notes: { dir: 'E:/flow/notes' } } },
     { name: 'no runId', when: 'args carry no runId', args: {} },
     { name: 'no root', when: 'args.root is missing', args: { runId: 'flow' } },
+    // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
+    { name: 'a relative target repo', when: 'target is no object, args.root or target.repo is no absolute path, or a source has neither id nor focus', args: { ...base, target: { repo: 'my-app' } } },
     { name: 'no planPath', when: 'args carry no planPath', args: { runId: 'flow', root: 'E:/flow' } },
     { name: 'no priorRounds', when: 'phase:"run" without priorRounds', args: { runId: 'flow', root: 'E:/flow', planPath: base.planPath } },
     // Each run-phase launch writes its reviews and determination in its own launch folder, so a launch without

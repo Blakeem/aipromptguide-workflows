@@ -15,20 +15,21 @@ flowchart TD
   t1(["curated set indexed (no gaps left)"])
   t2(["gap(s) left open at the round budget"])
   x1[/"throw: Invalid args JSON"/]
-  x2[/"throw: args.root is required"/]
-  x3[/"throw: Invalid numeric arg"/]
-  x4[/"throw: Invalid role map"/]
-  x5[/"throw: Unknown role key in a role map"/]
-  x6[/"throw: Illegal role value in a role map"/]
-  x7[/"throw: Invalid agentTypes arg"/]
-  x8[/"throw: Invalid notes arg"/]
-  x9[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
-  x10[/"throw: args must include at least { runId, root, sources, brief#124;planPath }"/]
-  x11[/"throw: Provide the brief"/]
-  x12[/"throw: args.sources is required"/]
-  x13[/"throw: source ids collide after slugging"/]
-  x14[/"throw: Every source reported zero doc files"/]
-  x15[/"throw: Curator returned nothing in round ..."/]
+  x2[/"throw: Invalid arg"/]
+  x3[/"throw: args.root is required"/]
+  x4[/"throw: Invalid numeric arg"/]
+  x5[/"throw: Invalid role map"/]
+  x6[/"throw: Unknown role key in a role map"/]
+  x7[/"throw: Illegal role value in a role map"/]
+  x8[/"throw: Invalid agentTypes arg"/]
+  x9[/"throw: Invalid notes arg"/]
+  x10[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x11[/"throw: args must include at least { runId, root, sources, brief#124;planPath }"/]
+  x12[/"throw: Provide the brief"/]
+  x13[/"throw: args.sources is required"/]
+  x14[/"throw: source ids collide after slugging"/]
+  x15[/"throw: Every source reported zero doc files"/]
+  x16[/"throw: Curator returned nothing in round ..."/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -38,19 +39,20 @@ flowchart TD
   S0 --> x6
   S0 --> x7
   S0 --> x8
-  S0 --> x10
+  S0 --> x9
   S0 --> x11
   S0 --> x12
   S0 --> x13
+  S0 --> x14
   a1 --> a2
   a1 --> a3
-  a1 --> x9
-  a1 --> x14
+  a1 --> x10
+  a1 --> x15
   a2 --> a3
   a3 -.->|"the curator returns a gap the next round fills · +3 more (×2)"| a1
   a3 --> t1
   a3 --> t2
-  a3 --> x15
+  a3 --> x16
 ```
 
 ## Phases
@@ -67,22 +69,23 @@ flowchart TD
 |---|---|---|
 | curated set indexed (no gaps left) | every source captures files and the curator finds no gap · the curator returns a gap the next round fills · a gatherer dies mid-capture · the gap-fill gatherer dies · one source reports zero files · a repo source sits beside a web source | declared |
 | gap(s) left open at the round budget | a gap is still open at maxRounds | declared |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 20) |
-| throw: args.root is required | args.root is missing | throw (line 26) |
-| throw: Invalid numeric arg | maxRounds is not a number | throw (line 34) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 56) |
-| throw: Unknown role key in a role map | models carries a key outside gather \| scrub \| curate | throw (line 61) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside gather \| scrub \| curate, or maps one to a blank name | throw (line 76) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
-| throw: A user request was relayed into the context of the ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 137) |
-| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 419) |
-| throw: Provide the brief | neither brief nor planPath | throw (line 456) |
-| throw: args.sources is required | args.sources is empty | throw (line 475) |
-| throw: source ids collide after slugging | two sources slug to one directory | throw (line 479) |
-| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 613) |
-| throw: Curator returned nothing in round ... | the curator dies | throw (line 644) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
+| throw: Invalid arg | args.root, target, brief, planPath, outDir or a source is not of the form the engine reads, such as an unknown kind or a relative outDir | throw (line 69) |
+| throw: args.root is required | args.root is missing | throw (line 94) |
+| throw: Invalid numeric arg | maxRounds is not an integer | throw (line 104) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 126) |
+| throw: Unknown role key in a role map | models carries a key outside gather \| scrub \| curate | throw (line 131) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 134) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside gather \| scrub \| curate, or maps one to a blank name | throw (line 146) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 192) |
+| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 476) |
+| throw: Provide the brief | neither brief nor planPath | throw (line 519) |
+| throw: args.sources is required | args.sources is empty | throw (line 543) |
+| throw: source ids collide after slugging | two sources slug to one directory | throw (line 547) |
+| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 693) |
+| throw: Curator returned nothing in round ... | the curator dies | throw (line 724) |
 
 ## Coverage
 
-24 scenarios · 3/3 roles · 15/15 throw sites · 0/0 halt statuses · 17 terminal states.
+25 scenarios · 3/3 roles · 16/16 throw sites · 0/0 halt statuses · 18 terminal states.

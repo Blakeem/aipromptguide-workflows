@@ -294,6 +294,9 @@ document/drawing review. Fields (all optional, each falls back to the defect-hun
 `{ id, mandate, criteria, categories, findingNoun, matters }` — `mandate` replaces the reviewer's one-line
 charter, `criteria` its assessment list, `categories` the category list in its review-file template
 (nothing validates a reviewer's category), and `findingNoun`/`matters` the floor wording.
+A lens that is not such an object **throws**, naming where it sits: a string, an object with any other key
+(such as the `focus` of the enhancements kind), a `categories` that is not an array of strings with text, or
+another field that is not a string with text (`matters` may be empty).
 
 - **`args.lens`** sets the default for every unit; **`unit.lens`** REPLACES it for that unit (it does not
   merge — element-wise merging of arrays is unpredictable; per-field defaults still apply). An **empty
@@ -477,6 +480,7 @@ dwfb builds into `audit.mjs`). Pass `args` inline, with `units` from `gen-units.
   not an array of non-empty paths **throws**.
   `gates` is informational context for the reviewer here. Missing `runId`, `root`, `target.repo` or
   `units` **throws** — `target.repo` has no default, so a bogus inventory can't be built against `.`.
+  A relative `target.repo` **throws** too, since it would resolve against `root`.
 - **Optional tuning:** `reviewSeverity` (inventory floor, default medium; a name outside
   low|medium|high|critical **throws**) · `lens` (one lens or an ARRAY —
   see Lenses; per-unit override via `unit.lens`) · `changePolicy` (`focused|proactive`, default `focused`,
@@ -500,18 +504,21 @@ dwfb builds into `audit.mjs`). Pass `args` inline, with `units` from `gen-units.
   `node <survey's folder>/survey.mjs <dir>` and report the themes of the `SURVEY.md` it writes to the user.
 - **Returns** `inventory` counts, `hottest` areas, `needsUserFiles`, and `failed`. The first three cover
   only the units this run reviewed, so after a resume they leave out the other units' issue files.
-  `failed` holds every dead reviewer `{ id, stage: 'review', lens }`, every reviewer whose count is
-  not a whole number at or above 0, or whose count and `wrote_file` disagree (findings with no
-  confirmed review file, or a confirmed review file with a zero count),
-  `{ id, stage: 'review', lens, finding_count, wrote_file }` with the values it returned (`null` when
-  missing), every clean unit whose reviewer
+  `failed` holds every reviewer that died or whose agent call threw, such as at the user's token target,
+  `{ id, stage: 'review', lens }`, every reviewer whose count is not a whole number at or above 0, or whose
+  count and `wrote_file` disagree (findings with no confirmed review file, or a confirmed review file with a
+  zero count), `{ id, stage: 'review', lens, finding_count, wrote_file }` with the values it returned (`null`
+  when missing), every clean unit whose reviewer
   did not attest its marker `{ id, stage: 'review', marker: false }`, every verifier that did not
-  attest its write `{ id, stage: 'verify' }`, and every verifier whose verdicts miss or miscopy a
-  finding id `{ id, stage: 'verify', unmatched, unverdicted }`. Each `id` is the unit id.
+  attest its write or whose agent call threw `{ id, stage: 'verify' }`, and every verifier whose verdicts miss
+  or miscopy a finding id `{ id, stage: 'verify', unmatched, unverdicted }`. Each `id` is the unit id.
   `unitsReviewed` excludes units with a `failed` entry. Re-review those, except a unit whose only
   entry carries `unmatched` and `unverdicted`. For that unit, `inventory` is incomplete, so triage from
   its issue file.
-- **Throws** when two unit ids map to one issue file or one plan id, naming both.
+- **Throws** when two unit ids map to one issue file or one plan id, naming both, and when a unit is not an
+  object, its `id` is not a string with text, or its `files` is not a non-empty array of objects that each
+  hold a `path` with text, naming the unit's position. A unit with no `hash` runs, since a resume reviews it
+  again.
 
 ## Kind enhancements
 
@@ -700,17 +707,20 @@ No `issues/` directory (deliberately — Contracts), no status files, no run sum
 Full schema + defaults: the Config block atop `workflows/audit/src/entry.js` (the canonical source, which
 dwfb builds into `audit.mjs`). Pass `args` inline.
 - **Required:** `kind: enhancements` (a defects-only arg **throws**, Scope, "Pass the kind") · `runId` ·
-  `root` (Pre-run setup) · `scope` (array of paths every finder reads) · `lenses` (array of axes —
-  strings or `{ id, focus, criteria }`) · `launchDir` (the absolute path of the `launch-<n>` folder that
+  `root` (Pre-run setup) · `scope` (array of paths every finder reads, where an entry that is not a string
+  with text **throws**) · `lenses` (array of axes — strings or `{ id, focus, criteria }`, where an entry with
+  neither `id` nor `focus` **throws**) · `launchDir` (the absolute path of the `launch-<n>` folder that
   `node <launch.mjs> reserve <stateDir> --keep proposals` prints, newly reserved for every launch. The
   engine **throws** when it is missing or blank, and when it is not a folder named `launch-<n>` directly
   inside the state dir).
-- **Optional:** `target.repo` (absolute) · `goals` (what "better" means — strongly recommended) ·
-  `conventions` (house rules) · `conventionFiles` (an array of instruction file paths, Pre-run setup) ·
+- **Optional:** `target.repo` (absolute, a relative path or a `target` that is not an object **throws**) ·
+  `goals` (what "better" means — strongly recommended) · `conventions` (house rules) · `conventionFiles` (an
+  array of instruction file paths, Pre-run setup) ·
   `context` (domain facts the agents won't infer) · `minImpact`
   (`transformative`|`high`|`moderate`|`marginal`; default `moderate`) · `categories` (override the
   finder's category list — default `efficiency`, `simplification`, `removal`, `robustness`, `capability`,
-  `operator-effort`, `consistency`, `observability`, `cost`) · `target.lang`/`target.framework` (hints) ·
+  `operator-effort`, `consistency`, `observability`, `cost`, which an empty array also takes. A value that is
+  not an array of strings with text **throws**) · `target.lang`/`target.framework` (hints) ·
   `models`/`efforts` (`models` and `efforts` map a role key to a value. The role keys are `find` and
   `verify`. A model is `opus | sonnet | haiku | fable` and an effort is
   `low | medium | high | xhigh | max`. Both roles default to opus, and every role defaults to

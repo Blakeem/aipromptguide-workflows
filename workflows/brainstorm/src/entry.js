@@ -7,11 +7,12 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, checkArg, requireAbsoluteRepo, focusEntryOf, TEXT, TEXT_LIST } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { shq } from '../../shared/tool-form.mjs';
 import { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { cutSlug } from '../../shared/slug.mjs';
@@ -30,6 +31,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, launchDir, lenses, brief|planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (brainstorm often needs no repo)
@@ -58,8 +60,11 @@ const lensDir     = (id) => formatAddress(VAR_DIR, id);
 
 // Shared brief: a single source of truth, read VERBATIM by every generator. Either a file
 // (richer requirements for a complex problem, authored in plan mode) or a short inline string.
+// An empty text reads as not given, so a payload that fills one key and leaves the other empty runs.
+if (A.planPath !== '') checkArg('planPath', A.planPath, TEXT);
+if (A.brief !== '') checkArg('brief', A.brief, TEXT);
 const PLAN_PATH   = A.planPath ? abs(A.planPath) : '';
-const BRIEF       = (!PLAN_PATH && A.brief) ? String(A.brief) : '';
+const BRIEF       = (!PLAN_PATH && A.brief) ? A.brief : '';
 if (!PLAN_PATH && !BRIEF) {
   throw new Error('Provide the problem framing: either planPath (a brief/requirements file each generator reads verbatim) or brief (a short inline string).');
 }
@@ -67,14 +72,13 @@ const BRIEF_REF   = PLAN_PATH ? `the shared brief at ${PLAN_PATH} verbatim (the 
 
 // Optional reference docs each generator may draw on (the "brainstorm-refs" mode). Handed as paths
 // the agent reads (link, don't paste). Each is genuinely distinct, so multiple links are fine.
-const REFERENCES  = Array.isArray(A.references) ? A.references.map(abs) : [];
+const REFERENCES  = (checkArg('references', A.references, TEXT_LIST) ?? []).map(abs);
 
 // Lenses — the variation axes. Each becomes ONE generator → ONE folder. Accept strings or {id, focus}.
 const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
-  if (typeof l === 'string') return { id: slug(l) || `lens-${i + 1}`, focus: l };
-  const focus = l.focus || l.id || '';
-  return { id: slug(l.id || focus) || `lens-${i + 1}`, focus };
-}).filter((l) => l.focus);
+  const { id, focus } = focusEntryOf(`lenses[${i}]`, l);
+  return { id: slug(id) || `lens-${i + 1}`, focus };
+});
 if (!LENSES.length) {
   throw new Error('args.lenses is required: a non-empty array of variation axes (strings, or { id, focus }). The main agent proposes these with the user beforehand.');
 }
@@ -85,7 +89,7 @@ if (dupes.length) {
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder.
-const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}'`);
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve ${shq(STATE_DIR)}`);
 const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 
 // =============================================================================

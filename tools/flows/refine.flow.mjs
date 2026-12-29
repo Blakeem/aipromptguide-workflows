@@ -52,9 +52,11 @@ export default {
     // nothing and would return a plausible clean round for a plan it never saw.
     { name: 'no plan file', when: 'args.planPath is missing', args: { runId: 'flow', root: 'E:/flow', target: TARGET } },
     { name: 'no target repo', when: 'args.target.repo is missing', args: { runId: 'flow', root: 'E:/flow', planPath: 'plans/bus.md' } },
+    // Every arg value check shares one throw site, so one scenario covers it. A relative repo would resolve under root.
+    { name: 'a relative target repo', when: 'args.root or target.repo is no absolute path', args: { ...base, target: { repo: 'my-app' } } },
     // One throw site serves every numeric bound. Without it `round < NaN` is false on the first test, the
     // loop never runs, and the engine reports `rounds-exhausted` after zero rounds.
-    { name: 'non-numeric bound', when: 'maxRounds is not a number', args: { ...base, maxRounds: 'three' } },
+    { name: 'non-numeric bound', when: 'maxRounds is not an integer', args: { ...base, maxRounds: 'three' } },
     // An old payload's round count is no longer read, so it throws rather than run a launch nobody chose.
     { name: 'priorRounds passed', when: 'args.priorRounds is set', args: { ...base, priorRounds: 0 } },
     // The floor decides which gaps COUNT and which are demoted to the critique file's FYI section, so a

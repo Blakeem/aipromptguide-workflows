@@ -26,7 +26,7 @@ import { developSchema, developPrompt, featureDevelopPrompt, sectionDevelopPromp
 import { acceptanceSchema, acceptancePrompt, planAcceptancePrompt, fixAcceptancePrompt } from '../workflows/develop/src/roles/acceptance-verifier.mjs';
 import { RELAYED_REQUEST } from '../workflows/shared/relay-field.mjs';
 import {
-  formatAddress, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
+  formatAddress, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, KEEP_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE,
 } from '../workflows/shared/bus/file-transport.mjs';
 import { section, ok, eq } from './harness.mjs';
 
@@ -135,7 +135,8 @@ section('reviewer.mjs: reviewPrompt');
 {
   const text = reviewPrompt(REVIEW_INPUT, TWO_FILES);
   ok(!text.includes('undefined'), 'the prompt from its wrapper\'s record holds no undefined');
-  ok(text.includes(`WRITE ${REVIEW_FILE}. ${NOTE_TAIL}`), 'the write step names the review file and the four notes');
+  ok(text.includes(`WRITE ${REVIEW_FILE}. ${KEEP_NOTE_REPLAY} ${WROTE_NOTE} ${FILE_WRITE_NOTE} ${READ_FIRST_NOTE}`), 'the write step names the review file and the four notes, the keep note in place of the replace note');
+  ok(!text.includes(REPLACE_NOTE_REPLAY), 'and no step tells the reviewer to replace its log');
   ok(!text.includes(`WRITE ${REVIEW_FILE} (create`), 'the write step names no folder to create');
   ok(text.includes(`Check each contribution of ${invFile(2)}, since no later investigator read it.`),
     'with two investigation files the reviewer checks each contribution of i2.md');
@@ -153,9 +154,9 @@ section('decide role units: schemas');
   const decideFields = ['wrote_file', 'ranking', 'flip', 'user_checks'];
   eq(JSON.stringify(schemaFields(DECIDE_SCHEMA)), JSON.stringify({ required: decideFields, properties: decideFields }),
     'the decider schema holds and requires its four fields');
-  const reviewFields = ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip'];
+  const reviewFields = ['wrote_file', 'defects', 'edits', 'flags', 'ranking', 'flip', 'user_checks'];
   eq(JSON.stringify(schemaFields(REVIEW_SCHEMA)), JSON.stringify({ required: reviewFields, properties: reviewFields }),
-    'the reviewer schema holds and requires its six fields');
+    'the reviewer schema holds and requires its seven fields');
   eq(JSON.stringify(DECIDE_SCHEMA.properties.ranking), JSON.stringify(RANKING), 'the decider schema holds the ranking index of its unit');
   eq(JSON.stringify(REVIEW_SCHEMA.properties.ranking.items), JSON.stringify(RANKING.items), 'the reviewer ranks with the decider\'s ranking items');
   eq(JSON.stringify(DECIDE_SCHEMA.properties.flip.enum), JSON.stringify(FLIP_GRADES), 'the decider grades with the flip grades of its unit');

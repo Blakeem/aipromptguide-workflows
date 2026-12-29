@@ -3,7 +3,7 @@
 // than throwing, and the only thing standing between that and a lens reported as cleanly audited is an
 // explicit guard per stage (tests/CLAUDE.md §3). `failed` is the operator's one signal that a lens
 // produced nothing because nobody looked — assert it for BOTH stages, or the guards drift apart.
-import { runEngine, throwsWith, section, ok, eq } from './harness.mjs';
+import { runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
 import { pinRoleMaps, pinWriteNotes, pinFileWriteNote } from './role-map-pin.mjs';
 
 const ENGINE = 'workflows/audit/audit.mjs';
@@ -162,6 +162,38 @@ section('conventionFiles reach the finder and the verifier, and a bad or unresol
   ok(msg.startsWith('args.target.repo is required when any args.conventionFiles entry is relative (docs/RULES.md)'), `a relative entry with no target.repo throws naming it: ${msg.slice(0, 120)}`);
   const absOnly = await runEngine(ENGINE, { args: { ...noRepo, conventionFiles: ['E:/repo/CLAUDE.md'] }, respond });
   ok(absOnly.prompt('find').includes(`${HEAD}\n  - E:/repo/CLAUDE.md\n`), 'an absolute entry needs no target.repo');
+}
+
+section('a lens, category list or scope the engine cannot read throws before any agent, and is never dropped');
+// A dropped entry left no trace: the lens was in no count, no log line and no failed entry.
+{
+  const ENTRY = 'must be a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text';
+  const cases = [
+    ['a lens with neither focus nor id beside a good one', { lenses: ['cost', { name: 'operator-effort', criteria: 'fewer steps' }] }, `args.lenses[1] ${ENTRY}; got {"name":"operator-effort","criteria":"fewer steps"}.`],
+    ['a null lens', { lenses: ['cost', null] }, `args.lenses[1] ${ENTRY}; got null.`],
+    ['a blank lens', { lenses: [' '] }, `args.lenses[0] ${ENTRY}; got " ".`],
+    ['a lens whose focus is an object', { lenses: [{ id: 'cost', focus: { text: 'x' } }] }, `args.lenses[0] ${ENTRY}; got {"id":"cost","focus":{"text":"x"}}.`],
+    ['a list as a lens\'s criteria', { lenses: [{ id: 'cost', criteria: ['x'] }] }, 'args.lenses[0].criteria must be a string; got ["x"].'],
+    ['categories as a string', { categories: 'cost' }, 'args.categories must be an array of strings, each with text; got "cost".'],
+    ['a blank category', { categories: ['cost', ''] }, 'args.categories must be an array of strings, each with text; got ["cost",""].'],
+    ['a non-string category', { categories: [3] }, 'args.categories must be an array of strings, each with text; got [3].'],
+    ['a blank scope path beside a good one', { scope: ['src/', ''] }, 'args.scope must be an array of strings, each with text; got ["src/",""].'],
+    ['a scope object', { scope: { path: 'src/' } }, 'args.scope must be an array of strings, each with text; got [{"path":"src/"}].'],
+  ];
+  for (const [what, extra, text] of cases) {
+    const args = { ...baseArgs, ...extra };
+    eq(await throwsWith(ENGINE, { args, respond: { find: FOUND, verify: VERIFIED } }), `Invalid arg: ${text}`, `${what} throws`);
+    eq((await runTrace(ENGINE, { args, respond: { find: FOUND, verify: VERIFIED } })).calls.length, 0, `${what}: no agent runs`);
+  }
+}
+{
+  const { out, prompt } = await runEngine(ENGINE, {
+    args: { ...baseArgs, categories: [], scope: 'src/', lenses: ['efficiency', { id: 'cost', focus: ' ' }, { id: '', focus: 'Fewer steps' }, { id: 1, focus: 'Less waiting' }, { id: ' ', focus: 'Lower cost' }] },
+    respond: { find: FOUND, verify: VERIFIED },
+  });
+  eq(out.lenses.map((l) => `${l.lens}=${l.focus}`).join(), 'efficiency=efficiency,cost=cost,fewer-steps=Fewer steps,1=Less waiting,lens-5=Lower cost', 'a blank focus falls back to the id, an empty id to the focus, a numeric id beside a focus is kept, and a blank one takes the position');
+  ok(prompt('find:cost').includes('operator-effort'), 'an empty category list keeps the default list');
+  ok(prompt('find:cost').includes('\n  - src/\n'), 'and a bare scope string is one path');
 }
 
 section('a verifier that does not attest a lens\'s proposal file lands that lens in failed');

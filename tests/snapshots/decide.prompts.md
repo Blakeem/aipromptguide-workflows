@@ -11,11 +11,11 @@ this file is stale.
 | investigate i | 2 | 1 | 8608 | every challenger contributes |
 | investigate i | 3 | 1 | 8660 | every challenger contributes |
 | decide | 1 | 1 | 8967 | every challenger contributes |
-| review | 1 | 1 | 8839 | every challenger contributes |
+| review | 1 | 1 | 10361 | every challenger contributes |
 | decide | 2 | 1 | 8863 | a challenger contributes nothing |
-| review | 2 | 1 | 8735 | a challenger contributes nothing |
+| review | 2 | 1 | 10257 | a challenger contributes nothing |
 | decide | 3 | 1 | 8811 | one investigator |
-| review | 3 | 1 | 8677 | one investigator |
+| review | 3 | 1 | 10199 | one investigator |
 
 ## investigate i1 · variant 1 · schema 1
 
@@ -648,47 +648,59 @@ INVESTIGATION FILES (read each VERBATIM, in this order):
 THE DECISION FILE (read it verbatim): E:/flow/runs/flow/launch-1/decision.md
 
 PROCEDURE:
-1. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
+1. OPEN THE LOG, before any edit to E:/flow/runs/flow/launch-1/decision.md. WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and never replace it unread, since the edits it logs may already be made. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+   It holds these sections, in this order, and a section with no entry reads `None.`:
+   - `## Defects`: each defect step 2 showed, with the option id, its failure and the fix it would take
+     when one is within reach
+   - `## Edits`: one line per edit you make to the decision file: the section, the text before, the text
+     after and the evidence
+   - `## Flags`: each score or order you would judge differently with no proven error, each option without
+     a ruling-out contribution that step 2 flags, and each defect you suspect and cannot show, each with your
+     reason
+   When E:/flow/runs/flow/launch-1/review.md does not exist, write it with the three headings, each reading `None.`
+   When it exists, E:/flow/runs/flow/launch-1/decision.md may already hold the edits it lists. Add each heading it lacks and
+   compare each `## Edits` entry, in order, with E:/flow/runs/flow/launch-1/decision.md. Keep an entry whose text after the edit that
+   file holds, or whose text a later entry changed again. For any other entry, make the edit when its
+   evidence still proves it, and drop the entry when it does not. Keep each `## Defects` and `## Flags` entry
+   that still holds, and drop the rest. A kept defect that lacks an edit step 2 asks for gets it in step 2.
+   From here on, add each `## Defects` and `## Edits` entry to E:/flow/runs/flow/launch-1/review.md BEFORE you make the edit it names,
+   so an interruption never leaves an edit no entry names.
+2. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
    options against the DEFECT RULE. For a combination, check that its parts fit together. Check each contribution of E:/flow/runs/flow/launch-1/investigations/i4.md, since no later investigator read it.
-   A defect you show with a concrete failure, cited to the option's text, is an edit to E:/flow/runs/flow/launch-1/decision.md:
-   add it as a con under that option in `## Options` and rescore the cells it bears on, or move the
-   option to `## Ruled out` when the defect breaks a non-negotiable. Then update the totals, the order,
-   the `combines with` and `excludes` ranks and `## Flip check` as steps 3 to 5 say. Never write the
+   A defect you show with a concrete failure, cited to the option's text, is an edit to E:/flow/runs/flow/launch-1/decision.md,
+   made once its `## Defects` and `## Edits` entries are logged: add it as a con under that option in
+   `## Options` and rescore the cells it bears on, or move the option to `## Ruled out` when the defect
+   breaks a non-negotiable. Then update the totals, the order,
+   the `combines with` and `excludes` ranks and `## Flip check` as steps 4 to 6 say. Never write the
    fix into the option, since no agent would check a fix added after the chain. A defect in a contribution is a con of every option that carries it and bears on the cells of each. A defect that breaks a non-negotiable in a contribution an option carries rules out the option as stated.
    Flag the option without that contribution. A defect you suspect and cannot show is a flag.
-2. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
+3. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
    judgment of every ranked option and behind the evidence of every `## Ruled out` entry. Rerun each script under E:/flow/runs/flow/launch-1/scripts/ such a cell rests on.
    Sample the sources behind the other cells.
-3. Recompute every total. Check that the order follows the TIE RULE: sort the ranked options by total, best first. The options whose totals lie at most M below
+4. Recompute every total. Check that the order follows the TIE RULE: sort the ranked options by total, best first. The options whose totals lie at most M below
    the highest total, where M is 5% of the sum of every criterion's weight, form a tie group, ranked
    simplest first. The simplest option has the fewest parts to run and maintain once it is in place (components, steps and rules), and the smaller build breaks a tie that remains. Form each next group the same way from the options left.
    Check that every option an investigation file gives an option id is ranked or ruled out, that each
    entry under the rubric's `## Given options` is such an option or a check for the user, and that each
    `combines with` and `excludes` claim agrees with the entry it names.
-4. Fix in E:/flow/runs/flow/launch-1/decision.md, with the Edit tool, each error a source, a rerun or the arithmetic proves,
-   such as a wrong citation, a fact the source contradicts, a wrong total, an order that does not follow
-   the totals, a missing option, a ranked option that fails a non-negotiable (move it to
-   `## Ruled out`), or a ruled-out option whose failing non-negotiable a source disproves (score it in
-   `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
+5. Fix in E:/flow/runs/flow/launch-1/decision.md, with the Edit tool, each error a source, a rerun or the arithmetic proves, once
+   its `## Edits` entry is logged. Such errors include a wrong citation, a fact the source contradicts, a wrong
+   total, an order that does not follow the totals, a missing option, a ranked option that fails a
+   non-negotiable (move it to `## Ruled out`), or a ruled-out option whose failing non-negotiable a source
+   disproves (score it in `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+6. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
    build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
-   and log it as an edit. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
+   once its `## Edits` entry is logged. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
    size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
    the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
    group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
    and name the check that would separate them. When one option ranks alone or no single change puts rank 2
    above rank 1, no swap exists, so say so and grade it ROBUST.
-WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
-It holds these sections, in this order:
-- `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
-  when one is within reach, or `None.`
-- `## Edits`: one line per edit you made to the decision file: the section, the text before, the text
-  after and the evidence, or `None.`
-- `## Flags`: each score or order you would judge differently with no proven error, each option without
-  a ruling-out contribution that step 1 flags, and each defect you suspect and cannot show, each with your
-  reason, or `None.`
+`defects`, `edits` and `flags` count every entry the finished E:/flow/runs/flow/launch-1/review.md holds, the ones you kept from an
+interrupted attempt included. `wrote_file` is true once that file holds them and E:/flow/runs/flow/launch-1/decision.md holds every
+edit it lists, also when an interrupted attempt left both that way and you had nothing to write.
 Do NOT modify any repo, stage, or commit.
 Return via the schema.
 ~~~~
@@ -702,12 +714,13 @@ Return via the schema.
     "edits",
     "flags",
     "ranking",
-    "flip"
+    "flip",
+    "user_checks"
   ],
   "properties": {
     "wrote_file": {
       "type": "boolean",
-      "description": "true if you wrote your review file and the decision file holds every edit it lists"
+      "description": "true if your review file holds every defect, edit and flag you count and the decision file holds every edit it lists"
     },
     "defects": {
       "type": "integer",
@@ -762,6 +775,10 @@ Return via the schema.
         "fragile"
       ],
       "description": "the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them"
+    },
+    "user_checks": {
+      "type": "integer",
+      "description": "count of entries under `## Checks for the user` in the decision file after your edits (0 when it reads \"None.\")"
     }
   }
 }
@@ -969,47 +986,59 @@ INVESTIGATION FILES (read each VERBATIM, in this order):
 THE DECISION FILE (read it verbatim): E:/flow/runs/flow/launch-1/decision.md
 
 PROCEDURE:
-1. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
+1. OPEN THE LOG, before any edit to E:/flow/runs/flow/launch-1/decision.md. WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and never replace it unread, since the edits it logs may already be made. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+   It holds these sections, in this order, and a section with no entry reads `None.`:
+   - `## Defects`: each defect step 2 showed, with the option id, its failure and the fix it would take
+     when one is within reach
+   - `## Edits`: one line per edit you make to the decision file: the section, the text before, the text
+     after and the evidence
+   - `## Flags`: each score or order you would judge differently with no proven error, each option without
+     a ruling-out contribution that step 2 flags, and each defect you suspect and cannot show, each with your
+     reason
+   When E:/flow/runs/flow/launch-1/review.md does not exist, write it with the three headings, each reading `None.`
+   When it exists, E:/flow/runs/flow/launch-1/decision.md may already hold the edits it lists. Add each heading it lacks and
+   compare each `## Edits` entry, in order, with E:/flow/runs/flow/launch-1/decision.md. Keep an entry whose text after the edit that
+   file holds, or whose text a later entry changed again. For any other entry, make the edit when its
+   evidence still proves it, and drop the entry when it does not. Keep each `## Defects` and `## Flags` entry
+   that still holds, and drop the rest. A kept defect that lacks an edit step 2 asks for gets it in step 2.
+   From here on, add each `## Defects` and `## Edits` entry to E:/flow/runs/flow/launch-1/review.md BEFORE you make the edit it names,
+   so an interruption never leaves an edit no entry names.
+2. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
    options against the DEFECT RULE. For a combination, check that its parts fit together. Check each contribution of E:/flow/runs/flow/launch-1/investigations/i2.md, since no later investigator read it.
-   A defect you show with a concrete failure, cited to the option's text, is an edit to E:/flow/runs/flow/launch-1/decision.md:
-   add it as a con under that option in `## Options` and rescore the cells it bears on, or move the
-   option to `## Ruled out` when the defect breaks a non-negotiable. Then update the totals, the order,
-   the `combines with` and `excludes` ranks and `## Flip check` as steps 3 to 5 say. Never write the
+   A defect you show with a concrete failure, cited to the option's text, is an edit to E:/flow/runs/flow/launch-1/decision.md,
+   made once its `## Defects` and `## Edits` entries are logged: add it as a con under that option in
+   `## Options` and rescore the cells it bears on, or move the option to `## Ruled out` when the defect
+   breaks a non-negotiable. Then update the totals, the order,
+   the `combines with` and `excludes` ranks and `## Flip check` as steps 4 to 6 say. Never write the
    fix into the option, since no agent would check a fix added after the chain. A defect in a contribution is a con of every option that carries it and bears on the cells of each. A defect that breaks a non-negotiable in a contribution an option carries rules out the option as stated.
    Flag the option without that contribution. A defect you suspect and cannot show is a flag.
-2. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
+3. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
    judgment of every ranked option and behind the evidence of every `## Ruled out` entry. Rerun each script under E:/flow/runs/flow/launch-1/scripts/ such a cell rests on.
    Sample the sources behind the other cells.
-3. Recompute every total. Check that the order follows the TIE RULE: sort the ranked options by total, best first. The options whose totals lie at most M below
+4. Recompute every total. Check that the order follows the TIE RULE: sort the ranked options by total, best first. The options whose totals lie at most M below
    the highest total, where M is 5% of the sum of every criterion's weight, form a tie group, ranked
    simplest first. The simplest option has the fewest parts to run and maintain once it is in place (components, steps and rules), and the smaller build breaks a tie that remains. Form each next group the same way from the options left.
    Check that every option an investigation file gives an option id is ranked or ruled out, that each
    entry under the rubric's `## Given options` is such an option or a check for the user, and that each
    `combines with` and `excludes` claim agrees with the entry it names.
-4. Fix in E:/flow/runs/flow/launch-1/decision.md, with the Edit tool, each error a source, a rerun or the arithmetic proves,
-   such as a wrong citation, a fact the source contradicts, a wrong total, an order that does not follow
-   the totals, a missing option, a ranked option that fails a non-negotiable (move it to
-   `## Ruled out`), or a ruled-out option whose failing non-negotiable a source disproves (score it in
-   `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
+5. Fix in E:/flow/runs/flow/launch-1/decision.md, with the Edit tool, each error a source, a rerun or the arithmetic proves, once
+   its `## Edits` entry is logged. Such errors include a wrong citation, a fact the source contradicts, a wrong
+   total, an order that does not follow the totals, a missing option, a ranked option that fails a
+   non-negotiable (move it to `## Ruled out`), or a ruled-out option whose failing non-negotiable a source
+   disproves (score it in `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+6. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
    build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
-   and log it as an edit. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
+   once its `## Edits` entry is logged. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
    size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
    the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
    group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
    and name the check that would separate them. When one option ranks alone or no single change puts rank 2
    above rank 1, no swap exists, so say so and grade it ROBUST.
-WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
-It holds these sections, in this order:
-- `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
-  when one is within reach, or `None.`
-- `## Edits`: one line per edit you made to the decision file: the section, the text before, the text
-  after and the evidence, or `None.`
-- `## Flags`: each score or order you would judge differently with no proven error, each option without
-  a ruling-out contribution that step 1 flags, and each defect you suspect and cannot show, each with your
-  reason, or `None.`
+`defects`, `edits` and `flags` count every entry the finished E:/flow/runs/flow/launch-1/review.md holds, the ones you kept from an
+interrupted attempt included. `wrote_file` is true once that file holds them and E:/flow/runs/flow/launch-1/decision.md holds every
+edit it lists, also when an interrupted attempt left both that way and you had nothing to write.
 Do NOT modify any repo, stage, or commit.
 Return via the schema.
 ~~~~
@@ -1023,12 +1052,13 @@ Return via the schema.
     "edits",
     "flags",
     "ranking",
-    "flip"
+    "flip",
+    "user_checks"
   ],
   "properties": {
     "wrote_file": {
       "type": "boolean",
-      "description": "true if you wrote your review file and the decision file holds every edit it lists"
+      "description": "true if your review file holds every defect, edit and flag you count and the decision file holds every edit it lists"
     },
     "defects": {
       "type": "integer",
@@ -1083,6 +1113,10 @@ Return via the schema.
         "fragile"
       ],
       "description": "the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them"
+    },
+    "user_checks": {
+      "type": "integer",
+      "description": "count of entries under `## Checks for the user` in the decision file after your edits (0 when it reads \"None.\")"
     }
   }
 }
@@ -1288,47 +1322,59 @@ INVESTIGATION FILES (read each VERBATIM, in this order):
 THE DECISION FILE (read it verbatim): E:/flow/runs/flow/launch-1/decision.md
 
 PROCEDURE:
-1. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
+1. OPEN THE LOG, before any edit to E:/flow/runs/flow/launch-1/decision.md. WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and never replace it unread, since the edits it logs may already be made. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
+   It holds these sections, in this order, and a section with no entry reads `None.`:
+   - `## Defects`: each defect step 2 showed, with the option id, its failure and the fix it would take
+     when one is within reach
+   - `## Edits`: one line per edit you make to the decision file: the section, the text before, the text
+     after and the evidence
+   - `## Flags`: each score or order you would judge differently with no proven error, each option without
+     a ruling-out contribution that step 2 flags, and each defect you suspect and cannot show, each with your
+     reason
+   When E:/flow/runs/flow/launch-1/review.md does not exist, write it with the three headings, each reading `None.`
+   When it exists, E:/flow/runs/flow/launch-1/decision.md may already hold the edits it lists. Add each heading it lacks and
+   compare each `## Edits` entry, in order, with E:/flow/runs/flow/launch-1/decision.md. Keep an entry whose text after the edit that
+   file holds, or whose text a later entry changed again. For any other entry, make the edit when its
+   evidence still proves it, and drop the entry when it does not. Keep each `## Defects` and `## Flags` entry
+   that still holds, and drop the rest. A kept defect that lacks an edit step 2 asks for gets it in step 2.
+   From here on, add each `## Defects` and `## Edits` entry to E:/flow/runs/flow/launch-1/review.md BEFORE you make the edit it names,
+   so an interruption never leaves an edit no entry names.
+2. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked
    options against the DEFECT RULE. For a combination, check that its parts fit together. Check each option of E:/flow/runs/flow/launch-1/investigations/i1.md, since no later investigator read it.
-   A defect you show with a concrete failure, cited to the option's text, is an edit to E:/flow/runs/flow/launch-1/decision.md:
-   add it as a con under that option in `## Options` and rescore the cells it bears on, or move the
-   option to `## Ruled out` when the defect breaks a non-negotiable. Then update the totals, the order,
-   the `combines with` and `excludes` ranks and `## Flip check` as steps 3 to 5 say. Never write the
+   A defect you show with a concrete failure, cited to the option's text, is an edit to E:/flow/runs/flow/launch-1/decision.md,
+   made once its `## Defects` and `## Edits` entries are logged: add it as a con under that option in
+   `## Options` and rescore the cells it bears on, or move the option to `## Ruled out` when the defect
+   breaks a non-negotiable. Then update the totals, the order,
+   the `combines with` and `excludes` ranks and `## Flip check` as steps 4 to 6 say. Never write the
    fix into the option, since no agent would check a fix added after the chain. A defect in a contribution is a con of every option that carries it and bears on the cells of each. A defect that breaks a non-negotiable in a contribution an option carries rules out the option as stated.
    Flag the option without that contribution. A defect you suspect and cannot show is a flag.
-2. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
+3. Open the source behind every cell of the three top-ranked options, behind every non-negotiable
    judgment of every ranked option and behind the evidence of every `## Ruled out` entry. Rerun each script under E:/flow/runs/flow/launch-1/scripts/ such a cell rests on.
    Sample the sources behind the other cells.
-3. Recompute every total. Check that the order follows the TIE RULE: sort the ranked options by total, best first. The options whose totals lie at most M below
+4. Recompute every total. Check that the order follows the TIE RULE: sort the ranked options by total, best first. The options whose totals lie at most M below
    the highest total, where M is 5% of the sum of every criterion's weight, form a tie group, ranked
    simplest first. The simplest option has the fewest parts to run and maintain once it is in place (components, steps and rules), and the smaller build breaks a tie that remains. Form each next group the same way from the options left.
    Check that every option an investigation file gives an option id is ranked or ruled out, that each
    entry under the rubric's `## Given options` is such an option or a check for the user, and that each
    `combines with` and `excludes` claim agrees with the entry it names.
-4. Fix in E:/flow/runs/flow/launch-1/decision.md, with the Edit tool, each error a source, a rerun or the arithmetic proves,
-   such as a wrong citation, a fact the source contradicts, a wrong total, an order that does not follow
-   the totals, a missing option, a ranked option that fails a non-negotiable (move it to
-   `## Ruled out`), or a ruled-out option whose failing non-negotiable a source disproves (score it in
-   `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
+5. Fix in E:/flow/runs/flow/launch-1/decision.md, with the Edit tool, each error a source, a rerun or the arithmetic proves, once
+   its `## Edits` entry is logged. Such errors include a wrong citation, a fact the source contradicts, a wrong
+   total, an order that does not follow the totals, a missing option, a ranked option that fails a
+   non-negotiable (move it to `## Ruled out`), or a ruled-out option whose failing non-negotiable a source
+   disproves (score it in `## Matrix` and rank it). Change no judgment you cannot prove wrong. An edit that moves an option
    to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a
    moved option.
-5. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
+6. When an edit changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or
    build size of either one, or the tie group either one lies in, redo `## Flip check` in E:/flow/runs/flow/launch-1/decision.md
-   and log it as an edit. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
+   once its `## Edits` entry is logged. The FLIP CHECK is the smallest single change to one cell, one weight, or one option's part count or build
    size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than
    the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie
    group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE
    and name the check that would separate them. When one option ranks alone or no single change puts rank 2
    above rank 1, no swap exists, so say so and grade it ROBUST.
-WRITE E:/flow/runs/flow/launch-1/review.md. The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content. A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success. Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks. Read a file with the Read tool before your first Edit of it, since the Edit tool refuses a file its agent has not read.
-It holds these sections, in this order:
-- `## Defects`: each defect step 1 showed, with the option id, its failure and the fix it would take
-  when one is within reach, or `None.`
-- `## Edits`: one line per edit you made to the decision file: the section, the text before, the text
-  after and the evidence, or `None.`
-- `## Flags`: each score or order you would judge differently with no proven error, each option without
-  a ruling-out contribution that step 1 flags, and each defect you suspect and cannot show, each with your
-  reason, or `None.`
+`defects`, `edits` and `flags` count every entry the finished E:/flow/runs/flow/launch-1/review.md holds, the ones you kept from an
+interrupted attempt included. `wrote_file` is true once that file holds them and E:/flow/runs/flow/launch-1/decision.md holds every
+edit it lists, also when an interrupted attempt left both that way and you had nothing to write.
 Do NOT modify any repo, stage, or commit.
 Return via the schema.
 ~~~~
@@ -1342,12 +1388,13 @@ Return via the schema.
     "edits",
     "flags",
     "ranking",
-    "flip"
+    "flip",
+    "user_checks"
   ],
   "properties": {
     "wrote_file": {
       "type": "boolean",
-      "description": "true if you wrote your review file and the decision file holds every edit it lists"
+      "description": "true if your review file holds every defect, edit and flag you count and the decision file holds every edit it lists"
     },
     "defects": {
       "type": "integer",
@@ -1402,6 +1449,10 @@ Return via the schema.
         "fragile"
       ],
       "description": "the grade under `## Flip check` in the decision file after your edits: robust or fragile, as the prompt defines them"
+    },
+    "user_checks": {
+      "type": "integer",
+      "description": "count of entries under `## Checks for the user` in the decision file after your edits (0 when it reads \"None.\")"
     }
   }
 }

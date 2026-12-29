@@ -295,7 +295,9 @@ check)] × maxRounds`. Every round **starts with the investigator**.
   immediately, round 1 included: the next round would have nothing to diverge from. The stalled round
   wrote no determination (§10). A stall in the run's first round comes after its critic judged the files in
   `options/`. That critic may still disqualify files an earlier attempt left and append their ledger lines.
-  The round stalls all the same, since those files are old ground. A stall in a later round ran no critic.
+  The round stalls all the same, since those files are old ground. The exception is a critic that re-opened
+  a disqualified candidate (`reopened` above 0) or returned no count: the run goes on, since the next
+  investigator reads the review that holds the re-open. A stall in a later round ran no critic.
   Either way, `options` holds the latest critic's verified set, or is `null` when that critic returned no
   `verified_ids`. A **learning round**, where the investigator rules candidates out but adds 0 options, is
   *not* a stall and continues, because closing candidates is real progress. The final round is not a stall
@@ -329,7 +331,7 @@ check)] × maxRounds`. Every round **starts with the investigator**.
   | `not exhaustive (round budget spent)` | Options may be valid, but **nothing was proved complete**. |
   | `no qualifying option exists (verified)` | Critic-verified: nothing can meet these criteria. |
   | `stopped on saturation (diminishing returns, critic agreed — the search is open, not closed)` | Diminishing returns, verified. Options found are valid, but the search is **open**. A critic agreed to it as one agrees to exhaustion, so it is the state most easily mistaken for a finished search. |
-  | `stalled (a round added nothing new and claimed nothing)` | A round's investigator produced nothing. That round wrote no determination, and `nextStep` names any unaccepted one an earlier round left. In the run's first round the critic still judged the option files and may have disqualified some. |
+  | `stalled (a round added nothing new and claimed nothing)` | A round's investigator produced nothing. That round wrote no determination, and `nextStep` names any unaccepted one an earlier round left. In the run's first round the critic still judged the option files and may have disqualified some, and a critic that re-opened a candidate or returned no re-open count buys the next round in place of the stall. |
   | `stopped on token budget (rounds remain, and the ledgers carry the search)` | Clean stop between rounds; the ledger resumes it. |
   | `BLOCKED (needs user input)` | Criteria contradiction or a user-only call. Halted. |
   | `BLOCKED (an agent did not confirm writing its files)` | The investigator or the critic did not attest its write. Halted before that output was used. No determination is named. |
@@ -412,11 +414,11 @@ which dwfb builds into `investigate-cycle.mjs`). Pass `args` inline.
   it is missing or blank, and when it is not a folder named `launch-<n>` directly inside the stateDir.
   `phase:"refine"` writes no file and takes none).
 - **Optional:** `phase` (`refine` | `run`, default `run`, and any other value **throws**) ·
-  `sources` (starting avenues — §3) · `context`
-  (domain facts) · `testbed` (how to check a candidate empirically) · `target.repo` (absolute, read-only) ·
-  `target.lang`/`target.framework` (hints) · `maxRounds` (5; **throws** below 1 or non-numeric — it used
-  to coerce, and a NaN bound silently produced a zero-round run reported as an ordinary round-budget
-  exit) ·
+  `sources` (starting avenues — §3, where an entry with neither `id` nor `focus` **throws**) · `context`
+  (domain facts) · `testbed` (how to check a candidate empirically) · `target.repo` (absolute, read-only, a
+  relative path or a `target` that is not an object **throws**) · `target.lang`/`target.framework` (hints) ·
+  `maxRounds` (5; **throws** unless it is an integer in 1–50 — it used to coerce, and a NaN bound silently
+  produced a zero-round run reported as an ordinary round-budget exit) ·
   `minRoundBudget` (100k) · `models`/`efforts` (`models` and `efforts` map a role key to a value. The role
   keys are `criteria`, `investigate` and `critique`. A model is `opus | sonnet | haiku | fable` and an effort
   is `low | medium | high | xhigh | max`. All three roles default to opus, and every role defaults

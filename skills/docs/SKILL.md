@@ -20,6 +20,6 @@ Use these paths wherever the guide says "this checkout" or "the tool's own direc
 - Engine `scriptPath`: `${CLAUDE_PLUGIN_ROOT}/workflows/docs/docs-cycle.mjs`
 - `root` arg: `${CLAUDE_PLUGIN_DATA}`. Runs land in its `runs/<runId>/`. Never the plugin install dir,
   which is version-swapped on update.
-- `outDir` is where the user wants the doc set, usually inside their project.
+- `outDir` is the absolute path of the folder the user wants the doc set in, usually inside their project.
 
 $ARGUMENTS

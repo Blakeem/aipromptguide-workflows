@@ -655,7 +655,7 @@ for (const rel of ENGINES) {
   // lost its cap, a value like 1e21 does not fail the assertion, it runs the loop until V8 dies — and a
   // heap-exhaustion stack trace is a far worse signal than a red assertion. Verified: this is what the
   // original engines did when the sweep was first run against them.
-  for (const bad of ['three', 0, false, [], '', 51]) {
+  for (const bad of ['three', 0, false, [], '', 2.5, 51]) {
     const msg = await throwsWith(rel, { args: { ...NUM_ARGS, maxRounds: bad } });
     ok(/Invalid numeric arg: args\.maxRounds/.test(msg),
       `${rel} rejects maxRounds ${JSON.stringify(bad)}${/Invalid numeric arg/.test(msg) ? '' : ` — got "${msg.slice(0, 60)}"`}`);

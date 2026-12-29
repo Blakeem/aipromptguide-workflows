@@ -1,6 +1,9 @@
 // The shared modules under workflows/shared/ take every engine value as a parameter, so plain Node imports
 // them here and runs each export with no engine around it.
-import { parseArgs, requireRoot, numWith, refuseRetiredArgs } from '../workflows/shared/args.mjs';
+import {
+  parseArgs, requireRoot, numWith, refuseRetiredArgs, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST, ABSOLUTE_PATH, FOCUS_ENTRY,
+} from '../workflows/shared/args.mjs';
+import { shq, toolCall } from '../workflows/shared/tool-form.mjs';
 import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf, roleSettingsOf, formatRoles } from '../workflows/shared/role-maps.mjs';
 import { norm, absUnder, isAbsolutePath, pathKey, insideRepo } from '../workflows/shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../workflows/shared/exit-survey.mjs';
@@ -37,12 +40,17 @@ section('args.mjs: parseArgs');
 section('args.mjs: requireRoot');
 {
   eq(messageOf(() => requireRoot({ root: 'E:/state' }, ' Extra.')), null, 'a root passes');
+  eq(messageOf(() => requireRoot({ root: 'E:/' }, '')), null, 'a drive root passes, since the run-state paths under it are absolute');
+  ok(messageOf(() => requireRoot({ root: '/' }, ''))?.startsWith('Invalid arg: args.root must be an absolute path other than a bare /; got "/".'), 'a bare / throws, since norm() cuts it to an empty root');
   eq(messageOf(() => requireRoot({}, ' The engine no longer spawns an agent to auto-detect it.')),
     'args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory). The engine no longer spawns an agent to auto-detect it.',
     'a missing root throws with the engine sentence appended');
   eq(messageOf(() => requireRoot({ root: '' }, '')),
     'args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory).',
     'an empty root throws, and an empty extra adds nothing');
+  eq(messageOf(() => requireRoot({ root: 'aipg' }, ' Extra.')),
+    'Invalid arg: args.root must be an absolute path other than a bare /; got "aipg". Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.',
+    'a relative root throws');
 }
 
 section('args.mjs: numWith');
@@ -50,18 +58,72 @@ section('args.mjs: numWith');
   const num = numWith('Bad bounds run nothing.');
   eq(num(undefined, 'maxRounds', 1, 4, 50), 4, 'undefined takes the default');
   eq(num(null, 'maxRounds', 1, 4, 50), 4, 'null takes the default');
-  eq(num(7.9, 'maxRounds', 1, 4, 50), 7, 'a number in bounds is floored');
   eq(num(1, 'maxRounds', 1, 4, 50), 1, 'the lower bound is legal');
   eq(num(50, 'maxRounds', 1, 4, 50), 50, 'the upper bound is legal');
   eq(num(999_999, 'n', 0, 1), 999_999, 'the default upper bound is 1,000,000');
+  // Floored, a sample size of 0.5 became the 0 that switches the check off.
+  eq(messageOf(() => num(7.9, 'maxRounds', 1, 4, 50)),
+    'Invalid numeric arg: args.maxRounds must be an integer between 1 and 50; got 7.9. Bad bounds run nothing.', 'a fraction in bounds throws');
   eq(messageOf(() => num(0, 'maxRounds', 1, 4, 50)),
-    'Invalid numeric arg: args.maxRounds must be a number between 1 and 50; got 0. Bad bounds run nothing.', 'below the lower bound throws');
+    'Invalid numeric arg: args.maxRounds must be an integer between 1 and 50; got 0. Bad bounds run nothing.', 'below the lower bound throws');
   eq(messageOf(() => num(51, 'maxRounds', 1, 4, 50)),
-    'Invalid numeric arg: args.maxRounds must be a number between 1 and 50; got 51. Bad bounds run nothing.', 'above the upper bound throws');
+    'Invalid numeric arg: args.maxRounds must be an integer between 1 and 50; got 51. Bad bounds run nothing.', 'above the upper bound throws');
   eq(messageOf(() => num('3', 'maxRounds', 1, 4, 50)),
-    'Invalid numeric arg: args.maxRounds must be a number between 1 and 50; got "3". Bad bounds run nothing.', 'a numeric string is not coerced');
+    'Invalid numeric arg: args.maxRounds must be an integer between 1 and 50; got "3". Bad bounds run nothing.', 'a numeric string is not coerced');
   eq(messageOf(() => num(Number.NaN, 'n', 0, 1)),
-    'Invalid numeric arg: args.n must be a number between 0 and 1000000; got null. Bad bounds run nothing.', 'NaN throws');
+    'Invalid numeric arg: args.n must be an integer between 0 and 1000000; got null. Bad bounds run nothing.', 'NaN throws');
+}
+
+section('args.mjs: requireArg, checkArg and the shared forms');
+{
+  eq(requireArg('brief', 'text', TEXT), 'text', 'a value the form accepts is returned');
+  eq(messageOf(() => requireArg('units[2].id', '', TEXT)), 'Invalid arg: args.units[2].id must be a string with text; got "".', 'a refused value throws naming its place, the form and the value');
+  eq(messageOf(() => requireArg('brief', undefined, TEXT, 'Pass a brief.')), 'Invalid arg: args.brief must be a string with text; got undefined. Pass a brief.', 'a missing value throws, and the consequence ends the message');
+  eq(checkArg('brief', undefined, TEXT), undefined, 'checkArg lets undefined through');
+  eq(checkArg('brief', null, TEXT), null, '...and null');
+  eq(messageOf(() => checkArg('brief', 3, TEXT, 'Tail.')), 'Invalid arg: args.brief must be a string with text; got 3. Tail.', '...and refuses any other value the form refuses');
+  const forms = [
+    ['TEXT', TEXT, ['a', ' a '], ['', ' ', 3, null, ['a'], {}]],
+    ['TEXT_LIST', TEXT_LIST, [[], ['a', 'b']], ['a', null, [''], ['a', 3], [['a']], {}]],
+    ['RECORD', RECORD, [{}, { a: 1 }], [null, undefined, [], 'a', 3]],
+    ['ABSOLUTE_PATH', ABSOLUTE_PATH, ['E:/a', 'e:\\a\\', '/a', '\\\\host\\share'], ['', '.', 'a/b', 'E:a', 'E:/', '/', ' /a', 3, null, ['/a']]],
+    ['FOCUS_ENTRY', FOCUS_ENTRY, ['a', { id: 'a' }, { focus: 'a' }, { id: 'a', focus: '' }, { id: null, focus: 'a' }, { id: 1, focus: 'a' }], ['', 3, null, {}, [], { id: ' ' }, { id: 1 }, { id: 1, focus: ' ' }, { id: 'a', focus: 3 }, { id: {}, focus: 'a' }, { id: ['b'], focus: 'a' }, { name: 'a' }]],
+  ];
+  for (const [name, form, legal, illegal] of forms) {
+    for (const v of legal) ok(form.test(v), `${name} accepts ${JSON.stringify(v)}`);
+    for (const v of illegal) ok(!form.test(v), `${name} refuses ${JSON.stringify(v)}`);
+  }
+}
+
+section('args.mjs: focusEntryOf and requireAbsoluteRepo');
+{
+  same(focusEntryOf('lenses[0]', 'cost'), { id: 'cost', focus: 'cost' }, 'a string is both parts');
+  same(focusEntryOf('lenses[0]', { id: 'a', focus: 'b' }), { id: 'a', focus: 'b' }, 'an object keeps its parts');
+  same(focusEntryOf('lenses[0]', { id: 'a', focus: ' ' }), { id: 'a', focus: 'a' }, 'a blank focus falls back to the id');
+  for (const id of [undefined, null, '']) same(focusEntryOf('lenses[0]', { id, focus: 'b' }), { id: 'b', focus: 'b' }, `the id ${JSON.stringify(id)} falls back to the focus`);
+  same(focusEntryOf('lenses[0]', { id: ' ', focus: 'b' }), { id: ' ', focus: 'b' }, 'a blank id beside a focus stays blank');
+  for (const id of [1, 0]) same(focusEntryOf('lenses[0]', { id, focus: 'b' }), { id: String(id), focus: 'b' }, `the numeric id ${id} is kept as text`);
+  ok(messageOf(() => focusEntryOf('lenses[1]', {}))?.startsWith('Invalid arg: args.lenses[1] must be a string with text, or an object whose'), 'an entry with neither part throws naming its place');
+  for (const target of [undefined, null, {}, { repo: null }, { repo: '' }, { repo: 'E:/app' }, { repo: '\\srv\\app' }]) {
+    eq(messageOf(() => requireAbsoluteRepo(target)), null, `target ${JSON.stringify(target)} passes`);
+  }
+  for (const target of ['E:/app', ['E:/app'], 3]) {
+    eq(messageOf(() => requireAbsoluteRepo(target)), `Invalid arg: args.target must be an object; got ${JSON.stringify(target)}. Pass { repo, lang, framework }.`, `target ${JSON.stringify(target)} throws`);
+  }
+  for (const repo of ['.', 'my-app', ' ', 3, false]) {
+    eq(messageOf(() => requireAbsoluteRepo({ repo })),
+      `Invalid arg: args.target.repo must be an absolute path below the file system root; got ${JSON.stringify(repo)}. Pass the absolute path of the repo, since a relative one would resolve under root.`,
+      `target.repo ${JSON.stringify(repo)} throws`);
+  }
+}
+
+section('tool-form.mjs: shq and toolCall');
+{
+  eq(shq('E:/a b/p.md'), "'E:/a b/p.md'", 'a path is quoted');
+  eq(shq("C:/Users/O'Brien/p.md"), "'C:/Users/O'\\''Brien/p.md'", 'an apostrophe closes the quote, is escaped and opens it again');
+  eq(toolCall('path', 'plan-block.mjs', 'E:/tools/plan-block.mjs'), "node 'E:/tools/plan-block.mjs'", 'the path form runs the tool by path');
+  eq(toolCall('path', 'plan-block.mjs', "C:/Users/O'Brien/plan-block.mjs"), "node 'C:/Users/O'\\''Brien/plan-block.mjs'", '...with an apostrophe escaped');
+  eq(toolCall('command', 'plan-block.mjs', "C:/Users/O'Brien/plan-block.mjs"), 'aipg-plan-block', 'the command form names no path');
 }
 
 section('args.mjs: refuseRetiredArgs');
@@ -164,9 +226,16 @@ section('paths.mjs');
   eq(pathKey('//HOST/Share/X'), '//host/share/x', 'pathKey folds a UNC path to lower case');
   eq(pathKey('/Home/Repo'), '/Home/Repo', 'pathKey keeps the case of a POSIX path');
   eq(pathKey('Runs/X'), 'Runs/X', 'pathKey keeps the case of a relative path');
+  eq(pathKey('E:/work/../App/.//x/'), 'e:/app/x', 'pathKey drops `.`, `..`, a repeated slash and a trailing one');
+  eq(pathKey('/srv/a/../B//x'), '/srv/B/x', 'and does so in a POSIX path, whose case it keeps');
   ok(insideRepo('E:/repo', 'E:/repo'), 'the repo itself is inside');
   ok(insideRepo('E:/repo', 'e:/Repo/x'), 'a drive path in another case is inside');
   ok(!insideRepo('E:/repo', 'E:/repo-state/x'), 'a sibling that shares the prefix is outside');
+  ok(insideRepo('E:/work/../app', 'E:/app/notes'), 'a repo spelled with a `..` segment still holds its folder');
+  ok(insideRepo('E:/app/.', 'E:/app/notes'), 'and so does one spelled with a `.` segment');
+  ok(insideRepo('E:/app', 'E://app//notes'), 'and a folder spelled with repeated slashes lies inside');
+  ok(!insideRepo('E:/app', 'E:/app/../app-notes'), 'a sibling folder spelled through the repo is outside');
+  ok(insideRepo('E:/x/..', 'E:/app') && insideRepo('/x/..', '/app'), 'a repo spelled as its bare root holds every folder of it');
   ok(!insideRepo('/home/repo', '/home/Repo/x'), 'a POSIX path in another case is outside');
   ok(insideRepo('//host/share/repo', '//HOST/share/repo/x'), 'a UNC path in another case is inside');
 }

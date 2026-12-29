@@ -137,7 +137,9 @@ in the stateDir and `REPLACE_NOTE_ATTEMPT` for its review and candidates files i
 tests pin each note in its own call too. decide and brainstorm write every
 file in a launch folder, so each sends `REPLACE_NOTE_REPLAY` from
 `workflows/shared/bus/file-transport.mjs`, and their tests
-pass that text to `pinWriteNotes`. A Read-first note
+pass that text to `pinWriteNotes`. decide's `review.md` is the exception. It logs each edit of `decision.md`
+ahead of the edit, so a replay keeps it, and its site carries `KEEP_NOTE_REPLAY` of the same module, which
+decide's test pins in its own call. A Read-first note
 sits at each site that replaces a file in full, apart from develop's risk
 file, whose read step says `risk-check.mjs` leaves an existing file in place, since the tool writes none.
 `WROTE_NOTE` sits once in each prompt whose return attests a file the agent writes with the Write tool.

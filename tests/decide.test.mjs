@@ -15,6 +15,7 @@ const baseArgs = { runId: 't', root: 'E:/r', planPath: 'E:/r/plans/t/requirement
 const LAUNCH_PATH = 'start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts';
 const RELAUNCH = `${LAUNCH_PATH}. That pre-launch command is node <launch.mjs> reserve '${S}', and launchDir is the folder it prints`;
 const REPLACE_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
+const KEEP_NOTE = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and never replace it unread, since the edits it logs may already be made.';
 const run = (respond, args = baseArgs) => runEngine(ENGINE, { args, respond });
 
 const OPEN      = { wrote_file: true, relayed_request: false };
@@ -22,7 +23,7 @@ const CHALLENGE = { wrote_file: true, contributed: true };
 const DRY       = { ...CHALLENGE, contributed: false };
 const RANKING   = [{ rank: 1, title: 'in-process LRU', combines_with: [], excludes: [2] }, { rank: 2, title: 'redis', combines_with: [], excludes: [1] }];
 const DECIDE    = { wrote_file: true, ranking: RANKING, flip: 'robust', user_checks: 0 };
-const REVIEW    = { wrote_file: true, defects: 0, edits: 0, flags: 0, ranking: RANKING, flip: 'robust' };
+const REVIEW    = { wrote_file: true, defects: 0, edits: 0, flags: 0, ranking: RANKING, flip: 'robust', user_checks: 0 };
 // The responder matches the longest label prefix, so i1 gets OPEN and every later challenger CHALLENGE.
 const CLEAN     = { 'investigate i1': OPEN, 'investigate i': CHALLENGE, decide: DECIDE, review: REVIEW };
 const flat = (s) => String(s ?? '').replace(/\s+/g, ' ');
@@ -77,9 +78,9 @@ section('maxInvestigators bounds the chain, from 1 to 10, and the launch line na
   const ten = await run({ ...CLEAN, 'investigate i1': tenth }, { ...baseArgs, maxInvestigators: 10 });
   eq(ten.out.agents.investigate, 10, 'maxInvestigators 10 runs ten investigators');
   eq(JSON.stringify(ten.out.investigators), JSON.stringify({ ran: 10, stop: 'dry' }), 'the tenth challenger gets its own return, and a dry last challenger stops dry, not at the cap');
-  for (const bad of [0, 11, 'four', '']) {
+  for (const bad of [0, 11, 2.5, 'four', '']) {
     const msg = await throwsWith(ENGINE, { args: { ...baseArgs, maxInvestigators: bad }, respond: CLEAN });
-    ok(msg.startsWith('Invalid numeric arg: args.maxInvestigators must be a number between 1 and 10'), `maxInvestigators ${JSON.stringify(bad)} throws: ${msg.slice(0, 80)}`);
+    ok(msg.startsWith('Invalid numeric arg: args.maxInvestigators must be an integer between 1 and 10'), `maxInvestigators ${JSON.stringify(bad)} throws: ${msg.slice(0, 80)}`);
   }
 }
 
@@ -328,7 +329,7 @@ section('the decider ranks under the tie rule and writes every section, and the 
   const flipRule = 'the smallest single change to one cell, one weight, or one option\'s part count or build size that puts rank 2 above rank 1 under the TIE RULE. Grade it ROBUST when that change is larger than the uncertainty of the input it moves, FRAGILE when it is not. When rank 1 and rank 2 lie in one tie group and are equal in both tie-breakers, the TIE RULE sets no order between them, so grade it FRAGILE and name the check that would separate them. When one option ranks alone or no single change puts rank 2 above rank 1, no swap exists, so say so and grade it ROBUST.';
   ok(dec.includes(`FLIP CHECK: ${flipRule}`) && rev.includes(`The FLIP CHECK is ${flipRule}`), 'the decider and the reviewer state the same flip rule');
   ok(!/\bdominant\b/i.test(dec) && !/\bdominant\b/i.test(rev), 'neither prompt grades a pair DOMINANT');
-  // The engine counts the checks for the user from the decider alone, so a reviewer that wrote one there would go uncounted.
+  // A reviewer that adds a check as a correction returns the new count, and no step orders one.
   ok(!rev.includes('## Checks for the user'), 'the reviewer prompt never sends an entry to the checks for the user');
   ok(rev.includes(`Check that the order follows the TIE RULE: ${tieRule}`), 'and checks the same tie rule');
   ok(rev.includes('An edit that moves an option to another rank or out of the ranking updates every `combines with` and `excludes` rank that names a moved option.'),
@@ -349,8 +350,8 @@ section('the decider builds no option and no combination, and the reviewer hunts
     'a combines-with mark is no untested combination');
   ok(dec.includes('Each defect you find, or that an investigation file records and no file fixes, is a con of that option and bears on its cells.'), 'and each open defect is a con');
   const rev = flat(prompt('review'));
-  const hunt = '1. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked options against the DEFECT RULE. For a combination, check that its parts fit together.';
-  ok(ascending(positions(rev, [hunt, '2. Open the source behind every cell'])), 'the defect hunt comes before the source checks');
+  const hunt = '2. DEFECT HUNT, before the source checks: test what would be built under each of the three top-ranked options against the DEFECT RULE. For a combination, check that its parts fit together.';
+  ok(ascending(positions(rev, [hunt, '3. Open the source behind every cell'])), 'the defect hunt comes before the source checks');
   ok(rev.includes(`Check each contribution of ${I(4)}, since no later investigator read it.`), 'and names the last investigation file\'s contributions');
   ok(rev.includes('Never write the fix into the option, since no agent would check a fix added after the chain.'), 'and forbids writing a fix into an option');
   ok(rev.includes('A defect in a contribution is a con of every option that carries it and bears on the cells of each. A defect that breaks a non-negotiable in a contribution an option carries rules out the option as stated. Flag the option without that contribution. A defect you suspect and cannot show is a flag.'),
@@ -358,9 +359,9 @@ section('the decider builds no option and no combination, and the reviewer hunts
   ok(rev.includes('Check that every option an investigation file gives an option id is ranked or ruled out, that each entry under the rubric\'s `## Given options` is such an option or a check for the user'),
     'and checks every option with an id is ranked or ruled out, and every given option is placed');
   ok(rev.includes('A defect you suspect and cannot show is a flag.'), 'and flags a defect it cannot show');
-  ok(rev.includes('`## Flags`: each score or order you would judge differently with no proven error, each option without a ruling-out contribution that step 1 flags, and each defect you suspect and cannot show, each with your reason, or `None.`'),
+  ok(rev.includes('`## Flags`: each score or order you would judge differently with no proven error, each option without a ruling-out contribution that step 2 flags, and each defect you suspect and cannot show, each with your reason'),
     'and the `## Flags` section admits that defect and the option without a ruling-out contribution');
-  ok(rev.includes('as steps 3 to 5 say.') && rev.includes('3. Recompute every total.') && rev.includes('5. When an edit changes rank 1 or rank 2'), 'and points at the renumbered steps');
+  ok(rev.includes('as steps 4 to 6 say.') && rev.includes('4. Recompute every total.') && rev.includes('6. When an edit changes rank 1 or rank 2'), 'and points at the renumbered steps');
   const one = flat((await run(CLEAN, { ...baseArgs, maxInvestigators: 1 })).prompt('review'));
   ok(one.includes(`Check each option of ${I(1)}, since no later investigator read it.`), 'with only i1.md the reviewer checks each of its options');
 }
@@ -380,6 +381,57 @@ section('the reviewer\'s defects count reaches the return, the log line and the 
   eq(odd.out.defects, 0, 'a negative count reads as none');
   const { calls } = await run(CLEAN);
   ok(calls.find((c) => c.label === 'review').opts.schema.required.includes('defects'), 'the review schema requires defects');
+}
+
+section('the reviewer opens its log before any edit, and logs each edit before it makes it');
+// A reviewer that died between an edit and its log left an edited decision.md that its replay read as the
+// decider's work, so the run ended with no edit reported although rank 1 may have changed.
+{
+  const { prompt, calls } = await run(CLEAN);
+  const rev = flat(prompt('review'));
+  ok(ascending(positions(rev, [
+    `1. OPEN THE LOG, before any edit to ${L}/decision.md. WRITE ${L}/review.md.`,
+    `When ${L}/review.md does not exist, write it with the three headings, each reading \`None.\``,
+    `When it exists, ${L}/decision.md may already hold the edits it lists.`,
+    `add each \`## Defects\` and \`## Edits\` entry to ${L}/review.md BEFORE you make the edit it names`,
+    '2. DEFECT HUNT', '3. Open the source', '4. Recompute every total.', `5. Fix in ${L}/decision.md`, '6. When an edit changes',
+  ])), 'the log step comes before every step that edits');
+  ok(rev.includes('Keep an entry whose text after the edit that file holds, or whose text a later entry changed again. For any other entry, make the edit when its evidence still proves it, and drop the entry when it does not. Keep each `## Defects` and `## Flags` entry that still holds, and drop the rest. A kept defect that lacks an edit step 2 asks for gets it in step 2.'),
+    'a replay squares each logged entry with the decision file');
+  ok(rev.includes('made once its `## Defects` and `## Edits` entries are logged') && rev.includes('proves, once its `## Edits` entry is logged.') && rev.includes(`redo \`## Flip check\` in ${L}/decision.md once its \`## Edits\` entry is logged.`),
+    'the hunt, the fix and the flip check each log first');
+  ok(rev.includes(`\`defects\`, \`edits\` and \`flags\` count every entry the finished ${L}/review.md holds, the ones you kept from an interrupted attempt included.`),
+    'and the counts cover the entries kept from an interrupted attempt');
+  // WROTE_NOTE ties a wrote flag to a successful write, and a replay that finds the log complete makes none.
+  ok(rev.includes(`\`wrote_file\` is true once that file holds them and ${L}/decision.md holds every edit it lists, also when an interrupted attempt left both that way and you had nothing to write.`),
+    'a replay that keeps a complete log still attests it');
+  eq(calls.find((c) => c.label === 'review').opts.schema.properties.wrote_file.description,
+    'true if your review file holds every defect, edit and flag you count and the decision file holds every edit it lists',
+    'and the schema describes wrote_file by what the files hold, not by a write');
+}
+
+section('userChecks is the reviewer\'s count of the section its edits left, and the decider\'s when the run halts at the reviewer');
+{
+  for (const [before, after] of [[0, 1], [2, 0]]) {
+    const { out, logs } = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: before }, review: { ...REVIEW, edits: 1, user_checks: after } });
+    eq(out.userChecks, after, `the decider counts ${before}, the reviewer ${after}, and userChecks is the reviewer's`);
+    eq(flat(out.nextStep).includes(`Present the ${after} check(s) under \`## Checks for the user\``), after > 0, `nextStep ${after ? 'names the reviewer\'s count' : 'names no check'}`);
+    ok(logs.some((l) => l.includes('the final reviewer showed') && l.includes(`checks=${after})`)), 'and the reviewer\'s log line holds it');
+  }
+  const halted = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: 2 }, review: { ...REVIEW, wrote_file: false, user_checks: 5 } });
+  eq(halted.out.userChecks, 2, 'an unattested review leaves the decider\'s count');
+  const { calls } = await run(CLEAN);
+  ok(calls.find((c) => c.label === 'review').opts.schema.required.includes('user_checks'), 'the review schema requires user_checks');
+}
+
+section('a state folder and a repo with an apostrophe reach the hand-back commands quoted for the shell');
+{
+  const stateDir = "E:/O'Brien/t";
+  const args = { ...baseArgs, stateDir, launchDir: `${stateDir}/launch-1`, target: { repo: "E:/O'Brien/app" } };
+  const { out } = await run({ ...CLEAN, review: { ...REVIEW, edits: 1, ranking: [] } }, args);
+  ok(out.nextStep.includes("node <launch.mjs> reserve 'E:/O'\\''Brien/t',"), 'the reserve command');
+  const dead = await throwsWith(ENGINE, { args, respond: { ...CLEAN, decide: null } });
+  ok(dead.includes("git -C 'E:/O'\\''Brien/app' status --short"), 'and the replay command');
 }
 
 section('target.repo adds the codebase to the shared rubric and to the opening and decider search steps');
@@ -415,13 +467,13 @@ section('the hand-back presents the ranking, a fragile flip check and the checks
   ok(next.includes('author it as a plan file, refine it with refine-cycle, then build it with develop-cycle'), 'and how a pick is built');
   ok(!next.includes('FRAGILE') && !next.includes('## Checks for the user'), 'a robust run with no checks carries neither note');
   eq(out.flip, 'robust', 'flip returns the grade');
-  const fragile = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: 2 }, review: { ...REVIEW, flip: 'fragile' } });
+  const fragile = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: 2 }, review: { ...REVIEW, user_checks: 2, flip: 'fragile' } });
   ok(flat(fragile.out.nextStep).includes(`The flip check is graded FRAGILE. Present \`## Flip check\` in ${L}/decision.md`), 'a fragile grade adds the flip note');
   ok(flat(fragile.out.nextStep).includes('or the tie rule sets no order between rank 1 and rank 2 and it names the check that would separate them'), 'and the flip note covers an unordered tie');
   ok(flat(fragile.out.nextStep).includes('Present the 2 check(s) under `## Checks for the user`'), 'and checks for the user add their note');
   ok(flat(fragile.out.nextStep).includes('each names the check to run and what its result would change.'), 'and the note covers every kind of check');
   eq(fragile.out.userChecks, 2, 'userChecks returns the count');
-  const odd = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: -1 }, review: { ...REVIEW, flip: 'shaky' } });
+  const odd = await run({ ...CLEAN, decide: { ...DECIDE, user_checks: 3 }, review: { ...REVIEW, user_checks: -1, flip: 'shaky' } });
   ok(odd.out.flip === '' && odd.out.userChecks === 0, 'a grade off the enum and a negative count read as none');
   const retired = await run({ ...CLEAN, review: { ...REVIEW, flip: 'dominant' } });
   eq(retired.out.flip, '', 'the retired grade dominant reads as no grade');
@@ -441,10 +493,13 @@ section("every prompt that writes a file says to Read a file an interrupted atte
     ['the opening investigation file', prompt('investigate i1'), 1, 1],
     ['a challenger\'s investigation file', prompt('investigate i2'), 1, 1],
     ['the decision file', prompt('decide'), 1, 1],
-    ['the review file', prompt('review'), 1, 1],
   ];
   pinWriteNotes(sites, REPLACE_NOTE);
-  pinFileWriteNote(sites);
+  // review.md logs the edits a dead reviewer may have made, so its site keeps the file where the others replace theirs.
+  const review = [['the review file', prompt('review'), 1, 1]];
+  pinWriteNotes(review, KEEP_NOTE);
+  ok(!prompt('review').includes(REPLACE_NOTE), 'the review file: no step says to replace the log');
+  pinFileWriteNote([...sites, ...review]);
 }
 
 section('a launch writes every file in its own launch folder, so a second launch replaces no file of the first');

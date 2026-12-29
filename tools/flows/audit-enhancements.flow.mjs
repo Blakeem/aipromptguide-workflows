@@ -141,6 +141,8 @@ export default {
     },
     { name: 'conventionFiles is not a path list', when: 'args.conventionFiles is not an array of non-empty paths', args: { ...base, conventionFiles: 'CLAUDE.md' } },
     { name: 'no lenses', when: 'args.lenses is empty', args: { ...base } },
+    // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
+    { name: 'a lens with neither id nor focus', when: 'args.root, target, categories, a scope path or a lens is not of the form the engine reads, such as a lens with neither id nor focus', args: { ...base, lenses: ['efficiency', { name: 'operator-effort' }] } },
     { name: 'colliding lens ids', when: 'two lenses slug to one id', args: { ...base, lenses: ['Fast path', 'fast-path'] } },
     { name: 'lens ids sharing a 60-character prefix', when: 'two lenses differ only past their 60th slug character', args: { ...base, lenses: [`${LONG_LENS} one`, `${LONG_LENS} two`] } },
     // A run launched inside a user turn relays that message to every agent, and the first agent says so.

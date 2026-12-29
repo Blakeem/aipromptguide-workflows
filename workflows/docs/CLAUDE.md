@@ -117,19 +117,20 @@ No mid-run questions — frame it with the user first:
    task, systems touched, and **versions in scope** (it decides every keep/skip). The sources are the
    doc sets to pull: for an API, usually just its official reference; for an upgrade or cross-system
    work, several (release notes, migration guide, each system's docs). Settle **where the set should
-   live** (`outDir`): a **fresh directory dedicated to this one doc set** — e.g. `<repo>/docs/stripe/`,
-   one folder per system/API, created if missing. The engine owns that folder (§3); no destination →
-   run-state, copy out later. A complex brief goes in **`EnterPlanMode`**, approve, pass `planPath`; a
-   simple one inline as `brief`.
+   live** (`outDir`, an absolute path): a **fresh directory dedicated to this one doc set** — e.g.
+   `<repo>/docs/stripe/`, one folder per system/API, created if missing. The engine owns that folder (§3);
+   no destination → run-state, copy out later. A complex brief goes in **`EnterPlanMode`**, approve, pass
+   `planPath`; a simple one inline as `brief`.
 2. **Run** the engine (`sources` + `brief`/`planPath` + `outDir`). It gathers verbatim, scrubs capture
    junk from web captures, curates + indexes, fills gaps (bounded by `maxRounds`), and returns the
    folder + index paths and counts.
 3. **Present** the set: follow the return's `nextStep`. It names the counts, the files to show and
    every warning to lead with. `failed` holds one `{ id, stage }` entry per source and stage whose
-   agent returned nothing. A `gather` entry means the source lost its gatherer, so its coverage may be
-   partial. A dead gap-fill gatherer adds one `gather` entry per gap directory of its round. A `scrub` entry
-   means the web source lost its scrubber, so its files may still hold nav chrome or ads. `indexWritten` is
-   false when the curator never confirmed writing `INDEX.md`.
+   agent returned nothing or whose agent call threw, such as at the user's token target. A `gather` entry
+   means the source lost its gatherer, so its coverage may be partial. A dead gap-fill gatherer adds one
+   `gather` entry per gap directory of its round. A `scrub` entry means the web source lost its scrubber, so
+   its files may still hold nav chrome or ads. `indexWritten` is false when the curator never confirmed
+   writing `INDEX.md`.
 
 ## 3. Pre-run setup (your job — no setup agent)
 
@@ -152,10 +153,10 @@ No mid-run questions — frame it with the user first:
   that verify (gather, curate) — the scrubber never sees it — but it still lands in those agents'
   prompts and transcripts, so use a low-stakes key.
 - **`outDir` (optional but usually wanted) — the folder is ENGINE-OWNED:** where the curated set lands,
-  decided with the user (§2.1). Point it at a **fresh directory dedicated to this one doc set**
-  (`<project>/docs/<system-or-api>/`, created if missing) — never a shared or pre-existing docs folder:
-  the curator **deletes freely inside it**, and that whole-set authority is what makes curation, dedup
-  and re-curation work. Anything it finds there that is neither a source-headed capture for this doc
+  decided with the user (§2.1). Point it at the absolute path of a **fresh directory dedicated to this one
+  doc set** (`<project>/docs/<system-or-api>/`, created if missing) — never a shared or pre-existing docs
+  folder: the curator **deletes freely inside it**, and that whole-set authority is what makes curation,
+  dedup and re-curation work. Anything it finds there that is neither a source-headed capture for this doc
   set (from this or an earlier run into `outDir`) nor a curator-written file is left alone and
   reported (`foreignContent` + `foreignPaths` in the return) — that report means `outDir` was pointed
   at the wrong folder; move the content out or pick another dir before re-running. Still never staged
@@ -181,6 +182,10 @@ sources/brief (and web access for `web` sources) and re-run.
   reference. Prefer primary sources over blogs.
 - **`repo`** — docs/READMEs/reference material inside `target.repo` (read-only, cited by path).
 - **`files`** — a local doc set the `focus` names (cited by path).
+
+An entry with no `kind` is a `web` source, and any `kind` other than these three **throws**, naming the
+entry's position. Two legacy spellings stay legal: the kind value `docs` means `files`, and the key `source`
+is read when `kind` is absent.
 
 Match sources to the brief: an API integration usually needs **one** (the official reference); an
 upgrade or cross-system task needs **several**. The curator's gap loop backfills what you miss, but a
@@ -261,14 +266,17 @@ code, so every role defaults to a fast tier (override via `models`).
 
 Full schema + defaults: the Config block atop `workflows/docs/src/entry.js` (the canonical source, which
 dwfb builds into `docs-cycle.mjs`). Pass `args` inline.
-- **Required:** `runId` · `root` (§3) · `sources` (§4) · `brief` (inline) **or** `planPath` (absolute
-  path to a framing file).
-- **Optional:** `outDir` (a fresh dir dedicated to this set, usually `<project>/docs/<system>/`; default
-  `runs/<runId>/docs`) · `fidelitySample` (3; a literal `0` disables the spot-check, but **throws** on a
-  non-number — `""`, `false` and `[]` all coerce to `0`, and silently turning the verbatim check off is
-  exactly the failure it exists to prevent) · `maxRounds`
-  (2; **throws** unless it is a number in 1–50) · `testbed` (how to empirically verify non-official
-  claims — §3) · `target.repo` (absolute —
+- **Required:** `runId` · `root` (§3) · `sources` (§4, where an entry with neither `id` nor `focus`
+  **throws**) · `brief` (inline) **or** `planPath` (absolute path to a framing file), where an empty text
+  reads as not given and any other `brief` or `planPath` that is not a string with text **throws**.
+- **Optional:** `outDir` (the absolute path of a fresh dir dedicated to this set, usually
+  `<project>/docs/<system>/`, and a relative path **throws**, since it would resolve under `root` and not
+  under the project; default `runs/<runId>/docs`) · `fidelitySample` (3; a literal `0` disables the
+  spot-check, but any value that is not an integer **throws** — `""`, `false` and `[]` all coerce to `0`, a
+  floored `0.5` is `0` too, and silently turning the verbatim check off is exactly the failure the check
+  exists to prevent) · `maxRounds`
+  (2; **throws** unless it is an integer in 1–50) · `testbed` (how to empirically verify non-official
+  claims — §3) · `target.repo` (absolute, a relative path or a `target` that is not an object **throws** —
   required for `repo` sources) · `models`/`efforts` (`models` and `efforts` map a role key to a value. The
   role keys are `gather`, `scrub` and `curate`. A model is `opus | sonnet | haiku | fable` and an effort is
   `low | medium | high | xhigh | max`. The gather and curate roles default to sonnet, the scrub role

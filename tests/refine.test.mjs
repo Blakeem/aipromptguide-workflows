@@ -652,6 +652,12 @@ section('a launch without blockTool throws, naming the check that runs the tool'
   }
   const { out, prompt } = await runEngine(ENGINE, { args: { ...baseArgs, blockTool: 'C:\\plug\\tools\\plan-block.mjs' }, respond: { 'plan-critic': firstRound(GAPS, QUESTIONS), 'plan-editor': FOLD_OK } });
   ok(prompt('plan-editor').includes("node 'C:/plug/tools/plan-block.mjs' 'E:/plans/bus.md' --list"), 'the editor re-validates through the passed path, backslashes normalized');
+  // A home folder may hold an apostrophe, which would end the quote and break the editor's last step.
+  const home = "C:/Users/O'Brien";
+  const quotedHome = "C:/Users/O'\\''Brien";
+  const apostrophe = await run({ 'plan-critic': GAPS, 'plan-editor': FOLD_OK }, { ...baseArgs, maxRounds: 2, planPath: `${home}/p.md`, blockTool: `${home}/tools/plan-block.mjs` });
+  ok(apostrophe.prompt('plan-editor').includes(`node '${quotedHome}/tools/plan-block.mjs' '${quotedHome}/p.md' --list`), 'an apostrophe in the tool and plan paths is escaped in the editor\'s list command');
+  ok(apostrophe.out.nextStep.includes(`--keep '${quotedHome}/p.md'`), 'and in the reserve command');
   ok(String(out.nextStep ?? '').includes("node 'C:/plug/tools/launch.mjs' reserve "),
     'and a relaunch reserves through the launch.mjs beside it');
 }

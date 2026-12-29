@@ -110,8 +110,8 @@ rubric file (written in plan mode, approved by the user: the one human gate)
        the chain stops at the first challenger that returns contributed false (dry),
          or after maxInvestigators agents (cap)
   -> Decide: one decider reads every investigation file, writes decision.md
-  -> Review: one final reviewer hunts defects in the top options, verifies decision.md, corrects it in
-       place, writes review.md
+  -> Review: one final reviewer opens review.md, hunts defects in the top options, verifies decision.md and
+       corrects it in place, logging each defect and edit in review.md before it makes the edit
   -> return
 ```
 
@@ -254,8 +254,12 @@ treats the defective part as working or builds on it.
   goes under `## Checks for the user` as a given option no agent weighed, with the check that would weigh it.
   It returns `wrote_file`, the `ranking` index (`rank`, `title`, `combines_with`, `excludes`), `flip` and
   `user_checks`.
-- **Final reviewer** (`review`) reads the rubric, every investigation file and `decision.md`. It first hunts
-  defects under the defect rule: it tests what would be built under each of the three top-ranked options,
+- **Final reviewer** (`review`) reads the rubric, every investigation file and `decision.md`. It opens
+  `review.md` before any edit and logs each defect and each edit there before it makes the edit, so a replay
+  after a dead reviewer can tell that reviewer's edits from the decider's text. When a replay finds the file,
+  it compares each logged edit with `decision.md` and keeps the ones that file holds. It makes each missing
+  one its evidence still proves and drops the rest. Then it hunts defects under the defect rule: it
+  tests what would be built under each of the three top-ranked options,
   checks that the parts of a combination fit together, and checks each contribution of the last investigation
   file, or each option when that file is `i1.md`, since no later investigator read it. A defect it shows with
   a concrete failure cited to the option's text is an edit: a con under that option in `## Options` with the
@@ -273,12 +277,13 @@ treats the defective part as working or builds on it.
   edit that moves a ranked option updates every `combines with` and `excludes` rank naming it. When an edit
   changes rank 1 or rank 2, a cell, weight or total either one rests on, the part count or build size of
   either one, or the tie group either one lies in, it redoes `## Flip check`. It
-  writes `review.md`: `## Defects` (each defect it showed, with the option id, its failure and the fix it
+  keeps in `review.md`: `## Defects` (each defect it showed, with the option id, its failure and the fix it
   would take when one is within reach), `## Edits` (one line per edit: the section, the text before and after,
   and the evidence) and `## Flags` (each score or order it would judge differently with no proven error, each
   option without a ruling-out contribution that it flags, and each defect it suspects and cannot show, each
-  with its reason). It returns `wrote_file`, `defects`, `edits`, `flags`, and the `ranking` index and `flip`
-  grade after its edits.
+  with its reason). It returns `wrote_file`, `defects`, `edits` and `flags`, which count every
+  entry the finished `review.md` holds, and the `ranking` index, the `flip` grade and `user_checks`, the count
+  of the entries under `## Checks for the user`, after its edits.
 
 ## 6. Contribution and stop rules (keep intact)
 
@@ -329,11 +334,13 @@ can settle goes under `## Checks for the user`.
 
 **Resume.** The engine keeps no state across invocations. For a thrown dead agent, replay with the same args
 and `runId`, `launchDir` included, plus the `Workflow` tool's `resumeFromRunId`, so the finished agents
-replay from cache. For an unattested write, check the file `haltReason` names, then relaunch with the same
-args and `runId`, a newly reserved `launchDir` and no `resumeFromRunId`, since a resume replays the cached
-return and halts the same way. A relaunch reruns the chain from the opening investigator in its own launch
-folder, so every file of an earlier launch stays as it was (§9). Never clear `runs/<runId>/`. Relay the
-return's `decisionFile` and `investigationFiles`, never a listing of the folder.
+replay from cache. A replayed final reviewer continues from the `review.md` its dead twin left, as §5 says, so
+the edits already in `decision.md` stay in the counts and in the hand-back. For an unattested write, check the
+file `haltReason` names, then relaunch with the same args and `runId`, a newly reserved `launchDir` and no
+`resumeFromRunId`, since a resume replays the cached return and halts the same way. A relaunch reruns the
+chain from the opening investigator in its own launch folder, so every file of an earlier launch stays as it
+was (§9). Never clear `runs/<runId>/`. Relay the return's `decisionFile` and `investigationFiles`, never a
+listing of the folder.
 
 ## 8. Args reference
 
@@ -344,16 +351,17 @@ dwfb builds into `decide-cycle.mjs`). Pass `args` inline.
   reserved for every launch but a replay, which passes the replayed launch's own. The engine **throws** when
   it is missing or blank, and when it is not a folder named `launch-<n>` directly inside the stateDir).
 - **Optional:** `maxInvestigators` (default 4, from 1 to 10, the most investigators the chain runs.
-  It **throws** outside that range or on a non-number) · `context` (extra framing / domain facts) ·
-  `testbed` (§3) · `target.repo` (absolute, read-only context) · `target.lang`/`target.framework`
-  (hints) · `stateDir` (override `runs/<runId>`) · `models`/`efforts` (each maps a role key to a value.
-  The role keys are `investigate`, `decide` and `review`. A model is `opus | sonnet | haiku | fable` and
-  an effort is `low | medium | high | xhigh | max`. Every role defaults to opus at `high`. The engine
-  **throws** at launch, naming the arg, on a value that is not an object, a key outside the role keys, the
-  retired `research`, `check` and `analyst` included, and a value outside its set. Choose each role's model
-  by the task and how much judgment the role needs, as the develop guide §3 says. One launch log line names
-  each role's model and effort and the most agents the run starts) · `agentTypes` (custom subagent per
-  role, which must exist in your registry. It takes the same role keys and **throws** on a value that is
+  It **throws** outside that range or on a value that is not an integer) · `context` (extra framing / domain
+  facts) · `testbed` (§3) · `target.repo` (absolute, read-only context, a relative path or a `target` that
+  is not an object **throws**) ·
+  `target.lang`/`target.framework` (hints) · `stateDir` (override `runs/<runId>`) · `models`/`efforts` (each
+  maps a role key to a value. The role keys are `investigate`, `decide` and `review`. A model is `opus |
+  sonnet | haiku | fable` and an effort is `low | medium | high | xhigh | max`. Every role defaults to opus at
+  `high`. The engine **throws** at launch, naming the arg, on a value that is not an object, a key outside the
+  role keys, the retired `research`, `check` and `analyst` included, and a value outside its set. Choose each
+  role's model by the task and how much judgment the role needs, as the develop guide §3 says. One launch log
+  line names each role's model and effort and the most agents the run starts) · `agentTypes` (custom subagent
+  per role, which must exist in your registry. It takes the same role keys and **throws** on a value that is
   not an object, a key outside the role keys and a blank name).
 - **Retired:** `lenses`, `checkTool`, `selection`, `shortlist`, `maxRounds`, `maxResearchRounds` and
   `maxResearchers` each **throw** at launch with a message that names the arg and says what replaced it.
@@ -383,7 +391,8 @@ The return carries `runId`, `status`, `halted`, `haltReason`, `chosen` (rank 1's
 reviewer's index when it attested its file, else the decider's), `flip` (`robust` or `fragile`,
 from the same agent as `ranking`, or empty when that agent returned neither), `investigators`
 (`{ ran, stop }`, where `stop` is `dry`, `cap`, or empty when the run halted inside the chain), `agents`
-(the agents started per phase), `userChecks`, `defects`, `edits`, `flags`, `stateDir`, `decisionFile`,
+(the agents started per phase), `userChecks` (the entries under `## Checks for the user`, counted by the same
+agent as `ranking`), `defects`, `edits`, `flags`, `stateDir`, `decisionFile`,
 `reviewFile`, `investigationFiles`, `failed` (always an empty array, since no agent is auxiliary) and
 `nextStep`. `defects`, `edits` and `flags` are the final reviewer's counts, and a defect's edits count under
 `edits`, so a defect picks no terminal of its own. `decisionFile`, `reviewFile` and `investigationFiles` name

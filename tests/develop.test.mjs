@@ -3950,6 +3950,26 @@ section('a pass hands every agent one command per member block, and edits each s
     'one.md:fix-a=done,two.md:fix-b=done,one.md:i-1=fixed,two.md:i-3=fixed', 'each member and each issue is edited in its own plan file');
 }
 
+section('a root, a repo and a plan file with an apostrophe reach each tool command and plan file list quoted for the shell');
+// A home folder may hold one, and an unescaped apostrophe ends the quote, so the shell refuses the command.
+{
+  const home = "C:/Users/O'Brien";
+  const quoted = "C:/Users/O'\\''Brien";
+  const stateDir = `${home}/runs/t`;
+  const args = { ...FIX_ONE, root: home, target: { repo: `${home}/app` }, backlogDir: `${home}/backlog/app-0a1b2c3d`, blockTool: `${home}/tools/plan-block.mjs`, launchDir: `${stateDir}/launch-1`,
+    plans: [{ ...FIX_ONE.plans[0], planPath: `${home}/plans/bus.md` }] };
+  const { prompt } = await run({ develop: null }, { ...args, changePolicy: 'proactive' });
+  const text = flat(prompt('develop fix-a'));
+  ok(text.includes(`node '${quoted}/tools/plan-pull.mjs' pullable --backlog '${quoted}/backlog/app-0a1b2c3d' --files '<path>,<path>,...' --exclude '${quoted}/plans/bus.md'`), 'the pull command');
+  ok(!text.includes("'C:/Users/O'Brien/backlog") && !text.includes("'C:/Users/O'Brien/tools"), 'and no tool or backlog path is left unescaped');
+  const twoFiles = await run({ develop: null }, { ...args, plans: [args.plans[0], { ...args.plans[0], id: 'fix-b', planPath: `${home}/plans/two.md` }] });
+  ok(flat(twoFiles.prompt('develop fix-a')).includes(`'${quoted}/plans/two.md', whose blocks \`node '${quoted}/tools/plan-block.mjs' '<plan file>' --list\` lists`), 'the list of the other plan files');
+  const noBacklog = await throwsWith(ENGINE, { args: { ...args, backlogDir: undefined } });
+  ok(noBacklog.includes(`node '${quoted}/tools/project-settings.mjs' backlog --root '${quoted}' --repo '${quoted}/app'`), 'the backlog command of a throw');
+  const noLaunch = await throwsWith(ENGINE, { args: { ...args, launchDir: undefined } });
+  ok(noLaunch.includes(`args <planPath> --reserve '${quoted}/runs/t'`), 'and the reserve command of a throw');
+}
+
 section('a run names its plan files to its developer and acceptance, and only a run of several names the tool that lists their blocks');
 // The owner rule covers every block of the run, so an agent needs the plan files that hold the other owners.
 {

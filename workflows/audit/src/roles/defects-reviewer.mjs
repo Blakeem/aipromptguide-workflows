@@ -1,7 +1,7 @@
 import { RELAYED_REQUEST } from '../../../shared/relay-field.mjs';
 import { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
+// The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
 // The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file.
 export const REVIEW_SCHEMA = {
   type: 'object',
@@ -14,6 +14,9 @@ export const REVIEW_SCHEMA = {
   },
 };
 
+// A hand-built unit may leave a file's `loc` out.
+export const hasLoc = (file) => (file.loc ?? null) !== null;
+export const formatUnitFiles = (files) => files.map((f) => `  - ${f.path}${hasLoc(f) ? ` (${f.loc} LOC)` : ''}`).join('\n');
 // `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
 export const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
 You are the REVIEWER ${L.mandate}. This is a
@@ -25,7 +28,7 @@ ${POLICY_LINE}
 ${REVIEW_ENV}
 UNIT: ${unit.id}${L.isSet ? `\nLENS: ${L.id}` : ''}
 FILES TO REVIEW (read each one in full, in as many reads as its length needs. The token target never shortens that read):
-${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
+${formatUnitFiles(unit.files)}
 PROCEDURE:
 ${numberedSteps([
   prior.length && `ALREADY FOUND in a prior pass over this unit. Read each of these review files before you review:

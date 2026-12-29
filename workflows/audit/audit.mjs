@@ -9,8 +9,35 @@ export const meta = {
   ],
 };
 // Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
+// The one path identity rule: an operator may spell one folder with `.`, `..` or repeated slashes, and Windows
+// folds case in a drive or UNC path. A POSIX path keeps its case, so a macOS spelling in another case is another path.
+const pathKey = (p) => {
+  const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
+  const segments = [];
+  for (const segment of p.slice(lead.length).split('/')) {
+    if (segment === '..') segments.pop();
+    else if (segment && segment !== '.') segments.push(segment);
+  }
+  const path = `${lead}${segments.join('/')}`;
+  return lead.length > 1 ? path.toLowerCase() : path;
+};
+const insideRepo = (repo, p) => {
+  const path = pathKey(p);
+  const root = pathKey(repo);
+  // Only a key that is a bare root, such as e:/, ends in a slash.
+  return path === root || path.startsWith(root.endsWith('/') ? root : `${root}/`);
+};
+return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/args.mjs
-const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
 const parseArgs = (raw) => {
@@ -20,11 +47,53 @@ const parseArgs = (raw) => {
     throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
   }
 };
+// A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
+// engine needs lives in that engine's entry.
+const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+const TEXT = { says: 'a string with text', test: (v) => typeof v === 'string' && v.trim() !== '' };
+const TEXT_LIST = { says: 'an array of strings, each with text', test: (v) => Array.isArray(v) && v.every(TEXT.test) };
+// norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
+const ABSOLUTE_PATH = { says: 'an absolute path below the file system root', test: (v) => typeof v === 'string' && isAbsolutePath(norm(v)) };
+// An id may be a number, such as a position in a list. A number as the focus would give the agent no topic.
+const FOCUS_ENTRY = {
+  says: 'a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text',
+  test: (v) => TEXT.test(v) || (RECORD.test(v)
+    && ['string', 'undefined'].includes(typeof (v.focus ?? undefined))
+    && ['string', 'number', 'undefined'].includes(typeof (v.id ?? undefined))
+    && [v.focus, v.id].some(TEXT.test)),
+};
+// Every engine's value checks share this one throw site, so one scenario per flow spec covers it. Static lead
+// clause: gen-flows labels the throw node from it. `consequence` is an optional sentence after the refused value.
+const requireArg = (name, value, form, consequence = '') => {
+  if (form.test(value)) return value;
+  throw new Error(`Invalid arg: args.${name} must be ${form.says}; got ${JSON.stringify(value)}.${consequence ? ` ${consequence}` : ''}`);
+};
+const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
+// An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
+// A target that is no object would read as an absent repo, so the run would never name the one it was given.
+const requireAbsoluteRepo = (target) => {
+  checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
+  if (target?.repo === '') return;
+  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+};
+// A lens or a source is a bare string or { id, focus }, and a missing part falls back to the other. A blank id
+// beside a focus stays blank, so the caller's slug falls back to the entry's position.
+const focusEntryOf = (name, value) => {
+  requireArg(name, value, FOCUS_ENTRY);
+  if (typeof value === 'string') return { id: value, focus: value };
+  const id = typeof value.id === 'number' ? String(value.id) : value.id;
+  const focus = TEXT.test(value.focus) ? value.focus : id;
+  return { id: (id ?? '') === '' ? focus : id, focus };
+};
+// norm() cuts a drive root such as E:/ to E:, and every run-state path under that is still absolute. It cuts a
+// bare / to the empty text, and every run-state path under that is relative.
+const ROOT_FOLDER = { says: 'an absolute path other than a bare /', test: (v) => ABSOLUTE_PATH.test(v) || (typeof v === 'string' && /^[a-zA-Z]:$/.test(norm(v))) };
 // `extra` is the sentence an engine adds to the message, or the empty text.
 const requireRoot = (A, extra) => {
   if (!A.root) {
     throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
   }
+  requireArg('root', A.root, ROOT_FOLDER, 'Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.');
 };
 
 
@@ -34,16 +103,17 @@ const requireRoot = (A, extra) => {
 
 
 
-;
-
-
-
-
-
-
 
 ;
-return { __proto__: null, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+
+
+
+
+
+
+
+;
+return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, TEXT, TEXT_LIST, checkArg, focusEntryOf, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -88,21 +158,6 @@ const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
 };
 const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
 return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/paths.mjs
-const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
-const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-// The caller normalizes backslashes first.
-const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
-const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
-// Windows folds case in a drive or UNC path, so E:/Repo/x lies inside e:/repo there.
-// A POSIX path keeps its case, so a macOS spelling in another case draws no warning.
-const pathKey = (p) => (/^(?:[a-zA-Z]:\/|\/\/)/.test(p) ? p.toLowerCase() : p);
-const insideRepo = (repo, p) => {
-  const path = pathKey(p);
-  const root = pathKey(repo);
-  return path === root || path.startsWith(`${root}/`);
-};
-return { __proto__: null, absUnder, insideRepo, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
 const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
@@ -136,7 +191,9 @@ const conventionFilesOf = (value, repo) => {
 };
 return { __proto__: null, conventionFilesOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-dir.mjs
-const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => { const { pathKey } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -144,24 +201,34 @@ const launchDirOf = (value, stateDir) => {
     throw new Error(`Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`);
   }
   const dir = value.trim().replace(/\\/g, '/').replace(/\/+$/, '');
-  // reserve may get another spelling of the stateDir, so both sides drop `.`, `..` and repeated slashes. Windows folds case in a drive or UNC path.
-  const key = (p) => {
-    const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
-    const segments = [];
-    for (const segment of p.slice(lead.length).split('/')) {
-      if (segment === '..') segments.pop();
-      else if (segment && segment !== '.') segments.push(segment);
-    }
-    const path = `${lead}${segments.join('/')}`;
-    return lead.length > 1 ? path.toLowerCase() : path;
-  };
   const cut = dir.lastIndexOf('/');
-  if (cut < 0 || key(dir.slice(0, cut)) !== key(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
+  // reserve may get another spelling of the stateDir, so both sides go through pathKey.
+  if (cut < 0 || pathKey(dir.slice(0, cut)) !== pathKey(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
     throw new Error(`Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir ${stateDir}, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`);
   }
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/tool-form.mjs
+const __dwfb_shared_tool_form_mjs_9a44726a = Object.freeze(Object.defineProperty((() => {
+;
+
+;
+
+
+
+
+
+
+
+
+;
+// A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
+const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+
+
+;
+return { __proto__: null, shq }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -195,6 +262,8 @@ const formatAddress = (base, name) => `${base}/${name}`;
 const REPLACE_NOTE_RELAUNCH = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
 // A launch folder holds no earlier launch's file, so only an interrupted attempt of the same launch leaves one there.
 const REPLACE_NOTE_ATTEMPT = 'The file exists before you write it only when an interrupted attempt of this launch left it, so Read it first, if it exists, and then replace its entire content.';
+
+;
 const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
 // Agents that edited files through a Bash command or a script it carried lost backslashes, in single quotes too.
 const FILE_WRITE_NOTE = 'Write file content, and any script that edits a file, with the Write or Edit tool, since text sent through a Bash command can lose backslashes and alter backticks.';
@@ -254,7 +323,7 @@ const __dwfb_roles_defects_reviewer_mjs_dc848dc8 = Object.freeze(Object.definePr
 ;
 ;
 
-// The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
+// The defects reviewer role: its return schema and its prompt builder, which reads only its input record, its call values, this module's names and the hand-off unit's exports.
 // The relay answer, the count of findings, the review file attestation and the clean marker attestation. The findings live in the review file.
 const REVIEW_SCHEMA = {
   type: 'object',
@@ -267,6 +336,9 @@ const REVIEW_SCHEMA = {
   },
 };
 
+// A hand-built unit may leave a file's `loc` out.
+const hasLoc = (file) => (file.loc ?? null) !== null;
+const formatUnitFiles = (files) => files.map((f) => `  - ${f.path}${hasLoc(f) ? ` (${f.loc} LOC)` : ''}`).join('\n');
 // `prior` lists the review files of this unit's earlier lenses that hold findings, each { lens, path }.
 const reviewPrompt = ({ REVIEW_SEV_NAME, SEVERITY_SCALE, ISSUES_DIR, REVIEWS_DIR, numberedSteps, issueFile, findingId, REVIEW_ENV, POLICY_LINE, FIX_DIRECTION }, unit, L, { reviewFile, tag, prior, cleanEligible }) => `
 You are the REVIEWER ${L.mandate}. This is a
@@ -278,7 +350,7 @@ ${POLICY_LINE}
 ${REVIEW_ENV}
 UNIT: ${unit.id}${L.isSet ? `\nLENS: ${L.id}` : ''}
 FILES TO REVIEW (read each one in full, in as many reads as its length needs. The token target never shortens that read):
-${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
+${formatUnitFiles(unit.files)}
 PROCEDURE:
 ${numberedSteps([
   prior.length && `ALREADY FOUND in a prior pass over this unit. Read each of these review files before you review:
@@ -339,11 +411,12 @@ No issues found.
 If you report ANY ${REVIEW_SEV_NAME}+ finding, write NO marker and set wrote_clean_marker=false.
 ` : ''}
 Zero findings (a clean unit) is a normal, good outcome.`;
-return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, REVIEW_SCHEMA, formatUnitFiles, hasLoc, reviewPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/defects-verifier.mjs
-const __dwfb_roles_defects_verifier_mjs_13c50d2f = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
-// The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
+const __dwfb_roles_defects_verifier_mjs_13c50d2f = Object.freeze(Object.defineProperty((() => { const { formatUnitFiles, hasLoc } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+// The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values, the reviewer unit's `formatUnitFiles` and `hasLoc`, and the hand-off unit's exports.
 // The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file.
+;
 ;
 
 const REVIEW_VERIFY_SCHEMA = {
@@ -426,7 +499,7 @@ ${POLICY_LINE}
 ${REVIEW_ENV}
 UNIT: ${unit.id}
 UNIT FILES (each entry's \`- loc:\` value comes from this list):
-${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
+${formatUnitFiles(unit.files)}
 THE REVIEWER${multi ? "S'" : "'S"} BRIEF${multi ? 'S' : ''} (context for judging severity). ${multi
     ? `${lenses.length} reviewers each swept these files under a DIFFERENT brief. Judge each candidate against
 the brief of the review file that holds it. A brief narrows which defects matter. It does NOT widen what counts as one.
@@ -502,7 +575,7 @@ The \`## Plan:\` line, the three preamble lines under it, and every entry's \`- 
 REQUIRED: without them the file is not a plan the fixer can build. Write the header id exactly as shown. It is
 the slug of the unit id, not the unit id.
 The \`- file:\` line takes ONE line number. For a range or a list ("840-842, 880"), write its first line (840).
-${multi ? "A fold across lenses lists each folded candidate's lens id on its `- lens:` line, comma-separated.\n" : ''}If there are NO kept verdicts, write NO \`## Plan:\` header at all — the file is the clean marker instead:
+${unit.files.every(hasLoc) ? '' : 'Leave the `- loc:` line out of an entry whose file UNIT FILES lists with no LOC.\n'}${multi ? "A fold across lenses lists each folded candidate's lens id on its `- lens:` line, comma-separated.\n" : ''}If there are NO kept verdicts, write NO \`## Plan:\` header at all — the file is the clean marker instead:
 the frontmatter above, then \`# Review: ${unit.id}\`, then the single line "No issues found."
 When you reject at least one candidate, end the file with a \`## Rejected\` heading and one line per
 rejection, in the inventory and in the clean marker alike:
@@ -741,8 +814,9 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
+;
 ;
 ;
 ;
@@ -815,6 +889,7 @@ requireRoot(A, KIND === 'defects' ? ' The engine no longer spawns an agent to au
 if (KIND === 'defects' && (typeof A.target?.repo !== 'string' || !A.target.repo.trim())) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the git repo under review. There is no default — every path the reviewers read, and the inventory that feeds develop\'s fix mode, resolves against it.');
 }
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
@@ -848,7 +923,7 @@ if (!Object.hasOwn(IMPACT_RANK, MIN_IMPACT_NAME)) {
 }
 
 // Categories the finder must classify into. Overridable per run; a lens may narrow further in prose.
-const CATEGORIES = Array.isArray(A.categories) && A.categories.length ? A.categories : [
+const CATEGORIES = checkArg('categories', A.categories, TEXT_LIST)?.length ? A.categories : [
   'efficiency',      // less time / tokens / compute for the same result
   'simplification',  // same behavior, less machinery
   'removal',         // delete something — a role, file, arg, code path — and the system gets better
@@ -891,14 +966,14 @@ const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder, which keeps a copy of the triage documents as they were before it.
-const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}`);
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve ${shq(STATE_DIR)} --keep ${KIND === 'defects' ? 'issues' : 'proposals'}`);
 const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 const RELAY_RELAUNCH = `Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`;
 const fileSafe = (id) => String(id).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
 
 // -- kind enhancements: the scope, and convention files that need a repo -------------------------
 // Scope — the paths every finder reads. Enhancements are cross-cutting, so a lens sees ALL of it.
-const SCOPE = (Array.isArray(A.scope) ? A.scope : (A.scope ? [A.scope] : [])).map(String).filter(Boolean);
+const SCOPE = requireArg('scope', Array.isArray(A.scope) ? A.scope : (A.scope ? [A.scope] : []), TEXT_LIST);
 if (KIND === 'enhancements' && !SCOPE.length) {
   throw new Error('args.scope is required: the file/dir paths (repo-relative or absolute) every finder reads through its lens. Enhancements are cross-cutting, so each lens sees the WHOLE scope — keep it to what one agent can genuinely read in a turn, and split the run by subsystem if it is larger than that.');
 }
@@ -955,12 +1030,26 @@ const BASE_CRITERIA = `correctness, security, error-handling, resource-leak (unc
   data-integrity, types, api-contract, concurrency (races, shared state), testing (missing coverage
   of risky paths), performance, maintainability, convention adherence`;
 const BASE_CATEGORIES = ['correctness', 'security', 'error-handling', 'resource-leak', 'data-integrity', 'types', 'api-contract', 'concurrency', 'testing', 'performance', 'maintainability', 'convention'];
+// A key outside these is refused, since a lens whose text sits under one would run the general review unseen.
+const LENS_KEYS = ['id', 'mandate', 'criteria', 'categories', 'findingNoun', 'matters'];
+const LENS = { says: `an object whose keys are all among ${LENS_KEYS.join(', ')}`, test: (v) => RECORD.test(v) && Object.keys(v).every((key) => LENS_KEYS.includes(key)) };
+const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
+// `matters` may be empty, since it is the tail of a sentence.
+const LENS_FIELD_FORMS = { categories: TEXT_LIST, matters: STRING };
+const checkLens = (name, value, owner = '') => {
+  const consequence = `${owner}Every lens field is optional, and \`mandate\` holds what the lens hunts.`;
+  const placed = Array.isArray(value) ? value.map((L, i) => [`${name}[${i}]`, L]) : (value ?? null) === null ? [] : [[name, value]];
+  for (const [at, L] of placed) {
+    requireArg(at, L, LENS, consequence);
+    for (const key of LENS_KEYS) checkArg(`${at}.${key}`, L[key], LENS_FIELD_FORMS[key] ?? TEXT, consequence);
+  }
+};
 // Field-level defaulting: a lens that sets only `mandate` still gets the base criteria and categories.
 const oneLens = (L, i) => ({
   id:          L.id ?? `lens${i + 1}`,
   mandate:     L.mandate ?? 'examining ONE bounded unit of a codebase for PRODUCTION READINESS',
   criteria:    L.criteria ?? BASE_CRITERIA,
-  categories:  Array.isArray(L.categories) && L.categories.length ? L.categories : BASE_CATEGORIES,
+  categories:  L.categories?.length ? L.categories : BASE_CATEGORIES,
   findingNoun: L.findingNoun ?? 'production DEFECTS',
   matters:     L.matters ?? ' in production',   // "…why it matters<matters>"
 });
@@ -978,7 +1067,7 @@ const numberedSteps = (steps) => steps.filter(Boolean).map((s, i) => `${i + 1}. 
 const pick = (v) => (Array.isArray(v) ? (v.length ? v : null) : (v || null));
 // `isSet` separates a caller's lens from the unset default, whose `lens1` id would mean nothing to a reviewer.
 const lensesOf = (unit) => {
-  const chosen = pick(unit && unit.lens) ?? pick(A.lens);
+  const chosen = pick(unit.lens) ?? pick(A.lens);
   return asList(chosen).map((L, i) => ({ ...oneLens(L, i), isSet: chosen !== null }));
 };
 
@@ -1029,10 +1118,9 @@ const candidatePrefix = (lensId) => `${lensSlug(lensId)}-`;
 
 // Lenses — the axes of enhancement. Each becomes ONE finder (+ verifier) → ONE proposal file.
 const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
-  if (typeof l === 'string') return { id: lensSlug(l) || `lens-${i + 1}`, focus: l, criteria: '' };
-  const focus = l.focus || l.id || '';
-  return { id: lensSlug(l.id || focus) || `lens-${i + 1}`, focus, criteria: l.criteria || '' };
-}).filter((l) => l.focus);
+  const { id, focus } = focusEntryOf(`lenses[${i}]`, l);
+  return { id: lensSlug(id) || `lens-${i + 1}`, focus, criteria: checkArg(`lenses[${i}].criteria`, l.criteria, STRING) ?? '' };
+});
 if (KIND === 'enhancements' && !LENSES.length) {
   throw new Error('args.lenses is required: a non-empty array of enhancement axes (strings, or { id, focus, criteria }), e.g. ["efficiency","simplification","operator-effort"]. The main agent picks these with the user beforehand.');
 }
@@ -1126,17 +1214,30 @@ const enhanceVerifyPrompt = (unit) => enhanceVerifyPromptOf({
 // changed, plus each unit the last return's `failed` names for re-review. The engine reviews whatever
 // units it is given — there is no loader/scribe/organizer.
 // =============================================================================
+// A unit with no readable file list gives its reviewer nothing to report, and its clean marker would carry the
+// unit's real hash. No check on `hash`: a resume reads a unit without one as changed and reviews it again.
+const UNIT_FILES = { says: 'a non-empty array of { path, loc } entries, each `path` a string with text', test: (v) => Array.isArray(v) && v.length > 0 && v.every((f) => RECORD.test(f) && TEXT.test(f.path)) };
+const UNIT_SHAPE = 'gen-units.mjs prints each unit as { id, hash, files: [{ path, loc }] }.';
+const checkUnit = (name, unit) => {
+  requireArg(name, unit, RECORD, UNIT_SHAPE);
+  requireArg(`${name}.id`, unit.id, TEXT, UNIT_SHAPE);
+  const owner = `The unit's id is ${JSON.stringify(unit.id)}. `;
+  requireArg(`${name}.files`, unit.files, UNIT_FILES, `${owner}${UNIT_SHAPE}`);
+  checkLens(`${name}.lens`, unit.lens, owner);
+  return unit;
+};
 const auditDefects = async () => {
   const units = A.units;
   if (!Array.isArray(units) || !units.length) {
     throw new Error('review requires a non-empty args.units array (run gen-units.mjs, read it, and pass units — see CLAUDE.md). On resume pass the units lacking an issue file or whose hash changed, plus each unit the last return\'s `failed` names for re-review. Reuse this runId on a resume — gen-units.mjs --issues-dir joins units against runs/<runId>/issues.');
   }
+  checkLens('lens', A.lens);
   // One writer per issue file and one plan id per file: fileSafe and unitSlug are lossy, so two unit ids can
   // map to one name and their writers would overwrite each other concurrently.
   const unitByFile = new Map();
   const unitBySlug = new Map();
-  for (const u of units) {
-    const id = u?.id;
+  for (const [i, unit] of units.entries()) {
+    const id = checkUnit(`units[${i}]`, unit).id;
     const fileName = fileSafe(id);
     const planId = unitSlug(id);
     if (unitByFile.has(fileName)) throw new Error(`Issue file collision: unit ids "${unitByFile.get(fileName)}" and "${id}" both map to issue file ${fileName}.md — rename one so each unit has its own issue file`);
@@ -1146,10 +1247,13 @@ const auditDefects = async () => {
   }
   // Dead reviewers and verifiers, so lost coverage is in the return and never reads as a clean unit.
   const failed = [];
+  // The last agent each unit reached. A thrown agent call, such as one at the token target, drops its unit from
+  // the pipeline's results with no return to read. Null prototype, so a unit id never reads an inherited value.
+  const lastAgent = Object.create(null);
   // The units whose reviewer reported a relayed user request. The first one stops every later lens pass and verifier.
   const relayedWhere = [];
   const totalReviewers = units.reduce((s, u) => s + lensesOf(u).length, 0);
-  const lensedUnits = units.filter((u) => u && u.lens).length;
+  const lensedUnits = units.filter((u) => u.lens).length;
   log(`review: ${units.length} unit(s) → ${ISSUES_DIR} [floor=${REVIEW_SEV_NAME}, changePolicy=${CHANGE_POLICY}, ${totalReviewers} reviewer(s)${A.lens ? `, default lens x${asList(A.lens).length}` : ''}${lensedUnits ? `, ${lensedUnits} unit lens override(s)` : ''}]`);
   log(`spawn ceiling: ≤ ${totalReviewers + units.length} agents (${totalReviewers} reviewer(s) = one per unit x lens, + ≤${units.length} verifiers — verify spawns only where findings exist, ONE per unit however many lenses it ran)`);
 
@@ -1174,6 +1278,7 @@ const auditDefects = async () => {
         // or the run is cut before verify overwrites, and a marker after a dead lens stamps the real hash on
         // a unit that lens never looked at. Resume trusts either file and skips the unit.
         const cleanEligible = total === 0 && p === lenses.length - 1 && !lensDied;
+        lastAgent[unit.id] = { stage: 'review', lens: lens.id };
         // `rev`, not `r`: the attestation sweep in tests/static.test.mjs scopes each schema's consumer check
         // to the variable its agent return lands in, and `r` names several callback parameters in this file.
         const rev = await callAgent(reviewPrompt(unit, lens, {
@@ -1227,6 +1332,7 @@ const auditDefects = async () => {
         }
         return { unit: unit.id, file: markerWritten ? issueFile(unit.id) : null, counts: { found: 0, actionable: 0, needs_user: 0, deferred: 0, rejected: 0 }, kept: [] };
       }
+      lastAgent[unit.id] = { stage: 'verify' };
       const verify = await callAgent(reviewVerifyPrompt(unit, sources, lensDied), roleOpts('verify', {
         schema: REVIEW_VERIFY_SCHEMA, phase: 'Verify', label: `verify:${unit.id}`,
       }));
@@ -1271,6 +1377,11 @@ const auditDefects = async () => {
     refuseRelayedRequest(`reviewer for ${relayedWhere.join(', ')}`, RELAY_RELAUNCH);
   }
   const processed = results.filter(Boolean);
+  for (const { id } of units) {
+    if (processed.some((r) => r.unit === id)) continue;
+    log(`  ⚠ ${id}: its ${lastAgent[id].stage} agent call threw, such as at the token target, so this unit's findings are in no count. Re-review this unit`);
+    failed.push({ id, ...lastAgent[id] });
+  }
   const all = processed.flatMap((r) => r.kept);
   const sum = (pred) => all.filter(pred).length;
   const bySeverity = { critical: sum((i) => i.severity === 'critical'), high: sum((i) => i.severity === 'high'), medium: sum((i) => i.severity === 'medium'), low: sum((i) => i.severity === 'low') };
@@ -1287,14 +1398,14 @@ const auditDefects = async () => {
   const reReviewIds = [...new Set(failed.filter((f) => !('unmatched' in f)).map((f) => f.id))];
   const triageIds = [...new Set(failed.filter((f) => 'unmatched' in f && !reReviewIds.includes(f.id)).map((f) => f.id))];
   const nextSteps = [
-    reReviewIds.length && `First re-review ${reReviewIds.join(', ')}: re-run gen-units.mjs with --issues-dir ${ISSUES_DIR}, then pass as args.units, under this runId and with ${NEW_LAUNCH_DIR}, manifest.staleUnits plus each of these units it lacks (workflows/audit/CLAUDE.md, defects playbook step "Resume the review"). Do it before any triage edit, because a re-review rewrites each re-reviewed unit's issue file. To relaunch, ${LAUNCH}.`,
+    reReviewIds.length && `First re-review ${reReviewIds.join(', ')}: re-run gen-units.mjs with --issues-dir ${shq(ISSUES_DIR)}, then pass as args.units, under this runId and with ${NEW_LAUNCH_DIR}, manifest.staleUnits plus each of these units it lacks (workflows/audit/CLAUDE.md, defects playbook step "Resume the review"). Do it before any triage edit, because a re-review rewrites each re-reviewed unit's issue file. To relaunch, ${LAUNCH}.`,
     triageIds.length && `Count the findings of ${triageIds.join(', ')} from their issue files, since those units' verifier verdicts did not match every finding id and the returned totals leave those findings out.`,
     `Present the inventory: read ${ISSUES_DIR}/*.md. The returned inventory, hottest and needsUserFiles cover only the ${processed.length} unit(s) this run reviewed, so after a resume the other issue files hold findings they leave out. Walk the user through totals by severity and decision, the hottest areas, and every NEEDS_USER item (open needsUserFiles for its options + recommendation). This is a scoping conversation.`,
     'Triage by EDITING those files: set a NEEDS_USER item\'s decision to ACTIONABLE and write the chosen option into its Fix line, or flip any decision to SKIP.',
     'Set each issue file\'s developer model with `node <plan-edit.mjs> set <file> <block-id> model=<model>`, where `<plan-edit.mjs>` is `tools/plan-edit.mjs` of the aipg checkout or installed plugin, never of your cwd.',
     'Set `status: skip` on each issue file with no `- decision: ACTIONABLE` entry, or leave that file out of the build.',
     'Confirm the gates are green in the user\'s checkout.',
-    `Build the triaged files with develop-cycle.mjs in fix mode, under this run's \`runId\` and \`root\`, and its \`stateDir\` when this run set one, so develop's state dir is this run's state dir. Launch it with the args \`node <plan-edit.mjs> args <the issue files that keep an ACTIONABLE entry> --pack <target.repo> --reserve '${STATE_DIR}'\` prints, where \`--reserve\` reserves develop's launch folder in that state dir (start with one file to sanity-check cost and quality). Each later \`args\` call folds the finished runs' statuses back first.`,
+    `Build the triaged files with develop-cycle.mjs in fix mode, under this run's \`runId\` and \`root\`, and its \`stateDir\` when this run set one, so develop's state dir is this run's state dir. Launch it with the args \`node <plan-edit.mjs> args <the issue files that keep an ACTIONABLE entry> --pack <target.repo> --reserve ${shq(STATE_DIR)}\` prints, where \`--reserve\` reserves develop's launch folder in that state dir (start with one file to sanity-check cost and quality). Each later \`args\` call folds the finished runs' statuses back first.`,
   ];
 
   return {

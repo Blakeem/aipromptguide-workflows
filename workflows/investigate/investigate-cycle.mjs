@@ -9,8 +9,35 @@ export const meta = {
   ],
 };
 // Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
+// The one path identity rule: an operator may spell one folder with `.`, `..` or repeated slashes, and Windows
+// folds case in a drive or UNC path. A POSIX path keeps its case, so a macOS spelling in another case is another path.
+const pathKey = (p) => {
+  const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
+  const segments = [];
+  for (const segment of p.slice(lead.length).split('/')) {
+    if (segment === '..') segments.pop();
+    else if (segment && segment !== '.') segments.push(segment);
+  }
+  const path = `${lead}${segments.join('/')}`;
+  return lead.length > 1 ? path.toLowerCase() : path;
+};
+
+
+
+
+
+;
+return { __proto__: null, absUnder, isAbsolutePath, norm, pathKey }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/args.mjs
-const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
 const parseArgs = (raw) => {
@@ -20,20 +47,63 @@ const parseArgs = (raw) => {
     throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
   }
 };
+// A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
+// engine needs lives in that engine's entry.
+const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+const TEXT = { says: 'a string with text', test: (v) => typeof v === 'string' && v.trim() !== '' };
+;
+// norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
+const ABSOLUTE_PATH = { says: 'an absolute path below the file system root', test: (v) => typeof v === 'string' && isAbsolutePath(norm(v)) };
+// An id may be a number, such as a position in a list. A number as the focus would give the agent no topic.
+const FOCUS_ENTRY = {
+  says: 'a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text',
+  test: (v) => TEXT.test(v) || (RECORD.test(v)
+    && ['string', 'undefined'].includes(typeof (v.focus ?? undefined))
+    && ['string', 'number', 'undefined'].includes(typeof (v.id ?? undefined))
+    && [v.focus, v.id].some(TEXT.test)),
+};
+// Every engine's value checks share this one throw site, so one scenario per flow spec covers it. Static lead
+// clause: gen-flows labels the throw node from it. `consequence` is an optional sentence after the refused value.
+const requireArg = (name, value, form, consequence = '') => {
+  if (form.test(value)) return value;
+  throw new Error(`Invalid arg: args.${name} must be ${form.says}; got ${JSON.stringify(value)}.${consequence ? ` ${consequence}` : ''}`);
+};
+const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
+// An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
+// A target that is no object would read as an absent repo, so the run would never name the one it was given.
+const requireAbsoluteRepo = (target) => {
+  checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
+  if (target?.repo === '') return;
+  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+};
+// A lens or a source is a bare string or { id, focus }, and a missing part falls back to the other. A blank id
+// beside a focus stays blank, so the caller's slug falls back to the entry's position.
+const focusEntryOf = (name, value) => {
+  requireArg(name, value, FOCUS_ENTRY);
+  if (typeof value === 'string') return { id: value, focus: value };
+  const id = typeof value.id === 'number' ? String(value.id) : value.id;
+  const focus = TEXT.test(value.focus) ? value.focus : id;
+  return { id: (id ?? '') === '' ? focus : id, focus };
+};
+// norm() cuts a drive root such as E:/ to E:, and every run-state path under that is still absolute. It cuts a
+// bare / to the empty text, and every run-state path under that is relative.
+const ROOT_FOLDER = { says: 'an absolute path other than a bare /', test: (v) => ABSOLUTE_PATH.test(v) || (typeof v === 'string' && /^[a-zA-Z]:$/.test(norm(v))) };
 // `extra` is the sentence an engine adds to the message, or the empty text.
 const requireRoot = (A, extra) => {
   if (!A.root) {
     throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
   }
+  requireArg('root', A.root, ROOT_FOLDER, 'Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.');
 };
-// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
+// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0, and a
+// fraction floored after its range check could become a 0 that switches a check off.
 // `consequence` is the sentence that names what a bad bound does in the engine.
 const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
+  if (!Number.isInteger(v) || v < min || v > max) {
+    throw new Error(`Invalid numeric arg: args.${name} must be an integer between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
-  return Math.floor(v);
+  return v;
 };
 
 
@@ -43,7 +113,7 @@ const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
 
 
 ;
-return { __proto__: null, numWith, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, TEXT, checkArg, focusEntryOf, numWith, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -88,21 +158,6 @@ const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
 };
 const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
 return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/paths.mjs
-const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
-const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-// The caller normalizes backslashes first.
-const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
-const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
-
-
-;
-
-
-
-
-;
-return { __proto__: null, absUnder, isAbsolutePath, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
 const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
@@ -123,7 +178,9 @@ const makeCallAgent = (notes) => (prompt, opts) => agent(notes
   : prompt, opts);
 return { __proto__: null, makeCallAgent, notesArg }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-dir.mjs
-const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_launch_dir_mjs_87bf9240 = Object.freeze(Object.defineProperty((() => { const { pathKey } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // A launch writes its records only in the folder `tools/launch.mjs reserve` made for it, so no launch writes
 // where another did. Static lead clauses: gen-flows labels each throw node from them.
 const launchDirOf = (value, stateDir) => {
@@ -131,24 +188,34 @@ const launchDirOf = (value, stateDir) => {
     throw new Error(`Missing args.launchDir: pass the launchDir that the reserve command of the workflow guide's pre-launch step prints, a newly reserved one for every launch but a replay, which passes the replayed launch's own with resumeFromRunId. Got ${JSON.stringify(value)}.`);
   }
   const dir = value.trim().replace(/\\/g, '/').replace(/\/+$/, '');
-  // reserve may get another spelling of the stateDir, so both sides drop `.`, `..` and repeated slashes. Windows folds case in a drive or UNC path.
-  const key = (p) => {
-    const lead = /^(?:[a-zA-Z]:\/|\/\/|\/)?/.exec(p)[0];
-    const segments = [];
-    for (const segment of p.slice(lead.length).split('/')) {
-      if (segment === '..') segments.pop();
-      else if (segment && segment !== '.') segments.push(segment);
-    }
-    const path = `${lead}${segments.join('/')}`;
-    return lead.length > 1 ? path.toLowerCase() : path;
-  };
   const cut = dir.lastIndexOf('/');
-  if (cut < 0 || key(dir.slice(0, cut)) !== key(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
+  // reserve may get another spelling of the stateDir, so both sides go through pathKey.
+  if (cut < 0 || pathKey(dir.slice(0, cut)) !== pathKey(stateDir) || !/^launch-[1-9]\d*$/.test(dir.slice(cut + 1))) {
     throw new Error(`Invalid args.launchDir: it must be a folder named launch-<n> directly inside the stateDir ${stateDir}, as \`node <launch.mjs> reserve <stateDir>\` prints it. Got ${JSON.stringify(value)}.`);
   }
   return dir;
 };
 return { __proto__: null, launchDirOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+// ../../shared/tool-form.mjs
+const __dwfb_shared_tool_form_mjs_9a44726a = Object.freeze(Object.defineProperty((() => {
+;
+
+;
+
+
+
+
+
+
+
+
+;
+// A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
+const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+
+
+;
+return { __proto__: null, shq }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -180,6 +247,8 @@ const formatWriteStepWithFolder = (file) => {
 const REPLACE_NOTE_REPLAY = 'The file exists before you write it only when an interrupted attempt of this launch left it, which a replay meets, so Read it first, if it exists, and then replace its entire content.';
 // A launch that writes where an earlier launch wrote meets that launch's files, which the Write tool refuses the same way as the replay's.
 const REPLACE_NOTE_RELAUNCH = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
+
+;
 
 ;
 const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
@@ -549,8 +618,9 @@ does not state.
 Return via the schema. Its verified_ids lists the id of EVERY file in ${OPTIONS_DIR}/ whose first line reads
 \`verdict: upheld\` once your own writes are done, earlier rounds and earlier runs included.`;
 return { __proto__: null, CRITIQUE_SCHEMA, critiquePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITERIA_SCHEMA, criteriaPrompt: criteriaPromptOf } = __dwfb_roles_criteria_critic_mjs_4672d943; const { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt: investigatePromptOf } = __dwfb_roles_investigator_mjs_4a4be99d; const { CRITIQUE_SCHEMA, critiquePrompt: critiquePromptOf } = __dwfb_roles_acceptance_critic_mjs_5155190a;
+const { parseArgs, requireRoot, numWith, requireAbsoluteRepo, focusEntryOf } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { CRITERIA_SCHEMA, criteriaPrompt: criteriaPromptOf } = __dwfb_roles_criteria_critic_mjs_4672d943; const { CONFIDENCE, CLAIMS, INVESTIGATE_SCHEMA, investigatePrompt: investigatePromptOf } = __dwfb_roles_investigator_mjs_4a4be99d; const { CRITIQUE_SCHEMA, critiquePrompt: critiquePromptOf } = __dwfb_roles_acceptance_critic_mjs_5155190a;
 
+;
 ;
 ;
 ;
@@ -573,6 +643,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
+requireAbsoluteRepo(A.target);
 
 const PHASE       = A.phase ?? 'run';                       // 'refine' (critique the criteria, stop) | 'run' (search)
 if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
@@ -638,14 +709,13 @@ const resumedRound = (r) => PRIOR_ROUNDS > 0 && firstRound(r);
 // key: one investigator per round sweeps them all, because the ledger only stays consistent with a
 // single writer at a time.
 const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] : [])
-  .map((s) => (typeof s === 'string' ? s : (s?.focus || s?.id || '')))
-  .filter(Boolean);
+  .map((s, i) => focusEntryOf(`sources[${i}]`, s).focus);
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A new run-phase launch reserves its launch folder and keeps the option files as they were before it.
-const RUN_LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}' --keep options`);
+const RUN_LAUNCH = formatReserveStep(`node <launch.mjs> reserve ${shq(STATE_DIR)} --keep options`);
 // A replay keeps its launch's folder, so its pre-launch command is the refine phase's, which reserves none.
-const REPLAY = formatReplayStep(REPO ? `git -C '${REPO}' status --short` : 'node --version');
+const REPLAY = formatReplayStep(REPO ? `git -C ${shq(REPO)} status --short` : 'node --version');
 // A run launched inside a user turn relays that message to every agent, so the first agent of the launch stops it.
 const haltIfRelayed = (role, relayed, relaunch) => {
   if (relayed === true) {
@@ -909,16 +979,22 @@ while (round < LAST_ROUND) {
     log(`  ✋ r${round}: critic escalated → halting (see ${NEEDS_USER})`);
     break;
   }
+  // A re-open, or a missing count, means a disqualified candidate may still qualify, so it buys a round in
+  // which the next investigator reads the review.
+  const reopened = Number.isInteger(crit?.reopened) && crit.reopened >= 0 ? crit.reopened : null;
+  const reopenedText = reopened === null ? 'returned no re-open count' : `re-opened ${reopened} disqualified candidate(s)`;
   // BACKSTOP — the investigator produced literally nothing: no option, no ledger line (a FLAG is one), no
   // claim (checked below, via `det`) and no escalation (checked above). There is nothing for the next round
   // to diverge FROM, so buying one gets the same empty round at full price. Round 1 counts too: nothing at
   // the start just means we exit. Only a run's first round reaches it with a critic. That critic judged files
   // an earlier attempt left, so its disqualifications close old ground, not new, and the round still stalls.
+  // The exception is a critic that re-opened a candidate or gave no count, since its review is something to diverge from.
   // The `!det` guard is load-bearing. A claiming round and the FINAL round have each been ORDERED to write
   // a DETERMINATION.md and have had it verified, so each keeps its own terminal state; with maxRounds: 1
   // every quiet run is a final round, and relabelling it 'stalled' would hide the partial determination it
   // just wrote behind a status that says nothing was produced.
-  if (!det && added === 0 && invDisq === 0 && invFlags === 0) {
+  const quiet = !det && added === 0 && invDisq === 0 && invFlags === 0;
+  if (quiet && (!crit || reopened === 0)) {
     haltKind = 'stalled';
     stallCritic = crit
       ? `the critic judged the files in ${OPTIONS_DIR}/${critDisq ? `, disqualified ${critDisq} of them (see ${LEDGER})` : ''}, and ${setPhrase()}`
@@ -927,13 +1003,11 @@ while (round < LAST_ROUND) {
     log(`  ⏹ r${round}: the investigator added NOTHING — no option, no ledger line, no claim — so another round buys the same; stopping ${stallCritic ? `after ${stallCritic}` : 'unverified'} (see ${SEARCHED})${stallUnchecked ? `. No critic checked the ledger lines tagged ${stallUnchecked}` : ''}`);
     break;
   }
+  if (quiet) log(`  ↻ r${round}: the investigator added nothing, but the critic ${reopenedText} → another investigator round (addresses ${reviewPath})`);
   if (claim) {
     // A termination claim ends the run ONLY when the critic accepted it. Contested — or simply not
     // agreed — it buys another round, which is the whole mechanic: a stop has to survive an attack.
     const contested = crit?.contests_claim === true;
-    // A re-open, or a missing count, means a disqualified candidate may still qualify, so it buys a
-    // round in which the next investigator reads the review.
-    const reopened = Number.isInteger(crit?.reopened) && crit.reopened >= 0 ? crit.reopened : null;
     if (crit?.agree === true && !contested && reopened === 0) {
       haltKind = invClaim === 'saturated' ? 'saturated' : invClaim === 'no_solution' ? 'no-solution' : 'exhausted';
       log(`  ✓ r${round}: critic AGREES — ${haltKind === 'no-solution' ? 'no candidate can qualify'
@@ -944,8 +1018,7 @@ while (round < LAST_ROUND) {
     const kind = claimKind === 'saturation' ? 'saturation' : 'termination';
     const why = contested ? 'CONTESTED'
       : crit?.agree !== true ? 'not agreed'
-        : reopened === null ? 'not accepted (the critic returned no re-open count)'
-          : `not accepted (the critic re-opened ${reopened} disqualified candidate(s))`;
+        : `not accepted (the critic ${reopenedText})`;
     rejectedDetRound = round;
     rejectedDetClaim = invClaim === 'saturated' ? 'saturation' : invClaim === 'no_solution' ? 'no-solution' : 'exhaustion';
     if (round < LAST_ROUND) log(`  ↻ r${round}: ${kind} claim ${why} → another investigator round (addresses ${reviewPath})`);
@@ -955,7 +1028,7 @@ while (round < LAST_ROUND) {
     log(`  ⚠ r${round}: round budget spent with the search still OPEN — ${optionCount()} option(s) qualified, nothing proved exhaustive (partial ${DETERMINATION}; see ${LEDGER})`);
     break;                       // haltKind stays 'rounds'
   }
-  if (!claim) log(`  ↻ r${round}: search continues → next investigator reads ${critRound === round ? reviewPath : LEDGER}`);
+  if (!claim && !quiet) log(`  ↻ r${round}: search continues → next investigator reads ${critRound === round ? reviewPath : LEDGER}`);
 }
 
 // One string per terminal state: collapsing any pair reports a stopped search as a finished one.

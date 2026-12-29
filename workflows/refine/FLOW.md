@@ -21,25 +21,26 @@ flowchart TD
   t8(["BLOCKED (the plan editor returned nothing - it was skipped or died and may have partly edited the plan file)"])
   t9(["BLOCKED (the run was launched inside a user turn, so the harness relayed that message to every agent)"])
   x1[/"throw: Invalid args JSON"/]
-  x2[/"throw: args.root is required"/]
-  x3[/"throw: Invalid numeric arg"/]
-  x4[/"throw: Retired arg"/]
-  x5[/"throw: Invalid role map"/]
-  x6[/"throw: Unknown role key in a role map"/]
-  x7[/"throw: Illegal role value in a role map"/]
-  x8[/"throw: Invalid agentTypes arg"/]
-  x9[/"throw: Invalid notes arg"/]
-  x10[/"throw: Invalid args.conventionFiles"/]
-  x11[/"throw: Missing args.launchDir"/]
-  x12[/"throw: Invalid args.launchDir"/]
-  x13[/"throw: Invalid args.toolForm"/]
-  x14[/"throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }"/]
-  x15[/"throw: args.planPath is required"/]
-  x16[/"throw: args.target.repo is required"/]
-  x17[/"throw: Invalid severity floor"/]
-  x18[/"throw: Missing args.blockTool"/]
-  x19[/"throw: args.notes.dir is inside the target repo"/]
-  x20[/"throw: Plan critic returned nothing in round ..."/]
+  x2[/"throw: Invalid arg"/]
+  x3[/"throw: args.root is required"/]
+  x4[/"throw: Invalid numeric arg"/]
+  x5[/"throw: Retired arg"/]
+  x6[/"throw: Invalid role map"/]
+  x7[/"throw: Unknown role key in a role map"/]
+  x8[/"throw: Illegal role value in a role map"/]
+  x9[/"throw: Invalid agentTypes arg"/]
+  x10[/"throw: Invalid notes arg"/]
+  x11[/"throw: Invalid args.conventionFiles"/]
+  x12[/"throw: Missing args.launchDir"/]
+  x13[/"throw: Invalid args.launchDir"/]
+  x14[/"throw: Invalid args.toolForm"/]
+  x15[/"throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} }"/]
+  x16[/"throw: args.planPath is required"/]
+  x17[/"throw: args.target.repo is required"/]
+  x18[/"throw: Invalid severity floor"/]
+  x19[/"throw: Missing args.blockTool"/]
+  x20[/"throw: args.notes.dir is inside the target repo"/]
+  x21[/"throw: Plan critic returned nothing in round ..."/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -60,13 +61,14 @@ flowchart TD
   S0 --> x17
   S0 --> x18
   S0 --> x19
+  S0 --> x20
   a1 --> a2
   a1 --> t1
   a1 --> t2
   a1 --> t4
   a1 --> t5
   a1 --> t9
-  a1 --> x20
+  a1 --> x21
   a2 -.->|"a fold, then a clean round · the confirm round finds gaps (×4)"| a1
   a2 --> t2
   a2 --> t3
@@ -95,27 +97,28 @@ flowchart TD
 | BLOCKED (the folded plan file no longer parses - every later consumer reads it) | the plan file stops parsing after the fold | derived |
 | BLOCKED (the plan editor returned nothing - it was skipped or died and may have partly edited the plan file) | the plan editor dies | derived |
 | BLOCKED (the run was launched inside a user turn, so the harness relayed that message to every agent) | the plan critic reports a user request relayed into its context | derived |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 19) |
-| throw: args.root is required | args.root is missing | throw (line 25) |
-| throw: Invalid numeric arg | maxRounds is not a number | throw (line 33) |
-| throw: Retired arg | args.priorRounds is set | throw (line 41) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 55) |
-| throw: Unknown role key in a role map | models carries a key outside critic \| editor | throw (line 60) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 63) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside critic \| editor, or maps one to a blank name | throw (line 75) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 115) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 132) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 143) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 159) |
-| throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 174) |
-| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 503) |
-| throw: args.planPath is required | args.planPath is missing | throw (line 512) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 518) |
-| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 540) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 574) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 596) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 675) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 46) |
+| throw: Invalid arg | args.root or target.repo is no absolute path | throw (line 68) |
+| throw: args.root is required | args.root is missing | throw (line 93) |
+| throw: Invalid numeric arg | maxRounds is not an integer | throw (line 103) |
+| throw: Retired arg | args.priorRounds is set | throw (line 111) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 125) |
+| throw: Unknown role key in a role map | models carries a key outside critic \| editor | throw (line 130) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 133) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside critic \| editor, or maps one to a blank name | throw (line 145) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 170) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 187) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 200) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 206) |
+| throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 221) |
+| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 554) |
+| throw: args.planPath is required | args.planPath is missing | throw (line 563) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 569) |
+| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 592) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 626) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 648) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 727) |
 
 ## Coverage
 
-33 scenarios · 2/2 roles · 20/20 throw sites · 9/9 halt statuses · 29 terminal states.
+34 scenarios · 2/2 roles · 21/21 throw sites · 9/9 halt statuses · 30 terminal states.

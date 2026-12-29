@@ -16,26 +16,27 @@ flowchart TD
   t3(["no inventory (the findings are on no confirmed file: unit reported in failed, re-review it)"])
   t4(["inventory written (both lenses merged behind one verifier)"])
   x1[/"throw: Invalid args JSON"/]
-  x2[/"throw: args.root is required"/]
-  x3[/"throw: Invalid role map"/]
-  x4[/"throw: Unknown role key in a role map"/]
-  x5[/"throw: Illegal role value in a role map"/]
-  x6[/"throw: Invalid agentTypes arg"/]
-  x7[/"throw: Invalid notes arg"/]
-  x8[/"throw: Invalid args.conventionFiles"/]
-  x9[/"throw: Missing args.launchDir"/]
-  x10[/"throw: Invalid args.launchDir"/]
-  x11[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
-  x12[/"throw: Invalid args.changePolicy"/]
-  x13[/"throw: Invalid args.kind"/]
-  x14[/"throw: Wrong kind for ..."/]
-  x15[/"throw: args must include at least { runId, root, target, launchDir, ... }"/]
-  x16[/"throw: args.target.repo is required"/]
-  x17[/"throw: reviewSeverity #quot;...#quot; is not one of low#124;medium#124;high#124;critical"/]
-  x18[/"throw: args.notes.dir is inside the target repo"/]
-  x19[/"throw: review requires a non-empty args.units array"/]
-  x20[/"throw: Issue file collision"/]
-  x21[/"throw: Plan id collision"/]
+  x2[/"throw: Invalid arg"/]
+  x3[/"throw: args.root is required"/]
+  x4[/"throw: Invalid role map"/]
+  x5[/"throw: Unknown role key in a role map"/]
+  x6[/"throw: Illegal role value in a role map"/]
+  x7[/"throw: Invalid agentTypes arg"/]
+  x8[/"throw: Invalid notes arg"/]
+  x9[/"throw: Invalid args.conventionFiles"/]
+  x10[/"throw: Missing args.launchDir"/]
+  x11[/"throw: Invalid args.launchDir"/]
+  x12[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x13[/"throw: Invalid args.changePolicy"/]
+  x14[/"throw: Invalid args.kind"/]
+  x15[/"throw: Wrong kind for ..."/]
+  x16[/"throw: args must include at least { runId, root, target, launchDir, ... }"/]
+  x17[/"throw: args.target.repo is required"/]
+  x18[/"throw: reviewSeverity #quot;...#quot; is not one of low#124;medium#124;high#124;critical"/]
+  x19[/"throw: args.notes.dir is inside the target repo"/]
+  x20[/"throw: review requires a non-empty args.units array"/]
+  x21[/"throw: Issue file collision"/]
+  x22[/"throw: Plan id collision"/]
   S0 --> a1
   S0 --> x1
   S0 --> x2
@@ -47,7 +48,7 @@ flowchart TD
   S0 --> x8
   S0 --> x9
   S0 --> x10
-  S0 --> x12
+  S0 --> x11
   S0 --> x13
   S0 --> x14
   S0 --> x15
@@ -57,12 +58,13 @@ flowchart TD
   S0 --> x19
   S0 --> x20
   S0 --> x21
+  S0 --> x22
   a1 -.->|"L1 ×2"| a1
   a1 --> a2
   a1 --> t1
   a1 --> t2
   a1 --> t3
-  a1 --> x11
+  a1 --> x12
   a2 --> t1
   a2 --> t4
 ```
@@ -88,39 +90,40 @@ flowchart TD
 | no inventory (a reviewer died: unit reported in failed, re-review it) | a reviewer dies (its unit is reported in failed, unmarked) | declared |
 | no inventory (the findings are on no confirmed file: unit reported in failed, re-review it) | a reviewer reports findings but did not confirm writing its review file | declared |
 | inventory written (both lenses merged behind one verifier) | each unit is swept once per lens | declared |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 20) |
-| throw: args.root is required | args.root is missing | throw (line 26) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 56) |
-| throw: Unknown role key in a role map | models carries a key outside review \| verify | throw (line 61) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside review \| verify, or maps one to a blank name | throw (line 76) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 133) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 144) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 160) |
-| throw: A user request was relayed into the context of the ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 177) |
-| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 232) |
-| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 791) |
-| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 801) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 805) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 816) |
-| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 832) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 931) |
-| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1132) |
-| throw: Issue file collision | two unit ids map to one issue file | throw (line 1142) |
-| throw: Plan id collision | two unit ids map to one plan id | throw (line 1143) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
+| throw: Invalid arg | args.root, target.repo, a unit or a lens is not of the form the engine reads, such as a relative repo, a unit whose files are path strings or a lens passed as a string | throw (line 69) |
+| throw: args.root is required | args.root is missing | throw (line 94) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 126) |
+| throw: Unknown role key in a role map | models carries a key outside review \| verify | throw (line 131) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 134) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside review \| verify, or maps one to a blank name | throw (line 146) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 188) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 201) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 207) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 244) |
+| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 301) |
+| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 865) |
+| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 875) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 879) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 890) |
+| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 907) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1006) |
+| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1232) |
+| throw: Issue file collision | two unit ids map to one issue file | throw (line 1243) |
+| throw: Plan id collision | two unit ids map to one plan id | throw (line 1244) |
 
 ## Coverage
 
-26 scenarios · 2/3 roles · 21/27 throw sites · 0/0 halt statuses · 25 terminal states.
+27 scenarios · 2/3 roles · 22/28 throw sites · 0/0 halt statuses · 26 terminal states.
 
 audit.mjs also runs the enhancements kind, drawn in FLOW-enhancements.md, so the roles and throw sites only that kind reaches are listed uncovered here. The suite checks coverage over both maps.
 
 Uncovered roles: find.
 
-Uncovered throw (line 847): args.minImpact must be one of ...
-Uncovered throw (line 903): args.scope is required
-Uncovered throw (line 909): args.target.repo is required when any args.scope path is relative
-Uncovered throw (line 915): args.target.repo is required when any args.conventionFiles entry is relative
-Uncovered throw (line 1037): args.lenses is required
-Uncovered throw (line 1041): lens ids collide after slugging
+Uncovered throw (line 922): args.minImpact must be one of ...
+Uncovered throw (line 978): args.scope is required
+Uncovered throw (line 984): args.target.repo is required when any args.scope path is relative
+Uncovered throw (line 990): args.target.repo is required when any args.conventionFiles entry is relative
+Uncovered throw (line 1125): args.lenses is required
+Uncovered throw (line 1129): lens ids collide after slugging

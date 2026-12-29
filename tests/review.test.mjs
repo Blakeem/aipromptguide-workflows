@@ -637,6 +637,97 @@ section('reviewer and verifier grade by impact, never by fix size');
   }
 }
 
+section('a unit whose agent call throws lands in failed at the stage that threw, and never reads as reviewed');
+// The runtime throws from agent() once the token target is spent, and a pipeline drops the item of a stage that
+// throws, so the unit was in no count, no log line and no failed entry.
+{
+  const spent = () => { throw new Error('token target reached'); };
+  const { out, logs } = await run({ units: ['u1', 'u2', 'u3'].map((id) => ({ ...UNIT, id })) }, {
+    'review:u1': CLEAN, 'review:u2': found(1), 'review:u3': spent, 'verify:u2': spent,
+  });
+  eq(JSON.stringify(out.failed), JSON.stringify([{ id: 'u2', stage: 'verify' }, { id: 'u3', stage: 'review', lens: 'lens1' }]),
+    'failed holds the thrown verifier and the thrown reviewer, each in the row shape of its dead twin');
+  eq(out.unitsReviewed, 1, 'only the clean unit counts as reviewed');
+  for (const [id, stage] of [['u2', 'verify'], ['u3', 'review']]) {
+    ok(logs.some((l) => l.includes(`⚠ ${id}: its ${stage} agent call threw`) && l.includes('Re-review this unit')), `the log names ${id}, its ${stage} stage and the re-review`);
+  }
+  ok(!logs.some((l) => /u1: its/.test(l)), 'and names no thrown call for the clean unit');
+  ok(out.nextStep.startsWith('1. First re-review u2, u3:'), `nextStep leads with the re-review: ${out.nextStep.slice(0, 60)}`);
+}
+{
+  const { out } = await run({ units: [{ ...UNIT, id: 'constructor', lens: [DESTRUCT, FLOW] }] }, {
+    'review:constructor/destructive': null,
+    'review:constructor/control-flow': () => { throw new Error('token target reached'); },
+  });
+  eq(JSON.stringify(out.failed), JSON.stringify([{ id: 'constructor', stage: 'review', lens: 'destructive' }, { id: 'constructor', stage: 'review', lens: 'control-flow' }]),
+    'a thrown later lens is named beside the dead one, for a unit id named like an Object member too');
+}
+
+section('a unit the reviewer could not read throws before any agent, naming its place, its id and the shape');
+{
+  const SHAPE = 'gen-units.mjs prints each unit as { id, hash, files: [{ path, loc }] }.';
+  const cases = [
+    ['path strings', { ...UNIT, files: ['a.js', 'b.js'] }, 'args.units[1].files must be a non-empty array of { path, loc } entries', '["a.js","b.js"]', 'The unit\'s id is "u1".'],
+    ['no files', { id: 'u2', hash: 'h' }, 'args.units[1].files must be', 'got undefined.', 'The unit\'s id is "u2".'],
+    ['an empty files', { ...UNIT, files: [] }, 'args.units[1].files must be', 'got [].', 'The unit\'s id is "u1".'],
+    ['a blank path', { ...UNIT, files: [{ path: ' ', loc: 1 }] }, 'args.units[1].files must be', '[{"path":" ","loc":1}]', 'The unit\'s id is "u1".'],
+    ['a null file', { ...UNIT, files: [null] }, 'args.units[1].files must be', 'got [null].', 'The unit\'s id is "u1".'],
+    ['no id', { hash: 'h', files: UNIT.files }, 'args.units[1].id must be a string with text', 'got undefined.', SHAPE],
+    ['a null unit', null, 'args.units[1] must be an object', 'got null.', SHAPE],
+  ];
+  for (const [what, unit, ...pieces] of cases) {
+    const args = { ...baseArgs, units: [{ ...UNIT, id: 'first' }, unit] };
+    const msg = await throwsWith(ENGINE, { args, respond: { review: CLEAN } });
+    ok(msg.startsWith('Invalid arg: ') && msg.includes(SHAPE) && pieces.every((p) => msg.includes(p)), `${what} throws: ${msg}`);
+    eq((await runTrace(ENGINE, { args, respond: { review: CLEAN } })).calls.length, 0, `${what}: no agent runs`);
+  }
+  const { hash: _, ...noHash } = UNIT;
+  eq((await run({ units: [noHash] }, { review: CLEAN })).out.unitsReviewed, 1, 'a unit with no hash still runs, since a resume reviews it again');
+  const { prompt } = await run({ units: [{ ...UNIT, files: [{ path: 'a.js' }, { path: 'b.js', loc: 0 }] }] }, { review: found(1), verify: { wrote_file: true, verdicts: [keep('u1-1')] } });
+  for (const role of ['review', 'verify']) ok(prompt(role).includes('\n  - a.js\n  - b.js (0 LOC)\n'), `the ${role} prompt lists a file with no loc by its path alone`);
+  const LEAVE_OUT = '\nLeave the `- loc:` line out of an entry whose file UNIT FILES lists with no LOC.\n';
+  ok(prompt('verify').includes(LEAVE_OUT), 'the verifier leaves the loc line out for a file with no loc');
+  const { prompt: allLoc } = await run({}, { review: found(1), verify: { wrote_file: true, verdicts: [keep('u1-1')] } });
+  ok(!allLoc('verify').includes(LEAVE_OUT), 'a unit whose files all have a loc gets no such sentence');
+}
+
+section('a lens the engine cannot read throws before any agent, and an unset lens stays unset');
+{
+  const HINT = 'Every lens field is optional, and `mandate` holds what the lens hunts.';
+  const FIELDS = 'must be an object whose keys are all among id, mandate, criteria, categories, findingNoun, matters';
+  const cases = [
+    ['a string', 'data loss on a failed write', `args.lens ${FIELDS}; got "data loss on a failed write".`],
+    ['an empty string', '', `args.lens ${FIELDS}; got "".`],
+    ['an array of strings', ['data loss', 'concurrency'], `args.lens[0] ${FIELDS}; got "data loss".`],
+    ['a focus key', { id: 'data-loss', focus: 'data loss' }, `args.lens ${FIELDS}; got {"id":"data-loss","focus":"data loss"}.`],
+    ['a null entry', [DESTRUCT, null], `args.lens[1] ${FIELDS}; got null.`],
+    ['a string categories', { categories: 'data-loss' }, 'args.lens.categories must be an array of strings, each with text; got "data-loss".'],
+    ['a blank mandate', [{ mandate: ' ' }], 'args.lens[0].mandate must be a string with text; got " ".'],
+    ['a numeric matters', { matters: 3 }, 'args.lens.matters must be a string; got 3.'],
+  ];
+  for (const [what, lens, text] of cases) {
+    for (const [where, args] of [['args.lens', { ...baseArgs, units: [UNIT], lens }], ['a unit.lens', { ...baseArgs, units: [{ ...UNIT, lens }] }]]) {
+      const msg = await throwsWith(ENGINE, { args, respond: { review: CLEAN } });
+      const expected = where === 'args.lens' ? `Invalid arg: ${text} ${HINT}` : `Invalid arg: ${text.replace('args.lens', 'args.units[0].lens')} The unit's id is "u1". ${HINT}`;
+      eq(msg, expected, `${what} in ${where} throws`);
+      eq((await runTrace(ENGINE, { args, respond: { review: CLEAN } })).calls.length, 0, `${what} in ${where}: no agent runs`);
+    }
+  }
+  for (const lens of [null, [], {}, [{}], { ...DESTRUCT, matters: '' }, { ...DESTRUCT, categories: [] }, { id: 'a', criteria: null }]) {
+    eq(await throwsWith(ENGINE, { args: { ...baseArgs, units: [{ ...UNIT, lens }], lens }, respond: { review: CLEAN } }), '', `lens ${JSON.stringify(lens)} is legal`);
+  }
+}
+
+section('a state folder with an apostrophe reaches each hand-back command quoted for the shell');
+{
+  const stateDir = "E:/O'Brien/t";
+  const { out } = await run({ stateDir, launchDir: `${stateDir}/launch-1` }, { review: null });
+  const quoted = "'E:/O'\\''Brien/t'";
+  ok(out.nextStep.includes(`node <launch.mjs> reserve ${quoted} --keep issues`), 'the reserve command');
+  ok(out.nextStep.includes("--issues-dir 'E:/O'\\''Brien/t/issues', then pass"), 'the gen-units resume flag');
+  ok(out.nextStep.includes(`--reserve ${quoted}\` prints`), 'and the develop args command');
+}
+
 section('an unknown reviewSeverity throws instead of disabling the floor');
 // A plain-object lookup resolves an inherited name to a value that no comparison drops, so each one needs its own case.
 {

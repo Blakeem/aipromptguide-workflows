@@ -9,8 +9,35 @@ export const meta = {
   ],
 };
 // Built by dynamic-workflow-bundler from src/entry.js. Edit the source, not this file.
+// ../../shared/paths.mjs
+const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+// The caller normalizes backslashes first.
+const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
+const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
+
+
+
+
+
+
+
+
+
+
+
+;
+
+
+
+
+
+;
+return { __proto__: null, absUnder, isAbsolutePath, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/args.mjs
-const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => {
+const __dwfb_shared_args_mjs_1a74f874 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
+;
+
 // args arrives from the Workflow tool VERBATIM and unvalidated, so a structural typo in a hand-built
 // payload dies here as a bare parse error naming the runtime. Name the payload and the fix instead.
 const parseArgs = (raw) => {
@@ -20,20 +47,63 @@ const parseArgs = (raw) => {
     throw new Error('Invalid args JSON (' + e.message + '). The Workflow tool delivers args verbatim and unvalidated, so this is the payload the operator passed - validate the JSON locally (a missing } in a hand-built payload is the common cause) and relaunch.');
   }
 };
+// A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
+// engine needs lives in that engine's entry.
+const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+const TEXT = { says: 'a string with text', test: (v) => typeof v === 'string' && v.trim() !== '' };
+;
+// norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
+const ABSOLUTE_PATH = { says: 'an absolute path below the file system root', test: (v) => typeof v === 'string' && isAbsolutePath(norm(v)) };
+// An id may be a number, such as a position in a list. A number as the focus would give the agent no topic.
+const FOCUS_ENTRY = {
+  says: 'a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text',
+  test: (v) => TEXT.test(v) || (RECORD.test(v)
+    && ['string', 'undefined'].includes(typeof (v.focus ?? undefined))
+    && ['string', 'number', 'undefined'].includes(typeof (v.id ?? undefined))
+    && [v.focus, v.id].some(TEXT.test)),
+};
+// Every engine's value checks share this one throw site, so one scenario per flow spec covers it. Static lead
+// clause: gen-flows labels the throw node from it. `consequence` is an optional sentence after the refused value.
+const requireArg = (name, value, form, consequence = '') => {
+  if (form.test(value)) return value;
+  throw new Error(`Invalid arg: args.${name} must be ${form.says}; got ${JSON.stringify(value)}.${consequence ? ` ${consequence}` : ''}`);
+};
+const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
+// An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
+// A target that is no object would read as an absent repo, so the run would never name the one it was given.
+const requireAbsoluteRepo = (target) => {
+  checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
+  if (target?.repo === '') return;
+  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+};
+// A lens or a source is a bare string or { id, focus }, and a missing part falls back to the other. A blank id
+// beside a focus stays blank, so the caller's slug falls back to the entry's position.
+const focusEntryOf = (name, value) => {
+  requireArg(name, value, FOCUS_ENTRY);
+  if (typeof value === 'string') return { id: value, focus: value };
+  const id = typeof value.id === 'number' ? String(value.id) : value.id;
+  const focus = TEXT.test(value.focus) ? value.focus : id;
+  return { id: (id ?? '') === '' ? focus : id, focus };
+};
+// norm() cuts a drive root such as E:/ to E:, and every run-state path under that is still absolute. It cuts a
+// bare / to the empty text, and every run-state path under that is relative.
+const ROOT_FOLDER = { says: 'an absolute path other than a bare /', test: (v) => ABSOLUTE_PATH.test(v) || (typeof v === 'string' && /^[a-zA-Z]:$/.test(norm(v))) };
 // `extra` is the sentence an engine adds to the message, or the empty text.
 const requireRoot = (A, extra) => {
   if (!A.root) {
     throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
   }
+  requireArg('root', A.root, ROOT_FOLDER, 'Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.');
 };
-// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0.
+// Static lead clause: gen-flows labels the throw node from it. No coercion: Number('') is a finite 0, and a
+// fraction floored after its range check could become a 0 that switches a check off.
 // `consequence` is the sentence that names what a bad bound does in the engine.
 const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
   if (v === undefined || v === null) return dflt;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
-    throw new Error(`Invalid numeric arg: args.${name} must be a number between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
+  if (!Number.isInteger(v) || v < min || v > max) {
+    throw new Error(`Invalid numeric arg: args.${name} must be an integer between ${min} and ${max}; got ${JSON.stringify(v)}. ${consequence}`);
   }
-  return Math.floor(v);
+  return v;
 };
 
 
@@ -43,7 +113,7 @@ const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
 
 
 ;
-return { __proto__: null, numWith, parseArgs, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, TEXT, checkArg, focusEntryOf, numWith, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -88,21 +158,6 @@ const roleSettingsOf = (A, roleKeys, defaultModels, typedKeys = roleKeys) => {
 };
 const formatRoles = (roleKeys, M, EF, missing) => roleKeys.map((role) => `${role}=${M[role] ?? missing}/${EF[role] ?? missing}`).join(', ');
 return { __proto__: null, DEFAULT_EFFORT, VALID_EFFORTS, VALID_MODELS, agentTypeMap, formatRoles, roleMap, roleOptsOf, roleSettingsOf }; })(), Symbol.toStringTag, { value: 'Module' }));
-// ../../shared/paths.mjs
-const __dwfb_shared_paths_mjs_7178bf99 = Object.freeze(Object.defineProperty((() => {
-const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-// The caller normalizes backslashes first.
-const isAbsolutePath = (p) => /^([a-zA-Z]:)?\//.test(p);
-const absUnder = (root, p) => { const n = norm(p); return (root && !isAbsolutePath(n)) ? `${root}/${n}` : n; };
-
-
-;
-
-
-
-
-;
-return { __proto__: null, absUnder, isAbsolutePath, norm }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/exit-survey.mjs
 const __dwfb_shared_exit_survey_mjs_e5242336 = Object.freeze(Object.defineProperty((() => { const { norm, isAbsolutePath } = __dwfb_shared_paths_mjs_7178bf99;
 ;
@@ -153,6 +208,8 @@ const formatAddress = (base, name) => `${base}/${name}`;
 ;
 // A launch that writes where an earlier launch wrote meets that launch's files, which the Write tool refuses the same way as the replay's.
 const REPLACE_NOTE_RELAUNCH = "The file may hold an earlier launch's text, so Read it first, if it exists, and then replace its entire content.";
+
+;
 
 ;
 const WROTE_NOTE = 'A write the tool rejected has not written the file, so report a file as written (a wrote flag true, a count of files written, or the path or id of a file returned) only after the tool reported success.';
@@ -373,7 +430,7 @@ ${FIDELITY_N > 0 ? `6. FIDELITY SPOT-CHECK: LAST, after the index is written. Te
 fidelity_failures, foreign_content (+ foreign_paths), and gaps as { kind, id } (ONLY what a fresh gather
 could fix, each with its entry in Coverage notes).`;
 return { __proto__: null, CURATE_SCHEMA, curatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
+const { parseArgs, requireRoot, numWith, checkArg, requireAbsoluteRepo, focusEntryOf, TEXT, ABSOLUTE_PATH } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
 
 ;
 ;
@@ -405,7 +462,7 @@ const { parseArgs, requireRoot, numWith } = __dwfb_shared_args_mjs_1a74f874; con
 // gap loop as a recapture. Sampled evidence, not a new role, and it degrades to 0 checked when a
 // source is unreachable rather than failing the run.
 // The engine writes ONLY inside outDir (default: run-state) and never touches, stages, or
-// commits any repo. outDir is ENGINE-OWNED and must be a FRESH directory dedicated to ONE doc set: the
+// commits any repo. outDir is ENGINE-OWNED and must be the absolute path of a FRESH directory dedicated to ONE doc set: the
 // curator deletes freely inside it (that whole-set authority is what makes cross-source dedup and
 // re-curation work), so pre-existing hand-authored docs must not live there. The curator leaves content
 // that is neither a source-headed capture for this set (this or an earlier run) nor a curator-written
@@ -419,6 +476,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, sources, brief|planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (for repo sources)
@@ -444,22 +502,33 @@ const slug        = (s) => cutSlug(s, 50);
 const REPO        = TARGET.repo ? abs(TARGET.repo) : '';
 const STATE_DIR   = abs(A.stateDir ?? `runs/${RUN_ID}`);
 // A relaunch into the same outDir finds the earlier launch's files, so each replace site sends the relaunch note of the hand-off unit.
-const OUT_DIR     = A.outDir ? abs(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
+// The curator deletes freely inside outDir, so a relative one, which would resolve under root, is refused.
+if (A.outDir !== '') checkArg('outDir', A.outDir, ABSOLUTE_PATH, 'Pass the ABSOLUTE path of a fresh folder such as <project>/docs/<system>/, since a relative path would resolve under root.');
+const OUT_DIR     = A.outDir ? norm(A.outDir) : formatAddress(STATE_DIR, 'docs');  // the curated set — the absolute path of a FRESH dir dedicated to this one set (usually <project>/docs/<system>/), created if missing; the curator deletes freely inside it
 const INDEX_FILE  = formatAddress(OUT_DIR, 'INDEX.md');
 
 // The brief: what the docs are FOR — the single source of truth that decides relevance, read
 // verbatim by every agent. Either a plan-mode file (planPath) or an inline string. Inline is for
 // SHORT briefs only — it is interpolated into every prompt; a long brief belongs in planPath (linked).
+// An empty text reads as not given, so a payload that fills one key and leaves the other empty runs.
+if (A.planPath !== '') checkArg('planPath', A.planPath, TEXT);
+if (A.brief !== '') checkArg('brief', A.brief, TEXT);
 const PLAN_PATH   = A.planPath ? abs(A.planPath) : '';
-const BRIEF       = (!PLAN_PATH && A.brief) ? String(A.brief) : '';
+const BRIEF       = (!PLAN_PATH && A.brief) ? A.brief : '';
 if (!PLAN_PATH && !BRIEF) {
   throw new Error('Provide the brief: either planPath (a framing file) or brief (an inline string of what the project needs these docs for — task, systems touched, versions in scope).');
 }
 const B_REF       = PLAN_PATH ? `the brief at ${PLAN_PATH} (read it verbatim — the task, systems, and versions in scope)` : `the brief below:\n-----\n${BRIEF}\n-----`;
 
 // Sources — the doc sets to pull, one gatherer each. Accept strings (treated as web sources) or
-// { id, kind, focus }. kind ∈ web | repo | files ("docs"/"source" accepted as legacy aliases).
-const normKind = (k) => { const v = k === 'docs' ? 'files' : k; return ['web', 'repo', 'files'].includes(v) ? v : 'web'; };
+// { id, kind, focus }. Two legacy spellings stay legal: the kind value `docs` means files, and the key
+// `source` is read when `kind` is absent.
+const SOURCE_KINDS = ['web', 'repo', 'files'];
+const SOURCE_KIND = { says: `one of ${SOURCE_KINDS.join(', ')}`, test: (v) => SOURCE_KINDS.includes(v) };
+const kindOf = (s, i) => {
+  const key = (s.kind ?? null) === null ? 'source' : 'kind';
+  return s[key] === 'docs' ? 'files' : checkArg(`sources[${i}].${key}`, s[key], SOURCE_KIND, 'The kind picks the capture rules of its gatherer, so it is not coerced.') ?? 'web';
+};
 // A gap-fill round's gatherer takes the label gather:r<n>, so a source id that slugs to that form is renamed.
 const sourceId = (raw, i) => {
   const id = slug(raw);
@@ -467,10 +536,9 @@ const sourceId = (raw, i) => {
   return id || `source-${i + 1}`;
 };
 const SOURCES = (Array.isArray(A.sources) ? A.sources : []).map((s, i) => {
-  if (typeof s === 'string') return { id: sourceId(s, i), kind: 'web', focus: s };
-  const focus = s.focus || s.id || '';
-  return { id: sourceId(s.id || focus, i), kind: normKind(s.kind ?? s.source), focus };
-}).filter((s) => s.focus);
+  const { id, focus } = focusEntryOf(`sources[${i}]`, s);
+  return { id: sourceId(id, i), kind: kindOf(s, i), focus };
+});
 if (!SOURCES.length) {
   throw new Error('args.sources is required: a non-empty array of doc sets to pull — strings (web sources) or { id, kind: "web"|"repo"|"files", focus }. The main agent frames these with the user beforehand.');
 }
@@ -543,7 +611,10 @@ log(`docs: ${SOURCES.length} source(s) [${SOURCES.map((s) => s.kind).join(', ')}
 if (SOURCES.some((s) => s.kind === 'repo') && !REPO) log(`  ⚠ a "repo" source was given but no target.repo — that gatherer has nothing to read.`);
 
 let curate = null;
-const failed = [];   // { id: source or gap dir id, stage: 'gather' | 'scrub' } per agent that returned nothing, across rounds
+const failed = [];   // { id: source or gap dir id, stage: 'gather' | 'scrub' } per agent that returned nothing or whose call threw, across rounds
+// The last agent each round-1 source reached. A thrown agent call, such as one at the token target, drops its
+// source from the pipeline's results with no return to read. Null prototype, so a source id never reads an inherited value.
+const lastStage = Object.create(null);
 const fidelity = { checked: 0, failures: 0 };   // summed over rounds: a gap-fill curator samples only its own captures
 // A curator that repeats a gap id would send two directories after one entry, so the first one wins.
 const gapsOf = (gaps) => {
@@ -573,23 +644,27 @@ while (rounds < MAX_ROUNDS) {
     // -- Gather → Scrub (pipelined per source) ------------------------------------
     const gathered = await pipeline(
       toGather,
-      (src) => callAgent(gatherPrompt(src), roleOpts('gather', {
-        schema: GATHER_SCHEMA, phase: 'Gather', label: `gather:${src.id}`,
-      })).then((g) => {
-        if (!g) {
-          failed.push({ id: src.id, stage: 'gather' });
-          log(`  ⚠ gather:${src.id} returned nothing (agent skipped or died) — files it wrote, if any, are still curated (and scrubbed first for a web source); re-run this source if coverage is thin`);
-        } else {
-          if (g.relayed_request === true) relayedSourceIds.push(src.id);
-          log(`  ✓ gathered ${src.id}: ${g.files_written ?? 0} file(s)${g.skipped ? `, ${g.skipped} skipped` : ''}`);
-        }
-        return { src, g };
-      }),
+      (src) => {
+        lastStage[src.id] = 'gather';
+        return callAgent(gatherPrompt(src), roleOpts('gather', {
+          schema: GATHER_SCHEMA, phase: 'Gather', label: `gather:${src.id}`,
+        })).then((g) => {
+          if (!g) {
+            failed.push({ id: src.id, stage: 'gather' });
+            log(`  ⚠ gather:${src.id} returned nothing (agent skipped or died) — files it wrote, if any, are still curated (and scrubbed first for a web source); re-run this source if coverage is thin`);
+          } else {
+            if (g.relayed_request === true) relayedSourceIds.push(src.id);
+            log(`  ✓ gathered ${src.id}: ${g.files_written ?? 0} file(s)${g.skipped ? `, ${g.skipped} skipped` : ''}`);
+          }
+          return { src, g };
+        });
+      },
       (prev) => {
         if (relayedSourceIds.length) return prev;   // halts after the pipeline, and a scrubber would read the relayed request too
         if (prev.src.kind !== 'web') return prev;   // repo/files captures are usually markdown already, with no HTML chrome
         if (prev.g && (prev.g.files_written ?? 0) === 0) return prev;   // gather REPORTED zero captures
         // g == null → the gatherer died before returning; files it already wrote are on disk — scrub them.
+        lastStage[prev.src.id] = 'scrub';
         return callAgent(scrubPrompt(prev.src), roleOpts('scrub', {
           schema: SCRUB_SCHEMA, phase: 'Scrub', label: `scrub:${prev.src.id}`,
         })).then((s) => {
@@ -607,13 +682,18 @@ while (rounds < MAX_ROUNDS) {
     );
     haltIfRelayed();
     const results = gathered.filter(Boolean);
+    for (const { id } of toGather) {
+      if (results.some((d) => d.src.id === id)) continue;
+      failed.push({ id, stage: lastStage[id] });
+      log(`  ⚠ the ${lastStage[id]} agent call of ${id} threw, such as at the token target — files its agents wrote, if any, are still curated as they are; re-run this source`);
+    }
     const empty = results.filter((d) => d.g && (d.g.files_written ?? 0) === 0).length;
-    const died  = toGather.length - results.filter((d) => d.g).length;
+    const died  = failed.filter((f) => f.stage === 'gather').length;
     if (empty === toGather.length) {
       throw new Error(`Every source reported zero doc files — nothing to curate. Check the sources/brief (and web access for web sources) and re-run. To relaunch, ${LAUNCH_STEP}.`);
     }
     if (empty) log(`  ⚠ ${empty} source(s) reported no files this round`);
-    if (died) log(`  ⚠ ${died} gatherer(s) died before returning — anything they wrote is on disk and still gets curated (and scrubbed first for a web source)`);
+    if (died) log(`  ⚠ ${died} gatherer(s) died before returning — anything they wrote is on disk and still gets curated (and scrubbed first for a web source whose scrubber ran)`);
   } else {
     // -- Gap-fill gather: one agent for every gap of the round -------------------------
     const filled = await callAgent(gapGatherPrompt(toGather), roleOpts('gather', {
@@ -665,7 +745,7 @@ while (rounds < MAX_ROUNDS) {
     let id = base;
     for (let n = 2; usedIds.has(id); n++) id = `${base}-${n}`;
     usedIds.add(id);
-    return { id, kind: normKind(g.kind), gapId };
+    return { id, kind: g.kind, gapId };
   });
   log(`  ↻ gap-fill round ${rounds + 1}: ${toGather.map((s) => s.gapId).join(', ')}`);
 }

@@ -9,12 +9,13 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder, isAbsolutePath, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
+import { shq } from '../../shared/tool-form.mjs';
 import { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested } from '../../shared/bus/attest.mjs';
@@ -81,6 +82,7 @@ requireRoot(A, KIND === 'defects' ? ' The engine no longer spawns an agent to au
 if (KIND === 'defects' && (typeof A.target?.repo !== 'string' || !A.target.repo.trim())) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the git repo under review. There is no default — every path the reviewers read, and the inventory that feeds develop\'s fix mode, resolves against it.');
 }
+requireAbsoluteRepo(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
@@ -114,7 +116,7 @@ if (!Object.hasOwn(IMPACT_RANK, MIN_IMPACT_NAME)) {
 }
 
 // Categories the finder must classify into. Overridable per run; a lens may narrow further in prose.
-const CATEGORIES = Array.isArray(A.categories) && A.categories.length ? A.categories : [
+const CATEGORIES = checkArg('categories', A.categories, TEXT_LIST)?.length ? A.categories : [
   'efficiency',      // less time / tokens / compute for the same result
   'simplification',  // same behavior, less machinery
   'removal',         // delete something — a role, file, arg, code path — and the system gets better
@@ -157,14 +159,14 @@ const STATE_DIR = abs(A.stateDir ?? `runs/${RUN_ID}`);
 const LAUNCH_DIR = launchDirOf(A.launchDir, STATE_DIR);
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // Every relaunch reserves a new launch folder, which keeps a copy of the triage documents as they were before it.
-const LAUNCH = formatReserveStep(`node <launch.mjs> reserve '${STATE_DIR}' --keep ${KIND === 'defects' ? 'issues' : 'proposals'}`);
+const LAUNCH = formatReserveStep(`node <launch.mjs> reserve ${shq(STATE_DIR)} --keep ${KIND === 'defects' ? 'issues' : 'proposals'}`);
 const NEW_LAUNCH_DIR = formatNewLaunchDir(LAUNCH_DIR);
 const RELAY_RELAUNCH = `Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}.`;
 const fileSafe = (id) => String(id).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
 
 // -- kind enhancements: the scope, and convention files that need a repo -------------------------
 // Scope — the paths every finder reads. Enhancements are cross-cutting, so a lens sees ALL of it.
-const SCOPE = (Array.isArray(A.scope) ? A.scope : (A.scope ? [A.scope] : [])).map(String).filter(Boolean);
+const SCOPE = requireArg('scope', Array.isArray(A.scope) ? A.scope : (A.scope ? [A.scope] : []), TEXT_LIST);
 if (KIND === 'enhancements' && !SCOPE.length) {
   throw new Error('args.scope is required: the file/dir paths (repo-relative or absolute) every finder reads through its lens. Enhancements are cross-cutting, so each lens sees the WHOLE scope — keep it to what one agent can genuinely read in a turn, and split the run by subsystem if it is larger than that.');
 }
@@ -221,12 +223,26 @@ const BASE_CRITERIA = `correctness, security, error-handling, resource-leak (unc
   data-integrity, types, api-contract, concurrency (races, shared state), testing (missing coverage
   of risky paths), performance, maintainability, convention adherence`;
 const BASE_CATEGORIES = ['correctness', 'security', 'error-handling', 'resource-leak', 'data-integrity', 'types', 'api-contract', 'concurrency', 'testing', 'performance', 'maintainability', 'convention'];
+// A key outside these is refused, since a lens whose text sits under one would run the general review unseen.
+const LENS_KEYS = ['id', 'mandate', 'criteria', 'categories', 'findingNoun', 'matters'];
+const LENS = { says: `an object whose keys are all among ${LENS_KEYS.join(', ')}`, test: (v) => RECORD.test(v) && Object.keys(v).every((key) => LENS_KEYS.includes(key)) };
+const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
+// `matters` may be empty, since it is the tail of a sentence.
+const LENS_FIELD_FORMS = { categories: TEXT_LIST, matters: STRING };
+const checkLens = (name, value, owner = '') => {
+  const consequence = `${owner}Every lens field is optional, and \`mandate\` holds what the lens hunts.`;
+  const placed = Array.isArray(value) ? value.map((L, i) => [`${name}[${i}]`, L]) : (value ?? null) === null ? [] : [[name, value]];
+  for (const [at, L] of placed) {
+    requireArg(at, L, LENS, consequence);
+    for (const key of LENS_KEYS) checkArg(`${at}.${key}`, L[key], LENS_FIELD_FORMS[key] ?? TEXT, consequence);
+  }
+};
 // Field-level defaulting: a lens that sets only `mandate` still gets the base criteria and categories.
 const oneLens = (L, i) => ({
   id:          L.id ?? `lens${i + 1}`,
   mandate:     L.mandate ?? 'examining ONE bounded unit of a codebase for PRODUCTION READINESS',
   criteria:    L.criteria ?? BASE_CRITERIA,
-  categories:  Array.isArray(L.categories) && L.categories.length ? L.categories : BASE_CATEGORIES,
+  categories:  L.categories?.length ? L.categories : BASE_CATEGORIES,
   findingNoun: L.findingNoun ?? 'production DEFECTS',
   matters:     L.matters ?? ' in production',   // "…why it matters<matters>"
 });
@@ -244,7 +260,7 @@ const numberedSteps = (steps) => steps.filter(Boolean).map((s, i) => `${i + 1}. 
 const pick = (v) => (Array.isArray(v) ? (v.length ? v : null) : (v || null));
 // `isSet` separates a caller's lens from the unset default, whose `lens1` id would mean nothing to a reviewer.
 const lensesOf = (unit) => {
-  const chosen = pick(unit && unit.lens) ?? pick(A.lens);
+  const chosen = pick(unit.lens) ?? pick(A.lens);
   return asList(chosen).map((L, i) => ({ ...oneLens(L, i), isSet: chosen !== null }));
 };
 
@@ -295,10 +311,9 @@ const candidatePrefix = (lensId) => `${lensSlug(lensId)}-`;
 
 // Lenses — the axes of enhancement. Each becomes ONE finder (+ verifier) → ONE proposal file.
 const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
-  if (typeof l === 'string') return { id: lensSlug(l) || `lens-${i + 1}`, focus: l, criteria: '' };
-  const focus = l.focus || l.id || '';
-  return { id: lensSlug(l.id || focus) || `lens-${i + 1}`, focus, criteria: l.criteria || '' };
-}).filter((l) => l.focus);
+  const { id, focus } = focusEntryOf(`lenses[${i}]`, l);
+  return { id: lensSlug(id) || `lens-${i + 1}`, focus, criteria: checkArg(`lenses[${i}].criteria`, l.criteria, STRING) ?? '' };
+});
 if (KIND === 'enhancements' && !LENSES.length) {
   throw new Error('args.lenses is required: a non-empty array of enhancement axes (strings, or { id, focus, criteria }), e.g. ["efficiency","simplification","operator-effort"]. The main agent picks these with the user beforehand.');
 }
@@ -392,17 +407,30 @@ const enhanceVerifyPrompt = (unit) => enhanceVerifyPromptOf({
 // changed, plus each unit the last return's `failed` names for re-review. The engine reviews whatever
 // units it is given — there is no loader/scribe/organizer.
 // =============================================================================
+// A unit with no readable file list gives its reviewer nothing to report, and its clean marker would carry the
+// unit's real hash. No check on `hash`: a resume reads a unit without one as changed and reviews it again.
+const UNIT_FILES = { says: 'a non-empty array of { path, loc } entries, each `path` a string with text', test: (v) => Array.isArray(v) && v.length > 0 && v.every((f) => RECORD.test(f) && TEXT.test(f.path)) };
+const UNIT_SHAPE = 'gen-units.mjs prints each unit as { id, hash, files: [{ path, loc }] }.';
+const checkUnit = (name, unit) => {
+  requireArg(name, unit, RECORD, UNIT_SHAPE);
+  requireArg(`${name}.id`, unit.id, TEXT, UNIT_SHAPE);
+  const owner = `The unit's id is ${JSON.stringify(unit.id)}. `;
+  requireArg(`${name}.files`, unit.files, UNIT_FILES, `${owner}${UNIT_SHAPE}`);
+  checkLens(`${name}.lens`, unit.lens, owner);
+  return unit;
+};
 const auditDefects = async () => {
   const units = A.units;
   if (!Array.isArray(units) || !units.length) {
     throw new Error('review requires a non-empty args.units array (run gen-units.mjs, read it, and pass units — see CLAUDE.md). On resume pass the units lacking an issue file or whose hash changed, plus each unit the last return\'s `failed` names for re-review. Reuse this runId on a resume — gen-units.mjs --issues-dir joins units against runs/<runId>/issues.');
   }
+  checkLens('lens', A.lens);
   // One writer per issue file and one plan id per file: fileSafe and unitSlug are lossy, so two unit ids can
   // map to one name and their writers would overwrite each other concurrently.
   const unitByFile = new Map();
   const unitBySlug = new Map();
-  for (const u of units) {
-    const id = u?.id;
+  for (const [i, unit] of units.entries()) {
+    const id = checkUnit(`units[${i}]`, unit).id;
     const fileName = fileSafe(id);
     const planId = unitSlug(id);
     if (unitByFile.has(fileName)) throw new Error(`Issue file collision: unit ids "${unitByFile.get(fileName)}" and "${id}" both map to issue file ${fileName}.md — rename one so each unit has its own issue file`);
@@ -412,10 +440,13 @@ const auditDefects = async () => {
   }
   // Dead reviewers and verifiers, so lost coverage is in the return and never reads as a clean unit.
   const failed = [];
+  // The last agent each unit reached. A thrown agent call, such as one at the token target, drops its unit from
+  // the pipeline's results with no return to read. Null prototype, so a unit id never reads an inherited value.
+  const lastAgent = Object.create(null);
   // The units whose reviewer reported a relayed user request. The first one stops every later lens pass and verifier.
   const relayedWhere = [];
   const totalReviewers = units.reduce((s, u) => s + lensesOf(u).length, 0);
-  const lensedUnits = units.filter((u) => u && u.lens).length;
+  const lensedUnits = units.filter((u) => u.lens).length;
   log(`review: ${units.length} unit(s) → ${ISSUES_DIR} [floor=${REVIEW_SEV_NAME}, changePolicy=${CHANGE_POLICY}, ${totalReviewers} reviewer(s)${A.lens ? `, default lens x${asList(A.lens).length}` : ''}${lensedUnits ? `, ${lensedUnits} unit lens override(s)` : ''}]`);
   log(`spawn ceiling: ≤ ${totalReviewers + units.length} agents (${totalReviewers} reviewer(s) = one per unit x lens, + ≤${units.length} verifiers — verify spawns only where findings exist, ONE per unit however many lenses it ran)`);
 
@@ -440,6 +471,7 @@ const auditDefects = async () => {
         // or the run is cut before verify overwrites, and a marker after a dead lens stamps the real hash on
         // a unit that lens never looked at. Resume trusts either file and skips the unit.
         const cleanEligible = total === 0 && p === lenses.length - 1 && !lensDied;
+        lastAgent[unit.id] = { stage: 'review', lens: lens.id };
         // `rev`, not `r`: the attestation sweep in tests/static.test.mjs scopes each schema's consumer check
         // to the variable its agent return lands in, and `r` names several callback parameters in this file.
         const rev = await callAgent(reviewPrompt(unit, lens, {
@@ -493,6 +525,7 @@ const auditDefects = async () => {
         }
         return { unit: unit.id, file: markerWritten ? issueFile(unit.id) : null, counts: { found: 0, actionable: 0, needs_user: 0, deferred: 0, rejected: 0 }, kept: [] };
       }
+      lastAgent[unit.id] = { stage: 'verify' };
       const verify = await callAgent(reviewVerifyPrompt(unit, sources, lensDied), roleOpts('verify', {
         schema: REVIEW_VERIFY_SCHEMA, phase: 'Verify', label: `verify:${unit.id}`,
       }));
@@ -537,6 +570,11 @@ const auditDefects = async () => {
     refuseRelayedRequest(`reviewer for ${relayedWhere.join(', ')}`, RELAY_RELAUNCH);
   }
   const processed = results.filter(Boolean);
+  for (const { id } of units) {
+    if (processed.some((r) => r.unit === id)) continue;
+    log(`  ⚠ ${id}: its ${lastAgent[id].stage} agent call threw, such as at the token target, so this unit's findings are in no count. Re-review this unit`);
+    failed.push({ id, ...lastAgent[id] });
+  }
   const all = processed.flatMap((r) => r.kept);
   const sum = (pred) => all.filter(pred).length;
   const bySeverity = { critical: sum((i) => i.severity === 'critical'), high: sum((i) => i.severity === 'high'), medium: sum((i) => i.severity === 'medium'), low: sum((i) => i.severity === 'low') };
@@ -553,14 +591,14 @@ const auditDefects = async () => {
   const reReviewIds = [...new Set(failed.filter((f) => !('unmatched' in f)).map((f) => f.id))];
   const triageIds = [...new Set(failed.filter((f) => 'unmatched' in f && !reReviewIds.includes(f.id)).map((f) => f.id))];
   const nextSteps = [
-    reReviewIds.length && `First re-review ${reReviewIds.join(', ')}: re-run gen-units.mjs with --issues-dir ${ISSUES_DIR}, then pass as args.units, under this runId and with ${NEW_LAUNCH_DIR}, manifest.staleUnits plus each of these units it lacks (workflows/audit/CLAUDE.md, defects playbook step "Resume the review"). Do it before any triage edit, because a re-review rewrites each re-reviewed unit's issue file. To relaunch, ${LAUNCH}.`,
+    reReviewIds.length && `First re-review ${reReviewIds.join(', ')}: re-run gen-units.mjs with --issues-dir ${shq(ISSUES_DIR)}, then pass as args.units, under this runId and with ${NEW_LAUNCH_DIR}, manifest.staleUnits plus each of these units it lacks (workflows/audit/CLAUDE.md, defects playbook step "Resume the review"). Do it before any triage edit, because a re-review rewrites each re-reviewed unit's issue file. To relaunch, ${LAUNCH}.`,
     triageIds.length && `Count the findings of ${triageIds.join(', ')} from their issue files, since those units' verifier verdicts did not match every finding id and the returned totals leave those findings out.`,
     `Present the inventory: read ${ISSUES_DIR}/*.md. The returned inventory, hottest and needsUserFiles cover only the ${processed.length} unit(s) this run reviewed, so after a resume the other issue files hold findings they leave out. Walk the user through totals by severity and decision, the hottest areas, and every NEEDS_USER item (open needsUserFiles for its options + recommendation). This is a scoping conversation.`,
     'Triage by EDITING those files: set a NEEDS_USER item\'s decision to ACTIONABLE and write the chosen option into its Fix line, or flip any decision to SKIP.',
     'Set each issue file\'s developer model with `node <plan-edit.mjs> set <file> <block-id> model=<model>`, where `<plan-edit.mjs>` is `tools/plan-edit.mjs` of the aipg checkout or installed plugin, never of your cwd.',
     'Set `status: skip` on each issue file with no `- decision: ACTIONABLE` entry, or leave that file out of the build.',
     'Confirm the gates are green in the user\'s checkout.',
-    `Build the triaged files with develop-cycle.mjs in fix mode, under this run's \`runId\` and \`root\`, and its \`stateDir\` when this run set one, so develop's state dir is this run's state dir. Launch it with the args \`node <plan-edit.mjs> args <the issue files that keep an ACTIONABLE entry> --pack <target.repo> --reserve '${STATE_DIR}'\` prints, where \`--reserve\` reserves develop's launch folder in that state dir (start with one file to sanity-check cost and quality). Each later \`args\` call folds the finished runs' statuses back first.`,
+    `Build the triaged files with develop-cycle.mjs in fix mode, under this run's \`runId\` and \`root\`, and its \`stateDir\` when this run set one, so develop's state dir is this run's state dir. Launch it with the args \`node <plan-edit.mjs> args <the issue files that keep an ACTIONABLE entry> --pack <target.repo> --reserve ${shq(STATE_DIR)}\` prints, where \`--reserve\` reserves develop's launch folder in that state dir (start with one file to sanity-check cost and quality). Each later \`args\` call folds the finished runs' statuses back first.`,
   ];
 
   return {

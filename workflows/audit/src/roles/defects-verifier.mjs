@@ -1,5 +1,6 @@
-// The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
+// The defects verifier role: its return schema and its prompt builder, which reads only its input record, its call values, the reviewer unit's `formatUnitFiles` and `hasLoc`, and the hand-off unit's exports.
 // The issue file attestation, and the verdicts, each with the finding id, the file, the real flag, the severity, the decision and the routing matrix. The inventory lives in the issue file.
+import { formatUnitFiles, hasLoc } from './defects-reviewer.mjs';
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
 export const REVIEW_VERIFY_SCHEMA = {
@@ -82,7 +83,7 @@ ${POLICY_LINE}
 ${REVIEW_ENV}
 UNIT: ${unit.id}
 UNIT FILES (each entry's \`- loc:\` value comes from this list):
-${(unit.files || []).map((f) => `  - ${f.path} (${f.loc} LOC)`).join('\n')}
+${formatUnitFiles(unit.files)}
 THE REVIEWER${multi ? "S'" : "'S"} BRIEF${multi ? 'S' : ''} (context for judging severity). ${multi
     ? `${lenses.length} reviewers each swept these files under a DIFFERENT brief. Judge each candidate against
 the brief of the review file that holds it. A brief narrows which defects matter. It does NOT widen what counts as one.
@@ -158,7 +159,7 @@ The \`## Plan:\` line, the three preamble lines under it, and every entry's \`- 
 REQUIRED: without them the file is not a plan the fixer can build. Write the header id exactly as shown. It is
 the slug of the unit id, not the unit id.
 The \`- file:\` line takes ONE line number. For a range or a list ("840-842, 880"), write its first line (840).
-${multi ? "A fold across lenses lists each folded candidate's lens id on its `- lens:` line, comma-separated.\n" : ''}If there are NO kept verdicts, write NO \`## Plan:\` header at all — the file is the clean marker instead:
+${unit.files.every(hasLoc) ? '' : 'Leave the `- loc:` line out of an entry whose file UNIT FILES lists with no LOC.\n'}${multi ? "A fold across lenses lists each folded candidate's lens id on its `- lens:` line, comma-separated.\n" : ''}If there are NO kept verdicts, write NO \`## Plan:\` header at all — the file is the clean marker instead:
 the frontmatter above, then \`# Review: ${unit.id}\`, then the single line "No issues found."
 When you reject at least one candidate, end the file with a \`## Rejected\` heading and one line per
 rejection, in the inventory and in the clean marker alike:

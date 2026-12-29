@@ -12,7 +12,7 @@
 // gatherer (scrubbed anyway: what it wrote is already on disk), a zero-file source (scrub SKIPPED, the
 // run continues) and a repo source (scrub SKIPPED: only web captures carry HTML chrome). None throws
 // and none has its own terminal, so this table is the only thing holding them in the diagram. Plus each
-// of the fourteen throw sites.
+// of the throw sites.
 
 const base = {
   runId: 'flow',
@@ -110,7 +110,7 @@ export default {
       terminal: CURATED,
     },
 
-    // ---- the fourteen throw sites -------------------------------------------------------------------
+    // ---- the throw sites ----------------------------------------------------------------------------
     // The guard on the parse itself. `args` reaches an engine verbatim from the Workflow tool, so a
     // hand-built payload with a missing `}` arrives as an unparseable STRING rather than an object.
     { name: 'malformed args JSON', when: 'args is a string that is not valid JSON', args: '{broken' },
@@ -130,7 +130,7 @@ export default {
     // One throw site serves every numeric bound. Without it a non-numeric maxRounds coerces to NaN and
     // the round loop never runs; a bad fidelitySample silently became 0, leaving the verbatim promise
     // asserted but never tested.
-    { name: 'non-numeric bound', when: 'maxRounds is not a number', args: { ...base, maxRounds: 'three' } },
+    { name: 'non-numeric bound', when: 'maxRounds is not an integer', args: { ...base, maxRounds: 'three' } },
     // A role map that coerced would send an agent to an unintended model or effort without a word in any log line.
     { name: 'models is not an object', when: 'models is an array in place of an object', args: { ...base, models: ['opus'] } },
     { name: 'models names an unknown role', when: 'models carries a key outside gather | scrub | curate', args: { ...base, models: { planner: 'opus' } } },
@@ -142,6 +142,8 @@ export default {
     { name: 'no root', when: 'args.root is missing', args: { runId: 'flow' } },
     { name: 'no brief', when: 'neither brief nor planPath', args: { runId: 'flow', root: 'E:/flow' } },
     { name: 'no sources', when: 'args.sources is empty', args: { runId: 'flow', root: 'E:/flow', brief: 'b' } },
+    // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
+    { name: 'an unknown source kind', when: 'args.root, target, brief, planPath, outDir or a source is not of the form the engine reads, such as an unknown kind or a relative outDir', args: { ...base, sources: [{ id: 'local', kind: 'file', focus: 'the vendored spec' }] } },
     { name: 'colliding source ids', when: 'two sources slug to one directory', args: { ...base, sources: ['Fast path', 'fast-path'] } },
     // A run launched inside a user turn relays that message to every agent, and the first agent says so.
     { name: 'a user request is relayed', when: 'a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run', args: base, respond: { gather: { ...GATHER, relayed_request: true }, scrub: SCRUB, curate: CURATE } },

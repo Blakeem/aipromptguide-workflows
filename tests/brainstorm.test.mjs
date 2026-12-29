@@ -97,6 +97,50 @@ section('a launch without a valid launchDir throws, naming the arg, before any a
   ok(noRun.includes('{ runId, root, launchDir, lenses, brief|planPath }'), `the missing-runId message names launchDir: ${noRun.slice(0, 80)}`);
 }
 
+section('a lens, a references list or a brief the engine cannot read throws before any agent, and is never dropped');
+{
+  const ENTRY = 'must be a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text';
+  const LIST = 'must be an array of strings, each with text';
+  const cases = [
+    ['a lens with neither focus nor id beside a good one', { lenses: ['a', { name: 'bold' }] }, `args.lenses[1] ${ENTRY}; got {"name":"bold"}.`],
+    ['a null lens', { lenses: ['a', null] }, `args.lenses[1] ${ENTRY}; got null.`],
+    ['references as one path', { references: 'E:/docs/brand.md' }, `args.references ${LIST}; got "E:/docs/brand.md".`],
+    ['a blank reference', { references: ['E:/docs/brand.md', ' '] }, `args.references ${LIST}; got ["E:/docs/brand.md"," "].`],
+    ['a non-string reference', { references: [{ path: 'x' }] }, `args.references ${LIST}; got [{"path":"x"}].`],
+    ['a numeric id with no focus', { lenses: [{ id: 1 }] }, `args.lenses[0] ${ENTRY}; got {"id":1}.`],
+    ['an object brief', { brief: { task: 'x' } }, 'args.brief must be a string with text; got {"task":"x"}.'],
+    ['a blank brief', { brief: ' ' }, 'args.brief must be a string with text; got " ".'],
+    ['a blank planPath', { planPath: ' ' }, 'args.planPath must be a string with text; got " ".'],
+  ];
+  for (const [what, extra, text] of cases) {
+    const args = { ...baseArgs, ...extra };
+    eq(await throwsWith(ENGINE, { args, respond: { generate: GEN } }), `Invalid arg: ${text}`, `${what} throws`);
+    eq((await runTrace(ENGINE, { args, respond: { generate: GEN } })).calls.length, 0, `${what}: no agent runs`);
+  }
+  for (const [references, count] of [[undefined, 0], [null, 0], [[], 0], [['E:/docs/brand.md'], 1]]) {
+    const { logs } = await runEngine(ENGINE, { args: { ...baseArgs, references }, respond: { generate: GEN } });
+    eq(logs.some((l) => l.includes('[1 reference(s)]')), count === 1, `references ${JSON.stringify(references)} runs with ${count} reference(s)`);
+  }
+  const { out } = await runEngine(ENGINE, { args: { ...baseArgs, lenses: [{ id: 'bold' }, { focus: 'Calm tone' }, { id: 1, focus: 'Loud tone' }] }, respond: { generate: GEN } });
+  eq(out.variations.map((v) => `${v.lens}=${v.focus}`).join(), 'bold=bold,calm-tone=Calm tone,1=Loud tone', 'an entry with only an id, only a focus or a numeric id beside a focus still runs');
+}
+
+section('an empty brief or planPath reads as not given');
+{
+  const run = (extra) => runEngine(ENGINE, { args: { ...baseArgs, ...extra }, respond: { generate: GEN } });
+  ok((await run({ planPath: '', brief: 'THE BRIEF' })).prompt('generate').includes('-----\nTHE BRIEF\n-----'), 'an empty planPath leaves the brief in use');
+  ok((await run({ planPath: 'E:/p.md', brief: '' })).prompt('generate').includes('the shared brief at E:/p.md'), 'an empty brief leaves the planPath in use');
+  const none = await throwsWith(ENGINE, { args: { ...baseArgs, planPath: '', brief: '' }, respond: { generate: GEN } });
+  ok(none.startsWith('Provide the problem framing:'), `two empty texts throw as no brief does: ${none.slice(0, 60)}`);
+}
+
+section('a state folder with an apostrophe reaches the reserve command quoted for the shell');
+{
+  const stateDir = "E:/O'Brien/t";
+  const { out } = await runEngine(ENGINE, { args: { ...baseArgs, stateDir, launchDir: `${stateDir}/launch-1` }, respond: { generate: null } });
+  ok(out.nextStep.includes("node <launch.mjs> reserve 'E:/O'\\''Brien/t',"), `the command escapes it: ${out.nextStep.slice(-110)}`);
+}
+
 section('a relayed request relaunches in a new launch folder');
 {
   const msg = await throwsWith(ENGINE, { args: baseArgs, respond: { generate: { ...GEN, relayed_request: true } } });

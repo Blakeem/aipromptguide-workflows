@@ -18,24 +18,25 @@ flowchart TD
   t5(["lens NOT audited (no routable candidate id, lens in failed at stage find)"])
   t6(["lens NOT audited (no marker attested, lens in failed at stage find)"])
   x1[/"throw: Invalid args JSON"/]
-  x2[/"throw: args.root is required"/]
-  x3[/"throw: Invalid role map"/]
-  x4[/"throw: Unknown role key in a role map"/]
-  x5[/"throw: Illegal role value in a role map"/]
-  x6[/"throw: Invalid agentTypes arg"/]
-  x7[/"throw: Invalid notes arg"/]
-  x8[/"throw: Invalid args.conventionFiles"/]
-  x9[/"throw: Missing args.launchDir"/]
-  x10[/"throw: Invalid args.launchDir"/]
-  x11[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
-  x12[/"throw: Wrong kind for ..."/]
-  x13[/"throw: args must include at least { runId, root, target, launchDir, ... }"/]
-  x14[/"throw: args.minImpact must be one of ..."/]
-  x15[/"throw: args.scope is required"/]
-  x16[/"throw: args.target.repo is required when any args.scope path is relative"/]
-  x17[/"throw: args.target.repo is required when any args.conventionFiles entry is relative"/]
-  x18[/"throw: args.lenses is required"/]
-  x19[/"throw: lens ids collide after slugging"/]
+  x2[/"throw: Invalid arg"/]
+  x3[/"throw: args.root is required"/]
+  x4[/"throw: Invalid role map"/]
+  x5[/"throw: Unknown role key in a role map"/]
+  x6[/"throw: Illegal role value in a role map"/]
+  x7[/"throw: Invalid agentTypes arg"/]
+  x8[/"throw: Invalid notes arg"/]
+  x9[/"throw: Invalid args.conventionFiles"/]
+  x10[/"throw: Missing args.launchDir"/]
+  x11[/"throw: Invalid args.launchDir"/]
+  x12[/"throw: A user request was relayed into the context of the ... ahead of its task"/]
+  x13[/"throw: Wrong kind for ..."/]
+  x14[/"throw: args must include at least { runId, root, target, launchDir, ... }"/]
+  x15[/"throw: args.minImpact must be one of ..."/]
+  x16[/"throw: args.scope is required"/]
+  x17[/"throw: args.target.repo is required when any args.scope path is relative"/]
+  x18[/"throw: args.target.repo is required when any args.conventionFiles entry is relative"/]
+  x19[/"throw: args.lenses is required"/]
+  x20[/"throw: lens ids collide after slugging"/]
   S0 --> a2
   S0 --> x1
   S0 --> x2
@@ -47,7 +48,7 @@ flowchart TD
   S0 --> x8
   S0 --> x9
   S0 --> x10
-  S0 --> x12
+  S0 --> x11
   S0 --> x13
   S0 --> x14
   S0 --> x15
@@ -55,6 +56,7 @@ flowchart TD
   S0 --> x17
   S0 --> x18
   S0 --> x19
+  S0 --> x20
   a1 --> t1
   a2 --> a1
   a2 --> t2
@@ -62,7 +64,7 @@ flowchart TD
   a2 --> t4
   a2 --> t5
   a2 --> t6
-  a2 --> x11
+  a2 --> x12
 ```
 
 ## Phases
@@ -82,39 +84,40 @@ flowchart TD
 | lens NOT audited (candidates file not attested, lens in failed at stage find) | the finder returns candidate ids and does not attest its candidates file | declared |
 | lens NOT audited (no routable candidate id, lens in failed at stage find) | every candidate id the finder returns does not read &lt;lens&gt;-&lt;n&gt; | declared |
 | lens NOT audited (no marker attested, lens in failed at stage find) | the finder returns no candidate and does not attest its marker | declared |
-| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 20) |
-| throw: args.root is required | args.root is missing | throw (line 26) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 56) |
-| throw: Unknown role key in a role map | models carries a key outside find \| verify | throw (line 61) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 64) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside find \| verify, or maps one to a blank name | throw (line 76) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 116) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 133) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 144) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 160) |
-| throw: A user request was relayed into the context of the ... ahead of its task | a finder reports a user request relayed into its context, so no verifier runs | throw (line 177) |
-| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 801) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 805) |
-| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 847) |
-| throw: args.scope is required | args.scope is empty | throw (line 903) |
-| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 909) |
-| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 915) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 1037) |
-| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1041) |
+| throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
+| throw: Invalid arg | args.root, target, categories, a scope path or a lens is not of the form the engine reads, such as a lens with neither id nor focus | throw (line 69) |
+| throw: args.root is required | args.root is missing | throw (line 94) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 126) |
+| throw: Unknown role key in a role map | models carries a key outside find \| verify | throw (line 131) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 134) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside find \| verify, or maps one to a blank name | throw (line 146) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 188) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 201) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 207) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a finder reports a user request relayed into its context, so no verifier runs | throw (line 244) |
+| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 875) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 879) |
+| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 922) |
+| throw: args.scope is required | args.scope is empty | throw (line 978) |
+| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 984) |
+| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 990) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 1125) |
+| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1129) |
 
 ## Coverage
 
-28 scenarios · 2/3 roles · 19/27 throw sites · 0/0 halt statuses · 25 terminal states.
+29 scenarios · 2/3 roles · 20/28 throw sites · 0/0 halt statuses · 26 terminal states.
 
 audit.mjs also runs the defects kind, drawn in FLOW-defects.md, so the roles and throw sites only that kind reaches are listed uncovered here. The suite checks coverage over both maps.
 
 Uncovered roles: review.
 
-Uncovered throw (line 232): Invalid args.changePolicy
-Uncovered throw (line 791): Invalid args.kind
-Uncovered throw (line 816): args.target.repo is required
-Uncovered throw (line 832): reviewSeverity "..." is not one of low\|medium\|high\|critical
-Uncovered throw (line 931): args.notes.dir is inside the target repo
-Uncovered throw (line 1132): review requires a non-empty args.units array
-Uncovered throw (line 1142): Issue file collision
-Uncovered throw (line 1143): Plan id collision
+Uncovered throw (line 301): Invalid args.changePolicy
+Uncovered throw (line 865): Invalid args.kind
+Uncovered throw (line 890): args.target.repo is required
+Uncovered throw (line 907): reviewSeverity "..." is not one of low\|medium\|high\|critical
+Uncovered throw (line 1006): args.notes.dir is inside the target repo
+Uncovered throw (line 1232): review requires a non-empty args.units array
+Uncovered throw (line 1243): Issue file collision
+Uncovered throw (line 1244): Plan id collision
