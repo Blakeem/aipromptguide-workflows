@@ -47,7 +47,9 @@
 // merge, cherry-pick, revert, rebase, am or bisect in progress, has submodule git directories in its git directory, or
 // holds the working directory of the process that runs it or the `--repo` path (see `checkRemovable`). A rebase or
 // bisect detaches HEAD, so `clean` finds that worktree by the branch the operation records, as git does (see
-// `worktreesForClean`).
+// `worktreesForClean`). A worktree that a plain detached HEAD or a switch took off its branch is found by the
+// branch `prep` recorded in its git directory, or by its folder name, and refused (see `refuseStrayChain`). So is one
+// that has the branch being cleaned checked out but belongs to another (see `refuseBorrowed`).
 // `clean --batch`, which also removes the shared hook, is refused while any chain worktree of that batch
 // is still registered (see `cleanBatch`).
 //
@@ -73,7 +75,8 @@
 // of a repo, so a `stash push` in one chain and a `stash pop` in another injects a sibling's work into
 // that chain's tree AND into its accepted index (measured: M25). `init` therefore installs a
 // `reference-transaction` hook that refuses `refs/stash` updates from inside an `aipg-*` worktree, and
-// `prep` PROVES the hook is live in each fresh worktree before any agent runs there (M30). The hook's
+// `prep` PROVES the hook is live in each fresh worktree before any agent runs there (M30), and again after a
+// provision, which can switch the hook off for every worktree of the repo. The hook's
 // bytes below are load-bearing and measured — the obvious three-line version exits 1 on every ref
 // transaction and bricks every commit and merge in a linked worktree (M19/M20), and the `aipg-*` scoping
 // is what leaves the user's own `git stash` working everywhere else (M31). Do not "improve" it.
@@ -117,29 +120,36 @@
 //   10  nothing to land — the chain accepted no work AND its branch is already contained in the
 //       integration branch. NOT an error; the orchestrator moves on.
 //   20  conflict — the sync merge conflicted and was aborted. The branch keeps its work, integration is
-//       untouched. A human or a fix run resolves it on the branch. For close: its rebase conflicted and was
+//       untouched. A human or a fix run resolves it on the branch. Also an integration branch that something
+//       moved outside the lock while a land ran, with nothing merged, which a second land syncs. For close: its rebase conflicted and was
 //       aborted with `aipg/<n>` back at its old tip, or `<into>` moved before the fast-forward. `<into>` is
 //       untouched either way.
-//   30  integration-red — the gate failed on the SYNCED state. The sync merge is kept on the branch (it
-//       records the exact combined state a fix run must address); integration is untouched and green. For
+//   30  integration-red — the gate failed on the SYNCED state. The branch keeps that combined state, which a
+//       fix run must address, and integration is untouched and green. For
 //       close: the gate failed on the commit `<into>` would point at, and `<into>` is untouched.
 //   40  unsafe / precondition — foreign hook, a relative core.hooksPath, no init, another batch active,
-//       hook self-test failed or never exercised, provision red, a worktree being cleaned that is the
+//       hook self-test failed or never exercised, provision red or one that switched the hook off, an init whose
+//       kept integration branch lacks the --base commit, a worktree being cleaned that is off its branch, is the
 //       main worktree, is locked, has another folder at its path or holds unlanded work, an unfinished
 //       operation, submodule git directories, the caller's working directory or the --repo path, a trash
 //       move that was refused or could not be confirmed, a `git worktree move` after a long path refusal that
 //       failed, whose destination folder cannot be created or read, or that put the worktree inside a folder
 //       another process made at its destination, a --state-dir scratch path that cannot be read, a
 //       worktree still registered after the prune, a batch cleaned while its chains are still registered, an
-//       empty index over a dirty tree, unaccepted work left beside a committed accept, a sync git refused up
-//       front, a command killed for flooding its output buffer, an init, prep or open whose worktree git
-//       created and then exited nonzero, such as on a failed post-checkout hook, an open or close given a
-//       branch name that matches a branch only
+//       empty index over a dirty tree, unaccepted work left beside a committed accept, a land whose sync or
+//       landing merge git refused up front, stopped with no conflicted file or would overwrite ignored files
+//       or edits that an assume-unchanged mark hides, or whose written paths git could not list beside such a file
+//       at a path the integration branch changed,
+//       whose sync merge left uncommitted changes, whose gate changed the tree it judged, whose chain or
+//       integration worktree was switched off its branch while it ran, or whose landing merge left the integration
+//       branch without the work or combined it with a move of that branch no gate judged, a command killed for flooding its output buffer, an init, prep or open whose
+//       worktree git created and then exited nonzero, such as on a failed post-checkout hook, an open or close
+//       given a branch name that matches a branch only
 //       in another case, an open whose base is no local branch or whose branch exists, a close whose --into
-//       is no local branch, a batch's branch or a symbolic ref, whose worktree is off its branch or gone with
-//       commits to merge, whose rebase would drop a merge commit of the branch, whose rebase or
-//       fast-forward would delete ignored files, whose rebase git refused, left unfinished, stopped with no
-//       conflicted file or left uncommitted changes, whose gate changed the tree it judged, whose `<into>`
+//       is no local branch, a batch's branch or a symbolic ref, whose worktree is off its branch, belongs to
+//       another branch or is gone with commits to merge, whose rebase would drop a merge commit of the branch, whose
+//       rebase or fast-forward would delete ignored files or was refused by git, whose rebase was left unfinished,
+//       stopped with no conflicted file or left uncommitted changes, whose gate changed the tree it judged, whose `<into>`
 //       is checked out in two worktrees, under another name or in a folder that is gone or holds another
 //       repository, whose `<into>` worktree has uncommitted changes or untracked files in the way of the
 //       fast-forward or the staged work, an ignored file in the way of the staged work, or an unfinished
@@ -156,7 +166,8 @@
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
 import { execFileSync } from 'node:child_process';
-import { chmodSync, closeSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { chmodSync, closeSync, copyFileSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, resolve, win32 } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -191,7 +202,14 @@ done
 exit 0
 `;
 
+// The start of the text HOOK prints when it refuses a stash.
+const HOOK_REFUSAL = 'AIPG: refuse:';
 const PROBE_FILE = '.aipg-hook-probe';
+const PROBE_MESSAGE = 'aipg-probe';
+// Concurrent preps probe one refs/stash. Past git's default wait of 100 ms for its lock, a push fails before the hook
+// runs and a pop leaves its entry on the stack.
+const REF_LOCK_WAIT = ['-c', 'core.filesRefLockTimeout=10000', '-c', 'reftable.lockTimeout=10000'];
+const CUT_FILE = 'aipg-cut';
 const LOCK_FILE = 'aipg-land.lock';
 // The path that the recovery commands a refusal names run this tool from.
 const WT_SCRIPT = fileURLToPath(import.meta.url);
@@ -296,6 +314,13 @@ const HOOK_ROOM = { maxBuffer: GATE_MAX_BUFFER };
 // since a hook or checkout filter may need its language or a credential prompt.
 const UNATTENDED = { ...HOOK_ROOM, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } };
 
+// For each merge or rebase that can conflict. With rerere.autoUpdate, git stages a recorded resolution, so a real conflict would stop
+// with no unmerged file and read as a failed hook or signing.
+const KEEP_UNMERGED = ['-c', 'rerere.autoUpdate=false'];
+
+// Directory rename detection would move a file one side adds to a path that no listing of the written paths names.
+const NO_DIRECTORY_RENAMES = ['-c', 'merge.directoryRenames=false'];
+
 /**
  * git's first `error:` or `fatal:` line, past the progress git writes before it, such as the "Preparing worktree"
  * line of `git worktree add` or the `\r`-ended counter of a rebase.
@@ -342,12 +367,14 @@ const outputLines = (stdout) => stdout
   .map((l) => (l.endsWith('\r') ? l.slice(0, -1) : l))
   .filter(Boolean);
 
-/**
- * `git status --porcelain` as `['XY path', …]` — the XY prefix is load-bearing (` A` = intent-to-add).
- * `--untracked-files=normal` because `status.showUntrackedFiles=no` would otherwise hide untracked work.
- */
+// `--untracked-files=normal` because `status.showUntrackedFiles=no` would otherwise hide untracked work.
 const STATUS_ARGS = ['status', '--porcelain', '--untracked-files=normal'];
-const porcelainLines = (worktree) => outputLines(git(worktree, STATUS_ARGS).stdout);
+
+/** The status of `worktree` as git prints it, '' when it is clean. A failed status exits 40, since '' would read as clean. */
+const statusText = (worktree, args = STATUS_ARGS) => mustGit(worktree, args, `reading the status of ${worktree}`, { maxBuffer: LISTING_MAX_BUFFER });
+
+/** `statusText` as `['XY path', …]`. The XY prefix is load-bearing (` A` = intent-to-add). */
+const porcelainLines = (worktree) => outputLines(statusText(worktree));
 
 /** File names as a one-line list, since a message naming the files is what makes a 40 actionable. */
 function nameList(files, cap = 8) {
@@ -711,13 +738,13 @@ function addWorktreeOnNewBranch(repo, branch, path, start, { what, recovery }) {
   throw unsafe(`${what}: ${gitError(added)}${note}`);
 }
 
-function addIntegrationWorktree(repo, batch, base, path) {
+function addIntegrationWorktree(repo, batch, base, path, kept) {
   const branch = intBranch(batch);
   const what = `cannot create the integration worktree at ${path}`;
   const recovery = `Fix the cause, then run init again, which re-uses that worktree and installs the hook.`;
   // `clean --batch` removes the worktree and KEEPS the branch (the user decides where the finished
   // integration goes), so re-initialising the same batch must re-use the branch rather than fail on it.
-  if (isLocalBranch(repo, branch)) {
+  if (kept) {
     const added = addWorktree(repo, branch, path, what, recovery);
     if (added.code !== 0) throw unsafe(`${what}: ${gitError(added)}`);
   } else {
@@ -728,28 +755,51 @@ function addIntegrationWorktree(repo, batch, base, path) {
   return findBranch(listWorktrees(repo), branch)?.path ?? path;
 }
 
+/**
+ * The `core.hooksPath` git uses in `cwd`, or '' when none is set. With `options` ['--local'] it is the text the repo's
+ * own config holds, which every worktree of the repo shares, and not a value from the user's global config.
+ */
+function hooksPathOf(cwd, options = ['--type=path']) {
+  const r = git(cwd, ['config', ...options, '--get', 'core.hooksPath']);
+  if (r.code !== 0 && r.code !== 1) throw unsafe(`reading core.hooksPath in ${cwd} failed: ${gitError(r)}`);
+  return r.code === 0 ? r.stdout.trim() : '';
+}
+
+/**
+ * Exit 40 when `branch`, the integration branch an earlier batch of the same name left, lacks the commit of `base`.
+ * Every chain would start from the old tip, without the commits the operator named with --base.
+ */
+function requireBaseInKept(repo, branch, base) {
+  const baseAt = commitOf(repo, resolveBase(repo, base));
+  const keptAt = commitOf(repo, headsRef(branch));
+  if (contains(repo, keptAt, baseAt)) return;
+  throw unsafe(`--base ${base} is at ${baseAt}, and ${branch}, kept from an earlier batch of this name, is at ${keptAt} and lacks that commit, so no worktree was made. Once the work on ${branch} is merged or not needed, delete it with git -C ${shellQuote(repo)} branch -D ${branch}, then run init again, which cuts it from --base. To continue that batch from the kept branch, run init without --base.`);
+}
+
 function init(opt) {
   // Input
   const repo = requireRepo(opt);
   const batch = requireName(opt, 'batch');
+  const branch = intBranch(batch);
   const parent = worktreeParent(repo, opt, intDir(batch));
 
   // Process
   // Git resolves a relative hooks path inside EACH worktree, so no single hook file could guard every chain.
-  const hooksPath = git(repo, ['config', '--type=path', '--get', 'core.hooksPath']);
-  const hooksDir = hooksPath.code === 0 ? hooksPath.stdout.trim() : '';
+  const hooksDir = hooksPathOf(repo);
   if (hooksDir && !isAbsolute(hooksDir)) {
     throw unsafe(`core.hooksPath is RELATIVE ("${hooksDir}") in ${repo} — git resolves a relative hooks path inside each worktree, so one reference-transaction hook cannot guard every chain; point core.hooksPath at an absolute directory and re-run init`);
   }
   const active = integrationEntries(listWorktrees(repo));
-  const mine = active.find((e) => e.branch === intBranch(batch)) ?? null;
-  const other = active.find((e) => e.branch !== intBranch(batch)) ?? null;
+  const mine = active.find((e) => e.branch === branch) ?? null;
+  const other = active.find((e) => e.branch !== branch) ?? null;
   if (!mine && other) {
     throw unsafe(`batch "${other.branch.slice('aipg/int-'.length)}" is already active in ${other.path} — one batch at a time: land it and run "clean --batch" before starting "${batch}"`);
   }
 
+  const kept = !mine && isLocalBranch(repo, branch);
+  if (kept && opt.base !== undefined) requireBaseInKept(repo, branch, opt.base);
   if (!mine) createParent(parent);
-  const integration = mine ? mine.path : addIntegrationWorktree(repo, batch, opt.base, resolve(parent.dir, intDir(batch)));
+  const integration = mine ? mine.path : addIntegrationWorktree(repo, batch, opt.base, resolve(parent.dir, intDir(batch)), kept);
   const hook = hookPath(integration);
   const state = hookState(hook);
   if (state === 'foreign') {
@@ -758,7 +808,9 @@ function init(opt) {
   if (state === 'absent') writeHook(hook);
 
   // Output
-  process.stderr.write(`${mine ? 'already initialised' : 'initialised'}: ${intBranch(batch)} in ${integration}\n`);
+  process.stderr.write(`${mine ? 'already initialised' : 'initialised'}: ${branch} in ${integration}\n`);
+  if (kept) process.stderr.write(`re-used the kept branch ${branch} at ${commitOf(repo, headsRef(branch))}, so no new branch was cut\n`);
+  if (mine && opt.base !== undefined) process.stderr.write(`--base ${opt.base} was not used, since ${branch} already has its worktree\n`);
   process.stderr.write(`hook ${state === 'absent' ? 'installed at' : 'already ours at'} ${hook}\n`);
   process.stdout.write(`${integration}\n`);
 }
@@ -767,24 +819,38 @@ function init(opt) {
 // prep — a new branch and its worktree and nothing else, which is what makes N of them concurrent-safe (M26)
 // =============================================================================
 
-/** The shared stash stack as `git stash list` reads it in `worktree`. */
-const stashList = (worktree) => git(worktree, ['stash', 'list']).stdout.trim();
+/** The name `stash@{<n>}` of the entry of the shared stash stack that a push with `message` made, or '' when none is there. */
+function stashEntry(worktree, message) {
+  // The commit keeps a line for an entry with no message, so the number of a line is the number of its entry.
+  const entries = outputLines(mustGit(worktree, ['stash', 'list', '--no-show-signature', '--format=%H %gs'],
+    `reading the shared stash stack in ${worktree}, which may hold the hook self-test's entry "${message}",`, { maxBuffer: LISTING_MAX_BUFFER }));
+  const n = entries.findIndex((line) => line.endsWith(`: ${message}`));
+  return n < 0 ? '' : `stash@{${n}}`;
+}
 
 /**
- * '' when the probe changed NOTHING: the shared stash stack, which reads `stash` now, still reads exactly as
- * `stashBefore`, and this worktree is clean.
- *
- * The stash half is a DELTA against a baseline, never an emptiness test. `refs/stash` is one stack for
- * the whole repo — the operator's own WIP lives on it — so "the stack is non-empty" says nothing about
- * whether the probe left anything, and reading it that way failed `prep` for every developer who had
- * ever run `git stash` in the target repo. The porcelain half stays absolute: this worktree was created
- * by `prep` seconds earlier and nothing but the probe has touched it.
+ * The status that shows what the hook probe left. It follows `status.showUntrackedFiles`, unlike `STATUS_ARGS`, since a
+ * file the operator's config hides is no reason to refuse a chain.
  */
-function residueOf(worktree, stashBefore, stash) {
-  const porcelain = git(worktree, ['status', '--porcelain']).stdout.trim();
+const probeStatus = (worktree) => statusText(worktree, ['status', '--porcelain']);
+
+/**
+ * '' when the probe left NOTHING: `entry`, the `stashEntry` of the probe read now, is '', and the status of this
+ * worktree is still `statusBefore`.
+ *
+ * The stash half asks for the probe's own entry, never whether the stack is empty or changed. `refs/stash` is one
+ * stack for the entire repo, so the operator or a sibling `prep` may hold entries on it and add one at any time. The
+ * status half is a delta, since a provision may leave modified and untracked files before the second probe. Its text
+ * blames the probe only over a dirty baseline. A fresh worktree has the baseline '' and may hold a file that a
+ * post-checkout hook wrote before the probe ran.
+ */
+function residueOf(worktree, entry, statusBefore) {
+  const status = probeStatus(worktree);
+  const known = new Set(outputLines(statusBefore));
+  const change = outputLines(status).find((l) => !known.has(l))?.trim() ?? 'a change it held is gone';
   const parts = [];
-  if (stash !== stashBefore) parts.push(`refs/stash CHANGED (top is now ${firstLine(stash) || 'an empty stack'})`);
-  if (porcelain) parts.push(`the worktree is not clean (${firstLine(porcelain)})`);
+  if (entry) parts.push(`the shared stash stack still holds the probe's entry (${entry})`);
+  if (status !== statusBefore) parts.push(`the worktree is not ${statusBefore ? 'as it was before the probe' : 'clean'} (${change})`);
   return parts.join('; ');
 }
 
@@ -794,44 +860,47 @@ function residueOf(worktree, stashBefore, stash) {
  * that turns it into a fact.
  *
  * The probe stash must never survive the check: an entry left on refs/stash is exactly the hazard the
- * hook exists to prevent, so the failure path undoes it before reporting.
+ * hook exists to prevent, so the failure path undoes it before reporting. It pops only the entry whose message is
+ * this probe's own, since a pop of any other would move the operator's or a sibling's work into this worktree.
+ *
+ * `statusBefore` is the `probeStatus` of the worktree before this probe, and `hookChange` says how a provision changed
+ * `core.hooksPath` and how to undo that, or is ''.
  */
-function selfTest(worktree) {
-  // Baseline FIRST: whatever is already on the shared stack is the operator's, and the only question
-  // this check may ask afterwards is whether the probe moved it (see `residueOf`).
-  const stashBefore = stashList(worktree);
+function selfTest(worktree, { statusBefore = '', hookChange = '' } = {}) {
+  // The id tells this probe from a sibling's and from one a killed prep left. The branch git adds to the message
+  // cannot, since a provision may have switched it.
+  const message = `${PROBE_MESSAGE} ${randomUUID()}`;
   const probe = resolve(worktree, PROBE_FILE);
   writeFileSync(probe, 'aipg hook probe\n');
-  // `--all` and the pathspec: `-u` skips an IGNORED probe, and git then exits 0 with no stash made, so a
-  // pop keyed on the exit code alone would pop the operator's own top entry into this worktree.
-  const push = git(worktree, ['stash', 'push', '--all', '-m', 'aipg-probe', '--', PROBE_FILE]);
-  const stashAfter = stashList(worktree);
-
-  if (push.code === 0 && stashAfter === stashBefore) {
-    rmSync(probe, { force: true });
-    throw unsafe(`hook self-test could not run in ${worktree}: "git stash push" exited 0 but made NO stash entry (${firstLine(push.stdout) || firstLine(push.stderr) || 'no output'}), so the reference-transaction hook was never exercised — find what keeps git from stashing ${PROBE_FILE} there before starting any agent`);
-  }
-  if (push.code === 0) {
-    const pop = git(worktree, ['stash', 'pop']);          // the stash HAPPENED — take it back off the stack
-    rmSync(probe, { force: true });
-    const residue = residueOf(worktree, stashBefore, stashList(worktree));
-    throw unsafe(`hook self-test FAILED in ${worktree}: "git stash push" was ACCEPTED, so the reference-transaction hook is missing or broken — re-run init before starting any agent${residue ? `. CLEAN UP BY HAND: ${residue}${pop.code === 0 ? '' : ` (stash pop: ${firstLine(pop.stderr)})`}` : ''}`);
-  }
-
-  // Only the probe's removal runs after `stashAfter` was read, so that read is the stack the refused push left.
+  // `--all` and the pathspec: `-u` skips an IGNORED probe, and git then exits 0 with no stash made, so the hook
+  // would never run.
+  const push = git(worktree, [...REF_LOCK_WAIT, 'stash', 'push', '--all', '-m', message, '--', PROBE_FILE]);
   rmSync(probe, { force: true });
-  const residue = residueOf(worktree, stashBefore, stashAfter);
+  const made = stashEntry(worktree, message);
+  // A push can fail before git runs the hook, such as on an intent-to-add entry, and that failure proves nothing.
+  const refused = push.code !== 0 && push.stderr.includes(HOOK_REFUSAL);
+
+  if (!refused && !made) {
+    throw unsafe(`hook self-test could not run in ${worktree}: "git stash push" exited ${push.code} and left no entry of the probe on the shared stash stack (${push.code === 0 ? firstLine(push.stdout) || firstLine(push.stderr) || 'no output' : gitError(push)}), so the reference-transaction hook was never exercised — find what keeps git from stashing ${PROBE_FILE} there before starting any agent${hookChange ? `. Also, ${hookChange}` : ''}`);
+  }
+  if (!refused) {
+    const pop = git(worktree, [...REF_LOCK_WAIT, 'stash', 'pop', made]);    // the stash HAPPENED, so it comes back off the stack
+    rmSync(probe, { force: true });
+    const residue = residueOf(worktree, stashEntry(worktree, message), statusBefore);
+    throw unsafe(`hook self-test FAILED in ${worktree}: "git stash push" was ACCEPTED, so the reference-transaction hook is missing or broken — ${hookChange || 're-run init before starting any agent'}${residue ? `. CLEAN UP BY HAND: ${residue}${pop.code === 0 ? '' : ` (stash pop: ${firstLine(pop.stderr)})`}` : ''}`);
+  }
+
+  const residue = residueOf(worktree, made, statusBefore);
   if (residue) throw unsafe(`hook self-test left residue in ${worktree}: ${residue}`);
 }
 
 /**
  * Runs `command`, which `requireCommand` checked before the worktree was created, in `worktree`. A red one, or
- * one killed for passing its output cap, keeps the worktree, and its message names `removal`, the caller's
- * command that removes it.
+ * one killed for passing its output cap, keeps the worktree, and its message ends with `recovery`, the caller's
+ * way on once the cause is cleared.
  */
-function runProvision(command, worktree, removal) {
+function runProvision(command, worktree, recovery) {
   // Input
-  const recovery = `re-provision it by hand with ${command}, or remove it with ${removal}.`;
   let r = null;
 
   // Process
@@ -839,12 +908,84 @@ function runProvision(command, worktree, removal) {
     r = run(command, [], worktree, { shell: true, maxBuffer: GATE_MAX_BUFFER });
   } catch (err) {
     if (!err.overflow) throw err;
-    throw unsafe(`--provision was KILLED in ${worktree} for writing more than ${GATE_MAX_BUFFER} bytes to stdout+stderr. It never reported an exit code, so this is NOT a report that it failed. The worktree is left in place. Make it quieter, then ${recovery}`);
+    throw unsafe(`--provision was KILLED in ${worktree} for writing more than ${GATE_MAX_BUFFER} bytes to stdout+stderr. It never reported an exit code, so this is NOT a report that it failed. The worktree is left in place. Make it quieter, then ${recovery}.`);
   }
   relay(r);
 
   // Output
-  if (r.code !== 0) throw unsafe(`--provision exited ${r.code} in ${worktree}, so the worktree is left in place. Fix the cause and ${recovery}`);
+  if (r.code !== 0) throw unsafe(`--provision exited ${r.code} in ${worktree}, so the worktree is left in place. Fix the cause, then ${recovery}.`);
+}
+
+/**
+ * The file that holds the commit `prep` cut the chain in `worktree` from and the chain's branch, one per line. It sits
+ * in the worktree's own git directory, since concurrent preps would all write the one repo config.
+ */
+const cutFile = (worktree) => gitPaths(worktree, [CUT_FILE])[0];
+
+/** The `{ commit, branch }` that the record `file` holds, each '' when it holds none. */
+function readCut(file) {
+  const [commit = '', branch = ''] = readTrimmed(file).split('\n');
+  return { commit, branch };
+}
+
+/** The chain branch `prep` recorded for the worktree of an entry of `worktreesForClean`, or '' for any other worktree. */
+const recordedChain = ({ gitDir }) => (gitDir ? readCut(join(gitDir, CUT_FILE)).branch : '');
+
+/**
+ * Writes `cutFile`. A chain with no record is still safe: `land` gates it, and `clean` finds it by its folder name
+ * as long as its branch exists.
+ */
+function recordCut(worktree, branch) {
+  // Input
+  const file = cutFile(worktree);
+  const cut = commitOf(worktree, 'HEAD');
+
+  // Output
+  try {
+    writeFileSync(file, `${cut}\n${branch}\n`);
+  } catch (err) {
+    process.stderr.write(`recording the commit ${worktree} was cut from failed (${err.message}), so its first land runs the gate\n`);
+  }
+}
+
+/**
+ * Runs `provision` in the chain worktree and then proves the hook a second time, since a provision can change
+ * `core.hooksPath` for every worktree of the repo, as husky's install does. A red provision may have changed it before
+ * it failed, so the proof runs after that one too. No refusal names a provision run by hand, since no proof follows it.
+ */
+function provisionChain(repo, batch, key, worktree, provision) {
+  // Input
+  const again = `remove this worktree with node ${shellQuote(WT_SCRIPT)} clean --repo ${shellQuote(repo)} --key ${key}, or, when clean refuses the files the provision left, with the trash and prune commands its refusal prints, delete the branch with git -C ${shellQuote(repo)} branch -D ${chainBranch(batch, key)}, then run prep again`;
+  const hooksBefore = hooksPathOf(worktree);
+  const localBefore = hooksPathOf(worktree, ['--local']);
+  const named = (value) => (value ? `"${value}"` : 'no value');
+  let hooksAfter = '';
+  let restore = '';
+  let hookChange = '';
+  let red = null;
+
+  // Process
+  try {
+    runProvision(provision, worktree, again);
+  } catch (err) {
+    red = err;
+  }
+  try {
+    hooksAfter = hooksPathOf(worktree);
+    if (hooksAfter !== hooksBefore) {
+      restore = hooksPathOf(worktree, ['--local']) === localBefore
+        ? "The repo's own config did not change, so undo the change in the config file the provision wrote, such as your global one"
+        : `Restore it with git -C ${shellQuote(repo)} config ${localBefore ? `core.hooksPath ${shellQuote(localBefore)}` : '--unset core.hooksPath'}`;
+      hookChange = `the provision changed core.hooksPath from ${named(hooksBefore)} to ${named(hooksAfter)}, so git now looks for the hook in another folder, in this worktree and in every other one that reads the new value. ${restore}, ${again} with a provision that leaves core.hooksPath alone`;
+    }
+    selfTest(worktree, { statusBefore: probeStatus(worktree), hookChange });
+  } catch (err) {
+    if (red) throw unsafe(`${red.message} Then this failed too: ${err.message}`);
+    throw err;
+  }
+
+  // Output
+  if (red) throw red;
 }
 
 function prep(opt) {
@@ -867,8 +1008,9 @@ function prep(opt) {
   });
 
   const worktree = findBranch(listWorktrees(repo), chainBranch(batch, key))?.path ?? path;
+  recordCut(worktree, chainBranch(batch, key));
   selfTest(worktree);
-  if (provision !== undefined) runProvision(provision, worktree, `node ${shellQuote(WT_SCRIPT)} clean --repo ${shellQuote(repo)} --key ${key}, which keeps the branch`);
+  if (provision !== undefined) provisionChain(repo, batch, key, worktree, provision);
 
   // Output
   process.stderr.write(`prepared ${chainBranch(batch, key)}\n`);
@@ -1620,16 +1762,92 @@ function removeWorktree(repo, entry, entries, opts = {}) {
   if (trashed.created?.derived) removeIfEmpty(trashed.created.dir);
 }
 
+/**
+ * The folder name `init`, `prep` or `open` gave the worktree of an entry of `worktreesForClean`. The long path move of
+ * `trashWorktree` renames the folder to a `shortName`, and `git worktree move` keeps the name of its directory under
+ * `<git-common-dir>/worktrees`.
+ */
+const givenName = ({ path, gitDir }) => basename(isShortName(basename(path)) && gitDir ? gitDir : path);
+
+/** `givenName` by `foldName`. */
+const madeName = (entry) => foldName(givenName(entry));
+
+/** Whether this tool makes `branch`: a chain's, a batch's integration branch or the branch of a single change. */
+const isMadeBranch = (branch) => chainParts(branch) !== null || /^aipg\/[^/]+$/.test(branch);
+
+/** The folder name this tool gives the worktree of `branch`, a branch `isMadeBranch` passes. */
+const folderOf = (branch) => chainDir(branch.split('/').at(-1));
+
+/**
+ * The first linked worktree of `entries` in a folder one of `folders` names that is off its branch, or null. The
+ * folder decides which branch is its own, since a switch can take a worktree to any branch of a form this tool makes.
+ * A worktree with the record of `prep` is left out, since that record names its branch.
+ */
+function findStray(entries, folders) {
+  const names = new Set(folders.map(foldName));
+  const onOwnBranch = (e) => isMadeBranch(e.branch) && foldName(folderOf(e.branch)) === madeName(e);
+  return entries.find((e) => !e.main && !recordedChain(e) && names.has(madeName(e)) && !onOwnBranch(e) && pathExists(e.path)) ?? null;
+}
+
+/**
+ * The integration branch the folder of `entry` is named for, or ''. `init` alone makes a folder of that form with no
+ * record, so the name holds also once the branch was renamed or deleted. An operator may have moved the worktree of the
+ * branch `entry` has checked out to a folder of that form, which the name of its git directory tells.
+ */
+function integrationOfFolder(entry) {
+  const branch = givenName(entry).replace(/^aipg-(?=int-)/, 'aipg/');
+  const moved = foldName(folderOf(entry.branch)) === foldName(basename(entry.gitDir ?? ''));
+  return isIntegration(branch) && !moved ? branch : '';
+}
+
+/**
+ * Exit 40, from `verb`, when `entry` is the worktree of another branch than the one it has checked out, since a
+ * removal by the branch alone would trash that other worktree. The branch `prep` recorded decides. Without a record the
+ * folder name does, and `open` names a folder as `prep` does, so the message names each of `targets`, from
+ * `localBranchTargets`, the worktree may belong to. When it names none of them, `integrationOfFolder` decides.
+ */
+function refuseBorrowed(targets, entry, verb) {
+  // Input
+  const recorded = recordedChain(entry);
+  const named = [...targets.keys()].filter((b) => isMadeBranch(b) && foldName(folderOf(b)) === madeName(entry));
+  const owners = recorded ? [recorded] : named;
+  const own = owners[0] ?? integrationOfFolder(entry);
+
+  // Process
+  if (entry.main || !own || own === entry.branch || owners.includes(entry.branch) || !pathExists(entry.path)) return;
+
+  // Output
+  throw offBranch(entry.path, entry.branch, own, targets.has(own), owners.slice(1), verb);
+}
+
+/**
+ * Exit 40 for a chain worktree that a detached HEAD or a switch took off its branch, for a chain branch whose
+ * `chainParts` pass `matches`. Read as no worktree, it would lose the shared hook with its work still in it. The
+ * branch `prep` recorded finds it also once that branch was renamed or deleted.
+ */
+function refuseStrayChain(repo, entries, matches) {
+  // Input
+  const isMatch = (branch) => chainParts(branch) !== null && matches(chainParts(branch));
+  const targets = localBranchTargets(repo);
+  const recorded = entries.find((e) => isMatch(recordedChain(e)) && e.branch !== recordedChain(e) && pathExists(e.path));
+  const stray = recorded ?? findStray(entries, [...targets.keys()].filter(isMatch).map(folderOf));
+
+  // Output
+  if (stray) refuseBorrowed(targets, stray, 'clean');
+}
+
 function cleanChain(repo, key) {
   const entries = worktreesForClean(repo);
   const entry = findChain(entries, key);
   if (!entry) {
+    refuseStrayChain(repo, entries, (parts) => foldName(parts.key) === foldName(key));
     // Idempotent on purpose: teardown runs after every chain, including ones that never got a worktree.
     process.stderr.write(`no worktree on aipg/<batch>/${key} — nothing to remove\n`);
     git(repo, ['worktree', 'prune']);
     removeEmptyFolders(repo);
     return;
   }
+  refuseBorrowed(localBranchTargets(repo), entry, 'clean');
   removeWorktree(repo, entry, entries);
   process.stderr.write(`kept branch ${entry.branch}\n`);
   process.stdout.write(`${entry.path}\n`);
@@ -1638,6 +1856,8 @@ function cleanChain(repo, key) {
 function cleanBatch(repo, batch) {
   const entries = worktreesForClean(repo);
   const entry = findBranch(entries, intBranch(batch));
+  const stray = entry ? null : findStray(entries, [intDir(batch)]);
+  if (stray) throw offBranch(stray.path, stray.branch, intBranch(batch), isLocalBranch(repo, intBranch(batch)), [], 'clean');
   if (!entry) {
     // The hook path is only resolvable from a linked worktree (M27) and this tool never guesses at a
     // path it would DELETE — so with the integration worktree already gone, the hook stays.
@@ -1646,6 +1866,7 @@ function cleanBatch(repo, batch) {
     removeEmptyFolders(repo);
     return;
   }
+  refuseBorrowed(localBranchTargets(repo), entry, 'clean');
 
   // The hook is ONE file shared by every worktree of the repo, so tearing the batch down while a chain of
   // it is still checked out un-protects that chain SILENTLY — measured: after the hook went, `git stash
@@ -1655,6 +1876,7 @@ function cleanBatch(repo, batch) {
   if (stranded.length) {
     throw unsafe(`batch "${batch}" still has ${stranded.length} chain worktree(s) registered (${stranded.map((e) => e.branch).join(', ')}) — run "clean --key <chain>" on each first; removing the shared reference-transaction hook now would leave them open to the refs/stash hazard it exists to prevent`);
   }
+  refuseStrayChain(repo, entries, (parts) => parts.batch === batch);
 
   // The hook and the land lock resolve only from a linked worktree (M27), so both are resolved before the
   // worktree goes away. A folder already gone leaves both alone, and `removeWorktree` refuses a folder
@@ -1701,7 +1923,7 @@ function clean(opt) {
  * Is every commit of the chain branch already contained in integration? That — not the state of the
  * working tree — is what "this chain has nothing to land" actually means.
  */
-const isLanded = (worktree, batch, key) => contains(worktree, intBranch(batch), chainBranch(batch, key));
+const isLanded = (worktree, batch, key) => contains(worktree, headsRef(intBranch(batch)), headsRef(chainBranch(batch, key)));
 
 /**
  * Step 2. Commit the ACCEPTED index — index-only, never `-a`: work an engine left unstaged was not
@@ -1717,7 +1939,8 @@ const isLanded = (worktree, batch, key) => contains(worktree, intBranch(batch), 
  * seen. Hence the branch-level question, which is the one exit 10 is really about.
  */
 function commitAccepted(worktree, batch, key) {
-  const commit = git(worktree, ['commit', '-m', `${key}: accepted`]);
+  // git prints a line per file here and in both merges, which nothing reads on success.
+  const commit = git(worktree, ['commit', '--quiet', '-m', `${key}: accepted`], HOOK_ROOM);
   if (commit.code === 0) {
     // The gate runs in this tree and the land merges only the commit, so leftover work would be judged
     // and then left behind.
@@ -1780,8 +2003,8 @@ function reportScope(worktree, batch, key, scopeFile) {
 
   // git names files with forward slashes on every platform; a scope file written on Windows may not.
   const globs = text.split('\n').map((l) => l.trim().replace(/\\/g, '/')).filter(Boolean).map(globToRegExp);
-  const touched = mustGit(worktree, ['diff', '--name-only', `${intBranch(batch)}...${chainBranch(batch, key)}`], 'listing the files this chain touched')
-    .split('\n').map((l) => l.trim()).filter(Boolean);
+  const touched = nulNames(mustGit(worktree, ['diff', '--name-only', '--no-renames', '-z', `${headsRef(intBranch(batch))}...${headsRef(chainBranch(batch, key))}`],
+    'listing the files this chain touched', { maxBuffer: LISTING_MAX_BUFFER }));
 
   for (const file of touched) {
     if (!globs.some((re) => re.test(file))) {
@@ -1790,68 +2013,288 @@ function reportScope(worktree, batch, key, scopeFile) {
   }
 }
 
+/** The commits `chain` holds and `int` lacks, of those the `git rev-list` arguments `limits` leave. */
+const commitsAhead = (worktree, int, chain, limits = []) => outputLines(mustGit(worktree,
+  ['rev-list', ...limits, `${headsRef(int)}..${headsRef(chain)}`], `listing the commits ${chain} holds and ${int} lacks`, { maxBuffer: LISTING_MAX_BUFFER }));
+
 /**
- * Has a sync merge ALREADY been recorded on this chain? Only ever asked with `int` an ancestor of
- * `chain`, so `int..chain` is exactly what the chain carries on top of integration, and the only merge
- * commits this tool ever puts there are its own sync merges (its accept commit is index-only and
- * single-parent; engines commit nothing at all).
- *
- * A merge a human made on the branch counts too, and that is the SAFE direction: a false positive costs
- * one extra gate run, a false negative costs the invariant this whole tool exists for.
+ * Whether `chain` holds a merge commit `int` lacks: a sync merge, or one a human made. No is not proof that the
+ * chain holds no combined state, since a rebase onto `int` leaves no merge commit (see `regateReason`). A merge of
+ * some other branch counts too, and that is the SAFE direction: a false positive costs one extra gate run, a
+ * false negative costs the invariant this entire tool exists for.
  */
-function hasSyncMerge(worktree, int, chain) {
-  const r = git(worktree, ['rev-list', '--min-parents=2', '--count', `${int}..${chain}`]);
-  if (r.code !== 0) {
-    throw unsafe(`cannot tell whether ${chain} has already been synced: ${firstLine(r.stderr) || `git rev-list exited ${r.code}`}`);
+const hasSyncMerge = (worktree, int, chain) => commitsAhead(worktree, int, chain, ['--min-parents=2']).length > 0;
+
+/**
+ * Whether `chain` holds a commit `int` lacks that its reflog does not show as made on it by `git commit`, as after a
+ * rebase onto a `main` that moved. The refs that hold the commit now cannot decide this, since a branch deleted after a
+ * red gate would make that red state read as one with nothing to gate. An amended commit counts too, since the commit it
+ * replaced may have come from elsewhere. A cherry-pick and an expired reflog count too, and each costs one extra gate run.
+ */
+function holdsForeignCommit(worktree, int, chain) {
+  // Input
+  const ahead = commitsAhead(worktree, int, chain);
+  const reflog = outputLines(mustGit(worktree, ['log', '-g', '--no-show-signature', '--format=%H %gs', headsRef(chain), '--'],
+    `reading the reflog of ${chain}`, { maxBuffer: LISTING_MAX_BUFFER }));
+
+  // Process
+  const made = new Set(reflog.filter((line) => /^[0-9a-f]+ commit:/.test(line)).map((line) => line.split(' ', 1)[0]));
+
+  // Output
+  return ahead.some((commit) => !made.has(commit));
+}
+
+/**
+ * Why `chain`, which already contains `int`, must be gated before it lands, or '' for the M28 case: the FIRST
+ * lander of a batch adds nothing to its own already-gated run, so re-running the gate would only re-prove
+ * what that run proved.
+ *
+ * "int is an ancestor of chain" is NOT that case on its own. A chain rebased onto `int` after a sibling landed
+ * contains it, and so do one whose red gate kept the sync merge and one rebased onto a `main` that moved. Each holds
+ * a combined state no run has gated. So the skip also needs `int` to be at the commit `prep` cut the chain from, no
+ * merge commit, and no commit made elsewhere. A record `prep` wrote for another chain, whose worktree has `chain`
+ * checked out, says nothing about `chain`.
+ */
+function regateReason(worktree, int, chain) {
+  const { commit: cut, branch } = readCut(cutFile(worktree));
+  if (!cut || branch !== chain) return `no record holds the commit ${chain} was cut from`;
+  if (cut !== commitOf(worktree, headsRef(int))) return `${int} has moved since ${chain} was cut from it`;
+  if (hasSyncMerge(worktree, int, chain)) return `${chain} holds a merge commit`;
+  if (holdsForeignCommit(worktree, int, chain)) return `${chain} holds a commit its reflog does not show as made there by git commit`;
+  return '';
+}
+
+/** `foo` for `foo~HEAD`, the name git gives a file `foo` that a directory of the other side displaces. */
+const undisplaced = (path) => path.replace(/~[^~]*$/, '');
+
+/**
+ * Refuses `merge`, a merge that has not started, when a path it writes would replace an ignored file of `worktree`,
+ * since git overwrites such a file without a word and nothing holds the old text. `changed` is what the merge brings
+ * in. A merge that can conflict or follow a rename passes `listWritten`, which lists the paths it writes and is asked
+ * only when `changed` finds a file, since that listing needs a newer git.
+ */
+function refuseIgnoredOverwrite(worktree, changed, merge, listWritten = () => changed) {
+  // Input
+  const ignored = ignoredFiles(worktree);
+
+  // Process
+  const hit = new Set(filesInTheWay(ignored.flatMap((file) => [file, undisplaced(file)]), changed));
+  const near = ignored.filter((file) => hit.has(file) || hit.has(undisplaced(file)));
+  const doomed = near.length ? filesInTheWay(near, listWritten(near, `overwrite ignored files (${nameList(near)})`, 'move those files out of the worktree')) : [];
+
+  // Output
+  if (doomed.length) {
+    throw unsafe(`${merge} would overwrite ignored files in ${worktree} without a word (${nameList(doomed)}), so that merge did not run. Move them out of the worktree, then land again.`);
   }
-  return Number(r.stdout.trim()) > 0;
+}
+
+/**
+ * The tracked files of `worktree` whose edit an assume-unchanged mark hides from git status.
+ * git takes that mark off in the index once a refresh finds the edit, so a copy of the index answers.
+ */
+function hiddenEdits(worktree) {
+  // Input
+  const marked = nulNames(mustGit(worktree, ['ls-files', '-v', '-z'], `listing the index marks of ${worktree}`, { maxBuffer: LISTING_MAX_BUFFER }))
+    .filter((line) => /^[a-z] /.test(line)).map((line) => line.slice(2));
+  const [index] = gitPaths(worktree, ['index']);
+  const copy = `${index}.aipg-${process.pid}`;
+  const onCopy = { maxBuffer: LISTING_MAX_BUFFER, env: { ...process.env, GIT_INDEX_FILE: copy } };
+  let edited = [];
+
+  // Process
+  if (!marked.length) return [];
+  try {
+    copyFileSync(index, copy);
+    mustGit(worktree, ['update-index', '-q', '--really-refresh'], `reading the marked files of ${worktree}`, onCopy);
+    edited = nulNames(mustGit(worktree, ['diff-files', '--name-only', '-z'], `listing the edited files of ${worktree}`, onCopy));
+  } finally {
+    rmSync(copy, { force: true });
+  }
+
+  // Output
+  return edited;
+}
+
+/**
+ * The paths a merge of `int` into `chain` writes, its conflicted ones included, since the abort of a conflict resets
+ * those. git's own merge answers, since a file `chain` renamed takes the change of `int` under its new name.
+ *
+ * A git older than 2.38 cannot answer. Then a file of `near` in the way of `plainlyWritten` refuses the merge, with
+ * the `risk` and the `wayOut`. With no such file the answer is no path and stderr names the `risk`, since a refusal
+ * would stop every land beside a file that no merge touches, such as an editor's backup.
+ */
+function syncPaths(worktree, int, chain, since, near, risk, wayOut) {
+  // Input
+  // HEAD, which has `chain` checked out, since the merge names a displaced file by it, as in foo~HEAD.
+  const listed = git(worktree, [...NO_DIRECTORY_RENAMES, 'merge-tree', '--write-tree', '--name-only', '--no-messages', '-z', 'HEAD', headsRef(int)],
+    { maxBuffer: LISTING_MAX_BUFFER });
+  const [tree, ...conflicted] = nulNames(listed.stdout);
+  const failed = `listing the paths that merging ${int} into ${chain} writes failed (${gitError(listed)})`;
+  const may = `In ${worktree} it may ${risk}. The listing runs git merge-tree --write-tree, which needs git 2.38 or later.`;
+
+  // Process + Output
+  // merge-tree exits 1 for a merge with conflicts, and also for a ref it cannot read, for which it prints no tree.
+  if (tree && (listed.code === 0 || listed.code === 1)) return [...changedPaths(worktree, headsRef(chain), tree), ...conflicted];
+  if (filesInTheWay(near, plainlyWritten(worktree, int, chain, since)).length) {
+    throw unsafe(`${failed}, so that merge did not run. ${may} Clear that cause, or ${wayOut}, then land again.`);
+  }
+  process.stderr.write(`${failed}, so that merge runs unchecked. ${may}\n`);
+  return [];
+}
+
+/**
+ * Refuses `merge`, a merge that has not started, when an edit that `hiddenEdits` finds is in the way of the paths it
+ * writes. git refuses such a merge too, but then resets the worktree, which replaces the edit. `changed` holds each path
+ * the merge can write, and `listWritten` is asked as in `refuseIgnoredOverwrite`.
+ */
+function refuseHiddenOverwrite(worktree, changed, merge, listWritten = () => changed) {
+  const near = filesInTheWay(hiddenEdits(worktree), changed);
+  const doomed = near.length
+    ? filesInTheWay(near, listWritten(near, `replace edits that an assume-unchanged mark hides from git status (${nameList(near)})`, 'take the marks off and commit or discard the edits'))
+    : [];
+  if (doomed.length) {
+    throw unsafe(`${merge} would replace edits in ${worktree} that an assume-unchanged mark hides from git status (${nameList(doomed)}), so that merge did not run. Take the mark off with git -C ${shellQuote(worktree)} update-index --no-assume-unchanged <file>, commit the edit or save it outside the worktree and discard it, then land again.`);
+  }
+}
+
+/**
+ * What a merge of `int` into `chain` can write: `brought`, the paths `int` changed since `chain` left it, and `added`, the
+ * paths `chain` added since, one of which takes the change to a file `chain` renamed. A path `int` deleted counts, since
+ * the abort of a conflict on a file that both renamed deletes whatever sits at its old path. The two branches can have
+ * more than one merge base, listed in `bases`, and a path `int` put back to its text in one differs only from another.
+ */
+function pathsSinceFork(worktree, int, chain) {
+  const bases = outputLines(mustGit(worktree, ['merge-base', '--all', headsRef(chain), headsRef(int)], `finding where ${chain} left ${int}`));
+  return {
+    bases,
+    brought: bases.flatMap((base) => changedPaths(worktree, base, headsRef(int))),
+    added: bases.flatMap((base) => addedPaths(worktree, base, headsRef(chain))),
+  };
+}
+
+/** The renames between the trees of `from` and `to`, each as `[old path, new path]`. */
+function renamedPaths(cwd, from, to) {
+  const fields = nulNames(mustGit(cwd, ['diff', '--name-status', '--find-renames', '--diff-filter=R', '-z', from, to],
+    `listing the files ${to} renames from ${from}`, { maxBuffer: LISTING_MAX_BUFFER }));
+  // Each rename is three fields: its similarity, its old path and its new path.
+  return fields.flatMap((_, i) => (i % 3 === 0 ? [[fields[i + 1], fields[i + 2]]] : []));
+}
+
+/**
+ * The paths a merge of `int` into `chain` writes as far as the trees alone show, from `since` of `pathsSinceFork`: each
+ * path `int` changed, and the new path of each such file that `chain` renamed, whose text the two branches do not share.
+ */
+function plainlyWritten(worktree, int, chain, { bases, brought }) {
+  // Input
+  const changed = new Set(brought);
+  const differs = new Set(changedPaths(worktree, headsRef(chain), headsRef(int)));
+  const renamed = bases.flatMap((base) => renamedPaths(worktree, base, headsRef(chain)));
+
+  // Process + Output
+  return [...brought, ...renamed.filter(([old]) => changed.has(old)).map(([, path]) => path)].filter((path) => differs.has(path));
+}
+
+/** Whether a merge in `worktree` started and stopped. git leaves no MERGE_HEAD for one it refuses up front. */
+const mergeStopped = (worktree) => git(worktree, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']).code === 0;
+
+/**
+ * Aborts the merge that stopped in `worktree` and returns `{ conflicts, unlisted, failed }`: its unmerged files as a
+ * one-line list, why listing them failed, and why the abort failed, each '' when there is none. A merge that a hook
+ * or commit signing stopped has no unmerged file.
+ */
+function abortStoppedMerge(worktree) {
+  // Input
+  let conflicts = '';
+  let unlisted = '';
+  let aborted = null;
+
+  // Process
+  try {
+    conflicts = unmergedNames(worktree);
+  } catch (err) {
+    unlisted = err.message;
+  }
+  aborted = git(worktree, ['merge', '--abort']);
+
+  // Output
+  return { conflicts, unlisted, failed: aborted.code === 0 ? '' : gitError(aborted) };
+}
+
+/** Exit 40 for `merge`, which `stopped` from `abortStoppedMerge` gives no conflicted file, once git's output is relayed. */
+function stoppedUnconflicted(worktree, merge, merged, stopped, untouched) {
+  const cause = stopped.unlisted
+    ? `stopped (${gitError(merged)}), and listing its unmerged files failed (${stopped.unlisted})`
+    : `stopped with no conflicted file (${gitError(merged)}), as it does when a hook or commit signing fails`;
+  relay(merged);
+  return unsafe(`${merge} ${cause}. git's output is above. ${untouched}. ${stopped.failed
+    ? `"git merge --abort" FAILED (${stopped.failed}), so ${worktree} is mid-merge. Finish that abort there, clear the cause`
+    : 'The merge was aborted. Clear that cause'}, then land again.`);
 }
 
 /**
  * Step 3. Bring integration into the chain BEFORE gating, so the gate judges the combined state.
- * Returns whether the GATE must run (step 4) — false only for the M28 case: the FIRST lander of a batch
- * adds nothing to its own already-gated run, so re-running the gate would only re-prove what that run
- * proved. Every other land is gated.
+ * Returns whether the GATE must run (step 4), which is false only when `regateReason` gives none.
  *
- * "int is an ancestor of chain" is NOT that case on its own, and reading it that way punched a hole
- * straight through the invariant. EXIT_RED deliberately KEEPS the sync merge on the branch, so from then
- * on `int` is an ancestor of `chain` forever: the fix run's commit lands on top of that merge, the
- * ancestor test reads true again, the gate is skipped and the combined state — fixed or not — merges into
- * integration at exit 0. The recovery path documented for a red gate was precisely the path that escaped
- * it. Hence the second half: a chain that already carries a sync merge is re-gated, always.
- *
- * Two failures that look alike and are not: git REFUSES a merge up front when unstaged changes would be
- * overwritten (exit 128, no MERGE_HEAD, porcelain ` M`) — nothing started, nothing to abort, and the
- * operator clears it in one command. A real conflict leaves MERGE_HEAD and `UU` entries and must be
- * aborted. Calling `merge --abort` on the first shape fails 128 itself, which is why the abort is gated.
+ * Three failures that look alike and are not. git REFUSES a merge up front and leaves no MERGE_HEAD, so
+ * nothing started and `merge --abort` would itself fail 128. A real conflict leaves MERGE_HEAD and unmerged
+ * files, exit 20. A hook or commit signing that stops a clean merge leaves MERGE_HEAD and no unmerged file,
+ * exit 40.
  */
 function syncFromIntegration(worktree, batch, key) {
+  // Input
   const int = intBranch(batch);
   const chain = chainBranch(batch, key);
+  const merge = `merging ${int} into "${key}"`;
+  const untouched = `${chain} keeps its work and ${int} is untouched`;
+  const listWritten = (near, risk, wayOut) => syncPaths(worktree, int, chain, since, near, risk, wayOut);
+  let reason = '';
+  let since = null;
+  let merged = null;
+  let dirty = '';
+  let stopped = null;
 
-  if (git(worktree, ['merge-base', '--is-ancestor', int, chain]).code === 0) {
-    if (!hasSyncMerge(worktree, int, chain)) {
-      process.stderr.write(`sync skipped: ${int} is already an ancestor of ${chain} and this chain has never synced — nothing new to gate\n`);
-      return false;
-    }
-    process.stderr.write(`sync not needed: ${int} is already in ${chain}, but ${chain} has moved since its sync merge — RE-GATING the combined state\n`);
-    return true;
+  // Process
+  if (contains(worktree, headsRef(chain), headsRef(int))) {
+    reason = regateReason(worktree, int, chain);
+    process.stderr.write(reason
+      ? `sync not needed: ${int} is already in ${chain}, but ${reason}, so the gate runs on the combined state\n`
+      : `sync skipped: ${int} is still at the commit ${chain} was cut from, so there is nothing new to gate\n`);
+    return reason !== '';
   }
 
-  const merged = git(worktree, ['merge', '--no-ff', '-m', `sync ${int}`, int]);
+  since = pathsSinceFork(worktree, int, chain);
+  refuseIgnoredOverwrite(worktree, since.brought, merge, listWritten);
+  refuseHiddenOverwrite(worktree, [...since.brought, ...since.added], merge, listWritten);
+  merged = git(worktree, [...NO_DIRECTORY_RENAMES, ...KEEP_UNMERGED, 'merge', '--no-ff', '--no-stat', '-m', `sync ${int}`, headsRef(int)], HOOK_ROOM);
   if (merged.code === 0) {
+    dirty = unlandedFiles(worktree);
+    if (dirty) {
+      throw unsafe(`${merge} left uncommitted changes in ${worktree} (${dirty}), such as files a post-merge hook wrote, so no gate ran and ${int} is untouched. Commit or remove those changes, then land again.`);
+    }
     process.stderr.write(`synced ${int} into ${chain}\n`);
     return true;
   }
-
-  if (git(worktree, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']).code !== 0) {
-    const dirty = porcelainLines(worktree);
-    throw unsafe(`sync of ${int} into "${key}" was REFUSED before it started — unstaged changes in ${worktree} would be overwritten (${fileList(dirty)}); commit or discard them and land again. git said: ${firstLine(merged.stderr)}`);
+  if (!mergeStopped(worktree)) {
+    relay(merged);
+    throw unsafe(`git REFUSED ${merge} in ${worktree} before it started: ${gitError(merged)}. git's output is above. ${untouched}. Clear that cause, then land again.`);
   }
+  stopped = abortStoppedMerge(worktree);
+  if (!stopped.conflicts) throw stoppedUnconflicted(worktree, merge, merged, stopped, untouched);
 
-  const conflicts = porcelainLines(worktree).filter((l) => /^(UU|AA|DD|.U|U.)/.test(l));
-  const aborted = git(worktree, ['merge', '--abort']);
-  throw fail(`sync of ${int} into "${key}" CONFLICTED (${fileList(conflicts) || firstLine(merged.stdout)}) — the merge was aborted, ${chain} keeps its work and ${int} is untouched; resolve it on ${chain} and land again${aborted.code === 0 ? '' : `. WARNING: "git merge --abort" FAILED (${firstLine(aborted.stderr)}) — ${worktree} is mid-merge`}`, EXIT_CONFLICT);
+  // Output
+  throw fail(`sync of ${int} into "${key}" CONFLICTED (${stopped.conflicts}) — the merge was aborted, ${chain} keeps its work and ${int} is untouched; resolve it on ${chain} and land again${stopped.failed ? `. WARNING: "git merge --abort" FAILED (${stopped.failed}) — ${worktree} is mid-merge` : ''}`, EXIT_CONFLICT);
+}
+
+/**
+ * Exit 40 unless `worktree` still has `branch` checked out. `land` finds both worktrees by their branch before it waits
+ * for the lock and gates, and git commits and merges into whatever HEAD names by the time it runs.
+ */
+function requireOnBranch(worktree, branch) {
+  const head = git(worktree, ['symbolic-ref', '-q', 'HEAD']);
+  const ref = head.stdout.trim();
+  // -q exits 1 for a detached HEAD, and any other failure says nothing about HEAD.
+  if (head.code !== 0 && head.code !== 1) throw unsafe(`reading what ${worktree} has checked out failed: ${gitError(head)}`);
+  if (ref !== headsRef(branch)) throw offBranch(worktree, shortBranch(ref) || ref, branch, true, [], 'land');
 }
 
 /** Runs the gate in `worktree` with both of its streams on stderr, and returns its exit code. */
@@ -1861,34 +2304,80 @@ function relayGate(command, worktree) {
   return r.code;
 }
 
-/** Step 4. Only ever on a SYNCED state, the only state that predicts what integration will look like. */
-function runGate(command, worktree, batch, key) {
-  const code = relayGate(command, worktree);
-  if (code === 0) return;
-
-  throw fail(`the gate exited ${code} on the SYNCED state of "${key}" — ${intBranch(batch)} is untouched and still green. The sync merge is KEPT on ${chainBranch(batch, key)} so a fix run sees the exact combined state that failed: ${command}`, EXIT_RED);
-}
-
-/** Step 5. Fast-forwardable by construction — the chain already contains integration's tip. */
-function mergeIntoIntegration(intWorktree, batch, key) {
+/**
+ * Step 4. Only ever on a SYNCED state, the only state that predicts what integration will look like. `tip` is the
+ * commit of the chain branch the land merges, so a gate that `changeSinceGate` finds changed it is refused.
+ */
+function runGate(command, worktree, batch, key, tip) {
+  // Input
   const int = intBranch(batch);
   const chain = chainBranch(batch, key);
+  let code = 0;
+  let changed = '';
 
+  // Process
+  code = relayGate(command, worktree);
+  if (code !== 0) {
+    throw fail(`the gate exited ${code} on the SYNCED state of "${key}" — ${int} is untouched and still green. ${chain} KEEPS that combined state, so a fix run sees what failed: ${command}`, EXIT_RED);
+  }
+  changed = changeSinceGate(worktree, chain, tip);
+
+  // Output
+  if (changed) {
+    throw unsafe(`the gate passed but ${changed}, so it may not have judged ${tip}. ${int} is untouched. When the change belongs to the work, commit it on ${chain}. Otherwise put ${worktree} back on ${chain} at ${tip} with a clean tree. Then land again.`);
+  }
+}
+
+/**
+ * Step 5. Merges `tip`, the commit of the chain that `runGate` judged or that needs no gate. It is fast-forwardable
+ * by construction, since it already contains integration's tip, so an integration branch it lacks moved outside
+ * the lock and the merge would make a state no gate judged. A move between that check and the merge is found after it,
+ * by a merge whose parents are not the checked commit and `tip`. The branch's own tip cannot show that, since a
+ * `post-merge` hook may commit on top.
+ */
+function mergeIntoIntegration(intWorktree, batch, key, tip) {
+  // Input
+  const int = intBranch(batch);
+  const chain = chainBranch(batch, key);
   const dirty = porcelainLines(intWorktree);
+  const merge = `landing "${key}" into ${int}`;
+  let start = '';
+  let merged = null;
+  let stopped = null;
+  let gained = [];
+
+  // Process
+  requireOnBranch(intWorktree, int);
   if (dirty.length) {
     throw unsafe(`the integration worktree ${intWorktree} is NOT clean (${fileList(dirty)}) — refusing to land "${key}" on top of work nobody has accounted for; clear it and land again`);
   }
+  start = commitOf(intWorktree, headsRef(int));
+  if (!contains(intWorktree, tip, start)) {
+    throw fail(`something moved ${int} while this land held the lock, so ${merge} would make a state no gate judged. Nothing was merged and ${chain} keeps its work. Land again.`, EXIT_CONFLICT);
+  }
+  refuseIgnoredOverwrite(intWorktree, addedPaths(intWorktree, headsRef(int), tip), merge);
+  refuseHiddenOverwrite(intWorktree, changedPaths(intWorktree, headsRef(int), tip), merge);
+  merged = git(intWorktree, [...KEEP_UNMERGED, 'merge', '--no-ff', '--no-stat', '-m', `land ${key}`, tip], HOOK_ROOM);
+  if (merged.code === 0) {
+    if (!contains(intWorktree, headsRef(int), tip)) {
+      throw unsafe(`${merge} ran in ${intWorktree}, but ${int} does not hold ${tip}, as when a hook or another process moves or switches that branch during the merge. ${chain} keeps its work. Check ${int} and what ${intWorktree} has checked out, then land again.`);
+    }
+    // At `tip` itself something fast-forwarded the branch to the gated commit, which left nothing to merge.
+    if (commitOf(intWorktree, headsRef(int)) === tip) return;
+    gained = outputLines(mustGit(intWorktree, ['rev-list', '--min-parents=2', '--parents', headsRef(int), `^${start}`, `^${tip}`],
+      `listing the merges ${int} gained`, { maxBuffer: LISTING_MAX_BUFFER }));
+    if (gained.some((line) => line.endsWith(` ${start} ${tip}`))) return;
+    throw unsafe(`something moved ${int} off ${start} right before ${merge}, so ${int} now holds a state no gate judged. It holds the work of ${chain}, so a second land has nothing to land. Run the gate in the integration worktree ${intWorktree}, and fix ${int} there when it is red.`);
+  }
+  if (!mergeStopped(intWorktree)) {
+    relay(merged);
+    throw unsafe(`git REFUSED ${merge} in ${intWorktree} before it started: ${gitError(merged)}. git's output is above. ${int} is untouched. Clear that cause, then land again.`);
+  }
+  stopped = abortStoppedMerge(intWorktree);
+  if (!stopped.conflicts) throw stoppedUnconflicted(intWorktree, merge, merged, stopped, `${int} is untouched`);
 
-  const merged = git(intWorktree, ['merge', '--no-ff', '-m', `land ${key}`, chain]);
-  if (merged.code === 0) return;
-
-  // Same shape as the sync abort: the abort is MERGE_HEAD-gated (aborting a merge that never started
-  // fails 128 itself), and its RESULT is read — this message is the only account an operator gets of the
-  // double fault, so it must not assert an outcome it did not check.
-  const aborted = git(intWorktree, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']).code === 0
-    ? git(intWorktree, ['merge', '--abort'])
-    : { code: EXIT_OK, stdout: '', stderr: '' };
-  throw fail(`landing "${key}" into ${int} FAILED even though the gate was green (${firstLine(merged.stderr)}) — the merge was aborted and ${int} is untouched. ${chain} contains ${int}'s tip by construction, so something moved ${int} while this land held the lock${aborted.code === 0 ? '' : `. WARNING: "git merge --abort" FAILED (${firstLine(aborted.stderr)}) — ${intWorktree} is mid-merge`}`, EXIT_CONFLICT);
+  // Output
+  throw fail(`${merge} CONFLICTED (${stopped.conflicts}) even though the gate was green — the merge was aborted and ${int} is untouched. ${chain} contains ${int}'s tip by construction, so something moved ${int} while this land held the lock${stopped.failed ? `. WARNING: "git merge --abort" FAILED (${stopped.failed}) — ${intWorktree} is mid-merge` : ''}`, EXIT_CONFLICT);
 }
 
 function land(opt) {
@@ -1916,18 +2405,20 @@ function land(opt) {
   const lock = lockPath(integration.path);
   const token = acquireLock(lock, key, waitMs, staleMs);
   try {
+    requireOnBranch(chain.path, chainBranch(batch, key));        // a switch during the wait for the lock
     commitAccepted(chain.path, batch, key);
     heartbeat(lock, token);                                      // after COMMIT
     reportScope(chain.path, batch, key, scopeFile);
 
     const mustGate = syncFromIntegration(chain.path, batch, key);
     heartbeat(lock, token);                                      // after SYNC
+    const tip = commitOf(chain.path, headsRef(chainBranch(batch, key)));
     if (mustGate) {
-      runGate(gate, chain.path, batch, key);
+      runGate(gate, chain.path, batch, key, tip);
       heartbeat(lock, token);                                    // after GATE — the long one
     }
     requireLockHeld(lock, token, batch, key);                    // ...and STILL ours, or nothing merges
-    mergeIntoIntegration(integration.path, batch, key);
+    mergeIntoIntegration(integration.path, batch, key, tip);
   } finally {
     releaseLock(lock, token);
   }
@@ -1967,7 +2458,7 @@ export function filesInTheWay(files, written, foldCase = FOLDS_CASE) {
 }
 
 /**
- * The `kind` files that `args` lists in the worktree at `path`. A rebase, fast-forward or staging of the work
+ * The `kind` files that `args` lists in the worktree at `path`. A merge, rebase, fast-forward or staging of the work
  * must know each one, so a listing past the cap refuses.
  */
 function listFiles(path, args, kind) {
@@ -1975,7 +2466,7 @@ function listFiles(path, args, kind) {
     return nulNames(mustGit(path, args, `listing the ${kind} files of ${path}`, { maxBuffer: LISTING_MAX_BUFFER }));
   } catch (err) {
     if (!err.overflow) throw err;
-    throw unsafe(`the names of the ${kind} files in ${path} pass the ${LISTING_MAX_BUFFER / MIB} MiB listing cap, so close cannot tell which of them are in the way of the rebase, fast-forward or staged work. Move the largest ${kind} directories out of it, then run close again.`);
+    throw unsafe(`the names of the ${kind} files in ${path} pass the ${LISTING_MAX_BUFFER / MIB} MiB listing cap, so this command cannot tell which of them are in the way of the files it would write there. Move the largest ${kind} directories out of it, then run this command again.`);
   }
 }
 
@@ -2128,7 +2619,7 @@ function open(opt) {
   worktree = findBranch(listWorktrees(repo), branch)?.path ?? path;
   // Branch config goes with the branch when close deletes it, so the record outlives no change.
   mustGit(repo, ['config', baseKey(branch), base], `recording ${base} as the base of ${branch}`);
-  if (provision !== undefined) runProvision(provision, worktree, `node ${shellQuote(WT_SCRIPT)} close --repo ${shellQuote(repo)} --name ${name} --discard, which keeps the branch`);
+  if (provision !== undefined) runProvision(provision, worktree, `re-provision it by hand with ${provision}, or remove it with node ${shellQuote(WT_SCRIPT)} close --repo ${shellQuote(repo)} --name ${name} --discard, which keeps the branch`);
 
   // Output
   process.stderr.write(`opened ${branch} off ${base} in ${worktree}\n`);
@@ -2162,16 +2653,13 @@ function deleteIfMerged(repo, branch, into) {
 
 /**
  * Exit 40 for a worktree `open` made that a switch or a detached HEAD took off `aipg/<name>`, found by its folder
- * name, or null. prep names a chain's folder the same way, so a chain branch of key `name` makes the folder ambiguous.
- * A folder the long path move of `trashWorktree` renamed to a `shortName` is found by its directory under
- * `<git-common-dir>/worktrees`, since `git worktree move` keeps the name `open` gave that directory.
+ * name (see `findStray`), or null. prep names a chain's folder the same way, so for a worktree with no
+ * record of `prep` a chain branch of key `name` makes the folder ambiguous.
  */
 function strayRefusal(targets, entries, name, exists) {
   // Input
   const branch = singleBranch(name);
-  const folder = foldName(chainDir(name));
-  const openedName = (e) => (isShortName(basename(e.path)) && e.gitDir ? basename(e.gitDir) : basename(e.path));
-  const stray = entries.find((e) => !e.main && !chainParts(e.branch) && foldName(openedName(e)) === folder && pathExists(e.path)) ?? null;
+  const stray = findStray(entries, [folderOf(branch)]);
   let chains = [];
 
   // Process
@@ -2186,21 +2674,23 @@ function strayRefusal(targets, entries, name, exists) {
 /**
  * Exit 40 for the worktree of `branch` at `path` while `head`, a branch name or '' for a detached HEAD, is checked
  * out. After the switch back, a commit made on a detached HEAD is reachable only from the worktree's HEAD reflog,
- * which the prune of a later close deletes. `chains` names the chain branches the worktree may belong to instead.
+ * which the prune of a later removal deletes. `others` names the branches the worktree may belong to instead, and `verb`
+ * is the verb that refuses.
  */
-function offBranch(path, head, branch, exists, chains = []) {
+function offBranch(path, head, branch, exists, others = [], verb = 'close') {
   const held = head ? `branch ${head}` : 'a detached HEAD';
   const keep = head ? '' : `Keep any commit made on that detached HEAD with git -C ${shellQuote(path)} branch <new-name>. `;
-  if (chains.length > 0) {
-    return unsafe(`the worktree at ${path} has ${held} checked out, and the branches ${[branch, ...chains].join(', ')} exist, so it may be the worktree of any of them, and close leaves it in place. ${keep}Switch it back to its branch with git -C ${shellQuote(path)} switch <branch>, then run close again.`);
+  if (others.length > 0) {
+    return unsafe(`the worktree at ${path} has ${held} checked out, and the branches ${[branch, ...others].join(', ')} exist, so it may be the worktree of any of them, and ${verb} leaves it in place. ${keep}Switch it back to its branch with git -C ${shellQuote(path)} switch <branch>, then run ${verb} again.`);
   }
-  return unsafe(`the worktree of ${branch} at ${path} has ${held} checked out, so close leaves it in place. ${keep}Switch it back with git -C ${shellQuote(path)} switch ${exists ? '' : '-c '}${branch}, then run close again.`);
+  return unsafe(`the worktree of ${branch} at ${path} has ${held} checked out, so ${verb} leaves it in place. ${keep}Switch it back with git -C ${shellQuote(path)} switch ${exists ? '' : '-c '}${branch}, then run ${verb} again.`);
 }
 
 /**
  * Where the change `name` stands in `repo`, whose branches are `targets` from `localBranchTargets`: whether its branch
  * `exists`, the `entries` of `worktreesForClean` and the `entry` on its branch, or null. Exit 40 for a `--name` in
- * another case, and for a worktree of the change that is off its branch.
+ * another case, for a worktree of the change that is off its branch, and for the worktree of another branch, such as a
+ * batch's or another change's, that has that branch checked out.
  */
 function discoverChange(repo, name, targets) {
   // Input
@@ -2212,6 +2702,7 @@ function discoverChange(repo, name, targets) {
 
   // Process
   if (strayRefused) throw strayRefused;
+  if (entry) refuseBorrowed(targets, entry, 'close');
 
   // Output
   return { exists, entries, entry };
@@ -2264,12 +2755,13 @@ function closeWithoutWorktree(repo, branch, into, exists, stage) {
  * The end of a rebase of `branch` onto `into` in `worktree` that stopped with `rebased`, its nonzero `run` result.
  * Lists the unmerged files, aborts whatever that listing gives, confirms `branch` is back at `before`, and returns
  * the error to throw. A stop with unmerged files is a conflict, exit 20. One with none, such as a commit that failed
- * to sign, is exit 40.
+ * to sign, is exit 40 with git's output relayed, since git names a file in the way on the lines after its first.
  */
 function abortStoppedRebase(worktree, branch, into, before, rebased) {
   // Input
   const stopped = gitError(rebased);
   const undone = `The rebase was aborted, ${branch} is back at ${before} and ${into} is untouched.`;
+  const above = "git's output is above.";
   let conflicts = '';
   let unlisted = '';
   let aborted = null;
@@ -2287,13 +2779,14 @@ function abortStoppedRebase(worktree, branch, into, before, rebased) {
   if (aborted.code !== 0) left = `"git rebase --abort" failed (${gitError(aborted)}), so ${worktree} is mid-rebase`;
   else if (rebaseInProgress(worktree)) left = `${worktree} is still mid-rebase after "git rebase --abort"`;
   else if (restored !== before) left = `${branch} is at ${restored} after "git rebase --abort", not at ${before}`;
+  if (!conflicts) relay(rebased);
   if (left) {
-    return unsafe(`the rebase of ${branch} onto ${into} stopped (${conflicts || stopped}), and ${left}. Finish or abort any rebase in ${worktree} and check ${branch} there, then run close again.`);
+    return unsafe(`the rebase of ${branch} onto ${into} stopped (${conflicts || stopped}), and ${left}.${conflicts ? '' : ` ${above}`} Finish or abort any rebase in ${worktree} and check ${branch} there, then run close again.`);
   }
   if (unlisted) {
-    return unsafe(`the rebase of ${branch} onto ${into} stopped (${stopped}), and listing its unmerged files failed (${unlisted}). ${undone} Rebase ${branch} onto ${into} in ${worktree} by hand, then run close again.`);
+    return unsafe(`the rebase of ${branch} onto ${into} stopped (${stopped}), and listing its unmerged files failed (${unlisted}). ${undone} ${above} Rebase ${branch} onto ${into} in ${worktree} by hand, then run close again.`);
   }
-  if (!conflicts) return unsafe(`the rebase of ${branch} onto ${into} stopped with no conflicted file (${stopped}). ${undone} Clear that cause, then run close again.`);
+  if (!conflicts) return unsafe(`the rebase of ${branch} onto ${into} stopped with no conflicted file (${stopped}). ${undone} ${above} Clear that cause, then run close again.`);
 
   // Output
   return fail(`rebasing ${branch} onto ${into} conflicted (${conflicts}). ${undone} Rebase ${branch} onto ${into} in ${worktree} by hand, resolve the conflicts, and run close again.`, EXIT_CONFLICT);
@@ -2305,6 +2798,8 @@ function abortStoppedRebase(worktree, branch, into, before, rebased) {
  * A branch that already contains `intoOld` stays as it is. A rebase drops every merge commit it replays, and
  * with it any change made only in that merge, such as a conflict resolution, so a branch holding one is refused.
  * A rebase that leaves uncommitted changes, such as a hook's output, is refused before the gate can take the blame.
+ * git's output is relayed for a rebase it refuses, such as over an edit a skip-worktree mark hides, since the file
+ * name sits on the lines after its first.
  */
 function rebaseOnto(worktree, branch, into, intoOld, before) {
   // Input
@@ -2328,8 +2823,7 @@ function rebaseOnto(worktree, branch, into, intoOld, before) {
   if (doomed.length) {
     throw unsafe(`rebasing ${branch} onto ${into} would delete ignored files in ${worktree} without a word (${nameList(doomed)}). Move them out of the worktree, then run close again.`);
   }
-  // Directory rename detection would move a file a branch commit adds to a path neither listing names.
-  rebased = git(worktree, ['-c', 'rebase.updateRefs=false', '-c', 'merge.directoryRenames=false', 'rebase', '--no-autostash', intoOld], UNATTENDED);
+  rebased = git(worktree, ['-c', 'rebase.updateRefs=false', ...NO_DIRECTORY_RENAMES, ...KEEP_UNMERGED, 'rebase', '--no-autostash', intoOld], UNATTENDED);
   after = commitOf(worktree, branchRef);
   if (rebased.code === 0) {
     process.stderr.write(`rebased ${branch} onto ${into}: ${before} -> ${after}\n`);
@@ -2340,22 +2834,37 @@ function rebaseOnto(worktree, branch, into, intoOld, before) {
     return after;
   }
   if (rebaseInProgress(worktree)) throw abortStoppedRebase(worktree, branch, into, before, rebased);
-  if (after === before) throw unsafe(`git refused to rebase ${branch} onto ${into} in ${worktree}, so nothing changed: ${gitError(rebased)}`);
+  relay(rebased);
+  if (after === before) throw unsafe(`git refused to rebase ${branch} onto ${into} in ${worktree}, so nothing changed: ${gitError(rebased)}. git's output is above. Clear that cause, then run close again.`);
 
   // Output
-  throw unsafe(`the rebase of ${branch} onto ${into} exited ${rebased.code} and moved ${branch} from ${before} to ${after}: ${gitError(rebased)}. Check ${branch} in ${worktree}, then run close again.`);
+  throw unsafe(`the rebase of ${branch} onto ${into} exited ${rebased.code} and moved ${branch} from ${before} to ${after}: ${gitError(rebased)}. git's output is above. Check ${branch} in ${worktree}, then run close again.`);
 }
 
 /**
- * Step 6. Gates `tip` in `worktree`, the exact commit `into` will point at. A gate that moved the branch,
- * switched off it or left changes judged something other than what would merge.
+ * How a green gate changed `worktree` or its `branch`, which was at `tip`, as text that follows "the gate passed but",
+ * or ''. Such a gate judged something other than the commit that would merge.
+ */
+function changeSinceGate(worktree, branch, tip) {
+  // Input
+  const now = commitOf(worktree, headsRef(branch));
+  const dirty = unlandedFiles(worktree);
+
+  // Process + Output
+  if (now !== tip) return `moved ${branch} from ${tip} to ${now}`;
+  if (headRef(worktree) !== headsRef(branch)) return `switched ${worktree} off ${branch}`;
+  if (dirty) return `left changes in ${worktree} (${dirty})`;
+  return '';
+}
+
+/**
+ * Step 6. Gates `tip` in `worktree`, the exact commit `into` will point at, and refuses a gate that
+ * `changeSinceGate` finds changed it.
  */
 function gateTip(worktree, branch, into, gate, tip, before) {
   // Input
   const history = tip === before ? '' : `, and was at ${before} before the rebase`;
   let code = 0;
-  let now = '';
-  let dirty = '';
   let changed = '';
 
   // Process
@@ -2363,11 +2872,7 @@ function gateTip(worktree, branch, into, gate, tip, before) {
   if (code !== 0) {
     throw fail(`the gate exited ${code} on ${tip}, the commit ${into} would point at, so ${into} is untouched. ${branch} is at ${tip}${history}. Fix it in ${worktree}, commit, and run close again: ${gate}`, EXIT_RED);
   }
-  now = commitOf(worktree, headsRef(branch));
-  dirty = unlandedFiles(worktree);
-  if (now !== tip) changed = `moved ${branch} from ${tip} to ${now}`;
-  else if (headRef(worktree) !== headsRef(branch)) changed = `switched ${worktree} off ${branch}`;
-  else if (dirty) changed = `left changes in ${worktree} (${dirty})`;
+  changed = changeSinceGate(worktree, branch, tip);
 
   // Output
   if (changed) {
@@ -2495,7 +3000,7 @@ function verifyFastForward(repo, into, holder, tip) {
  * checked out, or with an update-ref that checks the old value when none has. Naming the gated commit keeps a
  * commit that lands on the branch after the gate out of `into`. A move of `into` is exit 20: update-ref checks
  * the old value as it writes, and the merge, which succeeds from any ancestor of `tip`, runs only after `into`
- * is re-read at `intoOld`.
+ * is re-read at `intoOld`. git's output is relayed for a move it refuses, as `rebaseOnto` does.
  */
 function fastForward(repo, name, into, intoOld, tip) {
   // Input
@@ -2513,7 +3018,10 @@ function fastForward(repo, name, into, intoOld, tip) {
     ? git(holder.path, ['merge', '--ff-only', tip], UNATTENDED)
     : git(repo, ['update-ref', '-m', `aipg close ${name}`, intoRef, tip, intoOld], UNATTENDED);
   if (moved.code !== 0 && !contains(repo, tip, intoRef)) throw movedAway();
-  if (moved.code !== 0) throw unsafe(`fast-forwarding ${into} to ${tip} failed: ${gitError(moved)}`);
+  if (moved.code !== 0) {
+    relay(moved);
+    throw unsafe(`fast-forwarding ${into} to ${tip}${holder ? ` in the worktree at ${holder.path}` : ''} failed: ${gitError(moved)}. git's output is above. Clear that cause, then run close again.`);
+  }
 
   // Output
   verifyFastForward(repo, into, holder, tip);
@@ -2570,6 +3078,10 @@ function stagedHolder(repo, into, intoOld, tip) {
   }
 }
 
+// latin1 maps each byte to one character, so a file that is not UTF-8 keeps its bytes. git takes the context lines of
+// GIT_DIFF_OPTS over any flag, and git apply refuses a patch with none.
+const PATCH_READ = { encoding: 'latin1', maxBuffer: GATE_MAX_BUFFER, env: { ...process.env, GIT_DIFF_OPTS: '' } };
+
 /**
  * Step 7 of `close --stage`. Applies the changes from `intoOld` to `tip` to the index and files of the worktree that has
  * `into` checked out, and leaves `into` where it is, so the user reviews and commits them. A change already staged there
@@ -2596,8 +3108,10 @@ function applyStaged(repo, name, into, intoOld, tip) {
   }
   problem = landingProblem(holder.path, intoOld, tip, STAGED_WORK);
   if (problem) throw unsafe(`cannot stage the work in the worktree at ${holder.path}, so it is untouched. ${problem}`);
-  patch = mustGit(repo, ['diff', '--binary', '--full-index', '--no-renames', intoOld, tip], `reading the changes of ${singleBranch(name)}`, { maxBuffer: GATE_MAX_BUFFER });
-  applied = git(holder.path, ['apply', '--index', '--whitespace=nowarn'], { input: patch, maxBuffer: GATE_MAX_BUFFER });
+  // diff-tree reads none of the user's display settings, such as diff.noprefix, that git apply cannot read back.
+  // --no-ext-diff, --no-textconv and PATCH_READ cover what an environment variable or a .gitattributes driver sets.
+  patch = mustGit(repo, ['diff-tree', '-p', '--binary', '--full-index', '--no-renames', '--no-ext-diff', '--no-textconv', intoOld, tip], `reading the changes of ${singleBranch(name)}`, PATCH_READ);
+  applied = git(holder.path, ['apply', '--index', '--whitespace=nowarn'], { input: Buffer.from(patch, PATCH_READ.encoding), maxBuffer: GATE_MAX_BUFFER });
   if (applied.code !== 0) throw unsafe(`staging the work of ${singleBranch(name)} in ${holder.path} failed, and git apply changed nothing: ${gitError(applied)}`);
 
   // Output
@@ -2724,7 +3238,7 @@ function closeInto(repo, name, into, gate, stage = false, branchTargets = null) 
  * `close --discard`: trashes the worktree with any uncommitted work in it and keeps the branch. Every refusal of
  * `checkRemovable` but the unlanded-work and unfinished-operation ones still applies. So does the refusal of a
  * worktree off its branch with no rebase or bisect of it, since the prune drops the HEAD that reaches any commit
- * made off the branch. A rebase or bisect of the branch goes with the worktree, and stderr names its detached HEAD.
+ * made off the branch, and of the worktree of another branch (see `refuseBorrowed`). A rebase or bisect of the branch goes with the worktree, and stderr names its detached HEAD.
  */
 function closeDiscard(repo, name) {
   // Input

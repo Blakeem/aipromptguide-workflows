@@ -1,9 +1,9 @@
 // tools/wt.mjs close: the base open records, a landing beside the user's own uncommitted work, and --stage.
-import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { section, ok, eq } from './harness.mjs';
 import { foldsCase } from '../tools/trash.mjs';
-import { wt, wtStubbed, TRASH_STUB, at, git, norm, firstLine, readOr, worktreePaths, sha, withFixture, trashedName, stage, commitFile, gateCmd, GATE_GREEN, closeIn, discardIn, opened, hasGit, rx, Q, under } from './wt-helpers.mjs';
+import { wt, fixtureEnv, wtStubbed, TRASH_STUB, at, git, norm, firstLine, readOr, worktreePaths, sha, withFixture, trashedName, stage, commitFile, gateCmd, GATE_GREEN, closeIn, discardIn, opened, hasGit, rx, Q, under } from './wt-helpers.mjs';
 
 const closeTo = (repo, name, gate, extra = []) => wt(['close', '--repo', repo, '--name', name, '--gate', gate, ...extra]);
 const stagedNames = (repo) => git(repo, ['diff', '--cached', '--name-only']).stdout.split('\n').filter(Boolean).sort().join(' ');
@@ -140,6 +140,21 @@ await withFixture(({ root, repo }) => {
   const r = closeTo(repo, 'feat', gateCmd(root, 'green', GATE_GREEN), ['--stage']);
   eq(r.code, 40, 'close --stage exits 40');
   ok(/holds work beside its staged work that no acceptance staged \(wip\.txt\)/.test(r.stderr), `...naming the file: ${firstLine(r.stderr)}`);
+  eq(sha(repo, 'refs/heads/aipg/feat'), tip, '...aipg/feat is where it was');
+  eq(stagedNames(feat), 's.txt', '...and the accepted work is still staged');
+});
+
+section('close --stage REFUSES a worktree whose git status fails, and carries nothing');
+await withFixture(({ root, repo }) => {
+  const feat = opened(repo, 'feat');
+  const tip = sha(repo, 'refs/heads/aipg/feat');
+  stage(feat, 's.txt', 'accepted\n');
+  writeFileSync(at(feat, 'wip.txt'), 'unreviewed\n');
+  eq(git(repo, ['config', 'status.showUntrackedFiles', 'bogus']).code, 0, 'a config value that stops git status');
+
+  const r = closeTo(repo, 'feat', gateCmd(root, 'green', GATE_GREEN), ['--stage']);
+  eq(r.code, 40, 'close --stage exits 40');
+  ok(/reading the status of .*aipg-feat failed: error: Invalid untracked files mode 'bogus'/.test(r.stderr), `...naming the reason: ${firstLine(r.stderr)}`);
   eq(sha(repo, 'refs/heads/aipg/feat'), tip, '...aipg/feat is where it was');
   eq(stagedNames(feat), 's.txt', '...and the accepted work is still staged');
 });
@@ -396,6 +411,47 @@ await withFixture(({ repo }) => {
   const r = wt(['close', '--repo', repo, '--name', 'feat', '--discard', '--stage']);
   eq(r.code, 1, 'close --discard --stage exits 1');
   ok(/takes no --into, --gate or --stage/.test(r.stderr), `...saying so: ${firstLine(r.stderr)}`);
+});
+
+section("close --stage stages the exact change under a git config, attribute or environment that shapes git's diff output");
+{
+  const lines = (edit) => Array.from({ length: 12 }, (_, i) => (i === 6 ? edit : `line ${i}`)).join('\n') + '\n';
+  const external = `node -e "console.log('external')"`;
+  const cases = [
+    ['diff.noprefix', [['diff.noprefix', 'true']]],
+    ['diff.external', [['diff.external', external]]],
+    ['color.ui=always', [['color.ui', 'always']]],
+    ['diff.context=0', [['diff.context', '0']]],
+    ['a textconv driver', [['diff.upper.textconv', `node -e "console.log('converted')"`]], { attributes: '*.txt diff=upper\n' }],
+    ['GIT_EXTERNAL_DIFF', [], { env: { GIT_EXTERNAL_DIFF: external } }],
+    ['GIT_DIFF_OPTS', [], { env: { GIT_DIFF_OPTS: '--unified=0' } }],
+  ];
+  for (const [what, config, { attributes = '', env = {} } = {}] of cases) {
+    await withFixture(({ root, repo }) => {
+      if (attributes) commitFile(repo, '.gitattributes', attributes);
+      commitFile(repo, 'src/old.txt', lines('before'));
+      for (const [key, value] of config) eq(git(repo, ['config', key, value]).code, 0, `set ${key}`);
+      const feat = opened(repo, 'feat');
+      stage(feat, 'src/new.txt', 'new\n');
+      stage(feat, 'src/old.txt', lines('after'));
+      const r = wt(['close', '--repo', repo, '--name', 'feat', '--gate', gateCmd(root, 'green', GATE_GREEN), '--stage'], { env: { ...fixtureEnv(), ...env } });
+      eq(r.code, 0, `close --stage under ${what} exits 0 (${firstLine(r.stderr)})`);
+      eq(git(repo, ['diff', '--cached', '--name-only', '--no-ext-diff']).stdout.trim().split('\n').join(' '), 'src/new.txt src/old.txt', '...staging both files at their own paths');
+      eq(readOr(at(repo, 'src/old.txt')), lines('after'), '...with the edit in the modified file');
+      ok(!existsSync(at(repo, 'new.txt')), '...and no stray file at the root');
+    });
+  }
+}
+
+section('close --stage keeps the bytes of a text file that is not UTF-8');
+await withFixture(({ root, repo }) => {
+  const latin1 = Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a]);
+  const feat = opened(repo, 'feat');
+  writeFileSync(at(feat, 'a.txt'), latin1);
+  eq(git(feat, ['add', '--', 'a.txt']).code, 0, 'the run stages a latin1 file');
+  const r = closeTo(repo, 'feat', gateCmd(root, 'green', GATE_GREEN), ['--stage']);
+  eq(r.code, 0, `close --stage exits 0 (${firstLine(r.stderr)})`);
+  eq(readFileSync(at(repo, 'a.txt')).toString('hex'), latin1.toString('hex'), '...with the same bytes in the checkout');
 });
 
 }

@@ -23,10 +23,12 @@
 //   --src <dirs>        comma-separated source dirs under the repo to scan (default: src)
 //   --ext <exts>        comma-separated source extensions to include (default: a broad
 //                       multi-language set; pass --ext to scope it to just your stack)
-//   --skip <regex>      filename regex to exclude (default: generated/minified JS markers —
-//                       harmless on other stacks; override for your own generated-file pattern)
+//   --skip <regex>      filename regex to exclude (default: generated/minified JS markers, which
+//                       are harmless on other stacks). Override it for your own generated-file pattern.
+//                       An empty value skips no file by name
 //   --exclude <dirs>    comma-separated directory names to skip anywhere (default: common
-//                       dependency/build dirs across ecosystems)
+//                       dependency/build dirs across ecosystems). An empty value skips no
+//                       directory by name
 //   --unit-loc <n>      the one LOC bound (default: 3500): a file over it is reviewed alone, a
 //                       directory's files split at it, and the packing pass merges units up to it
 //                       (a leftover group under a third of it may join a neighbor up to 1.15x it)
@@ -44,36 +46,58 @@ import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync } from 'n
 import { join, relative, resolve, dirname, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
 
-// Null prototype: `--__proto__` or `--constructor` must land as an own key the unknown-flag guard sees.
-function parseArgs(argv) {
-  const out = Object.create(null);
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i].startsWith('--')) out[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : 'true';
-  }
-  return out;
-}
-const opt = parseArgs(process.argv.slice(2));
-
-// parseArgs keeps every flag, so an unread one would be ignored: a scripted `--pack-loc 0` would leave
-// packing on. Reject it before any walk.
 const KNOWN_FLAGS = new Set(['repo', 'src', 'ext', 'skip', 'exclude', 'unit-loc', 'cap-files', 'no-pack', 'out', 'issues-dir']);
 const RETIRED_FLAGS = new Map([
   ['cap-loc', 'use --unit-loc <n>'],
   ['big-file', 'use --unit-loc <n>'],
   ['pack-loc', 'use --unit-loc <n> for the packing target, and --no-pack in place of --pack-loc 0'],
 ]);
-for (const name of Object.keys(opt)) {
-  if (KNOWN_FLAGS.has(name)) continue;
-  console.error(RETIRED_FLAGS.has(name)
-    ? `--${name} is retired — ${RETIRED_FLAGS.get(name)}`
-    : `unknown flag --${name} (known: ${[...KNOWN_FLAGS].map((f) => `--${f}`).join(', ')})`);
+const NO_VALUE_FLAG = 'no-pack';
+// An empty value means "none" for these two. For any other flag it is most likely an unset shell variable.
+const MAY_BE_EMPTY = new Set(['skip', 'exclude']);
+const VALUE_HINTS = new Map([
+  ['issues-dir', ': the runs/<runId>/issues/ dir of the review you are resuming'],
+]);
+
+function refuseArgs(message) {
+  console.error(message);
   process.exit(1);
 }
 
-// Nothing is COERCED. `Number('abc')` and a bare flag's `Number('true')` are both NaN, and every
-// comparison against NaN is false — so a typo does not error, it silently DISABLES the bound it was
-// meant to set (no LOC cap, no big-file split, no packing bound) and the run pays for review agents
-// scoped by a limit that was never applied. Fail fast instead, in the same style as --issues-dir below.
+// Every token is read or refused, since a dropped one yields a manifest that lacks a folder, and the audit then reads
+// that folder as clean.
+function parseArgs(argv) {
+  // Null prototype, so a flag's name never reads as given through an inherited member.
+  const out = Object.create(null);
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    const name = token.slice(2);
+    const next = argv[i + 1];
+    const hasValue = next !== undefined && !next.startsWith('--');
+
+    if (!token.startsWith('--')) refuseArgs(`unexpected argument "${token}" — every value follows its own flag, and a list such as --src takes commas with no space`);
+    if (RETIRED_FLAGS.has(name)) refuseArgs(`--${name} is retired — ${RETIRED_FLAGS.get(name)}`);
+    if (!KNOWN_FLAGS.has(name)) refuseArgs(`unknown flag --${name} (known: ${[...KNOWN_FLAGS].map((f) => `--${f}`).join(', ')})`);
+    if (out[name] !== undefined) refuseArgs(`--${name} was given twice`);
+    if (name === NO_VALUE_FLAG) {
+      if (hasValue) refuseArgs(`--${name} takes no value (got "${next}")`);
+      out[name] = true;
+      continue;
+    }
+    if (!hasValue || (next.trim() === '' && !MAY_BE_EMPTY.has(name))) {
+      refuseArgs(`--${name} needs a value${hasValue ? ` (got "${next}")` : ''}${VALUE_HINTS.get(name) ?? ''}`);
+    }
+    out[name] = next;
+    i++;
+  }
+  return out;
+}
+const opt = parseArgs(process.argv.slice(2));
+
+// Nothing is COERCED. `Number('abc')` is NaN, and every comparison against NaN is false. So a typo
+// does not error. It silently DISABLES the bound it was meant to set (no LOC cap, no big-file split, no
+// packing bound), and the run pays for review agents scoped by a limit that was never applied. Fail fast
+// instead, in the same style as --issues-dir below.
 const num = (raw, name, min, dflt) => {
   if (raw === undefined) return dflt;
   const n = Number(raw);
@@ -87,24 +111,20 @@ const num = (raw, name, min, dflt) => {
 const REPO      = resolve(opt.repo ?? '.');
 const SRC_DIRS  = (opt.src ?? 'src').split(',').map((s) => s.trim()).filter(Boolean);
 const EXTS      = (opt.ext ?? '.ts,.tsx,.js,.jsx,.mjs,.cjs,.py,.go,.rs,.java,.kt,.rb,.php,.cs,.cpp,.cc,.c,.h,.hpp,.swift,.scala').split(',').map((s) => s.trim()).filter(Boolean);
-const SKIP_RE   = new RegExp(opt.skip ?? String.raw`\.d\.ts$|\.min\.`);
+// Null for an empty --skip, since `new RegExp('')` matches every name.
+const SKIP_RE   = opt.skip === '' ? null : new RegExp(opt.skip ?? String.raw`\.d\.ts$|\.min\.`);
 const EXCLUDES  = new Set((opt.exclude ?? 'node_modules,dist,build,out,vendor,coverage,.git,target,__pycache__,.venv,venv,.tox,.gradle').split(',').map((s) => s.trim()));
 // Review context measured a median 123k tokens at 2000 lines per unit. This default aims at about 200k.
 // A single-file unit past it warns, and so does a multi-file unit past it when --unit-loc is set above it.
 const AIM_LOC   = 3500;
 const UNIT_LOC  = num(opt['unit-loc'], 'unit-loc', 1, AIM_LOC);
 const CAP_FILES = num(opt['cap-files'], 'cap-files', 1, 24);
-if (opt['no-pack'] !== undefined && opt['no-pack'] !== 'true') {
-  console.error(`--no-pack takes no value (got "${opt['no-pack']}")`);
-  process.exit(1);
-}
-const PACK      = opt['no-pack'] === undefined;
+const PACK      = opt[NO_VALUE_FLAG] === undefined;
 const OUT       = isAbsolute(opt.out ?? '') ? opt.out : resolve(opt.out ?? 'manifest.json');
 const ISSUES    = opt['issues-dir'] ? resolve(opt['issues-dir']) : '';
-// A bare flag or a mistyped path would report every unit as `new` — the exact false signal the flag
+// A mistyped path would report every unit as `new`, the exact false signal the flag
 // exists to remove (the operator re-reviews the whole campaign believing the join worked). Fail instead.
 if (ISSUES) {
-  if (opt['issues-dir'] === 'true') { console.error('--issues-dir needs a path: the runs/<runId>/issues/ dir of the review you are resuming.'); process.exit(1); }
   try { if (!statSync(ISSUES).isDirectory()) throw 0; } catch {
     console.error(`--issues-dir ${ISSUES} is not a directory — every unit would read as new. Check the path.`);
     process.exit(1);
@@ -113,7 +133,7 @@ if (ISSUES) {
 
 const loc = (p) => readFileSync(p, 'utf8').split('\n').length;
 const rel = (p) => relative(REPO, p).replace(/\\/g, '/');
-const wanted = (name) => EXTS.some((e) => name.endsWith(e)) && !SKIP_RE.test(name);
+const wanted = (name) => EXTS.some((e) => name.endsWith(e)) && !SKIP_RE?.test(name);
 
 function hashFiles(files) {
   const h = createHash('sha256');

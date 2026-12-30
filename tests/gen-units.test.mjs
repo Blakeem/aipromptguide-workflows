@@ -35,13 +35,50 @@ section('a non-numeric or out-of-range cap exits 1 instead of coercing to NaN');
   }
 }
 
-section('a BARE numeric flag is rejected too');
-// parseArgs gives a valueless flag the string 'true', which is NaN — the same silent no-op by another
-// route, and the one a hurried command line actually produces.
+section('every token is read or refused, so no manifest lacks a folder its command named');
+// A folder the manifest leaves out reads as clean in the audit, so a token that names one is never dropped.
 {
-  const r = runCli(['--unit-loc', '--repo', REPO_ROOT]);
-  eq(r.code, 1, 'exits 1');
-  ok(r.stderr.includes('got "true"'), `the bare flag is quoted back: ${r.stderr.split('\n')[0]}`);
+  const dir = mkdtempSync(join(tmpdir(), 'aipg-gen-units-args-'));
+  const out = join(dir, 'manifest.json');
+  const base = ['--repo', dir, '--ext', '.js,.mjs', '--out', out];
+  const filesFor = (argv) => {
+    const r = runCli([...base, ...argv]);
+    eq(r.code, 0, `${argv.join(' ')} exits 0: ${r.stderr.split('\n')[0]}`);
+    return r.code === 0 ? JSON.parse(readFileSync(out, 'utf8')).units.flatMap((u) => u.files.map((f) => f.path)).sort().join(' ') : '';
+  };
+  try {
+    for (const file of ['src/trueColor.mjs', 'src/x.min.js', 'tools/t.mjs']) {
+      mkdirSync(join(dir, file, '..'), { recursive: true });
+      writeFileSync(join(dir, file), 'x\n');
+    }
+    const cases = [
+      ['a bare numeric flag', ['--unit-loc', '--src', 'src'], '--unit-loc needs a value'],
+      ['a flag at the end with no value', ['--src'], '--src needs a value'],
+      ['a bare --skip', ['--src', 'src', '--skip'], '--skip needs a value'],
+      ['a bare --issues-dir', ['--src', 'src', '--issues-dir'], '--issues-dir needs a value: the runs/<runId>/issues/ dir'],
+      ['a space after the comma of a list', ['--src', 'src,', 'tools'], 'unexpected argument "tools"'],
+      ['a second folder as its own argument', ['--src', 'src', 'tools'], 'unexpected argument "tools"'],
+      ['an argument before the first flag', ['src', '--src', 'tools'], 'unexpected argument "src"'],
+      ['a repeated flag', ['--src', 'src', '--src', 'tools'], '--src was given twice'],
+      ['a repeated --no-pack', ['--no-pack', '--no-pack'], '--no-pack was given twice'],
+      ['an empty --src', ['--src', ''], '--src needs a value (got "")'],
+      ['a blank --issues-dir', ['--src', 'src', '--issues-dir', ' '], '--issues-dir needs a value (got " "): the runs/<runId>/issues/ dir'],
+    ];
+    for (const [what, argv, message] of cases) {
+      const r = runCli([...base, ...argv]);
+      eq(r.code, 1, `${what} exits 1`);
+      ok(r.stderr.includes(message), `...saying so: ${r.stderr.split('\n')[0]}`);
+    }
+    const noRepo = runCli(['--repo', '', '--src', 'src', '--out', out]);
+    eq(noRepo.code, 1, 'an empty --repo exits 1 and never scans the working directory');
+    ok(noRepo.stderr.includes('--repo needs a value (got "")'), `...saying so: ${noRepo.stderr.split('\n')[0]}`);
+
+    eq(filesFor(['--src', 'src,tools']), 'src/trueColor.mjs tools/t.mjs', 'a list with no space covers both folders under the default skip');
+    eq(filesFor(['--src', 'src', '--skip', '']), 'src/trueColor.mjs src/x.min.js', 'an empty --skip skips no file by name');
+    eq(filesFor(['--src', 'src,tools', '--exclude', '']), 'src/trueColor.mjs tools/t.mjs', 'an empty --exclude is taken');
+  } finally {
+    removeTree(dir);
+  }
 }
 
 section('valid caps reach the manifest, and --no-pack is recorded as PACK false');
@@ -84,8 +121,8 @@ section('the --unit-loc default is 3500, and only a single-file unit past it war
 }
 
 section('a dangling link and a link to its own parent dir are skipped, not followed');
-// statSync followed links: a dangling one threw ENOENT and a link to an ancestor recursed to ELOOP,
-// both crashing the generator before any manifest was written.
+// A link that is followed throws ENOENT when it dangles and recurses to ELOOP when it names an ancestor, and either
+// stops the run before a manifest is written.
 {
   const dir = mkdtempSync(join(tmpdir(), 'aipg-gen-units-links-'));
   const src = join(dir, 'src');
@@ -113,8 +150,7 @@ section('a dangling link and a link to its own parent dir are skipped, not follo
 }
 
 section('a retired or unknown flag exits 1 before any walk, naming the fix');
-// parseArgs keeps every flag it sees, so an unread one was ignored: a scripted `--pack-loc 0` left
-// packing on and the run reviewed units its operator never asked for.
+// An ignored `--pack-loc 0` would leave packing on, and the run would review units its operator never asked for.
 {
   const dir = mkdtempSync(join(tmpdir(), 'aipg-gen-units-flags-'));
   const valid = ['--repo', REPO_ROOT, '--src', 'tools', '--ext', '.mjs', '--out', join(dir, 'manifest.json')];
@@ -139,8 +175,7 @@ section('a retired or unknown flag exits 1 before any walk, naming the fix');
 }
 
 section('--no-pack given a value exits 1');
-// parseArgs hands `--no-pack 0` the value '0'. Whichever way it were read, one reading runs a review
-// its operator did not ask for.
+// Whichever way `--no-pack 0` were read, one reading runs a review its operator did not ask for.
 {
   const dir = mkdtempSync(join(tmpdir(), 'aipg-gen-units-nopack-'));
   try {

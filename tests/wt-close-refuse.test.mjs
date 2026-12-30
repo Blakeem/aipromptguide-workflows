@@ -180,6 +180,14 @@ await withFixture(({ root, repo }) => {
   unchanged(root, repo, feat, 'feat', tip, tip);
   eq(readOr(at(feat, 'wip.txt')), 'unsaved\n', '...and the untracked work is still in the worktree');
 
+  // main contains aipg/feat here, so a close that finds no worktree deletes the branch and reports the change closed.
+  eq(git(feat, ['switch', '-q', '-c', 'aipg/b1/wip']).code, 0, 'switch the worktree to a branch of the form prep makes');
+  for (const [verb, r] of [['close', closeIn(repo, 'feat', 'main', gate)], ['close --discard', discardIn(repo, 'feat')]]) {
+    eq(r.code, 40, `${verb} of a worktree on aipg/b1/wip exits 40 (${firstLine(r.stderr)})`);
+    ok(rx`the worktree of aipg\/feat at .* has branch aipg\/b1\/wip checked out, so close leaves it in place\. Switch it back with git -C ${Q}.*${Q} switch (?:-c )?aipg\/feat,`.test(r.stderr), '...naming the worktree and the switch back');
+    unchanged(root, repo, feat, 'feat', tip, tip);
+  }
+
   eq(git(feat, ['switch', '-q', '-c', 'other']).code, 0, 'switch the worktree to a new branch other');
   eq(git(repo, ['branch', '-D', 'aipg/feat']).code, 0, '...and delete aipg/feat');
   const gone = closeIn(repo, 'feat', 'main', gate);
@@ -205,6 +213,10 @@ await withFixture(({ root, repo }) => {
   const discarded = discardIn(repo, 'feat');
   eq(discarded.code, 0, `close --name feat --discard exits 0 (${firstLine(discarded.stderr)})`);
   ok(/nothing to discard/.test(discarded.stderr), "...finding nothing to discard, never the chain's folder");
+  eq(git(repo, ['branch', '-D', 'aipg/b1/feat']).code, 0, 'delete the chain branch');
+  const branchless = closeIn(repo, 'feat', 'main', gate);
+  eq(branchless.code, 0, `close --name feat exits 0 beside a chain worktree with no chain branch (${firstLine(branchless.stderr)})`);
+  ok(/nothing to close/.test(branchless.stderr), '...and never takes it for a worktree open made');
   ok(worktreePaths(repo).includes(norm(chain)), '...the chain worktree stays registered');
   eq(trashedName(root, chain), '', '...and out of the trash');
 });
@@ -227,6 +239,51 @@ await withFixture(({ root, repo }) => {
   ok(either.test(discarded.stderr), '...naming both branches');
   unchanged(root, repo, feat, 'feat', mainAt, mainAt);
   eq(sha(feat, 'HEAD'), detachedAt, '...and the detached commit is still checked out');
+});
+
+section('close relays the file names git gives when it refuses a rebase or a fast-forward over an edit git status does not show, and keeps the edit');
+await withFixture(({ root, repo }) => {
+  const gate = gateCmd(root, 'green', GATE_GREEN);
+  const hide = (worktree) => {
+    eq(git(worktree, ['update-index', '--skip-worktree', 'a.txt']).code, 0, 'a.txt is marked skip-worktree');
+    writeFileSync(at(worktree, 'a.txt'), 'local edit\n');
+  };
+  const named = (r, what, why) => {
+    eq(r.code, 40, `${what} exits 40 (${firstLine(r.stderr)})`);
+    ok(/^\s+a\.txt$/m.test(r.stderr), '...relaying the line of git that names the file');
+    ok(why.test(r.stderr), "...and saying that git's output is above");
+  };
+
+  const feat = opened(repo, 'feat');
+  const featTip = commitFile(feat, 'f.txt', 'feature\n');
+  const mainAt = commitFile(repo, 'a.txt', 'main edit\n');
+  hide(feat);
+  named(closeIn(repo, 'feat', 'main', gate), 'a rebase over a hidden edit',
+    /git refused to rebase aipg\/feat onto main in .*, so nothing changed: error: .*\. git's output is above\. Clear that cause, then run close again/);
+  unchanged(root, repo, feat, 'feat', mainAt, featTip);
+  eq(readOr(at(feat, 'a.txt')), 'local edit\n', '...and the edit is kept');
+
+  const ship = opened(repo, 'ship');
+  const shipTip = commitFile(ship, 'a.txt', 'ship edit\n');
+  hide(repo);
+  named(closeIn(repo, 'ship', 'main', gate), 'a fast-forward over a hidden edit',
+    /fast-forwarding main to [0-9a-f]+ in the worktree at .* failed: error: .*\. git's output is above\. Clear that cause, then run close again/);
+  unchanged(root, repo, ship, 'ship', mainAt, shipTip);
+  eq(readOr(at(repo, 'a.txt')), 'local edit\n', '...and the edit is kept');
+  eq(git(repo, ['update-index', '--no-skip-worktree', 'a.txt']).code, 0, 'the mark is taken off');
+  eq(git(repo, ['checkout', '--', 'a.txt']).code, 0, '...and the edit reverted');
+  eq(closeIn(repo, 'ship', 'main', gate).code, 0, 'close then exits 0');
+
+  // The two edits of this branch cancel out, so only the replay of its first commit writes a.txt.
+  const later = opened(repo, 'later');
+  commitFile(later, 'a.txt', 'later edit\n');
+  const laterTip = commitFile(later, 'a.txt', 'ship edit\n');
+  const mainLater = commitFile(repo, 'm.txt', 'main\n');
+  hide(later);
+  named(closeIn(repo, 'later', 'main', gate), 'a rebase that a hidden edit stops midway',
+    /stopped with no conflicted file \(.*\)\. The rebase was aborted, .* git's output is above\. Clear that cause/);
+  unchanged(root, repo, later, 'later', mainLater, laterTip);
+  eq(readOr(at(later, 'a.txt')), 'local edit\n', '...and the edit is kept');
 });
 
 section('close REFUSES a rebase or fast-forward that would delete an ignored file, or a fast-forward an untracked file is in the way of, and changes nothing');
@@ -374,7 +431,7 @@ await withFixture(({ root, repo }) => {
   const mainAt = commitFile(repo, 'm.txt', 'main moved\n');
   const rebase = closeStubbed('feat', { AIPG_GIT_OVERFLOW: 'ls-files', AIPG_GIT_OVERFLOW_ARG: '--ignored' });
   eq(rebase.code, 40, `a rebase whose ignored-file listing passes the listing cap exits 40 (${firstLine(rebase.stderr)})`);
-  ok(/names of the ignored files in .*aipg-feat pass the \d+ MiB listing cap, so close cannot tell which of them are in the way of the rebase, fast-forward or staged work/.test(rebase.stderr),
+  ok(/names of the ignored files in .*aipg-feat pass the \d+ MiB listing cap, so this command cannot tell which of them are in the way of the files it would write there/.test(rebase.stderr),
     '...naming the listing and the operation');
   unchanged(root, repo, feat, 'feat', mainAt, featTip);
 
@@ -382,7 +439,7 @@ await withFixture(({ root, repo }) => {
   const shipTip = commitFile(ship, 's.txt', 'ship\n');
   const ff = closeStubbed('ship', { AIPG_GIT_OVERFLOW: 'ls-files' });
   eq(ff.code, 40, `a fast-forward whose untracked-file listing in the main worktree passes the listing cap exits 40 (${firstLine(ff.stderr)})`);
-  ok(/names of the untracked files in .* pass the \d+ MiB listing cap, so close cannot tell which of them are in the way of the rebase, fast-forward or staged work/.test(ff.stderr),
+  ok(/names of the untracked files in .* pass the \d+ MiB listing cap, so this command cannot tell which of them are in the way of the files it would write there/.test(ff.stderr),
     '...naming the listing and the operation');
   unchanged(root, repo, ship, 'ship', mainAt, shipTip);
 });

@@ -6,9 +6,10 @@
 // (M26 — spawn + Promise.all; execFileSync is blocking and would prove nothing).
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { section, ok, eq } from './harness.mjs';
 import { HOOK } from '../tools/wt.mjs';
-import { SCRIPT, wt, GIT_OVERFLOW_STUB, GIT_RACE_STUB, wtStubbed, at, git, norm, firstLine, worktreePaths, sha, hookOf, withFixture, commitFile, spawnCli, hasGit, under } from './wt-helpers.mjs';
+import { SCRIPT, wt, GIT_OVERFLOW_STUB, GIT_RACE_STUB, wtStubbed, wtDuring, at, git, norm, firstLine, worktreePaths, sha, hookOf, withFixture, commitFile, spawnCli, hasGit, under, batchOf, gateCmd, hookIn, land, stage, runCli, fixtureEnv, Q } from './wt-helpers.mjs';
 
 if (!hasGit) {
   console.log('  ! SKIPPED — git is not on PATH, and every check in this file drives a real repo');
@@ -129,11 +130,10 @@ await withFixture(({ root, repo }) => {
   eq(git(repo, ['stash', 'list']).stdout.trim(), '', '...leaving the stack empty');
 });
 
-section("a stash entry the operator already had is not residue — prep's self-test is a DELTA check");
+section("a stash entry the operator already had is not residue — prep's self-test asks only for its own entry");
 await withFixture(({ root, repo }) => {
-  // refs/stash is ONE stack for the whole repo, so "did the probe leave residue" can only be answered
-  // against a baseline. Asked in absolute terms ("is the stack empty"), every developer who already had
-  // WIP stashed in the target repo got exit 40 from a self-test that had actually PASSED.
+  // refs/stash is ONE stack for the entire repo, so "is the stack empty" would answer exit 40 for every developer
+  // with WIP stashed in the target repo, from a self-test that PASSED.
   writeFileSync(join(repo, 'a.txt'), 'operator WIP\n');
   eq(git(repo, ['stash', 'push', '-u', '-m', 'operator WIP']).code, 0, 'the operator stashes their own work before any of this');
   const before = git(repo, ['stash', 'list']).stdout.trim();
@@ -181,6 +181,97 @@ await withFixture(({ root, repo }) => {
   eq(git(under(repo, 'aipg-beta'), ['status', '--porcelain']).stdout.trim(), '', '...and a clean worktree');
 });
 
+section("prep's self-test names a change in the worktree, and blames the probe only for one made after a provision");
+await withFixture(({ root, repo }) => {
+  eq(wt(['init', '--repo', repo, '--batch', 'b1']).code, 0, 'init a batch');
+  const hook = hookIn(repo, 'post-checkout', '#!/bin/sh\necho made > made.txt\n');
+  const made = wt(['prep', '--repo', repo, '--batch', 'b1', '--key', 'alpha']);
+  eq(made.code, 40, 'prep exits 40 over a file a post-checkout hook wrote');
+  ok(/the worktree is not clean \(\?\? made\.txt\)/.test(made.stderr), `...naming it: ${firstLine(made.stderr)}`);
+  ok(!/before the probe/.test(made.stderr), '...and not blaming the probe, which ran after the hook');
+
+  // A repo that hides untracked files from git status, as a large one may, prepares its chains over the same file.
+  eq(git(repo, ['config', 'status.showUntrackedFiles', 'no']).code, 0, 'the repo hides untracked files');
+  for (const [key, extra] of [['hides', []], ['provisioned', ['--provision', gateCmd(root, 'leaves', "require('fs').writeFileSync('new.txt', 'new\\n');\n")]]]) {
+    const hidden = wt(['prep', '--repo', repo, '--batch', 'b1', '--key', key, ...extra]);
+    eq(hidden.code, 0, `prep ${key} exits 0 over a file status.showUntrackedFiles=no hides (${firstLine(hidden.stderr)})`);
+  }
+  git(repo, ['config', '--unset', 'status.showUntrackedFiles']);
+  rmSync(hook);
+
+  // The provision takes the hook away, so its probe is stashed and popped, and the staging happens in between.
+  const provision = gateCmd(root, 'provision', `require('fs').writeFileSync('a.txt', 'provisioned\\n'); require('fs').rmSync(${JSON.stringify(hookOf(under(repo, 'aipg-int-b1')))});\n`);
+  const changed = wtDuring({ call: 'stash pop', before: ['-C', under(repo, 'aipg-beta'), 'add', 'a.txt'] },
+    ['prep', '--repo', repo, '--batch', 'b1', '--key', 'beta', '--provision', provision]);
+  eq(changed.code, 40, 'prep exits 40 when the worktree changes during the probe that follows a provision');
+  ok(/CLEAN UP BY HAND: the worktree is not as it was before the probe \(M  a\.txt\)/.test(changed.stderr), `...naming the change: ${firstLine(changed.stderr)}`);
+});
+
+section("prep's self-test leaves an entry the operator or a sibling prep stashes during its probe on the stack, and never pops it");
+await withFixture(({ repo }) => {
+  const stack = () => git(repo, ['stash', 'list', '--format=%gs']).stdout.trim();
+  const PROBE = 'stash push --all -m aipg-probe';
+  const stashing = (message) => ['-C', repo, 'stash', 'push', '-m', message];
+  const prepDuring = (key, event) => {
+    writeFileSync(join(repo, 'a.txt'), `WIP during ${key}\n`);
+    return wtDuring({ call: PROBE, ...event }, ['prep', '--repo', repo, '--batch', 'b1', '--key', key]);
+  };
+  const cleanChain = (key) => eq(git(under(repo, `aipg-${key}`), ['status', '--porcelain', '--ignored']).stdout.trim(), '', '...and the chain worktree is clean');
+  eq(wt(['init', '--repo', repo, '--batch', 'b1']).code, 0, 'init a batch');
+
+  // A sibling's probe differs from this one only by its id.
+  for (const [key, message] of [['alpha', 'OPERATOR WIP'], ['beta', 'aipg-probe'], ['gamma', 'aipg-probe 00000000-0000-4000-8000-000000000000']]) {
+    const r = prepDuring(key, { lockIndex: true, after: stashing(message) });
+    eq(r.code, 40, `a probe that a held index.lock stops exits 40 beside an entry "${message}"`);
+    ok(/self-test could not run .*index\.lock.*never exercised/.test(r.stderr), `...giving git's reason: ${firstLine(r.stderr)}`);
+    ok(!/ACCEPTED|CLEAN UP BY HAND/.test(r.stderr), '...and neither calling the hook broken nor asking for a clean-up');
+    eq(stack(), `On main: ${message}`, '...the entry stays on the stack');
+    cleanChain(key);
+    eq(git(repo, ['stash', 'drop', '-q']).code, 0, 'the entry is dropped');
+  }
+
+  const live = prepDuring('delta', { after: stashing('OPERATOR WIP') });
+  eq(live.code, 0, `a probe the hook refused is green beside a new entry of the operator (${firstLine(live.stderr)})`);
+  eq(stack(), 'On main: OPERATOR WIP', '...which stays on the stack');
+  cleanChain('delta');
+
+  rmSync(hookOf(under(repo, 'aipg-int-b1')), { force: true });
+  const broken = prepDuring('epsilon', { after: stashing('OPERATOR WIP 2') });
+  eq(broken.code, 40, 'a probe that git stashed exits 40');
+  ok(/self-test FAILED.*was ACCEPTED/.test(broken.stderr), `...saying so: ${firstLine(broken.stderr)}`);
+  ok(!/CLEAN UP BY HAND/.test(broken.stderr), "...with nothing to clean up, since the operator's entries are no residue");
+  eq(stack(), 'On main: OPERATOR WIP 2\nOn main: OPERATOR WIP', "...the probe's entry is gone from below the operator's new one, and both of the operator's stay");
+  cleanChain('epsilon');
+
+  // git names the branch in the entry, and a hook run by the checkout can have switched it.
+  hookIn(repo, 'post-checkout', '#!/bin/sh\ngit symbolic-ref HEAD refs/heads/elsewhere\n');
+  eq(git(repo, ['branch', 'elsewhere']).code, 0, 'a branch a hook switches the chain worktree to');
+  const switched = wt(['prep', '--repo', repo, '--batch', 'b1', '--key', 'zeta']);
+  eq(switched.code, 40, 'a probe stashed on another branch exits 40');
+  ok(/self-test FAILED/.test(switched.stderr), `...as an accepted probe: ${firstLine(switched.stderr)}`);
+  ok(!/aipg-probe/.test(stack()), '...with no probe entry left on the stack');
+});
+
+section("prep names the probe's entry when its pop fails, and leaves it on the stack");
+await withFixture(({ repo }) => {
+  eq(wt(['init', '--repo', repo, '--batch', 'b1']).code, 0, 'init a batch');
+  rmSync(hookOf(under(repo, 'aipg-int-b1')), { force: true });
+  const r = wtDuring({ call: 'stash pop', lockIndex: true }, ['prep', '--repo', repo, '--batch', 'b1', '--key', 'alpha']);
+  eq(r.code, 40, 'prep exits 40');
+  ok(/CLEAN UP BY HAND: the shared stash stack still holds the probe's entry \(stash@\{0\}\) \(stash pop: /.test(r.stderr), `...naming the entry and the failed pop: ${firstLine(r.stderr)}`);
+});
+
+section("prep waits for the refs/stash lock a concurrent prep holds while it pops the probe's entry, so the entry leaves the stack");
+await withFixture(({ repo }) => {
+  eq(wt(['init', '--repo', repo, '--batch', 'b1']).code, 0, 'init a batch');
+  rmSync(hookOf(under(repo, 'aipg-int-b1')), { force: true });
+  // Well past git's own wait of 100 ms and well inside the wait prep sets.
+  const r = wtDuring({ call: 'stash pop', holdStashMs: 1500 }, ['prep', '--repo', repo, '--batch', 'b1', '--key', 'alpha']);
+  eq(r.code, 40, 'prep exits 40, since git accepted the probe');
+  ok(/self-test FAILED/.test(r.stderr) && !/CLEAN UP BY HAND/.test(r.stderr), `...with nothing to clean up: ${firstLine(r.stderr)}`);
+  eq(git(repo, ['stash', 'list']).stdout.trim(), '', '...and no probe entry left on the shared stash stack');
+});
+
 section('--provision runs in the new worktree; a red one exits 40 and keeps the worktree');
 await withFixture(({ root, repo }) => {
   wt(['init', '--repo', repo, '--batch', 'b1']);
@@ -197,7 +288,8 @@ await withFixture(({ root, repo }) => {
   eq(red.code, 40, 'a nonzero --provision exits 40');
   ok(/provision blew up/.test(red.stderr), "...surfacing the command's own stderr");
   ok(worktreePaths(repo).includes(norm(under(repo, 'aipg-gamma'))), '...and LEAVES the worktree registered');
-  ok(/left in place\. .*clean --repo .* --key gamma, which keeps the branch/.test(red.stderr), '...naming the clean --key that removes it');
+  ok(/left in place\. Fix the cause, then remove this worktree with .*clean --repo .* --key gamma, or, when clean refuses the files the provision left, with the trash and prune commands its refusal prints, delete the branch with git -C .* branch -D aipg\/b1\/gamma, then run prep again\./.test(red.stderr), '...naming the way to a new prep');
+  ok(!/by hand/.test(red.stderr), '...and no provision by hand, after which nothing proves the hook');
 });
 
 section('a provision past 1 MiB passes, and one KILLED for flooding its output buffer is SAID so, never given a fabricated exit code, with its worktree named as left in place');
@@ -219,12 +311,12 @@ await withFixture(({ root, repo }) => {
   ok(/KILLED/.test(r.stderr), `...saying it was killed: ${firstLine(r.stderr)}`);
   ok(/NOT a report that it failed/.test(r.stderr), '...and refusing to call an unobserved exit code a failure');
   ok(/1073741824 bytes/.test(r.stderr), "...naming the gate's limit it hit");
-  ok(/left in place\. .*clean --repo .* --key alpha, which keeps the branch/.test(r.stderr), '...and the clean --key that removes the worktree it keeps');
+  ok(/left in place\. Make it quieter, then remove this worktree with .*clean --repo .* --key alpha, or, when clean refuses the files the provision left, with the trash and prune commands its refusal prints, delete the branch with .*, then run prep again\./.test(r.stderr), '...and the way to a new prep');
   ok(worktreePaths(repo).includes(norm(under(repo, 'aipg-alpha'))), '...which stays registered');
 
   const o = wtStubbed(GIT_OVERFLOW_STUB, ['open', '--repo', repo, '--name', 'feat', '--provision', 'node -e 0'], { AIPG_SHELL_OVERFLOW: '1' });
   eq(o.code, 40, 'an open whose provision overflows the buffer exits 40');
-  ok(/KILLED .*left in place\. .*close --repo .* --name feat --discard, which keeps the branch/.test(o.stderr), `...naming the close --discard that removes the worktree it keeps: ${firstLine(o.stderr)}`);
+  ok(/KILLED .*left in place\. Make it quieter, then re-provision it by hand with node -e 0, or remove it with .*close --repo .* --name feat --discard, which keeps the branch/.test(o.stderr), `...naming the close --discard that removes the worktree it keeps: ${firstLine(o.stderr)}`);
   ok(worktreePaths(repo).includes(norm(under(repo, 'aipg-feat'))), '...which stays registered');
 });
 
@@ -243,6 +335,23 @@ await withFixture(async ({ root, repo }) => {
   for (const key of keys) ok(paths.includes(norm(under(repo, `aipg-${key}`))), `aipg-${key} is registered`);
   eq(paths.length, 5, 'main + integration + 3 chains — nothing lost to the race');
   eq(git(repo, ['stash', 'list']).stdout.trim(), '', 'three concurrent self-tests left the stash stack empty');
+});
+
+section('prep waits for the refs/stash lock that the self-test of a concurrent prep holds, so its own self-test reaches the hook (M26)');
+await withFixture(async ({ repo }) => {
+  eq(wt(['init', '--repo', repo, '--batch', 'b1']).code, 0, 'init a batch');
+  const lock = at(repo, '.git', 'refs', 'stash.lock');
+  const probe = join(under(repo, 'aipg-waits'), '.aipg-hook-probe');
+  let exited = false;
+  writeFileSync(lock, '');
+  const run = spawnCli([SCRIPT, 'prep', '--repo', repo, '--batch', 'b1', '--key', 'waits']).finally(() => { exited = true; });
+  while (!existsSync(probe) && !exited) await sleep(20);
+  ok(!exited, 'prep reaches its self-test while the lock is held');
+  // Well past git's own wait of 100 ms and well inside the wait prep sets.
+  await sleep(2000);
+  rmSync(lock);
+  const r = await run;
+  eq(r.code, 0, `prep exits 0 once the lock is released (${firstLine(r.stderr)})`);
 });
 
 section("prep, open and close retry a git call that dies reading a concurrent add's half-written commondir, five runs at most (M26)");
@@ -296,6 +405,146 @@ await withFixture(({ repo }) => {
   const r = wt(['prep', '--repo', repo, '--batch', 'b1', '--key', 'alpha']);
   eq(r.code, 0, `prep exits 0 (${firstLine(r.stderr)})`);
   eq(sha(repo, 'refs/heads/aipg/b1/alpha'), sha(repo, 'refs/heads/aipg/int-b1'), '...and cuts aipg/b1/alpha from the integration branch, not the tag');
+});
+
+section('prep proves the hook again after --provision, and exits 40 when the provision switched it off');
+await withFixture(({ root, repo }) => {
+  eq(wt(['init', '--repo', repo, '--batch', 'b1']).code, 0, 'init a batch');
+  const script = (name, body) => {
+    const path = join(root, `provision-${name}.cjs`);
+    writeFileSync(path, `const git = (...args) => require('child_process').execFileSync('git', args);\nconst put = require('fs').writeFileSync;\n${body}\n`);
+    return `node "${path}"`;
+  };
+  const prep = (key, provision) => wt(['prep', '--repo', repo, '--batch', 'b1', '--key', key, '--provision', provision]);
+  const HUSKY = "git('config', 'core.hooksPath', '.husky/_');";
+  const hooksBefore = git(repo, ['config', '--get', 'core.hooksPath']).stdout.trim();
+  const putBack = () => (hooksBefore ? git(repo, ['config', 'core.hooksPath', hooksBefore]) : git(repo, ['config', '--unset', 'core.hooksPath']));
+  const stashes = () => git(repo, ['stash', 'list']).stdout.trim();
+
+  const files = prep('files', script('files', "put('a.txt', 'provisioned\\n'); put('new.txt', 'new\\n');"));
+  eq(files.code, 0, `a provision that leaves a modified and an untracked file keeps prep green (${firstLine(files.stderr)})`);
+  eq(git(under(repo, 'aipg-files'), ['status', '--porcelain']).stdout, ' M a.txt\n?? new.txt\n', '...with both files as it left them');
+
+  const r = prep('husky', script('husky', `put('a.txt', 'provisioned\\n'); put('new.txt', 'new\\n'); ${HUSKY}`));
+  eq(r.code, 40, 'a provision that changes core.hooksPath exits 40');
+  ok(/self-test FAILED.*the provision changed core\.hooksPath from .* to "\.husky\/_", so git now looks for the hook in another folder, in this worktree and in every other one that reads the new value\./.test(r.stderr), `...naming the change: ${firstLine(r.stderr)}`);
+  ok(hooksBefore ? r.stderr.includes(`config core.hooksPath ${Q}`) : r.stderr.includes('config --unset core.hooksPath, remove this worktree with'), '...and the command that restores the old value');
+  ok(/clean --repo .* --key husky, or, when clean refuses the files the provision left, with the trash and prune commands its refusal prints, delete the branch with git -C .* branch -D aipg\/b1\/husky, then run prep again with a provision that leaves core\.hooksPath alone/.test(r.stderr), '...and the way to a new prep');
+  ok(!/re-run init/.test(r.stderr), '...and not a rerun of init, which refuses a relative value');
+  eq(stashes(), '', '...with no stash entry left');
+  eq(git(under(repo, 'aipg-husky'), ['status', '--porcelain']).stdout, ' M a.txt\n?? new.txt\n', '...and both provisioned files in place');
+  eq(putBack().code, 0, 'the old value is restored');
+
+  const red = prep('red', script('red', `${HUSKY} process.exit(3);`));
+  eq(red.code, 40, 'a red provision that changed core.hooksPath first exits 40');
+  ok(/--provision exited 3 .*Then this failed too: hook self-test FAILED.*the provision changed core\.hooksPath/.test(red.stderr), `...naming both: ${firstLine(red.stderr)}`);
+  eq(putBack().code, 0, 'the old value is restored');
+
+  const unread = prep('ita', script('ita', `put('n.txt', 'n\\n'); git('add', '-N', 'n.txt'); ${HUSKY}`));
+  eq(unread.code, 40, 'a provision whose index makes the stash fail before the hook runs exits 40, since that failure proves nothing');
+  ok(/self-test could not run .*never exercised/.test(unread.stderr), `...saying the hook was never exercised: ${firstLine(unread.stderr)}`);
+  ok(/before starting any agent\. Also, the provision changed core\.hooksPath from .* to "\.husky\/_", so git now looks for the hook in another folder, in this worktree and in every other one that reads the new value\. Restore it with git -C /.test(unread.stderr), '...and that the provision changed core.hooksPath, with the restore');
+  eq(putBack().code, 0, 'the old value is restored');
+
+  const left = prep('left', script('left', "put('left.txt', 'left\\n'); process.exit(3);"));
+  eq(left.code, 40, 'a red provision that leaves a file exits 40');
+  const refused = wt(['clean', '--repo', repo, '--key', 'left']);
+  eq(refused.code, 40, '...and so does the clean that its message names first');
+  const [, trashIt = '', pruneIt = ''] = /by hand with (node .+) and then run (git .+ prune)\./.exec(refused.stderr) ?? [];
+  ok(trashIt !== '' && pruneIt !== '', `...printing the trash and prune commands that message names next: ${firstLine(refused.stderr)}`);
+  for (const command of [trashIt, pruneIt, `git -C "${repo}" branch -D aipg/b1/left`]) {
+    eq(runCli(command, [], { shell: true, env: fixtureEnv() }).code, 0, `...${command} exits 0`);
+  }
+  const again = wt(['prep', '--repo', repo, '--batch', 'b1', '--key', 'left']);
+  eq(again.code, 0, `...and prep then exits 0 (${firstLine(again.stderr)})`);
+
+  const removed = prep('gone', script('gone', `require('fs').rmSync(${JSON.stringify(hookOf(under(repo, 'aipg-int-b1')))});`));
+  eq(removed.code, 40, 'a provision that removes the hook file exits 40');
+  ok(/self-test FAILED.*re-run init before starting any agent/.test(removed.stderr), `...naming the rerun of init: ${firstLine(removed.stderr)}`);
+});
+
+section("prep restores the repo's own core.hooksPath, and names the config file to restore when the provision changed another one");
+await withFixture(({ root, repo }) => {
+  const globalConfig = join(root, 'global.gitconfig');
+  const configGlobal = (dir) => writeFileSync(globalConfig, `[core]\n\thooksPath = ${norm(join(root, dir))}\n`);
+  const env = { ...fixtureEnv(), GIT_CONFIG_GLOBAL: globalConfig };
+  const prep = (key, args) => wt(['prep', '--repo', repo, '--batch', 'b1', '--key', key, '--provision', `git config ${args}`], { env });
+  // The fixture pins the developer's own hooks path in the repo's config, and this case needs none there.
+  git(repo, ['config', '--unset', 'core.hooksPath']);
+  configGlobal('user-hooks');
+  const initR = wt(['init', '--repo', repo, '--batch', 'b1'], { env });
+  eq(initR.code, 0, `init under a global core.hooksPath exits 0 (${firstLine(initR.stderr)})`);
+
+  const local = prep('local', 'core.hooksPath .husky/_');
+  eq(local.code, 40, 'a provision that sets a local core.hooksPath over the global one exits 40');
+  ok(/changed core\.hooksPath from ".*user-hooks" to "\.husky\/_"/.test(local.stderr), `...naming both values: ${firstLine(local.stderr)}`);
+  ok(/Restore it with git -C .* config --unset core\.hooksPath, remove this worktree/.test(local.stderr), '...and the unset that lets the global value through again');
+  eq(git(repo, ['config', '--unset', 'core.hooksPath']).code, 0, 'the restore works');
+
+  const other = prep('global', `--global core.hooksPath ${norm(join(root, 'other-hooks'))}`);
+  eq(other.code, 40, 'a provision that changes the global core.hooksPath exits 40');
+  ok(/The repo's own config did not change, so undo the change in the config file the provision wrote/.test(other.stderr), `...naming no change to the repo's own config: ${firstLine(other.stderr)}`);
+  ok(!/--unset/.test(other.stderr), '...and no unset of a value it does not hold');
+  configGlobal('user-hooks');
+
+  eq(git(repo, ['config', 'extensions.worktreeConfig', 'true']).code, 0, 'the repo turns on a config per worktree');
+  const scoped = prep('scoped', '--worktree core.hooksPath .husky/_');
+  eq(scoped.code, 40, 'a provision that sets core.hooksPath for its own worktree alone exits 40');
+  ok(/to "\.husky\/_", so git now looks for the hook in another folder, in this worktree and in every other one that reads the new value\. The repo's own config did not change/.test(scoped.stderr), `...claiming the change only for the worktrees that read it: ${firstLine(scoped.stderr)}`);
+});
+
+section('init exits 40 when git cannot read core.hooksPath');
+await withFixture(({ repo }) => {
+  eq(git(repo, ['config', 'core.hooksPath', '~aipg-no-such-user/hooks']).code, 0, 'core.hooksPath names the home folder of an unknown user');
+  const r = wt(['init', '--repo', repo, '--batch', 'b1']);
+  eq(r.code, 40, 'init exits 40');
+  ok(/reading core\.hooksPath in .* failed: /.test(r.stderr), `...saying what it could not read: ${firstLine(r.stderr)}`);
+  ok(!existsSync(under(repo)), '...with no folder made');
+});
+
+section('prep that cannot record the commit a chain was cut from says so, and the first land is gated');
+await withFixture(({ root, repo }) => {
+  // A folder at the record's path makes the write fail, and git runs this hook before prep writes it.
+  hookIn(repo, 'post-checkout', '#!/bin/sh\nmkdir -p "$(git rev-parse --git-dir)/aipg-cut"\n');
+  batchOf(root, repo, []);
+  const r = wt(['prep', '--repo', repo, '--batch', 'b1', '--key', 'alpha']);
+  eq(r.code, 0, 'prep exits 0');
+  ok(/recording the commit .*aipg-alpha was cut from failed \(.*\), so its first land runs the gate/.test(r.stderr), `...naming the failed write: ${firstLine(r.stderr)}`);
+  stage(under(repo, 'aipg-alpha'), 'alpha.txt', 'alpha\n');
+  eq(land(repo, 'alpha', gateCmd(root, 'red', 'process.exit(1);\n')).code, 30, 'the first land runs the gate');
+});
+
+section('init re-uses the kept branch of an earlier batch and says so, and exits 40 when it lacks the --base commit');
+await withFixture(({ repo }) => {
+  const init = (extra = []) => wt(['init', '--repo', repo, '--batch', 'b1', ...extra]);
+  const cleaned = () => eq(wt(['clean', '--repo', repo, '--batch', 'b1']).code, 0, 'clean --batch keeps the branch');
+  const REUSED = /re-used the kept branch aipg\/int-b1 at [0-9a-f]{40,64}, so no new branch was cut/;
+  const fresh = init(['--base', 'main']);
+  eq(fresh.code, 0, `the first init exits 0 (${firstLine(fresh.stderr)})`);
+  ok(!REUSED.test(fresh.stderr), '...and names no re-use');
+  const again = init(['--base', 'main']);
+  eq(again.code, 0, 'an init of a batch whose worktree is registered exits 0');
+  ok(/--base main was not used, since aipg\/int-b1 already has its worktree/.test(again.stderr), '...saying that --base was not used');
+  cleaned();
+
+  const contained = init(['--base', 'main']);
+  eq(contained.code, 0, 'an init whose --base the kept branch contains exits 0');
+  ok(REUSED.test(contained.stderr), '...saying that no new branch was cut');
+  cleaned();
+
+  const kept = sha(repo, 'refs/heads/aipg/int-b1');
+  const newer = commitFile(repo, 'n.txt', 'newer\n');
+  const refused = init(['--base', 'main']);
+  eq(refused.code, 40, 'an init whose --base gained a commit exits 40');
+  ok(refused.stderr.includes(newer) && refused.stderr.includes(kept), `...naming both commits: ${firstLine(refused.stderr)}`);
+  ok(/delete it with git -C .* branch -D aipg\/int-b1, then run init again.*run init without --base/.test(refused.stderr), '...and both ways on');
+  ok(!existsSync(under(repo)), '...with no folder made');
+  eq(sha(repo, 'refs/heads/aipg/int-b1'), kept, '...and the kept branch where it was');
+
+  const plain = init();
+  eq(plain.code, 0, 'an init with no --base continues the batch');
+  ok(REUSED.test(plain.stderr), '...saying that no new branch was cut');
+  eq(sha(repo, 'refs/heads/aipg/int-b1'), kept, '...from the kept commit');
 });
 
 }

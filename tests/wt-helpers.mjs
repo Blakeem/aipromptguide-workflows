@@ -60,8 +60,11 @@ export const RMDIR_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/rmdir-st
 export const GIT_OVERFLOW_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/git-overflow-stub.mjs')).href;
 export const GIT_RACE_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/git-race-stub.mjs')).href;
 export const GIT_COUNT_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/git-count-stub.mjs')).href;
+export const GIT_EVENT_STUB = pathToFileURL(join(REPO_ROOT, 'tests/fixtures/git-event-stub.mjs')).href;
 /** wt with the fixture module `stub` preloaded in place of a module tools/wt.mjs imports. */
 export const wtStubbed = (stub, argv, env = {}) => runCli(process.execPath, ['--import', stub, SCRIPT, ...argv], { env: { ...fixtureEnv(), ...env } });
+/** wt with `event`, which tests/fixtures/git-event-stub.mjs describes, acted out around one of its git calls. */
+export const wtDuring = (event, argv) => wtStubbed(GIT_EVENT_STUB, argv, { AIPG_GIT_EVENT: JSON.stringify(event) });
 export const cleanStubbed = (stub, repo, key, env = {}) => wtStubbed(stub, ['clean', '--repo', repo, '--key', key], env);
 
 /**
@@ -106,6 +109,9 @@ export const worktreePaths = (repo) => git(repo, ['worktree', 'list', '--porcela
   .map((l) => norm(l.slice('worktree '.length).trim()));
 
 export const sha = (repo, ref) => git(repo, ['rev-parse', '--verify', '--quiet', ref]).stdout.trim();
+export const gitDirOf = (worktree) => abs(git(worktree, ['rev-parse', '--absolute-git-dir']).stdout.trim(), 'git dir');
+/** The file in which prep records the commit a chain was cut from and the chain's branch. */
+export const recordOf = (worktree) => join(gitDirOf(worktree), 'aipg-cut');
 export const hookOf = (linkedWorktree) => git(linkedWorktree, ['rev-parse', '--git-path', 'hooks/reference-transaction']).stdout.trim();
 
 const FIXTURE_REPO = 'r';
@@ -302,6 +308,11 @@ export const ledgerGate = (root, ledger) => gateCmd(root, 'ledger', `const head 
 require('fs').appendFileSync(${JSON.stringify(ledger)}, head + ' ' + process.cwd() + '\\n');
 `);
 export const ledgerRuns = (ledger) => readOr(ledger).split('\n').filter(Boolean);
+
+/** Turns on rerere for `repo`, with recorded resolutions staged by git itself. */
+export function stageRecordedResolutions(repo) {
+  for (const key of ['rerere.enabled', 'rerere.autoUpdate']) eq(git(repo, ['config', key, 'true']).code, 0, `the repo turns on ${key}`);
+}
 
 /** Asserts close changed nothing: main and the branch where they were, the worktree registered and out of the trash. */
 export function unchanged(root, repo, worktree, name, mainAt, branchAt) {

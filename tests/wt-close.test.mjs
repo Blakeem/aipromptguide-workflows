@@ -2,7 +2,7 @@
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { section, ok, eq } from './harness.mjs';
-import { GIT_OVERFLOW_STUB, GIT_COUNT_STUB, wtStubbed, at, git, norm, firstLine, readOr, worktreePaths, sha, withFixture, trashedName, trashedAt, stage, commitFile, gateCmd, GATE_GREEN, openIn, closeIn, opened, ledgerGate, ledgerRuns, unchanged, hookIn, hasGit, under } from './wt-helpers.mjs';
+import { GIT_OVERFLOW_STUB, GIT_COUNT_STUB, wtStubbed, stageRecordedResolutions, at, git, norm, firstLine, readOr, worktreePaths, sha, withFixture, trashedName, trashedAt, stage, commitFile, gateCmd, GATE_GREEN, openIn, closeIn, opened, ledgerGate, ledgerRuns, unchanged, hookIn, hasGit, under } from './wt-helpers.mjs';
 
 if (!hasGit) {
   console.log('  ! SKIPPED — git is not on PATH, and every check in this file drives a real repo');
@@ -189,6 +189,24 @@ await withFixture(({ root, repo }) => {
   unchanged(root, repo, signed, 'signed', mainNow, signedTip);
   eq(git(signed, ['status', '--porcelain']).stdout.trim(), '', '...in a clean tree');
   eq(ledgerRuns(ledger).length, 1, '...and the gate never ran on it');
+});
+
+section('a rebase conflict whose resolution git replays and stages by itself is still exit 20, naming the file');
+await withFixture(({ root, repo }) => {
+  stageRecordedResolutions(repo);
+  const feat = opened(repo, 'feat');
+  const tip = commitFile(feat, 'a.txt', 'feature edit\n');
+  const mainAt = commitFile(repo, 'a.txt', 'main edit\n');
+  ok(git(feat, ['merge', 'main']).code !== 0, 'the operator merges main by hand, which stops on the conflict');
+  writeFileSync(at(feat, 'a.txt'), 'both edits\n');
+  eq(git(feat, ['commit', '-qam', 'resolved']).code, 0, '...commits the resolution, which git records');
+  eq(git(feat, ['reset', '-q', '--hard', tip]).code, 0, '...and undoes the merge');
+
+  const r = closeIn(repo, 'feat', 'main', gateCmd(root, 'green', GATE_GREEN));
+  eq(r.code, 20, `close exits 20 (${firstLine(r.stderr)})`);
+  ok(/rebasing aipg\/feat onto main conflicted \(a\.txt\)/.test(r.stderr), '...naming the file');
+  unchanged(root, repo, feat, 'feat', mainAt, tip);
+  eq(git(feat, ['status', '--porcelain']).stdout.trim(), '', '...in a clean tree');
 });
 
 section("open's checkout and close's rebase and fast-forward give the repo's hooks a gate's output room, a rebase git refuses up front is exit 40 with nothing changed, and a rebase whose hook leaves changes is exit 40 before the gate");

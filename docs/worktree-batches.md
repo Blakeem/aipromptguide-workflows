@@ -15,7 +15,7 @@ so guides link to it and do not copy it.
 
 ```
 --base (your branch, e.g. main)
-  └─ aipg/int-<batch>          integration branch, cut fresh at init     worktree aipg-int-<batch>
+  └─ aipg/int-<batch>          integration branch, cut at init           worktree aipg-int-<batch>
        ├─ aipg/<batch>/<a>     chain branch, cut at prep                 worktree aipg-<a>
        ├─ aipg/<batch>/<b>     chain branch, cut at prep                 worktree aipg-<b>
        └─ …
@@ -29,8 +29,13 @@ creates both folders when missing, and it never edits `info/exclude` or a `.giti
 folder instead, given once to `init`. A project whose files reference a path outside the checkout by a relative path
 passes `--dir <the checkout's parent folder>`, since that path resolves only from a worktree beside the checkout.
 `clean` removes the project folder once it holds no entry, and then a derived worktree root folder that holds none.
-Nothing is stored: every verb rediscovers paths from `git worktree list --porcelain`, and one batch is active per repo
+No path is stored: every verb rediscovers paths from `git worktree list --porcelain`, and one batch is active per repo
 at a time.
+
+`clean --batch` keeps `aipg/int-<batch>`, and an `init` of the same batch name re-uses that branch, so a batch can
+continue. It cuts no new branch, and its stderr names the branch and its commit. When `--base` is given and the kept
+branch lacks that commit, `init` exits 40 before it makes a worktree. Once the branch's work is merged or not needed,
+delete the branch and run `init` again. To continue the batch, leave out `--base`.
 
 ## The lifecycle
 
@@ -54,6 +59,34 @@ the folder that each chain's pre-launch command reserves in its own stateDir, su
 (`--keep proposals` for kind enhancements). `root` stays shared, so all runs of the batch report into the
 same runs/ area under distinct runIds.
 
+At stage 4, `land` commits the chain's staged work, merges the integration branch into the chain, runs the gate in the
+chain worktree and merges the gated commit into the integration branch. It skips the gate only when the
+integration branch is still at the commit `prep` cut the chain from, the chain holds no merge commit, and the reflog of
+the chain branch shows each of its commits as made there by `git commit`, since the chain's own run gated that state. A
+chain rebased onto a moved integration branch or a moved `main` is gated, and so is one that holds an amended or
+cherry-picked commit. The sync merge turns off directory rename
+detection, as the rebase of `close` does. `land` exits 40 and leaves the integration branch where it was in cases
+such as these:
+
+- the gate moved the chain branch, switched the worktree off it, or left changes in the worktree. Commit a change
+  that belongs to the work, such as a formatter's edit,
+- the sync merge or the landing merge would overwrite an ignored file in the worktree it runs in, or an edit
+  there that an `assume-unchanged` mark hides from `git status`. The abort of a sync merge that conflicts would
+  overwrite or delete such a file too,
+- git cannot list the paths the sync merge writes, which needs git 2.38 or later, and the chain worktree holds such a
+  file at a path the integration branch changed, or such an edit at the new path of a file the chain renamed and the
+  integration branch changed. With neither, `land` names on stderr the files the merge may still overwrite, and
+  merges. The abort of a conflict can then delete or overwrite one, such as an ignored file at the old path of a file
+  both branches renamed, or one named as git names a displaced file, such as `foo~HEAD`,
+- one of those merges stopped with no conflicted file, such as on a failed `pre-merge-commit` hook,
+- the sync merge left uncommitted changes in the worktree, such as files a hook wrote,
+- the chain or integration worktree was switched off its branch while `land` waited for the lock or ran the gate.
+
+It also exits 40 when the integration branch does not hold the work after the landing merge, such as when a hook moved
+that branch, and when something outside the lock moved that branch right before the merge. That merge then stands and
+combines the move with the work, which no gate judged. Run the gate in the integration worktree, since a second `land`
+has nothing to land.
+
 ## Removal
 
 `clean` moves a worktree folder to the operating system's trash through `tools/trash.mjs` and then
@@ -63,6 +96,11 @@ the trash location and the number of ignored files.
 
 `clean` exits 40 and changes nothing when the worktree:
 
+- is off its branch, on a detached HEAD or on any other branch. `clean` finds it by the branch `prep`
+  recorded in its git directory, also once that branch was renamed or deleted, or by its folder name.
+  `clean --batch` refuses too, since the shared hook still guards it. So does a `clean` of the branch that worktree has
+  checked out. `clean --batch` finds the integration worktree by its folder name, also once its branch was renamed or
+  deleted,
 - is the main worktree of the repo, whose `.git` holds the repository itself,
 - is locked,
 - has a folder at its path whose `.git` file does not point at the worktree's git directory, such
@@ -167,6 +205,8 @@ a commit whose change it already staged while the `--into` branch stayed where i
   another repository,
 - the worktree fails a check of `clean`, such as the one for unlanded work,
 - the worktree `open` made is off `aipg/<name>`, such as on a detached HEAD,
+- the worktree that has `aipg/<name>` checked out belongs to another branch, such as an integration or chain
+  worktree or the worktree of another change,
 - the `--into` branch is checked out in a worktree that has staged or modified tracked files at a path
   the landing writes, an untracked file in the way of the landing, an ignored file in the way of the
   staged work, or an unfinished operation, such as a rebase of the `--into` branch itself,
@@ -175,6 +215,8 @@ a commit whose change it already staged while the `--into` branch stayed where i
 - `--into` is omitted and `open` recorded no base for `aipg/<name>`,
 - the rebase would drop a merge commit of `aipg/<name>` and any change made only in that merge,
 - the rebase or the fast-forward would overwrite an ignored file, which git deletes without a word,
+- git refused the rebase or the fast-forward, such as over an edit that a `skip-worktree` or `assume-unchanged`
+  mark hides from `git status`. The stderr of `close` relays git's output, which names the file,
 - the rebase left uncommitted changes in the worktree, such as files a hook wrote,
 - the gate moved `aipg/<name>`, switched the worktree off it, or left changes in the worktree.
 
@@ -182,7 +224,7 @@ a commit whose change it already staged while the `--into` branch stayed where i
 operation, and keeps `aipg/<name>`. Its stderr lists that work and operation, the branch tip, and the
 command that deletes the branch. For a rebase or bisect, it also names the detached HEAD, which
 reaches any commit made during the operation. Every other refusal of `clean` still applies, and so
-does the refusal of a worktree off `aipg/<name>`.
+does the refusal of a worktree off `aipg/<name>` or one that belongs to another branch.
 
 On a file system that folds case, `open` and `close` refuse a `--name`, `--base` or `--into` that
 matches a branch only in another case. `close` also refuses an `--into` branch that a worktree has
@@ -194,8 +236,8 @@ checked out under a name in another case.
 |---|---|---|
 | 0 | success | continue |
 | 10 | nothing to land (no accepted work, branch already contained) | move on — not an error |
-| 20 | sync merge conflicted, aborted; branch keeps its work, integration untouched. For `close`, the rebase conflicted and was aborted, or the `--into` branch moved | human or fix run resolves on the branch. After a moved `--into` branch, run `close` again |
-| 30 | gate red on the SYNCED state; sync merge kept on the branch, integration untouched. For `close`, the gate was red on the commit the `--into` branch would point at | fix run against the branch |
+| 20 | sync merge conflicted, aborted, or something moved the integration branch outside the lock and nothing was merged; branch keeps its work, integration untouched. For `close`, the rebase conflicted and was aborted, or the `--into` branch moved | human or fix run resolves on the branch. After a moved integration branch, run `land` again, and after a moved `--into` branch, run `close` again |
+| 30 | gate red on the SYNCED state; the chain branch keeps that state, integration untouched. For `close`, the gate was red on the commit the `--into` branch would point at | fix run against the branch |
 | 40 | unsafe / precondition, one-line reason names what to do | do that, re-run the verb |
 | 75 | lock held by another land, or lost mid-gate before merging | the ONLY code to retry |
 | 1 | unexpected (bad argv, bad --repo, git missing) | read stderr |
@@ -219,7 +261,8 @@ gate (30) stay the arbiters. No fatal mode in v1.
 - **`refs/stash`** — one stack for every worktree of a repo, so a stash in one chain can `pop`
   into a sibling's tree and its blind reviewer's diff (measured, M25). `init` installs a
   `reference-transaction` hook refusing `refs/stash` updates from inside `aipg-*` worktrees, and
-  `prep` proves the hook live in each fresh worktree before any agent runs there. Your own
+  `prep` proves the hook live in each fresh worktree before any agent runs there. It proves it again after
+  `--provision`, which can change `core.hooksPath` for every worktree of the repo, as husky's install does. Your own
   `git stash` outside `aipg-*` worktrees is untouched. The hook's bytes are load-bearing
   (M19/M20/M31). Do not edit them. Inside a chain worktree, `git stash` is refused. Set an
   interrupted block's unreviewed work aside with develop's save-and-clear

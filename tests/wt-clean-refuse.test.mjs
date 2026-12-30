@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:f
 import { join } from 'node:path';
 import { section, ok, eq } from './harness.mjs';
 import { HOOK } from '../tools/wt.mjs';
-import { DATA_HOME, wt, GIT_OVERFLOW_STUB, cleanStubbed, abs, at, git, norm, firstLine, Q, rx, readOr, worktreePaths, hookOf, otherRepo, withFixture, trashedName, batchOf, stage, lockOf, writeLock, deadPid, hasGit } from './wt-helpers.mjs';
+import { DATA_HOME, recordOf, wt, GIT_OVERFLOW_STUB, cleanStubbed, abs, at, git, norm, firstLine, Q, rx, readOr, worktreePaths, hookOf, otherRepo, withFixture, trashedName, batchOf, stage, gateCmd, GATE_GREEN, opened, lockOf, writeLock, deadPid, hasGit } from './wt-helpers.mjs';
 
 if (!hasGit) {
   console.log('  ! SKIPPED — git is not on PATH, and every check in this file drives a real repo');
@@ -210,6 +210,238 @@ await withFixture(({ root, repo }) => {
   const r = refusedIntact(root, repo, 'alpha', chains.alpha, /has not landed \(its status listing passed the 1 MiB output cap\)/, 'an overflowing status listing',
     { stub: GIT_OVERFLOW_STUB, env: { AIPG_GIT_OVERFLOW: 'status' } });
   ok(rx`trash\.mjs${Q} ${Q}.*${Q} and then run git -C ${Q}.*${Q} worktree prune`.test(r?.stderr ?? ''), `...and names the by-hand trash and prune: ${firstLine(r?.stderr)}`);
+});
+
+section('clean finds and REFUSES a chain worktree that a detached HEAD or a switch took off its branch, and keeps the hook');
+await withFixture(({ root, repo }) => {
+  const { intWt, chains } = batchOf(root, repo, ['alpha', 'beta']);
+  const hook = hookOf(intWt);
+  const cleanBatch = () => wt(['clean', '--repo', repo, '--batch', 'b1']);
+  eq(git(chains.alpha, ['checkout', '-q', '--detach']).code, 0, 'alpha is detached');
+  writeFileSync(at(chains.alpha, 'wip.txt'), 'unlanded\n');
+  eq(git(chains.beta, ['switch', '-q', '-c', 'other']).code, 0, 'beta is switched to another branch');
+
+  refusedIntact(root, repo, 'alpha', chains.alpha,
+    rx`the worktree of aipg\/b1\/alpha at .* has a detached HEAD checked out, so clean leaves it in place\. Keep any commit .*Switch it back with git -C ${Q}.*${Q} switch aipg\/b1\/alpha, then run clean again`, 'a chain on a detached HEAD');
+  refusedIntact(root, repo, 'beta', chains.beta, /the worktree of aipg\/b1\/beta at .* has branch other checked out, so clean leaves it in place/, 'a chain on another branch');
+  const batch = cleanBatch();
+  eq(batch.code, 40, `clean --batch exits 40 (${firstLine(batch.stderr)})`);
+  ok(/the worktree of aipg\/b1\/(?:alpha|beta) at .* switch aipg\/b1\//.test(batch.stderr), '...naming a stray worktree and the switch command');
+  eq(readOr(hook), HOOK, '...and the shared hook is still installed');
+  ok(git(chains.alpha, ['stash', 'push', '-u']).code !== 0, '...so a stash in the detached worktree is still refused');
+
+  rmSync(at(chains.alpha, 'wip.txt'));
+  eq(git(chains.alpha, ['switch', '-q', 'aipg/b1/alpha']).code, 0, 'alpha is switched back');
+  eq(git(chains.beta, ['switch', '-q', 'aipg/b1/beta']).code, 0, '...and so is beta');
+  for (const key of ['alpha', 'beta']) eq(wt(['clean', '--repo', repo, '--key', key]).code, 0, `clean --key ${key} exits 0`);
+  eq(wt(['clean', '--repo', repo, '--key', 'alpha']).code, 0, 'clean --key of a chain with no worktree left still exits 0');
+
+  eq(git(intWt, ['checkout', '-q', '--detach']).code, 0, 'the integration worktree is detached');
+  const stray = cleanBatch();
+  eq(stray.code, 40, 'clean --batch with the integration worktree off its branch exits 40');
+  ok(/the worktree of aipg\/int-b1 at .* has a detached HEAD checked out, so clean leaves it in place/.test(stray.stderr), `...naming it: ${firstLine(stray.stderr)}`);
+  eq(git(intWt, ['switch', '-q', 'aipg/int-b1']).code, 0, 'it is switched back');
+  eq(cleanBatch().code, 0, 'clean --batch then exits 0');
+  ok(!existsSync(hook), '...and removes the hook');
+});
+
+section('clean REFUSES a chain or integration worktree switched to a branch its folder is not named for, whatever the form of that branch, and keeps the hook');
+await withFixture(({ root, repo }) => {
+  const { intWt, chains } = batchOf(root, repo, ['alpha', 'beta', 'gamma']);
+  const hook = hookOf(intWt);
+  const cleanBatch = () => wt(['clean', '--repo', repo, '--batch', 'b1']);
+  // wip/gamma ends as gamma's own branch does, aipg/b2/wip has the form of a chain branch and aipg/wip that of a branch open makes.
+  // alpha comes last, since clean --batch refuses for any chain still registered and only the last one stands alone.
+  const switches = [['gamma', 'wip/gamma'], ['beta', 'aipg/b2/wip'], ['alpha', 'aipg/wip']];
+  for (const [key, branch] of switches) {
+    eq(git(chains[key], ['switch', '-q', '-c', branch]).code, 0, `${key} is switched to ${branch}`);
+    refusedIntact(root, repo, key, chains[key], new RegExp(`the worktree of aipg/b1/${key} at .* has branch ${branch} checked out, so clean leaves it in place.* switch aipg/b1/${key}, then run clean again`), `a chain on ${branch}`);
+    const batch = cleanBatch();
+    eq(batch.code, 40, `clean --batch with ${key} on ${branch} exits 40 (${firstLine(batch.stderr)})`);
+    eq(readOr(hook), HOOK, '...and the shared hook is still installed');
+    // A worktree an older version prepared has no record of its branch, so its folder name finds it.
+    rmSync(recordOf(chains[key]));
+    refusedIntact(root, repo, key, chains[key], new RegExp(`the worktree of aipg/b1/${key} at .* has branch ${branch} checked out`), `a chain on ${branch} with no record`);
+    eq(cleanBatch().code, 40, `clean --batch with ${key} on ${branch} and no record exits 40`);
+    git(chains[key], ['switch', '-q', `aipg/b1/${key}`]);
+    eq(wt(['clean', '--repo', repo, '--key', key]).code, 0, `...and clean --key ${key} exits 0 once it is switched back`);
+  }
+
+  eq(git(intWt, ['switch', '-q', 'aipg/wip']).code, 0, 'the integration worktree is switched to aipg/wip');
+  const stray = cleanBatch();
+  eq(stray.code, 40, 'clean --batch with the integration worktree on aipg/wip exits 40');
+  ok(/the worktree of aipg\/int-b1 at .* has branch aipg\/wip checked out, so clean leaves it in place/.test(stray.stderr), `...naming it: ${firstLine(stray.stderr)}`);
+  eq(readOr(hook), HOOK, '...and the shared hook is still installed');
+});
+
+section('clean REFUSES a chain worktree whose chain branch was renamed or deleted, and keeps the hook and the scratch folder');
+await withFixture(({ root, repo }) => {
+  const { intWt, chains } = batchOf(root, repo, ['alpha', 'beta']);
+  const hook = hookOf(intWt);
+  const scratch = join(root, 'state', 'scratch');
+  mkdirSync(scratch, { recursive: true });
+  writeFileSync(at(chains.alpha, 'alpha.txt'), 'unlanded\n');
+  writeFileSync(at(chains.beta, 'beta.txt'), 'unlanded\n');
+  eq(git(chains.alpha, ['branch', '-m', 'other']).code, 0, 'the branch of alpha is renamed');
+  eq(git(chains.beta, ['checkout', '-q', '--detach']).code, 0, 'beta is detached');
+  eq(git(repo, ['branch', '-D', 'aipg/b1/beta']).code, 0, '...and its branch deleted');
+
+  for (const [key, held] of [['alpha', 'branch other'], ['beta', 'a detached HEAD']]) {
+    refusedIntact(root, repo, key, chains[key],
+      rx`the worktree of aipg\/b1\/${key} at .* has ${held} checked out, so clean leaves it in place\..* switch -c aipg\/b1\/${key}, then run clean again`, `a chain with ${held} and no chain branch`);
+    eq(wt(['clean', '--repo', repo, '--key', key, '--state-dir', join(root, 'state')]).code, 40, '...also with a --state-dir');
+    ok(existsSync(scratch), '...whose scratch folder stays');
+    const batch = wt(['clean', '--repo', repo, '--batch', 'b1']);
+    eq(batch.code, 40, `clean --batch exits 40 (${firstLine(batch.stderr)})`);
+    ok(worktreePaths(repo).includes(norm(intWt)), '...the integration worktree stays registered');
+    eq(readOr(hook), HOOK, '...and the shared hook is still installed');
+    // The switch the message names, then a clean of the chain, so the next round of the loop judges the other chain alone.
+    eq(git(chains[key], ['switch', '-q', '-c', `aipg/b1/${key}`]).code, 0, `${key} is put back with the switch the message names`);
+    rmSync(at(chains[key], `${key}.txt`));
+    eq(wt(['clean', '--repo', repo, '--key', key]).code, 0, `...and clean --key ${key} then exits 0`);
+  }
+  eq(wt(['clean', '--repo', repo, '--batch', 'b1']).code, 0, 'clean --batch then exits 0');
+});
+
+section('clean --batch REFUSES an integration worktree whose branch was renamed or deleted, and keeps the hook and the scratch folder');
+await withFixture(({ root, repo }) => {
+  const { intWt } = batchOf(root, repo, []);
+  const hook = hookOf(intWt);
+  const scratch = join(root, 'state', 'scratch');
+  const cleanBatch = () => wt(['clean', '--repo', repo, '--batch', 'b1', '--state-dir', join(root, 'state')]);
+  const cases = [
+    ['branch release', [['branch', '-m', 'release']]],
+    ['a detached HEAD', [['checkout', '-q', '--detach'], ['branch', '-D', 'aipg/int-b1']]],
+  ];
+  mkdirSync(scratch, { recursive: true });
+  writeFileSync(at(intWt, 'wip.txt'), 'unlanded\n');
+
+  for (const [held, steps] of cases) {
+    for (const step of steps) eq(git(intWt, step).code, 0, `git ${step.join(' ')} exits 0`);
+    const r = cleanBatch();
+    eq(r.code, 40, `clean --batch over an integration worktree with ${held} exits 40`);
+    ok(new RegExp(`the worktree of aipg/int-b1 at .* has ${held} checked out, so clean leaves it in place\\..* switch -c aipg/int-b1, then run clean again`).test(r.stderr), `...naming it and the switch: ${firstLine(r.stderr)}`);
+    ok(worktreePaths(repo).includes(norm(intWt)), '...it stays registered');
+    eq(readOr(at(intWt, 'wip.txt')), 'unlanded\n', '...with its uncommitted file');
+    eq(readOr(hook), HOOK, '...the shared hook is still installed');
+    ok(existsSync(scratch), '...and the scratch folder stays');
+    eq(git(intWt, ['switch', '-q', '-c', 'aipg/int-b1']).code, 0, 'it is put back with the switch the message names');
+  }
+  rmSync(at(intWt, 'wip.txt'));
+  eq(cleanBatch().code, 0, 'clean --batch then exits 0');
+  ok(!existsSync(hook) && !existsSync(scratch), '...and removes the hook and the scratch folder');
+});
+
+section('clean and close REFUSE the integration worktree by its new branch once its own was renamed or deleted, and leave it in place');
+await withFixture(({ root, repo }) => {
+  const { intWt } = batchOf(root, repo, ['alpha']);
+  const hook = hookOf(intWt);
+  const RENAMED = (to) => [['branch', '-m', to]];
+  const cases = [
+    ['close', 'aipg/wip', RENAMED('aipg/wip'), ['--name', 'wip', '--discard']],
+    ['close', 'aipg/wip', [['switch', '-q', '-c', 'aipg/wip'], ['branch', '-D', 'aipg/int-b1']], ['--name', 'wip', '--into', 'main', '--gate', gateCmd(root, 'green', GATE_GREEN)]],
+    ['clean', 'aipg/b1/x', RENAMED('aipg/b1/x'), ['--key', 'x']],
+    ['clean', 'aipg/int-b2', RENAMED('aipg/int-b2'), ['--batch', 'b2']],
+  ];
+  for (const [verb, held, steps, args] of cases) {
+    for (const step of steps) eq(git(intWt, step).code, 0, `git ${step.join(' ')} exits 0`);
+    const r = wt([verb, '--repo', repo, ...args]);
+    eq(r.code, 40, `${verb} ${args.slice(0, 2).join(' ')} over the integration worktree on ${held} exits 40`);
+    ok(new RegExp(`the worktree of aipg/int-b1 at .* has branch ${held} checked out, so ${verb} leaves it in place.* switch -c aipg/int-b1, then run ${verb} again`).test(r.stderr), `...naming its own branch and the switch: ${firstLine(r.stderr)}`);
+    ok(existsSync(intWt) && worktreePaths(repo).includes(norm(intWt)), '...the worktree stays');
+    eq(trashedName(root, intWt), '', '...and out of the trash');
+    eq(readOr(hook), HOOK, '...and the shared hook is still installed');
+    // Defensive, so a run that trashed the worktree fails its own assertions and not every later case.
+    if (!existsSync(intWt)) return;
+    eq(git(intWt, ['switch', '-q', '-c', 'aipg/int-b1']).code, 0, 'it is put back with the switch the message names');
+    eq(git(repo, ['branch', '-D', held]).code, 0, `...and ${held} deleted`);
+  }
+
+  // The name of a folder the operator moved a worktree to says nothing about its branch.
+  const moved = join(root, 'aipg-int-old');
+  eq(wt(['clean', '--repo', repo, '--key', 'alpha']).code, 0, 'alpha is cleaned');
+  eq(git(repo, ['worktree', 'move', intWt, moved]).code, 0, 'the operator moves the integration worktree');
+  const batch = wt(['clean', '--repo', repo, '--batch', 'b1']);
+  eq(batch.code, 0, `clean --batch then exits 0 (${firstLine(batch.stderr)})`);
+  ok(!existsSync(moved), '...and removes it');
+});
+
+section("clean and close REFUSE the worktree of another branch that has the named branch checked out");
+await withFixture(({ root, repo }) => {
+  const { intWt, chains } = batchOf(root, repo, ['alpha', 'beta']);
+  const hook = hookOf(intWt);
+  const cleanBatch = () => wt(['clean', '--repo', repo, '--batch', 'b1']);
+  const heldBy = (own, held) => new RegExp(`the worktree of ${own} at .* has branch ${held} checked out, so clean leaves it in place.* switch ${own}, then run clean again`);
+  eq(wt(['clean', '--repo', repo, '--key', 'alpha']).code, 0, 'alpha is cleaned and its branch kept');
+
+  eq(git(chains.beta, ['switch', '-q', 'aipg/b1/alpha']).code, 0, "beta's worktree is switched to aipg/b1/alpha");
+  refusedIntact(root, repo, 'alpha', chains.beta, heldBy('aipg/b1/beta', 'aipg/b1/alpha'), "clean --key alpha over beta's worktree");
+  const record = readOr(recordOf(chains.beta));
+  rmSync(recordOf(chains.beta));
+  refusedIntact(root, repo, 'alpha', chains.beta, heldBy('aipg/b1/beta', 'aipg/b1/alpha'), '...also with no record, by its folder name,');
+  writeFileSync(recordOf(chains.beta), record);
+
+  eq(git(chains.beta, ['switch', '-q', '-c', 'aipg/wip']).code, 0, "beta's worktree is switched to aipg/wip");
+  for (const args of [['--into', 'main', '--gate', gateCmd(root, 'green', GATE_GREEN)], ['--discard']]) {
+    const r = wt(['close', '--repo', repo, '--name', 'wip', ...args]);
+    eq(r.code, 40, `close ${args[0]} exits 40 (${firstLine(r.stderr)})`);
+    ok(/the worktree of aipg\/b1\/beta at .* has branch aipg\/wip checked out, so close leaves it in place/.test(r.stderr), '...naming the branch it belongs to');
+    ok(existsSync(chains.beta) && worktreePaths(repo).includes(norm(chains.beta)), '...and the worktree stays');
+  }
+  eq(git(chains.beta, ['switch', '-q', 'aipg/b1/beta']).code, 0, 'it is switched back');
+  eq(wt(['clean', '--repo', repo, '--key', 'beta']).code, 0, 'clean --key beta then exits 0');
+
+  eq(git(intWt, ['switch', '-q', 'aipg/b1/alpha']).code, 0, 'the integration worktree is switched to aipg/b1/alpha');
+  refusedIntact(root, repo, 'alpha', intWt, heldBy('aipg/int-b1', 'aipg/b1/alpha'), 'clean --key alpha over the integration worktree');
+  // Off the chain branch, so the refusal of a batch with chains still registered cannot answer for the one under test.
+  eq(git(intWt, ['checkout', '-q', '--detach']).code, 0, '...and then detached');
+  const single = opened(repo, 'solo');
+  eq(git(single, ['switch', '-q', 'aipg/int-b1']).code, 0, "an open worktree is switched to the integration branch");
+  const batch = cleanBatch();
+  eq(batch.code, 40, 'clean --batch over the open worktree exits 40');
+  ok(heldBy('aipg/solo', 'aipg/int-b1').test(batch.stderr), `...naming the branch it belongs to: ${firstLine(batch.stderr)}`);
+  ok(existsSync(single) && readOr(hook) === HOOK, '...and the worktree and the hook stay');
+
+  // Neither worktree has a record of prep, so only its folder name shows that it belongs to another branch.
+  eq(git(single, ['switch', '-q', '-c', 'aipg/other']).code, 0, 'the open worktree is switched to aipg/other');
+  writeFileSync(at(single, 'wip.txt'), 'unsaved\n');
+  eq(git(intWt, ['switch', '-q', 'aipg/wip']).code, 0, '...and the integration worktree to aipg/wip');
+  for (const [name, own, worktree] of [['other', 'aipg/solo', single], ['wip', 'aipg/int-b1', intWt]]) {
+    for (const args of [['--into', 'main', '--gate', gateCmd(root, 'green', GATE_GREEN)], ['--stage', '--into', 'main', '--gate', gateCmd(root, 'green', GATE_GREEN)], ['--discard']]) {
+      const r = wt(['close', '--repo', repo, '--name', name, ...args]);
+      eq(r.code, 40, `close --name ${name} ${args[0]} over the worktree of ${own} exits 40 (${firstLine(r.stderr)})`);
+      ok(new RegExp(`the worktree of ${own} at .* has branch aipg/${name} checked out, so close leaves it in place.* switch ${own}, then run close again`).test(r.stderr), '...naming the branch it belongs to and the switch back');
+      ok(existsSync(worktree) && worktreePaths(repo).includes(norm(worktree)), '...and the worktree stays');
+      eq(trashedName(root, worktree), '', '...and out of the trash');
+    }
+  }
+  eq(readOr(at(single, 'wip.txt')), 'unsaved\n', 'the uncommitted file of the open worktree is still there');
+
+  // A worktree the operator added by hand has no record, and no branch names its folder.
+  const byHand = join(root, 'by-hand');
+  eq(git(repo, ['worktree', 'add', '-q', byHand, 'aipg/b1/beta']).code, 0, 'the operator adds a worktree on aipg/b1/beta by hand');
+  eq(wt(['clean', '--repo', repo, '--key', 'beta']).code, 0, 'clean --key beta removes it');
+  ok(!existsSync(byHand), '...from the disk');
+});
+
+section('clean leaves an open worktree of the same name out of the batch while it is on its branch, and names both branches once it is off it');
+await withFixture(({ root, repo }) => {
+  batchOf(root, repo, ['alpha']);
+  eq(wt(['clean', '--repo', repo, '--key', 'alpha']).code, 0, 'the chain worktree is cleaned and its branch kept');
+  const single = opened(repo, 'alpha');
+  const key = wt(['clean', '--repo', repo, '--key', 'alpha']);
+  eq(key.code, 0, `clean --key exits 0 beside an open worktree on aipg/alpha (${firstLine(key.stderr)})`);
+  ok(worktreePaths(repo).includes(norm(single)), '...and leaves that worktree registered');
+
+  eq(git(single, ['checkout', '-q', '--detach']).code, 0, 'the open worktree is detached');
+  const either = wt(['clean', '--repo', repo, '--key', 'alpha']);
+  eq(either.code, 40, 'a stray that may belong to open exits 40');
+  ok(/the branches aipg\/alpha, aipg\/b1\/alpha exist, so it may be the worktree of any of them, and clean leaves it in place.*switch <branch>, then run clean again/.test(either.stderr), `...naming both branches and the switch: ${firstLine(either.stderr)}`);
+  ok(worktreePaths(repo).includes(norm(single)) && existsSync(single), '...and the worktree stays');
+  eq(git(single, ['switch', '-q', 'aipg/alpha']).code, 0, 'it is switched back to aipg/alpha');
+  const batch = wt(['clean', '--repo', repo, '--batch', 'b1']);
+  eq(batch.code, 0, `clean --batch exits 0 beside the open worktree on its branch (${firstLine(batch.stderr)})`);
+  ok(worktreePaths(repo).includes(norm(single)), '...which stays registered');
 });
 
 }
