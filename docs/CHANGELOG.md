@@ -2,6 +2,74 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2026-12-30
+
+An audit of this repo looked for code paths that no line handles. It proved 61 defects. The entries below
+describe the fixes.
+
+- **An engine refuses an argument it cannot read.** Every engine now stops at launch and names the argument,
+  its value and the form it needs. Before, some bad values were dropped and others reached an agent as
+  `[object Object]`. The checks cover a `root` or `target.repo` that is not an absolute path, a `target` that
+  is not an object, a lens or source with neither `id` nor `focus`, an unknown docs source `kind`, a relative
+  docs `outDir`, a number that is not an integer, and a `brief` that is not text. An audit unit must hold an
+  `id` and at least one file. A launch that passed one of these values ran before and stops now.
+- **An engine detects an agent return that contradicts itself.** A blind review that says `clean` beside a
+  defect count is one example. No engine treats such a return as a clean result, and the log names the
+  contradiction.
+- **develop: an issue is marked `fixed` only when acceptance confirmed it.** An issue that landed with no
+  confirmation gets the status `needs-attention`. Two checks of one issue that disagree confirm nothing.
+- **develop: a wrong issue id no longer blocks the statuses of a run.** `plan-edit.mjs args` prints the
+  `issues` of each fix block. The engine drops a returned id that the block does not hold, and `nextStep`
+  names that id with its status.
+- **develop: a block that stops keeps its first halt reason.** A later halt used to replace it, so its
+  recovery steps were lost. The parked entry now holds the gaps of the verdict that rejected the work, and the
+  run counts a plan amendment made in the round that stopped.
+- **develop: a run stops cleanly when its token budget is spent.** The final sweep used to throw, and the
+  run's result was lost. `runOnly` also refuses an empty list and an id that is not `todo`.
+- **Fixed: a path with a space or an apostrophe broke the commands in the prompts.** Every engine now quotes
+  such a path in each shell command it prints. The commands for other paths did not change.
+- **`plan-edit.mjs set` and `move` apply finished runs before their own edit.** An edit made before `args`
+  read a finished run used to be overwritten by that run's statuses. Your edit now wins.
+- **The plan parser refuses more malformed lines.** A known key with no value, or with no space after its
+  colon, is an error. It used to end the block's settings, so the keys below it took their defaults. A line of
+  inline code that starts with three backticks no longer opens a code fence, which hid the blocks below it.
+- **The command line tools refuse input they used to drop.** `args --pack` needs an existing folder, and a
+  repeated flag is an error. `plan-block.mjs`, `survey.mjs` and `render-flows.mjs` refuse an extra argument,
+  an unknown flag or a map name with no match. `plan-entry.mjs` refuses a path that no reader of the backlog
+  can match.
+- **Fixed: the user's git settings changed what `risk-check.mjs` read.** With colored `git grep`
+  output, the check passed a sweep that left out a search.
+- **audit: a unit whose agent call fails is listed in `failed`.** It used to be missing from the return and
+  the log. A verifier verdict that contradicts itself is listed there too, and `nextStep` says which findings
+  to check.
+- **decide: the final reviewer logs each edit in `review.md` before it makes the edit.** When that reviewer
+  dies, its replay reads the log and keeps the edits in the counts.
+- **investigate: a run no longer reports that no option exists while a verified option is on record.** A
+  critic must disqualify that option first. The run also continues when a critic of the first round re-opened
+  a candidate, where it used to stop.
+- **docs: the return reports each lost source and each uncovered failure.** A source whose agent call failed
+  is in `failed`. `fidelity.uncovered` counts the failed spot-checks with no recapture gap, and `nextStep`
+  opens with a warning when the curator left one out.
+- **`wt.mjs land` merges only a state that its gate judged.** A chain that was rebased to resolve a conflict
+  used to land with no gate. It is gated now. `land` also exits 40 when the gate changes the chain worktree,
+  and when something else moves the integration branch right before the merge.
+- **`wt.mjs land` refuses to overwrite a file that git does not report.** This covers an ignored file and an
+  edit that an `assume-unchanged` mark hides from `git status`. A git older than 2.38 cannot list every file
+  the merge writes. With such a git, `land` refuses the cases it can see and names the other files on stderr.
+- **`wt.mjs clean` refuses a worktree that is off its branch.** It used to miss a chain worktree on a detached
+  HEAD, so `clean --batch` removed the shared stash hook while that chain still needed it. `clean` and `close`
+  also refuse a worktree that belongs to another branch.
+- **`wt.mjs init` refuses a `--base` that the kept integration branch lacks.** It used to ignore `--base` when
+  a finished batch of the same name had left its branch, so every chain started from the old commit.
+- **`wt.mjs prep` proves the stash hook again after `--provision`.** A provision command such as husky's
+  install can switch that hook off.
+- **Fixed: `wt.mjs` misread git in five cases.** `land` reported a merge that a hook had stopped as a
+  conflict. A finished `land` exited 40 when git printed more than 1 MiB. `land --scope-file` reported a file
+  as out of scope when its name held a non-ASCII character. The user's git settings could make `close --stage`
+  stage files at wrong paths. A failed `git status` counted as a clean worktree.
+- **`gen-units.mjs` refuses an argument that no flag takes.** `--src tools bin` used to leave `bin` out of the
+  manifest. An empty value is an error too, except for `--skip` and `--exclude`, where it means none.
+
 ### 2026-12-11
 
 - **`node tests/run.mjs --reuse` leaves out the worktree tests that already passed.** The 15
