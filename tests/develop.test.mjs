@@ -1455,10 +1455,14 @@ section('a pass of a fix block that closed nothing parks when a held value says 
 
 section('a round-1 return that names one id FIXED and then SKIPPED goes to the reviews');
 // The record keeps the last status per id, so the raw report alone shows the change that may sit in the tree.
+// A snapshot equal to the index leaves that raw report as the only sign, since a differing one alone sends the block on.
 for (const status of ['FIXED', 'FAILED']) {
-  const twice = await run({ develop: fixDev([{ issue_id: 'i-1', status }, { issue_id: 'i-1', status: 'SKIPPED' }]), quality: CLEAN, acceptance: FIX_GAP, park: PARK_OK }, { ...FIX_ONE, maxRounds: 1 });
-  ok(twice.labels.includes('quality fix-a r1') && twice.labels.includes('acceptance fix-a r1'), `${status} then SKIPPED: both reviews run`);
-  ok(twice.labels.includes('park:fix-a'), `${status} then SKIPPED: the park saves the work`);
+  for (const [snapshot, risk_snapshot] of [['a differing', DEV_OK.risk_snapshot], ['a clean', DEV_OK.baseline_index_tree]]) {
+    const what = `${status} then SKIPPED beside ${snapshot} snapshot`;
+    const twice = await run({ develop: fixDev([{ issue_id: 'i-1', status }, { issue_id: 'i-1', status: 'SKIPPED' }], { risk_snapshot }), quality: CLEAN, acceptance: FIX_GAP, park: PARK_OK }, { ...FIX_ONE, maxRounds: 1 });
+    ok(twice.labels.includes('quality fix-a r1') && twice.labels.includes('acceptance fix-a r1'), `${what}: both reviews run`);
+    ok(twice.labels.includes('park:fix-a'), `${what}: the park saves the work`);
+  }
 }
 
 section('a round-2 empty results array takes NO shortcut — the run still reaches acceptance and park');
@@ -2555,8 +2559,9 @@ section('only todo blocks are built: done, skip, backlogged, parked and blocked 
   eq(calls.length, 0, 'nothing was spawned');
   eq(out.status, 'nothing to run (no todo blocks)', 'status');
   ok(out.halted === false, 'and it is not a halt');
-  ok(/status back to todo/.test(out.nextStep), 'nextStep says how to re-open a block');
-  ok(String(out.nextStep ?? '').includes('otherwise this roadmap is finished. To relaunch, start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts.'),
+  ok(String(out.nextStep ?? '').includes("To build a blocked block, resolve its halt and set its `status:` back to `todo` as the develop guide §2 step 5 says. An older engine's parked block continues as its §7 says."),
+    'nextStep sends only a blocked block back to todo');
+  ok(String(out.nextStep ?? '').includes('Once every block is done or skip, this roadmap is finished. To relaunch, start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts.'),
     'and names the notification-turn launch path for the re-run');
 
   // A halt before the sweep, resolved to done by hand, leaves this relaunch as the only run that can say so.
@@ -2572,6 +2577,18 @@ section('only todo blocks are built: done, skip, backlogged, parked and blocked 
   ok(!swept.out.nextStep.includes('The backlogged blocks'), 'an all-done relaunch names no backlogged block');
   const unswept = await run({}, { ...ALL_DONE, sweep: 'none' });
   ok(!/sweep/.test(unswept.out.nextStep), 'a sweep:none all-done relaunch never mentions the sweep');
+
+  const HELD = { ...baseArgs, plans: BLOCKS.map((b, i) => ({ ...b, status: i ? 'blocked' : 'backlogged' })) };
+  const heldNote = `The backlogged blocks ${BLOCKS[0].id} are not done: set each done once its park entry is fixed`;
+  for (const [what, args] of [
+    ['a relaunch with no sweep', HELD],
+    ['a runOnly that names only the backlogged block', { ...HELD, runOnly: [BLOCKS[0].id] }],
+  ]) {
+    const { out: held } = await run({}, args);
+    ok(held.status === 'nothing to run (no todo blocks)' && String(held.nextStep ?? '').includes(heldNote), `${what} says how the backlogged block becomes done`);
+  }
+  const unselected = await run({}, { ...HELD, runOnly: [BLOCKS[1].id] });
+  ok(!unselected.out.nextStep.includes('The backlogged blocks'), 'a runOnly that leaves the backlogged block out never names it');
 }
 
 section('gates.test is demanded only for the PENDING set, not for blocks already done');

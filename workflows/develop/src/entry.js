@@ -1657,14 +1657,14 @@ if (!pending.length) {
   // run that sweeps, so an all-done relaunch is the last place to say the sweep may never have run.
   // A backlogged block's work lands through its park entry's own fix block, so no run of this plan sweeps it.
   const nonSkipPlans = ALL_PLANS.filter((p) => p.status !== 'skip');
-  const backloggedIds = nonSkipPlans.filter((p) => p.status === 'backlogged').map((p) => p.id);
+  const backloggedIds = ALL_PLANS.filter((p) => p.status === 'backlogged' && (isFullRun || runOnly.includes(p.id))).map((p) => p.id);
   const sweepNeverRan = SWEEP_MODE === 'goal-coverage' && isFullRun
     && nonSkipPlans.every((p) => p.status === 'done' || p.status === 'backlogged');
   const backloggedNote = backloggedIds.length
     ? ` The backlogged blocks ${backloggedIds.join(', ')} are not done: set each done once its park entry is fixed and close has landed that entry's fix block on the user's branch and that work is committed there, as the develop guide's "Working the backlog" step 5 says, or to skip or todo once the user skips that entry, as its step 3 says.`
     : '';
   const sweepNote = sweepNeverRan
-    ? ` args.sweep is goal-coverage, but the sweep runs only at the end of a run that builds a block, so it did not run here. If the last run that built blocks halted before its sweep, or a block was backlogged, verify coverage against the goal yourself.${backloggedNote}`
+    ? ` args.sweep is goal-coverage, but the sweep runs only at the end of a run that builds a block, so it did not run here. If the last run that built blocks halted before its sweep, or a block was backlogged, verify coverage against the goal yourself.`
     : '';
   return {
     runId: RUN_ID,
@@ -1684,7 +1684,7 @@ if (!pending.length) {
     backlogEntries: 0,
     backlogFiles: [],
     reviewTrail,
-    nextStep: `No block in args.plans has status:"todo"${runOnly ? ` within runOnly [${runOnly.join(', ')}]` : ''}. Nothing was built and nothing was changed. If work remains, set that block's status back to todo in its plan file and re-run; otherwise this roadmap is finished. To relaunch, ${LAUNCH}. When a run worktree still holds work, land it with \`wt.mjs close\` once the develop guide says the run lands, and report to the user.${sweepNote}`,
+    nextStep: `No block in args.plans has status:"todo"${runOnly ? ` within runOnly [${runOnly.join(', ')}]` : ''}. Nothing was built and nothing was changed. To build a blocked block, resolve its halt and set its \`status:\` back to \`todo\` as the develop guide §2 step 5 says. An older engine's parked block continues as its §7 says. Once every block is done or skip, this roadmap is finished. To relaunch, ${LAUNCH}. When a run worktree still holds work, land it with \`wt.mjs close\` once the develop guide says the run lands, and report to the user.${sweepNote}${backloggedNote}`,
   };
 }
 
