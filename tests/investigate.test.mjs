@@ -127,7 +127,7 @@ section('a contested exhaustion claim buys another round, and the search can sti
   // The last round CLAIMED exhaustion, so the prompt never told it to label the file partial. The
   // caveat has to say the file asserts a rejected claim, or the operator relays it as a finished answer.
   ok(out.determination.endsWith('DETERMINATION.md'), 'the partial determination is surfaced');
-  ok(/asserts the exhaustion claim the critic did NOT accept \(see .*acceptance-review-r3\.md\): it is NOT labelled partial and may lack WHERE NEXT, so label it a PARTIAL result/.test(out.nextStep),
+  ok(/asserts the exhaustion claim the run did NOT accept \(see .*acceptance-review-r3\.md\): it is NOT labelled partial and may lack WHERE NEXT, so label it a PARTIAL result/.test(out.nextStep),
     'nextStep says the file asserts a rejected claim and must be labelled partial');
   ok(!/it says so at the top/.test(out.nextStep), 'and never claims the file already says it is partial');
   ok(/not.*complete answer/i.test(out.nextStep), 'and says plainly that it is not a complete answer');
@@ -289,7 +289,7 @@ section('a round that adds NOTHING stalls the run rather than buying another emp
   eq(contested.labels.join(), 'investigate r1,critique r1,investigate r2', 'the contested claim buys round 2, which stalls');
   eq(contested.out.determination, '', 'the return names no determination');
   const contestedStep = String(contested.out.nextStep ?? '');
-  ok(contestedStep.includes(`Round 2 wrote no determination. ${LDIR}/DETERMINATION.md is round 1's determination for the exhaustion claim the critic did NOT accept (see ${LDIR}/acceptance-review-r1.md): it is an unaccepted determination, so do not relay it as a result.`),
+  ok(contestedStep.includes(`Round 2 wrote no determination. ${LDIR}/DETERMINATION.md is round 1's determination for the exhaustion claim the run did NOT accept (see ${LDIR}/acceptance-review-r1.md): it is an unaccepted determination, so do not relay it as a result.`),
     `the stalled nextStep names round 1's file as unaccepted and not to be relayed: ${contestedStep.slice(0, 400)}`);
   ok(!contestedStep.includes('no product file'), 'and never says no file exists (guard)');
 
@@ -300,7 +300,7 @@ section('a round that adds NOTHING stalls the run rather than buying another emp
   }, { ...baseArgs, maxRounds: 5 });
   eq(unagreed.labels.join(), 'investigate r1,critique r1,investigate r2', 'the unagreed claim buys round 2, which stalls');
   const unagreedStep = String(unagreed.out.nextStep ?? '');
-  ok(unagreedStep.includes(`${LDIR}/DETERMINATION.md is round 1's determination for the saturation claim the critic did NOT accept`),
+  ok(unagreedStep.includes(`${LDIR}/DETERMINATION.md is round 1's determination for the saturation claim the run did NOT accept`),
     `the stalled nextStep names round 1's file for an uncontested rejection too: ${unagreedStep.slice(0, 400)}`);
   ok(!/contested/i.test(unagreedStep), 'and never calls a claim no critic contested "contested"');
 }
@@ -1124,6 +1124,144 @@ section('a critic that agrees but re-opens a candidate buys another round');
   }, { ...baseArgs, maxRounds: 3 });
   ok(missing.includes('investigate r2'), 'a missing count is unknown, never zero, so it buys a round too');
   ok(missingLogs.some((l) => /the critic returned no re-open count/.test(l)), 'and the log says why');
+}
+
+section('a no-solution claim ends the run only when no option is upheld');
+// "Nothing qualifies" beside an upheld option told the operator that a verified option does not exist.
+{
+  const claimNone = { ...INV, claim: 'no_solution' };
+  const { verified_ids: _unset, ...NO_LIST } = CRIT;
+  const REFUTING = [
+    ['a listed option', { ...CRIT, agree: true, verified_ids: ['opt-a'] }, 'left upheld opt-a, which refutes the claim', 'opt-a'],
+    ['an upheld option left off the list', { ...CRIT, agree: true, upheld: ['opt-a'] }, 'left upheld opt-a, which refutes the claim', ''],
+    ['a missing list', { ...NO_LIST, agree: true }, 'returned no verified set, so an upheld option may exist', undefined],
+    ['a re-open beside a listed option', { ...CRIT, agree: true, reopened: 1, verified_ids: ['opt-a'] }, 're-opened 1 disqualified candidate(s) and left upheld opt-a, which refutes the claim', 'opt-a'],
+  ];
+  for (const [name, crit, why, options] of REFUTING) {
+    const { out, labels, logs } = await run({
+      'investigate': claimNone,
+      'critique': (label) => (/r1$/.test(label) ? crit : { ...CRIT, agree: true, disqualified: ['opt-a'] }),
+    }, { ...baseArgs, maxRounds: 3 });
+    ok(labels.includes('investigate r2'), `${name}: another investigator round runs`);
+    ok(logs.some((l) => l.includes(`r1: termination claim not accepted (the critic ${why})`)), `${name}: the log says why`);
+    eq(out.status, 'no qualifying option exists (verified)', `${name}: and round 2 ends no-solution once the set is empty`);
+
+    const { out: last } = await run({ 'investigate': claimNone, 'critique': crit }, { ...baseArgs, maxRounds: 1 });
+    eq(last.status, 'not exhaustive (round budget spent)', `${name}: on the last round the search ends unproven`);
+    eq(last.noSolution, false, `${name}: and is not reported as a verified dead end`);
+    eq(last.options?.join(), options, `${name}: and options holds the verified set`);
+    // The critic agreed, so its review may name no open avenue, and only this text carries the cause.
+    ok(last.nextStep.includes(`asserts the no-solution claim the run did NOT accept, since the critic agreed but ${why} (see ${LDIR}/acceptance-review-r1.md): it is NOT labelled partial and may lack WHERE NEXT, so label it a PARTIAL result and add that reason before relaying it`),
+      `${name}: and nextStep names the claim as not accepted, with the reason: ${last.nextStep.slice(0, 600)}`);
+    ok(!last.nextStep.includes('open avenue'), `${name}: and sends the operator to no open avenue`);
+
+    const { out: stalled } = await run({
+      'investigate': (label) => (/r1$/.test(label) ? claimNone : INV), 'critique': crit,
+    }, { ...baseArgs, maxRounds: 5 });
+    ok(stalled.nextStep.includes(`determination for the no-solution claim the run did NOT accept, since the critic agreed but ${why} (see ${LDIR}/acceptance-review-r1.md): it is an unaccepted determination`),
+      `${name}: and a later stall gives the same reason: ${stalled.nextStep.slice(0, 600)}`);
+  }
+
+  // An option an earlier critic upheld still reads upheld when this critic neither lists nor disqualifies it.
+  const { out: earlier, logs: earlierLogs } = await run({
+    'investigate': (label) => (/r1$/.test(label) ? { ...INV, option_ids: ['opt-a'] } : claimNone),
+    'critique': (label) => (/r1$/.test(label) ? { ...CRIT, upheld: ['opt-a'], verified_ids: ['opt-a'] } : { ...CRIT, agree: true }),
+  }, { ...baseArgs, maxRounds: 2 });
+  eq(earlier.status, 'not exhaustive (round budget spent)', 'an earlier round\'s upheld option left unlisted refutes the claim too');
+  ok(earlierLogs.some((l) => /the critic left upheld opt-a, which refutes the claim\)/.test(l)), 'and the log names it');
+
+  // The upheld option was forgotten after one omission, so the next repeat of the claim was accepted.
+  const OMITTING = { ...CRIT, agree: true };
+  const OMISSIONS = [
+    ['upheld in a round of its own', { ...INV, option_ids: ['opt-a'] }, { ...CRIT, upheld: ['opt-a'], verified_ids: ['opt-a'] }],
+    ['upheld in the first claiming round', claimNone, { ...OMITTING, upheld: ['opt-a'] }],
+    ['listed in the first claiming round', claimNone, { ...OMITTING, verified_ids: ['opt-a'] }],
+    ['upheld by a critic that returned no list', claimNone, { ...NO_LIST, agree: true, upheld: ['opt-a'] }],
+  ];
+  for (const [name, inv1, crit1] of OMISSIONS) {
+    const investigate = (label) => (/r1$/.test(label) ? inv1 : claimNone);
+    const { out, logs } = await run({
+      'investigate': investigate, 'critique': (label) => (/r1$/.test(label) ? crit1 : OMITTING),
+    }, { ...baseArgs, maxRounds: 4 });
+    eq(out.status, 'not exhaustive (round budget spent)', `${name}: an option three critics in a row leave out still refutes the claim`);
+    ok(logs.some((l) => l.includes('r4: termination claim not accepted (the critic left upheld opt-a, which refutes the claim)')), `${name}: and the last round's log names it`);
+
+    const { out: settled } = await run({
+      'investigate': investigate,
+      'critique': (label) => (/r1$/.test(label) ? crit1 : /r3$/.test(label) ? { ...OMITTING, disqualified: ['opt-a'] } : OMITTING),
+    }, { ...baseArgs, maxRounds: 4 });
+    eq(`${settled.status} r${settled.rounds}`, 'no qualifying option exists (verified) r3', `${name}: until a critic disqualifies it`);
+  }
+
+  // A critic that follows its prompt withholds agreement over an upheld option, and its review names that option and no avenue.
+  const { out: withheld } = await run({ 'investigate': claimNone, 'critique': { ...CRIT, verified_ids: ['opt-a'] } }, { ...baseArgs, maxRounds: 1 });
+  ok(withheld.nextStep.includes('claim the run did NOT accept, since the critic did not agree and left upheld opt-a, which refutes the claim (see') && !withheld.nextStep.includes('open avenue'),
+    `a claim refused over an upheld option gives that reason too: ${withheld.nextStep.slice(0, 600)}`);
+
+  // A later contested claim's review does name an avenue, so an earlier round's reason must not reach its text.
+  const { out: contestedLater } = await run({
+    'investigate': claimNone,
+    'critique': (label) => (/r1$/.test(label) ? { ...CRIT, agree: true, verified_ids: ['opt-a'] } : { ...CRIT, contests_claim: true, verified_ids: ['opt-a'] }),
+  }, { ...baseArgs, maxRounds: 2 });
+  ok(contestedLater.nextStep.includes(`the no-solution claim the run did NOT accept (see ${LDIR}/acceptance-review-r2.md)`) && contestedLater.nextStep.includes("add that review's open avenue before relaying it"),
+    `a contested claim after a refused one points at its review's open avenue: ${contestedLater.nextStep.slice(0, 600)}`);
+
+  // A disqualified option stays out on a later critic's say-so, so it refutes nothing.
+  const { out: dead } = await run({
+    'investigate': (label) => (/r1$/.test(label) ? { ...INV, option_ids: ['opt-a'] } : claimNone),
+    'critique': (label) => (/r1$/.test(label) ? { ...CRIT, disqualified: ['opt-a'] } : { ...CRIT, agree: true, upheld: ['opt-a'] }),
+  }, { ...baseArgs, maxRounds: 2 });
+  eq(dead.status, 'no qualifying option exists (verified)', 'an id an earlier critic disqualified does not refute the claim');
+
+  const { out: closed } = await run({
+    'investigate': { ...INV, claim: 'exhausted' }, 'critique': { ...CRIT, agree: true, verified_ids: ['opt-a'] },
+  }, { ...baseArgs, maxRounds: 1 });
+  eq(closed.status, 'exhaustive (search closed, critic agreed)', 'an upheld option refutes no exhaustion claim');
+
+  const { prompt } = await run({ 'investigate': claimNone, 'critique': { ...CRIT, agree: true } }, { ...baseArgs, maxRounds: 1 });
+  ok(prompt('critique').replace(/\s+/g, ' ').includes('The claim is no_solution, that nothing can qualify. An option whose file reads `verdict: upheld` refutes it: leave agree false and name that option in your review file.'),
+    'the critic is told that an upheld option refutes the claim');
+  const { prompt: exhaustedPrompt } = await run({ 'investigate': { ...INV, claim: 'exhausted' }, 'critique': { ...CRIT, agree: true } }, { ...baseArgs, maxRounds: 1 });
+  ok(!/refutes it|The claim is no_solution/.test(exhaustedPrompt('critique')), 'and a critic of an exhaustion claim, where upheld options are the normal result, is not');
+}
+
+section('an option id returned as a file name or a path reads as its bare id');
+// The engine builds each option path from the id, so opt-a.md named options/opt-a.md.md, and the two spellings never matched.
+{
+  const FORMS = ['opt-a.md', ' opt-a ', 'options/opt-a.md', 'E:\\r\\runs\\t\\options\\opt-a.MD'];
+  for (const form of FORMS) {
+    const name = JSON.stringify(form);
+    // The critic answers a disqualified option's re-proposal with the bare id, which must match the investigator's spelling.
+    const { out, logs, byLabel } = await run({
+      'investigate': (label) => (/r2$/.test(label) ? { ...INV, option_ids: [form], claim: 'exhausted' } : { ...INV, option_ids: ['opt-a'] }),
+      'critique': (label) => (/r1$/.test(label) ? { ...CRIT, disqualified: ['opt-a'] } : { ...CRIT, upheld: ['opt-a'], verified_ids: ['opt-a'], agree: true }),
+    }, { ...baseArgs, maxRounds: 3 });
+    eq(out.options.join(), 'opt-a', `${name}: an option both agents accepted is in options`);
+    ok(!logs.some((l) => /IGNORED/.test(l)), `${name}: and its listing is not ignored`);
+    const r2 = byLabel('critique').find((c) => c.label === 'critique r2').prompt;
+    ok(r2.includes('\n  - E:/r/runs/t/options/opt-a.md\n') && !/opt-a\.md\.md/i.test(r2), `${name}: the critic is sent to the option's file`);
+
+    const { out: listed } = await run({
+      'investigate': { ...INV, option_ids: ['opt-a'] }, 'critique': { ...CRIT, upheld: [form], verified_ids: [form, 'opt-a'] },
+    }, { ...baseArgs, maxRounds: 1 });
+    eq(JSON.stringify(listed.optionFiles), JSON.stringify(['E:/r/runs/t/options/opt-a.md']), `${name}: a critic's spelling names the one file`);
+  }
+  const { out: odd } = await run({
+    'investigate': { ...INV, option_ids: ['.md', '  ', 'options/', 7, 'node.js', 'node.js.md'] }, 'critique': CRIT,
+  }, { ...baseArgs, maxRounds: 1 });
+  eq(odd.trajectory[0].options, 1, 'an id with no name left is dropped, a dot inside an id stays, and two spellings count once');
+
+  const { out: counted, logs: countedLogs } = await run({
+    'investigate': LEARN, 'critique': { ...CRIT, upheld: ['opt-b', 'opt-b.md'], verified_ids: ['opt-b'], disqualified: ['opt-a', 'options/opt-a.md'] },
+  }, { ...baseArgs, maxRounds: 1 });
+  eq(counted.trajectory[0].disqualified, 2, 'two spellings of one disqualified option count once beside the one the investigator closed');
+  ok(countedLogs.some((l) => /\+0 option\(s\), 2 disqualified, next: low \(critic upheld 1\)/.test(l)), 'and the round log counts each upheld option once');
+
+  const { calls } = await run({ 'investigate': { ...INV, option_ids: ['opt-a'] }, 'critique': CRIT }, { ...baseArgs, maxRounds: 1 });
+  const describe = (label, field) => calls.find((c) => c.label === label).opts.schema.properties[field].description;
+  for (const [label, field] of [['investigate r1', 'option_ids'], ['critique r1', 'verified_ids']]) {
+    ok(/<id> of (each|every) options\/<id>\.md/.test(describe(label, field)) && describe(label, field).includes('without the folder and the .md'), `${field} asks for the bare id`);
+  }
 }
 
 section('each option file carries the critic\'s verdict, and the run\'s result comes from the files');

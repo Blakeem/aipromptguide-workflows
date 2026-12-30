@@ -99,9 +99,10 @@ condition in parentheses runs only under it.
 26. (when the return names a `determination` and `determinationDefects` is not 0) Read the review file
     `nextStep` names, and correct in `DETERMINATION.md` each defect it records (§7, the return's
     `nextStep`). Output: the corrected determination.
-27. (when the round budget ran out and `nextStep` says `DETERMINATION.md` asserts a claim the critic did
-    not accept) Label it a PARTIAL result and add the open avenue of the review `nextStep` names (§6, the
-    return's `nextStep`). Output: the determination labelled partial, with that avenue.
+27. (when the round budget ran out and `nextStep` says `DETERMINATION.md` asserts a claim the run did
+    not accept) Label it a PARTIAL result and add what `nextStep` names, which is the review's open avenue or
+    the reason the run did not accept the claim (§6, the return's `nextStep`). Output: the determination
+    labelled partial, with that avenue or reason.
 28. (when the return names a `determination`) Relay `DETERMINATION.md` with the sections and caveats
     `nextStep` names, such as WHERE NEXT on saturation and NEAR MISSES when it lists any (§6, §7). Output:
     the determination relayed.
@@ -281,7 +282,9 @@ check)] × maxRounds`. Every round **starts with the investigator**.
   ever ended, so it settles nothing and still buys a round. A re-open buys a round too, so it costs a
   citation of the misread passage, or, on a resumed search, of the criterion as it reads now. While the
   critic re-opens a ledger candidate (`reopened` above 0) or returns no count, no termination
-  claim ends the run, even with `agree` set.
+  claim ends the run, even with `agree` set. A `no_solution` claim also needs an empty verified set: an
+  option any critic of the run listed or upheld refutes the claim until a critic disqualifies it, even when
+  later critics leave it out, and a missing `verified_ids` cannot rule one out, so either buys another round.
 - **Saturation is a STOP, not a close — and it never dresses as one.** From round 2 the investigator must
   actively check for diminishing returns against its own trajectory: nothing genuinely new this round, or
   a yield collapse to well under half the best round while the best unswept avenue is at most `medium`. It
@@ -478,7 +481,7 @@ which dwfb builds into `investigate-cycle.mjs`). Pass `args` inline.
   does not name, and so does a last round that escalated instead of concluding. That gap is deliberate,
   and it errs the safe way: the field never names a file nothing wrote. When a run halts, look in its
   launch folder before assuming there is nothing there. A run that stalls after a round whose claim the
-  critic did not accept has that round's file on disk too, and the stalled `nextStep` names it as an
+  run did not accept has that round's file on disk too, and the stalled `nextStep` names it as an
   unaccepted determination that is not to be relayed.
 - `NEEDS-USER.md` — escalations; on a verified no-solution, which criterion the user might relax. It is
   cumulative across relaunches. Each entry opens with `## launch <n> r<round> investigator` or

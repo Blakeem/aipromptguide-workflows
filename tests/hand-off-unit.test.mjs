@@ -1,7 +1,7 @@
 // The hand-off unit under workflows/shared/bus/ takes every engine value as a parameter, so plain Node imports
 // it here and runs each export with no engine around it.
 import { formatAddress, formatWriteStepWithFolder, formatWriteStep, REPLACE_NOTE_REPLAY, REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, KEEP_NOTE_REPLAY, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../workflows/shared/bus/file-transport.mjs';
-import { isAttested } from '../workflows/shared/bus/attest.mjs';
+import { isAttested, contradictionIn } from '../workflows/shared/bus/attest.mjs';
 import { section, ok, eq } from './harness.mjs';
 
 section('file-transport.mjs: formatAddress');
@@ -49,4 +49,16 @@ section('attest.mjs: isAttested');
   ok(isAttested({ wrote_file: 1 }, 'wrote_file') === false, 'the number 1 does not attest');
   ok(isAttested({}, 'wrote_file') === false, 'a missing field does not attest');
   ok(isAttested(null, 'wrote_file') === false, 'a null return does not attest');
+}
+
+section('attest.mjs: contradictionIn');
+{
+  const RULES = [
+    { says: 'a true with b true', holds: (ret) => ret.a === true && ret.b === true },
+    { says: 'a true with no c', holds: (ret) => ret.a === true && !ret.c },
+  ];
+  eq(contradictionIn({ a: true, b: false, c: 1 }, RULES), '', 'a return no rule matches gives an empty text');
+  eq(contradictionIn({ a: true, b: false }, RULES), 'a true with no c', 'a rule that holds gives its says');
+  eq(contradictionIn({ a: true, b: true }, RULES), 'a true with b true', 'the first rule that holds wins');
+  eq(contradictionIn({ a: true }, []), '', 'no rule gives an empty text');
 }

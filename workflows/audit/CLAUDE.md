@@ -61,12 +61,18 @@ the one under the list's kind.
    "Playbook" step 4. Stop this pass of the list there, and work it again from step 9 once that run ends
    ("Playbook" step 3, root `CLAUDE.md`, "Launch from a notification turn"). Output: the relaunch's Workflow
    run id.
-10. (when the return's `failed` lists units to re-review, which `nextStep` names first) Resume the review
-    through steps 7 and 8, with `args.units` built as "Playbook" step 4 says, a newly reserved `launchDir`
-    and the same `runId`, then work this list again from step 9 on that run's return ("Playbook" step 4,
-    "Args reference"). Output: a return whose `failed` lists no unit to re-review.
-11. (when `nextStep` names units whose verifier verdicts did not match every finding id) Count those units'
-    findings from their issue files ("Args reference"). Output: totals that include those findings.
+10. (when the return's `failed` lists units to re-review, which `nextStep` names first) Keep for step
+    11 each finding this `nextStep` says to check against the code, since the next return names only the
+    units its own run reviewed. Drop a kept finding when a relaunch reviews its unit again. Then resume the
+    review through steps 7 and 8, with `args.units` built as "Playbook" step 4 says, a newly reserved
+    `launchDir` and the same `runId`, and work this list again from step 9 on that run's return ("Playbook"
+    step 4, "Args reference"). Output: a return whose `failed` lists no unit to re-review, and the kept
+    findings.
+11. (when `nextStep` names units whose verifier verdicts did not match every finding id or contradicted
+    themselves, or step 10 kept a finding) Count the findings of the units `nextStep` names from their issue
+    files. Check against the code each finding `nextStep` says the verifier called not real and each finding
+    step 10 kept, and set its entry's decision to `SKIP` when the defect is not real ("Args reference").
+    Output: totals that include those findings, and each checked finding's decision.
 12. Read the issue files `nextStep` names and present the inventory from those files: totals by severity
     and decision, the hottest areas and each NEEDS_USER item with its options and recommendation, since
     after a resume the returned `inventory`, `hottest` and `needsUserFiles` cover only the re-reviewed units
@@ -511,7 +517,9 @@ dwfb builds into `audit.mjs`). Pass `args` inline, with `units` from `gen-units.
   when missing), every clean unit whose reviewer
   did not attest its marker `{ id, stage: 'review', marker: false }`, every verifier that did not
   attest its write or whose agent call threw `{ id, stage: 'verify' }`, and every verifier whose verdicts miss
-  or miscopy a finding id `{ id, stage: 'verify', unmatched, unverdicted }`. Each `id` is the unit id.
+  or miscopy a finding id or contradict themselves (`is_real` false with a decision other than `REJECT`)
+  `{ id, stage: 'verify', unmatched, unverdicted }`, where `unverdicted` lists each finding id with no usable
+  verdict. Each `id` is the unit id.
   `unitsReviewed` excludes units with a `failed` entry. Re-review those, except a unit whose only
   entry carries `unmatched` and `unverdicted`. For that unit, `inventory` is incomplete, so triage from
   its issue file.
@@ -664,7 +672,9 @@ noise.
 
 Follow the return's `nextStep`. It names the counts, the files to present, the order to present them
 in, where each decision routes and every caveat. The return's `summary.unjudged` counts the candidates
-the verifier returned no verdict for, which are in no other count.
+the verifier returned no usable verdict for, which are in no other count. A verdict is unusable when it
+contradicts itself: its decision is not `REJECT` while `is_real` is false, `is_defect` or `too_risky` is true,
+or its impact is below the floor. The log names each one.
 
 What each decision means:
 - **ADOPT**: well-scoped and ready to hand to a builder as-is.
@@ -683,10 +693,11 @@ What each decision means:
   these are proposals requiring human triage; a clean lens's finder-written marker carries only `lens` and
   `reviewed`. A lens reports NO file when its finder died, its finder returned candidate ids without attesting
   its candidates file, its finder returned only ids that do not read `<lens>-<n>`, its finder returned no
-  candidate without attesting its marker, its verifier died, or its verifier did not list the lens in
-  `wrote_lenses`. Each of those lands the lens in `failed` as `{ id, stage }` with the stage that dropped it:
-  `find` for the four finder cases, `verify` for the two verifier cases. A finder id that repeats or does not
-  read `<lens>-<n>` is ignored and logged. A dead packed
+  candidate without attesting its marker, its finder attested its candidates file but returned no candidate
+  id, its verifier died, or its verifier did not list the lens in `wrote_lenses`. Each of those lands the
+  lens in `failed` as `{ id, stage }` with the stage that dropped it: `find` for the five finder cases,
+  `verify` for the two verifier cases. A finder id that repeats or does not read `<lens>-<n>` is ignored and
+  logged. A dead packed
   verifier fails every lens it carried. The run logs a ⚠ naming the lens in each case, and `nextStep`
   names it as `<lens> (<stage>)`. Re-run it.
 - `launch-<n>/` — one folder per launch, which the pre-launch command `node <launch.mjs> reserve

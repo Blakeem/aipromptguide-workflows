@@ -116,11 +116,31 @@ section('the ranking index is sorted by rank and drops an entry it cannot relay'
   const messy = [{ rank: 2, title: 'redis' }, { rank: 1, title: 'in-process LRU' }, null, { rank: 3, title: '  ' }, { title: 'unranked' }, 'loose'];
   const { out } = await run({ ...CLEAN, review: { ...REVIEW, ranking: messy } });
   eq(out.ranking.map((r) => r.title).join(','), 'in-process LRU,redis,unranked', 'sorted by rank, an unranked entry last, a blank or non-object entry dropped');
-  const empty = await run({ ...CLEAN, review: { ...REVIEW, ranking: [] } });
+  const empty = await run({ ...CLEAN, review: { ...REVIEW, edits: 1, ranking: [] } });
   eq(empty.out.chosen, '', 'an empty ranking chooses nothing');
   ok(flat(empty.out.nextStep).startsWith(`No option passes every non-negotiable: present \`## Ruled out\` in ${L}/decision.md, with the edits under \`## Edits\``),
     `and the hand-back says no option passes: ${String(empty.out.nextStep).slice(0, 90)}`);
   ok(!/Rank 1|To build a pick|Present the ranking/.test(empty.out.nextStep), 'and names no rank 1 to present or build');
+}
+
+section('a reviewer that returns no ranking and no edit leaves the decider\'s index in the return');
+// With no edit, decision.md still holds the decider's ranking, so "No option passes" would misreport it.
+{
+  const decide = { ...DECIDE, flip: 'fragile', user_checks: 2 };
+  const KEPT = 'the final reviewer returned no ranking and no edit, so the return keeps the decider\'s ranking';
+  // An index whose every entry is unusable holds no ranking either.
+  for (const [name, ranking] of [['an empty index', []], ['an index of blank entries', [{ rank: 1, title: ' ' }]]]) {
+    const { out, logs } = await run({ ...CLEAN, decide, review: { ...REVIEW, ranking, flip: 'robust', user_checks: 0 } });
+    eq(JSON.stringify(out.ranking), JSON.stringify(RANKING), `${name}: the decider's ranking stays`);
+    eq(out.chosen, 'in-process LRU', `${name}: chosen is its rank 1`);
+    eq(out.flip, 'fragile', `${name}: and so does its flip grade`);
+    eq(out.userChecks, 2, `${name}: and its check count`);
+    ok(logs.some((l) => l.includes('⚠') && l.includes(KEPT)), `${name}: the log names the contradiction`);
+    ok(flat(out.nextStep).startsWith('Present the ranking under `## Ranking`'), `${name}: nextStep presents the ranking: ${flat(out.nextStep).slice(0, 80)}`);
+  }
+  const bothEmpty = await run({ ...CLEAN, decide: { ...DECIDE, ranking: [] }, review: { ...REVIEW, ranking: [] } });
+  ok(flat(bothEmpty.out.nextStep).startsWith('No option passes every non-negotiable'), 'an empty index that agrees with the decider\'s is no contradiction');
+  ok(!bothEmpty.logs.some((l) => l.includes(KEPT)), 'and draws no warning');
 }
 
 section('a relayed request on the opening investigator throws before any other agent');
@@ -538,7 +558,7 @@ section('a launch without a valid launchDir throws, naming the arg, before any a
 
 section('a relaunch hand-back reserves a new launch folder, and a relayed request relaunches in one too');
 {
-  const empty = await run({ ...CLEAN, review: { ...REVIEW, ranking: [] } });
+  const empty = await run({ ...CLEAN, review: { ...REVIEW, edits: 1, ranking: [] } });
   ok(flat(empty.out.nextStep).includes(`Refine the requirements with the user, then relaunch with the same runId and a newly reserved launchDir in place of ${L}. To relaunch, ${RELAUNCH}.`),
     `an empty ranking's relaunch reserves a new launch folder: ${flat(empty.out.nextStep).slice(-160)}`);
   const relayed = await throwsWith(ENGINE, { args: baseArgs, respond: { ...CLEAN, 'investigate i1': { ...OPEN, relayed_request: true } } });

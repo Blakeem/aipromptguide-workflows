@@ -8,7 +8,7 @@ export const CRITIQUE_SCHEMA = {
   properties: {
     wrote_file:          { type: 'boolean', description: 'true if you wrote your round review file' },
     upheld:              { type: 'array', items: { type: 'string' }, description: 'ids of THIS round\'s new options that survive your verification — every criterion met, every citation checked out. verified_ids carries the full upheld set' },
-    verified_ids:        { type: 'array', items: { type: 'string' }, description: 'the id of every file in options/ whose first line reads "verdict: upheld" once your own verdict writes are done, earlier rounds and earlier runs included' },
+    verified_ids:        { type: 'array', items: { type: 'string' }, description: 'the <id> of every options/<id>.md whose first line reads "verdict: upheld" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included' },
     disqualified:        { type: 'array', items: { type: 'string' }, description: 'ids you knocked out; you appended a ledger line for each, naming the criterion it fails. An id listed here is dropped from the answer set even if an earlier round upheld it' },
     contests_claim:      { type: 'boolean', description: 'true if you contest THIS round\'s termination claim with a cited avenue (step 5)' },
     agree:               { type: 'boolean', description: 'true if you accept this round\'s termination claim (step 5)' },
@@ -20,7 +20,7 @@ export const CRITIQUE_SCHEMA = {
 
 // NON-BLIND on purpose (blindness guards code-regression anchoring, not evidence checking): the critic must see
 // the option and the criteria to verify either. Its job is to break them, not to confirm the investigator.
-export const critiquePrompt = ({ ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile, ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET }, round, ids, claimKind, det, since) => `
+export const critiquePrompt = ({ ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile, ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET }, round, ids, claimKind, det, since, invClaim) => `
 You are the ACCEPTANCE CRITIC, adversarial and non-blind. Try to BREAK this round's result: an option that
 misses a criterion, a citation that does not say what it is cited for, ${claimKind === 'coverage'
     ? 'and above all a claim that the search is finished when an avenue is still open'
@@ -80,7 +80,11 @@ ${claimKind === 'coverage'
    qualifier, and CITE it: the source plus the exact locator, and which criterion or search-space bound
    that source puts back in play. An UNCITED contest is not a contest. Set contests_claim=true only
    with that citation written into your review file. Set agree=true ONLY when you have genuinely tried
-   and cannot: agreeing asserts nothing else is there.`
+   and cannot: agreeing asserts nothing else is there.${invClaim === 'no_solution'
+      ? ` The claim is no_solution, that nothing can
+   qualify. An option whose file reads \`verdict: upheld\` refutes it: leave agree false and name that option
+   in your review file.`
+      : ''}`
     : claimKind === 'saturation'
       ? `5. ATTACK THE SATURATION CLAIM. It is NOT that the search is CLOSED. It is that another round is not
    worth its cost, because this one added nothing genuinely new or its yield collapsed against earlier

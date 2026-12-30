@@ -117,7 +117,7 @@ section('a candidate the verifier judges too risky is rejected, counted, and kep
   eq(out.lenses[0]?.kept.length, 1, 'and only the safe candidate is kept');
   ok(!out.lenses[0]?.kept.some((k) => k.id.endsWith('-1')), 'the risky one is not among them');
   ok(out.nextStep.includes('ROADMAP items a section-mode block when they span many call sites'), 'nextStep routes ROADMAP to a section-mode block only across many call sites');
-  ok(!out.nextStep.includes('returned no verdict'), 'and holds no unjudged line when every candidate has a verdict');
+  ok(!out.nextStep.includes('returned no usable verdict'), 'and holds no unjudged line when every candidate has a verdict');
 }
 
 section('a kept candidate whose defect half was split off counts as a defect');
@@ -260,6 +260,20 @@ section('a finder that returns ids without attesting its candidates file lands i
   ok(labels.includes('verify:simplification'), 'and no verifier carries it');
   ok(logs.some((l) => /efficiency: the finder did NOT confirm writing E:\/r\/runs\/t\/launch-1\/candidates\/efficiency\.md — this lens was NOT audited\. Re-run it\./.test(l)),
     'the log names the candidates file');
+}
+
+section('a finder that attests its candidates file with no candidate id lands its lens in failed, never clean');
+// The return says both that it wrote candidates and that the lens is clean, and no verifier would read that file.
+{
+  const { out, logs, labels } = await runEngine(ENGINE, {
+    args: { ...baseArgs, lenses: ['efficiency'] },
+    respond: { find: { candidate_ids: [], wrote_candidates: true, wrote_clean_marker: true } },
+  });
+  eq(JSON.stringify(out.failed), JSON.stringify([{ id: 'efficiency', stage: 'find' }]), 'the lens is reported failed at the find stage');
+  eq(out.summary.lenses, 0, 'and is not counted as audited');
+  ok(!labels.some((l) => l.startsWith('verify')), 'and no verifier is spawned');
+  ok(logs.some((l) => /⚠ efficiency: the finder returned wrote_candidates true with no candidate id, which contradicts itself — this lens was NOT audited \(any candidates in E:\/r\/runs\/t\/launch-1\/candidates\/efficiency\.md reach no verifier\)\. Re-run it\./.test(l)),
+    'the log names the contradiction, the candidates file and what to do');
 }
 
 section('a candidate id that repeats or lacks the lens prefix is ignored and logged');
@@ -462,12 +476,65 @@ section('a submitted candidate with no verdict is counted and named, never silen
   });
   eq(out.lenses[0].counts.unjudged, 1, 'the lens counts the unjudged candidate');
   eq(out.summary.unjudged, 1, 'and so does the summary');
-  ok(logs.some((l) => /efficiency: the verifier returned no verdict for efficiency-2 — they are in no count/.test(l)), 'the log names it');
+  ok(logs.some((l) => /efficiency: the verifier returned no usable verdict for efficiency-2 — they are in no count/.test(l)), 'the log names it');
   ok(out.nextStep.includes('They hold 1 ADOPT, 0 ROADMAP and 0 NEEDS_USER item(s) across 1 lens(es).'), 'nextStep states the counts');
-  ok(out.nextStep.includes('The verifier returned no verdict for 1 candidate(s) (summary.unjudged), so they are in no count: check them in E:/r/runs/t/proposals/efficiency.md before triage.'),
+  ok(out.nextStep.includes('The verifier returned no usable verdict for 1 candidate(s) (summary.unjudged), so they are in no count: check them in E:/r/runs/t/proposals/efficiency.md before triage.'),
     'and names the unjudged count and the lens file that holds it');
-  ok(out.nextStep.includes('\n3. The verifier returned no verdict for 1 candidate(s)') && out.nextStep.includes('\n4. Triage with the user.'),
+  ok(out.nextStep.includes('\n3. The verifier returned no usable verdict for 1 candidate(s)') && out.nextStep.includes('\n4. Triage with the user.'),
     'the unjudged check is the step before triage');
+}
+
+section('a verdict whose flags and decision contradict each other is in no count, and its candidate is unjudged');
+// The proposal file may hold either half, so counting it as kept or as rejected may both be wrong.
+{
+  const verdictRun = (extra) => runEngine(ENGINE, {
+    args: { ...baseArgs, lenses: ['efficiency'] },
+    respond: { find: foundN(2), verify: verifiedWith(() => [verdict('efficiency-1'), verdict('efficiency-2', extra)]) },
+  });
+  const ROWS = [
+    ['is_real false', { is_real: false }],
+    ['is_defect true', { is_defect: true }],
+    ['too_risky true', { too_risky: true }],
+    ['an impact below the moderate floor', { impact: 'marginal' }],
+    ['is_real false', { is_real: false, decision: 'ROADMAP' }],
+    ['is_real false', { is_real: false, decision: 'NEEDS_USER' }],
+  ];
+  for (const [says, extra] of ROWS) {
+    const name = JSON.stringify(extra);
+    const { out, logs } = await verdictRun(extra);
+    const { summary } = out;
+    eq([summary.adopt, summary.roadmap, summary.needsUser, summary.rejected, summary.defects, summary.tooRisky, summary.unjudged].join(), '1,0,0,0,0,0,1', `${name}: only the sound verdict is counted, and the other is unjudged`);
+    eq(out.lenses[0].kept.map((k) => k.id).join(), 'efficiency-1', `${name}: and it is not kept`);
+    ok(logs.some((l) => l.includes(`⚠ efficiency: the verifier's verdict for efficiency-2 returned ${says} with a decision other than REJECT, which contradicts itself`) && l.includes('proposals/efficiency.md')),
+      `${name}: the log names the candidate, the contradiction and the file`);
+    ok(!logs.some((l) => l.includes('unknown or duplicate candidate_id')), `${name}: and does not call it a stray id`);
+    ok(out.nextStep.includes('The verifier returned no usable verdict for 1 candidate(s) (summary.unjudged)'), `${name}: nextStep sends the operator to the file`);
+  }
+
+  for (const [name, extra, counts] of [
+    ['a rejected defect', { is_defect: true, decision: 'REJECT' }, '1,1,1,0'],
+    ['a rejected below-floor candidate', { impact: 'marginal', decision: 'REJECT' }, '1,1,0,0'],
+    ['a kept candidate with a split defect half', { is_defect: false, defect_split: true }, '2,0,1,0'],
+    ['a kept candidate at the floor', { impact: 'moderate' }, '2,0,0,0'],
+  ]) {
+    const { out: { summary }, logs } = await verdictRun(extra);
+    eq([summary.adopt, summary.rejected, summary.defects, summary.unjudged].join(), counts, `${name} is counted`);
+    ok(!logs.some((l) => l.includes('contradicts itself')), `${name} draws no warning`);
+  }
+
+  // A second verdict on the same candidate cannot settle which half the proposal file holds.
+  const { out: again } = await runEngine(ENGINE, {
+    args: { ...baseArgs, lenses: ['efficiency'] },
+    respond: { find: FOUND, verify: verifiedWith(() => [verdict('efficiency-1', { is_real: false }), verdict('efficiency-1')]) },
+  });
+  eq([again.summary.adopt, again.summary.unjudged].join(), '0,1', 'a repeated verdict after a contradicted one leaves the candidate unjudged');
+
+  // The floor is a run value, so the rule follows minImpact.
+  const { out: lowFloor } = await runEngine(ENGINE, {
+    args: { ...baseArgs, lenses: ['efficiency'], minImpact: 'marginal' },
+    respond: { find: FOUND, verify: verifiedWith(() => [verdict('efficiency-1', { impact: 'marginal' })]) },
+  });
+  eq(lowFloor.summary.adopt, 1, 'a marginal ADOPT is sound when the floor is marginal');
 }
 
 section('a real candidate below the impact floor keeps is_real=true, and its impact score rejects it');

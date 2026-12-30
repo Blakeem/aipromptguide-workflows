@@ -147,10 +147,10 @@ const investigatePrompt = (round, reviewPath) => investigatePromptOf({
   LAUNCH_N, ledgerLine, NEAR_MISS_RULE, NEAR_MISSES_SET, DETERMINATION_REPLACE_NOTE,
 }, round, reviewPath);
 
-const critiquePrompt = (round, ids, claimKind, det, since) => critiquePromptOf({
+const critiquePrompt = (round, ids, claimKind, det, since, invClaim) => critiquePromptOf({
   ENV, PRIOR_ROUNDS, resumedRound, OPTIONS_DIR, LEDGER, SEARCHED, NEEDS_USER, DETERMINATION, LAUNCH_N, reviewFile,
   ledgerLine, newLines, NEAR_MISS_RULE, NEAR_MISSES_SET,
-}, round, ids, claimKind, det, since);
+}, round, ids, claimKind, det, since, invClaim);
 
 const criteriaPrompt = () => criteriaPromptOf({ ENV });
 
@@ -214,8 +214,9 @@ let entryHeadings = '';         // when haltKind is 'needs-user': the quoted hea
 let haltReason = '';
 let reviewPath = '';            // set only from a critic's attested write, so it can never name a file no
                                 // critic wrote. The return names it as the latest review.
-let rejectedDetRound = 0;       // the latest round of this launch whose claim the critic did not accept, and
+let rejectedDetRound = 0;       // the latest round of this launch whose claim the run did not accept, and
 let rejectedDetClaim = '';      // that claim's kind. Its DETERMINATION.md stays on disk (0 and '' = none)
+let rejectedDetRefusal = '';    // what beside a contest refused that claim ('' = nothing), since that review may name no open avenue
 let critRound = 0;              // the round reviewPath's critic ran in: after a critic-less round that
                                 // review is already answered, so the next investigator must not get it.
 let determinationDefects = null; // the critic's count for the determination it last checked. null when no critic has checked one
@@ -229,7 +230,11 @@ let verifiedIds = PRIOR_ROUNDS === 0 ? [] : null;
 let lastKnownUpheld = [];
 const knockedEver = new Set();  // every id any critic has disqualified. Kept for the WHOLE run: an option
                                 // that died must not walk back into the answer set on a later critic's say-so.
-const idList = (v) => (Array.isArray(v) ? v : []).filter((id) => typeof id === 'string' && id);
+const upheldEver = new Set();   // every id any critic listed or upheld. Kept for the WHOLE run: an option critics
+                                // stop listing still refutes a no-solution claim until one disqualifies it.
+// An agent may return an option's file name or path where the schema asks for its id, and two spellings of one option never match.
+const optionId = (text) => text.trim().split(/[\\/]/).pop().replace(/\.md$/i, '').trim();
+const idList = (v) => [...new Set((Array.isArray(v) ? v : []).filter((id) => typeof id === 'string').map(optionId).filter(Boolean))];
 // Floored: a negative count is not a count, and these feed the stall guard and the trajectory.
 const toCount = (v) => Math.max(0, Number(v) || 0);
 const optionCount = () => (verifiedIds === null ? 'an unknown number of' : String(verifiedIds.length));
@@ -261,7 +266,7 @@ while (round < LAST_ROUND) {
   // of an exhausted search, and it would be reported as a proof of absence.
   if (!inv) throw new Error(`Investigator returned nothing in round ${round} (agent skipped or died) — that is NOT an exhausted search. Replay with the same args and runId, launchDir ${LAUNCH_DIR} included, plus the Workflow tool's resumeFromRunId, so the cached agents return and the investigator of round ${round} runs again. To replay, ${REPLAY}.`);
   haltIfRelayed('investigator', inv.relayed_request, `${RUN_LAUNCH}. Pass that newly reserved launchDir in place of ${LAUNCH_DIR}`);
-  const ids = [...new Set(idList(inv.option_ids))];
+  const ids = idList(inv.option_ids);
   const added = ids.length;
   const invDisq = toCount(inv.disqualified_added);
   const invFlags = toCount(inv.flagged);
@@ -289,7 +294,7 @@ while (round < LAST_ROUND) {
   if (added > 0 || invFlags > 0 || det || firstRound(round)) {
     phase('Critique');
     // critRound is 0 until a critic of this run attests, so a run's first critic checks every tagged line.
-    crit = await callAgent(critiquePrompt(round, ids, claimKind, det, critRound + 1), roleOpts('critique', {
+    crit = await callAgent(critiquePrompt(round, ids, claimKind, det, critRound + 1, invClaim), roleOpts('critique', {
       schema: CRITIQUE_SCHEMA, phase: 'Critique', label: `critique r${round}`,
     }));
     if (!crit) throw new Error(`Acceptance critic returned nothing in round ${round} (agent skipped or died) — its options and any termination claim are therefore UNVERIFIED. Replay with the same args and runId, launchDir ${LAUNCH_DIR} included, plus the Workflow tool's resumeFromRunId, so the cached agents return and the critic of round ${round} runs again. To replay, ${REPLAY}.`);
@@ -324,13 +329,14 @@ while (round < LAST_ROUND) {
         log(`  ⚠ r${round}: critic upheld "${id}", which an earlier round DISQUALIFIED and this round did not re-propose — IGNORED (it stays out; see ${LEDGER})`);
         continue;
       }
-      if (!nextSet.includes(id)) nextSet.push(id);
+      nextSet.push(id);
     }
     // An id this critic upheld, or an earlier critic listed or upheld, still reads `verdict: upheld` unless this
     // critic disqualified it. Missing from verified_ids, it is a listing slip or an unreported verdict, so it stays out.
     const unlisted = verified === null ? []
       : [...new Set([...idList(crit.upheld), ...lastKnownUpheld])].filter((id) => !knocked.has(id) && !verified.includes(id));
     if (unlisted.length) log(`  ⚠ r${round}: critic left ${unlisted.join(', ')} out of verified_ids without disqualifying it — kept out of options; check its verdict line`);
+    for (const id of [...idList(crit.upheld), ...(verified ?? [])]) upheldEver.add(id);
     for (const id of knocked) {
       knockedEver.add(id);
       if (lastKnownUpheld.includes(id)) log(`  ⚠ r${round}: "${id}" was upheld in an earlier round and is now DISQUALIFIED — dropped from the answer set`);
@@ -340,7 +346,7 @@ while (round < LAST_ROUND) {
   }
   // `crit` is null ONLY when the gate above skipped it — a critic that died threw. So these reads cannot
   // launder a dead agent into a zero.
-  const critDisq = Array.isArray(crit?.disqualified) ? crit.disqualified.length : 0;
+  const critDisq = idList(crit?.disqualified).length;
   const knockedOut = invDisq + critDisq;
   const rediscovered = toCount(inv.rediscovered);
   // Anything outside the enum is NO signal rather than a value. A scripted or garbage return must not put
@@ -349,7 +355,7 @@ while (round < LAST_ROUND) {
   const confidence = CONFIDENCE.includes(inv.next_avenue_confidence) ? inv.next_avenue_confidence : '';
   // The ledger's growth is the operator's only signal that the search is LEARNING rather than circling,
   // so it is logged every round — including the quiet ones.
-  log(`  r${round}: +${added} option(s), ${knockedOut} disqualified${invFlags ? `, ${invFlags} flagged` : ''}${rediscovered ? `, ${rediscovered} rediscovered` : ''}${confidence ? `, next: ${confidence}` : ''}${crit ? ` (critic upheld ${Array.isArray(crit.upheld) ? crit.upheld.length : 0})` : ` — no critic this round: ${invDisq ? 'its ledger lines wait for the next critic' : 'nothing new to check'}`}`);
+  log(`  r${round}: +${added} option(s), ${knockedOut} disqualified${invFlags ? `, ${invFlags} flagged` : ''}${rediscovered ? `, ${rediscovered} rediscovered` : ''}${confidence ? `, next: ${confidence}` : ''}${crit ? ` (critic upheld ${idList(crit.upheld).length})` : ` — no critic this round: ${invDisq ? 'its ledger lines wait for the next critic' : 'nothing new to check'}`}`);
   trajectory.push({ round, options: added, disqualified: knockedOut, rediscovered, confidence });
 
   // ---- HALTS + TERMINATION -------------------------------------------------
@@ -394,10 +400,19 @@ while (round < LAST_ROUND) {
   }
   if (quiet) log(`  ↻ r${round}: the investigator added nothing, but the critic ${reopenedText} → another investigator round (addresses ${reviewPath})`);
   if (claim) {
-    // A termination claim ends the run ONLY when the critic accepted it. Contested — or simply not
-    // agreed — it buys another round, which is the whole mechanic: a stop has to survive an attack.
+    // A termination claim ends the run ONLY when the critic accepted it, re-opened nothing, and no upheld option
+    // refutes it. Contested — or simply not agreed — it buys another round, which is the whole mechanic: a stop
+    // has to survive an attack.
     const contested = crit?.contests_claim === true;
-    if (crit?.agree === true && !contested && reopened === 0) {
+    const agreed = crit?.agree === true && !contested;
+    // An upheld option refutes a no-solution claim, and an unknown verified set cannot rule one out.
+    const standing = [...upheldEver].filter((id) => !knockedEver.has(id));
+    const refusal = [
+      reopened !== 0 && reopenedText,
+      invClaim === 'no_solution' && verifiedIds === null && 'returned no verified set, so an upheld option may exist',
+      invClaim === 'no_solution' && verifiedIds !== null && standing.length > 0 && `left upheld ${standing.join(', ')}, which refutes the claim`,
+    ].filter(Boolean).join(' and ');
+    if (agreed && !refusal) {
       haltKind = invClaim === 'saturated' ? 'saturated' : invClaim === 'no_solution' ? 'no-solution' : 'exhausted';
       log(`  ✓ r${round}: critic AGREES — ${haltKind === 'no-solution' ? 'no candidate can qualify'
         : haltKind === 'saturated' ? 'the search has run dry; STOPPING with it OPEN, not closed (see its WHERE NEXT)'
@@ -405,11 +420,10 @@ while (round < LAST_ROUND) {
       break;
     }
     const kind = claimKind === 'saturation' ? 'saturation' : 'termination';
-    const why = contested ? 'CONTESTED'
-      : crit?.agree !== true ? 'not agreed'
-        : `not accepted (the critic ${reopenedText})`;
+    const why = contested ? 'CONTESTED' : agreed ? `not accepted (the critic ${refusal})` : 'not agreed';
     rejectedDetRound = round;
     rejectedDetClaim = invClaim === 'saturated' ? 'saturation' : invClaim === 'no_solution' ? 'no-solution' : 'exhaustion';
+    rejectedDetRefusal = contested || !refusal ? '' : `${agreed ? 'agreed but' : 'did not agree and'} ${refusal}`;
     if (round < LAST_ROUND) log(`  ↻ r${round}: ${kind} claim ${why} → another investigator round (addresses ${reviewPath})`);
     else log(`  ✗ r${round}: ${kind} claim ${why} on the LAST round — the search ends unproven (see ${reviewPath})`);
   }
@@ -447,6 +461,7 @@ const determinationNote = determinationDefects > 0
   : determinationDefects === 0
     ? 'The critic found no defect in the determination.'
     : `The critic gave no defect count: read ${reviewPath || 'the latest round review'} and correct any defect it notes in the determination before you relay it.`;
+const rejectedDetText = `the ${rejectedDetClaim} claim the run did NOT accept${rejectedDetRefusal ? `, since the critic ${rejectedDetRefusal}` : ''} (see ${reviewFile(rejectedDetRound)})`;
 // Round 1 was handed no review and its critic always runs, so resuming after it loses nothing and
 // gives the relaunch a resumed round, which re-judges under edited criteria.
 const rerunEscalated = escalatedBy === 'investigator' && round > 1;
@@ -487,11 +502,11 @@ return {
           ? `Round ${round}'s investigator added NOTHING — no option, no ledger line, no claim — so the run stopped rather than buy another round of the same. ${stallCritic
             ? `In that round ${stallCritic}.`
             : `No critic ran in round ${round}, and the return's ${setPhrase()}.`} Round ${round} wrote no determination${rejectedDetRound
-            ? `. ${DETERMINATION} is round ${rejectedDetRound}'s determination for the ${rejectedDetClaim} claim the critic did NOT accept (see ${reviewFile(rejectedDetRound)}): it is an unaccepted determination, so do not relay it as a result`
+            ? `. ${DETERMINATION} is round ${rejectedDetRound}'s determination for ${rejectedDetText}: it is an unaccepted determination, so do not relay it as a result`
             : ', so there is no product file to relay'}. Read the \`r<N> NEXT:\` lines in ${SEARCHED} (the avenues the search itself named as unswept) and ${LEDGER} (what is already closed${stallUnchecked ? `, apart from the lines tagged ${stallUnchecked}, which no critic checked and a re-invoke's first critic checks` : ''}), and say plainly that round ${round} found nothing new. Then either re-invoke phase:"run" with the same runId, ${NEW_LAUNCH_DIR} and priorRounds: ${round} to continue from that memory, or change the criteria/premise — an unchanged re-run starts from the same empty round. To re-invoke, ${RUN_LAUNCH}.`
           : haltKind === 'no-solution'
             ? `NOTHING qualifies, and the critic verified that: this is a real answer, not a failure. Relay ${DETERMINATION} + ${LEDGER} and take the criterion it names to the user: relaxing one criterion is the only thing that changes this answer. ${determinationNote} Lead with the determination's NEAR MISSES section when it lists any — each failed exactly one criterion, so they are what relaxing a criterion would make available, and some may be worth doing on their own merits even though they do not qualify. Do NOT re-run unchanged — the same criteria produce the same dead end.`
             : `The round budget ran out with the search still open — ${optionCount()} option(s) qualified so far but NOTHING was proved exhaustive, so do not present this as a complete answer. ${rejectedDetRound === LAST_ROUND
-              ? `${DETERMINATION} asserts the ${rejectedDetClaim} claim the critic did NOT accept (see ${reviewPath}): it is NOT labelled partial and may lack WHERE NEXT, so label it a PARTIAL result and add that review's open avenue before relaying it`
+              ? `${DETERMINATION} asserts ${rejectedDetText}: it is NOT labelled partial and may lack WHERE NEXT, so label it a PARTIAL result and add ${rejectedDetRefusal ? 'that reason' : "that review's open avenue"} before relaying it`
               : `${DETERMINATION} was written as a PARTIAL result (it says so at the top)`} — relay it with that caveat and its NEAR MISSES section, alongside ${LEDGER} and the latest ${reviewPath || 'round review'}. ${determinationNote} Then either re-invoke with the same runId, ${NEW_LAUNCH_DIR} and priorRounds: ${round} to continue from the ledger, or accept the partial result. To re-invoke, ${RUN_LAUNCH}.`,
 };

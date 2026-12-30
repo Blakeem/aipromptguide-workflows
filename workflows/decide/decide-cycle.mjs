@@ -551,6 +551,10 @@ return { __proto__: null, REVIEW_SCHEMA, reviewPrompt }; })(), Symbol.toStringTa
 const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
+
+
+
+;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
 const { parseArgs, requireRoot, numWith, refuseRetiredArgs, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
@@ -799,12 +803,18 @@ run: {
   if (!rev) throw new Error(`Reviewer returned nothing (review: agent skipped or died). ${RESUME}`);
   if (!isAttested(rev, 'wrote_file')) { unattested('final reviewer', REVIEW_FILE); break run; }
   reviewFile = REVIEW_FILE;
-  ranking = rankingOf(rev.ranking);
-  flip = FLIP_GRADES.includes(rev.flip) ? rev.flip : '';
   defects = countOf(rev.defects);
   edits = countOf(rev.edits);
   flags = countOf(rev.flags);
-  userChecks = countOf(rev.user_checks);
+  const reviewedRanking = rankingOf(rev.ranking);
+  // With no edit, decision.md still holds the decider's ranking, so an empty index is a slip and never "no option passes".
+  if (!reviewedRanking.length && edits === 0 && ranking.length) {
+    log(`  ⚠ the final reviewer returned no ranking and no edit, so the return keeps the decider's ranking, flip grade and check count, which ${DECISION_FILE} still holds`);
+  } else {
+    ranking = reviewedRanking;
+    flip = FLIP_GRADES.includes(rev.flip) ? rev.flip : '';
+    userChecks = countOf(rev.user_checks);
+  }
   log(`  ✓ the final reviewer showed ${defects} defect(s), made ${edits} edit(s) and raised ${flags} flag(s), rank 1 = "${ranking[0]?.title ?? '?'}" (flip=${flip || '?'}, checks=${userChecks})`);
 }
 

@@ -37,6 +37,11 @@ export const REVIEW_VERIFY_SCHEMA = {
   },
 };
 
+// The rules contradictionIn reads for each verdict. The issue file may hold either half, and develop builds an ACTIONABLE entry from it.
+export const REVIEW_VERDICT_CONTRADICTIONS = [
+  { says: 'is_real false with a decision other than REJECT', holds: (verdict) => verdict.is_real === false && verdict.decision !== 'REJECT' },
+];
+
 // CONTRACT with develop's fix mode — change both together. The issue-file BLOCK FORMAT the verifier writes
 // below (frontmatter unit/hash/reviewed; a `## Plan: <unitSlug(unit.id)>` header with its mode/gate/status
 // preamble; `### [<id>]` blocks; `- ` header lines, `- status: open` among them; the decision values; the

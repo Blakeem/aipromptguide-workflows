@@ -9,7 +9,7 @@ this file is stale.
 | criteria-critic | 1 | 1 | 1961 | refine the criteria |
 | investigate | 1 | 1 | 8616 | exhaustion agreed |
 | critique | 1 | 1 | 8011 | exhaustion agreed |
-| critique | 2 | 1 | 8024 | no solution verified |
+| critique | 2 | 1 | 8199 | no solution verified |
 | investigate | 2 | 1 | 9733 | exhaustion contested |
 | investigate | 3 | 1 | 10098 | exhaustion contested |
 | critique | 3 | 1 | 8319 | saturation agreed |
@@ -264,7 +264,7 @@ Return via the schema, option_ids included.
       "items": {
         "type": "string"
       },
-      "description": "the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round"
+      "description": "the <id> of each options/<id>.md you wrote THIS round, without the folder and the .md, re-proposals included. [] is a legitimate round"
     },
     "disqualified_added": {
       "type": "integer",
@@ -421,7 +421,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",
@@ -510,7 +510,9 @@ CHECK:
    qualifier, and CITE it: the source plus the exact locator, and which criterion or search-space bound
    that source puts back in play. An UNCITED contest is not a contest. Set contests_claim=true only
    with that citation written into your review file. Set agree=true ONLY when you have genuinely tried
-   and cannot: agreeing asserts nothing else is there.
+   and cannot: agreeing asserts nothing else is there. The claim is no_solution, that nothing can
+   qualify. An option whose file reads `verdict: upheld` refutes it: leave agree false and name that option
+   in your review file.
 6. THE DETERMINATION (E:/flow/runs/flow/launch-1/DETERMINATION.md), the run's product file. The investigator wrote it before your
    verdicts, so after your verdict writes and ledger appends, CORRECT these sections in place to match them.
    ANSWER links every option whose file reads `verdict: upheld` and no other. COMPARISON and WHICH TO PICK
@@ -569,7 +571,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",
@@ -737,7 +739,7 @@ Return via the schema, option_ids included.
       "items": {
         "type": "string"
       },
-      "description": "the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round"
+      "description": "the <id> of each options/<id>.md you wrote THIS round, without the folder and the .md, re-proposals included. [] is a legitimate round"
     },
     "disqualified_added": {
       "type": "integer",
@@ -917,7 +919,7 @@ Return via the schema, option_ids included.
       "items": {
         "type": "string"
       },
-      "description": "the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round"
+      "description": "the <id> of each options/<id>.md you wrote THIS round, without the folder and the .md, re-proposals included. [] is a legitimate round"
     },
     "disqualified_added": {
       "type": "integer",
@@ -1077,7 +1079,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",
@@ -1207,7 +1209,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",
@@ -1383,7 +1385,7 @@ Return via the schema, option_ids included.
       "items": {
         "type": "string"
       },
-      "description": "the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round"
+      "description": "the <id> of each options/<id>.md you wrote THIS round, without the folder and the .md, re-proposals included. [] is a legitimate round"
     },
     "disqualified_added": {
       "type": "integer",
@@ -1524,7 +1526,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",
@@ -1690,7 +1692,7 @@ Return via the schema, option_ids included.
       "items": {
         "type": "string"
       },
-      "description": "the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round"
+      "description": "the <id> of each options/<id>.md you wrote THIS round, without the folder and the .md, re-proposals included. [] is a legitimate round"
     },
     "disqualified_added": {
       "type": "integer",
@@ -1868,7 +1870,7 @@ Return via the schema, option_ids included.
       "items": {
         "type": "string"
       },
-      "description": "the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round"
+      "description": "the <id> of each options/<id>.md you wrote THIS round, without the folder and the .md, re-proposals included. [] is a legitimate round"
     },
     "disqualified_added": {
       "type": "integer",
@@ -2019,7 +2021,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",
@@ -2169,7 +2171,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",
@@ -2299,7 +2301,7 @@ Return via the schema. Its verified_ids lists the id of EVERY file in E:/flow/ru
       "items": {
         "type": "string"
       },
-      "description": "the id of every file in options/ whose first line reads \"verdict: upheld\" once your own verdict writes are done, earlier rounds and earlier runs included"
+      "description": "the <id> of every options/<id>.md whose first line reads \"verdict: upheld\" once your own verdict writes are done, without the folder and the .md, earlier rounds and earlier runs included"
     },
     "disqualified": {
       "type": "array",

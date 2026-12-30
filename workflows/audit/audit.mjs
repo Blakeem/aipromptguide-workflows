@@ -273,7 +273,11 @@ return { __proto__: null, FILE_WRITE_NOTE, REPLACE_NOTE_ATTEMPT, REPLACE_NOTE_RE
 const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
-return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
+
+// Each rule is { says, holds }: `holds(ret)` is true when two fields of the return cannot both be true, and `says` names them.
+// It only detects, since the reaction differs by role: the caller logs `returned <says>, which contradicts itself` and takes its own failure path.
+const contradictionIn = (ret, rules) => rules.find((rule) => rule.holds(ret))?.says ?? '';
+return { __proto__: null, contradictionIn, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/slug.mjs
 const __dwfb_shared_slug_mjs_5d72b87c = Object.freeze(Object.defineProperty((() => {
 // A slug names run-state files, plan ids and saved folders, so two engines that slug one id must apply one rule.
@@ -453,6 +457,11 @@ const REVIEW_VERIFY_SCHEMA = {
   },
 };
 
+// The rules contradictionIn reads for each verdict. The issue file may hold either half, and develop builds an ACTIONABLE entry from it.
+const REVIEW_VERDICT_CONTRADICTIONS = [
+  { says: 'is_real false with a decision other than REJECT', holds: (verdict) => verdict.is_real === false && verdict.decision !== 'REJECT' },
+];
+
 // CONTRACT with develop's fix mode — change both together. The issue-file BLOCK FORMAT the verifier writes
 // below (frontmatter unit/hash/reviewed; a `## Plan: <unitSlug(unit.id)>` header with its mode/gate/status
 // preamble; `### [<id>]` blocks; `- ` header lines, `- status: open` among them; the decision values; the
@@ -581,7 +590,7 @@ When you reject at least one candidate, end the file with a \`## Rejected\` head
 rejection, in the inventory and in the clean marker alike:
 \`<finding_id> [<its file:line>] <its title>: <the file:line that refutes it, the id it duplicates, scope-creep, or below-floor>\`.
 When you reject none, write no \`## Rejected\` heading.`; };
-return { __proto__: null, REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, REVIEW_VERDICT_CONTRADICTIONS, REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/enhancements-finder.mjs
 const __dwfb_roles_enhancements_finder_mjs_38e6c7f3 = Object.freeze(Object.defineProperty((() => { const { RELAYED_REQUEST } = __dwfb_shared_relay_field_mjs_c4915ae9; const { REPLACE_NOTE_RELAUNCH, REPLACE_NOTE_ATTEMPT, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 ;
@@ -599,6 +608,11 @@ const FIND_SCHEMA = {
     relayed_request:    RELAYED_REQUEST,
   },
 };
+
+// The rules contradictionIn reads. A candidates file with no returned id reaches no verifier, so the lens must not read as clean.
+const FIND_CONTRADICTIONS = [
+  { says: 'wrote_candidates true with no candidate id', holds: (ret) => ret.wrote_candidates === true && !(Array.isArray(ret.candidate_ids) && ret.candidate_ids.length) },
+];
 
 const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV }, lens) => `
 You are an ENHANCEMENT FINDER examining an EXISTING, WORKING system through ONE lens. This is a
@@ -671,7 +685,7 @@ No enhancements found above the ${MIN_IMPACT_NAME} impact floor.
 If you report ANY candidate, write no marker.
 ${WROTE_NOTE} ${FILE_WRITE_NOTE}
 A clean lens is a normal, good outcome.`;
-return { __proto__: null, FIND_SCHEMA, findPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, FIND_CONTRADICTIONS, FIND_SCHEMA, findPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/enhancements-verifier.mjs
 const __dwfb_roles_enhancements_verifier_mjs_17a3ff3b = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The enhancements verifier role: its return schema and its prompt builder, which reads only its input record, its call value and the hand-off unit's exports.
@@ -814,7 +828,7 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, REVIEW_VERDICT_CONTRADICTIONS, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, FIND_CONTRADICTIONS, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
 ;
 ;
@@ -921,6 +935,15 @@ const MIN_IMPACT_NAME = A.minImpact ?? 'moderate';
 if (!Object.hasOwn(IMPACT_RANK, MIN_IMPACT_NAME)) {
   throw new Error(`args.minImpact must be one of ${Object.keys(IMPACT_RANK).join(' | ')} (got "${MIN_IMPACT_NAME}").`);
 }
+// The rules contradictionIn reads for each enhancements verdict: each names a value the verifier's ROUTING always rejects.
+// They sit here and not beside the verdict schema, since the floor is a run value. A split defect half is no contradiction, since the kept half carries is_defect false.
+const keptWith = (what, test) => ({ says: `${what} with a decision other than REJECT`, holds: (verdict) => verdict.decision !== 'REJECT' && test(verdict) });
+const ENHANCE_VERDICT_CONTRADICTIONS = [
+  keptWith('is_real false', (verdict) => verdict.is_real === false),
+  keptWith('is_defect true', (verdict) => verdict.is_defect === true),
+  keptWith('too_risky true', (verdict) => verdict.too_risky === true),
+  keptWith(`an impact below the ${MIN_IMPACT_NAME} floor`, (verdict) => IMPACT_RANK[verdict.impact] < IMPACT_RANK[MIN_IMPACT_NAME]),
+];
 
 // Categories the finder must classify into. Overridable per run; a lens may narrow further in prose.
 const CATEGORIES = checkArg('categories', A.categories, TEXT_LIST)?.length ? A.categories : [
@@ -1247,6 +1270,8 @@ const auditDefects = async () => {
   }
   // Dead reviewers and verifiers, so lost coverage is in the return and never reads as a clean unit.
   const failed = [];
+  // The unit of each finding whose verdict contradicted itself. Its issue file entry may read ACTIONABLE, which develop builds.
+  const contradictedUnit = new Map();
   // The last agent each unit reached. A thrown agent call, such as one at the token target, drops its unit from
   // the pipeline's results with no return to read. Null prototype, so a unit id never reads an inherited value.
   const lastAgent = Object.create(null);
@@ -1351,21 +1376,30 @@ const auditDefects = async () => {
       const kept = [];
       const unmatched = [];
       const verdicted = new Set();
+      const seen = new Set();
       for (const v of (verify?.verdicts || [])) {
         // A repeated verdict id is a miscopy of some other id, and counting it twice inflates the totals.
-        if (!known.has(v.finding_id) || verdicted.has(v.finding_id)) { unmatched.push(String(v.finding_id)); continue; }
+        if (!known.has(v.finding_id) || seen.has(v.finding_id)) { unmatched.push(String(v.finding_id)); continue; }
+        seen.add(v.finding_id);
+        // The issue file may hold either half of a contradiction, so a count in either direction may be wrong.
+        const contradiction = contradictionIn(v, REVIEW_VERDICT_CONTRADICTIONS);
+        if (contradiction) {
+          contradictedUnit.set(v.finding_id, unit.id);
+          log(`  ⚠ ${unit.id}: the verifier's verdict for ${v.finding_id} returned ${contradiction}, which contradicts itself — it is in no count; read ${issueFile(unit.id)}`);
+          continue;
+        }
         verdicted.add(v.finding_id);
-        if (!v.is_real || v.decision === 'REJECT') { counts.rejected++; continue; }
+        if (v.decision === 'REJECT') { counts.rejected++; continue; }
         if (v.decision === 'ACTIONABLE') counts.actionable++;
         else if (v.decision === 'NEEDS_USER') counts.needs_user++;
         else counts.deferred++;
         kept.push({ file: String(v.file ?? ''), severity: v.severity, decision: v.decision });
       }
-      // A dead verifier is already recorded above. A live one that misses or mis-copies an id leaves a kept
-      // finding out of the returned totals, though the issue file still holds it.
+      // A dead verifier is already recorded above. A live one that misses or mis-copies an id, or contradicts
+      // itself on one, leaves a finding out of the returned totals that the issue file may still hold.
       const unverdicted = verify ? ids.filter((id) => !verdicted.has(id)) : [];
       if (unmatched.length || unverdicted.length) {
-        log(`  ⚠ ${unit.id}: verifier verdicts do not cover the findings (unmatched: ${unmatched.join(', ') || 'none'}, no verdict: ${unverdicted.join(', ') || 'none'}) — the returned totals are incomplete; read ${issueFile(unit.id)}`);
+        log(`  ⚠ ${unit.id}: verifier verdicts do not cover the findings (unmatched: ${unmatched.join(', ') || 'none'}, no usable verdict: ${unverdicted.join(', ') || 'none'}) — the returned totals are incomplete; read ${issueFile(unit.id)}`);
         failed.push({ id: unit.id, stage: 'verify', unmatched, unverdicted });
       }
       log(`  ✓ ${unit.id}: ${counts.found} found → ${counts.actionable} actionable, ${counts.needs_user} needs-you, ${counts.deferred} deferred, ${counts.rejected} rejected`);
@@ -1397,9 +1431,10 @@ const auditDefects = async () => {
   // a re-review, which rewrites its issue file, so the re-review comes before any triage edit.
   const reReviewIds = [...new Set(failed.filter((f) => !('unmatched' in f)).map((f) => f.id))];
   const triageIds = [...new Set(failed.filter((f) => 'unmatched' in f && !reReviewIds.includes(f.id)).map((f) => f.id))];
+  const contradictedIds = [...contradictedUnit].filter(([, unitId]) => triageIds.includes(unitId)).map(([id]) => id);
   const nextSteps = [
     reReviewIds.length && `First re-review ${reReviewIds.join(', ')}: re-run gen-units.mjs with --issues-dir ${shq(ISSUES_DIR)}, then pass as args.units, under this runId and with ${NEW_LAUNCH_DIR}, manifest.staleUnits plus each of these units it lacks (workflows/audit/CLAUDE.md, defects playbook step "Resume the review"). Do it before any triage edit, because a re-review rewrites each re-reviewed unit's issue file. To relaunch, ${LAUNCH}.`,
-    triageIds.length && `Count the findings of ${triageIds.join(', ')} from their issue files, since those units' verifier verdicts did not match every finding id and the returned totals leave those findings out.`,
+    triageIds.length && `Count the findings of ${triageIds.join(', ')} from their issue files, since those units' verifier verdicts did not match every finding id or contradicted themselves, and the returned totals leave those findings out.${contradictedIds.length ? ` Before triage, check ${contradictedIds.join(', ')} against the code, since the verifier called each one not real under a decision other than REJECT and its entry may read ACTIONABLE. Set the entry's decision to SKIP when the defect is not real.` : ''}`,
     `Present the inventory: read ${ISSUES_DIR}/*.md. The returned inventory, hottest and needsUserFiles cover only the ${processed.length} unit(s) this run reviewed, so after a resume the other issue files hold findings they leave out. Walk the user through totals by severity and decision, the hottest areas, and every NEEDS_USER item (open needsUserFiles for its options + recommendation). This is a scoping conversation.`,
     'Triage by EDITING those files: set a NEEDS_USER item\'s decision to ACTIONABLE and write the chosen option into its Fix line, or flip any decision to SKIP.',
     'Set each issue file\'s developer model with `node <plan-edit.mjs> set <file> <block-id> model=<model>`, where `<plan-edit.mjs>` is `tools/plan-edit.mjs` of the aipg checkout or installed plugin, never of your cwd.',
@@ -1480,6 +1515,11 @@ const auditEnhancements = async () => {
       log(`  ⚠ ${lens.id}: no candidate id the finder returned reads ${candidatePrefix(lens.id)}<n> — this lens was NOT audited (its candidates in ${candidatesFile(lens.id)} reach no verifier). Re-run it.`);
       return null;
     }
+    const contradiction = contradictionIn(found, FIND_CONTRADICTIONS);
+    if (contradiction) {
+      log(`  ⚠ ${lens.id}: the finder returned ${contradiction}, which contradicts itself — this lens was NOT audited (any candidates in ${candidatesFile(lens.id)} reach no verifier). Re-run it.`);
+      return null;
+    }
     // No candidate and no attested marker leaves no file anyone vouches for, so the lens goes to `failed`.
     if (!isAttested(found, 'wrote_clean_marker')) {
       log(`  ⚠ ${lens.id}: the finder did NOT confirm writing its marker — this lens was NOT audited (no candidates, and any ${proposalFile(lens.id)} on disk is unverified). Re-run it.`);
@@ -1526,13 +1566,20 @@ const auditEnhancements = async () => {
     // and the main agent would report adoption numbers the proposal file does not contain.
     const lensOf = new Map(unit.members.flatMap((m) => m.ids.map((id) => [id, m.lens.id])));
     const seen = new Set();
-    const allVerdicts = verified.verdicts || [];
-    const verdicts = allVerdicts.filter((x) => {
-      if (!lensOf.has(x.candidate_id) || seen.has(x.candidate_id)) return false;
+    let stray = 0;
+    const verdicts = (verified.verdicts || []).filter((x) => {
+      if (!lensOf.has(x.candidate_id) || seen.has(x.candidate_id)) { stray++; return false; }
       seen.add(x.candidate_id);
+      // The proposal file may hold either half of a contradiction, so a count in either direction may be wrong.
+      const contradiction = contradictionIn(x, ENHANCE_VERDICT_CONTRADICTIONS);
+      if (contradiction) {
+        const lensId = lensOf.get(x.candidate_id);
+        log(`  ⚠ ${lensId}: the verifier's verdict for ${x.candidate_id} returned ${contradiction}, which contradicts itself — it is in no count; check ${proposalFile(lensId)}`);
+        return false;
+      }
       return true;
     });
-    const stray = allVerdicts.length - verdicts.length;
+    const judged = new Set(verdicts.map((x) => x.candidate_id));
     if (stray) log(`  ⚠ ${lensIds.join(', ')}: ignored ${stray} verdict(s) with an unknown or duplicate candidate_id`);
     for (const { lens, ids } of unit.members) {
       if (!wrote.has(lens.id)) {
@@ -1540,8 +1587,8 @@ const auditEnhancements = async () => {
         continue;
       }
       const mine = verdicts.filter((x) => lensOf.get(x.candidate_id) === lens.id);
-      const unjudged = ids.filter((id) => !seen.has(id));
-      if (unjudged.length) log(`  ⚠ ${lens.id}: the verifier returned no verdict for ${unjudged.join(', ')} — they are in no count; check ${proposalFile(lens.id)} before triaging`);
+      const unjudged = ids.filter((id) => !judged.has(id));
+      if (unjudged.length) log(`  ⚠ ${lens.id}: the verifier returned no usable verdict for ${unjudged.join(', ')} — they are in no count; check ${proposalFile(lens.id)} before triaging`);
       const by = (d) => mine.filter((x) => x.decision === d).length;
       const counts = {
         found: ids.length,
@@ -1593,7 +1640,7 @@ const auditEnhancements = async () => {
       : [
         `Read these proposal files and PRESENT them to the user: ${live.map((r) => r.file).join(', ')}. They hold ${adopt} ADOPT, ${roadmap} ROADMAP and ${needsUser} NEEDS_USER item(s) across ${live.length} lens(es). Present only the listed files: any other file in ${PROPOSALS_DIR}/ is from an earlier run or an agent that did not finish. Present the ADOPT items first (highest impact), then ROADMAP, then every NEEDS_USER with its options + recommendation.`,
         'Call out any change TWO OR MORE lenses landed on independently — that convergence is the strongest signal in the run.',
-        unjudgedTotal > 0 && `The verifier returned no verdict for ${unjudgedTotal} candidate(s) (summary.unjudged), so they are in no count: check them in ${unjudgedFiles.join(', ')} before triage.`,
+        unjudgedTotal > 0 && `The verifier returned no usable verdict for ${unjudgedTotal} candidate(s) (summary.unjudged), so they are in no count: check them in ${unjudgedFiles.join(', ')} before triage.`,
         failed.length && `TELL THE USER these lenses were NOT audited and produced no verified proposal file: ${failedLabels} — offer to re-run just those, with the same runId and ${NEW_LAUNCH_DIR}. Any proposal file on disk for them is not presented until the lens is re-run. To relaunch, ${LAUNCH}.`,
         'Triage with the user. NOTHING here is applied automatically and there is no fix step — the user decides what gets built.',
         'Route the triaged items: adopted items become feature-mode blocks of a plan file, ROADMAP items a section-mode block when they span many call sites (otherwise a feature-mode plan of their own) — refine that file with refine-cycle, then build it with develop-cycle — and every block under a file\'s `## Defects to route` goes to the defects kind (`/aipg:debug`).',

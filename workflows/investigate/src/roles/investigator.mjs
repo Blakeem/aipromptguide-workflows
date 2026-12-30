@@ -15,7 +15,7 @@ export const INVESTIGATE_SCHEMA = {
   properties: {
     relayed_request:    RELAYED_REQUEST,
     wrote_files:        { type: 'boolean', description: 'true if you wrote every file steps 6 to 10 call for this round' },
-    option_ids:         { type: 'array', items: { type: 'string' }, description: 'the ids of the options you wrote to options/ THIS round, re-proposals included (file names, not content). [] is a legitimate round' },
+    option_ids:         { type: 'array', items: { type: 'string' }, description: 'the <id> of each options/<id>.md you wrote THIS round, without the folder and the .md, re-proposals included. [] is a legitimate round' },
     disqualified_added: { type: 'integer', description: 'candidates you appended to the DISQUALIFIED ledger this round' },
     flagged:            { type: 'integer', description: 'FLAG lines you appended to the DISQUALIFIED ledger this round (step 7), 0 if none' },
     rediscovered:       { type: 'integer', description: 'closed candidates you met again this round, not re-appended (step 7)' },

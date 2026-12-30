@@ -17,6 +17,7 @@ flowchart TD
   t4(["lens NOT audited (candidates file not attested, lens in failed at stage find)"])
   t5(["lens NOT audited (no routable candidate id, lens in failed at stage find)"])
   t6(["lens NOT audited (no marker attested, lens in failed at stage find)"])
+  t7(["lens NOT audited (candidates file with no candidate id, lens in failed at stage find)"])
   x1[/"throw: Invalid args JSON"/]
   x2[/"throw: Invalid arg"/]
   x3[/"throw: args.root is required"/]
@@ -64,6 +65,7 @@ flowchart TD
   a2 --> t4
   a2 --> t5
   a2 --> t6
+  a2 --> t7
   a2 --> x12
 ```
 
@@ -84,6 +86,7 @@ flowchart TD
 | lens NOT audited (candidates file not attested, lens in failed at stage find) | the finder returns candidate ids and does not attest its candidates file | declared |
 | lens NOT audited (no routable candidate id, lens in failed at stage find) | every candidate id the finder returns does not read &lt;lens&gt;-&lt;n&gt; | declared |
 | lens NOT audited (no marker attested, lens in failed at stage find) | the finder returns no candidate and does not attest its marker | declared |
+| lens NOT audited (candidates file with no candidate id, lens in failed at stage find) | the finder attests its candidates file and returns no candidate id, beside a clean marker | declared |
 | throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
 | throw: Invalid arg | args.root, target, categories, a scope path or a lens is not of the form the engine reads, such as a lens with neither id nor focus | throw (line 69) |
 | throw: args.root is required | args.root is missing | throw (line 94) |
@@ -96,28 +99,28 @@ flowchart TD
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 201) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 207) |
 | throw: A user request was relayed into the context of the ... ahead of its task | a finder reports a user request relayed into its context, so no verifier runs | throw (line 244) |
-| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 875) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 879) |
-| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 922) |
-| throw: args.scope is required | args.scope is empty | throw (line 978) |
-| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 984) |
-| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 990) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 1125) |
-| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1129) |
+| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 889) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 893) |
+| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 936) |
+| throw: args.scope is required | args.scope is empty | throw (line 1001) |
+| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 1007) |
+| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 1013) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 1148) |
+| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1152) |
 
 ## Coverage
 
-29 scenarios · 2/3 roles · 20/28 throw sites · 0/0 halt statuses · 26 terminal states.
+30 scenarios · 2/3 roles · 20/28 throw sites · 0/0 halt statuses · 27 terminal states.
 
 audit.mjs also runs the defects kind, drawn in FLOW-defects.md, so the roles and throw sites only that kind reaches are listed uncovered here. The suite checks coverage over both maps.
 
 Uncovered roles: review.
 
-Uncovered throw (line 301): Invalid args.changePolicy
-Uncovered throw (line 865): Invalid args.kind
-Uncovered throw (line 890): args.target.repo is required
-Uncovered throw (line 907): reviewSeverity "..." is not one of low\|medium\|high\|critical
-Uncovered throw (line 1006): args.notes.dir is inside the target repo
-Uncovered throw (line 1232): review requires a non-empty args.units array
-Uncovered throw (line 1243): Issue file collision
-Uncovered throw (line 1244): Plan id collision
+Uncovered throw (line 305): Invalid args.changePolicy
+Uncovered throw (line 879): Invalid args.kind
+Uncovered throw (line 904): args.target.repo is required
+Uncovered throw (line 921): reviewSeverity "..." is not one of low\|medium\|high\|critical
+Uncovered throw (line 1029): args.notes.dir is inside the target repo
+Uncovered throw (line 1255): review requires a non-empty args.units array
+Uncovered throw (line 1266): Issue file collision
+Uncovered throw (line 1267): Plan id collision

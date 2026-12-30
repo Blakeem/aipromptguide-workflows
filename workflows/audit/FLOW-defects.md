@@ -102,16 +102,16 @@ flowchart TD
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 201) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 207) |
 | throw: A user request was relayed into the context of the ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 244) |
-| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 301) |
-| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 865) |
-| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 875) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 879) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 890) |
-| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 907) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1006) |
-| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1232) |
-| throw: Issue file collision | two unit ids map to one issue file | throw (line 1243) |
-| throw: Plan id collision | two unit ids map to one plan id | throw (line 1244) |
+| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 305) |
+| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 879) |
+| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 889) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 893) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 904) |
+| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 921) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1029) |
+| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1255) |
+| throw: Issue file collision | two unit ids map to one issue file | throw (line 1266) |
+| throw: Plan id collision | two unit ids map to one plan id | throw (line 1267) |
 
 ## Coverage
 
@@ -121,9 +121,9 @@ audit.mjs also runs the enhancements kind, drawn in FLOW-enhancements.md, so the
 
 Uncovered roles: find.
 
-Uncovered throw (line 922): args.minImpact must be one of ...
-Uncovered throw (line 978): args.scope is required
-Uncovered throw (line 984): args.target.repo is required when any args.scope path is relative
-Uncovered throw (line 990): args.target.repo is required when any args.conventionFiles entry is relative
-Uncovered throw (line 1125): args.lenses is required
-Uncovered throw (line 1129): lens ids collide after slugging
+Uncovered throw (line 936): args.minImpact must be one of ...
+Uncovered throw (line 1001): args.scope is required
+Uncovered throw (line 1007): args.target.repo is required when any args.scope path is relative
+Uncovered throw (line 1013): args.target.repo is required when any args.conventionFiles entry is relative
+Uncovered throw (line 1148): args.lenses is required
+Uncovered throw (line 1152): lens ids collide after slugging

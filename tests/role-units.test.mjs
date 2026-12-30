@@ -188,8 +188,8 @@ const acceptanceCriticRecord = (priorRounds) => ({
 const investigatorRenders = (record, priorRounds) => [1, 2, 3].flatMap((k) =>
   ['', INV_REVIEW].map((reviewPath) => investigatePrompt(record, priorRounds + k, reviewPath)));
 const acceptanceCriticRenders = (record, priorRounds) => [1, 2].flatMap((k) => [[], ['opt-a']].flatMap((ids) =>
-  ['', 'coverage', 'saturation'].flatMap((claimKind) => [false, true].map((det) =>
-    critiquePrompt(record, priorRounds + k, ids, claimKind, det, priorRounds + 1)))));
+  [['', 'none'], ['coverage', 'exhausted'], ['coverage', 'no_solution'], ['saturation', 'saturated']].flatMap(([claimKind, invClaim]) => [false, true].map((det) =>
+    critiquePrompt(record, priorRounds + k, ids, claimKind, det, priorRounds + 1, invClaim)))));
 const INVESTIGATE_ROLES = [
   { name: 'criteria critic', record: () => ({ ENV: 'ENV-TEXT' }), renders: (record) => [criteriaPrompt(record)] },
   { name: 'investigator', record: investigatorRecord, renders: investigatorRenders },
@@ -211,9 +211,9 @@ for (const role of INVESTIGATE_ROLES) {
 
 section('acceptance-critic.mjs: critiquePrompt');
 {
-  ok(critiquePrompt(acceptanceCriticRecord(0), 3, [], '', false, 1).includes(`WRITE ${INV_LAUNCH_DIR}/acceptance-review-r3.md (create ${INV_LAUNCH_DIR}/ if needed). ${NOTE_TAIL} Per option`),
+  ok(critiquePrompt(acceptanceCriticRecord(0), 3, [], '', false, 1, 'none').includes(`WRITE ${INV_LAUNCH_DIR}/acceptance-review-r3.md (create ${INV_LAUNCH_DIR}/ if needed). ${NOTE_TAIL} Per option`),
     'the write step names the round\'s review file, the folder to create and the four notes');
-  ok(critiquePrompt(acceptanceCriticRecord(3), 4, [], '', true, 4).includes('This search resumes after round 3'),
+  ok(critiquePrompt(acceptanceCriticRecord(3), 4, [], '', true, 4, 'none').includes('This search resumes after round 3'),
     'a resumed first round names the prior rounds');
 }
 

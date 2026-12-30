@@ -9,9 +9,10 @@
 // non-throwing scenario declares its `terminal`.
 //
 // A dead finder, a finder with candidate ids and no attested candidates file, a finder whose every id is
-// unroutable, and a finder with no candidate and no attested marker each land the lens in `failed` with
-// stage `find`, like brainstorm's dead generator. None spawns an extra agent, so its own declared
-// terminal is the only place the map can tell it apart from a clean lens.
+// unroutable, a finder with no candidate and no attested marker, and a finder that attests its candidates file
+// with no candidate id each land the lens in `failed` with stage `find`, like brainstorm's dead generator.
+// None spawns an extra agent, so its own declared terminal is the only place the map can tell it apart from
+// a clean lens.
 
 const KIND = { kind: 'enhancements' };
 const LAUNCH_DIR = 'E:/flow/runs/flow/launch-1';
@@ -97,6 +98,13 @@ export default {
       args: { ...base, lenses: ['efficiency'] },
       respond: { find: { candidate_ids: [], wrote_candidates: false, wrote_clean_marker: false, relayed_request: false } },
       terminal: 'lens NOT audited (no marker attested, lens in failed at stage find)',
+    },
+    {
+      name: 'candidates file with no candidate id',
+      when: 'the finder attests its candidates file and returns no candidate id, beside a clean marker',
+      args: { ...base, lenses: ['efficiency'] },
+      respond: { find: { candidate_ids: [], wrote_candidates: true, wrote_clean_marker: true, relayed_request: false } },
+      terminal: 'lens NOT audited (candidates file with no candidate id, lens in failed at stage find)',
     },
     {
       // A saved run's proposal file names stay where they were: the lens id is cut at 60 characters, not hashed.

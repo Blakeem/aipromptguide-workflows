@@ -388,18 +388,19 @@ dwfb builds into `decide-cycle.mjs`). Pass `args` inline.
 - `launch-<n>/review.md`: the final reviewer's `## Defects`, `## Edits` and `## Flags`.
 
 The return carries `runId`, `status`, `halted`, `haltReason`, `chosen` (rank 1's title), `ranking` (the
-reviewer's index when it attested its file, else the decider's), `flip` (`robust` or `fragile`,
-from the same agent as `ranking`, or empty when that agent returned neither), `investigators`
-(`{ ran, stop }`, where `stop` is `dry`, `cap`, or empty when the run halted inside the chain), `agents`
-(the agents started per phase), `userChecks` (the entries under `## Checks for the user`, counted by the same
-agent as `ranking`), `defects`, `edits`, `flags`, `stateDir`, `decisionFile`,
-`reviewFile`, `investigationFiles`, `failed` (always an empty array, since no agent is auxiliary) and
-`nextStep`. `defects`, `edits` and `flags` are the final reviewer's counts, and a defect's edits count under
-`edits`, so a defect picks no terminal of its own. `decisionFile`, `reviewFile` and `investigationFiles` name
-only files whose writer attested, each in the launch folder. `nextStep` says to present the ranking with the
-review's edits and flags, adds the flip check when the grade is fragile and the checks for the user when there
-are any, and says how a pick is built. When `defects` is above zero it also says to carry each defect under
-`## Defects` in `review.md`, with its fix when it names one, into the plan file of any pick it names. When no
-option passes every must, it says to present `## Ruled out` and refine the rubric, then relaunch with a newly
-reserved `launchDir`. A halted run's `nextStep` names a relaunch with a newly reserved `launchDir`, and a
-thrown dead agent's error names a replay that passes the same `launchDir`.
+reviewer's index when it attested its file, else the decider's. A reviewer that returns no ranking and counts
+no edit contradicts a decider that ranked an option, so the decider's index stays and the log names it),
+`flip` (`robust` or `fragile`, from the same agent as `ranking`, that case included, or empty when that agent
+returned neither), `investigators` (`{ ran, stop }`, where `stop` is `dry`, `cap`, or empty when the run
+halted inside the chain), `agents` (the agents started per phase), `userChecks` (the entries under
+`## Checks for the user`, counted by the same agent as `ranking`), `defects`, `edits`, `flags`,
+`stateDir`, `decisionFile`, `reviewFile`, `investigationFiles`, `failed` (always an empty array, since no
+agent is auxiliary) and `nextStep`. `defects`, `edits` and `flags` are the final reviewer's counts, and a
+defect's edits count under `edits`, so a defect picks no terminal of its own. `decisionFile`, `reviewFile`
+and `investigationFiles` name only files whose writer attested, each in the launch folder. `nextStep` says to
+present the ranking with the review's edits and flags, adds the flip check when the grade is fragile and the
+checks for the user when there are any, and says how a pick is built. When `defects` is above zero it also
+says to carry each defect under `## Defects` in `review.md`, with its fix when it names one, into the plan
+file of any pick it names. When no option passes every must, it says to present `## Ruled out` and refine the
+rubric, then relaunch with a newly reserved `launchDir`. A halted run's `nextStep` names a relaunch with a
+newly reserved `launchDir`, and a thrown dead agent's error names a replay that passes the same `launchDir`.

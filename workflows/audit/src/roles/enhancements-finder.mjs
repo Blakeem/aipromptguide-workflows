@@ -14,6 +14,11 @@ export const FIND_SCHEMA = {
   },
 };
 
+// The rules contradictionIn reads. A candidates file with no returned id reaches no verifier, so the lens must not read as clean.
+export const FIND_CONTRADICTIONS = [
+  { says: 'wrote_candidates true with no candidate id', holds: (ret) => ret.wrote_candidates === true && !(Array.isArray(ret.candidate_ids) && ret.candidate_ids.length) },
+];
+
 export const findPrompt = ({ MIN_IMPACT_NAME, CATEGORIES, numberedSteps, PROPOSALS_DIR, CANDIDATES_DIR, proposalFile, candidatesFile, candidatePrefix, ENHANCE_ENV }, lens) => `
 You are an ENHANCEMENT FINDER examining an EXISTING, WORKING system through ONE lens. This is a
 FIND-ONLY pass: you propose, a verifier confirms, and a HUMAN decides. Do NOT modify any file in the

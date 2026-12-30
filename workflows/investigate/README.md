@@ -109,14 +109,14 @@ is `null` when the run could not learn that set.
 **Read the status first.** `exhaustive` means the answer set is complete as far as your criteria reach.
 `not exhaustive (round budget spent)` means the options may be fine but nothing was proved complete. You
 still get a determination, written on the final round. Treat it as partial even when it claims the search
-ended, since the critic did not accept that claim. Re-run to continue, since the ledger makes that cheap
+ended, since the run did not accept that claim. Re-run to continue, since the ledger makes that cheap
 rather than repetitive.
 `stopped on saturation` means the yield collapsed and the critic agreed another round was not worth its
 cost. The options are verified and the search is **open**. The determination's WHERE NEXT section names
 the avenues left and the premise change that would open new ground. `stalled` means a round's
 investigator found no option, ruled out no candidate and made no claim, so the run stopped instead of
 buying another empty one. That round wrote no determination. An earlier round's determination for a claim
-the critic rejected may remain in the launch folder, and it is not a result. A stall in a run's first round
+the run did not accept may remain in the launch folder, and it is not a result. A stall in a run's first round
 still ran the critic over the option files, and that critic may have ruled some of them out. When that critic
 re-opens a candidate an earlier round ruled out, the search goes on instead.
 

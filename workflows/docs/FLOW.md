@@ -79,12 +79,12 @@ flowchart TD
 | throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside gather \| scrub \| curate, or maps one to a blank name | throw (line 146) |
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
 | throw: A user request was relayed into the context of the ... ahead of its task | a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run · the gap-fill gatherer reports a user request relayed into its context | throw (line 192) |
-| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 476) |
-| throw: Provide the brief | neither brief nor planPath | throw (line 519) |
-| throw: args.sources is required | args.sources is empty | throw (line 543) |
-| throw: source ids collide after slugging | two sources slug to one directory | throw (line 547) |
-| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 693) |
-| throw: Curator returned nothing in round ... | the curator dies | throw (line 724) |
+| throw: args must include at least { runId, root, sources, brief\|planPath } | args carry no runId | throw (line 480) |
+| throw: Provide the brief | neither brief nor planPath | throw (line 523) |
+| throw: args.sources is required | args.sources is empty | throw (line 547) |
+| throw: source ids collide after slugging | two sources slug to one directory | throw (line 551) |
+| throw: Every source reported zero doc files | no source captured anything in round 1 | throw (line 697) |
+| throw: Curator returned nothing in round ... | the curator dies | throw (line 728) |
 
 ## Coverage
 

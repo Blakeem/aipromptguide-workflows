@@ -94,7 +94,7 @@ section('a lens whose count is below its entries cannot mint a later lens\'s ids
   });
   ok(byLabel('review')[1].prompt.includes('Number your findings u1-b1, u1-b2 and on'), 'lens 2 numbers under its own tag');
   eq(JSON.stringify(out.failed), JSON.stringify([{ id: 'u1', stage: 'verify', unmatched: ['u1-a3'], unverdicted: [] }]), 'the uncounted entry surfaces as unmatched');
-  ok(logs.some((l) => l.includes('(unmatched: u1-a3, no verdict: none)')), 'and is logged');
+  ok(logs.some((l) => l.includes('(unmatched: u1-a3, no usable verdict: none)')), 'and is logged');
   eq(out.inventory.total, 3, 'the counted findings stay in the totals');
 }
 
@@ -897,7 +897,7 @@ section('a mis-copied verdict id is logged and recorded, not silently dropped fr
     'review': found(2),
     'verify': { wrote_file: true, verdicts: [keep('u1-1'), keep('u-2')] },
   });
-  ok(logs.some((l) => /⚠ u1: verifier verdicts do not cover the findings \(unmatched: u-2, no verdict: u1-2\) — the returned totals are incomplete; read E:\/r\/runs\/t\/issues\/u1\.md/.test(l)),
+  ok(logs.some((l) => /⚠ u1: verifier verdicts do not cover the findings \(unmatched: u-2, no usable verdict: u1-2\) — the returned totals are incomplete; read E:\/r\/runs\/t\/issues\/u1\.md/.test(l)),
     'the gap is logged with both id lists and the issue file');
   eq(JSON.stringify(out.failed), JSON.stringify([{ id: 'u1', stage: 'verify', unmatched: ['u-2'], unverdicted: ['u1-2'] }]), 'and recorded in failed');
   eq(out.unitsReviewed, 0, 'so the unit is not counted as fully reviewed');
@@ -915,6 +915,48 @@ section('a mis-copied verdict id is logged and recorded, not silently dropped fr
     'verify': { wrote_file: true, verdicts: [keep('u1-1')] },
   });
   eq(JSON.stringify(full.failed), '[]', 'full coverage records nothing');
+}
+
+section('a defects verdict that says not real with a decision other than REJECT is unverdicted, never counted as rejected');
+// The issue file may hold the entry as ACTIONABLE, and develop builds from that file.
+{
+  for (const decision of ['ACTIONABLE', 'NEEDS_USER', 'DEFER']) {
+    const { out, logs } = await run({}, {
+      'review': found(2),
+      'verify': { wrote_file: true, verdicts: [keep('u1-1'), keep('u1-2', { is_real: false, decision })] },
+    });
+    eq(JSON.stringify(out.failed), JSON.stringify([{ id: 'u1', stage: 'verify', unmatched: [], unverdicted: ['u1-2'] }]), `${decision}: the finding is unverdicted`);
+    eq(out.inventory.total, 1, `${decision}: and in no total`);
+    ok(logs.some((l) => l.includes('⚠ u1: the verifier\'s verdict for u1-2 returned is_real false with a decision other than REJECT, which contradicts itself') && l.includes('issues/u1.md')),
+      `${decision}: the log names the finding, the contradiction and the file`);
+    ok(logs.some((l) => l.includes('1 actionable') && l.includes('0 rejected')), `${decision}: and the unit line counts no rejection`);
+    ok(out.nextStep.startsWith('1. Count the findings of u1 from their issue files'), `${decision}: nextStep sends the operator to the issue file`);
+    ok(out.nextStep.includes('leave those findings out. Before triage, check u1-2 against the code, since the verifier called each one not real under a decision other than REJECT and its entry may read ACTIONABLE. Set the entry\'s decision to SKIP when the defect is not real.\n2. Present the inventory'),
+      `${decision}: and has the operator settle the contradicted finding before triage: ${out.nextStep.slice(0, 600)}`);
+  }
+
+  // A re-review rewrites the issue file, so a unit that needs one sends no finding of it to a check.
+  const { out: unwritten } = await run({ units: [UNIT, { ...UNIT, id: 'u2' }] }, {
+    'review': found(1),
+    'verify:u1': { wrote_file: false, verdicts: [keep('u1-1', { is_real: false })] },
+    'verify:u2': { wrote_file: true, verdicts: [keep('u2-1', { is_real: false })] },
+  });
+  ok(unwritten.nextStep.startsWith('1. First re-review u1:') && unwritten.nextStep.includes('Before triage, check u2-1 against the code'),
+    `a contradicted finding of a unit to re-review is left to the re-review: ${unwritten.nextStep.slice(0, 900)}`);
+
+  // A second verdict on the same finding cannot settle which half the issue file holds.
+  const { out: again } = await run({}, {
+    'review': found(1),
+    'verify': { wrote_file: true, verdicts: [keep('u1-1', { is_real: false }), keep('u1-1')] },
+  });
+  eq(JSON.stringify(again.failed), JSON.stringify([{ id: 'u1', stage: 'verify', unmatched: ['u1-1'], unverdicted: ['u1-1'] }]), 'a repeated verdict after a contradicted one leaves the finding unverdicted');
+  eq(again.inventory.total, 0, 'and in no total');
+  const { out: rejected, logs: rejectedLogs } = await run({}, {
+    'review': found(1),
+    'verify': { wrote_file: true, verdicts: [keep('u1-1', { is_real: false, decision: 'REJECT' })] },
+  });
+  eq(JSON.stringify(rejected.failed), '[]', 'is_real false with REJECT is no contradiction');
+  ok(rejectedLogs.some((l) => l.includes('1 rejected')), 'and counts as rejected');
 }
 
 section('a clean reviewer that did not attest its marker is recorded in failed');
@@ -968,7 +1010,7 @@ section('nextStep leads with the re-review when a failed unit has no trustworthy
   });
   eq(unmatchedOnly.failed.length, 1, 'the only failed entry is the unmatched one');
   ok(unmatchedOnly.nextStep.startsWith('1. Count the findings of u1'), 'an unmatched-only failure is triaged from its issue file, not re-reviewed');
-  ok(unmatchedOnly.nextStep.includes('1. Count the findings of u1 from their issue files, since those units\' verifier verdicts did not match every finding id and the returned totals leave those findings out.\n2. Present the inventory'),
+  ok(unmatchedOnly.nextStep.includes('1. Count the findings of u1 from their issue files, since those units\' verifier verdicts did not match every finding id or contradicted themselves, and the returned totals leave those findings out.\n2. Present the inventory'),
     `nextStep names the unmatched unit and sends it to its issue file: ${unmatchedOnly.nextStep.slice(0, 400)}`);
 
   // An unwritten issue file is re-reviewed, so the same unit's unmatched entry must not send it to triage.

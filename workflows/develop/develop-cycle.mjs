@@ -275,6 +275,10 @@ return { __proto__: null, FILE_WRITE_NOTE, READ_FIRST_NOTE, REPLACE_NOTE_ATTEMPT
 const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.defineProperty((() => {
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
+
+
+
+;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/slug.mjs
 const __dwfb_shared_slug_mjs_5d72b87c = Object.freeze(Object.defineProperty((() => {

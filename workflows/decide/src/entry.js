@@ -254,12 +254,18 @@ run: {
   if (!rev) throw new Error(`Reviewer returned nothing (review: agent skipped or died). ${RESUME}`);
   if (!isAttested(rev, 'wrote_file')) { unattested('final reviewer', REVIEW_FILE); break run; }
   reviewFile = REVIEW_FILE;
-  ranking = rankingOf(rev.ranking);
-  flip = FLIP_GRADES.includes(rev.flip) ? rev.flip : '';
   defects = countOf(rev.defects);
   edits = countOf(rev.edits);
   flags = countOf(rev.flags);
-  userChecks = countOf(rev.user_checks);
+  const reviewedRanking = rankingOf(rev.ranking);
+  // With no edit, decision.md still holds the decider's ranking, so an empty index is a slip and never "no option passes".
+  if (!reviewedRanking.length && edits === 0 && ranking.length) {
+    log(`  ⚠ the final reviewer returned no ranking and no edit, so the return keeps the decider's ranking, flip grade and check count, which ${DECISION_FILE} still holds`);
+  } else {
+    ranking = reviewedRanking;
+    flip = FLIP_GRADES.includes(rev.flip) ? rev.flip : '';
+    userChecks = countOf(rev.user_checks);
+  }
   log(`  ✓ the final reviewer showed ${defects} defect(s), made ${edits} edit(s) and raised ${flags} flag(s), rank 1 = "${ranking[0]?.title ?? '?'}" (flip=${flip || '?'}, checks=${userChecks})`);
 }
 
