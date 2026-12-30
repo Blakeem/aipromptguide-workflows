@@ -769,12 +769,13 @@ async function main(argv) {
   const flags = argv.filter((a) => a.startsWith('--'));
   const names = argv.filter((a) => !a.startsWith('--'));
   const unknown = flags.filter((f) => f !== '--check' && f !== '--json');
-  if (unknown.length) {
-    console.error(`unknown flag ${unknown.join(', ')} — usage: node tools/gen-flows.mjs [<name>...] [--check] [--json]`);
-    return 1;
-  }
   const check = flags.includes('--check');
   const asJson = flags.includes('--json');
+  if (unknown.length || (check && asJson)) {
+    const cause = unknown.length ? `unknown flag ${unknown.join(', ')}` : '--check and --json exclude each other';
+    console.error(`${cause}. Usage: node tools/gen-flows.mjs [<name>...] [--check | --json]`);
+    return 1;
+  }
   const specs = await loadSpecs(names);
 
   // ---- Process --------------------------------------------------------------------------------

@@ -218,6 +218,7 @@ for (const map of maps) {
 // ---------------------------------------------------------------------------------------------
 // Output
 // ---------------------------------------------------------------------------------------------
+const bad = results.filter((r) => !r.ok || r.overlaps.length);
 if (WANT_JSON) {
   console.log(JSON.stringify(results, null, 2));
 } else {
@@ -232,11 +233,8 @@ if (WANT_JSON) {
     }
   }
   if (WANT_PNG) console.log(`\nPNGs → ${OUT}`);
+  console.log(bad.length
+    ? `\n${bad.length} of ${results.length} map(s) have unreadable regions.`
+    : `\nall ${results.length} map(s) render with no overlapping labels.`);
 }
-
-const bad = results.filter((r) => !r.ok || r.overlaps.length);
-if (bad.length) {
-  console.log(`\n${bad.length} of ${results.length} map(s) have unreadable regions.`);
-  process.exit(1);
-}
-console.log(`\nall ${results.length} map(s) render with no overlapping labels.`);
+if (bad.length) process.exitCode = 1;

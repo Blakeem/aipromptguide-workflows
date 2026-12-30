@@ -144,6 +144,9 @@ section('survey.mjs keeps a wrapped answer, labels a question the survey no long
 {
   const wrapped = parseAnswers('Q1: first part\n\n  second part\nQ2: none\n', 'wrapped');
   eq(wrapped[0].answers.get(1), 'first part second part', 'a wrapped line after a blank line joins the answer above it');
+  const separator = String.fromCodePoint(0x2028);
+  const [held] = parseAnswers(`## x 2026${separator}\nQ1: none\nQ2: a ${separator} b\nQ3: none\n`, 'separator');
+  eq(JSON.stringify([held.label, ...held.answers]), JSON.stringify(['x', [1, 'none'], [2, `a ${separator} b`], [3, 'none']]), 'an answer or a heading that holds a line separator is still its own line');
   const sets = parseAnswers('Q9: an old question\n', 'old');
   ok(renderSurvey(sets, new Map([[1, 'Q one']]), 1).includes('## Q9 (not in the current survey)'), 'an answer to a dropped question keeps its own section');
   const dir = mkdtempSync(join(tmpdir(), 'aipg-survey-'));

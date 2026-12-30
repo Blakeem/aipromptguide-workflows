@@ -16,15 +16,16 @@ import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { entryPath, findRunRecords, foldBacklog, isBacklogBlock, isReady, keyOf, readRunRecord, repoPath } from './plan-edit.mjs';
+import { entryPath, findRunRecords, foldBacklog, isBacklogBlock, isOneRepoPath, isReady, keyOf, readRunRecord, repoPath } from './plan-edit.mjs';
 
 const USAGE = `usage:
   node tools/plan-pull.mjs pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]
       print, as a JSON array of { id, title, planPath, file, size }, each ready entry that an
       \`plan-edit.mjs args --backlog <dir>\` launch would build and whose "- file:" line names one
-      of the comma-separated repo paths. It also leaves out an entry with a "- branch:" line, an
-      entry with a "- pulled:" line, an entry whose id is not its file's name and "-<n>", and every
-      entry of an --exclude file, such as a plan file the current run builds. It writes nothing.`;
+      of the comma-separated paths, each relative to the repo root with no line suffix. It also
+      leaves out an entry with a "- branch:" line, an entry with a "- pulled:" line, an entry whose
+      id is not its file's name and "-<n>", and every entry of an --exclude file, such as a plan file
+      the current run builds. It writes nothing.`;
 
 const FLAGS = ['--backlog', '--files', '--exclude'];
 
@@ -45,11 +46,13 @@ function runPullable(argv, note) {
   // Input — each flag takes the argument after it
   const flags = {};
   for (let i = 0; i < argv.length; i += 2) {
-    if (!FLAGS.includes(argv[i]) || argv[i + 1] === undefined || Object.hasOwn(flags, argv[i])) throw new Error(USAGE);
+    if (!FLAGS.includes(argv[i]) || argv[i + 1] === undefined || argv[i + 1].startsWith('--') || Object.hasOwn(flags, argv[i])) throw new Error(USAGE);
     flags[argv[i]] = argv[i + 1];
   }
   const files = new Set(listOf(flags['--files']).map(repoPath));
   if (!flags['--backlog'] || !files.size) throw new Error(USAGE);
+  const unmatchable = [...files].filter((path) => !isOneRepoPath(path));
+  if (unmatchable.length) throw new Error(`--files takes repo paths, got "${unmatchable.join('", "')}". Give each path relative to the repo root with no line suffix, since no entry matches another form`);
   const excluded = listOf(flags['--exclude']).map((path) => ({ path }));
   const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
   const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);

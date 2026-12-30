@@ -3,7 +3,7 @@
 // What matters here is that a repo with every answer saved prints one ready line, that each missing answer shows its
 // question and no other, that save writes each answer to its own file, and that a bad argument writes nothing.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { COMMAND_RULES, REPO_ROOT, envWithPath, pathWithLaunchers, pathWithoutLaunchers, removeTree, section, ok, eq } from './harness.mjs';
@@ -103,6 +103,30 @@ withFixture(USER, (fx) => {
   eq(questionsOf(r.stdout), 'Change policy', 'only the policy question is left, with no attribution question');
   ok(!existsSync(fx.settingsPath) || fx.settings().attribution === undefined, 'attribution was never written');
   eq(fx.save('--policy', 'auto').stdout, `ready ${fx.key} policy=auto delivery=stage\n`, 'the last answer makes it ready');
+});
+
+section('a save whose settings write fails leaves the delivery unsaved, so the next check asks its questions again');
+withFixture(USER, (fx) => {
+  const answers = ['--policy', 'proactive', '--delivery', 'commit', '--attribution', 'hide'];
+  mkdirSync(join(fx.root, 'config'));
+  // A junction to a missing folder needs no privilege on Windows, and writeSettings refuses a dangling link.
+  symlinkSync(join(fx.root, 'missing'), fx.settingsPath, 'junction');
+  const failed = fx.save(...answers);
+  ok(failed.code === 1 && /which does not exist\. Nothing was written\./.test(failed.stderr), `save exits 1 on the settings write: ${failed.stderr.trim()}`);
+  eq(questionsOf(fx.check().stdout), 'Plugin access, Change policy, Delivery, Attribution', 'and the next check still asks Delivery and Attribution');
+  ok(!existsSync(join(fx.state, 'projects.json')), 'since no answer was stored');
+  unlinkSync(fx.settingsPath);
+  eq(fx.save(...answers).code, 0, 'the same save run again finishes');
+  eq(JSON.stringify(fx.settings().attribution), JSON.stringify({ commit: '', pr: '', sessionUrl: false }), 'with the attribution hidden');
+});
+
+section('a save over an unreadable projects.json exits 1 before it writes the user settings');
+withFixture(USER, (fx) => {
+  mkdirSync(fx.state);
+  writeFileSync(join(fx.state, 'projects.json'), '{ not json');
+  const r = fx.save('--policy', 'proactive', '--delivery', 'commit', '--attribution', 'hide');
+  ok(r.code === 1 && r.stderr.includes('projects.json'), `save exits 1 and names the store: ${r.stderr.trim()}`);
+  ok(!existsSync(fx.settingsPath), 'and no settings file was written');
 });
 
 section('the access question is skipped when the working directory holds the plugin folder');

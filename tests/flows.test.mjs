@@ -534,3 +534,20 @@ section('a non-numeric spacing override throws instead of interpolating NaN into
   ok(/FLOW_RANK_SPACING=x2 is not a finite number/.test(check({ FLOW_RANK_SPACING: 'x2' })),
     'the rank override is guarded too');
 }
+
+section('--check beside --json is a usage error, since --json compares nothing');
+{
+  const result = (...argv) => {
+    try {
+      const stdout = execFileSync(process.execPath, [join(REPO_ROOT, 'tools/gen-flows.mjs'), 'brainstorm', ...argv], { stdio: 'pipe', encoding: 'utf8' });
+      return { code: 0, stdout, stderr: '' };
+    } catch (e) { return { code: e.status, stdout: String(e.stdout), stderr: String(e.stderr) }; }
+  };
+  for (const argv of [['--check', '--json'], ['--json', '--check']]) {
+    const r = result(...argv);
+    ok(r.code === 1 && r.stdout === '' && r.stderr.trim() === '--check and --json exclude each other. Usage: node tools/gen-flows.mjs [<name>...] [--check | --json]',
+      `${argv.join(' ')} exits ${r.code}: ${r.stderr.trim()}`);
+  }
+  const json = result('--json');
+  ok(json.code === 0 && json.stdout.trim().startsWith('{'), '--json alone still prints the graph');
+}

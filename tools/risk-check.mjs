@@ -514,11 +514,14 @@ function git(top, args, input = null) {
 
 const firstLine = (s) => String(s).split('\n')[0].trim();
 
+// Both callers split each row at NUL, and the user's git config could otherwise add color codes or a column field.
+const GREP_ROW_FLAGS = ['--no-color', '--no-column', '-n', '-I', '-z'];
+
 /** The search's hits in the working tree, untracked files included and ignored ones left out. */
 function grepHits(top, search) {
   const forms = searchForms(search.literal).flatMap((f) => ['-e', f]);
   const wordFlag = search.word ? ['-w'] : [];
-  const r = git(top, ['grep', '-n', '-I', '-z', '--full-name', '--untracked', '-F', ...wordFlag, ...forms, '--', ...search.scope]);
+  const r = git(top, ['grep', ...GREP_ROW_FLAGS, '--full-name', '--untracked', '-F', ...wordFlag, ...forms, '--', ...search.scope]);
   // git grep sets its exit code by the hits alone and names a file it cannot read only on stderr.
   const failed = r.code > 1 || /^(?:error|fatal):/m.test(r.stderr);
   if (failed) throw new Error(`git grep failed for the search on line ${search.line}: ${firstLine(r.stderr) || `exit ${r.code}`}`);
@@ -531,8 +534,9 @@ function grepHits(top, search) {
 
 /** The round's diff from `base` to `snapshot`, read once: each changed name's readers and the `invisible:` lines. */
 function readRound(top, base, snapshot) {
-  // quotePath=false prints a non-ASCII path as written, and --dst-prefix holds the `+++ b/` form whatever the git config sets.
-  const diff = git(top, ['-c', 'core.quotePath=false', 'diff', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--dst-prefix=b/', base, snapshot]);
+  // quotePath=false prints a non-ASCII path as written. --dst-prefix and --inter-hunk-context hold the `+++ b/` form and
+  // hunks with no context line, which the line count of `invisibleLines` rests on, whatever the git config sets.
+  const diff = git(top, ['-c', 'core.quotePath=false', 'diff', '-U0', '--inter-hunk-context=0', '--no-color', '--no-ext-diff', '--no-textconv', '--dst-prefix=b/', base, snapshot]);
   if (diff.code !== 0) throw new Error(`git diff failed from --base ${base} to --snapshot ${snapshot}: ${firstLine(diff.stderr) || `exit ${diff.code}`}`);
   return { readers: roundReaders(top, diff.stdout, snapshot), invisible: invisibleLines(diff.stdout) };
 }
@@ -542,7 +546,7 @@ function roundReaders(top, patch, snapshot) {
   const names = changedNames(patch);
   if (!names.length) return new Map();
   // The names go in on stdin, since a large diff's names would overrun the command line.
-  const grep = git(top, ['grep', '-n', '-I', '-z', '-F', '-f', '-', snapshot], `${names.join('\n')}\n`);
+  const grep = git(top, ['grep', ...GREP_ROW_FLAGS, '-F', '-f', '-', snapshot], `${names.join('\n')}\n`);
   // git grep sets its exit code by the hits alone and names a blob it cannot read only on stderr.
   const failed = grep.code > 1 || /^(?:error|fatal):/m.test(grep.stderr);
   if (failed) throw new Error(`git grep failed for the changed names in --snapshot ${snapshot}: ${firstLine(grep.stderr) || `exit ${grep.code}`}`);

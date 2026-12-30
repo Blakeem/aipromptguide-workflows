@@ -2,7 +2,7 @@
 // prompt edit shows in the diff under every role, mode and round it reaches. Regenerate with
 // `node tools/gen-prompts.mjs` after changing any prompt text. Each role's largest prompt also stays within
 // its budget in tests/prompt-budgets.json.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
@@ -153,6 +153,22 @@ section('--removed-since with no value, a value that is a flag, or beside --chec
         `${args.join(' ')} exits 1 with the usage line that names --removed-since <rev>, got ${r.code}: ${r.stderr.trim()}`);
     }
     ok(!existsSync(dumpTo), '--removed-since beside --dump writes no dump file');
+  } finally {
+    removeTree(dir);
+  }
+}
+
+section('--dump beside --check, or with a flag as its value, is a usage error that writes no file');
+{
+  const tool = join(REPO_ROOT, 'tools', 'gen-prompts.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'aipg-prompts-dump-'));
+  const dumpTo = join(dir, 'dump.json');
+  try {
+    for (const args of [['brainstorm', '--check', '--dump', dumpTo], ['brainstorm', '--dump', dumpTo, '--check'], ['brainstorm', '--dump', '--check'], ['brainstorm', '--dump', '--other']]) {
+      const r = runCli(process.execPath, [tool, ...args], { cwd: dir });
+      ok(r.code === 1 && r.stderr.includes('usage: node tools/gen-prompts.mjs') && r.stdout === '', `${args.join(' ')} exits 1 with the usage line, got ${r.code}: ${r.stderr.trim()}`);
+    }
+    eq(readdirSync(dir).join(), '', 'no dump file is written, none named after a flag either');
   } finally {
     removeTree(dir);
   }

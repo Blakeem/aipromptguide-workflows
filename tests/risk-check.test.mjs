@@ -375,6 +375,36 @@ section('with --base, a sweep heading with no search passes only when no changed
   ok(noHeading.code === 1 && noHeading.lines.some((l) => l.includes('holds no `## Sweep` section')), `a file with no sweep heading is still an error with --base: ${noHeading.lines.join(' | ')}`);
 }
 
+section('git config that colors output or adds a column changes no result');
+{
+  const { repo, tree: base } = fixtureRepo({ 'a.js': 'const OLD_NAME = 1;\nuse(OLD_NAME);\n' });
+  const tree = writeTree(repo, { 'a.js': 'const NEW_NAME = 1;\nuse(OLD_NAME);\n' });
+  const resultOf = (sweep) => {
+    const path = join(tmpDir(), 'risk-x-r1.md');
+    writeFileSync(path, [`Snapshot: ${tree}`, '', '## a.js:1', ...answers(), '', '## Sweep', ...sweep, ''].join('\n'));
+    const { lines, code } = run([path, '--repo', repo, '--snapshot', tree, '--base', base]);
+    return { code, text: lines.join('\n').replaceAll(path, 'risk.md') };
+  };
+  const cases = [[], ['search: OLD_NAME', 'scope: .', '- a.js:2 updated: the call'], ['search: OLD_NAME', 'scope: .']];
+  const before = cases.map(resultOf);
+  git(repo, ['config', 'color.ui', 'always']);
+  git(repo, ['config', 'grep.column', 'true']);
+  const after = cases.map(resultOf);
+  ok(after[0].code === 1 && after[0].text.includes("uncovered: OLD_NAME is held outside the round's hunks by a.js:2"), `an empty sweep is still refused with its uncovered line: ${after[0].text}`);
+  eq(after[1].text, 'ok: risk.md\nlow risk: yes', 'a correct search with its hit line still passes');
+  ok(after[2].code === 1 && after[2].text.includes('use(OLD_NAME)') && !after[2].text.includes('\0'), `a left out line holds the hit's own text: ${after[2].text}`);
+  eq(JSON.stringify(after), JSON.stringify(before), 'and each result equals the one under the default config');
+
+  // This setting joins two hunks over the lines between them, which would shift each line number after the first hunk.
+  const spaced = fixtureRepo({ 'b.js': 'one\ntwo\nthree\n' });
+  git(spaced.repo, ['config', 'diff.interHunkContext', '5']);
+  const spacedTree = writeTree(spaced.repo, { 'b.js': `ONE\ntwo\nTHREE${cp(0x200b)}\n` });
+  const spacedPath = join(tmpDir(), 'risk-y-r1.md');
+  writeFileSync(spacedPath, [`Snapshot: ${spacedTree}`, '', '## b.js:1', ...answers(), '', '## Sweep', ''].join('\n'));
+  const { lines } = run([spacedPath, '--repo', spaced.repo, '--snapshot', spacedTree, '--base', spaced.tree]);
+  ok(lines.some((l) => l.startsWith('invisible: b.js:3 holds U+200B')), `an invisible line names the line of the new file: ${lines.join(' | ')}`);
+}
+
 section('with --base, a shell $ name and a code name are one name, and a name with no reader left prints nothing');
 {
   const { repo, tree: base } = fixtureRepo({

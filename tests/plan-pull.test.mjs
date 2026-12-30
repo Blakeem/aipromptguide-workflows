@@ -174,8 +174,12 @@ section('pullable fails on a missing flag or file list, and a missing folder lis
 {
   const backlog = tmpDir();
   for (const [why, argv] of [['no --files', ['--backlog', backlog]], ['an empty --files', ['--backlog', backlog, '--files', ' , ']], ['no --backlog', ['--files', 'a.js']],
-    ['an unknown flag', ['--backlog', backlog, '--files', 'a.js', '--write', 'x']], ['a flag with no value', ['--backlog', backlog, '--files']], ['a repeated flag', ['--backlog', backlog, '--files', 'a.js', '--files', 'b.js']]]) {
+    ['an unknown flag', ['--backlog', backlog, '--files', 'a.js', '--write', 'x']], ['a flag with no value', ['--backlog', backlog, '--files']], ['a flag where a value belongs', ['--backlog', '--exclude', '--files', 'a.js']], ['a repeated flag', ['--backlog', backlog, '--files', 'a.js', '--files', 'b.js']]]) {
     ok(/usage:/.test(pullable(configWith([]), ...argv).err ?? ''), `${why} is a usage error`);
+  }
+  for (const path of ['E:/repo/a.js', 'E:\\repo\\a.js', '/repo/a.js', 'a.js:12']) {
+    const refused = pullable(configWith([]), '--backlog', backlog, '--files', `b.js,${path}`).err ?? 'no error';
+    eq(refused, `--files takes repo paths, got "${path.replace(/\\/g, '/')}". Give each path relative to the repo root with no line suffix, since no entry matches another form`, `"${path}", which no entry can match, is refused instead of read as no ready entry`);
   }
   ok(/usage:/.test((() => { try { run(['args']); return ''; } catch (e) { return e.message; } })()), 'a verb other than pullable is a usage error, so the file holds no write verb');
   const missing = pullable(configWith([]), '--backlog', join(backlog, 'none'), '--files', 'a.js');

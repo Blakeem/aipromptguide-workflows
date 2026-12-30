@@ -1,10 +1,10 @@
 // tools/red-run.mjs: the red-run recipe of tests/CLAUDE.md section 6 as one command. Each run exports one tree of
 // the repo into a new temporary folder, copies named paths of the working tree over the export, applies at most one
-// mutant, builds the engines when a copied path or the mutant's file lies under workflows/ or is dwfb.config.mjs,
-// runs the export's suite and judges the run. With a mutants file it first runs the export with no mutant once for
-// each filter of the selected mutants, under a `baseline` header in the log and built when a mutant of that filter
-// builds. When that run fails, each mutant of its filter is BROKEN with no export, since a red run the mutant did not
-// cause proves nothing.
+// mutant, builds the engines when a copied path or the file of a selected mutant of the run's filter lies under
+// workflows/ or is dwfb.config.mjs, runs the export's suite and judges the run. With a mutants file it first runs the
+// export with no mutant once for each filter of the selected mutants, under a `baseline` header in the log and built
+// by the same rule, so a filter's baseline and mutants all build or none does. When that run fails, each mutant of its
+// filter is BROKEN with no export, since a red run the mutant did not cause proves nothing.
 //
 //   node tools/red-run.mjs --tree <index|working|rev> --log <file> [--mutants <json file>] [--only <n,...>]
 //                          [--copy <path,...>] [--filter <name>] [--expect <text>] [--keep] [--repo <folder>]
@@ -215,7 +215,7 @@ function prepareExport(ctx, mutant, folder, result, forceBuild) {
   }
   const mutation = mutant ? applyMutant(folder, mutant) : null;
   if (mutation?.failure) return mutation.failure;
-  const needsBuild = forceBuild || [...ctx.copies, ...(mutant ? [mutant.file] : [])].some(isBuildInput);
+  const needsBuild = forceBuild || ctx.copies.some(isBuildInput);
   if (!needsBuild) return null;
   const build = spawnSync(process.execPath, [join(ctx.dwfb, DWFB_BIN), 'build'], { cwd: folder, encoding: 'utf8', env: ctx.env, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: MAX_BUFFER });
   result.buildOutput = `${build.stdout ?? ''}${build.stderr ?? ''}`;
@@ -241,7 +241,7 @@ function judge(suite, expect) {
 }
 
 /** One run in `folder` under the suite filter and expect text: its verdict, detail, suite exit and logged outputs. */
-function runOne(ctx, mutant, folder, { filter, expect, build = false }) {
+function runOne(ctx, mutant, folder, { filter, expect, build }) {
   // Input
   const result = { verdict: VERDICT.broken, detail: '', suiteExit: 'none', buildOutput: null, suiteOutput: null };
 
@@ -298,10 +298,11 @@ function exportRun(ctx, lines, mutant, suite, describe, step, keptNote = '') {
 const suiteOf = (ctx, mutant) => ({ filter: mutant?.filter ?? ctx.filter, expect: mutant?.expect ?? ctx.expect });
 
 /**
- * Each filter of the selected mutants, mapped to whether its run with no mutant builds: it builds when a mutant of
- * that filter would, so it measures the same pipeline.
+ * Each filter of the selected mutants, mapped to whether its runs build: the baseline and every mutant of the filter
+ * build when the file of one of them is a build input. One pipeline for all of them keeps an unbuilt tree from
+ * reading as red beside a built, GREEN baseline.
  */
-function baselineBuilds(ctx, selected) {
+function filterBuilds(ctx, selected) {
   const builds = new Map();
   for (const mutant of selected) {
     if (mutant === null) continue;
@@ -315,10 +316,11 @@ function baselineBuilds(ctx, selected) {
 function runAll(ctx, selected, count) {
   const lines = [];
   const baselines = new Map();
+  const builds = filterBuilds(ctx, selected);
   let red = 0;
   let step = '';
   try {
-    for (const [filter, build] of baselineBuilds(ctx, selected)) {
+    for (const [filter, build] of builds) {
       const filterName = `filter ${filter ?? 'none'}`;
       step = `the baseline run of ${filterName}`;
       const describe = (result) => ({ header: `=== red-run baseline | no mutant, ${filterName} | tree ${ctx.tree} | ${result.verdict} | exit ${result.suiteExit}`, line: null });
@@ -327,8 +329,9 @@ function runAll(ctx, selected, count) {
     for (const mutant of selected) {
       const position = mutant?.position ?? 1;
       const label = mutant ? (mutant.name ?? mutant.file) : 'no mutant';
-      const suite = suiteOf(ctx, mutant);
-      const baseline = baselines.get(suite.filter);
+      const { filter, expect } = suiteOf(ctx, mutant);
+      const suite = { filter, expect, build: builds.get(filter) ?? false };
+      const baseline = baselines.get(filter);
       const describe = (result) => ({
         header: `=== red-run ${position}/${count} | ${label} | tree ${ctx.tree} | ${result.verdict} | exit ${result.suiteExit}`,
         line: `${result.verdict} ${position}/${count} ${label}: ${result.detail}`,

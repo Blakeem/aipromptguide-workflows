@@ -320,9 +320,11 @@ reason the code shows.
    `blocked` block, run step 3 (it applies the finished run's statuses), then set the block's
    `status:` back to `todo`, then run step 3 again for the launch args. A block whose staged or
    committed work you keep after `acceptance-regression` or a commit-mode pass halt is the
-   exception: §6 sets it `done`, never `todo`. A flip made before the first step 3 is overwritten by
-   the run's own status edit. Records are deleted after `cleanupPeriodDays` (30 by default), so run
-   step 3 within that window or the statuses of a finished run are lost.
+   exception: §6 sets it `done`, never `todo`. A flip made by hand before the first step 3 is overwritten
+   by the run's own status edit. `plan-edit.mjs set` and `move` fold the finished runs into the plan file
+   before their own edit, so a flip made with `set` holds in either order. Records are deleted after
+   `cleanupPeriodDays` (30 by default), so run step 3 within that window or the statuses of a finished run
+   are lost.
 6. **Build the backlog, then land the run on the user's branch.** Under `proactive`, once the plan
    has no `todo` block left and before the landing below, build the ready backlog entries once, in
    the same run worktree. A `blocked` block, or an older engine's `parked` one, holds back only the

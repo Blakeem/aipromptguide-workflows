@@ -16,8 +16,8 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { fenceState, KEBAB_RE, listObject, parseBlocks, parseFileKeys, RUN_KEYS, validate } from './plan-block.mjs';
-import { backlogFilePaths, dominantEol, entryPath, isPlaceholderLine, keyOf, PLACEHOLDER, repoPath, utf8Text, withoutLine } from './plan-edit.mjs';
+import { fenceState, KEBAB_RE, listObject, parseBlocks, parseFileKeys, RUN_KEYS, utf8Text, validate } from './plan-block.mjs';
+import { backlogFilePaths, dominantEol, entryPath, isOneRepoPath, isPlaceholderLine, keyOf, PLACEHOLDER, repoPath, withoutLine } from './plan-edit.mjs';
 
 // The backlog writers set only these, a narrower set than the issue grammar's, which debug's files also use.
 const SIZES = ['trivial', 'small', 'medium', 'large'];
@@ -62,8 +62,11 @@ const USAGE = `usage:
       second. The title, **What:** and **Fix:** hold "${PLACEHOLDER}" for the agent to replace. With
       --parked-with, this line follows the **Fix:** line:
       ${parkedWithLine('<block id>')}
+      --file-ref and list's --path take one path relative to the repo root, with at most one line suffix,
+      such as src/a.js:12 or src/a.js:12-20. A --file-ref of category ${UNFINISHED} may be any path.
   node tools/plan-entry.mjs check <backlog.md>
       report the file's first grammar error and each placeholder left in place, or print "ok: <file>".
+      A file that is no UTF-8 text is refused.
   node tools/plan-entry.mjs list --dir <backlog dir> --path <path>
       write nothing, and print one line "<id> (<status>) <file value> <title>" for each entry of the folder's
       backlog files whose file is <path>, a line suffix ignored on both sides: open and needs-attention entries
@@ -173,7 +176,7 @@ function checkText(text, path) {
 }
 
 /**
- * The listed lines for each entry of `files` ({ path, text }) whose `- file:` path is `path`, open ones first, and a
+ * The listed lines for each entry of `files` ({ path, bytes }) whose `- file:` path is `path`, open ones first, and a
  * note for each file that is no backlog file. Both paths drop a line suffix and read as `args --backlog` reads them.
  */
 function entriesNaming(files, path) {
@@ -186,7 +189,7 @@ function entriesNaming(files, path) {
   for (const file of files) {
     let block = null;
     try {
-      block = backlogBlock(file.text, file.path, fileIdOf(file.path), { complete: false });
+      block = backlogBlock(utf8Text(file.bytes, file.path), file.path, fileIdOf(file.path), { complete: false });
     } catch (err) {
       notes.push(`note: skipped ${file.path}: ${err.message.split('\n')[0]}`);
       continue;
@@ -262,12 +265,12 @@ function insertClosedBy(text, path, entryId, line) {
 // CLI: every read and write happens here.
 // =============================================================================
 
-/** Each flag's value, refused when a flag is not `known`, repeated, valueless, blank or more than one line, or a `required` flag is missing. */
+/** Each flag's value, refused when a flag is not `known`, repeated, valueless, followed by a flag, blank or more than one line, or a `required` flag is missing. */
 function flagValues(argv, known, required) {
   const flags = {};
   for (let i = 0; i < argv.length; i += 2) {
     const [flag, value] = [argv[i], argv[i + 1]];
-    if (!known.includes(flag) || value === undefined || Object.hasOwn(flags, flag)) throw new Error(USAGE);
+    if (!known.includes(flag) || value === undefined || value.startsWith('--') || Object.hasOwn(flags, flag)) throw new Error(USAGE);
     if (!value.trim() || /[\r\n]/.test(value)) throw new Error(`${flag} takes one non-blank line, got ${JSON.stringify(value)}`);
     flags[flag] = value.trim();
   }
@@ -280,6 +283,13 @@ function flagValues(argv, known, required) {
 function blockIdOf(flags, flag) {
   if (!KEBAB_RE.test(flags[flag])) throw new Error(`${flag} takes a block id, a kebab slug (a-z, 0-9, single hyphens), got "${flags[flag]}"`);
   return flags[flag];
+}
+
+/** Refuses the `value` of `flag` unless the backlog's readers can match it, since another form would be stored or searched and never found. */
+function checkRepoPath(flag, value) {
+  if (!isOneRepoPath(repoPath(withoutLine(value)))) {
+    throw new Error(`${flag} takes a repo path, got "${value}". Give one path relative to the repo root with at most one line suffix, such as src/a.js:12 or src/a.js:12-20`);
+  }
 }
 
 /** The files args --backlog reads, as { path, bytes, text }, or null when the folder does not exist. */
@@ -298,6 +308,8 @@ function runNew(argv) {
   if (!/\.md$/i.test(path)) throw new Error(`--file names a backlog file, which ends .md, got "${path}"`);
   const blockId = blockIdOf(flags, '--block');
   const parkedWith = Object.hasOwn(flags, '--parked-with') ? blockIdOf(flags, '--parked-with') : '';
+  // A park with no commit names its plan file, which sits outside the repo, and list leaves that category out.
+  if (flags['--category'] !== UNFINISHED) checkRepoPath('--file-ref', flags['--file-ref']);
   const text = existsSync(path) ? utf8Text(readFileSync(path), path) : '';
   const values = Object.fromEntries(ENTRY_FLAGS.filter((f) => Object.hasOwn(flags, f.flag)).map((f) => [f.key, flags[f.flag]]));
 
@@ -314,7 +326,7 @@ function runCheck(argv) {
   const [path, ...rest] = argv;
   if (!path || rest.length) throw new Error(USAGE);
   if (!existsSync(path)) throw new Error(`no backlog file at ${path}`);
-  const problems = checkText(readFileSync(path, 'utf8'), path);
+  const problems = checkText(utf8Text(readFileSync(path), path), path);
   if (problems.length) throw new Error(`${path} has ${problems.length} problem(s):\n${problems.join('\n')}`);
   return `ok: ${path}\n`;
 }
@@ -323,7 +335,7 @@ function runList(argv) {
   // Input
   const flags = flagValues(argv, LIST_FLAGS, LIST_FLAGS);
   const path = flags['--path'];
-  if (!repoPath(withoutLine(path))) throw new Error(`--path takes a repo path, got "${path}"`);
+  checkRepoPath('--path', path);
   const files = readBacklogFolder(flags['--dir']) ?? [];
 
   // Process

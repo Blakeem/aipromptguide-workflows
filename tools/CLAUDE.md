@@ -19,7 +19,7 @@ operator-invoked.
 | File | What it does |
 |---|---|
 | `plan-block.mjs` | Prints ONE `## Plan: <id>` block out of a multi-unit plan file, byte-exact, or `--list`s the file's control data. It reads the plan-bus metadata grammar. **Called by agents at run time** (see above). Keeps a multi-unit plan out of every agent's context and makes the block's end a parser's decision rather than an agent's. |
-| `plan-edit.mjs` | Rewrites plan files, the only tool that does: `set` upserts one block or issue metadata line, `move` relocates an issue entry (a cut, never a copy), `args` folds finished develop runs' statuses into the plans and prints the next launch's args, `blockTool` and `toolForm` among them, with `--reserve` also reserving the launch's folder. **Operator-invoked between runs**, never handed to a run-time agent. Its CLI exits 1 before any verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`, and an import runs no check. Imports plan-block's exported grammar. |
+| `plan-edit.mjs` | Rewrites plan files, the only tool that does: `set` upserts one block or issue metadata line, `move` relocates an issue entry (a cut, never a copy), `args` folds finished develop runs' statuses into the plans, as `set` and `move` do for the files they touch, and prints the next launch's args, `blockTool` and `toolForm` among them, with `--reserve` also reserving the launch's folder. **Operator-invoked between runs**, never handed to a run-time agent. Its CLI exits 1 before any verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`, and an import runs no check. Imports plan-block's exported grammar. |
 | `launch.mjs` | Reserves a launch folder: `reserve <stateDir> [--keep <path>]...` creates the stateDir when it is missing and `<stateDir>/launch-<n>`, with `<n>` one past the highest launch folder there or 1, and never returns a folder that exists. It copies each `--keep` file or folder that exists, absolute or relative to the stateDir, into `<launchDir>/kept/` under its base name, a link as the file or folder it names, skips one that does not exist, and prints one JSON line `{"launchDir":...,"kept":[...]}` with absolute forward-slash paths in the caller's spelling of the stateDir. A missing or relative stateDir or more than one, an unknown verb or flag, and a `--keep` with no path, with no base name, that is the stateDir or a folder that holds it, or that shares its base name, case ignored, with another `--keep` exit 1 and create nothing. `tools` takes no argument, writes nothing and prints one JSON line `{"blockTool":...,"toolForm":...}`: the `plan-block.mjs` beside the `launch.mjs` that ran, spelled as `plan-edit.mjs args` spells it, and `command` or `path` from `toolForm` of `plugin-access.mjs`, so the operator of a refine launch can print both rather than spell them by hand. An engine that writes its records in a launch folder takes the printed `launchDir` as a required arg. A hand-written one holds its own copy of the check `tests/launch-dir-copies.test.mjs` compares, and an engine built from source imports it from `workflows/shared/launch-dir.mjs`. **Operator-invoked** as the pre-launch command of refine, of investigate's run phase, of audit, of decide and of brainstorm, never by a run-time agent. Exports `reserve`, which `plan-edit.mjs args --reserve` imports to reserve develop's launch folder. Its CLI exits 1 before either verb from an orphaned plugin copy, through `orphanRefusal` from `plugin-access.mjs`. |
 | `plan-pull.mjs` | Prints, read-only, the ready backlog entries in the files a block changes: `pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]`. **Called by a proactive round-1 developer at run time**, so it holds no write verb. Imports the backlog rules from `plan-edit.mjs`. |
 | `plan-entry.mjs` | The backlog entry tool and the only copy of a backlog file's header and entry shape: `new` appends an entry with the next free id, the given metadata lines and, with `--parked-with`, the hold line, `check` reports a grammar error and each placeholder left in place, `list` prints, read-only, the entries of a backlog folder that name a file, and `closed-by` inserts the closed-by line into an entry. **Called by develop's backlog writers at run time.** It writes only into a backlog file, where it appends an entry and inserts one fixed line into an entry, so it is a separate file from `plan-edit.mjs` for the reason `plan-edit.mjs` is a separate file. Imports plan-block's grammar. |
@@ -30,7 +30,7 @@ operator-invoked.
 | `attribution.mjs` | `check`s whether the user settings hide Claude Code's author details on commits and pull requests, and on the user's yes `set`s the hiding value of each key that shows. The settings hide them when `attribution` is `false`, or when `attribution.commit` is `""`, `attribution.pr` is `""` and `attribution.sessionUrl` is `false`. `check` prints `hidden <settings>` or `shown <keys> in <settings>`. `set` keeps every other setting and every other `attribution` key, never writes `"attribution": false`, and is a no-op on `hidden`. A settings file that does not parse, or whose `attribution` is neither an object nor `false`, exits 1 and stays unwritten. It imports the settings path, read and write from `plugin-access.mjs`, so both tools share one path rule and one safe write. `onboard.mjs` imports `shownKeys` and `withHidden` and asks the question. The CLI is for an operator who changes the setting outside onboarding, never a run-time agent. |
 | `wt.mjs` | The batch-worktree lifecycle (`init`/`prep`/`land`/`clean`) for running several engine runs in **parallel**, each in its own git worktree, and `open`/`close` for building one change in its own worktree, which every develop run uses. With no `--dir`, `init` and `open` make a worktree in the project folder `<root>/<project>/`, outside the checkout, and create both folders when missing. `<root>`, the worktree root folder, is `$AIPG_WT_ROOT` when set, else `aipg-wt` at the root of the main worktree's real path on Windows and `aipg-wt` in the home folder elsewhere. `<project>` is the name `project-settings.mjs backlog` gives the repo's backlog folder. `--dir` names another parent folder, as the develop guide's §2 step 4 says, and a `--dir` that ends in the worktree folder's own name exits 1. Once `clean` or `close` has removed a worktree that sat in the project folder, or at a short path a long path move gave it directly in the worktree root folder, it removes the project folder when it holds no entry, and then a derived worktree root folder that holds none. `open` records the branch it cut from in the branch's config, and `close` lands on it when `--into` is omitted. `close` fast-forwards the `--into` branch to the exact commit its gate passed, or with `--stage` commits the worktree's staged work as one carrier commit and stages the gated change in the checkout of the `--into` branch, then removes the worktree and deletes its branch. The checkout that takes the landing may hold the user's own uncommitted work, and only a change at a path the landing writes is refused. `clean` and `close` move a worktree folder to the trash through `trash.mjs` and never run `git worktree remove`. When the trash refuses the folder for a path too long for its Recycle Bin, they move the worktree once with `git worktree move` to a folder named `aipg-_` and six characters in the worktree root folder, or in the worktree's own parent folder when `open` would refuse that root or it lies under another path root, and trash it there. A refusal there exits 40 with the worktree at that path, and the same command run again moves it no further. They take `--state-dir <abs dir>`, which may repeat, and last move the `scratch` folder directly inside each such state dir to the trash, so a develop run's scratch folder lasts as long as its worktree. **Operator-invoked around the runs**, never by an agent. Its header comment is the contract (hook bytes, lock liveness, exit codes); the operator playbook is [`../docs/worktree-batches.md`](../docs/worktree-batches.md). |
 | `trash.mjs`, `trash-windows.ps1` | Moves a file or directory to the operating system's trash, refuses with every file left in place, or reports unknown. **Operator-invoked or imported by another tool**, never handed to a run-time agent. Each path ends `trashed` (the trash location on stdout), `refused` (nothing moved) or `unknown` (the tool cannot confirm where the item is. It may be partly or wholly in the trash, and part of it may remain at its path). Exit 0 all trashed, 2 any refused and none unknown, 3 any unknown, 1 usage. On Windows a refusal whose helper report matches a measured cause names it beside the report: a tree that holds a path of 260 or more characters, with that length, which a volume with no 8.3 short names refuses (a veto that a volume with no Recycle Bin also gives names both readings), a process that holds the folder or a file in it, or a delete that a file held open without delete sharing or the folder's permissions deny. A refusal of a tree that holds an entry named `nul` in any case names that entry first, since its refusal reports the denied HRESULT or 0x80070001. The exported `TrashError` carries that cause as `causeId`. For the long path cause `wt.mjs` first makes the move its row describes. For a refusal left after that, it names the action that clears the cause and says to run the same command again. Backends: on Windows it runs `trash-windows.ps1` (IFileOperation with a sink that vetoes any delete that would not recycle), on macOS it runs NSFileManager `trashItemAtURL` through osascript, and on Linux and WSL it implements freedesktop.org Trash 1.0 in Node. None copies across devices. `AIPG_TRASH_BACKEND=xdg` forces the Linux backend on any platform, so tests trash into a temporary `XDG_DATA_HOME`. `AIPG_TRASH_LIVE=1` adds the live test cases: they trash temp directories through the real backend. On Windows one sits at a path of MAX_PATH or more and one holds such a path, and each passes trashed or refused with the long path cause, one is held by a child process's working directory, and one checks that the helper refuses a path the shell parses as another item. The macOS backend has run only against fabricated output, since no Mac is available. |
-| `red-run.mjs` | Runs the red-run recipe of `../tests/CLAUDE.md` §6 as one command: `--tree <index\|working\|rev> --log <file> [--mutants <json file>] [--only <n,...>] [--copy <path,...>] [--filter <name>] [--expect <text>] [--keep] [--repo <folder>]`. Each run exports the tree into a new temporary folder, copies each `--copy` path of the working tree over it, applies at most one mutant of the `--mutants` file, builds the engines when a copied path or the mutant's file lies under `workflows/` or is `dwfb.config.mjs`, runs the export's `tests/run.mjs` with `DWFB` set, appends a header line and its output to the log and removes the folder. A `--mutants` file first runs the export with no mutant once for each filter of the selected mutants, under a `baseline` header and built when a mutant of that filter builds, and when that run fails, each mutant of that filter is `BROKEN` with no export. Each run but a baseline run prints `red`, `GREEN`, `UNEXPECTED` or `BROKEN`. It writes nothing in the repo's working tree or index. Exit 0 when every run but a baseline run is red, 1 when such a run is not or a failure stops the invocation, 2 when no run started, such as for a usage error. **An agent runs it by its own choice**, and no engine prompt names it. |
+| `red-run.mjs` | Runs the red-run recipe of `../tests/CLAUDE.md` §6 as one command: `--tree <index\|working\|rev> --log <file> [--mutants <json file>] [--only <n,...>] [--copy <path,...>] [--filter <name>] [--expect <text>] [--keep] [--repo <folder>]`. Each run exports the tree into a new temporary folder, copies each `--copy` path of the working tree over it, applies at most one mutant of the `--mutants` file, builds the engines when a copied path or the file of a selected mutant of the run's filter lies under `workflows/` or is `dwfb.config.mjs`, runs the export's `tests/run.mjs` with `DWFB` set, appends a header line and its output to the log and removes the folder. A `--mutants` file first runs the export with no mutant once for each filter of the selected mutants, under a `baseline` header and built by the same rule, so a filter's baseline and mutants all build or none does, and when that run fails, each mutant of that filter is `BROKEN` with no export. Each run but a baseline run prints `red`, `GREEN`, `UNEXPECTED` or `BROKEN`. It writes nothing in the repo's working tree or index. Exit 0 when every run but a baseline run is red, 1 when such a run is not or a failure stops the invocation, 2 when no run started, such as for a usage error. **An agent runs it by its own choice**, and no engine prompt names it. |
 | `gen-flows.mjs` | Generates `workflows/<x>/FLOW.md` — the Mermaid flow map of an engine's complete agent flow. Runs each engine through `tests/harness.mjs` against a scenario table and draws what it **watched**, so a diagram can only ever show a path that really executes. |
 | `EXIT-SURVEY.md`, `survey.mjs` | The exit survey of a **live test of the workflow itself**, and the only copy of its questions. When an engine's `notes` arg is set, every agent prompt ends with an instruction to read `EXIT-SURVEY.md` and append the answers to `<notes.dir>/<label>.md`. The suite cannot test agents, so this is how prompt changes get tested. Agents read the survey at run time, so its answer format is a contract with `survey.mjs`. A question stays only while its answers prove useful: the maintainer reads each run's `SURVEY.md`, prunes a question whose answers stopped helping and replaces it with one about what the runs need now. `survey.mjs <dir>` reads every answer file in the folder and writes `<dir>/SURVEY.md`, the answers grouped by question and labelled by agent, with the "none" answers counted and left out. **Operator-invoked** after a notes run, as each workflow guide's args reference says. |
 | `gen-prompts.mjs` | Snapshots every distinct prompt variant each engine sends to `tests/snapshots/<name>.prompts.md`, from the same scenario tables. A prompt edit then shows in the git diff under every role, mode and round it reaches. It exits 1 and writes nothing for a spec whose engine throws a SyntaxError before its first agent call or whose scenarios make no agent call. `--dump <file>` writes every distinct call as JSON, to prove a refactor left the prompts byte-identical. A write run and a `--check` run print the character count of each role's largest prompt beside its budget in the hand-edited `tests/prompt-budgets.json`, and `tests/prompts.test.mjs` fails on a count over its budget, a role with no budget and a budget no role uses. Below a snapshot's status line they also print `removed since HEAD: <n> prompt line(s)` when the snapshot lost a line that a prompt block of its `HEAD` copy holds and no prompt block of the new snapshot holds. The count compares lines, not variants, so a shifted variant number removes none. `--removed-since <rev>` writes nothing and lists each such line against `<rev>`. |
@@ -67,12 +67,17 @@ against `<CLAUDE_CONFIG_DIR | ~/.claude>/plans/`.
 
 **Every failure is loud** — unknown id, duplicate id (across the block AND issue namespaces), empty
 body, missing or invalid gate, a gate outside its mode's set, an unknown or illegal metadata key or
-value, an indented
-header, a **malformed** header (colon forgotten, a colon with no id, a space before the colon, or a `###`
-level), an **unclosed code fence**, no blocks at all. Nothing may resolve to a plausible default, because
-the consumer is an agent that would build against it. Two silent-wrong-answer classes are guarded and
-have tests: a header inside a **fenced code block** is an example, never a block, and the gate is read only
-from the **block preamble**, never from prose.
+value, a known metadata key with nothing or no space after its colon, an indented header, a **malformed**
+header (colon forgotten, a colon with no id, a space before the colon, or a `###` level), an **unclosed code
+fence**, no blocks at all, a plan file that is no UTF-8 text. Nothing may resolve to a plausible default,
+because the consumer is an agent that would build against it. An unknown word with no space after its colon,
+such as `stauts:skip`, is prose, and so is a capitalized key, such as `Status: skip`. Such a line ends the
+run with no error, and the keys below it in a preamble or an issue entry are ignored, so exit 0 does not
+prove that every key line was read. Two silent-wrong-answer classes are guarded and have tests: a header
+inside a **fenced code block** is an example, never a block, and the gate is read only from the **block
+preamble**, never from prose. A line that starts with three or more backticks and holds a later backtick is
+inline code, which opens no fence, and a fence closes only at a run of its own character, at least as long,
+with only spaces or tabs after it.
 
 The engines cannot verify the command ran — the harness has no tools. `plan_obtained` on develop's developer
 and acceptance schemas is that signal, and develop halts on an explicit `false`. The refine editor's
@@ -94,10 +99,18 @@ only into a backlog file: it appends an entry, and `closed-by` inserts one fixed
 addresses a block or an issue through the file's single id space and rewrites exactly one line, or
 appends it to the right run. `move` cuts an entry's bytes verbatim into another fix-mode block, same
 file or another. Failures are loud and leave every file untouched:
-unknown id, unrecognized key, illegal value, a gate the target's mode forbids, a duplicate id at the
-destination, a non-fix destination block, a plan file that is no UTF-8 text. Paths resolve through the
-same `resolveRoadmap` as plan-block, so a bare name addresses the same file in both tools. BOM'd and CRLF
-files round-trip byte-identically, and an appended line inherits the file's dominant line ending.
+unknown id, unrecognized key, illegal value, an empty value, a gate the target's mode forbids, a duplicate
+id at the destination, a non-fix destination block, a plan file that is no UTF-8 text, a run record that
+cannot be read or folded. Paths resolve through the same `resolveRoadmap` as plan-block, so a bare name
+addresses the same file in both tools. BOM'd and CRLF files round-trip byte-identically, and an appended line
+inherits the file's dominant line ending.
+
+`set` and `move` first fold every finished develop run into the files they touch, as `args` does below, then
+write that fold and their own edit together and print the fold's notes, so their edit wins over every finished
+run. A record that names a touched plan and cannot be folded exits 1 with nothing written, and the error names
+the `synced:` key that skips the run. Make the changes that error lists in a text editor, since `set` and
+`move` refuse the file until then. A run record that cannot be read fails `set` and `move` for every plan, as
+it fails `args` below, since it may name the plan. Until it can be read, make the edit in a text editor.
 
 `args` is the step before every develop launch, so status bookkeeping cannot be skipped. Its output
 carries `blockTool`, the absolute path, with forward slashes, of the `plan-block.mjs` in the folder of
@@ -115,21 +128,23 @@ its park-continuation text out of every other block. develop logs each finished 
 `status-sync <json>` line. Claude Code writes every Workflow run to
 `<config>/projects/<project>/<session>/workflows/wf_<id>.json` when it ends, logs included, for a completed,
 failed or stopped run alike. `args` reads every develop record newer than the plan's `synced:` file key,
-applies the edits naming that plan oldest first, and moves the key to the newest run applied, so an operator's
-later edit is never overwritten. `--fold-only` writes every fold and cut that `args` writes, the `--backlog`
-files' included. It sets no `done` backlog file to `todo`, holds back nothing and prints nothing, so an
-operator reads current statuses without a launch. It refuses `--pack`. The record format is Claude Code's and
-undocumented. A completed run's edits come from its result, which holds them uncut. A failed or stopped run's
-come from its log lines, and the runtime cuts a long line short: a cut line that names a plan being folded
-fails `args`, and one that names none is skipped with a note. A changed develop record fails `args` loudly
-when the record file does not parse, has no `workflowName` or has an envelope fault. A status edit that fails
-the type check, which a develop engine of another aipg version may write, fails only a plan it names, as a cut
-line does. So does a status line that is not JSON, which that engine or a change to the runtime's cut marker
-may write. The error names those causes and says to run `args` with the `plan-edit.mjs` of the aipg copy that
-launched the run, or to set the statuses by hand. `--expect <wf-id>` fails when a known run's record is
-missing, and `tests/plan-bus.test.mjs` checks the newest records on the machine on every suite run. Records
-expire after `cleanupPeriodDays` (30 by default). A plan file `args` reads that is no UTF-8 text fails the
-command before any write, a `--backlog` file with no ACTIONABLE entry and a writer's plan file included.
+applies the edits naming that plan oldest first, and moves the key to the newest run applied, so a run applies
+once. An edit made with `set` or `move` is overwritten only by a run that ends after it, and one made by hand
+also by a finished run that was not folded yet. `--fold-only` writes every fold and cut that `args` writes,
+the `--backlog` files' included. It sets no `done` backlog file to `todo`, holds back nothing and prints
+nothing, so an operator reads current statuses without a launch. It refuses `--pack`. The record format is
+Claude Code's and undocumented. A completed run's edits come from its result, which holds them uncut. A failed
+or stopped run's come from its log lines, and the runtime cuts a long line short: a cut line that names a plan
+being folded fails `args`, and one that names none is skipped with a note. A changed develop record fails
+`args` loudly when the record file does not parse, has no `workflowName` or has an envelope fault. A status
+edit that fails the type check, which a develop engine of another aipg version may write, fails only a plan it
+names, as a cut line does. So does a status line that is not JSON, which that engine or a change to the
+runtime's cut marker may write. The error names those causes and says to run `args` with the `plan-edit.mjs`
+of the aipg copy that launched the run, or to set the statuses by hand. `--expect <wf-id>` fails when a known
+run's record is missing, and `tests/plan-bus.test.mjs` checks the newest records on the machine on every suite
+run. Records expire after `cleanupPeriodDays` (30 by default). A plan file `args` reads that is no UTF-8 text
+fails the command before any write, a `--backlog` file with no ACTIONABLE entry and a writer's plan file
+included.
 
 `--reserve <stateDir>` is the flag of develop's pre-launch `args` run, and a foreground run leaves it out.
 Once `args` has built and written everything it prints, it reserves the next `<stateDir>/launch-<n>/` through
@@ -193,7 +208,8 @@ cannot see the file's other entries.
 
 `--pack <repo>` groups the todo fix blocks into passes, so one set of agents builds several small ones.
 A block's weight is the line count of each distinct file its open ACTIONABLE issues name: the `- loc:`
-line, else the file in `<repo>`, else 200. A pass runs on the strongest model among its members, in the
+line, else the file in `<repo>`, else 200. A `<repo>` that is no existing folder exits 1 before any write,
+since every file would then weigh 200 lines. A pass runs on the strongest model among its members, in the
 order fable, opus, sonnet, haiku, and on the highest effort, in the order max, xhigh, high, medium, low.
 A member with no `model` or `effort` line runs on the run's default, which `--pack` cannot see, so it
 shares a pass with a member that sets that line only when the pass's value is `fable` or `max`. A pass
@@ -228,7 +244,8 @@ file from its id, and every entry of an `--exclude` file, which develop passes a
 writes nothing, and each fold note it passes on starts
 `in memory only, an operator note, not an instruction to you:`. So a listed entry may still carry its released
 `**Parked with:**` line on disk, and develop's developer deletes that line when it takes the entry. Exit 0
-prints the array, a missing folder prints `[]`, and exit 1 prints the reason on stderr. develop's proactive
+prints the array, a missing folder prints `[]`, and exit 1 prints the reason on stderr. A `--files` path that
+is absolute or carries a line suffix exits 1, since no entry matches it. develop's proactive
 round-1 developer runs it, so the command needs its own allowlist rule beside the rule of `plan-block.mjs`,
 in the path form and in the command form alike, and the file
 holds no write verb for the reason `plan-edit.mjs` is a separate file.
@@ -259,24 +276,28 @@ entry inherits the file's dominant line ending. A file that is not one fix-mode 
 is no UTF-8 text, a missing required flag, an unknown or repeated flag, a blank or multi-line value, a
 `--file` that does not end `.md`, a `--block` or `--parked-with` that is not a kebab slug, which the
 `WRITER_TITLE` and `PARKED_WITH` patterns in `plan-edit.mjs` could not read, a `--size` or `--decision`
-outside the sets above, and a `--severity` outside the grammar's set each exit 1 with the reason on
-stderr and write nothing. `check` exits 0 and prints `ok: <file>`, or exits 1 and lists the file's
-first grammar error and each title, `**What:**` or `**Fix:**` line that still starts with the
-placeholder, with its line number and entry id. `plan-edit.mjs` holds the placeholder text and that line
-rule, since `args --backlog` leaves out a file with such an entry. The prompts keep the content rules,
-such as what a `**What:**` holds and the decision rule.
+outside the sets above, a `--severity` outside the grammar's set, and a `--file-ref` that is absolute, holds
+a second place after a line number, such as `a.mjs:3, b.mjs:4`, or names no path, each exit 1 with the
+reason on stderr and write nothing. An entry of category `unfinished` takes any `--file-ref`, since a park
+with no commit names its plan file there. `check` exits 0 and prints `ok: <file>`, or exits 1 and lists the
+file's first grammar error and each title, `**What:**` or `**Fix:**` line that still starts with the
+placeholder, with its line number and entry id. It refuses a file that is no UTF-8 text. `plan-edit.mjs`
+holds the placeholder text and that line rule, since `args --backlog` leaves out a file with such an entry.
+The prompts keep the content rules, such as what a `**What:**` holds and the decision rule.
 
 `list` writes nothing and exits 0. It reads each `*.md` file of the folder and prints one line
 `<id> (<status>) <file value> <title>` for each entry whose `- file:` path is `--path`, open and
 needs-attention entries and those with no status first, then fixed and stale ones. Both paths drop a
-trailing `:<line>` or `:<first>-<last>` and take forward slashes with no leading `./`, by `withoutLine`
-and `repoPath` of `plan-edit.mjs`, the rule `args --backlog` and `plan-pull.mjs` read a path by. An entry
-of category `unfinished` is never listed. After the entry lines it prints one `rule:` line: write no new
-entry when an open one already holds what the agent records, and when only a fixed or stale one holds it,
-write the entry and name that id in its `**What:**`. With no such entry, or no folder, it prints
-`no entry names <path>`. A file that is no backlog file or fails to parse is skipped, and a `note:` line
-names it. A missing, unknown or repeated flag, a blank or multi-line value, a `--path` that names no
-path and a `--dir` that exists but cannot be read as a folder exit 1 with the reason on stderr.
+trailing `:<line>` or `:<first>-<last>`, or a comma-separated list of them such as `:10, 40`, and take
+forward slashes with no leading `./`, by `withoutLine` and `repoPath` of `plan-edit.mjs`, the rule
+`args --backlog` and `plan-pull.mjs` read a path by. An entry of category `unfinished` is never listed.
+After the entry lines it prints one `rule:` line: write no new entry when an open one already holds what the
+agent records, and when only a fixed or stale one holds it, write the entry and name that id in its
+`**What:**`. With no such entry, or no folder, it prints `no entry names <path>`. A file that is no backlog
+file, is no UTF-8 text or fails to parse is skipped, and a `note:` line names it. A missing, unknown or
+repeated flag, a blank or multi-line value, a `--path` that names no path, is absolute or holds a second
+place after a line number, and a `--dir` that exists but cannot be read as a folder exit 1 with the reason
+on stderr.
 
 `closed-by` finds the entry `--entry` names in the folder's files and inserts the line
 `**Closed by:** block <id> r<n> of run <runId>. Confirm before the entry is built that the accepted
@@ -342,21 +363,21 @@ other line(s), ...` before the low-risk line. After the last of them the tool pr
 `UNCOVERED_NOTE`, which holds the rule that a name the round removed or renamed takes a search with
 scope `.` and one the round only stopped using takes none. Neither line is a problem, so neither changes the
 exit code nor the `ok:` line, and the prompts say how an agent judges it. Under the same condition the tool
-reads each added line of the diff, which it runs with `-c core.quotePath=false` and `--dst-prefix=b/`. An
-invisible character is a code point of Unicode category Cc, Cf, Zl or Zp, other than a tab, a CR that ends
-an added line and a byte order mark that opens line 1 of a file. Each file with an added line that holds one
-prints, after the `uncovered:` lines and their note, as `invisible: <path>:<line> holds U+2028, U+200B`,
-with the first such line's number in the new file and its distinct characters, and `, and <n> other added
-line(s) of the file hold such a character` at its end when other such lines exist. After the last of them
-the tool prints one `note:` line, held in `INVISIBLE_NOTE`, which says to keep the character only when the
-change means it and to write its escape otherwise. These lines are no problem either, and they print also
-when the diff holds no changed name. Any run with `--base` also prints, after those lines, an `untracked:`
-line for each file, or folder with no tracked file, that git neither tracks nor ignores, which is a new file
-to mark with `git add -N`, a stray file to remove or build output a gate regenerates. That line changes
-neither the exit code nor the `low risk:` line. A `## Sweep` heading with no search
-block is a problem, except with `--base` when the round's diff holds no removed name with a reader. The tool
-checks only the names its diff finds, so a changed message or a name changed in place still needs the
-developer's own search. A usage error, a `--snapshot` or
+reads each added line of the diff, which it runs with `-c core.quotePath=false`, `--dst-prefix=b/` and
+`--inter-hunk-context=0`, so no git config changes the form it reads. An invisible character is a code point
+of Unicode category Cc, Cf, Zl or Zp, other than a tab, a CR that ends an added line and a byte order mark
+that opens line 1 of a file. Each file with an added line that holds one prints, after the `uncovered:` lines
+and their note, as `invisible: <path>:<line> holds U+2028, U+200B`, with the first such line's number in the
+new file and its distinct characters, and `, and <n> other added line(s) of the file hold such a character` at
+its end when other such lines exist. After the last of them the tool prints one `note:` line, held in
+`INVISIBLE_NOTE`, which says to keep the character only when the change means it and to write its escape
+otherwise. These lines are no problem either, and they print also when the diff holds no changed name. Any run
+with `--base` also prints, after those lines, an `untracked:` line for each file, or folder with no tracked
+file, that git neither tracks nor ignores, which is a new file to mark with `git add -N`, a stray file to
+remove or build output a gate regenerates. That line changes neither the exit code nor the `low risk:` line. A
+`## Sweep` heading with no search block is a problem, except with `--base` when the round's diff holds no
+removed name with a reader. The tool checks only the names its diff finds, so a changed message or a name
+changed in place still needs the developer's own search. A usage error, a `--snapshot` or
 `--base` the repo holds no tree for, a `--repo` outside git and a failed git call exit 2 on stderr and write
 nothing. A test compares `RISK_KEYS` with the question names develop's `RISK_QUESTIONS`
 renders, and `SNAPSHOT_LINE`, `SWEEP_HEADING` and `NO_CHANGES` with develop's own copies. It also checks
@@ -372,6 +393,8 @@ node tools/gen-flows.mjs develop      # one
 node tools/gen-flows.mjs --check      # write nothing; exit 1 naming stale files (what the suite runs)
 node tools/gen-flows.mjs develop --json   # the intermediate graph, for rendering elsewhere
 ```
+
+`--check` and `--json` exclude each other, so the two together are a usage error.
 
 **Its header comment is the contract** — spec shape, terminal identity, and every graph-derivation rule.
 Read it before writing or changing a scenario table. The short version: node identity, concurrency,

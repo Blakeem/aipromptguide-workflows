@@ -1,5 +1,6 @@
 // tools/plan-edit.mjs — the ONE tool that REWRITES a plan file: upsert one metadata line, move one issue
 // entry between blocks, or fold finished develop runs into the plans and print the next launch's args.
+// `set` and `move` fold the files they touch first too, so a run's older status edit never lands on top of theirs.
 // plan-entry.mjs writes only into a backlog file: it appends an entry, and closed-by inserts one fixed line into an entry.
 //
 // Why this is a separate file from plan-block.mjs rather than two more subcommands of it. The run-time
@@ -16,8 +17,8 @@
 // same validator before anything reaches disk: an unknown key, an illegal enum value, a gate the block's
 // mode forbids and a colliding id all throw with the file untouched.
 //
-// Everything outside the edited span stays byte-identical — a BOM, the line endings, and the presence or
-// absence of a trailing newline. A newly appended line inherits the file's dominant line ending.
+// Everything outside the edited span and the folded lines stays byte-identical — a BOM, the line endings, and the
+// presence or absence of a trailing newline. A newly appended line inherits the file's dominant line ending.
 //
 // Exit 0 on success; exit 1 with the reason on stderr and NOTHING written — every failure the grammar can
 // see is caught before the first byte reaches disk, and each one names the id, key or value at fault: an
@@ -29,20 +30,23 @@
 //
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
-import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { reserve } from './launch.mjs';
 import { PLUGIN_ROOT, blockToolPath, orphanRefusal, toolForm } from './plugin-access.mjs';
-import { RUN_KEYS, TITLE_SPLIT_RE, listObject, parseBlocks, parseFileKeys, resolveRoadmap, validate } from './plan-block.mjs';
+import { RUN_KEYS, TITLE_SPLIT_RE, listObject, parseBlocks, parseFileKeys, readPlanFile, resolveRoadmap, validate } from './plan-block.mjs';
 
 const USAGE = `usage:
   node tools/plan-edit.mjs set <plan.md|plan-name> <id> <key>=<value>
       upsert ONE metadata line. A plan id targets the block preamble (mode, gate, status,
       test_selector, depends_on, model, effort); an issue id targets that entry's "- key:" run.
+      To clear a key, delete its line, since an empty value is refused.
   node tools/plan-edit.mjs move <src.md|src-name> <issue-id> <dest.md|dest-name> <block-id>
       cut one "### [<id>]" entry and append it, verbatim, to the end of a fix-mode block.
+      set and move first fold every finished develop run's status edits into the files they touch, as
+      args does, then write that fold and their own edit together, so their edit wins.
   node tools/plan-edit.mjs args [<plan.md|plan-name> ...] [--expect <wf-run-id>] [--backlog <dir>]
                             [--pack <repo> [--loc-cap <lines>] | --fold-only] [--reserve <stateDir>]
       fold every finished develop run's status edits into the plan files, then print develop's
@@ -63,6 +67,7 @@ const USAGE = `usage:
       ordered: false, and it lets the plan list be empty.
       --pack groups todo fix blocks into passes of at most --loc-cap lines (default 5000) of the
       files their open ACTIONABLE issues name, so one set of agents builds several small blocks.
+      <repo> is the folder those files are read from, and a path that is no folder is refused.
       A pass runs on the strongest model and the highest effort among its members.
       --fold-only writes the same folds and cuts, sets no done file to todo, and prints nothing.
       --reserve reserves the next launch-<n> folder in the absolute <stateDir> once the args are
@@ -96,29 +101,37 @@ function sameFile(a, b) {
   } catch { return false; }   // one of them does not exist yet — the read below is what reports that
 }
 
-/** The text of a plan file's bytes, refused when they are no UTF-8, since a write of the decoded text would put U+FFFD in place of each byte that is not. */
-export function utf8Text(bytes, path) {
-  const text = bytes.toString('utf8');
-  if (!Buffer.from(text, 'utf8').equals(bytes)) throw new Error(`the plan file ${path} is no UTF-8 text, so it is left as it was. Save it as UTF-8, then run this again`);
-  return text;
-}
-
-function readPlanFile(path) {
-  let bytes = null;
-  try {
-    bytes = readFileSync(path);
-  } catch (err) {
-    if (err.code === 'ENOENT') throw new Error(`no such plan file: ${path}`);
-    throw new Error(`cannot read ${path}: ${err.message}`);
-  }
-  return utf8Text(bytes, path);
-}
-
 /** A plan file read and fully validated — a file with a structural fault is never edited, only reported. */
 function loadPlan(arg) {
   const path = resolveRoadmap(arg);
   const text = readPlanFile(path);
   return { path, text, blocks: validate(parseBlocks(text), path) };
+}
+
+const FOLDS_FIRST = '"set" and "move" fold every finished run before their own edit, so nothing was written, and they refuse';
+
+/** The run records `set` and `move` fold. One that cannot be read fails them for every plan, since it may name any. */
+function recordsToFold() {
+  try {
+    return readRunRecords().records;
+  } catch (err) {
+    throw new Error(`${err.message}. ${FOLDS_FIRST} every plan until each run record can be read, since an unread one may name the plan. Make the edit in a text editor. The next "args" that passes still applies each finished run not folded yet over it`);
+  }
+}
+
+/**
+ * The plan `arg` names with every finished run folded in, as { plan, isFolded }, for a verb whose own edit must land on
+ * top of the runs' older ones. `isFolded` is whether the fold changed the text, which is not written here.
+ */
+function loadFolded(arg, records, note) {
+  const read = loadPlan(arg);
+  let plan = null;
+  try {
+    plan = foldRecords(read, records, note);
+  } catch (err) {
+    throw new Error(`${err.message}. ${FOLDS_FIRST} ${read.path} until that is done. Make those changes in a text editor`);
+  }
+  return { plan, isFolded: plan.text !== read.text };
 }
 
 // =============================================================================
@@ -176,6 +189,9 @@ function splitAssignment(arg) {
 
   const key = arg.slice(0, at);
   const value = arg.slice(at + 1);
+  // Here and not in checkOneLine, which also checks a run record's edits: an editor that strips trailing white
+  // space would turn the written "<key>: " into a line the parser refuses.
+  if (!value.trim()) throw new Error(`the value of "${key}" is empty. To clear a key, delete its line from the file`);
   checkOneLine(key, value);
   return { key, value };
 }
@@ -253,21 +269,24 @@ function findKeyRun(plan, id, key) {
   return { block, entry, keys };
 }
 
-function runSet(argv) {
+function runSet(argv, note) {
   // Input
   if (argv.length !== 3) throw new Error(USAGE);
   const [rawPath, id, assignment] = argv;
   const { key, value } = splitAssignment(assignment);
+  const records = recordsToFold();
+  const notes = [];
 
   // Process
-  const plan = loadPlan(rawPath);
+  const { plan } = loadFolded(rawPath, records, (line) => notes.push(line));
   const next = withKeySet(plan, id, key, value);
   // The grammar decides what is legal, not a second copy of it here: the edited text goes back through the
   // parser that reported the positions, so an unknown key, an illegal enum and a gate the block's mode
   // forbids each throw before the write rather than being discovered by the next run.
   validate(parseBlocks(next), plan.path);
 
-  // Output
+  // Output: the fold's notes say "applied", so they print only once nothing but the write can fail.
+  for (const line of notes) note(line);
   writeFileSync(plan.path, next);
   return `set ${key} on ${id} in ${plan.path}\n`;
 }
@@ -310,15 +329,18 @@ function insertEntry(text, at, bytes, eol) {
   return `${before}${lead}${bytes}${tail}${after}`;
 }
 
-function runMove(argv) {
+function runMove(argv, note) {
   // Input
   if (argv.length !== 4) throw new Error(USAGE);
   const [srcArg, issueId, destArg, blockId] = argv;
+  const records = recordsToFold();
+  const notes = [];
+  const hold = (line) => notes.push(line);
 
   // Process
-  const src = loadPlan(srcArg);
+  const { plan: src, isFolded } = loadFolded(srcArg, records, hold);
   const oneFile = sameFile(src.path, resolveRoadmap(destArg));
-  const dest = oneFile ? src : loadPlan(destArg);
+  const dest = oneFile ? src : loadFolded(destArg, records, hold).plan;
   const entry = findIssue(src, issueId);
   const block = findDestBlock(dest, blockId);
   checkIdFree(dest, issueId, oneFile);
@@ -336,13 +358,16 @@ function runMove(argv) {
 
   // Output — both texts are built and validated first, so a grammar fault leaves both files alone. The
   // DESTINATION is written first so an I/O fault between the two writes duplicates the entry instead of
-  // deleting it. No parse catches a duplicate across two files, so the error names the manual cut.
+  // deleting it. No parse catches a duplicate across two files, so the error names the manual cut. A source whose
+  // fold was not written yet takes it first, since a later fold fails on an edit of an entry that is gone.
+  const foldFirst = isFolded ? `run "args ${src.path} --fold-only", which writes the finished runs' statuses into it, then ` : '';
+  for (const line of notes) note(line);
   if (!oneFile) writeFileSync(dest.path, nextDest);
   try {
     writeFileSync(src.path, nextSrc);
   } catch (err) {
     if (oneFile) throw err;
-    throw new Error(`${dest.path} already holds ${issueId}, but cutting it from ${src.path} failed (${err.message}) — delete the "### [${issueId}]" entry from ${src.path} by hand, or the issue exists in both plans`);
+    throw new Error(`${dest.path} already holds ${issueId}, but cutting it from ${src.path} failed (${err.message}) — ${foldFirst}delete the "### [${issueId}]" entry from ${src.path} by hand, or the issue exists in both plans`);
   }
   return `moved ${issueId} to ${blockId} in ${dest.path}\n`;
 }
@@ -373,6 +398,12 @@ export function findRunRecords(configDir) {
     }
   }
   return found;
+}
+
+/** The Claude Code config folder and every develop run record under it, as { configDir, records }. */
+function readRunRecords() {
+  const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
+  return { configDir, records: findRunRecords(configDir).map(readRunRecord).filter(Boolean) };
 }
 
 /**
@@ -602,12 +633,17 @@ function mergeArgs(plans, backlog = []) {
 export const keyOf = (entry, key) => entry.keys.find((k) => k.key === key)?.value;
 const blockStatus = (block) => block.preamble.values.status ?? 'todo';
 const BACKLOG_STATUSES = ['todo', 'done'];
-/** A `- file:` value without its `:<line>` or `:<first>-<last>` suffix. */
-export const withoutLine = (fileRef) => fileRef.replace(/:\d+(?:-\d+)?$/, '');
+/** A `- file:` value without its line suffix: a `:<line>` or `:<first>-<last>`, or a comma-separated list of them, such as `:10, 40-52`. */
+export const withoutLine = (fileRef) => fileRef.replace(/:\d+(?:-\d+)?(?:,[ \t]*:?\d+(?:-\d+)?)*$/, '');
 /** The repo path an entry's `- file:` line names, without its line suffix, or '' when it names none. */
 export const entryPath = (entry) => withoutLine(keyOf(entry, 'file') ?? '');
 /** A repo path as an entry's "- file:" line spells it: forward slashes, no leading "./". */
 export const repoPath = (path) => path.trim().replace(/\\/g, '/').replace(/^\.\//, '');
+/**
+ * Whether `path`, a `repoPath` with its line suffix dropped, can match an entry's file, which is one path relative to the
+ * repo root. A line number left in it marks a second place in the value. A comma marks none, since a file name may hold one.
+ */
+export const isOneRepoPath = (path) => path !== '' && !/^(?:[A-Za-z]:)?\//.test(path) && !/:\d/.test(path);
 
 const isOpenActionable = (entry) => keyOf(entry, 'decision') === 'ACTIONABLE' && (keyOf(entry, 'status') ?? 'open') === 'open';
 
@@ -1051,21 +1087,25 @@ function runArgs(argv, note, invokedScript, env) {
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith('--')) { paths.push(argv[i]); continue; }
     if (argv[i] === '--fold-only') { flags[argv[i]] = true; continue; }
-    if (!['--expect', '--backlog', '--pack', '--loc-cap', '--reserve'].includes(argv[i]) || !argv[i + 1]) throw new Error(USAGE);
+    const isKnown = ['--expect', '--backlog', '--pack', '--loc-cap', '--reserve'].includes(argv[i]);
+    if (!isKnown || !argv[i + 1] || argv[i + 1].startsWith('--') || Object.hasOwn(flags, argv[i])) throw new Error(USAGE);
     flags[argv[i]] = argv[++i];
   }
   const cap = flags['--loc-cap'] === undefined ? DEFAULT_LOC_CAP : Number(flags['--loc-cap']);
   const foldOnly = flags['--fold-only'] === true;
   const stateDir = flags['--reserve'] ?? null;
-  if ((!paths.length && !flags['--backlog']) || !Number.isInteger(cap) || cap < 1 || (flags['--loc-cap'] && !flags['--pack'])) throw new Error(USAGE);
-  if (foldOnly && (flags['--pack'] || stateDir !== null)) throw new Error(USAGE);
+  const packRepo = flags['--pack'] ?? null;
+  if ((!paths.length && !flags['--backlog']) || !Number.isInteger(cap) || cap < 1 || (flags['--loc-cap'] && packRepo === null)) throw new Error(USAGE);
+  if (foldOnly && (packRepo !== null || stateDir !== null)) throw new Error(USAGE);
   // Checked before any write, so a bad flag value leaves every plan file and the stateDir untouched.
   if (stateDir !== null && !isAbsolute(stateDir)) {
     throw new Error(`--reserve needs an absolute stateDir, since develop compares launchDir with its own absolute stateDir. Got ${JSON.stringify(stateDir)}.`);
   }
+  if (packRepo !== null && !statSync(packRepo, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error(`--pack needs the folder of the repo its blocks change, since it reads each file's line count there. Got ${JSON.stringify(packRepo)}, which is no existing folder.`);
+  }
   const expect = flags['--expect'] ?? null;
-  const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
-  const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);
+  const { configDir, records } = readRunRecords();
   const plans = paths.map(loadPlan);
   const toolArgs = { blockTool: blockToolPath(invokedScript), toolForm: toolForm(PLUGIN_ROOT, env) };
 
@@ -1097,7 +1137,7 @@ function runArgs(argv, note, invokedScript, env) {
   }
   const merged = mergeArgs(folded, added);
   if (flags['--backlog'] && merged.ordered) throw new Error('--backlog adds fix files that build unordered, so it needs a plan set with ordered: false');
-  const args = flags['--pack'] ? packPasses(merged, [...folded, ...added], flags['--pack'], cap, note) : merged;
+  const args = packRepo === null ? merged : packPasses(merged, [...folded, ...added], packRepo, cap, note);
 
   // Output
   flush();
@@ -1119,8 +1159,8 @@ const toStderr = (line) => process.stderr.write(line);
  */
 export function run(argv, note = toStderr, invokedScript = fileURLToPath(import.meta.url), env = process.env) {
   const [command, ...rest] = argv;
-  if (command === 'set') return runSet(rest);
-  if (command === 'move') return runMove(rest);
+  if (command === 'set') return runSet(rest, note);
+  if (command === 'move') return runMove(rest, note);
   if (command === 'args') return runArgs(rest, note, invokedScript, env);
   throw new Error(USAGE);
 }

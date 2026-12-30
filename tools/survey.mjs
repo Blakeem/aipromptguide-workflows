@@ -18,8 +18,9 @@ const USAGE = 'usage: node tools/survey.mjs <dir>';
 export const SURVEY_FILE = 'SURVEY.md';
 const QUESTIONS_FILE = fileURLToPath(new URL('./EXIT-SURVEY.md', import.meta.url));
 
-const HEADING = /^##\s+(\S+)\s*(.*)$/;
-const ANSWER = /^\s*Q(\d+):\s*(.*)$/i;
+// An answer may hold U+2028 or U+2029, which `.` matches only under the `s` flag.
+const HEADING = /^##\s+(\S+)\s*(.*)$/s;
+const ANSWER = /^\s*Q(\d+):\s*(.*)$/is;
 const isNone = (answer) => /^(none\.?)?$/i.test(answer.trim());
 
 /** The numbered questions under the survey's "## Questions" heading, as a Map of number to text. */

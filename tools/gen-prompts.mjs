@@ -225,7 +225,7 @@ async function main(argv) {
   const check = rest.includes('--check');
   const names = rest.filter((a) => !a.startsWith('--'));
   const unknown = rest.filter((a) => a.startsWith('--') && a !== '--check');
-  const badDump = at !== -1 && (!dumpTo || names.length !== 1);
+  const badDump = at !== -1 && (!dumpTo || dumpTo.startsWith('--') || check || names.length !== 1);
   const badSince = sinceAt !== -1 && (!since || since.startsWith('--') || check || at !== -1);
   if (unknown.length || badDump || badSince) {
     console.error(USAGE);

@@ -18,14 +18,19 @@ export const KEBAB_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Parsing — pure functions over the file's text. Exported for the test suite.
 // =============================================================================
 
-const FENCE_RE = /^[ \t]{0,3}(`{3,}|~{3,})/;
+// The scan splits at line feeds only, so a line may hold U+2028 or a lone CR, which `.` matches only under the `s` flag.
+const FENCE_RE = /^[ \t]{0,3}(`{3,}|~{3,})(.*)$/s;
 
-/** Is this line inside a fenced code block? Threaded through a line scan as `fence` state. */
+/**
+ * Is this line inside a fenced code block? Threaded through a line scan as `fence` state. Markdown reads a backtick run
+ * with a later backtick on its line as inline code, and a run with text after it closes no fence.
+ */
 export function fenceState(line, fence) {
-  const hit = line.match(FENCE_RE);
-  if (!hit) return fence;
-  if (!fence) return hit[1];                                    // opened
-  return hit[1][0] === fence[0] && hit[1].length >= fence.length ? '' : fence;   // closed, or noise
+  const [, run, rest] = line.match(FENCE_RE) ?? [];
+  if (!run) return fence;
+  if (!fence) return run[0] === '`' && rest.includes('`') ? '' : run;
+  const closes = run[0] === fence[0] && run.length >= fence.length && /^[ \t]*$/.test(rest);
+  return closes ? '' : fence;
 }
 
 // =============================================================================
@@ -93,9 +98,10 @@ const FILE_DEFAULTS = { goal: '', ordered: false, suite: 'green', sweep: 'none' 
 // file key still wins.
 const SECTION_FILE_DEFAULTS = { ordered: true, suite: 'scoped', sweep: 'goal-coverage' };
 
-const KEY_LINE_RE = /^([a-z_]+):[ \t]/;
-const ISSUE_KEY_LINE_RE = /^- ([a-z_]+):[ \t]/;
-const ISSUE_HEADING_RE = /^###[ \t]+\[([^\]]*)\][ \t]*(.*)$/;
+// The start of a key line. `scanRun` checks the space after the colon, so a known key without one is refused, not read as prose.
+const KEY_LINE_RE = /^([a-z_]+):/;
+const ISSUE_KEY_LINE_RE = /^- ([a-z_]+):/;
+const ISSUE_HEADING_RE = /^###[ \t]+\[([^\]]*)\][ \t]*(.*)$/s;   // `s` for the reason at FENCE_RE
 const ENTRY_END_RE = /^#{2,3}[ \t]/;
 const BOM = '\uFEFF';   // escaped: the character itself is invisible in an editor
 
@@ -154,6 +160,8 @@ function valueSpan(line, colonAt) {
  * The contiguous run of metadata lines starting at `from`. A line that misses the run's shape ENDS the
  * run — that is what keeps prose and body bullets out of the metadata — while a line that matches it
  * must carry a known key, because a typo'd key that read as prose would silently take the default.
+ * A known key with no space after its colon is refused for the same reason, since ending the run there
+ * would drop it and every key below it. An unknown word written that way is prose.
  *
  * The enum guard lives here rather than in validate(): this is the only place that sees all three runs,
  * and validate() never receives the file keys at all.
@@ -173,11 +181,18 @@ function scanRun(text, from, schema, lineRe, what, renamed = null) {
     if (!hit) break;
     const key = hit[1];
     const quoted = line.text.trim();
+    const spaced = /[ \t]/.test(line.text.charAt(hit[0].length));
 
     // OWN properties on both, never `in`: `in` walks Object.prototype, so `constructor` and `__proto__`
     // would pass the unknown-key guard and then read as set twice, a key nobody set.
-    if (renamed && Object.hasOwn(renamed.keys, key)) {
+    const isRenamed = Boolean(renamed) && Object.hasOwn(renamed.keys, key);
+    if (!spaced && !isRenamed && !Object.hasOwn(schema, key)) break;
+    if (isRenamed) {
       throw new Error(`${renamed.owner} holds "${quoted}" — the ${what} "${key}" was renamed to "${renamed.keys[key]}", so rename the key on that line and keep its value`);
+    }
+    if (!spaced) {
+      const form = quoted.startsWith('- ') ? '- <key>: <value>' : '<key>: <value>';
+      throw new Error(`the ${what} line "${quoted}" has no space or no value after its colon. A metadata line is "${form}" with a space after the colon, so add the space, or delete the line of a key with no value`);
     }
     if (!Object.hasOwn(schema, key)) {
       throw new Error(`unknown ${what} "${key}" in "${quoted}" — the ${what}s are: ${Object.keys(schema).join(', ')}`);
@@ -316,7 +331,7 @@ export function parseBlocks(rawText) {
   // the file read, so every caller of the parser is covered. `shift` puts the reported positions back on
   // the raw bytes the caller read, which is what a write tool splices against.
   const { text, shift } = stripBom(rawText);
-  const headerRe = new RegExp(`${PLAN_HEADER_RE.source}[ \\t]*(.+?)[ \\t]*$`);
+  const headerRe = new RegExp(`${PLAN_HEADER_RE.source}[ \\t]*(.+?)[ \\t]*$`, 's');   // `s` for the reason at FENCE_RE
   // 1-3 leading spaces still renders as a heading in most markdown, but is not a block boundary here.
   // Silently dropping it would delete a whole unit the human can see, so it is a hard error.
   const indentedRe = /^[ \t]{1,3}##[ \t]+Plan:/;
@@ -466,13 +481,25 @@ export function resolveRoadmap(arg) {
   return join(configDir, 'plans', `${arg}.md`);
 }
 
-function readPlanFile(path) {
+/**
+ * The text of a plan file's bytes, refused when they are no UTF-8. A decode puts U+FFFD in place of each byte that is
+ * not, so an agent would read altered text, and a write of the decoded text would lose the bytes.
+ */
+export function utf8Text(bytes, path) {
+  const text = bytes.toString('utf8');
+  if (!Buffer.from(text, 'utf8').equals(bytes)) throw new Error(`the plan file ${path} is no UTF-8 text, so it is left as it was. Save it as UTF-8, then run this again`);
+  return text;
+}
+
+export function readPlanFile(path) {
+  let bytes = null;
   try {
-    return readFileSync(path, 'utf8');
+    bytes = readFileSync(path);
   } catch (err) {
     if (err.code === 'ENOENT') throw new Error(`no such plan file: ${path}`);
     throw new Error(`cannot read ${path}: ${err.message}`);
   }
+  return utf8Text(bytes, path);
 }
 
 // =============================================================================

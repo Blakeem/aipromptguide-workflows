@@ -165,13 +165,16 @@ function save(root, repo, opt, invokedScript) {
   const access = accessState(invokedScript);
   const granted = opt.access === 'allow' ? access.granted : access.settings;
   const userSettings = opt.attribution === 'hide' ? withHidden(granted) : granted;
+  // Read only for its errors, so a bad repo or an unreadable store fails before the first write.
+  repoSettings(root, repo);
 
   // Output
+  // The saved delivery closes the attribution question, so it is the last write, and a failed save is asked again.
+  if (userSettings !== access.settings) writeSettings(access.userSettings, userSettings);
   saveRepoSettings(root, repo, {
     policy: opt.policy,
     commit: opt.delivery === undefined ? undefined : opt.delivery === 'commit',
   });
-  if (userSettings !== access.settings) writeSettings(access.userSettings, userSettings);
 }
 
 async function main(argv) {

@@ -295,6 +295,10 @@ section('the build step runs only for a path under workflows/ or the root dwfb.c
   const baselineRun = (filter) => String(mixed.logText ?? '').split(/^(?==== red-run )/m).find((chunk) => chunk.startsWith(`=== red-run baseline | no mutant, filter ${filter} |`)) ?? '';
   ok(baselineRun('kept').includes('built=yes') && baselineRun('none').includes('built=missing'),
     `a run with no mutant builds only for a filter with a mutant that builds (${mixed.text})`);
+  // An unbuilt export beside a built baseline fails a build check no mutant caused.
+  const shared = redRun(repo, ['--tree', 'HEAD'], { mutants: [MISSED, mutants[0]] });
+  const sharedRuns = String(shared.logText ?? '').split(/^(?==== red-run )/m).filter((chunk) => chunk.startsWith('=== red-run '));
+  eq(sharedRuns.map((chunk) => chunk.match(/built=(\w+)/)?.[1]).join(), 'yes,yes,yes', `the baseline and both mutants of one filter build when one of the mutants builds (${shared.text})`);
   writeFileSync(join(repo, 'workflows/x/src/a.mjs'), 'DROP BUILT\n');
   const dropped = redRun(repo, ['--tree', 'HEAD', '--copy', 'workflows/x/src/a.mjs'], { mutants: [mutants[1]] });
   ok(dropped.lines[0]?.startsWith('BROKEN 1/1 built: build: dwfb rewrote workflows/x/built.mjs'), `a build that removes the mutated file is BROKEN (${dropped.lines[0]})`);

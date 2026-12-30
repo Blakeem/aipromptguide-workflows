@@ -16,17 +16,20 @@ const REVIEW = 'workflows/audit/audit.mjs';
 const tmpDir = () => tempDir('aipg-plan-bus-');
 const read = (p) => readFileSync(p, 'utf8');
 
-/** plan-edit args under a config dir, as the parsed args object. */
-function argsFrom(configDir, ...plans) {
+/** What plan-edit prints for `argv` under a config dir, whose run records every verb reads. */
+function editUnder(configDir, ...argv) {
   const saved = process.env.CLAUDE_CONFIG_DIR;
   process.env.CLAUDE_CONFIG_DIR = configDir;
   try {
-    return JSON.parse(planEdit(['args', ...plans], () => {}));
+    return planEdit(argv, () => {});
   } finally {
     if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
     else process.env.CLAUDE_CONFIG_DIR = saved;
   }
 }
+
+/** plan-edit args under a config dir, as the parsed args object. */
+const argsFrom = (configDir, ...plans) => JSON.parse(editUnder(configDir, 'args', ...plans));
 
 /** Writes a harness run's logs where the runtime writes a record, as the runtime shapes it. */
 function writeRecord(configDir, runId, logs, status = 'completed', timestamp = new Date().toISOString()) {
@@ -142,7 +145,7 @@ section('a run\'s statuses reach the plan files through its run record, and a re
   const relaunch = await launch(second, RESPOND);
   eq(relaunch.out.status, 'nothing to run (no todo blocks)', 'a relaunch builds nothing that landed or parked');
 
-  planEdit(['set', roadmap, 'export', 'status=todo']);
+  editUnder(config, 'set', roadmap, 'export', 'status=todo');
   const third = argsFrom(config, roadmap, inventory);
   eq(statuses(third), 'store=done,export=todo,inventory=done', 'a block flipped back to todo stays todo, since the old run is already applied');
   const retry = await launch(third, { ...RESPOND, 'acceptance export': ACC_PASS });

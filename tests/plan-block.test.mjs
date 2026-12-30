@@ -12,6 +12,7 @@ import { emitList, parseBlocks, parseFileKeys, parseIssues, parsePreamble, readG
 const CLI = join(REPO_ROOT, 'tools/plan-block.mjs');
 const SAMPLE = join(REPO_ROOT, 'tests/fixtures/roadmap-sample.md');
 const sampleText = readFileSync(SAMPLE, 'utf8');
+const LINE_SEPARATOR = String.fromCodePoint(0x2028);
 
 /** The CLI as a user runs it, from an explicit script path: `{ stdout, stderr, code }`, never throwing. */
 function cliAt(script, ...argv) {
@@ -391,6 +392,26 @@ section('every metadata fault exits 1 naming the offending key, value or id');
     'an issue id colliding with a BLOCK id — the two namespaces are one');
   ok(/is claimed twice/.test(planFails(`${fix('### [x-y] t')}\n## Plan: b - t\nmode: fix\ngate: green\n\n### [x-y] t\n\nbody\n`)),
     'and two entries sharing an id across blocks');
+
+  // If a known key with nothing or no space after its colon ended the run as prose, each key from it on would take its
+  // default at exit 0.
+  const refused = (what, form, quoted) => new RegExp(`^the ${what} line "${quoted}" has no space or no value after its colon\\. A metadata line is "${form}" with a space after the colon, so add the space, or delete the line of a key with no value$`);
+  const lineCases = [
+    ['preamble key', '<key>: <value>', 'test_selector:', ONE('gate: green\ntest_selector:\nstatus: done\nmodel: haiku\n')],
+    ['preamble key', '<key>: <value>', 'status:skip', ONE('gate: green\nstatus:skip\n')],
+    ['issue key', '- <key>: <value>', '- loc:', fix('### [x-y] t\n- severity: high\n- loc:\n- status: fixed')],
+    ['issue key', '- <key>: <value>', '- status:fixed', fix('### [x-y] t\n- severity: high\n- status:fixed')],
+    ['file key', '<key>: <value>', 'goal:', `goal:\nordered: true\n\n${ONE()}`],
+    ['file key', '<key>: <value>', 'ordered:true', `goal: g\nordered:true\n\n${ONE()}`],
+  ];
+  for (const [what, form, quoted, text] of lineCases) {
+    const message = planFails(text);
+    ok(refused(what, form, quoted).test(message), `${what} "${quoted}" is refused, quoting the line: ${message || 'no error'}`);
+  }
+  ok(/file key "ordered" on line 3 \("ordered:true"\) sits outside the file-key run/.test(planFails(`# Title\n\nordered:true\n\n${ONE()}`)), 'a stray file key with no space is refused above the first block');
+  ok(/file key "goal" on line 3 \("goal:"\) sits outside the file-key run/.test(planFails(`# Title\n\ngoal:\n\n${ONE()}`)), 'and so is one with no value');
+  ok(/"effort" was renamed to "size"/.test(planFails(fix('### [x-y] t\n- severity: high\n- effort:small\n- status: fixed'))), 'the renamed issue key with no space still fails with its new name');
+  eq(planFails(ONE('gate: green\nnote:prose, not a key\n')), '', 'an unknown word with a colon and no space still ends the run as prose');
 }
 
 section('a preamble model line names the block\'s developer, and its --list row carries it only when set');
@@ -522,6 +543,18 @@ section('the CLI itself: exit codes and where the message goes');
   eq(cli(SAMPLE).code, 1, 'exit 1 with usage when the selector is missing');
 }
 
+section('a plan file that is no UTF-8 text exits 1 and prints nothing, for one block and for --list');
+{
+  // A Windows-1252 editor saves é as the one byte 0xE9. Decoded, it reached the agent as U+FFFD at exit 0.
+  const file = join(tempDir('aipg-plan-block-latin1-'), 'latin1.md');
+  writeFileSync(file, Buffer.from(ONE('gate: green\n', `\ncaf${String.fromCharCode(0xe9)}\n`), 'latin1'));
+  for (const selector of ['a', '--list']) {
+    const r = cli(file, selector);
+    ok(r.code === 1 && r.stdout === '' && /^plan-block: the plan file .*latin1\.md is no UTF-8 text, so it is left as it was\. Save it as UTF-8, then run this again$/.test(r.stderr.trim()),
+      `${selector} exits ${r.code} with the reason on stderr: ${r.stderr.trim()}`);
+  }
+}
+
 section('stdout is byte-identical to the slice (the plan reaches the agent verbatim)');
 {
   const printed = cli(SAMPLE, 'session-store').stdout;
@@ -558,6 +591,37 @@ section('a header inside a fenced code block is an example, not a boundary');
   ok(blocks[0].text.includes('## Gate\ngreen'), 'and its own gate');
   eq(readGate(blocks[0].body), 'green', 'the fenced "build-only" example is not mistaken for the gate');
   eq(JSON.parse(emitList(blocks, 'test')).blocks.length, 1, '--list agrees');
+}
+
+section('a line that is no code fence never flips the fence state, so no later block or entry vanishes');
+{
+  // Two wrong flips cancel out, so the unclosed-fence check never saw the blocks dropped between them.
+  const idsOf = (inOneAndThree) => {
+    const body = (id) => ['one', 'three'].includes(id) ? inOneAndThree : ['body'];
+    const text = ['one', 'two', 'three', 'four'].flatMap((id) => [`## Plan: ${id} - t`, 'gate: green', '', ...body(id), '']).join('\n');
+    try { return parseBlocks(text).map((b) => b.id).join(','); } catch (e) { return e.message; }
+  };
+  eq(idsOf(['```npm test``` must pass.']), 'one,two,three,four', 'an inline-code line that starts with three backticks opens no fence');
+  eq(idsOf(['```text', '```js', '## Plan: example - not a block', '```']), 'one,two,three,four', 'a run with an info string closes no fence, so the content line of an open fence stays content');
+  eq(idsOf(['~~~ `sh` example', '## Plan: example - not a block', '~~~ ', 'after']), 'one,two,three,four', 'a tilde run opens a fence although its line holds a backtick, and trailing spaces still close it');
+  eq(idsOf([`\`\`\`text${LINE_SEPARATOR}x`, '## Plan: example - not a block', '```']), 'one,two,three,four', 'an info string that holds a line separator still opens its fence');
+
+  const inline = '```npm test``` must pass.';
+  const fix = ['## Plan: a - t', 'mode: fix', 'gate: green', '', '### [a-1] first', '- severity: low', '', inline, '',
+    '### [a-2] second', '- severity: low', '', '### [a-3] third', '- severity: low', '', inline, ''].join('\n');
+  let issues = '';
+  try { issues = parseBlocks(fix)[0].issues.map((e) => e.id).join(','); } catch (e) { issues = e.message; }
+  eq(issues, 'a-1,a-2,a-3', 'the entries between two inline-code lines stay entries');
+  ok(/file key "ordered" on line 5/.test(planFails(`# Title\n\n${inline}\n\nordered: true\n\n${inline}\n\n${ONE()}`)), 'a misplaced file key between two inline-code lines is still refused');
+}
+
+section('a heading that holds a line separator is still a heading');
+{
+  // `.` matches no U+2028, so such a header read as body text and its unit vanished into the one above it.
+  const title = `a${LINE_SEPARATOR}b`;
+  const blocks = parseBlocks(`## Plan: one - t\ngate: green\n\nbody\n\n## Plan: two - ${title}\nmode: fix\ngate: green\n\n### [x-y] ${title}\n- severity: low\n`);
+  eq(blocks.map((b) => b.id).join(','), 'one,two', 'the block header is a boundary');
+  eq(blocks[1]?.issues.map((e) => `${e.id}=${e.title}`).join(','), `x-y=${title}`, 'and the entry heading opens its entry');
 }
 
 section('an UNCLOSED fence throws — it used to delete every block after it, at exit 0');

@@ -89,6 +89,25 @@ section('a refused call writes nothing and names its cause');
     'a value the parser reads back changed is refused, naming its flag');
 }
 
+section('new and list refuse a path no reader of the backlog can match, and a park entry may name any path');
+{
+  const dir = tmpDir();
+  const path = join(dir, 'bk-p.md');
+  const at = (fileRef, category = 'correctness') => ['new', '--file', path, '--block', 'blk-a', '--run', 'r1', '--file-ref', fileRef, '--category', category, '--size', 'small', '--decision', 'ACTIONABLE'];
+  const refusal = (flag, value) => `${flag} takes a repo path, got "${value}". Give one path relative to the repo root with at most one line suffix, such as src/a.js:12 or src/a.js:12-20`;
+  for (const value of ['E:/repo/tools/z.mjs:3', 'E:\\repo\\tools\\z.mjs:3', '/repo/tools/z.mjs', 'tools/x.mjs:3, tools/y.mjs:4', 'tools/x.mjs:3 and tools/y.mjs', ':12', './']) {
+    eq(outputOf(() => run(at(value))), refusal('--file-ref', value), `new refuses "${value}"`);
+    eq(outputOf(() => run(['list', '--dir', dir, '--path', value])), refusal('--path', value), `and so does list`);
+  }
+  eq(snapshot(dir), '{}', 'no refused new wrote a file');
+  ok(/usage:/.test(throwsWith(() => newEntry(path, ['--branch', '--origin']))) && snapshot(dir) === '{}', 'a flag that stands where a value belongs is a usage error');
+  ok(outputOf(() => run(at('E:/plans/work.md', 'unfinished'))).startsWith('bk-p-1\n'), 'new --category unfinished accepts the absolute path of a plan file');
+  ok(outputOf(() => run(at('tools/x.mjs:3, 7-9'))).startsWith('bk-p-2\n'), 'a list of lines of one file is accepted');
+  ok(outputOf(() => run(['list', '--dir', dir, '--path', 'tools/x.mjs'])).startsWith('bk-p-2 (open) tools/x.mjs:3, 7-9 '), 'and list finds that entry by its file');
+  ok(outputOf(() => run(at('docs/a, b.md:3'))).startsWith('bk-p-3\n'), 'a file name that holds a comma and a space is accepted');
+  ok(outputOf(() => run(['list', '--dir', dir, '--path', 'docs/a, b.md'])).startsWith('bk-p-3 (open) docs/a, b.md:3 '), 'and list finds that entry by its file');
+}
+
 section('check reports each placeholder and the grammar error, and passes a filled file');
 {
   const path = join(tmpDir(), 'bk-z.md');
@@ -252,7 +271,7 @@ section('closed-by inserts the closed-by line after the last line of the entry\'
   eq(JSON.stringify({ dir: snapshot(dir), bad: snapshot(bad) }), JSON.stringify(before), 'no refused call wrote a file');
 }
 
-section('new and closed-by refuse a backlog file that is no UTF-8 text, and it keeps its bytes');
+section('new, check and closed-by refuse a backlog file that is no UTF-8 text, and it keeps its bytes');
 {
   // A Windows-1252 editor saves é as the one byte 0xE9, which a UTF-8 decode turns into U+FFFD on the write back.
   const dir = tmpDir();
@@ -261,6 +280,8 @@ section('new and closed-by refuse a backlog file that is no UTF-8 text, and it k
   writeFileSync(path, latin1);
   const refusal = /^the plan file .*bk-l\.md is no UTF-8 text, so it is left as it was\. Save it as UTF-8, then run this again$/;
   ok(refusal.test(throwsWith(() => newEntry(path))), 'new refuses the file and names it');
+  ok(refusal.test(throwsWith(() => run(['check', path]))), 'check refuses it, since every other reader does');
+  ok(/^no entry names a\.js\nnote: skipped .*bk-l\.md: the plan file .*bk-l\.md is no UTF-8 text/.test(outputOf(() => run(['list', '--dir', dir, '--path', 'a.js']))), 'list skips it with a note, as it skips each file no reader takes');
   ok(refusal.test(throwsWith(() => run(['closed-by', '--dir', dir, '--entry', 'bk-l-1', '--block', 'blk-a', '--round', '2', '--run', 'r']))), 'closed-by refuses it');
   ok(readFileSync(path).equals(latin1), 'the file keeps each byte');
 }

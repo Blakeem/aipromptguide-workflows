@@ -110,6 +110,8 @@ const TAIL_HEADING = [
 
 const tmpDir = () => tempDir('aipg-plan-edit-');
 const read = (p) => readFileSync(p, 'utf8');
+// Every verb reads the run records of the config folder, so no case may see this machine's own.
+process.env.CLAUDE_CONFIG_DIR = tmpDir();
 
 function fixture(text = PLAN, name = 'roadmap.md', dir = tmpDir()) {
   const path = join(dir, name);
@@ -333,6 +335,8 @@ section('every set failure exits 1 naming the problem, with the file\'s bytes un
     [['set', file, 'inventory', 'gate=build-only'], /mode fix does not allow/, 'a gate the block\'s own mode forbids'],
     [['set', file, 'bus-parser', 'gate=red-baseline'], /mode feature does not allow/, 'the same check on a feature block'],
     [['set', file, 'bus-parser', 'test_selector=a\nb'], /contains a line break/, 'a value carrying a line break'],
+    [['set', file, 'bus-parser', 'test_selector='], /^the value of "test_selector" is empty\. To clear a key, delete its line from the file$/, 'an empty value, which would write a line the parser refuses once its trailing space is stripped'],
+    [['set', file, 'null-deref', 'loc= \t'], /^the value of "loc" is empty\./, 'a value of white space only'],
     [['set', file, 'bus-parser', 'status'], /is not <key>=<value>/, 'an argument that is not an assignment'],
     [['set', file, 'bus-parser', '=done'], /is not <key>=<value>/, 'an assignment with no key'],
     [['set', file, 'bus-parser'], /usage:/, 'too few arguments'],
@@ -524,11 +528,16 @@ function configWith(records) {
 
 /** plan-edit args under a config dir: { out, notes } on success, { err } on failure. */
 function argsWith(configDir, ...argv) {
+  return runWith(configDir, 'args', ...argv);
+}
+
+/** Any plan-edit verb under a config dir, as argsWith returns it. */
+function runWith(configDir, ...argv) {
   const saved = process.env.CLAUDE_CONFIG_DIR;
   const notes = [];
   process.env.CLAUDE_CONFIG_DIR = configDir;
   try {
-    return { out: run(['args', ...argv], (l) => notes.push(l)), notes: notes.join('') };
+    return { out: run(argv, (l) => notes.push(l)), notes: notes.join('') };
   } catch (e) {
     return { err: e.message, notes: notes.join('') };
   } finally {
@@ -737,6 +746,107 @@ section('a failed or stopped run folds too, and runs apply oldest first, each ex
   run(['set', plan, 'bus-parser', 'status=todo']);
   argsWith(config, plan);
   ok(read(plan).includes('status: todo'), 'a block flipped back to todo stays todo');
+}
+
+section('set folds a finished run into its file first, so the operator\'s edit wins and the next args keeps it');
+{
+  const plan = fixture();
+  const before = read(plan);
+  const config = configWith([record({ blocks: [[status('bus-parser', 'blocked', plan), status('null-deref', 'fixed', plan)]] })]);
+  const { notes, err } = runWith(config, 'set', plan, 'bus-parser', 'status=skip');
+  ok(!err, `it succeeds: ${err ?? ''}`);
+  const after = before.replace('goal: ship the bus', 'goal: ship the bus\nsynced: 2026-09-25T10:00:00.000Z')
+    .replace('gate: build-only', 'gate: build-only\nstatus: skip').replace('- decision: ACTIONABLE', '- decision: ACTIONABLE\n- status: fixed');
+  eq(read(plan), after, 'the file holds the run\'s other edit, the synced marker and the operator\'s own value');
+  ok(/^applied 2 status edit\(s\) from run wf_1 \(completed\) to .*roadmap\.md\n$/.test(notes), `and set prints the fold's note: ${notes.trim()}`);
+  const { out, notes: later } = argsWith(config, plan);
+  eq(JSON.parse(out).plans[0].status, 'skip', 'the next args keeps the operator\'s status');
+  eq(read(plan) + later, after, 'and folds nothing more');
+
+  const refused = fixture();
+  const refusedBefore = read(refused);
+  const unknown = runWith(configWith([record({ blocks: [[status('bus-parser', 'done', refused)]] })]), 'set', refused, 'nope', 'status=done');
+  ok(/no id "nope"/.test(unknown.err ?? '') && unknown.notes === '', `a refused edit prints no note that says a status was applied: ${unknown.notes}`);
+  eq(read(refused), refusedBefore, 'and writes neither the fold nor the edit');
+}
+
+section('set and move refuse a file whose run record cannot be folded, write nothing and name the synced: route');
+{
+  const src = fixture(PLAN, 'src.md');
+  const dest = fixture(DEST, 'dest.md');
+  const [srcBefore, destBefore] = [read(src), read(dest)];
+  const ghostIn = (path) => configWith([record({ blocks: [[status('ghost', 'done', path)]] })]);
+  const refusal = /^run wf_1 .* sets ghost status=done in .*, which fails: no id "ghost".*set its "synced:" file key to that run's timestamp to skip the run\. "set" and "move" fold every finished run before their own edit, so nothing was written, and they refuse .* until that is done\. Make those changes in a text editor$/;
+  const cases = [
+    ['set', ghostIn(src), ['set', src, 'bus-parser', 'status=done']],
+    ['move, for its source', ghostIn(src), ['move', src, 'null-deref', dest, 'inbox']],
+    ['move, for its destination', ghostIn(dest), ['move', src, 'null-deref', dest, 'inbox']],
+  ];
+  for (const [what, config, argv] of cases) {
+    const { err } = runWith(config, ...argv);
+    ok(refusal.test(err ?? ''), `${what}: ${(err ?? 'no error').slice(0, 160)}`);
+    eq(read(src) + read(dest), srcBefore + destBefore, `${what}: neither file was written`);
+  }
+}
+
+section('set and move refuse every plan while a run record of any project cannot be read, and name the way on');
+{
+  const src = fixture(PLAN, 'src.md');
+  const dest = fixture(DEST, 'dest.md');
+  const [srcBefore, destBefore] = [read(src), read(dest)];
+  const truncated = configWith([]);
+  const runs = join(truncated, 'projects', 'other-project', 'session', 'workflows');
+  mkdirSync(runs, { recursive: true });
+  writeFileSync(join(runs, 'wf_cut.json'), '{"workflowName":"develop-cy');
+  const noName = configWith([{ runId: 'wf_x', timestamp: '2026-09-25T10:00:00.000Z' }]);
+  const wayOn = '\\. "set" and "move" fold every finished run before their own edit, so nothing was written, and they refuse every plan until each run record can be read, since an unread one may name the plan\\. Make the edit in a text editor\\. The next "args" that passes still applies each finished run not folded yet over it$';
+  const configs = [
+    ['a truncated record', truncated, new RegExp(`^cannot read run record .*wf_cut\\.json: .*${wayOn}`)],
+    ['a record with no workflowName', noName, new RegExp(`has no workflowName — .*${wayOn}`)],
+  ];
+  const verbs = [['set', src, 'bus-parser', 'status=done'], ['move', src, 'null-deref', dest, 'inbox']];
+  for (const [what, config, refusal] of configs) {
+    for (const argv of verbs) {
+      const { err } = runWith(config, ...argv);
+      ok(refusal.test(err ?? ''), `${argv[0]}, ${what}: ${err ?? 'no error'}`);
+      eq(read(src) + read(dest), srcBefore + destBefore, `${argv[0]}, ${what}: neither file was written`);
+    }
+  }
+}
+
+section('move folds a finished run into both files first, so the entry carries its status and the next args passes');
+{
+  const src = fixture(PLAN, 'src.md');
+  const dest = fixture(DEST, 'dest.md');
+  const config = configWith([record({ blocks: [[status('null-deref', 'fixed', src)], [status('old-one', 'stale', dest)]] })]);
+  const { notes, err } = runWith(config, 'move', src, 'null-deref', dest, 'inbox');
+  ok(!err, `it succeeds: ${err ?? ''}`);
+  eq(entryOf(read(dest), 'null-deref')?.values.status, 'fixed', 'the moved entry carries the status its run wrote');
+  eq(entryOf(read(dest), 'old-one')?.values.status, 'stale', 'the destination\'s own edit is folded too');
+  ok(!read(src).includes('null-deref') && /^synced: /m.test(read(src)) && /^synced: /m.test(read(dest)), 'and both files carry the synced marker');
+  eq((notes.match(/^applied 1 status edit\(s\) from run wf_1/gm) ?? []).length, 2, `one note per file: ${notes.trim()}`);
+  const next = argsWith(config, src, fixture(DEST, 'other.md'));
+  ok(!/no id "null-deref"/.test(next.err ?? ''), `the next args on the source does not fail on the entry that left it: ${next.err ?? ''}`);
+
+  const one = fixture();
+  runWith(configWith([record({ blocks: [[status('null-deref', 'fixed', one)]] })]), 'move', one, 'null-deref', one, 'triage');
+  eq(entryOf(read(one), 'null-deref')?.values.status, 'fixed', 'a move inside one file folds it once and keeps the status');
+
+  // The cut by hand that the error asks for is safe only after the fold, which names the entry by its id.
+  const locked = fixture(PLAN, 'locked.md');
+  const lockedText = read(locked);
+  const target = fixture(DEST, 'target.md');
+  const lockedConfig = configWith([record({ blocks: [[status('null-deref', 'fixed', locked)]] })]);
+  chmodSync(locked, 0o444);
+  let enforced = true;
+  try { writeFileSync(locked, lockedText); enforced = false; } catch { /* read-only is honored here */ }
+  if (enforced) {
+    const message = runWith(lockedConfig, 'move', locked, 'null-deref', target, 'inbox').err ?? '';
+    ok(message.includes(`run "args ${locked} --fold-only", which writes the finished runs' statuses into it, then delete the "### [null-deref]" entry from ${locked} by hand`), `a source that cannot be written names the fold before the cut: ${message.slice(-220)}`);
+  } else {
+    ok(true, 'this user can write a read-only file, so the source-write failure is not observable here');
+  }
+  chmodSync(locked, 0o666);
 }
 
 section('args reads only develop records, and only the edits that name the plans it was given');
@@ -999,6 +1109,19 @@ section('--pack leaves out what it cannot pack, and reads a file\'s lines when n
   eq(rangedRun.err ?? JSON.parse(rangedRun.out).plans.map((r) => r.id).join(','), 'small,ranged', 'a file given with a line range is read for its lines, so a block over the cap is not packed');
 }
 
+section('--pack reads the lines of a file whose entry names a list of lines');
+{
+  const dir = tmpDir();
+  for (const name of ['a.js', 'b.js']) writeFileSync(join(dir, name), 'x\n'.repeat(4000));
+  const listed = (name, file, lines) => {
+    const path = inventory(dir, name, [{ id: `${name}-1`, file }]);
+    writeFileSync(path, read(path).replace(`- file: ${file}:1`, `- file: ${file}:${lines}`));
+    return path;
+  };
+  const { out, err } = packed(configWith([]), dir, 5000, listed('one', 'a.js', '10-12,40'), listed('two', 'b.js', '5, :9-11,\t20'));
+  eq(err ?? JSON.parse(out).plans.map((r) => r.id).join(','), 'one,two', 'two 4000-line files stay two passes under a cap of 5000');
+}
+
 section('--pack never packs a backlogged block');
 {
   const dir = tmpDir();
@@ -1147,6 +1270,18 @@ section('--pack refuses an ordered plan set and a bad cap');
   ok(/needs a plan set with ordered: false/.test(packed(configWith([]), dir, 0, ordered).err ?? ''), 'an ordered file is refused, since packing regroups blocks');
   ok(/usage:/.test(argsWith(configWith([]), a, '--pack', dir, '--loc-cap', 'lots').err ?? ''), 'a cap that is not a whole number is a usage error');
   ok(/usage:/.test(argsWith(configWith([]), a, '--loc-cap', '10').err ?? ''), 'and so is a cap without --pack');
+
+  // A wrong repo weighed each file at the default for a missing one, so the cap limited nothing.
+  const before = read(a);
+  const config = configWith([record({ blocks: [[status('a', 'blocked', a)]] })]);
+  const missing = join(dir, 'no-such-repo');
+  for (const [what, repo] of [['a missing folder', missing], ['a plan file', a]]) {
+    const { err } = argsWith(config, a, '--pack', repo);
+    ok(/^--pack needs the folder of the repo its blocks change/.test(err ?? '') && (err ?? '').endsWith(`Got ${JSON.stringify(repo)}, which is no existing folder.`), `${what} given as the repo is refused by path: ${err ?? 'no error'}`);
+    eq(read(a), before, `${what}: no fold was written`);
+  }
+  ok(/usage:/.test(argsWith(config, a, '--pack', dir, '--pack', missing).err ?? ''), 'a flag given twice is a usage error, since one of its values would be dropped');
+  eq(read(a), before, 'and writes nothing');
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1623,6 +1758,8 @@ section('--backlog leaves out a file whose ready entry names a file a blocked bl
   backlogFile(backlog, 'longer', 'todo', [{ id: 'longer-1', file: 'src/held.js.bak/x.js', status: 'open' }]);
   const ranged = backlogFile(backlog, 'ranged', 'todo', [{ id: 'ranged-1', file: 'src/held.js', status: 'open' }]);
   writeFileSync(ranged, read(ranged).replace('- file: src/held.js:1', '- file: src/held.js:3-5'));
+  const listed = backlogFile(backlog, 'listed', 'todo', [{ id: 'listed-1', file: 'src/held.js', status: 'open' }]);
+  writeFileSync(listed, read(listed).replace('- file: src/held.js:1', '- file: src/held.js:10, 40'));
   const heldBefore = read(held);
   const run9 = record({ runId: 'wf_9', args: { runId: 'p9', backlogDir: backlog, plans: [{ id: 'stuck', planPath: work }, { id: 'landed', planPath: work }] } });
 
@@ -1633,6 +1770,7 @@ section('--backlog leaves out a file whose ready entry names a file a blocked bl
   ok(/held held-1 in .*held\.md: block stuck \(blocked\) in .*work\.md names src\/held\.js, and a relaunch of it may change that file, so the file is left out/.test(notes), `the note names the entry, the blocked block and the file: ${notes.trim()}`);
   ok(/held win-1 in .*win\.md: block stuck \(blocked\)/.test(notes), 'a backslash path in the block text holds its entry too');
   ok(/held ranged-1 in .*ranged\.md: block stuck \(blocked\) in .*work\.md names src\/held\.js,/.test(notes), 'an entry whose file carries a line range is held by its file too');
+  ok(/held listed-1 in .*listed\.md: block stuck \(blocked\) in .*work\.md names src\/held\.js,/.test(notes), 'and so is one whose file carries a list of lines');
   eq(read(held), heldBefore, 'a held done file stays done on disk');
 
   const otherFolder = record({ runId: 'wf_10', args: { runId: 'p10', backlogDir: tmpDir(), plans: [{ id: 'stuck', planPath: work }] } });
@@ -1707,4 +1845,9 @@ section('args --fold-only writes the folds and cuts, sets no done file to todo, 
   ok(!read(released).includes('**Parked with:**') && read(released).includes('**Fix:** fix it.\n'), 'the line of an entry parked with a done block is cut on disk');
   ok(/usage:/.test(argsWith(config, '--backlog', backlog, '--fold-only', '--pack', backlog).err ?? ''), '--fold-only with --pack is a usage error');
   ok(/usage:/.test(argsWith(config, '--fold-only').err ?? ''), 'and so is --fold-only with no plan and no --backlog');
+
+  const done = backlogFile(tmpDir(), 'done', 'done', [{ id: 'd-1', file: 'd.js', status: 'open' }]);
+  const doneBefore = read(done);
+  ok(/usage:/.test(argsWith(config, '--backlog', dirname(done), '--pack', '--fold-only').err ?? ''), '--pack with --fold-only as its value is a usage error, not a pack of a repo named --fold-only');
+  eq(read(done), doneBefore, 'and the done backlog file keeps its bytes');
 }
