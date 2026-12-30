@@ -1,6 +1,7 @@
 // develop's record keeping: what the engine holds of a block from its agents' returns, and how a block's work landed.
 // Each function reads its parameters alone, so a test calls it with no engine around it.
 import { pathKey } from '../../shared/paths.mjs';
+import { shPath } from '../../shared/tool-form.mjs';
 
 /**
  * One fix entry's synced status, or '' for no edit. An id this run claimed FIXED maps as FIXED even when a
@@ -247,16 +248,17 @@ export function landingOf(acc) {
 
 /**
  * How a halt names a block's landed work and how the operator inspects and rejects it. A claimed commit with
- * no verified sha is found from HEAD, never reverted by a guessed id. `landing` is null in stage mode. `stagedView` is
+ * no verified sha is found from HEAD, never reverted by a guessed id. `landing` is null in stage mode. `GIT` is the
+ * git call with the repo path quoted, which every command here and in landingChecks starts with. `stagedView` is
  * the command that shows the staged work. A caller that holds the index's tree from before this acceptance staged
  * builds it from that tree, so staged work then diffs without the earlier accepted blocks.
  */
-export function landedRecovery(landing, REPO, stagedView) {
+export function landedRecovery(landing, GIT, stagedView) {
   if (landing?.sha) {
-    return { landed: `COMMITTED as ${landing.sha}`, view: `git -C ${REPO} show --stat ${landing.sha}`, reject: `revert it with \`git -C ${REPO} revert ${landing.sha}\`` };
+    return { landed: `COMMITTED as ${landing.sha}`, view: `${GIT} show --stat ${landing.sha}`, reject: `revert it with \`${GIT} revert ${landing.sha}\`` };
   }
   if (landing?.claimed) {
-    return { landed: 'COMMITTED with no verified sha', view: `git -C ${REPO} log -1 --stat`, reject: `revert each commit it made with \`git -C ${REPO} revert <sha>\`` };
+    return { landed: 'COMMITTED with no verified sha', view: `${GIT} log -1 --stat`, reject: `revert each commit it made with \`${GIT} revert <sha>\`` };
   }
   return { landed: 'STAGED', view: stagedView, reject: 'unstage and set its files aside' };
 }
@@ -291,22 +293,22 @@ export function landedNote(landing) {
  * committed=true, a no-op included, since a refused commit leaves its reviewed work staged and so listed.
  * Empty when the commit landed as asked.
  */
-export function landingChecks(p, round, acc, landing, { REPO, acceptanceFile, commitFile }) {
+export function landingChecks(p, round, acc, landing, { GIT, acceptanceFile, commitFile }) {
   const checks = [];
   if (!landing.committed) {
-    checks.push({ name: 'not committed', text: `committed=${JSON.stringify(acc.committed)}. A commit hook or commit signing may have refused the commit. The block's work is STAGED and not committed, and the hook output is in ${acceptanceFile(p.id, round)}. To keep the work, fix the cause, then run \`git -C ${REPO} commit -F ${commitFile(p.id)}\`, whose one line is the block's title.` });
+    checks.push({ name: 'not committed', text: `committed=${JSON.stringify(acc.committed)}. A commit hook or commit signing may have refused the commit. The block's work is STAGED and not committed, and the hook output is in ${acceptanceFile(p.id, round)}. To keep the work, fix the cause, then run \`${GIT} commit -F ${shPath(commitFile(p.id))}\`, whose one line is the block's title.` });
   }
   if (landing.state === 'unverified') {
-    checks.push({ name: 'unverified sha', text: `commit_sha=${JSON.stringify(acc.commit_sha)} beside commit_subject=${JSON.stringify(acc.commit_subject)} names no commit id, so the engine cannot tell which commit, if any, holds the work. A no-op reports a blank sha and subject with tree_matches=true, and this verdict reported tree_matches=${JSON.stringify(acc.tree_matches)}. Find the commit, if any, with \`git -C ${REPO} log -1 --stat\`.` });
+    checks.push({ name: 'unverified sha', text: `commit_sha=${JSON.stringify(acc.commit_sha)} beside commit_subject=${JSON.stringify(acc.commit_subject)} names no commit id, so the engine cannot tell which commit, if any, holds the work. A no-op reports a blank sha and subject with tree_matches=true, and this verdict reported tree_matches=${JSON.stringify(acc.tree_matches)}. Find the commit, if any, with \`${GIT} log -1 --stat\`.` });
   }
   if (landing.sha && landing.subject !== p.title) {
     checks.push({ name: 'wrong subject', text: `commit_subject=${JSON.stringify(acc.commit_subject)} is not the block's title ${JSON.stringify(p.title)}. A commit-msg hook may have rewritten the message.` });
   }
   if (landing.sha && acc.tree_matches !== true) {
-    checks.push({ name: 'tree changed', text: `tree_matches=${JSON.stringify(acc.tree_matches)}. The commit's tree is not the tree acceptance staged and reviewed. A pre-commit hook may have rewritten and re-staged files, so the commit may hold changes no reviewer passed. ${acceptanceFile(p.id, round)} names both tree ids, and \`git -C ${REPO} diff <staged tree id> ${landing.sha}\` shows what changed between them.` });
+    checks.push({ name: 'tree changed', text: `tree_matches=${JSON.stringify(acc.tree_matches)}. The commit's tree is not the tree acceptance staged and reviewed. A pre-commit hook may have rewritten and re-staged files, so the commit may hold changes no reviewer passed. ${acceptanceFile(p.id, round)} names both tree ids, and \`${GIT} diff <staged tree id> ${landing.sha}\` shows what changed between them.` });
   }
   if (landing.committed && acc.tree_clean !== true) {
-    checks.push({ name: 'tree dirty', text: `tree_clean=${JSON.stringify(acc.tree_clean)}. The working tree is not clean after the commit step. A commit hook, the gate run, or a block file acceptance did not stage may have left these changes, and the next block would judge them as its own. \`git -C ${REPO} status --porcelain\` lists them. Inspect each change before you commit it or set it aside.` });
+    checks.push({ name: 'tree dirty', text: `tree_clean=${JSON.stringify(acc.tree_clean)}. The working tree is not clean after the commit step. A commit hook, the gate run, or a block file acceptance did not stage may have left these changes, and the next block would judge them as its own. \`${GIT} status --porcelain\` lists them. Inspect each change before you commit it or set it aside.` });
   }
   return checks;
 }

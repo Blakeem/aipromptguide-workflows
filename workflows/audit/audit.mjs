@@ -225,10 +225,15 @@ const __dwfb_shared_tool_form_mjs_9a44726a = Object.freeze(Object.defineProperty
 ;
 // A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
 const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+// Bare when no shell reads a character of the path as syntax, so a prompt quotes only a path that needs it.
+const BARE_PATH = /^[A-Za-z0-9/:._][A-Za-z0-9/:._-]*$/;
+const shPath = (path) => (BARE_PATH.test(path) ? String(path) : shq(path));
+
+;
 
 
 ;
-return { __proto__: null, shq }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, shPath, shq }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -828,7 +833,7 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, REVIEW_VERDICT_CONTRADICTIONS, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, FIND_CONTRADICTIONS, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq, shPath } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, REVIEW_VERDICT_CONTRADICTIONS, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, FIND_CONTRADICTIONS, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
 ;
 ;
@@ -1156,7 +1161,7 @@ if (dupes.length) {
 // kind defects: shared prompt fragments
 // =============================================================================
 const REVIEW_ENV = `TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
-Source paths are RELATIVE TO THIS REPO. Use \`git -C ${REPO} …\` for git.
+Source paths are RELATIVE TO THIS REPO. Use \`git -C ${shPath(REPO)} …\` for git.
 CONVENTIONS (judge against these):
 ${CONVENTIONS}
 ${CONVENTION_FILES.length ? `CONVENTION FILES (the project's own rules, which the CONVENTIONS text above indexes. Read each one in full, whatever the token target below):

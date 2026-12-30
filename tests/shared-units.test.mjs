@@ -3,7 +3,7 @@
 import {
   parseArgs, requireRoot, numWith, refuseRetiredArgs, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST, ABSOLUTE_PATH, FOCUS_ENTRY,
 } from '../workflows/shared/args.mjs';
-import { shq, toolCall } from '../workflows/shared/tool-form.mjs';
+import * as toolForm from '../workflows/shared/tool-form.mjs';
 import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf, roleSettingsOf, formatRoles } from '../workflows/shared/role-maps.mjs';
 import { norm, absUnder, isAbsolutePath, pathKey, insideRepo } from '../workflows/shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../workflows/shared/exit-survey.mjs';
@@ -117,8 +117,17 @@ section('args.mjs: focusEntryOf and requireAbsoluteRepo');
   }
 }
 
-section('tool-form.mjs: shq and toolCall');
+section('tool-form.mjs: shq, shPath, dqPath and toolCall');
 {
+  const { shq, toolCall } = toolForm;
+  const shPath = toolForm.shPath ?? (() => '');
+  const dqPath = toolForm.dqPath ?? (() => '');
+  for (const plain of ['E:/repo', '/srv/a.b_c-d', '//srv/share', 'runs/t']) eq(shPath(plain), plain, `the plain path ${plain} stays bare`);
+  for (const [path, quoted] of [['E:/my repo', "'E:/my repo'"], ["E:/o'b", "'E:/o'\\''b'"], ['E:/a$b', "'E:/a$b'"], ['E:/a(b)', "'E:/a(b)'"], ['E:/é', "'E:/é'"], ['E:/a\nb', "'E:/a\nb'"], ['-n/a', "'-n/a'"], ['', "''"]]) {
+    eq(shPath(path), quoted, `the path ${JSON.stringify(path)} is quoted`);
+  }
+  for (const kept of ['E:/repo', 'E:/my repo', "E:/o'b"]) eq(dqPath(kept), `"${kept}"`, `${kept} keeps its double quotes`);
+  for (const path of ['E:/a$b', 'E:/a`b', '/a"b', '/a\\b']) eq(dqPath(path), `'${path}'`, `${path} holds a character a shell reads in double quotes, so it takes single quotes`);
   eq(shq('E:/a b/p.md'), "'E:/a b/p.md'", 'a path is quoted');
   eq(shq("C:/Users/O'Brien/p.md"), "'C:/Users/O'\\''Brien/p.md'", 'an apostrophe closes the quote, is escaped and opens it again');
   eq(toolCall('path', 'plan-block.mjs', 'E:/tools/plan-block.mjs'), "node 'E:/tools/plan-block.mjs'", 'the path form runs the tool by path');

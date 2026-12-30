@@ -69,11 +69,11 @@ flowchart TD
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 169) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 186) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 192) |
-| throw: A user request was relayed into the context of the ... ahead of its task | a generator reports a user request relayed into its context | throw (line 229) |
-| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 343) |
-| throw: Provide the problem framing | neither brief nor planPath | throw (line 381) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 395) |
-| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 399) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a generator reports a user request relayed into its context | throw (line 234) |
+| throw: args must include at least { runId, root, launchDir, lenses, brief\|planPath } | args carry no runId | throw (line 348) |
+| throw: Provide the problem framing | neither brief nor planPath | throw (line 386) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 400) |
+| throw: lens ids collide after slugging | two lenses slug to one folder | throw (line 404) |
 
 ## Coverage
 

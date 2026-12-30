@@ -15,7 +15,7 @@ import { norm, absUnder, isAbsolutePath, insideRepo } from '../../shared/paths.m
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { conventionFilesOf } from '../../shared/convention-files.mjs';
 import { launchDirOf } from '../../shared/launch-dir.mjs';
-import { shq } from '../../shared/tool-form.mjs';
+import { shq, shPath } from '../../shared/tool-form.mjs';
 import { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
 import { isAttested, contradictionIn } from '../../shared/bus/attest.mjs';
@@ -335,7 +335,7 @@ if (dupes.length) {
 // kind defects: shared prompt fragments
 // =============================================================================
 const REVIEW_ENV = `TARGET REPO: ${REPO}  (lang=${TARGET.lang ?? '?'}, framework=${TARGET.framework ?? '?'})
-Source paths are RELATIVE TO THIS REPO. Use \`git -C ${REPO} …\` for git.
+Source paths are RELATIVE TO THIS REPO. Use \`git -C ${shPath(REPO)} …\` for git.
 CONVENTIONS (judge against these):
 ${CONVENTIONS}
 ${CONVENTION_FILES.length ? `CONVENTION FILES (the project's own rules, which the CONVENTIONS text above indexes. Read each one in full, whatever the token target below):

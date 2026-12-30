@@ -224,6 +224,11 @@ const toolFormOf = (value, argsCommand) => {
 };
 // A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
 const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+
+;
+;
+
+;
 // The call of the tool `file` at `toolPath`, before its arguments. A command form call names no folder, so its
 // allow rule holds across plugin updates.
 const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node ${shq(toolPath)}`);

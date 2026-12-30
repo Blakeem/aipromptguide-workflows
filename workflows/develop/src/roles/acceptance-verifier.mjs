@@ -104,7 +104,7 @@ export const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_
 export const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], nitReviews = [], nitOnly = false, riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
   ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
 
-export const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
+export const planAcceptancePrompt = ({ GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
   const isSection = p.mode === 'section';
   const reachStep = isSection
     ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
@@ -170,7 +170,7 @@ PROCEDURE:
    clean."
 8. DECIDE. ${indexCheck(indexTree)}
    • ${passBullet(p, round, `All criteria met, reachable, gate satisfied, every earlier finding closed or declined, risk audit
-     clean, no regression → \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE};
+     clean, no regression → \`${GIT} add <this block's changed AND newly-created files>\`${ADD_NOTE};
      return pass=true, staged=true.`, absent.pulled)}
    • LEGITIMATE NO-OP: if this block genuinely requires NO code change because the accepted baseline
      already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
@@ -182,7 +182,7 @@ Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTAN
 
 // The root cause is re-derived from current code, not checked against the entry's **Fix:** line, because
 // the entry may have under-scoped the defect.
-export const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
+export const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
 ${reviewStatus(round, riskRounds, nitOnly)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
@@ -224,8 +224,8 @@ ${claimedFixed.map((id) => `     - ${id}`).join('\n') || '     (none claimed fix
    An entry with an "- origin:" line holds a parked block's unfinished work.${ownContinues(p) ? ` When it also carries a
    "- branch:" line, the developer restored that branch's work into the unstaged diff in round 1, unless
    the accepted baseline already held it, and its fix is that entire branch work and every change made on
-   it: read every hunk of that range, by \`git -C ${REPO} diff --stat <branch>^1 <branch>\` first, then
-   \`git -C ${REPO} diff <branch>^1 <branch> -- <file>\` for each file it lists, one file per command, in the unstaged diff or the accepted
+   it: read every hunk of that range, by \`${GIT} diff --stat <branch>^1 <branch>\` first, then
+   \`${GIT} diff <branch>^1 <branch> -- <file>\` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline.` : ''} The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
    baseline with the unstaged diff closes each gap its **What:** lists${absent.dismissed ? '' : `, or a line in force in ${dismissedFile(p.id)}
@@ -277,7 +277,7 @@ ${unreportedIssues.map((id) => `     - ${id}`).join('\n') || '     (none: it rep
 8. DECIDE. ${indexCheck(indexTree)}
    • ${passBullet(p, round, `Every claimed fix complete, every STALE claim confirmed, every ACTIONABLE entry reported, no non-ACTIONABLE entry touched, every
      earlier finding closed or declined, gate green, risk audit clean, no regression →
-     \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return
+     \`${GIT} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return
      pass=true, staged=true.`, absent.pulled)}
    • LEGITIMATE NO-OP: if every entry was genuinely STALE or non-ACTIONABLE and the diff is empty, that is
      a valid pass — return pass=true AND staged=true (nothing to add). Say so in your file.${NO_OP_GAPS(round)}${NO_OP_COMMIT}
@@ -289,10 +289,10 @@ ${!ownContinues(p)
     ? `${COMMIT ? '10' : '9'}. LANDED BRANCHES: round 1 restored no branch, since no entry of this block continues a parked block's work, so no branch landed. Delete no branch and return branches_kept=[].`
     : COMMIT
     ? `10. DELETE LANDED BRANCHES, only on a pass that returns regression=false, committed=true, commit_subject equal to the block's title, tree_matches=true and tree_clean=true:
-   for ${LANDED_BRANCHES}, run \`git -C ${REPO} branch -D <branch>\`, since the landed block holds that
+   for ${LANDED_BRANCHES}, run \`${GIT} branch -D <branch>\`, since the landed block holds that
    work. Every other branch, and every branch on any other verdict, stays, since the operator may reject
    the work and rebuild it from the branch. Return branches_kept = each branch this step ran
-   \`git branch -D\` on that \`git -C ${REPO} rev-parse --verify --quiet refs/heads/<branch>\` still resolves after it, or [].`
+   \`git branch -D\` on that \`${GIT} rev-parse --verify --quiet refs/heads/<branch>\` still resolves after it, or [].`
     : `9. LIST LANDED BRANCHES, only on a pass that returns regression=false, once step 8 has staged the block:
    return branches_kept = ${LANDED_BRANCHES}, or []. Delete no branch: the user reviews the staged work
    before committing it, so each branch stays until that commit, and a landing the user rejects can be

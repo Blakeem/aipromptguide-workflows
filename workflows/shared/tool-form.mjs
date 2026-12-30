@@ -12,6 +12,11 @@ export const toolFormOf = (value, argsCommand) => {
 };
 // A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
 export const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+// Bare when no shell reads a character of the path as syntax, so a prompt quotes only a path that needs it.
+const BARE_PATH = /^[A-Za-z0-9/:._][A-Za-z0-9/:._-]*$/;
+export const shPath = (path) => (BARE_PATH.test(path) ? String(path) : shq(path));
+// For a command that shows its path in double quotes, which keep a space or an apostrophe but not a character the shell expands.
+export const dqPath = (path) => (/["$`\\]/.test(path) ? shq(path) : `"${path}"`);
 // The call of the tool `file` at `toolPath`, before its arguments. A command form call names no folder, so its
 // allow rule holds across plugin updates.
 export const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node ${shq(toolPath)}`);

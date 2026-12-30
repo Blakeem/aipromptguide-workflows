@@ -100,13 +100,13 @@ flowchart TD
 | throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 188) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 194) |
-| throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 231) |
-| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 585) |
-| throw: args.planPath is required | args carry no planPath | throw (line 634) |
-| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 756) |
-| throw: Challenger returned nothing | a challenger dies | throw (line 768) |
-| throw: Decider returned nothing | the decider dies | throw (line 789) |
-| throw: Reviewer returned nothing | the final reviewer dies | throw (line 803) |
+| throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 236) |
+| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 590) |
+| throw: args.planPath is required | args carry no planPath | throw (line 639) |
+| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 761) |
+| throw: Challenger returned nothing | a challenger dies | throw (line 773) |
+| throw: Decider returned nothing | the decider dies | throw (line 794) |
+| throw: Reviewer returned nothing | the final reviewer dies | throw (line 808) |
 
 ## Coverage
 

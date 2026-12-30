@@ -23,7 +23,7 @@ export const QUALITY_CONTRADICTIONS = [
 
 // BLIND: no plan, spec, goal, criteria or inventory, so one frame serves every mode. The text names none of them,
 // since a mention tells the reviewer the document exists (principle "Hide by placement").
-export const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
+export const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, GIT, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
 You are a CODE CRITIC. You have NO information about what this code is for or should do.
 Judge the code PURELY ON ITS OWN MERITS.
 You read the unstaged diff, the repo, and the files in ${GATE_DIR}/ and ${QUALITY_DIR}/ that this prompt names.
@@ -45,7 +45,7 @@ ${SETTLED(p.id, true, false, absent.dismissed)}
 
 SCOPE — review ONLY this cycle's UNSTAGED work:
   ${DIFF_READ_ORDER}
-  ${COMMIT ? 'HEAD is the ACCEPTED baseline, each accepted block one commit' : `\`git -C ${REPO} diff --staged\` is the ACCEPTED baseline`} — context only.
+  ${COMMIT ? 'HEAD is the ACCEPTED baseline, each accepted block one commit' : `\`${GIT} diff --staged\` is the ACCEPTED baseline`} — context only.
 
 ${SEVERITY_SCALE}
 
@@ -62,7 +62,7 @@ cited by file:line. A real defect you cannot tie to a concrete input or path gra
 EMPTY review is the normal, GOOD outcome.
 
 A hunk that changes ONLY comments, string text or documentation has four checkable defects: a change
-to executable code (\`git -C ${REPO} diff --word-diff\` shows each hunk's exact tokens), a path, command,
+to executable code (\`${GIT} diff --word-diff\` shows each hunk's exact tokens), a path, command,
 identifier or file the new text names that does not exist, a sentence the change removed that other
 text still refers to, and a claim the new text makes about this repo's code that the code contradicts,
 cited by line. Those four checks and the nit list bound your review of such a hunk.

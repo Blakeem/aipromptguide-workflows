@@ -617,7 +617,7 @@ const DEV_QUALITY_DIR = formatAddress(DEV_LAUNCH_DIR, 'gate');
 const DEV_SWEEP_FILE = formatAddress(DEV_LAUNCH_DIR, 'SWEEP.md');
 const DEV_BLOCK = { id: 'blk-a', mode: 'feature' };
 const QUALITY_INPUT = {
-  CONVENTIONS: 'CONVENTIONS-TEXT', GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, COMMIT: true, REPO: 'E:/repo',
+  CONVENTIONS: 'CONVENTIONS-TEXT', GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, COMMIT: true, REPO: 'E:/repo', GIT: 'git -C E:/repo',
   CONVENTION_FILES_BLOCK: 'CONVENTION-FILES-BLOCK', GATE_DIR: DEV_GATE_DIR, QUALITY_DIR: DEV_QUALITY_DIR,
   qualityFile: (id, r) => formatAddress(DEV_QUALITY_DIR, `quality-review-${id}-r${r}.md`),
   dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`),
@@ -633,10 +633,10 @@ const SWEEP_INPUT = {
 };
 const DEV_BACKLOG_DIR = 'E:/state/backlog/proj';
 const PARK_INPUT = {
-  PROACTIVE: true, COMMIT: true, slug: (s) => `slug-${s}`, REPO: 'E:/repo', STATE_DIR: DEV_STATE_DIR, BACKLOG_DIR: DEV_BACKLOG_DIR,
-  pulledMark: (blockId) => `r-develop#${blockId}`, shq: (s) => `'${s}'`, quotedCommands: (p) => `\`PLAN-BLOCK ${p.id}\``,
+  PROACTIVE: true, COMMIT: true, slug: (s) => `slug-${s}`, GIT: 'git -C E:/repo', STATE_DIR: DEV_STATE_DIR, BACKLOG_DIR: DEV_BACKLOG_DIR,
+  pulledMark: (blockId) => `r-develop#${blockId}`, shq: (s) => `'${s}'`, shPath: (s) => s, quotedCommands: (p) => `\`PLAN-BLOCK ${p.id}\``,
   dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`), amendedFile: (id) => formatAddress(DEV_STATE_DIR, `AMENDED-${id}.md`),
-  pulledFile: (id) => formatAddress(DEV_LAUNCH_DIR, `PULLED-${id}.md`), parkIndexFile: (id) => `${DEV_STATE_DIR}/scratch/park-${id}.index`,
+  pulledFile: (id) => formatAddress(DEV_LAUNCH_DIR, `PULLED-${id}.md`), parkIndexArg: (id) => `"${DEV_STATE_DIR}/scratch/park-${id}.index"`,
   parkMessageFile: (id) => `${DEV_STATE_DIR}/scratch/park-${id}.msg`, backlogFile: (id) => formatAddress(DEV_BACKLOG_DIR, `run-${id}.md`),
   unfinishedBranch: (id) => `aipg-unfinished/run-${id}`, RETIRED_MARK: (n) => `RETIRED launch ${n}: `, ENV: 'ENV-TEXT',
   GATE_RUN: (name) => `GATE-RUN ${name}`, entryNew: (file, blockId, flags) => `ENTRY-NEW ${file} ${blockId} ${flags}`,
@@ -682,7 +682,7 @@ const DEV_FRAME_KEYS = 'opening,ledgerNote,zones,staging,rework,lastFix,carryFro
 const devFrame = (mode) => (p, round, parts) =>
   `FRAME ${mode} ${p.id} r${round} KEYS ${Object.keys(parts).join(',')}\n${Object.entries(parts).map(([k, v]) => `${k}=${v}`).join('\n')}`;
 const DEVELOPER_INPUT = {
-  MAX_ROUNDS: 3, CHANGE_POLICY: 'focused', PROACTIVE: true, COMMIT: true, REPO: 'E:/repo', STEP0_TREE: 'STEP0-TREE',
+  MAX_ROUNDS: 3, CHANGE_POLICY: 'focused', PROACTIVE: true, COMMIT: true, GIT: 'git -C E:/repo', STEP0_TREE: 'STEP0-TREE',
   dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`), amendedFile: (id) => formatAddress(DEV_STATE_DIR, `AMENDED-${id}.md`),
   RETIRED_LINES: 'RETIRED-LINES', RETIRED_AMENDMENTS: 'RETIRED-AMENDMENTS', CLOSING_ROUND: 4, CODE_ZONES: (mode) => `CODE-ZONES ${mode}`,
   POLICY_STANCE: { focused: 'STANCE-FOCUSED', proactive: 'STANCE-PROACTIVE' }, ZONE_ROUTING: (mode) => `ZONE-ROUTING ${mode}`,
@@ -769,7 +769,7 @@ const ACCEPTANCE_ROLE = {
 // closing round, a DISMISSED file present and absent, and the gates with a test and without one. `absent.pulled` differs
 // from `absent.dismissed` in every case, so a frame that hands a function the wrong one renders another text.
 const PLAN_ACCEPTANCE_INPUT = {
-  GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, REPO: 'E:/repo', LAUNCH_DIR: DEV_LAUNCH_DIR, blockRef: (p) => `BLOCK-REF ${p.id}`,
+  GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, GIT: 'git -C E:/repo', LAUNCH_DIR: DEV_LAUNCH_DIR, blockRef: (p) => `BLOCK-REF ${p.id}`,
   acceptanceFile: (id, r) => formatAddress(DEV_LAUNCH_DIR, `acceptance-review-${id}-r${r}.md`),
   dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`),
   SETTLED: (id, canContest, originLedgers = false, dismissedAbsent = false) => `SETTLED ${id} ${canContest} ${originLedgers} ${dismissedAbsent}`,

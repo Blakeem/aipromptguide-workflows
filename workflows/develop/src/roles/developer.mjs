@@ -90,7 +90,7 @@ export const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, clos
 // `lastFix` and `lastPulled` are the `[id, status]` pairs the developer last reported, which a later round starts from.
 // `carryFrom` is the round whose gate result a carry round keeps, or null. `nitPath` is the nit-only blind review
 // of the round whose failed acceptance `reviewPath` names, or ''.
-export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null, nitPath = '' } = {}) => {
+export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, GIT, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null, nitPath = '' } = {}) => {
   const closing = round === CLOSING_ROUND;
   // Identical in every frame — only the task lines in DEVELOP_FRAME switch on mode.
   // Commit mode also counts staged files, since acceptance's commit would carry them unreviewed.
@@ -98,13 +98,13 @@ export const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, RE
     ? `ROUND 1 — STEP 0, BEFORE you read the plan or touch any file: CONFIRM THE BASELINE IS CLEAN. Earlier
 ACCEPTED blocks are ${COMMIT ? 'COMMITTED (the accepted baseline is HEAD), so nothing is staged' : 'STAGED (the accepted baseline)'}. The UNSTAGED tree must be EMPTY, because everything
 unstaged at the end of this round is judged as YOUR work.
-  \`git -C ${REPO} diff --name-only\` (unstaged tracked edits)
-  \`git -C ${REPO} status --porcelain\`, lines starting \`??\` (untracked files, which \`git diff\` OMITS)
+  \`${GIT} diff --name-only\` (unstaged tracked edits)
+  \`${GIT} status --porcelain\`, lines starting \`??\` (untracked files, which \`git diff\` OMITS)
 Report baseline_dirty_files = the count of DISTINCT files across those two lists.
-${COMMIT ? `Then run \`git -C ${REPO} diff --cached --name-only\` and report baseline_staged_files = the
+${COMMIT ? `Then run \`${GIT} diff --cached --name-only\` and report baseline_staged_files = the
 count of files it lists. If either count is NOT 0, STOP RIGHT THERE: change nothing, write nothing, and
 return immediately with both counts. The run halts for the operator. If both are 0, ` : `If it is NOT 0, STOP RIGHT THERE: change nothing, write nothing, and return
-immediately with that count. The run halts for the operator. If it IS 0, `}run \`git -C ${REPO} write-tree\`
+immediately with that count. The run halts for the operator. If it IS 0, `}run \`${GIT} write-tree\`
 and report the tree id it prints as baseline_index_tree. Next, report earlier_files=true when ${dismissedFile(p.id)} or ${amendedFile(p.id)} exists,
 else false, before you write to either file. Then ${p.mode === 'fix'
       ? fixOpening(p)
@@ -139,9 +139,9 @@ block. ${round === 1 ? 'Skip each line there that the LEDGER RE-CHECK calls reti
 as this block's text for the clause it quotes, unless a review of this block shows that its defect does not reproduce.` : '';
   const ledgerNote = `${dismissedNote}${amendedNote}`;
   const staging = `LEAVE EVERYTHING UNSTAGED — do NOT \`git add\` content and do NOT commit. EXCEPTION: for any file
-   you CREATE, run \`git -C ${REPO} add -N <file>\` (intent-to-add, so reviewers' \`git diff\` sees it;
-   it does not stage content). To remove or rename a file this block created, run \`git -C ${REPO} rm -f <file>\`
-   or \`git -C ${REPO} mv <file> <new path>\`, since its intent-to-add entry is this block's own and changes no
+   you CREATE, run \`${GIT} add -N <file>\` (intent-to-add, so reviewers' \`git diff\` sees it;
+   it does not stage content). To remove or rename a file this block created, run \`${GIT} rm -f <file>\`
+   or \`${GIT} mv <file> <new path>\`, since its intent-to-add entry is this block's own and changes no
    accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. ${COMMIT
     ? `HEAD already holds the blocks this run accepted before this one, each as its own

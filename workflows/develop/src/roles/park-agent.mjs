@@ -34,9 +34,9 @@ export const parkContradictions = (mode) => [
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.
-export const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
+export const parkPrompt = ({ PROACTIVE, COMMIT, slug, GIT, STATE_DIR, BACKLOG_DIR, pulledMark, shq, shPath, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexArg, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
   const branch = unfinishedBranch(p.id);
-  const index = parkIndexFile(p.id);
+  const index = parkIndexArg(p.id);
   const message = parkMessageFile(p.id);
   const userOnly = escalated && needsUser;
   // The operator picks a held park's route, so each branch its round 1 restored then stays.
@@ -65,15 +65,15 @@ export const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_D
       This is a fix block, so its round 1 restored the work of each branch that the "- branch:" line of
       ${BRANCH_ENTRIES} names (print its entries with ${quotedCommands(p)}).
       The developer's last report gave FIXED to ${fixedIds.length ? fixedIds.join(', ') : 'no entry'}. A FAILED report may keep or revert an entry's restored work.
-      Each distinct such branch other than ${branch} that \`git -C ${REPO} rev-parse --verify --quiet refs/heads/<it>\`
+      Each distinct such branch other than ${branch} that \`${GIT} rev-parse --verify --quiet refs/heads/<it>\`
       resolves is RESTORED when its every such entry that names it is on that FIXED list, or when
-      \`git -C ${REPO} diff --binary <it>^1 <it> | git -C ${REPO} apply -R --check\` succeeds, since the working tree
+      \`${GIT} diff --binary <it>^1 <it> | ${GIT} apply -R --check\` succeeds, since the working tree
       then still holds its work. Add \`-p <its tip>\` after the other parents for each RESTORED branch, so its
       history stays in the new commit's. Every other branch and its entry stay as they are.`
     : '';
   const supersede = restoredBranches
     ? `
-      Then delete each RESTORED branch with \`git -C ${REPO} branch -D <it>\`, since the new commit's history
+      Then delete each RESTORED branch with \`${GIT} branch -D <it>\`, since the new commit's history
       holds its work, and return superseded_entries = the id of each entry whose branch you deleted.`
     : '';
   return `
@@ -106,44 +106,44 @@ entry_written=false.${restoredBranches
 PROCEDURE:
 1. SAVE. Each command names the repo with \`-C\`, so it runs from any folder.
    a. Create ${STATE_DIR}/scratch/ if needed, then seed a temporary index file with a copy of the repo's index:
-        \`cp "$(git -C ${REPO} rev-parse --path-format=absolute --git-path index)" "${index}"\`
+        \`cp "$(${GIT} rev-parse --path-format=absolute --git-path index)" ${index}\`
       Each command below that sets \`GIT_INDEX_FILE\` reads and writes only that copy. Delete the copy and
       ${message} once step 1 ends, whichever way it ends.
    b. BASE, the new commit's first parent, is a commit of the accepted baseline. ${COMMIT
-    ? `It is HEAD: \`git -C ${REPO} rev-parse HEAD\` prints it.`
-    : `Run \`GIT_INDEX_FILE="${index}" git -C ${REPO} write-tree\`, which prints the staged index's tree (an
-      intent-to-add entry takes no part in it). Then \`git -C ${REPO} commit-tree <that tree> -p HEAD -m "accepted baseline"\`
+    ? `It is HEAD: \`${GIT} rev-parse HEAD\` prints it.`
+    : `Run \`GIT_INDEX_FILE=${index} ${GIT} write-tree\`, which prints the staged index's tree (an
+      intent-to-add entry takes no part in it). Then \`${GIT} commit-tree <that tree> -p HEAD -m "accepted baseline"\`
       prints BASE.`}
-   c. Add the block's work to the copy with \`GIT_INDEX_FILE="${index}" git -C ${REPO} add -A\`. Then drop each
-      untracked path that is build output or a cache with \`GIT_INDEX_FILE="${index}" git -C ${REPO} rm --cached -r -q -- <path>\`.
-      Then \`GIT_INDEX_FILE="${index}" git -C ${REPO} write-tree\` prints WORK: the accepted baseline's tree
+   c. Add the block's work to the copy with \`GIT_INDEX_FILE=${index} ${GIT} add -A\`. Then drop each
+      untracked path that is build output or a cache with \`GIT_INDEX_FILE=${index} ${GIT} rm --cached -r -q -- <path>\`.
+      Then \`GIT_INDEX_FILE=${index} ${GIT} write-tree\` prints WORK: the accepted baseline's tree
       plus this block's unstaged tracked edits and untracked files.
-   d. TREE CHECK. When WORK is the tree that \`git -C ${REPO} rev-parse <BASE>^{tree}\` prints, the tree holds
+   d. TREE CHECK. When WORK is the tree that \`${GIT} rev-parse <BASE>^{tree}\` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
    e. COMMIT. With the Write tool, write \`unfinished: \` followed by the block's title, which is the JSON string
       ${JSON.stringify(p.title)}, decoded, as the one line of ${message}, with no quotes and no other line.
-      ${REPLACE_NOTE_RELAUNCH} When \`git -C ${REPO} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
+      ${REPLACE_NOTE_RELAUNCH} When \`${GIT} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
-      \`git -C ${REPO} commit-tree <WORK> -p <BASE> -p <tip> -F ${message}\`. Otherwise run it without
+      \`${GIT} commit-tree <WORK> -p <BASE> -p <tip> -F ${shPath(message)}\`. Otherwise run it without
       \`-p <tip>\`.${restored} The command prints NEW, and it runs no commit hook. Then run
-      \`git -C ${REPO} update-ref refs/heads/${branch} <NEW>\`.
-   f. Confirm \`git -C ${REPO} rev-parse ${branch}^{tree}\` prints WORK and \`git -C ${REPO} rev-parse ${branch}^1\`
+      \`${GIT} update-ref refs/heads/${branch} <NEW>\`.
+   f. Confirm \`${GIT} rev-parse ${branch}^{tree}\` prints WORK and \`${GIT} rev-parse ${branch}^1\`
       prints BASE. Return saved=true and commit_sha=NEW.${supersede}
 2. CLEAR, only when step 1 made a commit. Restore every tracked file this block modified to the accepted
-   baseline: \`git -C ${REPO} checkout -- <files>\`. Remove each \`git add -N\` intent-to-add file the block
-   CREATED with \`git -C ${REPO} rm -f -q -- <file>\`: that drops the index entry and the file together.
+   baseline: \`${GIT} checkout -- <files>\`. Remove each \`git add -N\` intent-to-add file the block
+   CREATED with \`${GIT} rm -f -q -- <file>\`: that drops the index entry and the file together.
    Deleting the file alone leaves the entry, and \`git diff\` stays non-empty. Delete each other untracked
-   file the new commit holds: \`git -C ${REPO} diff --name-only --no-renames --diff-filter=A <BASE> <NEW>\` lists every
-   file it adds, and \`git -C ${REPO} status --porcelain\` lists the untracked ones as \`??\`. Always name
+   file the new commit holds: \`${GIT} diff --name-only --no-renames --diff-filter=A <BASE> <NEW>\` lists every
+   file it adds, and \`${GIT} status --porcelain\` lists the untracked ones as \`??\`. Always name
    the files: an unpathed \`git reset\`, \`git rm\` or \`git clean\` touches the index, which holds the
    accepted baseline, or files the new commit does not hold. A file is safe to remove because the new
    commit holds it. When step 1 made no commit, clear nothing.
-   Either way, confirm \`git -C ${REPO} diff\` is EMPTY and \`git -C ${REPO} status --porcelain\` lists no
+   Either way, confirm \`${GIT} diff\` is EMPTY and \`${GIT} status --porcelain\` lists no
    \`??\` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. ${GATE_RUN(`park-${slug(p.id)}`)}
 3. RECORD. Append ONE entry to ${backlogFile(p.id)} with this command:
-     ${entryNew(parkFile, shq(p.id), `--file-ref '<the first path \`git -C ${REPO} diff --name-only ${branch}^1 ${branch}\` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch ${shq(branch)} --origin ${shq(originOf(p))}${ledgerFlag}${amendedFlag}`)}
+     ${entryNew(parkFile, shq(p.id), `--file-ref '<the first path \`${GIT} diff --name-only ${branch}^1 ${branch}\` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch ${shq(branch)} --origin ${shq(originOf(p))}${ledgerFlag}${amendedFlag}`)}
    Its --decision value follows the decision sentence at the end of this step.
 ${entryFill(parkFile, {
     title: '"unfinished: <block title>"',
@@ -169,7 +169,7 @@ ${entryFill(parkFile, {
      ${pulledLine('<the pulled list>')}
    The pulled list is ${pulledIds.length ? pulledIds.join(', ') : 'empty'}${restoredBranches ? ', plus each id that the "Pulled:" line of an entry in superseded_entries names, since this entry\'s branch now holds that work too' : ''}${PROACTIVE && !pulledNone ? `, plus each id ${pulledFile(p.id)} lists, when it exists, that ${unreportedPulled(pulledKnown)}
    and whose fix, as its entry in ${BACKLOG_DIR}/<the id without its last "-<n>">.md describes it,
-   \`git -C ${REPO} diff ${branch}^1 ${branch}\` holds, since no report of the run names that work` : ''}.` : ''}
+   \`${GIT} diff ${branch}^1 ${branch}\` holds, since no report of the run names that work` : ''}.` : ''}
    ${userOnly
     ? 'Set "- decision: NEEDS_USER", since this park waits on a question only the user can answer.'
     : !buildable

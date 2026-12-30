@@ -157,15 +157,15 @@ section('records.mjs: landingOf, the landing notes and landedRecovery');
   eq(closingEntriesNote(1), 'the closing acceptance left 1 backlog entry', 'one entry');
   eq(closingEntriesNote(2), 'the closing acceptance left 2 backlog entries', 'two entries');
   eq(closingEntriesNote(-1), 'the closing acceptance gave no usable count of the backlog entries it left', 'no usable count');
-  same(landedRecovery({ sha }, 'E:/repo', 'VIEW'), { landed: `COMMITTED as ${sha}`, view: `git -C E:/repo show --stat ${sha}`, reject: `revert it with \`git -C E:/repo revert ${sha}\`` }, 'a verified commit is shown and reverted by its sha');
-  same(landedRecovery({ claimed: true }, 'E:/repo', 'VIEW'), { landed: 'COMMITTED with no verified sha', view: 'git -C E:/repo log -1 --stat', reject: 'revert each commit it made with `git -C E:/repo revert <sha>`' }, 'a claimed commit with no verified sha is found from HEAD');
-  same(landedRecovery(null, 'E:/repo', 'VIEW'), { landed: 'STAGED', view: 'VIEW', reject: 'unstage and set its files aside' }, 'staged work is shown by the view the caller passes');
+  same(landedRecovery({ sha }, 'git -C E:/repo', 'VIEW'), { landed: `COMMITTED as ${sha}`, view: `git -C E:/repo show --stat ${sha}`, reject: `revert it with \`git -C E:/repo revert ${sha}\`` }, 'a verified commit is shown and reverted by its sha');
+  same(landedRecovery({ claimed: true }, 'git -C E:/repo', 'VIEW'), { landed: 'COMMITTED with no verified sha', view: 'git -C E:/repo log -1 --stat', reject: 'revert each commit it made with `git -C E:/repo revert <sha>`' }, 'a claimed commit with no verified sha is found from HEAD');
+  same(landedRecovery(null, 'git -C E:/repo', 'VIEW'), { landed: 'STAGED', view: 'VIEW', reject: 'unstage and set its files aside' }, 'staged work is shown by the view the caller passes');
 }
 
 section('records.mjs: landingChecks and landingText');
 {
   const sha = 'a'.repeat(40);
-  const paths = { REPO: 'E:/repo', acceptanceFile: (id, r) => `ACC-${id}-r${r}`, commitFile: (id) => `COMMIT-${id}` };
+  const paths = { GIT: 'git -C E:/repo', acceptanceFile: (id, r) => `ACC-${id}-r${r}`, commitFile: (id) => `COMMIT-${id}` };
   const p = { id: 'blk', title: 'the title' };
   const names = (acc) => landingChecks(p, 2, acc, landingOf(acc), paths).map((c) => c.name);
   same(names({ committed: true, commit_sha: sha, commit_subject: 'the title', pass: true, tree_matches: true, tree_clean: true }), [], 'a commit that landed as asked fails no check');

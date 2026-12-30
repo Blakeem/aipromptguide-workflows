@@ -227,10 +227,15 @@ const toolFormOf = (value, argsCommand) => {
 };
 // A home folder such as C:/Users/O'Brien holds an apostrophe, and a run id is free text, so each needs its apostrophes escaped.
 const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+// Bare when no shell reads a character of the path as syntax, so a prompt quotes only a path that needs it.
+const BARE_PATH = /^[A-Za-z0-9/:._][A-Za-z0-9/:._-]*$/;
+const shPath = (path) => (BARE_PATH.test(path) ? String(path) : shq(path));
+// For a command that shows its path in double quotes, which keep a space or an apostrophe but not a character the shell expands.
+const dqPath = (path) => (/["$`\\]/.test(path) ? shq(path) : `"${path}"`);
 // The call of the tool `file` at `toolPath`, before its arguments. A command form call names no folder, so its
 // allow rule holds across plugin updates.
 const toolCall = (form, file, toolPath) => (form === 'command' ? launcherOf(file) : `node ${shq(toolPath)}`);
-return { __proto__: null, shq, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, dqPath, shPath, shq, toolCall, toolFormOf }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/launch-text.mjs
 const __dwfb_shared_launch_text_mjs_08ab0760 = Object.freeze(Object.defineProperty((() => {
 // A run launched inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a
@@ -320,9 +325,10 @@ const SEVERITY_GRADES = `SEVERITY - grade by impact, never by the size of the fi
   low      - a real defect with no effect on any input the code accepts today.`;
 return { __proto__: null, SEVERITY_GRADES }; })(), Symbol.toStringTag, { value: 'Module' }));
 // records.mjs
-const __dwfb_records_mjs_4cac6810 = Object.freeze(Object.defineProperty((() => { const { pathKey } = __dwfb_shared_paths_mjs_7178bf99;
+const __dwfb_records_mjs_4cac6810 = Object.freeze(Object.defineProperty((() => { const { pathKey } = __dwfb_shared_paths_mjs_7178bf99; const { shPath } = __dwfb_shared_tool_form_mjs_9a44726a;
 // develop's record keeping: what the engine holds of a block from its agents' returns, and how a block's work landed.
 // Each function reads its parameters alone, so a test calls it with no engine around it.
+;
 ;
 
 /**
@@ -570,16 +576,17 @@ function landingOf(acc) {
 
 /**
  * How a halt names a block's landed work and how the operator inspects and rejects it. A claimed commit with
- * no verified sha is found from HEAD, never reverted by a guessed id. `landing` is null in stage mode. `stagedView` is
+ * no verified sha is found from HEAD, never reverted by a guessed id. `landing` is null in stage mode. `GIT` is the
+ * git call with the repo path quoted, which every command here and in landingChecks starts with. `stagedView` is
  * the command that shows the staged work. A caller that holds the index's tree from before this acceptance staged
  * builds it from that tree, so staged work then diffs without the earlier accepted blocks.
  */
-function landedRecovery(landing, REPO, stagedView) {
+function landedRecovery(landing, GIT, stagedView) {
   if (landing?.sha) {
-    return { landed: `COMMITTED as ${landing.sha}`, view: `git -C ${REPO} show --stat ${landing.sha}`, reject: `revert it with \`git -C ${REPO} revert ${landing.sha}\`` };
+    return { landed: `COMMITTED as ${landing.sha}`, view: `${GIT} show --stat ${landing.sha}`, reject: `revert it with \`${GIT} revert ${landing.sha}\`` };
   }
   if (landing?.claimed) {
-    return { landed: 'COMMITTED with no verified sha', view: `git -C ${REPO} log -1 --stat`, reject: `revert each commit it made with \`git -C ${REPO} revert <sha>\`` };
+    return { landed: 'COMMITTED with no verified sha', view: `${GIT} log -1 --stat`, reject: `revert each commit it made with \`${GIT} revert <sha>\`` };
   }
   return { landed: 'STAGED', view: stagedView, reject: 'unstage and set its files aside' };
 }
@@ -614,22 +621,22 @@ function landedNote(landing) {
  * committed=true, a no-op included, since a refused commit leaves its reviewed work staged and so listed.
  * Empty when the commit landed as asked.
  */
-function landingChecks(p, round, acc, landing, { REPO, acceptanceFile, commitFile }) {
+function landingChecks(p, round, acc, landing, { GIT, acceptanceFile, commitFile }) {
   const checks = [];
   if (!landing.committed) {
-    checks.push({ name: 'not committed', text: `committed=${JSON.stringify(acc.committed)}. A commit hook or commit signing may have refused the commit. The block's work is STAGED and not committed, and the hook output is in ${acceptanceFile(p.id, round)}. To keep the work, fix the cause, then run \`git -C ${REPO} commit -F ${commitFile(p.id)}\`, whose one line is the block's title.` });
+    checks.push({ name: 'not committed', text: `committed=${JSON.stringify(acc.committed)}. A commit hook or commit signing may have refused the commit. The block's work is STAGED and not committed, and the hook output is in ${acceptanceFile(p.id, round)}. To keep the work, fix the cause, then run \`${GIT} commit -F ${shPath(commitFile(p.id))}\`, whose one line is the block's title.` });
   }
   if (landing.state === 'unverified') {
-    checks.push({ name: 'unverified sha', text: `commit_sha=${JSON.stringify(acc.commit_sha)} beside commit_subject=${JSON.stringify(acc.commit_subject)} names no commit id, so the engine cannot tell which commit, if any, holds the work. A no-op reports a blank sha and subject with tree_matches=true, and this verdict reported tree_matches=${JSON.stringify(acc.tree_matches)}. Find the commit, if any, with \`git -C ${REPO} log -1 --stat\`.` });
+    checks.push({ name: 'unverified sha', text: `commit_sha=${JSON.stringify(acc.commit_sha)} beside commit_subject=${JSON.stringify(acc.commit_subject)} names no commit id, so the engine cannot tell which commit, if any, holds the work. A no-op reports a blank sha and subject with tree_matches=true, and this verdict reported tree_matches=${JSON.stringify(acc.tree_matches)}. Find the commit, if any, with \`${GIT} log -1 --stat\`.` });
   }
   if (landing.sha && landing.subject !== p.title) {
     checks.push({ name: 'wrong subject', text: `commit_subject=${JSON.stringify(acc.commit_subject)} is not the block's title ${JSON.stringify(p.title)}. A commit-msg hook may have rewritten the message.` });
   }
   if (landing.sha && acc.tree_matches !== true) {
-    checks.push({ name: 'tree changed', text: `tree_matches=${JSON.stringify(acc.tree_matches)}. The commit's tree is not the tree acceptance staged and reviewed. A pre-commit hook may have rewritten and re-staged files, so the commit may hold changes no reviewer passed. ${acceptanceFile(p.id, round)} names both tree ids, and \`git -C ${REPO} diff <staged tree id> ${landing.sha}\` shows what changed between them.` });
+    checks.push({ name: 'tree changed', text: `tree_matches=${JSON.stringify(acc.tree_matches)}. The commit's tree is not the tree acceptance staged and reviewed. A pre-commit hook may have rewritten and re-staged files, so the commit may hold changes no reviewer passed. ${acceptanceFile(p.id, round)} names both tree ids, and \`${GIT} diff <staged tree id> ${landing.sha}\` shows what changed between them.` });
   }
   if (landing.committed && acc.tree_clean !== true) {
-    checks.push({ name: 'tree dirty', text: `tree_clean=${JSON.stringify(acc.tree_clean)}. The working tree is not clean after the commit step. A commit hook, the gate run, or a block file acceptance did not stage may have left these changes, and the next block would judge them as its own. \`git -C ${REPO} status --porcelain\` lists them. Inspect each change before you commit it or set it aside.` });
+    checks.push({ name: 'tree dirty', text: `tree_clean=${JSON.stringify(acc.tree_clean)}. The working tree is not clean after the commit step. A commit hook, the gate run, or a block file acceptance did not stage may have left these changes, and the next block would judge them as its own. \`${GIT} status --porcelain\` lists them. Inspect each change before you commit it or set it aside.` });
   }
   return checks;
 }
@@ -688,7 +695,7 @@ const QUALITY_CONTRADICTIONS = [
 
 // BLIND: no plan, spec, goal, criteria or inventory, so one frame serves every mode. The text names none of them,
 // since a mention tells the reviewer the document exists (principle "Hide by placement").
-const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
+const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, GIT, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
 You are a CODE CRITIC. You have NO information about what this code is for or should do.
 Judge the code PURELY ON ITS OWN MERITS.
 You read the unstaged diff, the repo, and the files in ${GATE_DIR}/ and ${QUALITY_DIR}/ that this prompt names.
@@ -710,7 +717,7 @@ ${SETTLED(p.id, true, false, absent.dismissed)}
 
 SCOPE — review ONLY this cycle's UNSTAGED work:
   ${DIFF_READ_ORDER}
-  ${COMMIT ? 'HEAD is the ACCEPTED baseline, each accepted block one commit' : `\`git -C ${REPO} diff --staged\` is the ACCEPTED baseline`} — context only.
+  ${COMMIT ? 'HEAD is the ACCEPTED baseline, each accepted block one commit' : `\`${GIT} diff --staged\` is the ACCEPTED baseline`} — context only.
 
 ${SEVERITY_SCALE}
 
@@ -727,7 +734,7 @@ cited by file:line. A real defect you cannot tie to a concrete input or path gra
 EMPTY review is the normal, GOOD outcome.
 
 A hunk that changes ONLY comments, string text or documentation has four checkable defects: a change
-to executable code (\`git -C ${REPO} diff --word-diff\` shows each hunk's exact tokens), a path, command,
+to executable code (\`${GIT} diff --word-diff\` shows each hunk's exact tokens), a path, command,
 identifier or file the new text names that does not exist, a sentence the change removed that other
 text still refers to, and a claim the new text makes about this repo's code that the code contradicts,
 cited by line. Those four checks and the nit list bound your review of such a hunk.
@@ -832,9 +839,9 @@ const parkContradictions = (mode) => [
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.
-const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
+const parkPrompt = ({ PROACTIVE, COMMIT, slug, GIT, STATE_DIR, BACKLOG_DIR, pulledMark, shq, shPath, quotedCommands, dismissedFile, amendedFile, pulledFile, parkIndexArg, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK, ENV, GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine, BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf, unreportedPulled }, p, { lastReviewPath, escalated, haltKind, haltText, stopsRun, needsUser, closingRecorded = [], heldHalt = false, fixedIds = [], pulledIds = [], pulledKnown = [], pulledNone = false, absent = NOTHING_ABSENT }) => {
   const branch = unfinishedBranch(p.id);
-  const index = parkIndexFile(p.id);
+  const index = parkIndexArg(p.id);
   const message = parkMessageFile(p.id);
   const userOnly = escalated && needsUser;
   // The operator picks a held park's route, so each branch its round 1 restored then stays.
@@ -863,15 +870,15 @@ const parkPrompt = ({ PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pul
       This is a fix block, so its round 1 restored the work of each branch that the "- branch:" line of
       ${BRANCH_ENTRIES} names (print its entries with ${quotedCommands(p)}).
       The developer's last report gave FIXED to ${fixedIds.length ? fixedIds.join(', ') : 'no entry'}. A FAILED report may keep or revert an entry's restored work.
-      Each distinct such branch other than ${branch} that \`git -C ${REPO} rev-parse --verify --quiet refs/heads/<it>\`
+      Each distinct such branch other than ${branch} that \`${GIT} rev-parse --verify --quiet refs/heads/<it>\`
       resolves is RESTORED when its every such entry that names it is on that FIXED list, or when
-      \`git -C ${REPO} diff --binary <it>^1 <it> | git -C ${REPO} apply -R --check\` succeeds, since the working tree
+      \`${GIT} diff --binary <it>^1 <it> | ${GIT} apply -R --check\` succeeds, since the working tree
       then still holds its work. Add \`-p <its tip>\` after the other parents for each RESTORED branch, so its
       history stays in the new commit's. Every other branch and its entry stay as they are.`
     : '';
   const supersede = restoredBranches
     ? `
-      Then delete each RESTORED branch with \`git -C ${REPO} branch -D <it>\`, since the new commit's history
+      Then delete each RESTORED branch with \`${GIT} branch -D <it>\`, since the new commit's history
       holds its work, and return superseded_entries = the id of each entry whose branch you deleted.`
     : '';
   return `
@@ -904,44 +911,44 @@ entry_written=false.${restoredBranches
 PROCEDURE:
 1. SAVE. Each command names the repo with \`-C\`, so it runs from any folder.
    a. Create ${STATE_DIR}/scratch/ if needed, then seed a temporary index file with a copy of the repo's index:
-        \`cp "$(git -C ${REPO} rev-parse --path-format=absolute --git-path index)" "${index}"\`
+        \`cp "$(${GIT} rev-parse --path-format=absolute --git-path index)" ${index}\`
       Each command below that sets \`GIT_INDEX_FILE\` reads and writes only that copy. Delete the copy and
       ${message} once step 1 ends, whichever way it ends.
    b. BASE, the new commit's first parent, is a commit of the accepted baseline. ${COMMIT
-    ? `It is HEAD: \`git -C ${REPO} rev-parse HEAD\` prints it.`
-    : `Run \`GIT_INDEX_FILE="${index}" git -C ${REPO} write-tree\`, which prints the staged index's tree (an
-      intent-to-add entry takes no part in it). Then \`git -C ${REPO} commit-tree <that tree> -p HEAD -m "accepted baseline"\`
+    ? `It is HEAD: \`${GIT} rev-parse HEAD\` prints it.`
+    : `Run \`GIT_INDEX_FILE=${index} ${GIT} write-tree\`, which prints the staged index's tree (an
+      intent-to-add entry takes no part in it). Then \`${GIT} commit-tree <that tree> -p HEAD -m "accepted baseline"\`
       prints BASE.`}
-   c. Add the block's work to the copy with \`GIT_INDEX_FILE="${index}" git -C ${REPO} add -A\`. Then drop each
-      untracked path that is build output or a cache with \`GIT_INDEX_FILE="${index}" git -C ${REPO} rm --cached -r -q -- <path>\`.
-      Then \`GIT_INDEX_FILE="${index}" git -C ${REPO} write-tree\` prints WORK: the accepted baseline's tree
+   c. Add the block's work to the copy with \`GIT_INDEX_FILE=${index} ${GIT} add -A\`. Then drop each
+      untracked path that is build output or a cache with \`GIT_INDEX_FILE=${index} ${GIT} rm --cached -r -q -- <path>\`.
+      Then \`GIT_INDEX_FILE=${index} ${GIT} write-tree\` prints WORK: the accepted baseline's tree
       plus this block's unstaged tracked edits and untracked files.
-   d. TREE CHECK. When WORK is the tree that \`git -C ${REPO} rev-parse <BASE>^{tree}\` prints, the tree holds
+   d. TREE CHECK. When WORK is the tree that \`${GIT} rev-parse <BASE>^{tree}\` prints, the tree holds
       no work of this block. Make no commit, leave the branch as it is, return saved=false and
       commit_sha "", and continue at step 2.
    e. COMMIT. With the Write tool, write \`unfinished: \` followed by the block's title, which is the JSON string
       ${JSON.stringify(p.title)}, decoded, as the one line of ${message}, with no quotes and no other line.
-      ${REPLACE_NOTE_RELAUNCH} When \`git -C ${REPO} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
+      ${REPLACE_NOTE_RELAUNCH} When \`${GIT} rev-parse --verify --quiet refs/heads/${branch}\` prints a commit id, that
       earlier tip is the second parent, so earlier unfinished work stays in the branch's history: run
-      \`git -C ${REPO} commit-tree <WORK> -p <BASE> -p <tip> -F ${message}\`. Otherwise run it without
+      \`${GIT} commit-tree <WORK> -p <BASE> -p <tip> -F ${shPath(message)}\`. Otherwise run it without
       \`-p <tip>\`.${restored} The command prints NEW, and it runs no commit hook. Then run
-      \`git -C ${REPO} update-ref refs/heads/${branch} <NEW>\`.
-   f. Confirm \`git -C ${REPO} rev-parse ${branch}^{tree}\` prints WORK and \`git -C ${REPO} rev-parse ${branch}^1\`
+      \`${GIT} update-ref refs/heads/${branch} <NEW>\`.
+   f. Confirm \`${GIT} rev-parse ${branch}^{tree}\` prints WORK and \`${GIT} rev-parse ${branch}^1\`
       prints BASE. Return saved=true and commit_sha=NEW.${supersede}
 2. CLEAR, only when step 1 made a commit. Restore every tracked file this block modified to the accepted
-   baseline: \`git -C ${REPO} checkout -- <files>\`. Remove each \`git add -N\` intent-to-add file the block
-   CREATED with \`git -C ${REPO} rm -f -q -- <file>\`: that drops the index entry and the file together.
+   baseline: \`${GIT} checkout -- <files>\`. Remove each \`git add -N\` intent-to-add file the block
+   CREATED with \`${GIT} rm -f -q -- <file>\`: that drops the index entry and the file together.
    Deleting the file alone leaves the entry, and \`git diff\` stays non-empty. Delete each other untracked
-   file the new commit holds: \`git -C ${REPO} diff --name-only --no-renames --diff-filter=A <BASE> <NEW>\` lists every
-   file it adds, and \`git -C ${REPO} status --porcelain\` lists the untracked ones as \`??\`. Always name
+   file the new commit holds: \`${GIT} diff --name-only --no-renames --diff-filter=A <BASE> <NEW>\` lists every
+   file it adds, and \`${GIT} status --porcelain\` lists the untracked ones as \`??\`. Always name
    the files: an unpathed \`git reset\`, \`git rm\` or \`git clean\` touches the index, which holds the
    accepted baseline, or files the new commit does not hold. A file is safe to remove because the new
    commit holds it. When step 1 made no commit, clear nothing.
-   Either way, confirm \`git -C ${REPO} diff\` is EMPTY and \`git -C ${REPO} status --porcelain\` lists no
+   Either way, confirm \`${GIT} diff\` is EMPTY and \`${GIT} status --porcelain\` lists no
    \`??\` file of this block apart from build output and caches, and return cleared=true only then. Then
    run the BUILD gate and record whether it is green. ${GATE_RUN(`park-${slug(p.id)}`)}
 3. RECORD. Append ONE entry to ${backlogFile(p.id)} with this command:
-     ${entryNew(parkFile, shq(p.id), `--file-ref '<the first path \`git -C ${REPO} diff --name-only ${branch}^1 ${branch}\` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch ${shq(branch)} --origin ${shq(originOf(p))}${ledgerFlag}${amendedFlag}`)}
+     ${entryNew(parkFile, shq(p.id), `--file-ref '<the first path \`${GIT} diff --name-only ${branch}^1 ${branch}\` prints>' --category unfinished --size <trivial|small|medium|large: the work the gaps below leave> --decision <ACTIONABLE|NEEDS_USER> --branch ${shq(branch)} --origin ${shq(originOf(p))}${ledgerFlag}${amendedFlag}`)}
    Its --decision value follows the decision sentence at the end of this step.
 ${entryFill(parkFile, {
     title: '"unfinished: <block title>"',
@@ -967,7 +974,7 @@ ${entryFill(parkFile, {
      ${pulledLine('<the pulled list>')}
    The pulled list is ${pulledIds.length ? pulledIds.join(', ') : 'empty'}${restoredBranches ? ', plus each id that the "Pulled:" line of an entry in superseded_entries names, since this entry\'s branch now holds that work too' : ''}${PROACTIVE && !pulledNone ? `, plus each id ${pulledFile(p.id)} lists, when it exists, that ${unreportedPulled(pulledKnown)}
    and whose fix, as its entry in ${BACKLOG_DIR}/<the id without its last "-<n>">.md describes it,
-   \`git -C ${REPO} diff ${branch}^1 ${branch}\` holds, since no report of the run names that work` : ''}.` : ''}
+   \`${GIT} diff ${branch}^1 ${branch}\` holds, since no report of the run names that work` : ''}.` : ''}
    ${userOnly
     ? 'Set "- decision: NEEDS_USER", since this park waits on a question only the user can answer.'
     : !buildable
@@ -1088,7 +1095,7 @@ const developSchema = ({ PROACTIVE, COMMIT, PULLED_STATUSES }, mode, closing, ro
 // `lastFix` and `lastPulled` are the `[id, status]` pairs the developer last reported, which a later round starts from.
 // `carryFrom` is the round whose gate result a carry round keeps, or null. `nitPath` is the nit-only blind review
 // of the round whose failed acceptance `reviewPath` names, or ''.
-const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null, nitPath = '' } = {}) => {
+const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, GIT, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES, RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME, fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote }, p, round, reviewPath, { lastFix = [], lastPulled = [], pulledNone = false, dismissedNone = false, amendedNone = false, base = null, carryFrom = null, nitPath = '' } = {}) => {
   const closing = round === CLOSING_ROUND;
   // Identical in every frame — only the task lines in DEVELOP_FRAME switch on mode.
   // Commit mode also counts staged files, since acceptance's commit would carry them unreviewed.
@@ -1096,13 +1103,13 @@ const developPrompt = ({ MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STE
     ? `ROUND 1 — STEP 0, BEFORE you read the plan or touch any file: CONFIRM THE BASELINE IS CLEAN. Earlier
 ACCEPTED blocks are ${COMMIT ? 'COMMITTED (the accepted baseline is HEAD), so nothing is staged' : 'STAGED (the accepted baseline)'}. The UNSTAGED tree must be EMPTY, because everything
 unstaged at the end of this round is judged as YOUR work.
-  \`git -C ${REPO} diff --name-only\` (unstaged tracked edits)
-  \`git -C ${REPO} status --porcelain\`, lines starting \`??\` (untracked files, which \`git diff\` OMITS)
+  \`${GIT} diff --name-only\` (unstaged tracked edits)
+  \`${GIT} status --porcelain\`, lines starting \`??\` (untracked files, which \`git diff\` OMITS)
 Report baseline_dirty_files = the count of DISTINCT files across those two lists.
-${COMMIT ? `Then run \`git -C ${REPO} diff --cached --name-only\` and report baseline_staged_files = the
+${COMMIT ? `Then run \`${GIT} diff --cached --name-only\` and report baseline_staged_files = the
 count of files it lists. If either count is NOT 0, STOP RIGHT THERE: change nothing, write nothing, and
 return immediately with both counts. The run halts for the operator. If both are 0, ` : `If it is NOT 0, STOP RIGHT THERE: change nothing, write nothing, and return
-immediately with that count. The run halts for the operator. If it IS 0, `}run \`git -C ${REPO} write-tree\`
+immediately with that count. The run halts for the operator. If it IS 0, `}run \`${GIT} write-tree\`
 and report the tree id it prints as baseline_index_tree. Next, report earlier_files=true when ${dismissedFile(p.id)} or ${amendedFile(p.id)} exists,
 else false, before you write to either file. Then ${p.mode === 'fix'
       ? fixOpening(p)
@@ -1137,9 +1144,9 @@ block. ${round === 1 ? 'Skip each line there that the LEDGER RE-CHECK calls reti
 as this block's text for the clause it quotes, unless a review of this block shows that its defect does not reproduce.` : '';
   const ledgerNote = `${dismissedNote}${amendedNote}`;
   const staging = `LEAVE EVERYTHING UNSTAGED — do NOT \`git add\` content and do NOT commit. EXCEPTION: for any file
-   you CREATE, run \`git -C ${REPO} add -N <file>\` (intent-to-add, so reviewers' \`git diff\` sees it;
-   it does not stage content). To remove or rename a file this block created, run \`git -C ${REPO} rm -f <file>\`
-   or \`git -C ${REPO} mv <file> <new path>\`, since its intent-to-add entry is this block's own and changes no
+   you CREATE, run \`${GIT} add -N <file>\` (intent-to-add, so reviewers' \`git diff\` sees it;
+   it does not stage content). To remove or rename a file this block created, run \`${GIT} rm -f <file>\`
+   or \`${GIT} mv <file> <new path>\`, since its intent-to-add entry is this block's own and changes no
    accepted block. Set unstaged_confirmed=true. Anything YOU stage is reviewed by nobody
    and HALTS the run. ${COMMIT
     ? `HEAD already holds the blocks this run accepted before this one, each as its own
@@ -1384,7 +1391,7 @@ const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_TERM, S
 const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], nitReviews = [], nitOnly = false, riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
   ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
 
-const planAcceptancePrompt = ({ GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
+const planAcceptancePrompt = ({ GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
   const isSection = p.mode === 'section';
   const reachStep = isSection
     ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
@@ -1450,7 +1457,7 @@ PROCEDURE:
    clean."
 8. DECIDE. ${indexCheck(indexTree)}
    • ${passBullet(p, round, `All criteria met, reachable, gate satisfied, every earlier finding closed or declined, risk audit
-     clean, no regression → \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE};
+     clean, no regression → \`${GIT} add <this block's changed AND newly-created files>\`${ADD_NOTE};
      return pass=true, staged=true.`, absent.pulled)}
    • LEGITIMATE NO-OP: if this block genuinely requires NO code change because the accepted baseline
      already satisfies every one of its criteria, that is a valid pass — return pass=true AND staged=true
@@ -1462,7 +1469,7 @@ Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTAN
 
 // The root cause is re-derived from current code, not checked against the entry's **Fix:** line, because
 // the entry may have under-scoped the defect.
-const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
+const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
 ${reviewStatus(round, riskRounds, nitOnly)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
@@ -1504,8 +1511,8 @@ ${claimedFixed.map((id) => `     - ${id}`).join('\n') || '     (none claimed fix
    An entry with an "- origin:" line holds a parked block's unfinished work.${ownContinues(p) ? ` When it also carries a
    "- branch:" line, the developer restored that branch's work into the unstaged diff in round 1, unless
    the accepted baseline already held it, and its fix is that entire branch work and every change made on
-   it: read every hunk of that range, by \`git -C ${REPO} diff --stat <branch>^1 <branch>\` first, then
-   \`git -C ${REPO} diff <branch>^1 <branch> -- <file>\` for each file it lists, one file per command, in the unstaged diff or the accepted
+   it: read every hunk of that range, by \`${GIT} diff --stat <branch>^1 <branch>\` first, then
+   \`${GIT} diff <branch>^1 <branch> -- <file>\` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline.` : ''} The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
    baseline with the unstaged diff closes each gap its **What:** lists${absent.dismissed ? '' : `, or a line in force in ${dismissedFile(p.id)}
@@ -1557,7 +1564,7 @@ ${unreportedIssues.map((id) => `     - ${id}`).join('\n') || '     (none: it rep
 8. DECIDE. ${indexCheck(indexTree)}
    • ${passBullet(p, round, `Every claimed fix complete, every STALE claim confirmed, every ACTIONABLE entry reported, no non-ACTIONABLE entry touched, every
      earlier finding closed or declined, gate green, risk audit clean, no regression →
-     \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return
+     \`${GIT} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return
      pass=true, staged=true.`, absent.pulled)}
    • LEGITIMATE NO-OP: if every entry was genuinely STALE or non-ACTIONABLE and the diff is empty, that is
      a valid pass — return pass=true AND staged=true (nothing to add). Say so in your file.${NO_OP_GAPS(round)}${NO_OP_COMMIT}
@@ -1569,10 +1576,10 @@ ${!ownContinues(p)
     ? `${COMMIT ? '10' : '9'}. LANDED BRANCHES: round 1 restored no branch, since no entry of this block continues a parked block's work, so no branch landed. Delete no branch and return branches_kept=[].`
     : COMMIT
     ? `10. DELETE LANDED BRANCHES, only on a pass that returns regression=false, committed=true, commit_subject equal to the block's title, tree_matches=true and tree_clean=true:
-   for ${LANDED_BRANCHES}, run \`git -C ${REPO} branch -D <branch>\`, since the landed block holds that
+   for ${LANDED_BRANCHES}, run \`${GIT} branch -D <branch>\`, since the landed block holds that
    work. Every other branch, and every branch on any other verdict, stays, since the operator may reject
    the work and rebuild it from the branch. Return branches_kept = each branch this step ran
-   \`git branch -D\` on that \`git -C ${REPO} rev-parse --verify --quiet refs/heads/<branch>\` still resolves after it, or [].`
+   \`git branch -D\` on that \`${GIT} rev-parse --verify --quiet refs/heads/<branch>\` still resolves after it, or [].`
     : `9. LIST LANDED BRANCHES, only on a pass that returns regression=false, once step 8 has staged the block:
    return branches_kept = ${LANDED_BRANCHES}, or []. Delete no branch: the user reviews the staged work
    before committing it, so each branch stays until that commit, and a landing the user rejects can be
@@ -1580,7 +1587,7 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, QUALITY_CONTRADICTIONS, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, SWEEP_CONTRADICTIONS, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, supersededIds, parkContradictions, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq, shPath, dqPath } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, QUALITY_CONTRADICTIONS, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, SWEEP_CONTRADICTIONS, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, supersededIds, parkContradictions, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -1711,6 +1718,8 @@ const abs         = (p) => absUnder(ROOT, p);
 const slug        = hashedSlug;
 const REFERENCE_P = REFERENCE ? abs(REFERENCE) : '';
 const REPO        = abs(TARGET.repo);                      // absolute path to the target git repo (required)
+// Every rendered git command starts here, so none names the repo path unquoted.
+const GIT         = `git -C ${shPath(REPO)}`;
 // `conventions` is a distilled index, so each agent also reads the project's own instruction files in full.
 const CONVENTION_FILES = conventionFilesOf(A.conventionFiles, REPO);
 // ENV carries it to every agent but the blind reviewer, whose prompt renders it itself.
@@ -1942,7 +1951,7 @@ for (const path of PLAN_FILES.filter((planFile) => insideRepo(REPO, planFile))) 
 
 // A parser decides where the block ends: plan bodies use `##` headers, so an agent reading the file by eye
 // can stop at the first `## Feature` and build a truncated spec.
-const blockCommand = (b) => `${BLOCK_CALL} '${b.planPath}' '${b.id}'`;
+const blockCommand = (b) => `${BLOCK_CALL} ${shq(b.planPath)} ${shq(b.id)}`;
 // The bare command(s) a halt reason names, since the operator runs them, never the agent's instruction text.
 const blockCommands = (p) => (p.blocks ?? [p]).map(blockCommand);
 const quotedCommands = (p) => blockCommands(p).map((c) => `\`${c}\``).join(', ');
@@ -1999,7 +2008,7 @@ const commitFile     = (id) => formatAddress(LAUNCH_DIR, `commit-${slug(id)}.txt
 // The ids of the backlog entries a proactive round-1 developer took beside its block, which acceptance judges.
 const pulledFile     = (id) => formatAddress(LAUNCH_DIR, `PULLED-${slug(id)}.md`);
 // Park's copy of the repo's index, so building the branch's commit never writes the index that holds the accepted baseline.
-const parkIndexFile  = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.index`;
+const parkIndexArg   = (id) => dqPath(`${STATE_DIR}/scratch/park-${slug(id)}.index`);
 // A relaunch with the same runId finds the earlier launch's files in the stateDir, so the park's replace site sends the relaunch note of the hand-off unit.
 const parkMessageFile = (id) => `${STATE_DIR}/scratch/park-${slug(id)}.msg`;  // the branch commit's message, so no shell quoting touches the title
 const SWEEP_FILE     = formatAddress(LAUNCH_DIR, 'SWEEP.md');   // final whole-goal completeness sweep
@@ -2159,17 +2168,17 @@ const STAGED_HARM = COMMIT ? 'where no reviewer reads it and the next commit car
 // Acceptance compares the unstaged diff against this for regressions.
 const ACC_BASELINE_LINE = COMMIT
   ? 'HEAD = accepted baseline, each accepted block one commit (compare against it for regressions).'
-  : `\`git -C ${REPO} diff --staged\` = accepted baseline (compare against it for regressions).`;
+  : `\`${GIT} diff --staged\` = accepted baseline (compare against it for regressions).`;
 // A full `git diff` of a large diff overflows the tool output, so every reviewer reads the diff in this order.
 const DIFF_READ_ORDER = `Read the diff in this order, and never run the entire \`git diff\` at once:
-  1. \`git -C ${REPO} diff --stat\`.
-  2. \`git -C ${REPO} diff -- <file>\` for each file it lists, one file per command.
-  3. \`git -C ${REPO} ls-files --others --exclude-standard\`, then READ each file it lists, since \`git diff\`
+  1. \`${GIT} diff --stat\`.
+  2. \`${GIT} diff -- <file>\` for each file it lists, one file per command.
+  3. \`${GIT} ls-files --others --exclude-standard\`, then READ each file it lists, since \`git diff\`
      OMITS untracked files. A new file the diff --stat lists is an intent-to-add file, which its per-file
      diff shows in full, so read it there once.`;
 // A rewrapped guide shows every line as changed, and the word diff shows it holds no changed word. The blind
 // reviewer carries its own word-diff sentence.
-const PROSE_HUNK_READ = `Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with \`git -C ${REPO} diff --word-diff=porcelain\` and the arguments of the \`git diff\` command that showed it. A rewrap with no changed word needs no further read.`;
+const PROSE_HUNK_READ = `Check a hunk that changes only prose, such as comments, string text or documentation, for changed words with \`${GIT} diff --word-diff=porcelain\` and the arguments of the \`git diff\` command that showed it. A rewrap with no changed word needs no further read.`;
 
 // The closing pass takes the number after the last round, so its files sort after every round's.
 const CLOSING_ROUND = MAX_ROUNDS + 1;
@@ -2512,7 +2521,7 @@ OVERRIDE rule above governs it.`}`;
 // export, and `--reset`, unlike `-m`, still writes every file over the stale index an interrupted export leaves.
 const baselineExport = (p, round, indexTree) => {
   const folder = `${STATE_DIR}/scratch/${roundScratch(p, round, 'acc')}baseline`;
-  return ` \`(b="${folder}"; mkdir "$b" && GIT_INDEX_FILE="$b.i" git -C ${REPO} --work-tree="$b" read-tree --reset -u ${indexTree} && rm "$b.i")\` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step.`;
+  return ` \`(b=${dqPath(folder)}; mkdir "$b" && GIT_INDEX_FILE="$b.i" ${GIT} --work-tree="$b" read-tree --reset -u ${indexTree} && rm "$b.i")\` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step.`;
 };
 const regressionStep = (p, round, indexTree) => `REGRESSION: compare the unstaged diff against the accepted baseline.${indexTree ? baselineExport(p, round, indexTree) : ''} Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
@@ -2543,10 +2552,10 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
 // would stage this block's work. `--git-path index` finds a linked worktree's own index.
 const SNAPSHOT_LINE = 'Snapshot:';
 // `role` keeps acceptance's own snapshot apart from the developer's file of the same round.
-const snapshotIndex = (id, round, role = '') => `${STATE_DIR}/scratch/snapshot-${slug(id)}-r${round}${role ? `-${role}` : ''}.index`;
-const snapshotCommands = (index) => `     cp "$(git -C ${REPO} rev-parse --path-format=absolute --git-path index)" "${index}"
-     GIT_INDEX_FILE="${index}" git -C ${REPO} add -A
-     GIT_INDEX_FILE="${index}" git -C ${REPO} write-tree`;
+const snapshotIndexArg = (id, round, role = '') => dqPath(`${STATE_DIR}/scratch/snapshot-${slug(id)}-r${round}${role ? `-${role}` : ''}.index`);
+const snapshotCommands = (index) => `     cp "$(${GIT} rev-parse --path-format=absolute --git-path index)" ${index}
+     GIT_INDEX_FILE=${index} ${GIT} add -A
+     GIT_INDEX_FILE=${index} ${GIT} write-tree`;
 // Only the printed tree id is used later, so the index copy is scratch once the commands end.
 const SNAPSHOT_DELETE = 'Delete the temporary index file once the last command has printed the tree id.';
 // Last, so the judgment covers every change the earlier phases made. The snapshot is the first line of the
@@ -2555,7 +2564,7 @@ const CLASSIFY_STEP = (id, round, base) => `CLASSIFY: judge the risk of each cha
    QUESTIONS below, and record each judgment in ${riskFile(id, round)}. First take a snapshot of the working
    tree after your last change, with these commands, which write a temporary index file (create ${STATE_DIR}/scratch/ if
    needed) and never the real index. The last command prints the tree id, which you also return as risk_snapshot:
-${snapshotCommands(snapshotIndex(id, round))}
+${snapshotCommands(snapshotIndexArg(id, round))}
    ${SNAPSHOT_DELETE} Then run \`${riskCheckCommand(riskFile(id, round), '<that tree id>', base)}\`. This risk tool
    holds the file's format. When the file is missing, it prints the format and a skeleton and writes no file,
    so write the file from that skeleton. Otherwise it
@@ -2668,33 +2677,33 @@ prints a block), and, for a feature or section block, the reachability of its wo
 // check, so the restored diff is the only unstaged work, and both reviewers read it as this block's.
 // A 3-way apply implies --index, so every apply runs on a copy of the index and the real index never changes.
 // Every apply runs before any intent-to-add, so undoing a failed restore leaves the index untouched.
-const restoreIndex = (id) => `${STATE_DIR}/scratch/restore-${slug(id)}.index`;
+const restoreIndexArg = (id) => dqPath(`${STATE_DIR}/scratch/restore-${slug(id)}.index`);
 // A landed block may hold a FAILED entry's restored work while its branch stays, so step b skips that branch.
 const restoreSteps = (p) => `First RESTORE unfinished work, once you have read your block and before VERIFY-FIRST.
 The branch of ${BRANCH_ENTRIES} holds a parked block's work.
-  a. Run \`git -C ${REPO} diff --cached --stat\` and keep its output. Then run
-     \`cp "$(git -C ${REPO} rev-parse --path-format=absolute --git-path index)" "${restoreIndex(p.id)}"\`.
+  a. Run \`${GIT} diff --cached --stat\` and keep its output. Then run
+     \`cp "$(${GIT} rev-parse --path-format=absolute --git-path index)" ${restoreIndexArg(p.id)}\`.
      Every apply below, and the \`git add\` of a file you resolved, sets GIT_INDEX_FILE to that copy, so the real index never changes.
   b. For each distinct branch those lines name, in turn: when
-     \`git -C ${REPO} rev-parse --verify --quiet refs/heads/<branch>\` prints nothing, the branch is missing,
-     so the restore FAILS for it (below). When \`git -C ${REPO} diff --stat <branch>^1 <branch>\` prints
+     \`${GIT} rev-parse --verify --quiet refs/heads/<branch>\` prints nothing, the branch is missing,
+     so the restore FAILS for it (below). When \`${GIT} diff --stat <branch>^1 <branch>\` prints
      nothing, the branch holds no work, so skip it. When
-     \`git -C ${REPO} diff --binary <branch>^1 <branch> | git -C ${REPO} apply -R --check\` succeeds, the
+     \`${GIT} diff --binary <branch>^1 <branch> | ${GIT} apply -R --check\` succeeds, the
      accepted baseline already holds the branch's work, so skip it. Otherwise restore it with
-     \`git -C ${REPO} diff --binary <branch>^1 <branch> | GIT_INDEX_FILE="${restoreIndex(p.id)}" git -C ${REPO} apply -3\`,
+     \`${GIT} diff --binary <branch>^1 <branch> | GIT_INDEX_FILE=${restoreIndexArg(p.id)} ${GIT} apply -3\`,
      a 3-way apply onto the accepted baseline, since a block that landed after the branch was cut may
      have changed a file the branch touches. Never run it without that GIT_INDEX_FILE, and never with
      \`--index\` or \`--cached\`: each of those stages the restored work ${STAGED_HARM}. A clean apply leaves no conflict to
      resolve. An apply that exits non-zero leaves conflict markers in each file it reports "with
      conflicts". Resolve each such file only when you confirm the resolution against the accepted
      baseline and the work the branch holds, then run
-     \`GIT_INDEX_FILE="${restoreIndex(p.id)}" git -C ${REPO} add -- <file>\`, so the next apply sees the
+     \`GIT_INDEX_FILE=${restoreIndexArg(p.id)} ${GIT} add -- <file>\`, so the next apply sees the
      resolution. A conflict you cannot confirm FAILS the restore for the branch (below).
   c. Once every branch has applied and no conflict marker is left, delete that index copy. A file the
      project generates from the restored files may still be stale, so regenerate it now, before the gate run.
-     Then run \`git -C ${REPO} add -N -- <file>\` on each new file the restores or that regeneration created
-     (\`git -C ${REPO} status --porcelain\` lists it as \`??\`).
-  d. Confirm \`git -C ${REPO} diff --cached --stat\` is the same as the output step a kept.
+     Then run \`${GIT} add -N -- <file>\` on each new file the restores or that regeneration created
+     (\`${GIT} status --porcelain\` lists it as \`??\`).
+  d. Confirm \`${GIT} diff --cached --stat\` is the same as the output step a kept.
 The restored diff is THIS block's own unstaged work, and it is the work of the entry whose branch it is.`;
 // `restored` is false when round 1 restores no branch, so the paragraph names no restore step.
 const originParagraph = (restored) => `An ACTIONABLE entry with an "- origin:" line holds a parked block's unfinished work. On top of its
@@ -2706,10 +2715,10 @@ restored work. Report the entry FIXED once every other listed gap is closed or d
 and the origin criteria hold, never STALE.`;
 const RESTORE_FAILS = `If the restore FAILS for a branch, because it is missing, its \`git apply -3\` fails with an error other
 than a conflict, or a conflict stays that you cannot confirm, undo every restore. The unstaged tree was
-empty when you started, so run \`git -C ${REPO} checkout -- <file>\` for each file
-\`git -C ${REPO} diff --name-only\` lists, and \`git -C ${REPO} clean -f -- <file>\` for each \`??\` file
-\`git -C ${REPO} status --porcelain\` lists, then delete the index copy. Then confirm
-\`git -C ${REPO} diff\` is empty and that \`git -C ${REPO} status --porcelain\` lists no file. Change nothing
+empty when you started, so run \`${GIT} checkout -- <file>\` for each file
+\`${GIT} diff --name-only\` lists, and \`${GIT} clean -f -- <file>\` for each \`??\` file
+\`${GIT} status --porcelain\` lists, then delete the index copy. Then confirm
+\`${GIT} diff\` is empty and that \`${GIT} status --porcelain\` lists no file. Change nothing
 else, set restore_failed to the branch that failed and why (missing, the \`git apply\` error, or the
 conflict you could not confirm), set restored_branches to 0, and STOP.
 Every branch stays as it was. Otherwise set restore_failed to "" and restored_branches to the count of
@@ -2821,13 +2830,13 @@ ${reportedLines(lastPulled, 'no pulled entry')}
 Report each listed status again unless this round's work changes it.`);
 
 const developPrompt = (p, round, reviewPath, site) => developPromptOf({
-  MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, REPO, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES,
+  MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, GIT, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES,
   RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME,
   fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote,
 }, p, round, reviewPath, site);
 
 const qualityPrompt = (p, round, absent) => qualityPromptOf({
-  CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED,
+  CONVENTIONS, GATES, COMMIT, REPO, GIT, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED,
   DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST,
 }, p, round, absent);
 
@@ -2856,7 +2865,7 @@ ${earlierReviews.map((path) => `     ${path}`).join('\n') || '     (none: no rev
 // A round's base is the round before it. Round 1 is never audited, since the block's first blind review
 // covers it before any acceptance runs.
 const roundHunksCommand = (id, round) => `round ${round}, base in ${riskFile(id, round - 1)}, snapshot in ${riskFile(id, round)}:
-       git -C ${REPO} diff --stat <base> <snapshot>, then git -C ${REPO} diff <base> <snapshot> -- <file> for each file it lists, one file per command`;
+       ${GIT} diff --stat <base> <snapshot>, then ${GIT} diff <base> <snapshot> -- <file> for each file it lists, one file per command`;
 // A file an interrupted attempt of this launch left, or one its round never rewrote, carries another tree id than the one the
 // round's developer returned, so the returned id ties each file to its round. `riskSnapshots` maps a round to
 // that id, or to null when the developer returned no tree id.
@@ -2866,8 +2875,8 @@ const snapshotRounds = (auditedRounds) => [...new Set(auditedRounds.flatMap((r) 
 const treeCheck = (id, round, riskSnapshots) => (riskSnapshots[round]
   ? `TREE CHECK. Before any change step 8 makes, run these commands, which write a temporary index file
    (create ${STATE_DIR}/scratch/ if needed) and never the real index:
-${snapshotCommands(snapshotIndex(id, round, 'acceptance'))}
-   ${SNAPSHOT_DELETE} Then run \`git -C ${REPO} diff --name-only ${riskSnapshots[round]} <the tree id the last command printed>\`. It
+${snapshotCommands(snapshotIndexArg(id, round, 'acceptance'))}
+   ${SNAPSHOT_DELETE} Then run \`${GIT} diff --name-only ${riskSnapshots[round]} <the tree id the last command printed>\`. It
    lists each path that differs from ${riskSnapshots[round]}, the snapshot round ${round}'s developer took after its
    last change. A listed path that is ${TREE_EXEMPT}
    is no gap. Any other listed path changed after that snapshot, so the tree you would stage is not the tree
@@ -2967,12 +2976,12 @@ const failBullet = (round) => `${round === CLOSING_ROUND ? 'Any blocking gap' : 
 const ADD_NOTE = COMMIT ? ', then COMMIT as step 9 says' : ' (NEVER commit)';
 // The developer's unstaged_confirmed is its own claim, so acceptance confirms the index itself before it adds to it.
 // `indexTree` is the tree id the engine last recorded for the index, or null when it holds none.
-const indexCheck = (indexTree) => `INDEX CHECK, before any \`git add\`: run \`git -C ${REPO} write-tree\`. ${indexTree
+const indexCheck = (indexTree) => `INDEX CHECK, before any \`git add\`: run \`${GIT} write-tree\`. ${indexTree
   ? `It must print ${indexTree}, the tree id this run last recorded for the index. When it
    prints another id, the index holds work no acceptance staged, which no reviewer read: stage nothing${COMMIT ? ', commit nothing' : ''},
    write both ids in your file, and return index_matched=false and pass=false. Otherwise return index_matched=true.`
   : `This run recorded no tree id for the index, so this check has nothing to compare: say so in your file and
-   return index_matched=true.`} Return index_tree as the tree id \`git -C ${REPO} write-tree\` prints once you
+   return index_matched=true.`} Return index_tree as the tree id \`${GIT} write-tree\` prints once you
    finish step 8: run it again after your \`git add\` when you stage, and otherwise return the id this check printed.`;
 
 // No develop round follows the closing acceptance, so it lands a block whose open gaps are not blocking. A
@@ -3006,7 +3015,7 @@ const closingAppend = (p) => `APPEND each not blocking gap as ONE backlog entry 
      ${BACKLOG_LIST}
      ${backlogEntryTool(p, 'gap', '     ')}
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. ${DECISION_RULE}
-     Then \`git -C ${REPO} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return pass=true,
+     Then \`${GIT} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return pass=true,
      staged=true, gap_count=0.`;
 // No developer follows the closing acceptance, so it reverts each unconfirmed pulled change itself. The revert
 // runs before any gap is appended, since a revert the gates need turns the pass into a park.
@@ -3032,16 +3041,16 @@ const NO_OP_COMMIT = COMMIT ? ' Make no commit, and return committed=true, commi
 const commitStep = (p, round) => (COMMIT ? `
 9. COMMIT, on a pass whose diff is not empty: with the Write tool, write the block's title, which is the JSON string
    ${JSON.stringify(p.title)}, decoded, as the one line of ${commitFile(p.id)} (create ${LAUNCH_DIR}/
-   if needed), with no quotes, no other line and no trailer. ${REPLACE_NOTE_ATTEMPT} Run \`git -C ${REPO} write-tree\` and keep the
-   tree id it prints. Run \`git -C ${REPO} commit -F ${commitFile(p.id)}\`.
+   if needed), with no quotes, no other line and no trailer. ${REPLACE_NOTE_ATTEMPT} Run \`${GIT} write-tree\` and keep the
+   tree id it prints. Run \`${GIT} commit -F ${shPath(commitFile(p.id))}\`.
    Never pass \`--no-verify\`, \`--no-gpg-sign\` or \`--amend\`. When the commit fails, such as when a hook or
    signing refuses it, append its full output to ${acceptanceFile(p.id, round)}, leave the work staged, and
    return committed=false, commit_sha "", commit_subject "" and tree_matches=false. When it succeeds,
-   return committed=true, commit_sha from \`git -C ${REPO} log -1 --format=%H\`, commit_subject from
-   \`git -C ${REPO} log -1 --format=%s\`, and tree_matches=true only when
-   \`git -C ${REPO} log -1 --format=%T\` prints the tree id you kept. When it prints another, append both
+   return committed=true, commit_sha from \`${GIT} log -1 --format=%H\`, commit_subject from
+   \`${GIT} log -1 --format=%s\`, and tree_matches=true only when
+   \`${GIT} log -1 --format=%T\` prints the tree id you kept. When it prints another, append both
    tree ids to ${acceptanceFile(p.id, round)}, the kept one first. On every pass, return tree_clean=true
-   only when \`git -C ${REPO} status --porcelain\` then prints nothing.` : '');
+   only when \`${GIT} status --porcelain\` then prints nothing.` : '');
 
 // A pulled entry rides beside its block, so its gap fails a round and parks the block only when the block's own
 // work depends on it.
@@ -3086,7 +3095,7 @@ file needs your read.`;
 const ACCEPTANCE_CHECK_RULE = `Any command that writes nothing in the repo, such as a tool's check mode, is allowed.`;
 
 const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
-  PROACTIVE, COMMIT, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED,
+  PROACTIVE, COMMIT, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED,
   ENV: env(roundScratch(p, round, 'acc')), roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER,
   PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE,
   RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE,
@@ -3096,7 +3105,7 @@ const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
 }, p, round, site);
 
 const planAcceptance = (p, round, site) => planAcceptancePrompt({
-  GATES, REPO, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV: env(roundScratch(p, round, 'acc')),
+  GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV: env(roundScratch(p, round, 'acc')),
   roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE,
   TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES,
   amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE,
@@ -3117,9 +3126,9 @@ const parkReason = (haltKind, id) => ({
   'needs-user': `the developer escalated a user-only decision (see ${questionFile(id)})`,
   'agent-dead': 'an agent returned nothing (skipped or died)',
   'plan-unreadable': 'an agent could not obtain its plan',
-  'staging-unconfirmed': `the staged index may hold work no reviewer read, since the developer did not confirm its work stayed unstaged or acceptance found the index changed outside acceptance; inspect \`${stagedSinceView()}\` for self-staged work${COMMIT ? `, and \`git -C ${REPO} log --oneline\` for a commit after ${priorHeadText()}, which no acceptance landed` : ''}`,
+  'staging-unconfirmed': `the staged index may hold work no reviewer read, since the developer did not confirm its work stayed unstaged or acceptance found the index changed outside acceptance; inspect \`${stagedSinceView()}\` for self-staged work${COMMIT ? `, and \`${GIT} log --oneline\` for a commit after ${priorHeadText()}, which no acceptance landed` : ''}`,
   'rejected-staged': COMMIT
-    ? `acceptance rejected the block but staged or committed it anyway; inspect \`git -C ${REPO} diff --cached\` and \`git -C ${REPO} log -1\`, then unstage this block's files or revert its commit with \`git -C ${REPO} revert <sha>\``
+    ? `acceptance rejected the block but staged or committed it anyway; inspect \`${GIT} diff --cached\` and \`${GIT} log -1\`, then unstage this block's files or revert its commit with \`${GIT} revert <sha>\``
     : `acceptance rejected the block but staged it anyway; inspect \`${stagedSinceView()}\` and unstage this block's files`,
   'review-unwritten': 'a reviewer reported a failing verdict but did not confirm writing its review file',
   'passed-regression': 'acceptance passed the block but flagged a regression and staged nothing, so its work must never be staged as it is',
@@ -3161,8 +3170,8 @@ const originOf = (p) => (p.blocks ? p.blocks.map((b) => `${b.planPath}#${b.id}`)
 // The run's status edits close each id a report or a verdict names, so only the park closes the others.
 const unreportedPulled = (known) => (known.length ? `is not one of ${known.join(', ')}` : 'no report or verdict of the run names');
 const parkPrompt = (p, site) => parkPromptOf({
-  PROACTIVE, COMMIT, slug, REPO, STATE_DIR, BACKLOG_DIR, pulledMark, shq, quotedCommands, dismissedFile, amendedFile,
-  pulledFile, parkIndexFile, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK,
+  PROACTIVE, COMMIT, slug, GIT, STATE_DIR, BACKLOG_DIR, pulledMark, shq, shPath, quotedCommands, dismissedFile, amendedFile,
+  pulledFile, parkIndexArg, parkMessageFile, backlogFile, unfinishedBranch, RETIRED_MARK,
   ENV: env(`park-${slug(p.id)}-`), GATE_RUN, entryNew, entryFill, DECISION_RULE, pulledLine,
   BRANCH_ENTRIES, ownContinues, NOTHING_ABSENT, parkReason, parkWhat, parkBuildable, unbuildableWhy, originOf,
   unreportedPulled,
@@ -3171,10 +3180,10 @@ const parkPrompt = (p, site) => parkPromptOf({
 // Commit mode stages nothing, so the spot check reads each commit this launch made, which only the engine can list.
 const spotCheckStep = (commits) => (COMMIT
   ? `Spot-check this launch's commits, each with the command beside its block:
-${commits.map((c) => `     ${c.id}: \`git -C ${REPO} show --stat ${c.sha}\``).join('\n') || '     (none: every block this launch accepted was a no-op that made no commit)'}
-   A block an earlier launch accepted has its commit before these, in \`git -C ${REPO} log --stat\`. Do these
+${commits.map((c) => `     ${c.id}: \`${GIT} show --stat ${c.sha}\``).join('\n') || '     (none: every block this launch accepted was a no-op that made no commit)'}
+   A block an earlier launch accepted has its commit before these, in \`${GIT} log --stat\`. Do these
    commits and the earlier ones plausibly cover every block's acceptance?`
-  : `Spot-check the staged diff (\`git -C ${REPO} diff --staged --stat\`): does it plausibly cover every
+  : `Spot-check the staged diff (\`${GIT} diff --staged --stat\`): does it plausibly cover every
    block's acceptance?`);
 
 const sweepPrompt = (doneIds, commits) => sweepPromptOf({
@@ -3299,7 +3308,7 @@ const deadAgentRecovery = (p) => (parkBuildable(p)
 const RUN_FOLDED = "`plan-edit.mjs args` has applied this run's statuses";
 // The clear destroys the dirt, so it waits for a confirmed non-empty patch. The steps before the clear name
 // their output, so a skipped one shows before the clear.
-const SET_ASIDE_STEPS = `SET IT ASIDE without touching ${COMMIT ? 'HEAD, which holds every accepted block as a commit' : 'the staged index, which holds every accepted block'}, in these steps. (1) Note what \`git -C ${REPO} diff --cached --stat\` prints, then remove the untracked build output and caches, since they regenerate. When \`git -C ${REPO} status --porcelain\` then lists no \`??\` file and \`git -C ${REPO} diff\` is empty, the tree is settled and no later step applies. Output: the noted \`--stat\` text. (2) Mark each remaining \`??\` untracked file with \`git -C ${REPO} add -N -- <file>\`, so the patch carries the new files too. Output: \`git -C ${REPO} status --porcelain\` lists no \`??\` line. (3) Create the state dir if needed (\`mkdir -p ${STATE_DIR}\`) and save \`git -C ${REPO} diff --binary > ${STATE_DIR}/set-aside-<n>.patch\` with an n no file there uses. SAVE BEFORE YOU CLEAR: when that patch does not exist or is empty, stop and clear nothing. Output: the patch path, holding a non-empty patch. (4) Restore the modified tracked files with \`git -C ${REPO} checkout -- <files>\`, and drop each intent-to-add file with \`git -C ${REPO} rm -f -q -- <file>\`. (5) Confirm \`git -C ${REPO} status --porcelain\` lists no \`??\` file, \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} diff --cached --stat\` prints what step 1 noted. Output: those three results. (6) When the dirt was a tracked file the provision command rewrote, such as a lockfile, also fix the command and save it again with \`project-settings.mjs set --provision\`. (7) When the dirt was an earlier interrupted develop run's unfinished block, finish the develop guide's section 7 "Run killed mid-block" steps before you relaunch. Restore the patch later with a plain \`git -C ${REPO} apply <patch>\`, never \`--3way\`, which stages what it restores. An unpathed \`git reset\`, \`git rm\` or \`git stash\` touches the index, which holds the accepted baseline.`;
+const SET_ASIDE_STEPS = `SET IT ASIDE without touching ${COMMIT ? 'HEAD, which holds every accepted block as a commit' : 'the staged index, which holds every accepted block'}, in these steps. (1) Note what \`${GIT} diff --cached --stat\` prints, then remove the untracked build output and caches, since they regenerate. When \`${GIT} status --porcelain\` then lists no \`??\` file and \`${GIT} diff\` is empty, the tree is settled and no later step applies. Output: the noted \`--stat\` text. (2) Mark each remaining \`??\` untracked file with \`${GIT} add -N -- <file>\`, so the patch carries the new files too. Output: \`${GIT} status --porcelain\` lists no \`??\` line. (3) Create the state dir if needed (\`mkdir -p ${shPath(STATE_DIR)}\`) and save \`${GIT} diff --binary > ${shPath(STATE_DIR)}/set-aside-<n>.patch\` with an n no file there uses. SAVE BEFORE YOU CLEAR: when that patch does not exist or is empty, stop and clear nothing. Output: the patch path, holding a non-empty patch. (4) Restore the modified tracked files with \`${GIT} checkout -- <files>\`, and drop each intent-to-add file with \`${GIT} rm -f -q -- <file>\`. (5) Confirm \`${GIT} status --porcelain\` lists no \`??\` file, \`${GIT} diff\` is empty and \`${GIT} diff --cached --stat\` prints what step 1 noted. Output: those three results. (6) When the dirt was a tracked file the provision command rewrote, such as a lockfile, also fix the command and save it again with \`project-settings.mjs set --provision\`. (7) When the dirt was an earlier interrupted develop run's unfinished block, finish the develop guide's section 7 "Run killed mid-block" steps before you relaunch. Restore the patch later with a plain \`${GIT} apply <patch>\`, never \`--3way\`, which stages what it restores. An unpathed \`git reset\`, \`git rm\` or \`git stash\` touches the index, which holds the accepted baseline.`;
 // These halts record their block blocked, and a status flip made before the first fold is overwritten.
 const RELAUNCH_STEPS = (settled) => `This run recorded the block as \`blocked\`, so once ${settled} is settled, relaunch in these steps. (1) Run \`plan-edit.mjs args\`, which applies that status. (2) Set this block's \`status:\` back to \`todo\`. (3) Run \`plan-edit.mjs args\` again with \`--reserve ${shq(STATE_DIR)}\`, which also reserves the relaunch's launch folder. Output: the launch args. (4) Relaunch with those args.`;
 // A branch that no longer applies holds work only the user can rebuild on the new baseline or drop. The work
@@ -3316,13 +3325,13 @@ function priorHeadText() {
 // An agent's own commit sits on HEAD, which `git diff --cached` does not show, so a commit-mode recovery names it.
 function unlandedCommitsNote() {
   if (!COMMIT) return '';
-  return ` HEAD before this block was ${priorHeadText()}, so a newer commit holds work no acceptance landed: list each with \`git -C ${REPO} log --oneline\` and revert it with \`git -C ${REPO} revert <sha>\`.`;
+  return ` HEAD before this block was ${priorHeadText()}, so a newer commit holds work no acceptance landed: list each with \`${GIT} log --oneline\` and revert it with \`${GIT} revert <sha>\`.`;
 }
 
 // The staged index also holds every block this launch accepted, so a diff against the recorded tree lists
 // only what changed after it.
 function stagedSinceView(tree = indexTree) {
-  return tree ? `git -C ${REPO} diff --cached ${tree}` : `git -C ${REPO} diff --cached`;
+  return tree ? `${GIT} diff --cached ${tree}` : `${GIT} diff --cached`;
 }
 
 /**
@@ -3332,7 +3341,7 @@ function stagedSinceView(tree = indexTree) {
  */
 function reportedLandingNote(acc, landing, carried, stagedNote) {
   if (landing?.claimed) {
-    const { view, reject } = landedRecovery(landing, REPO, stagedSinceView(null));
+    const { view, reject } = landedRecovery(landing, GIT, stagedSinceView(null));
     return `It still reported commit ${landing.sha || JSON.stringify(acc.commit_sha)}, which may carry ${carried}: inspect \`${view}\` and ${reject}.`;
   }
   return acc.staged === true ? `It still reported staged=true, ${stagedNote}` : '';
@@ -3355,7 +3364,7 @@ const restoreContradictions = (p) => [
 ];
 
 // A failed restore returns restored_branches 0, so a count above 0 leaves it open whether that developer undid every restore.
-const uncleanRestoreNote = (ids) => `The developer of ${ids.join(', ')} also returned restored_branches above 0, so the tree may still hold restored work: inspect \`git -C ${REPO} status --porcelain\` before you relaunch, since the relaunch halts on a dirty baseline.`;
+const uncleanRestoreNote = (ids) => `The developer of ${ids.join(', ')} also returned restored_branches above 0, so the tree may still hold restored work: inspect \`${GIT} status --porcelain\` before you relaunch, since the relaunch halts on a dirty baseline.`;
 
 /**
  * What a dead acceptance verifier may have left past park's reach, which saves only unstaged work. It runs
@@ -3365,7 +3374,7 @@ function deadAcceptanceCheck(p) {
   const beforeRoute = parkBuildable(p) ? 'before you pick the route the held-park rule gives this block' : 'before you set this block back to todo';
   // The branch's first parent is the staged index in stage mode and HEAD in commit mode (park step 1b).
   if (!COMMIT) return `It may have staged the block's files before it died: check \`${stagedSinceView()} --stat\` for them ${beforeRoute}. Any such work is in the branch's first parent, the staged index, so it is outside the park's branch diff, and that branch then does not hold all of the block's work.`;
-  return `It may have staged or committed the block before it died. Run \`git -C ${REPO} log -1 --stat\` ${beforeRoute}. HEAD before this block was ${priorHeadText()}, so a newer commit is this block's, and no landing check ran on it: revert it with \`git -C ${REPO} revert <sha>\`. Work that commit holds is in the branch's first parent, HEAD, so it is outside the park's branch diff, and that branch then does not hold all of the block's work. Then \`git -C ${REPO} diff --cached --stat\` lists any files it staged: unstage them with \`git -C ${REPO} restore --staged -- <files>\` and set them aside. Work it only staged is inside the branch's diff.`;
+  return `It may have staged or committed the block before it died. Run \`${GIT} log -1 --stat\` ${beforeRoute}. HEAD before this block was ${priorHeadText()}, so a newer commit is this block's, and no landing check ran on it: revert it with \`${GIT} revert <sha>\`. Work that commit holds is in the branch's first parent, HEAD, so it is outside the park's branch diff, and that branch then does not hold all of the block's work. Then \`${GIT} diff --cached --stat\` lists any files it staged: unstage them with \`${GIT} restore --staged -- <files>\` and set them aside. Work it only staged is inside the branch's diff.`;
 }
 
 /**
@@ -3401,9 +3410,9 @@ function inspectStatus(p, round, landing) {
   // Only an `args --backlog` call folds a run's statuses into backlog files, and a later fold would overwrite a hand edit made before it.
   // `--fold-only` writes that fold with no launch args and no done file set to todo.
   const pulledNote = PROACTIVE
-    ? ` When you set it \`done\`, also run \`plan-edit.mjs args --backlog ${BACKLOG_DIR} --fold-only\`, which writes this run's statuses into the backlog files and prints nothing, and only then set each pulled entry ${pulledFile(p.id)} lists that ${acceptanceFile(p.id, round)} confirmed closed to \`fixed\` or \`stale\`.`
+    ? ` When you set it \`done\`, also run \`plan-edit.mjs args --backlog ${shPath(BACKLOG_DIR)} --fold-only\`, which writes this run's statuses into the backlog files and prints nothing, and only then set each pulled entry ${pulledFile(p.id)} lists that ${acceptanceFile(p.id, round)} confirmed closed to \`fixed\` or \`stale\`.`
     : '';
-  return `This run recorded the block as \`blocked\`. Once ${RUN_FOLDED}, set its \`status:\` to \`done\` when the accepted baseline holds its reviewed work as you want it, or, once you ${landedRecovery(landing, REPO, stagedSinceView(null)).reject}, to \`todo\` to rebuild it.${issueNote}${pulledNote} Then relaunch with ${FRESH_ARGS}.`;
+  return `This run recorded the block as \`blocked\`. Once ${RUN_FOLDED}, set its \`status:\` to \`done\` when the accepted baseline holds its reviewed work as you want it, or, once you ${landedRecovery(landing, GIT, stagedSinceView(null)).reject}, to \`todo\` to rebuild it.${issueNote}${pulledNote} Then relaunch with ${FRESH_ARGS}.`;
 }
 
 /**
@@ -3576,7 +3585,7 @@ for (const p of pending) {
       halted = true;
       rec.status = 'BLOCKED (relayed request)';
       haltKind = 'relayed-request';
-      haltReason = `Developer for block ${p.id} held a user request that the harness relayed ahead of its task (${roundName(round)}). ${RELAY_CAUSE}, so no agent of this launch can be trusted. Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. The developer may have changed ${REPO} before it returned, and this run did not review or park that work. Inspect \`git -C ${REPO} status --porcelain\`, since the relaunch halts on a dirty baseline otherwise. When it lists any change, ${SET_ASIDE_STEPS} ${RELAUNCH_STEPS('the tree')}`;
+      haltReason = `Developer for block ${p.id} held a user request that the harness relayed ahead of its task (${roundName(round)}). ${RELAY_CAUSE}, so no agent of this launch can be trusted. Relaunch ${NOTIFICATION_TURN_RULE}: ${LAUNCH}. The developer may have changed ${REPO} before it returned, and this run did not review or park that work. Inspect \`${GIT} status --porcelain\`, since the relaunch halts on a dirty baseline otherwise. When it lists any change, ${SET_ASIDE_STEPS} ${RELAUNCH_STEPS('the tree')}`;
       logLine(`  ✋ ${p.id} r${round}: the developer's context held a relayed user request, so the run was launched inside a user turn → halting before any review agent (relaunch from a notification turn)`);
       break;
     }
@@ -3594,7 +3603,7 @@ for (const p of pending) {
         halted = true;
         rec.status = 'BLOCKED (dirty baseline)';
         haltKind = 'dirty-baseline';
-        haltReason = `Block ${p.id} was not started: ${dirty} file(s) in ${REPO} already held UNSTAGED or untracked work. The unstaged tree IS the reviewers' scope, so this run would review and judge that work as its own. Inspect it (git -C ${REPO} status --porcelain). ${REPO} is the run worktree, and the user's own edits stay in the user's checkout, so this dirt is never the user's work. Never \`git add -A\` it or commit it, since wt close would land it on the user's branch with no reviewer having read it. ${SET_ASIDE_STEPS} Nothing was built. ${RELAUNCH_STEPS('the tree')}`;
+        haltReason = `Block ${p.id} was not started: ${dirty} file(s) in ${REPO} already held UNSTAGED or untracked work. The unstaged tree IS the reviewers' scope, so this run would review and judge that work as its own. Inspect it (${GIT} status --porcelain). ${REPO} is the run worktree, and the user's own edits stay in the user's checkout, so this dirt is never the user's work. Never \`git add -A\` it or commit it, since wt close would land it on the user's branch with no reviewer having read it. ${SET_ASIDE_STEPS} Nothing was built. ${RELAUNCH_STEPS('the tree')}`;
         logLine(`  ✋ ${p.id}: ${dirty} pre-existing unstaged/untracked file(s) in ${REPO} → halting before any review agent (run-worktree dirt is never the user's work, so never ${COMMIT ? 'commit' : 'git add -A'} it; set it aside as a git diff --binary patch, never git stash, which takes the index too — steps in the halt reason)`);
         break;
       }
@@ -3608,8 +3617,8 @@ for (const p of pending) {
           halted = true;
           rec.status = 'BLOCKED (staged baseline)';
           haltKind = 'staged-baseline';
-          haltReason = `Block ${p.id} was not started: ${stagedCount} file(s) in ${REPO} were already STAGED. This run commits each accepted block, so the next commit would carry staged work that no reviewer passed. Inspect them (\`git -C ${REPO} diff --cached --stat\`), then commit them when they are your own reviewed work, or unstage them with \`git -C ${REPO} restore --staged -- <files>\`. Nothing was built. ${RELAUNCH_STEPS('the index')}`;
-          logLine(`  ✋ ${p.id}: ${stagedCount} file(s) already staged in ${REPO} → halting before any review agent (commit or unstage them — git -C ${REPO} diff --cached --stat)`);
+          haltReason = `Block ${p.id} was not started: ${stagedCount} file(s) in ${REPO} were already STAGED. This run commits each accepted block, so the next commit would carry staged work that no reviewer passed. Inspect them (\`${GIT} diff --cached --stat\`), then commit them when they are your own reviewed work, or unstage them with \`${GIT} restore --staged -- <files>\`. Nothing was built. ${RELAUNCH_STEPS('the index')}`;
+          logLine(`  ✋ ${p.id}: ${stagedCount} file(s) already staged in ${REPO} → halting before any review agent (commit or unstage them — ${GIT} diff --cached --stat)`);
           break;
         }
       }
@@ -4008,7 +4017,7 @@ for (const p of pending) {
         // Only the landing round's nit-only review had no develop round after it, so its nits stay open.
         rec.nitReviews = roundNitPath ? [roundNitPath] : [];
         // One function names every failed check, so the regression and commit-unverified reasons cannot drift.
-        const failedChecks = landing ? landingChecks(p, round, acc, landing, { REPO, acceptanceFile, commitFile }) : [];
+        const failedChecks = landing ? landingChecks(p, round, acc, landing, { GIT, acceptanceFile, commitFile }) : [];
         rec.commit = landedSha || null;
         if (landing) landingStates.set(p.id, landing.state);
         const landedStatus = landing ? LANDED_STATUS[landing.state] : 'done (staged)';
@@ -4017,7 +4026,7 @@ for (const p of pending) {
         // Halt, not re-round (the next blind diff cannot see accepted work) and not park (park never
         // touches the baseline). The block stays "done".
         if (acc?.regression === true) {
-          const { landed, view, reject } = landedRecovery(landing, REPO, stagedSinceView(acceptedTree));
+          const { landed, view, reject } = landedRecovery(landing, GIT, stagedSinceView(acceptedTree));
           halted = true;
           haltKind = 'acceptance-regression';
           haltReason = `Block ${p.id} was ${landed} by acceptance while the SAME verdict reported regression=true — a self-contradictory return (${acceptanceCite(acc, p.id, round)}). Its work is now the baseline every later block would be judged against, so the run stops here. Inspect \`${view}\`, then keep or reject the work as workflows/develop/CLAUDE.md §6 describes for acceptance-regression. Edit the block's plan-file status only after ${RUN_FOLDED} (keep → done, reject → ${reject}, then todo), and relaunch with ${FRESH_ARGS}: the plan file selects the todo blocks.${landingText(failedChecks)}`;
@@ -4025,7 +4034,7 @@ for (const p of pending) {
         } else if (failedChecks.length) {
           halted = true;
           haltKind = 'commit-unverified';
-          haltReason = `Block ${p.id} passed acceptance in ${roundName(round)}.${landingText(failedChecks)}${landedSha ? ` Inspect the commit with \`git -C ${REPO} show --stat ${landedSha}\`.` : ''} ${inspectStatus(p, round, landing)}`;
+          haltReason = `Block ${p.id} passed acceptance in ${roundName(round)}.${landingText(failedChecks)}${landedSha ? ` Inspect the commit with \`${GIT} show --stat ${landedSha}\`.` : ''} ${inspectStatus(p, round, landing)}`;
           logLine(`  ✋ ${p.id}: its commit failed ${failedChecks.map((c) => c.name).join(', ')} → halting the run`);
         }
         break;
@@ -4057,7 +4066,7 @@ for (const p of pending) {
       // The operator stages this pass by hand, so its nit-only review stays as open as a staged pass's.
       rec.nitReviews = roundNitPath ? [roundNitPath] : [];
       haltKind = 'passed-unstaged';
-      haltReason = `Block ${p.id} passed acceptance but its work was left UNSTAGED.${movedNote} Stage its files (git -C ${REPO} add <files>)${COMMIT ? ` and commit them with the block's title as the entire message (git -C ${REPO} commit -F <a file holding that title>)` : ''} so the baseline advances, then relaunch with ${FRESH_ARGS}, which marks the block done.`;
+      haltReason = `Block ${p.id} passed acceptance but its work was left UNSTAGED.${movedNote} Stage its files (${GIT} add <files>)${COMMIT ? ` and commit them with the block's title as the entire message (${GIT} commit -F <a file holding that title>)` : ''} so the baseline advances, then relaunch with ${FRESH_ARGS}, which marks the block done.`;
       logLine(`  ✋ ${p.id}: acceptance passed but NOT staged → halting (staging boundary)`);
       break;
     }
@@ -4065,7 +4074,7 @@ for (const p of pending) {
     const committedRejected = landing?.claimed === true;
     if (acc.staged === true || committedRejected) {
       const accCite = acceptanceCite(acc, p.id, round);
-      const { view: commitView, reject: commitRevert } = landedRecovery(landing, REPO, stagedSinceView(null));
+      const { view: commitView, reject: commitRevert } = landedRecovery(landing, GIT, stagedSinceView(null));
       halted = true;
       escalated = true;   // park saves any unstaged remainder and leaves the index alone
       haltKind = 'rejected-staged';
@@ -4195,7 +4204,7 @@ for (const p of pending) {
     else if (rec.parkCleared) parkSavedTo = 'nothing to save';
     // Park's notes are the only place an empty park explains itself. Logged, not returned.
     logLine(`  ⚠ ${p.id}: ${escalated ? 'escalated to the user' : `not accepted within ${MAX_ROUNDS} rounds and its closing pass`} — PARKED (work saved to ${parkSavedTo}, tree ${pk?.cleared === true ? 'cleared' : 'NOT CLEARED'}, build ${pk?.gates_green ? 'green' : 'RED'}, backlog entry ${rec.entryWritten ? 'written' : 'NOT CONFIRMED'}) — see ${parkFile}${pk?.notes ? ` — park note: ${String(pk.notes).slice(0, 300)}` : ''}`);
-    const inspectBranch = `\`git -C ${REPO} log -1 --stat ${branch}\``;
+    const inspectBranch = `\`${GIT} log -1 --stat ${branch}\``;
     // A tree we could not clear (or a broken build) is unsafe for whatever comes next, so those DO halt
     // even in an unordered run, where a plain park does not.
     const treeState = `the tree was ${pk?.cleared === true ? 'already cleared' : 'left as-is'}`;
@@ -4207,7 +4216,7 @@ for (const p of pending) {
     } else if (parkContradiction) {
       parkFailure = `Park reported for block ${p.id} that it deleted the branch of ${reportedSuperseded.join(', ')}, beside saved=${pk.saved} and commit_sha=${JSON.stringify(pk.commit_sha)}. It deletes such a branch only once its own commit holds that work, so nothing confirms where the work is. Inspect ${inspectBranch} before continuing (${treeState}).`;
     } else if (!pk) {
-      parkFailure = `The park agent for block ${p.id} returned nothing (skipped or died), so whether its work is on the branch ${branch} or still in the working tree is unknown: inspect both with ${inspectBranch} and \`git -C ${REPO} status --porcelain\`. The tree is unsafe for whatever runs next until you do.`;
+      parkFailure = `The park agent for block ${p.id} returned nothing (skipped or died), so whether its work is on the branch ${branch} or still in the working tree is unknown: inspect both with ${inspectBranch} and \`${GIT} status --porcelain\`. The tree is unsafe for whatever runs next until you do.`;
     } else if (pk.cleared !== true) {
       parkFailure = `Block ${p.id} could not be cleared from the working tree${pk.saved === true ? ` (its work IS saved on the branch ${branch})` : ' and its work was NOT saved — the tree still holds it'}; the tree is unsafe for whatever runs next. Inspect the tree before resuming.`;
     } else if (pk?.gates_green === false) {
@@ -4338,7 +4347,7 @@ const unlinkedParkPlans = parkedPlans.filter((r) => r.entryWritten !== true);
 const handBranchLine = (r) => {
   if (r.branch && !r.saveUnclear) return `"- branch: ${r.branch}"`;
   if (r.parkCleared === true) return 'no "- branch:" line, since this park made no commit';
-  return `"- branch: ${unfinishedBranch(r.id)}" only when \`git -C ${REPO} log -1 ${unfinishedBranch(r.id)}\` shows a commit this park made`;
+  return `"- branch: ${unfinishedBranch(r.id)}" only when \`${GIT} log -1 ${unfinishedBranch(r.id)}\` shows a commit this park made`;
 };
 // A superseded entry the developer never reported got no status edit, while the park deleted its branch.
 const unreportedSupersededPlans = parkedPlans.filter((r) => r.unreportedSuperseded?.length);
@@ -4379,7 +4388,7 @@ const unclearPullingPlans = parkedPlans.filter((r) => r.saveUnclear && r.entryWr
 const unlinkedBuildablePlans = unlinkedParkPlans.filter((r) => r.heldPark !== true && parkBuildable(r));
 const backloggedPlans = parkedPlans.filter((r) => r.backlogged === true);
 // One rule for the two routes a held park leaves, so its entry and its block never both continue the same work.
-const HELD_PARK_RULE = `Once a block's halt is resolved and ${RUN_FOLDED}, set its status to backlogged when its branch holds all of its work and its backlog file holds an entry that links that branch, so that entry is the one place its work continues from, and never set it back to todo${ORDERED ? '. In this ordered run, work that entry before you relaunch the blocks after it, since they depend on it' : ''}. For a fix block, that route also sets to stale each entry whose branch its round 1 restored and whose work the new branch's tree holds, deletes that branch with \`git -C ${REPO} branch -D <branch>\`, and adds that entry's "- origin:" and "- amended:" values to the new entry's line of the same key, writing an "- amended:" line when it has none. Otherwise set that entry's "- status:" to stale, remove the "- pulled:" line of each entry its "Pulled:" line names, delete the branch with \`git -C ${REPO} branch -D <branch>\` when it exists, and, once ${RUN_FOLDED}, set the block back to todo.`;
+const HELD_PARK_RULE = `Once a block's halt is resolved and ${RUN_FOLDED}, set its status to backlogged when its branch holds all of its work and its backlog file holds an entry that links that branch, so that entry is the one place its work continues from, and never set it back to todo${ORDERED ? '. In this ordered run, work that entry before you relaunch the blocks after it, since they depend on it' : ''}. For a fix block, that route also sets to stale each entry whose branch its round 1 restored and whose work the new branch's tree holds, deletes that branch with \`${GIT} branch -D <branch>\`, and adds that entry's "- origin:" and "- amended:" values to the new entry's line of the same key, writing an "- amended:" line when it has none. Otherwise set that entry's "- status:" to stale, remove the "- pulled:" line of each entry its "Pulled:" line names, delete the branch with \`${GIT} branch -D <branch>\` when it exists, and, once ${RUN_FOLDED}, set the block back to todo.`;
 const RESEARCH_FIRST = 'research each question in it first (develop guide §6), then put the rest to the user with a recommendation each';
 const HALT_STATUS = {
   'needs-user':      'BLOCKED (needs user input)',
@@ -4431,7 +4440,7 @@ const acceptedLine = COMMIT
   : `${doneIds.length ? `Staged/accepted: ${doneIds.join(', ')}. ` : ''}`;
 let closingLine = 'Nothing is committed — you commit.';
 // Several halts leave work in the index, such as a refused commit or files staged before round 1.
-if (COMMIT) closingLine = halted ? `The run halted, so the index may hold work: check \`git -C ${REPO} diff --cached --stat\` against the halt reason above.` : 'Nothing is staged.';
+if (COMMIT) closingLine = halted ? `The run halted, so the index may hold work: check \`${GIT} diff --cached --stat\` against the halt reason above.` : 'Nothing is staged.';
 
 logLine(`develop: ${status} — ${doneIds.length}/${pending.length} block(s) done [${ledger.reduce((s, r) => s + r.qualityRounds, 0)} quality pass(es)]`);
 
@@ -4488,16 +4497,16 @@ return {
       ? `Park did NOT confirm writing its backlog entry for: ${unlinkedParkPlans.map((r) => `${r.id} (${backlogFile(r.id)}, ${handBranchLine(r)})`).join(', ')}, so each stays blocked. When that file holds no "- category: unfinished" entry for this park, add one in the shape the develop guide's "Working the backlog" gives, with the "- branch:" line its block's note in this list gives. ${unlinkedSupersedingPlans.map((r) => `The park of ${r.id} superseded ${r.superseded.join(', ')} and deleted their branches, so end its entry's **What:** with the line "Supersedes: ${r.superseded.join(', ')}, whose branches this entry's branch now holds." and append each "- origin:" value of those entries to its "- origin:" line, and each "- amended:" value to its "- amended:" line, writing that line when it has none. `).join('')}${unlinkedPullingPlans.map((r) => `When the pulled list of ${r.id} is not empty, end its entry's **What:** with the line \`${pulledLine('<the pulled list>')}\` Its pulled list is ${r.pulledOnBranch.length ? r.pulledOnBranch.join(', ') : 'empty'}${r.superseded?.length ? `, plus each id that the "Pulled:" line of ${r.superseded.join(', ')} names, since its branch now holds that work too` : ''}. `).join('')}${unlinkedBuildablePlans.length
         ? `Once that entry exists and ${RUN_FOLDED}, set ${unlinkedBuildablePlans.map((r) => r.id).join(', ')} backlogged, so the entry is the one place its work continues from. `
         : ''}`
-      : ''}${unclearPullingPlans.map((r) => `The pulled entries ${r.pulledOnBranch.join(', ')} keep their "- pulled:" lines, since the branch of ${r.id} may hold their fixes. When \`git -C ${REPO} log -1 ${unfinishedBranch(r.id)}\` shows a commit this park made and the **What:** of its entry in ${backlogFile(r.id)} has no "Pulled:" line, end that **What:** with the line \`${pulledLine(r.pulledOnBranch.join(', '))}\` When it shows none, remove the "- pulled:" line of each. `).join('')}${heldParkPlans.length
+      : ''}${unclearPullingPlans.map((r) => `The pulled entries ${r.pulledOnBranch.join(', ')} keep their "- pulled:" lines, since the branch of ${r.id} may hold their fixes. When \`${GIT} log -1 ${unfinishedBranch(r.id)}\` shows a commit this park made and the **What:** of its entry in ${backlogFile(r.id)} has no "Pulled:" line, end that **What:** with the line \`${pulledLine(r.pulledOnBranch.join(', '))}\` When it shows none, remove the "- pulled:" line of each. `).join('')}${heldParkPlans.length
       ? `These parked blocks stay blocked until you resolve their halt: ${heldParkPlans.map((r) => r.id).join(', ')}. ${HELD_PARK_RULE} `
       : ''}${unbuildableParkPlans.length
-      ? `These parked blocks stay blocked, since the fix mode that builds a backlog entry takes only gate green: ${unbuildableParkPlans.map((r) => `${r.id} (${r.gate === 'red-baseline' ? 'its red-baseline tests fail by design' : 'gate build-only, and this run has no test gate'}${r.heldPark === true ? ', and its halt holds the park, so resolve that halt first' : ''})`).join(', ')}. For each, set its park entry's "- status:" to stale and, once ${RUN_FOLDED}, set the block back to todo, which rebuilds it under its own gate. Its branch keeps the earlier work until you delete it with \`git -C ${REPO} branch -D <branch>\`. `
-      : ''}${unreportedSupersededPlans.map((r) => `The park of ${r.id} deleted the branches of ${r.unreportedSuperseded.join(', ')}, entries its developer never reported, so no status edit reached them: set each one's "- status:" to stale, since ${r.branch} holds their work. `).join('')}${unappliedSupersededPlans.map((r) => `The park of ${r.id} reported that it deleted the branch of ${r.unappliedSuperseded.join(', ')}, and this run set none of them stale. Before you build one, check that the branch its "- branch:" line names exists. When it is gone, its last commit is a parent of ${unfinishedBranch(r.id)}'s tip or a dangling commit that \`git -C ${REPO} fsck --no-reflogs\` lists: recreate the branch with \`git -C ${REPO} branch <branch> <that commit>\`. `).join('')}${backloggedPlans.length
+      ? `These parked blocks stay blocked, since the fix mode that builds a backlog entry takes only gate green: ${unbuildableParkPlans.map((r) => `${r.id} (${r.gate === 'red-baseline' ? 'its red-baseline tests fail by design' : 'gate build-only, and this run has no test gate'}${r.heldPark === true ? ', and its halt holds the park, so resolve that halt first' : ''})`).join(', ')}. For each, set its park entry's "- status:" to stale and, once ${RUN_FOLDED}, set the block back to todo, which rebuilds it under its own gate. Its branch keeps the earlier work until you delete it with \`${GIT} branch -D <branch>\`. `
+      : ''}${unreportedSupersededPlans.map((r) => `The park of ${r.id} deleted the branches of ${r.unreportedSuperseded.join(', ')}, entries its developer never reported, so no status edit reached them: set each one's "- status:" to stale, since ${r.branch} holds their work. `).join('')}${unappliedSupersededPlans.map((r) => `The park of ${r.id} reported that it deleted the branch of ${r.unappliedSuperseded.join(', ')}, and this run set none of them stale. Before you build one, check that the branch its "- branch:" line names exists. When it is gone, its last commit is a parent of ${unfinishedBranch(r.id)}'s tip or a dangling commit that \`${GIT} fsck --no-reflogs\` lists: recreate the branch with \`${GIT} branch <branch> <that commit>\`. `).join('')}${backloggedPlans.length
       ? `Each backlogged block's entry in its backlog file says why it parked and links its branch when it has one: triage and build it like any other entry, as the develop guide's "Working the backlog" says${ORDERED ? ', before you relaunch the blocks after it, since they depend on it' : ''}. Once that entry is fixed and close has landed its fix block on the user's branch and that work is committed there, set the backlogged block done, as that section's step 5 says. `
       : ''}`
     : ''}${keptBranches.length
     ? (COMMIT
-      ? `Acceptance landed these blocks but could not delete the unfinished branch whose work they now hold: ${keptBranches.map((k) => `${k.branch} (${k.id})`).join(', ')}. Delete each with \`git -C ${REPO} branch -D <branch>\`. `
+      ? `Acceptance landed these blocks but could not delete the unfinished branch whose work they now hold: ${keptBranches.map((k) => `${k.branch} (${k.id})`).join(', ')}. Delete each with \`${GIT} branch -D <branch>\`. `
       : `These staged blocks hold the work of unfinished branches that stay until the user commits that work, so a landing the user rejects can be rebuilt from them: ${keptBranches.map((k) => `${k.branch} (${k.id})`).join(', ')}. Once the user commits the staged work, delete each with \`git branch -D <branch>\` in any checkout of the repo. `)
     : ''}${noChangePlans.length
     ? `${noChangePlans.length} block(s) closed NO issue and are NOT done: ${noChangePlans.map((r) => r.id).join(', ')}. statusSync marks each blocked: read its entries' \`- decision:\`, \`- pulled:\` and \`**Parked with:**\` lines (only an ACTIONABLE entry with neither of the last two gets fixed), then flip it back to todo once ${RUN_FOLDED}. `
@@ -4516,6 +4525,6 @@ return {
       ? `A developer, fix verifier or closing acceptance returned no usable backlog report, so check these files in the project's backlog folder ${BACKLOG_DIR}/ for entries this run added: ${[...startedBacklogFiles].sort().join(', ')}.`
       : `This run added ${backlogEntries} entr${backlogEntries === 1 ? 'y' : 'ies'} to the project's backlog folder ${BACKLOG_DIR}/, in: ${[...backlogFiles].sort().join(', ')}.`} Report each added entry's severity, or its category for an entry with no severity line, its title and its decision to the user. Work the backlog as the develop guide's "Working the backlog" says once each file's block is done, skip or backlogged, since a relaunch of a blocked block may still append to its file. `
     : ''}${unparkedPullPlans.length
-    ? `These blocks ended without a park that returned, so no status edit closes the "- pulled:" line of an entry that a block's round-1 developer marked and that no report or verdict of this run names. ${unparkedPullPlans.map((r) => `For ${r.id}, grep ${BACKLOG_DIR}/ for the line "- pulled: ${pulledMark(r.id)}" and remove each one ${r.pulled.length ? `on an entry that is not one of ${r.pulled.map((e) => e.issue_id).join(', ')}, the ids its ledger row's \`pulled\` names` : 'you find, since its ledger row\'s `pulled` names no entry'}. `).join('')}`
-    : ''}${acceptedLine}Check that \`git -C ${REPO} diff\` is empty and \`git -C ${REPO} status --porcelain\` lists no \`??\` file. Land the run with \`wt.mjs close\` once the develop guide says the run lands, and report the run's summary to the user: each landed block, each backlog entry named above, and each entry in ${DECISIONS} if it exists, since each is a default the developer took, a plan amendment, or a ${BASELINE_FIX} that the ${CHANGE_POLICY} change policy allowed. Show a ${LOGGED_FIX_TAG} line only after you confirm the landed code still holds its change, since a later round or a park can undo it. Leave out each line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it.${dismissedLine} Then derive the next launch's args with \`${operatorCall('plan-edit.mjs')} args <planPath>\`, which first folds this run's statuses into the plan file.${haltKind === 'relayed-request' ? '' : ` To relaunch, ${LAUNCH}.`} ${closingLine}`,
+    ? `These blocks ended without a park that returned, so no status edit closes the "- pulled:" line of an entry that a block's round-1 developer marked and that no report or verdict of this run names. ${unparkedPullPlans.map((r) => `For ${r.id}, grep ${shPath(`${BACKLOG_DIR}/`)} for the line "- pulled: ${pulledMark(r.id)}" and remove each one ${r.pulled.length ? `on an entry that is not one of ${r.pulled.map((e) => e.issue_id).join(', ')}, the ids its ledger row's \`pulled\` names` : 'you find, since its ledger row\'s `pulled` names no entry'}. `).join('')}`
+    : ''}${acceptedLine}Check that \`${GIT} diff\` is empty and \`${GIT} status --porcelain\` lists no \`??\` file. Land the run with \`wt.mjs close\` once the develop guide says the run lands, and report the run's summary to the user: each landed block, each backlog entry named above, and each entry in ${DECISIONS} if it exists, since each is a default the developer took, a plan amendment, or a ${BASELINE_FIX} that the ${CHANGE_POLICY} change policy allowed. Show a ${LOGGED_FIX_TAG} line only after you confirm the landed code still holds its change, since a later round or a park can undo it. Leave out each line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it.${dismissedLine} Then derive the next launch's args with \`${operatorCall('plan-edit.mjs')} args <planPath>\`, which first folds this run's statuses into the plan file.${haltKind === 'relayed-request' ? '' : ` To relaunch, ${LAUNCH}.`} ${closingLine}`,
 };

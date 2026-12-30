@@ -1,29 +1,13 @@
 // bin/aipg-<name>: the launchers that run an agent tool as a bare command from an enabled plugin's bin/ folder.
-// A process that PowerShell starts finds no sh on its path, and bash there names WSL, so the test never runs bash.
-// Git for Windows' usr/bin/sh.exe fails the launcher from such a process, and its bin/sh.exe runs it.
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { REPO_ROOT, removeTree, section, ok, eq } from './harness.mjs';
+import { findShell } from './shell.mjs';
 import * as access from '../tools/plugin-access.mjs';
 
-const SH = process.platform === 'win32' ? 'sh.exe' : 'sh';
 const slashed = (p) => p.replace(/\\/g, '/');
-
-/** The sh on the path, else bin/sh.exe of the Git for Windows install that `git --exec-path` lies in, else null. */
-function findShell() {
-  const onPath = (process.env.PATH ?? '').split(delimiter).filter(Boolean).map((dir) => join(dir, SH)).find((p) => existsSync(p));
-  if (onPath) return onPath;
-  let execPath = '';
-  try {
-    execPath = execFileSync('git', ['--exec-path'], { encoding: 'utf8', stdio: 'pipe' }).trim();
-  } catch { return null; }
-  for (let dir = execPath; dirname(dir) !== dir; dir = dirname(dir)) {
-    if (existsSync(join(dir, 'bin', 'sh.exe'))) return join(dir, 'bin', 'sh.exe');
-  }
-  return null;
-}
 
 /** The exit code, stdout and stderr of `file` run with `args`, with this node's folder first on the path. */
 function runOf(file, args) {
