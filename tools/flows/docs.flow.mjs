@@ -143,7 +143,7 @@ export default {
     { name: 'no brief', when: 'neither brief nor planPath', args: { runId: 'flow', root: 'E:/flow' } },
     { name: 'no sources', when: 'args.sources is empty', args: { runId: 'flow', root: 'E:/flow', brief: 'b' } },
     // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
-    { name: 'an unknown source kind', when: 'args.root, target, brief, planPath, outDir or a source is not of the form the engine reads, such as an unknown kind or a relative outDir', args: { ...base, sources: [{ id: 'local', kind: 'file', focus: 'the vendored spec' }] } },
+    { name: 'an unknown source kind', when: 'args.root, target, testbed, brief, planPath, outDir or a source is not of the form the engine reads, such as an unknown kind or a relative outDir', args: { ...base, sources: [{ id: 'local', kind: 'file', focus: 'the vendored spec' }] } },
     { name: 'colliding source ids', when: 'two sources slug to one directory', args: { ...base, sources: ['Fast path', 'fast-path'] } },
     // A run launched inside a user turn relays that message to every agent, and the first agent says so.
     { name: 'a user request is relayed', when: 'a gatherer reports a user request relayed into its context, so the scrubbers and the curator never run', args: base, respond: { gather: { ...GATHER, relayed_request: true }, scrub: SCRUB, curate: CURATE } },

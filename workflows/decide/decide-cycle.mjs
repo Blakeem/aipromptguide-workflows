@@ -50,6 +50,8 @@ const parseArgs = (raw) => {
 // A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
 // engine needs lives in that engine's entry.
 const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+// A free-text arg of another type would reach the prompts as [object Object] or a comma-joined list.
+const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 ;
 ;
 // norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
@@ -71,11 +73,21 @@ const requireArg = (name, value, form, consequence = '') => {
 const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
 // An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
 // A target that is no object would read as an absent repo, so the run would never name the one it was given.
-const requireAbsoluteRepo = (target) => {
+const checkTarget = (target) => {
   checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
-  if (target?.repo === '') return;
-  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  if (target?.repo !== '') checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  for (const key of ['lang', 'framework']) checkArg(`target.${key}`, target?.[key], STRING);
 };
+
+
+
+;
+;
+
+
+
+
+
 
 
 
@@ -113,7 +125,7 @@ const refuseRetiredArgs = (A, retired) => {
     }
   }
 };
-return { __proto__: null, ABSOLUTE_PATH, RECORD, checkArg, numWith, parseArgs, refuseRetiredArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, RECORD, STRING, checkArg, checkTarget, numWith, parseArgs, refuseRetiredArgs, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -561,7 +573,7 @@ const isAttested = (ret, field) => ret?.[field] === true;
 
 ;
 return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, refuseRetiredArgs, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
+const { parseArgs, requireRoot, numWith, refuseRetiredArgs, checkArg, checkTarget, STRING } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatReplayStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { OPEN_SCHEMA, openPrompt: openPromptOf } = __dwfb_roles_opening_investigator_mjs_0c883f16; const { CHALLENGE_SCHEMA, challengePrompt: challengePromptOf } = __dwfb_roles_challenger_mjs_b44a50af; const { DECIDE_SCHEMA, FLIP_GRADES, decidePrompt: decidePromptOf } = __dwfb_roles_decider_mjs_feb459f4; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_reviewer_mjs_b0988435; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c;
 
 ;
 ;
@@ -590,7 +602,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, planPath, launchDir }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const RETIRED_ARGS = {
   lenses: 'the investigator chain finds the options, so no lens list is passed',
@@ -605,8 +617,8 @@ refuseRetiredArgs(A, RETIRED_ARGS);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
-const CONTEXT     = A.context ?? '';                       // short extra framing (domain facts the agents won't know)
-const TESTBED     = A.testbed ?? '';                       // OPTIONAL: how agents may empirically test claims (e.g. a read-only sqlite db + how to query it)
+const CONTEXT     = checkArg('context', A.context, STRING) ?? '';                       // short extra framing (domain facts the agents won't know)
+const TESTBED     = checkArg('testbed', A.testbed, STRING) ?? '';                       // OPTIONAL: how agents may empirically test claims (e.g. a read-only sqlite db + how to query it)
 // The upper bound stops a fat-fingered maxInvestigators from spawning agents until something dies.
 const num = numWith('It is not coerced — a bound that absorbs garbage produces a zero-round run and reports it as an ordinary result.');
 const MAX_INVESTIGATORS = num(A.maxInvestigators, 'maxInvestigators', 1, 4, 10);

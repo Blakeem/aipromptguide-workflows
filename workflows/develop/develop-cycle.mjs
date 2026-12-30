@@ -52,6 +52,8 @@ const parseArgs = (raw) => {
 // A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
 // engine needs lives in that engine's entry.
 const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+// A free-text arg of another type would reach the prompts as [object Object] or a comma-joined list.
+const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 ;
 ;
 // norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
@@ -73,11 +75,21 @@ const requireArg = (name, value, form, consequence = '') => {
 const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
 // An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
 // A target that is no object would read as an absent repo, so the run would never name the one it was given.
-const requireAbsoluteRepo = (target) => {
+const checkTarget = (target) => {
   checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
-  if (target?.repo === '') return;
-  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  if (target?.repo !== '') checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  for (const key of ['lang', 'framework']) checkArg(`target.${key}`, target?.[key], STRING);
 };
+const checkGates = (gates) => {
+  checkArg('gates', gates, RECORD, 'Pass { build, test, testSetup }.');
+  for (const key of ['build', 'test', 'testSetup']) checkArg(`gates.${key}`, gates?.[key], STRING);
+};
+const checkConventions = (value) => checkArg('conventions', value, STRING, 'Pass the rules as one string, or pass the paths of the files that hold them in conventionFiles.');
+
+
+
+
+
 
 
 
@@ -115,7 +127,7 @@ const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
 
 
 ;
-return { __proto__: null, ABSOLUTE_PATH, RECORD, checkArg, numWith, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, RECORD, STRING, checkArg, checkConventions, checkGates, checkTarget, numWith, parseArgs, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -1593,7 +1605,7 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq, shPath, dqPath } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, QUALITY_CONTRADICTIONS, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, SWEEP_CONTRADICTIONS, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, supersededIds, parkContradictions, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith, checkArg, checkTarget, checkGates, checkConventions, STRING } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq, shPath, dqPath } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, QUALITY_CONTRADICTIONS, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, SWEEP_CONTRADICTIONS, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, supersededIds, parkContradictions, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -1638,12 +1650,13 @@ requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo. There is no default — an omitted repo would resolve under root, so every git command (including park\'s checkout/delete) would silently run there.');
 }
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
+checkGates(A.gates);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
-const REFERENCE   = A.reference ?? '';                      // optional: a completed example to mirror
-const CONVENTIONS = A.conventions ?? '(none supplied — infer from the surrounding code)';
+const REFERENCE   = checkArg('reference', A.reference, STRING) ?? '';                      // optional: a completed example to mirror
+const CONVENTIONS = checkConventions(A.conventions) ?? '(none supplied — infer from the surrounding code)';
 const GATES       = A.gates ?? {};                          // { build, test, testSetup }
 // The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
 const num = numWith('It is not coerced — a bound that absorbs garbage parks every block without ever spawning a developer, or never stops at the token floor.');

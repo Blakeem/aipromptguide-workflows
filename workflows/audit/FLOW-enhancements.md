@@ -88,25 +88,25 @@ flowchart TD
 | lens NOT audited (no marker attested, lens in failed at stage find) | the finder returns no candidate and does not attest its marker | declared |
 | lens NOT audited (candidates file with no candidate id, lens in failed at stage find) | the finder attests its candidates file and returns no candidate id, beside a clean marker | declared |
 | throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
-| throw: Invalid arg | args.root, target, categories, a scope path or a lens is not of the form the engine reads, such as a lens with neither id nor focus | throw (line 69) |
-| throw: args.root is required | args.root is missing | throw (line 94) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 126) |
-| throw: Unknown role key in a role map | models carries a key outside find \| verify | throw (line 131) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 134) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside find \| verify, or maps one to a blank name | throw (line 146) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 188) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 201) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 207) |
-| throw: A user request was relayed into the context of the ... ahead of its task | a finder reports a user request relayed into its context, so no verifier runs | throw (line 249) |
-| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 894) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 898) |
-| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 941) |
-| throw: args.scope is required | args.scope is empty | throw (line 1006) |
-| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 1012) |
-| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 1018) |
-| throw: args.lenses is required | args.lenses is empty | throw (line 1153) |
-| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1157) |
+| throw: Invalid arg | args.root, target, goals, context, conventions, categories, a scope path or a lens is not of the form the engine reads, such as a lens with neither id nor focus | throw (line 71) |
+| throw: args.root is required | args.root is missing | throw (line 106) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 138) |
+| throw: Unknown role key in a role map | models carries a key outside find \| verify | throw (line 143) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 146) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside find \| verify, or maps one to a blank name | throw (line 158) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 183) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 200) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 213) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 219) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a finder reports a user request relayed into its context, so no verifier runs | throw (line 261) |
+| throw: Wrong kind for ... | a kind: enhancements payload holds an arg only the defects kind reads | throw (line 906) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 910) |
+| throw: args.minImpact must be one of ... | args.minImpact names no rank | throw (line 954) |
+| throw: args.scope is required | args.scope is empty | throw (line 1019) |
+| throw: args.target.repo is required when any args.scope path is relative | a scope path is relative and target.repo is missing | throw (line 1025) |
+| throw: args.target.repo is required when any args.conventionFiles entry is relative | a conventionFiles entry is relative and target.repo is missing | throw (line 1031) |
+| throw: args.lenses is required | args.lenses is empty | throw (line 1165) |
+| throw: lens ids collide after slugging | two lenses slug to one id · two lenses differ only past their 60th slug character | throw (line 1169) |
 
 ## Coverage
 
@@ -116,11 +116,11 @@ audit.mjs also runs the defects kind, drawn in FLOW-defects.md, so the roles and
 
 Uncovered roles: review.
 
-Uncovered throw (line 310): Invalid args.changePolicy
-Uncovered throw (line 884): Invalid args.kind
-Uncovered throw (line 909): args.target.repo is required
-Uncovered throw (line 926): reviewSeverity "..." is not one of low\|medium\|high\|critical
-Uncovered throw (line 1034): args.notes.dir is inside the target repo
-Uncovered throw (line 1260): review requires a non-empty args.units array
-Uncovered throw (line 1271): Issue file collision
-Uncovered throw (line 1272): Plan id collision
+Uncovered throw (line 322): Invalid args.changePolicy
+Uncovered throw (line 896): Invalid args.kind
+Uncovered throw (line 921): args.target.repo is required
+Uncovered throw (line 939): reviewSeverity "..." is not one of low\|medium\|high\|critical
+Uncovered throw (line 1047): args.notes.dir is inside the target repo
+Uncovered throw (line 1272): review requires a non-empty args.units array
+Uncovered throw (line 1283): Issue file collision
+Uncovered throw (line 1284): Plan id collision

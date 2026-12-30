@@ -11,7 +11,7 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith, requireAbsoluteRepo } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, checkArg, checkTarget, checkGates, checkConventions, STRING } from '../../shared/args.mjs';
 import { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder, isAbsolutePath, pathKey, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
@@ -54,12 +54,13 @@ requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo. There is no default — an omitted repo would resolve under root, so every git command (including park\'s checkout/delete) would silently run there.');
 }
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
+checkGates(A.gates);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
-const REFERENCE   = A.reference ?? '';                      // optional: a completed example to mirror
-const CONVENTIONS = A.conventions ?? '(none supplied — infer from the surrounding code)';
+const REFERENCE   = checkArg('reference', A.reference, STRING) ?? '';                      // optional: a completed example to mirror
+const CONVENTIONS = checkConventions(A.conventions) ?? '(none supplied — infer from the surrounding code)';
 const GATES       = A.gates ?? {};                          // { build, test, testSetup }
 // The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
 const num = numWith('It is not coerced — a bound that absorbs garbage parks every block without ever spawning a developer, or never stops at the token floor.');

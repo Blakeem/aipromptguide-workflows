@@ -16,9 +16,10 @@ to install the version that `package.json` pins. `DWFB` names a dwfb checkout, o
 `DWFB=none` skips both dwfb checks.
 
 The runner runs each test file in its own child process, at most `--jobs` at once. The default is the CPU count,
-capped at the number of files that run. A `--jobs` value that is not a positive integer exits 1. Each file's
-output prints as one chunk, in sorted file order. A file fails when its process ends without reporting its
-assertions, ends on a signal, or exits with a code its reported failures do not explain.
+capped at the number of files that run. A `--jobs` value that is not a positive integer exits 1, and so does an
+empty or blank filter. Each file's output prints as one chunk, in sorted file order. A file fails when its process
+ends without reporting its assertions, ends on a signal, or exits with a code its reported failures do not
+explain.
 
 The `wt-*.test.mjs` files hold most of the suite's time, and `--reuse` leaves them out when a run passed them on
 the same inputs. Their inputs are those files, the runner, every file under `tests/fixtures/`, and every file those

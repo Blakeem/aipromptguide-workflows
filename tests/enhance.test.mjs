@@ -176,7 +176,8 @@ section('a lens, category list or scope the engine cannot read throws before any
 {
   const ENTRY = 'must be a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text';
   const cases = [
-    ['a lens with neither focus nor id beside a good one', { lenses: ['cost', { name: 'operator-effort', criteria: 'fewer steps' }] }, `args.lenses[1] ${ENTRY}; got {"name":"operator-effort","criteria":"fewer steps"}.`],
+    ['a lens with neither focus nor id beside a good one', { lenses: ['cost', { criteria: 'fewer steps' }] }, `args.lenses[1] ${ENTRY}; got {"criteria":"fewer steps"}.`],
+    ['a lens with a key no lens reads', { lenses: ['cost', { id: 'effort', name: 'operator-effort', criteria: 'fewer steps' }] }, 'args.lenses[1] must be a string, or an object whose keys are all among id, focus, criteria; got {"id":"effort","name":"operator-effort","criteria":"fewer steps"}. Unknown key(s): "name".'],
     ['a null lens', { lenses: ['cost', null] }, `args.lenses[1] ${ENTRY}; got null.`],
     ['a blank lens', { lenses: [' '] }, `args.lenses[0] ${ENTRY}; got " ".`],
     ['a lens whose focus is an object', { lenses: [{ id: 'cost', focus: { text: 'x' } }] }, `args.lenses[0] ${ENTRY}; got {"id":"cost","focus":{"text":"x"}}.`],

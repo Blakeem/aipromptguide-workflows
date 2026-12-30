@@ -9,7 +9,7 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith, refuseRetiredArgs, requireAbsoluteRepo } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, refuseRetiredArgs, checkArg, checkTarget, STRING } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
@@ -36,7 +36,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, planPath, launchDir }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const RETIRED_ARGS = {
   lenses: 'the investigator chain finds the options, so no lens list is passed',
@@ -51,8 +51,8 @@ refuseRetiredArgs(A, RETIRED_ARGS);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
-const CONTEXT     = A.context ?? '';                       // short extra framing (domain facts the agents won't know)
-const TESTBED     = A.testbed ?? '';                       // OPTIONAL: how agents may empirically test claims (e.g. a read-only sqlite db + how to query it)
+const CONTEXT     = checkArg('context', A.context, STRING) ?? '';                       // short extra framing (domain facts the agents won't know)
+const TESTBED     = checkArg('testbed', A.testbed, STRING) ?? '';                       // OPTIONAL: how agents may empirically test claims (e.g. a read-only sqlite db + how to query it)
 // The upper bound stops a fat-fingered maxInvestigators from spawning agents until something dies.
 const num = numWith('It is not coerced — a bound that absorbs garbage produces a zero-round run and reports it as an ordinary result.');
 const MAX_INVESTIGATORS = num(A.maxInvestigators, 'maxInvestigators', 1, 4, 10);

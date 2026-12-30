@@ -91,27 +91,27 @@ flowchart TD
 | no inventory (the findings are on no confirmed file: unit reported in failed, re-review it) | a reviewer reports findings but did not confirm writing its review file | declared |
 | inventory written (both lenses merged behind one verifier) | each unit is swept once per lens | declared |
 | throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
-| throw: Invalid arg | args.root, target.repo, a unit or a lens is not of the form the engine reads, such as a relative repo, a unit whose files are path strings or a lens passed as a string | throw (line 69) |
-| throw: args.root is required | args.root is missing | throw (line 94) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 126) |
-| throw: Unknown role key in a role map | models carries a key outside review \| verify | throw (line 131) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 134) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside review \| verify, or maps one to a blank name | throw (line 146) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 188) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 201) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 207) |
-| throw: A user request was relayed into the context of the ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 249) |
-| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 310) |
-| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 884) |
-| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 894) |
-| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 898) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 909) |
-| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 926) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1034) |
-| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1260) |
-| throw: Issue file collision | two unit ids map to one issue file | throw (line 1271) |
-| throw: Plan id collision | two unit ids map to one plan id | throw (line 1272) |
+| throw: Invalid arg | args.root, target, gates, conventions, a unit or a lens is not of the form the engine reads, such as a relative repo, a unit whose files are path strings or a lens passed as a string | throw (line 71) |
+| throw: args.root is required | args.root is missing | throw (line 106) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 138) |
+| throw: Unknown role key in a role map | models carries a key outside review \| verify | throw (line 143) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 146) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside review \| verify, or maps one to a blank name | throw (line 158) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 183) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 200) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 213) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 219) |
+| throw: A user request was relayed into the context of the ... ahead of its task | a reviewer reports a user request relayed into its context, so no verifier runs | throw (line 261) |
+| throw: Invalid args.changePolicy | args.changePolicy is outside focused \| proactive | throw (line 322) |
+| throw: Invalid args.kind | args.kind is outside defects \| enhancements | throw (line 896) |
+| throw: Wrong kind for ... | a payload with no kind holds an arg only the enhancements kind reads | throw (line 906) |
+| throw: args must include at least { runId, root, target, launchDir, ... } | args carry no runId | throw (line 910) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 921) |
+| throw: reviewSeverity "..." is not one of low\|medium\|high\|critical | args.reviewSeverity is not a known severity | throw (line 939) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1047) |
+| throw: review requires a non-empty args.units array | args.units is empty | throw (line 1272) |
+| throw: Issue file collision | two unit ids map to one issue file | throw (line 1283) |
+| throw: Plan id collision | two unit ids map to one plan id | throw (line 1284) |
 
 ## Coverage
 
@@ -121,9 +121,9 @@ audit.mjs also runs the enhancements kind, drawn in FLOW-enhancements.md, so the
 
 Uncovered roles: find.
 
-Uncovered throw (line 941): args.minImpact must be one of ...
-Uncovered throw (line 1006): args.scope is required
-Uncovered throw (line 1012): args.target.repo is required when any args.scope path is relative
-Uncovered throw (line 1018): args.target.repo is required when any args.conventionFiles entry is relative
-Uncovered throw (line 1153): args.lenses is required
-Uncovered throw (line 1157): lens ids collide after slugging
+Uncovered throw (line 954): args.minImpact must be one of ...
+Uncovered throw (line 1019): args.scope is required
+Uncovered throw (line 1025): args.target.repo is required when any args.scope path is relative
+Uncovered throw (line 1031): args.target.repo is required when any args.conventionFiles entry is relative
+Uncovered throw (line 1165): args.lenses is required
+Uncovered throw (line 1169): lens ids collide after slugging

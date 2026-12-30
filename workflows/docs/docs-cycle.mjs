@@ -50,6 +50,8 @@ const parseArgs = (raw) => {
 // A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
 // engine needs lives in that engine's entry.
 const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+// A free-text arg of another type would reach the prompts as [object Object] or a comma-joined list.
+const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 const TEXT = { says: 'a string with text', test: (v) => typeof v === 'string' && v.trim() !== '' };
 ;
 // norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
@@ -71,14 +73,24 @@ const requireArg = (name, value, form, consequence = '') => {
 const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
 // An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
 // A target that is no object would read as an absent repo, so the run would never name the one it was given.
-const requireAbsoluteRepo = (target) => {
+const checkTarget = (target) => {
   checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
-  if (target?.repo === '') return;
-  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  if (target?.repo !== '') checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  for (const key of ['lang', 'framework']) checkArg(`target.${key}`, target?.[key], STRING);
 };
+
+
+
+;
+;
 // A lens or a source is a bare string or { id, focus }, and a missing part falls back to the other. A blank id
-// beside a focus stays blank, so the caller's slug falls back to the entry's position.
-const focusEntryOf = (name, value) => {
+// beside a focus stays blank, so the caller's slug falls back to the entry's position. `keys` holds every key the
+// caller reads, and another key throws, since an entry with a misspelled `focus` would run on its id alone.
+const focusEntryOf = (name, value, keys) => {
+  const unknown = RECORD.test(value) ? Object.keys(value).filter((key) => !keys.includes(key)) : [];
+  const knownKeys = { says: `a string, or an object whose keys are all among ${keys.join(', ')}`, test: () => !unknown.length };
+
+  requireArg(name, value, knownKeys, `Unknown key(s): ${unknown.map((key) => JSON.stringify(key)).join(', ')}.`);
   requireArg(name, value, FOCUS_ENTRY);
   if (typeof value === 'string') return { id: value, focus: value };
   const id = typeof value.id === 'number' ? String(value.id) : value.id;
@@ -113,7 +125,7 @@ const numWith = (consequence) => (v, name, min, dflt, max = 1_000_000) => {
 
 
 ;
-return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, TEXT, checkArg, focusEntryOf, numWith, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, STRING, TEXT, checkArg, checkTarget, focusEntryOf, numWith, parseArgs, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -447,7 +459,7 @@ ${FIDELITY_N > 0 ? `6. FIDELITY SPOT-CHECK: LAST, after the index is written. Te
 fidelity_failures, foreign_content (+ foreign_paths), and gaps as { kind, id } (ONLY what a fresh gather
 could fix, each with its entry in Coverage notes).`;
 return { __proto__: null, CURATE_CONTRADICTIONS, CURATE_SCHEMA, curatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, checkArg, requireAbsoluteRepo, focusEntryOf, TEXT, ABSOLUTE_PATH } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, CURATE_CONTRADICTIONS, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
+const { parseArgs, requireRoot, numWith, checkArg, checkTarget, focusEntryOf, STRING, TEXT, ABSOLUTE_PATH } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GATHER_SCHEMA, gatherPrompt: gatherPromptOf, gapGatherPrompt: gapGatherPromptOf } = __dwfb_roles_gatherer_mjs_cf27b39b; const { SCRUB_SCHEMA, scrubPrompt: scrubPromptOf } = __dwfb_roles_scrubber_mjs_82e0ef4a; const { CURATE_SCHEMA, CURATE_CONTRADICTIONS, curatePrompt: curatePromptOf } = __dwfb_roles_curator_mjs_8ab24f47;
 
 ;
 ;
@@ -493,14 +505,14 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, sources, brief|planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (for repo sources)
 // fidelitySample: 0 is legal (spot-check off), so a coerced '' would silently skip the spot-check.
 const num = numWith('It is not coerced — a bound that absorbs garbage produces a zero-round run, or silently disables the fidelity spot-check, and reports either as an ordinary result.');
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 2, 50);    // curate passes: the initial one + gap-fill rounds
-const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically verify claims (e.g. read-only curl against a live API)
+const TESTBED     = checkArg('testbed', A.testbed, STRING) ?? '';                        // OPTIONAL: how agents may empirically verify claims (e.g. read-only curl against a live API)
 const FIDELITY_N  = num(A.fidelitySample, 'fidelitySample', 0, 3);     // files the curator spot-checks against their cited source (0 disables)
 
 // Per-role model tiers + OPTIONAL custom subagent types. Docs work is simple next to code — every role
@@ -553,7 +565,7 @@ const sourceId = (raw, i) => {
   return id || `source-${i + 1}`;
 };
 const SOURCES = (Array.isArray(A.sources) ? A.sources : []).map((s, i) => {
-  const { id, focus } = focusEntryOf(`sources[${i}]`, s);
+  const { id, focus } = focusEntryOf(`sources[${i}]`, s, ['id', 'kind', 'focus', 'source']);
   return { id: sourceId(id, i), kind: kindOf(s, i), focus };
 });
 if (!SOURCES.length) {

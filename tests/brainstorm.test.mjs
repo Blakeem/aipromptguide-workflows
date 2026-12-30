@@ -102,7 +102,8 @@ section('a lens, a references list or a brief the engine cannot read throws befo
   const ENTRY = 'must be a string with text, or an object whose `focus` is a string when set and whose `id` is a string or a number when set, at least one of them a string with text';
   const LIST = 'must be an array of strings, each with text';
   const cases = [
-    ['a lens with neither focus nor id beside a good one', { lenses: ['a', { name: 'bold' }] }, `args.lenses[1] ${ENTRY}; got {"name":"bold"}.`],
+    ['a lens with neither focus nor id beside a good one', { lenses: ['a', {}] }, `args.lenses[1] ${ENTRY}; got {}.`],
+    ['a lens with a key no lens reads', { lenses: ['a', { id: 'bold', foucs: 'loud type' }] }, 'args.lenses[1] must be a string, or an object whose keys are all among id, focus; got {"id":"bold","foucs":"loud type"}. Unknown key(s): "foucs".'],
     ['a null lens', { lenses: ['a', null] }, `args.lenses[1] ${ENTRY}; got null.`],
     ['references as one path', { references: 'E:/docs/brand.md' }, `args.references ${LIST}; got "E:/docs/brand.md".`],
     ['a blank reference', { references: ['E:/docs/brand.md', ' '] }, `args.references ${LIST}; got ["E:/docs/brand.md"," "].`],

@@ -154,9 +154,9 @@ One role. The JS conductor only fans out and passes paths; each generator is fre
 Full schema + defaults: the Config block atop `workflows/brainstorm/src/entry.js` (the canonical source,
 which dwfb builds into `brainstorm-cycle.mjs`). Pass `args` inline.
 - **Required:** `runId` · `root` (§3) · `lenses` (array of axes, where an entry with neither `id` nor
-  `focus` **throws**) · `brief` (inline string) **or** `planPath` (absolute path to a brief/requirements
-  file), where an empty text reads as not given and any other `brief` or `planPath` that is not a string
-  with text **throws** · `launchDir` (the absolute path of the `launch-<n>` folder that
+  `focus`, or with any other key, **throws**) · `brief` (inline string) **or** `planPath` (absolute path to
+  a brief/requirements file), where an empty text reads as not given and any other `brief` or `planPath`
+  that is not a string with text **throws** · `launchDir` (the absolute path of the `launch-<n>` folder that
   `node <launch.mjs> reserve <stateDir>` prints, newly reserved for every launch but a replay, which passes
   the replayed launch's own. The engine **throws** when it is missing or blank, and when it is not a folder
   named `launch-<n>` directly inside the stateDir).
@@ -173,7 +173,8 @@ which dwfb builds into `brainstorm-cycle.mjs`). Pass `args` inline.
   Choose each role's model by the task and how much judgment the role needs, as the develop guide §3 says. One
   launch log line names each role's model and effort) · `agentTypes.generate` (custom subagent — must exist in
   your registry. The engine **throws** at launch on an `agentTypes` value that is not an object, a key other
-  than `generate` and a blank name) · `stateDir` (override `runs/<runId>`).
+  than `generate` and a blank name) · `stateDir` (override `runs/<runId>`). An `outputFormat`, `kind`,
+  `constraints`, `target.lang` or `target.framework` that is not a string **throws**.
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

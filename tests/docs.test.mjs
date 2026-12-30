@@ -215,7 +215,8 @@ section('a source, a brief, an outDir or a sample size the engine cannot use thr
   const KIND_TAIL = 'The kind picks the capture rules of its gatherer, so it is not coerced.';
   const OUT_TAIL = 'Pass the ABSOLUTE path of a fresh folder such as <project>/docs/<system>/, since a relative path would resolve under root.';
   const cases = [
-    ['a source with neither focus nor id beside a good one', { sources: ['the API reference', { kind: 'web', url: 'https://example.com/m' }] }, `args.sources[1] ${ENTRY}; got {"kind":"web","url":"https://example.com/m"}.`],
+    ['a source with neither focus nor id beside a good one', { sources: ['the API reference', { kind: 'web' }] }, `args.sources[1] ${ENTRY}; got {"kind":"web"}.`],
+    ['a source with a key no source reads', { sources: ['the API reference', { id: 'm', kind: 'web', url: 'https://example.com/m' }] }, 'args.sources[1] must be a string, or an object whose keys are all among id, kind, focus, source; got {"id":"m","kind":"web","url":"https://example.com/m"}. Unknown key(s): "url".'],
     ['a null source', { sources: ['the API reference', null] }, `args.sources[1] ${ENTRY}; got null.`],
     ['a blank source', { sources: [' '] }, `args.sources[0] ${ENTRY}; got " ".`],
     ['the kind file', { sources: [{ focus: 'x', kind: 'file' }] }, `args.sources[0].kind ${KIND}; got "file". ${KIND_TAIL}`],

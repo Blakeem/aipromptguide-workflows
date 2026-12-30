@@ -1526,9 +1526,12 @@ section('a quiet first round whose critic re-opened a candidate, or gave no coun
 
 section('a source the engine cannot read throws, and is never dropped from the starting set');
 {
-  for (const [sources, at] of [[['the registry', { url: 'x' }], 'sources[1]'], [[null], 'sources[0]'], [{ url: 'x' }, 'sources[0]']]) {
+  for (const [sources, at] of [[['the registry', {}], 'sources[1]'], [[null], 'sources[0]'], [{}, 'sources[0]']]) {
     const msg = await throwsWith(ENGINE, { args: { ...baseArgs, sources } });
     ok(msg.startsWith(`Invalid arg: args.${at} must be a string with text, or an object whose`), `sources ${JSON.stringify(sources)} throws: ${msg.slice(0, 60)}`);
+  }
+  for (const [sources, at] of [[['the registry', { id: 'x', foucs: 'y' }], 'sources[1]'], [{ id: 'x', foucs: 'y' }, 'sources[0]']]) {
+    eq(await throwsWith(ENGINE, { args: { ...baseArgs, sources } }), `Invalid arg: args.${at} must be a string, or an object whose keys are all among id, focus; got {"id":"x","foucs":"y"}. Unknown key(s): "foucs".`, `sources ${JSON.stringify(sources)} throws, naming the key no source reads`);
   }
   const { prompt } = await run({ investigate: INV, critique: CRIT }, { ...baseArgs, sources: ['the registry', { id: 'docs' }, { id: 'x', focus: 'the forum' }, { id: 1, focus: 'the wiki' }] });
   ok(prompt('investigate r1').includes('  - the registry\n  - docs\n  - the forum\n  - the wiki\n'), 'a string, an id alone and a focus, beside a numeric id too, each name an avenue');

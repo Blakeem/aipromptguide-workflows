@@ -197,6 +197,18 @@ section('the filter selects files by substring, and an unknown flag or a second 
   eq(two.code, 1, 'a second filter exits 1');
 }
 
+section('an empty filter exits 1 with the usage text, before any file runs');
+{
+  const dir = suite({ 'alpha.test.mjs': "ok(true, 'alpha');" });
+  for (const args of [[''], ['  '], ['', '--reuse'], ['--jobs', '1', ''], ['alp', '']]) {
+    const r = runner(dir, ...args);
+    eq(r.code, 1, `the arguments ${JSON.stringify(args)} exit 1`);
+    ok(r.err.includes(`the filter is empty, got ${JSON.stringify(args.find((arg) => !arg.trim()))}`) && r.err.includes('usage: node tests/run.mjs'),
+      `...naming the filter and printing the usage: ${r.err.split('\n')[0]}`);
+    ok(!r.out.includes('alpha.test.mjs'), '...and no test file ran');
+  }
+}
+
 section('a filtered run also runs build-check.test.mjs once, when the folder holds it');
 {
   const BUILD_CHECK_HEAD = '\nbuild-check.test.mjs\n';

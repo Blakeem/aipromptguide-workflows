@@ -50,6 +50,8 @@ const parseArgs = (raw) => {
 // A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
 // engine needs lives in that engine's entry.
 const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+// A free-text arg of another type would reach the prompts as [object Object] or a comma-joined list.
+const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 const TEXT = { says: 'a string with text', test: (v) => typeof v === 'string' && v.trim() !== '' };
 const TEXT_LIST = { says: 'an array of strings, each with text', test: (v) => Array.isArray(v) && v.every(TEXT.test) };
 // norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
@@ -71,14 +73,24 @@ const requireArg = (name, value, form, consequence = '') => {
 const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
 // An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
 // A target that is no object would read as an absent repo, so the run would never name the one it was given.
-const requireAbsoluteRepo = (target) => {
+const checkTarget = (target) => {
   checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
-  if (target?.repo === '') return;
-  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  if (target?.repo !== '') checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  for (const key of ['lang', 'framework']) checkArg(`target.${key}`, target?.[key], STRING);
 };
+const checkGates = (gates) => {
+  checkArg('gates', gates, RECORD, 'Pass { build, test, testSetup }.');
+  for (const key of ['build', 'test', 'testSetup']) checkArg(`gates.${key}`, gates?.[key], STRING);
+};
+const checkConventions = (value) => checkArg('conventions', value, STRING, 'Pass the rules as one string, or pass the paths of the files that hold them in conventionFiles.');
 // A lens or a source is a bare string or { id, focus }, and a missing part falls back to the other. A blank id
-// beside a focus stays blank, so the caller's slug falls back to the entry's position.
-const focusEntryOf = (name, value) => {
+// beside a focus stays blank, so the caller's slug falls back to the entry's position. `keys` holds every key the
+// caller reads, and another key throws, since an entry with a misspelled `focus` would run on its id alone.
+const focusEntryOf = (name, value, keys) => {
+  const unknown = RECORD.test(value) ? Object.keys(value).filter((key) => !keys.includes(key)) : [];
+  const knownKeys = { says: `a string, or an object whose keys are all among ${keys.join(', ')}`, test: () => !unknown.length };
+
+  requireArg(name, value, knownKeys, `Unknown key(s): ${unknown.map((key) => JSON.stringify(key)).join(', ')}.`);
   requireArg(name, value, FOCUS_ENTRY);
   if (typeof value === 'string') return { id: value, focus: value };
   const id = typeof value.id === 'number' ? String(value.id) : value.id;
@@ -113,7 +125,7 @@ const requireRoot = (A, extra) => {
 
 
 ;
-return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, TEXT, TEXT_LIST, checkArg, focusEntryOf, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, STRING, TEXT, TEXT_LIST, checkArg, checkConventions, checkGates, checkTarget, focusEntryOf, parseArgs, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -833,7 +845,7 @@ A question only the user can answer stays in that candidate's NEEDS_USER block i
 **Options:** + **Recommendation:** lines ARE the escalation. Write no shared escalation file.
 Do NOT write into any issues/ directory, and do NOT stage or commit.`;
 return { __proto__: null, ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq, shPath } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, REVIEW_VERDICT_CONTRADICTIONS, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, FIND_CONTRADICTIONS, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
+const { parseArgs, requireRoot, requireArg, checkArg, checkTarget, checkGates, checkConventions, focusEntryOf, RECORD, STRING, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq, shPath } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { hashedSlug, cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { REVIEW_SCHEMA, reviewPrompt: reviewPromptOf } = __dwfb_roles_defects_reviewer_mjs_dc848dc8; const { REVIEW_VERIFY_SCHEMA, REVIEW_VERDICT_CONTRADICTIONS, reviewVerifyPrompt: reviewVerifyPromptOf } = __dwfb_roles_defects_verifier_mjs_13c50d2f; const { FIND_SCHEMA, FIND_CONTRADICTIONS, findPrompt: findPromptOf } = __dwfb_roles_enhancements_finder_mjs_38e6c7f3; const { ENHANCE_VERIFY_SCHEMA, enhanceVerifyPrompt: enhanceVerifyPromptOf } = __dwfb_roles_enhancements_verifier_mjs_17a3ff3b;
 
 ;
 ;
@@ -908,11 +920,12 @@ requireRoot(A, KIND === 'defects' ? ' The engine no longer spawns an agent to au
 if (KIND === 'defects' && (typeof A.target?.repo !== 'string' || !A.target.repo.trim())) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the git repo under review. There is no default — every path the reviewers read, and the inventory that feeds develop\'s fix mode, resolves against it.');
 }
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
+checkGates(A.gates);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
-const CONVENTIONS = A.conventions ?? (KIND === 'defects' ? '(none supplied — infer from the surrounding code)' : '(none supplied — infer from the code)');
+const CONVENTIONS = checkConventions(A.conventions) ?? (KIND === 'defects' ? '(none supplied — infer from the surrounding code)' : '(none supplied — infer from the code)');
 const GATES       = A.gates ?? {};                          // { build, test, testSetup } — informational context for reviewers
 
 // Severity floor. This pass reports >= reviewSeverity into the CLOSED inventory that develop's fix
@@ -930,8 +943,8 @@ const { CHANGE_POLICY, PROACTIVE } = changePolicyOf(A.changePolicy, 'it decides 
 const SEVERITY_SCALE = SEVERITY_GRADES;
 
 // -- kind enhancements: what better means and the impact floor ----------------------------------
-const GOALS       = A.goals ?? '';                         // what "better" MEANS for this system (the north star every lens serves)
-const CONTEXT     = A.context ?? '';                       // domain facts the agents will not infer
+const GOALS       = checkArg('goals', A.goals, STRING) ?? '';                         // what "better" MEANS for this system (the north star every lens serves)
+const CONTEXT     = checkArg('context', A.context, STRING) ?? '';                       // domain facts the agents will not infer
 
 // Impact floor — the "enhancement, not nit" gate. Marginal is below the default floor on purpose.
 const IMPACT_RANK = { marginal: 1, moderate: 2, high: 3, transformative: 4 };
@@ -1061,7 +1074,6 @@ const BASE_CATEGORIES = ['correctness', 'security', 'error-handling', 'resource-
 // A key outside these is refused, since a lens whose text sits under one would run the general review unseen.
 const LENS_KEYS = ['id', 'mandate', 'criteria', 'categories', 'findingNoun', 'matters'];
 const LENS = { says: `an object whose keys are all among ${LENS_KEYS.join(', ')}`, test: (v) => RECORD.test(v) && Object.keys(v).every((key) => LENS_KEYS.includes(key)) };
-const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 // `matters` may be empty, since it is the tail of a sentence.
 const LENS_FIELD_FORMS = { categories: TEXT_LIST, matters: STRING };
 const checkLens = (name, value, owner = '') => {
@@ -1146,7 +1158,7 @@ const candidatePrefix = (lensId) => `${lensSlug(lensId)}-`;
 
 // Lenses — the axes of enhancement. Each becomes ONE finder (+ verifier) → ONE proposal file.
 const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
-  const { id, focus } = focusEntryOf(`lenses[${i}]`, l);
+  const { id, focus } = focusEntryOf(`lenses[${i}]`, l, ['id', 'focus', 'criteria']);
   return { id: lensSlug(id) || `lens-${i + 1}`, focus, criteria: checkArg(`lenses[${i}].criteria`, l.criteria, STRING) ?? '' };
 });
 if (KIND === 'enhancements' && !LENSES.length) {

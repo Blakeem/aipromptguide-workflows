@@ -484,9 +484,12 @@ dwfb builds into `audit.mjs`). Pass `args` inline, with `units` from `gen-units.
   strongly recommended, not enforced — omitted, the reviewer runs on a placeholder rubric; supply them.
   `conventionFiles` is an array of paths, each absolute or relative to `target.repo`, and a value that is
   not an array of non-empty paths **throws**.
-  `gates` is informational context for the reviewer here. Missing `runId`, `root`, `target.repo` or
-  `units` **throws** — `target.repo` has no default, so a bogus inventory can't be built against `.`.
-  A relative `target.repo` **throws** too, since it would resolve against `root`.
+  `gates` (`{ build, test, testSetup }`) is informational context for the reviewer here. A `gates` that is
+  not an object, and a `conventions`, `target.lang`, `target.framework` or value in `gates` that is not a
+  string, **throws**. Pass a list of rules as one `conventions` string or as files in `conventionFiles`.
+  Missing `runId`, `root`, `target.repo` or `units` **throws** — `target.repo` has no default, so a bogus
+  inventory can't be built against `.`. A relative `target.repo` **throws** too, since it would resolve
+  against `root`.
 - **Optional tuning:** `reviewSeverity` (inventory floor, default medium; a name outside
   low|medium|high|critical **throws**) · `lens` (one lens or an ARRAY —
   see Lenses; per-unit override via `unit.lens`) · `changePolicy` (`focused|proactive`, default `focused`,
@@ -720,10 +723,10 @@ dwfb builds into `audit.mjs`). Pass `args` inline.
 - **Required:** `kind: enhancements` (a defects-only arg **throws**, Scope, "Pass the kind") · `runId` ·
   `root` (Pre-run setup) · `scope` (array of paths every finder reads, where an entry that is not a string
   with text **throws**) · `lenses` (array of axes — strings or `{ id, focus, criteria }`, where an entry with
-  neither `id` nor `focus` **throws**) · `launchDir` (the absolute path of the `launch-<n>` folder that
-  `node <launch.mjs> reserve <stateDir> --keep proposals` prints, newly reserved for every launch. The
-  engine **throws** when it is missing or blank, and when it is not a folder named `launch-<n>` directly
-  inside the state dir).
+  neither `id` nor `focus`, or with any other key, **throws**) · `launchDir` (the absolute path of the
+  `launch-<n>` folder that `node <launch.mjs> reserve <stateDir> --keep proposals` prints, newly reserved
+  for every launch. The engine **throws** when it is missing or blank, and when it is not a folder named
+  `launch-<n>` directly inside the state dir).
 - **Optional:** `target.repo` (absolute, a relative path or a `target` that is not an object **throws**) ·
   `goals` (what "better" means — strongly recommended) · `conventions` (house rules) · `conventionFiles` (an
   array of instruction file paths, Pre-run setup) ·
@@ -740,7 +743,9 @@ dwfb builds into `audit.mjs`). Pass `args` inline.
   judgment the role needs, as the develop guide §3 says. One launch log line names each role's model and
   effort) · `agentTypes` (custom subagent per role — must exist in your registry. It takes the same role keys
   and **throws** at launch on a value that is not an object, a key outside the role keys and a blank name) ·
-  `stateDir` (override `runs/<runId>`).
+  `stateDir` (override `runs/<runId>`). A `goals`, `conventions`, `context`, `target.lang` or
+  `target.framework` that is not a string **throws**. Pass a list of rules as one `conventions` string or as
+  files in `conventionFiles`.
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

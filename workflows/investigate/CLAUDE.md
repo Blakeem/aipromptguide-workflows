@@ -417,11 +417,12 @@ which dwfb builds into `investigate-cycle.mjs`). Pass `args` inline.
   it is missing or blank, and when it is not a folder named `launch-<n>` directly inside the stateDir.
   `phase:"refine"` writes no file and takes none).
 - **Optional:** `phase` (`refine` | `run`, default `run`, and any other value **throws**) ·
-  `sources` (starting avenues — §3, where an entry with neither `id` nor `focus` **throws**) · `context`
-  (domain facts) · `testbed` (how to check a candidate empirically) · `target.repo` (absolute, read-only, a
-  relative path or a `target` that is not an object **throws**) · `target.lang`/`target.framework` (hints) ·
-  `maxRounds` (5; **throws** unless it is an integer in 1–50 — it used to coerce, and a NaN bound silently
-  produced a zero-round run reported as an ordinary round-budget exit) ·
+  `sources` (starting avenues — §3, where an entry with neither `id` nor `focus`, or with any other key,
+  **throws**) · `context` (domain facts) · `testbed` (how to check a candidate empirically) · `target.repo`
+  (absolute, read-only, a relative path or a `target` that is not an object **throws**) ·
+  `target.lang`/`target.framework` (hints) · `maxRounds` (5; **throws** unless it is an integer in 1–50 — it
+  used to coerce, and a NaN bound silently produced a zero-round run reported as an ordinary round-budget
+  exit) ·
   `minRoundBudget` (100k) · `models`/`efforts` (`models` and `efforts` map a role key to a value. The role
   keys are `criteria`, `investigate` and `critique`. A model is `opus | sonnet | haiku | fable` and an effort
   is `low | medium | high | xhigh | max`. All three roles default to opus, and every role defaults
@@ -431,7 +432,8 @@ which dwfb builds into `investigate-cycle.mjs`). Pass `args` inline.
   and effort) ·
   `agentTypes` (custom subagent per role — must exist in your registry. It takes the same role keys and
   **throws** at launch on a value that is not an object, a key outside the role keys and a blank name) ·
-  `stateDir` (override `runs/<runId>`).
+  `stateDir` (override `runs/<runId>`). A `context`, `testbed`, `target.lang` or `target.framework` that is
+  not a string **throws**.
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

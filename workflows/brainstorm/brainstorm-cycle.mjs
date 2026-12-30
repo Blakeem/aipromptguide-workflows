@@ -48,6 +48,8 @@ const parseArgs = (raw) => {
 // A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
 // engine needs lives in that engine's entry.
 const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+// A free-text arg of another type would reach the prompts as [object Object] or a comma-joined list.
+const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 const TEXT = { says: 'a string with text', test: (v) => typeof v === 'string' && v.trim() !== '' };
 const TEXT_LIST = { says: 'an array of strings, each with text', test: (v) => Array.isArray(v) && v.every(TEXT.test) };
 // norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
@@ -69,14 +71,24 @@ const requireArg = (name, value, form, consequence = '') => {
 const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
 // An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
 // A target that is no object would read as an absent repo, so the run would never name the one it was given.
-const requireAbsoluteRepo = (target) => {
+const checkTarget = (target) => {
   checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
-  if (target?.repo === '') return;
-  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  if (target?.repo !== '') checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  for (const key of ['lang', 'framework']) checkArg(`target.${key}`, target?.[key], STRING);
 };
+
+
+
+;
+;
 // A lens or a source is a bare string or { id, focus }, and a missing part falls back to the other. A blank id
-// beside a focus stays blank, so the caller's slug falls back to the entry's position.
-const focusEntryOf = (name, value) => {
+// beside a focus stays blank, so the caller's slug falls back to the entry's position. `keys` holds every key the
+// caller reads, and another key throws, since an entry with a misspelled `focus` would run on its id alone.
+const focusEntryOf = (name, value, keys) => {
+  const unknown = RECORD.test(value) ? Object.keys(value).filter((key) => !keys.includes(key)) : [];
+  const knownKeys = { says: `a string, or an object whose keys are all among ${keys.join(', ')}`, test: () => !unknown.length };
+
+  requireArg(name, value, knownKeys, `Unknown key(s): ${unknown.map((key) => JSON.stringify(key)).join(', ')}.`);
   requireArg(name, value, FOCUS_ENTRY);
   if (typeof value === 'string') return { id: value, focus: value };
   const id = typeof value.id === 'number' ? String(value.id) : value.id;
@@ -111,7 +123,7 @@ const requireRoot = (A, extra) => {
 
 
 ;
-return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, TEXT, TEXT_LIST, checkArg, focusEntryOf, parseArgs, requireAbsoluteRepo, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, ABSOLUTE_PATH, FOCUS_ENTRY, RECORD, STRING, TEXT, TEXT_LIST, checkArg, checkTarget, focusEntryOf, parseArgs, requireArg, requireRoot }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/role-maps.mjs
 const __dwfb_shared_role_maps_mjs_7699d660 = Object.freeze(Object.defineProperty((() => {
 const VALID_MODELS = new Set(['opus', 'sonnet', 'haiku', 'fable']);
@@ -322,7 +334,7 @@ PROCEDURE:
    folder are your ONLY output.
 Return the entry path + a ONE-LINE differentiator via the schema.`;
 return { __proto__: null, GENERATE_SCHEMA, generatePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, checkArg, requireAbsoluteRepo, focusEntryOf, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
+const { parseArgs, requireRoot, checkArg, checkTarget, focusEntryOf, STRING, TEXT, TEXT_LIST } = __dwfb_shared_args_mjs_1a74f874; const { roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { formatReserveStep, formatNewLaunchDir, NOTIFICATION_TURN_RULE, refuseRelayedRequest } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { cutSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { GENERATE_SCHEMA, generatePrompt: generatePromptOf } = __dwfb_roles_generator_mjs_65b8ce73;
 
 ;
 ;
@@ -348,13 +360,13 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, launchDir, lenses, brief|planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (brainstorm often needs no repo)
-const CONSTRAINTS = A.constraints ?? '';                   // shared constraints every lens must respect
-const FORMAT      = A.outputFormat ?? 'a single self-contained Markdown document';   // what each variation IS
-const KIND        = A.kind ?? 'variation';                 // noun for the thing being produced (e.g. "web design", "product idea")
+const CONSTRAINTS = checkArg('constraints', A.constraints, STRING) ?? '';                   // shared constraints every lens must respect
+const FORMAT      = checkArg('outputFormat', A.outputFormat, STRING) ?? 'a single self-contained Markdown document';   // what each variation IS
+const KIND        = checkArg('kind', A.kind, STRING) ?? 'variation';                 // noun for the thing being produced (e.g. "web design", "product idea")
 
 // Per-role model tier + OPTIONAL custom subagent type. Default: no agentType (standard subagent).
 const ROLE_KEYS = ['generate'];
@@ -393,7 +405,7 @@ const REFERENCES  = (checkArg('references', A.references, TEXT_LIST) ?? []).map(
 
 // Lenses — the variation axes. Each becomes ONE generator → ONE folder. Accept strings or {id, focus}.
 const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
-  const { id, focus } = focusEntryOf(`lenses[${i}]`, l);
+  const { id, focus } = focusEntryOf(`lenses[${i}]`, l, ['id', 'focus']);
   return { id: slug(id) || `lens-${i + 1}`, focus };
 });
 if (!LENSES.length) {

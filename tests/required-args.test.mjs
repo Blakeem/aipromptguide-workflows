@@ -26,6 +26,17 @@
 // pass for each other's message, a distinction this sweep does not make).
 import { runEngine, runTrace, throwsWith, section, ok, eq } from './harness.mjs';
 
+/** A deep copy of `args` with the (possibly nested) `path` set to `value`, each missing parent made. */
+function withValue(args, path, value) {
+  const copy = structuredClone(args);
+  const keys = path.split('.');
+  const leaf = keys.pop();
+  let node = copy;
+  for (const k of keys) node = node[k] ??= {};
+  node[leaf] = value;
+  return copy;
+}
+
 /**
  * A deep copy of `args` with the single (possibly nested) `path` removed — 'target.repo', 'gates.build'.
  * A missing parent deletes nothing on purpose: the case then runs the untouched baseline and FAILS, which
@@ -77,11 +88,13 @@ const CURATE  = { wrote_index: true, files: 11, deleted: 1, inconsistencies: 0, 
 // `args` supplies the variant baseline that makes the condition true when baseArgs does not.
 // Each engine's list comes from its workflows/<x>/CLAUDE.md "Args reference" checked against the
 // engine's own validation block; where they could disagree, the engine is canonical and it is noted.
+// `freeText` names each optional arg the engine writes into a prompt as text, target.lang and target.framework left out.
 // ---------------------------------------------------------------------------------------------
 const SWEEP = [
   {
     engine: 'workflows/develop/develop-cycle.mjs',
     baseArgs: DEVELOP_ARGS,
+    freeText: ['conventions', 'reference', 'gates.test', 'gates.testSetup'],
     respond: {},
     required: ['runId', 'root', 'target.repo', 'gates.build', 'plans', 'backlogDir', 'blockTool', 'launchDir',
       // Both baseline blocks are gate:"build-only", which needs no test command — so this one needs a
@@ -94,6 +107,7 @@ const SWEEP = [
   {
     engine: 'workflows/refine/refine-cycle.mjs',
     baseArgs: REFINE_ARGS,
+    freeText: ['conventions', 'reference'],
     respond: {},
     // No gates row: refine stages nothing and runs no build, so it never reads args.gates.
     required: ['runId', 'root', 'planPath', 'target.repo', 'blockTool', 'launchDir'],
@@ -102,6 +116,7 @@ const SWEEP = [
     // audit.mjs runs two kinds. The defects kind is the default, so its row carries no kind.
     engine: 'workflows/audit/audit.mjs',
     baseArgs: REVIEW_ARGS,
+    freeText: ['conventions', 'gates.build', 'gates.test', 'gates.testSetup'],
     respond: {},
     required: ['runId', 'root', 'target.repo', 'units', 'launchDir'],
   },
@@ -109,6 +124,7 @@ const SWEEP = [
     // Dropping kind from an enhancements payload runs the defects kind, whose guard refuses scope.
     engine: 'workflows/audit/audit.mjs',
     baseArgs: ENHANCE_ARGS,
+    freeText: ['conventions', 'goals', 'context'],
     respond: {},
     required: ['kind', 'runId', 'root', 'scope', 'lenses', 'launchDir',
       // The audit guide's enhancements Args reference lists target.repo under Optional, and its Pre-run
@@ -120,6 +136,7 @@ const SWEEP = [
   {
     engine: 'workflows/decide/decide-cycle.mjs',
     baseArgs: { runId: 't', root: 'E:/r', planPath: 'E:/r/plans/t/requirements.md', launchDir: 'E:/r/runs/t/launch-1' },
+    freeText: ['context', 'testbed'],
     respond: {},
     required: ['runId', 'root', 'planPath', 'launchDir'],
   },
@@ -127,6 +144,7 @@ const SWEEP = [
     engine: 'workflows/docs/docs-cycle.mjs',
     baseArgs: { runId: 't', root: 'E:/r', brief: 'Integrate the payments API v2.',
       sources: [{ id: 'api-reference', kind: 'web', focus: 'the official payments API reference (v2)' }] },
+    freeText: ['testbed'],
     respond: { gather: GATHER, scrub: SCRUB, curate: CURATE },
     required: ['runId', 'root', 'brief', 'sources'],
   },
@@ -134,12 +152,14 @@ const SWEEP = [
     engine: 'workflows/brainstorm/brainstorm-cycle.mjs',
     baseArgs: { runId: 't', root: 'E:/r', brief: 'Design a landing page for a developer tool',
       lenses: ['minimalist', 'bold editorial'], launchDir: 'E:/r/runs/t/launch-1' },
+    freeText: ['constraints', 'outputFormat', 'kind'],
     respond: {},
     required: ['runId', 'root', 'brief', 'lenses', 'launchDir'],
   },
   {
     engine: 'workflows/investigate/investigate-cycle.mjs',
     baseArgs: { runId: 't', root: 'E:/r', planPath: 'E:/r/plans/t/criteria.md', priorRounds: 0, launchDir: 'E:/r/runs/t/launch-1' },
+    freeText: ['context', 'testbed'],
     respond: {},
     required: ['runId', 'root', 'planPath', 'priorRounds', 'launchDir'],
   },
@@ -197,6 +217,22 @@ for (const { engine, baseArgs, respond } of SWEEP) {
   }
   const root = await throwsWith(engine, { args: { ...baseArgs, root: 'aipg' }, respond });
   ok(root.startsWith('Invalid arg: args.root must be an absolute path other than a bare /; got "aipg".'), `${label}: a relative root throws: ${root.slice(0, 60)}`);
+}
+
+// ---------------------------------------------------------------------------------------------
+// A free-text arg of another type reached every prompt as [object Object] or a comma-joined list.
+// ---------------------------------------------------------------------------------------------
+section('every engine refuses a free-text arg that is no string, and runs on an empty or null one');
+for (const { engine, baseArgs, respond, freeText } of SWEEP) {
+  const label = `${engine.split('/').pop()}${baseArgs.kind ? ` kind ${baseArgs.kind}` : ''}`;
+  for (const path of [...freeText, 'target.lang', 'target.framework']) {
+    for (const value of [{ rule: 'x' }, ['x', 'y'], 3, false]) {
+      const { calls, terminal } = await runTrace(engine, { args: withValue(baseArgs, path, value), respond });
+      ok(terminal.kind === 'throw' && terminal.message.startsWith(`Invalid arg: args.${path} must be a string; got ${JSON.stringify(value)}.`), `${label}: ${path} ${JSON.stringify(value)} throws: ${terminal.message?.slice(0, 60)}`);
+      eq(calls.length, 0, `${label}: and no agent runs`);
+    }
+    for (const value of ['', null]) eq(await throwsWith(engine, { args: withValue(baseArgs, path, value), respond }), '', `${label}: ${path} ${JSON.stringify(value)} runs`);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

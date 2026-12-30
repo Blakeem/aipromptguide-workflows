@@ -12,6 +12,8 @@ export const parseArgs = (raw) => {
 // A form is { says, test }: `says` ends the sentence "args.<name> must be ...". A form only one
 // engine needs lives in that engine's entry.
 export const RECORD = { says: 'an object', test: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) };
+// A free-text arg of another type would reach the prompts as [object Object] or a comma-joined list.
+export const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 export const TEXT = { says: 'a string with text', test: (v) => typeof v === 'string' && v.trim() !== '' };
 export const TEXT_LIST = { says: 'an array of strings, each with text', test: (v) => Array.isArray(v) && v.every(TEXT.test) };
 // norm() cuts a bare root such as E:/ to a relative path, so the form refuses one.
@@ -33,14 +35,24 @@ export const requireArg = (name, value, form, consequence = '') => {
 export const checkArg = (name, value, form, consequence) => ((value ?? null) === null ? value : requireArg(name, value, form, consequence));
 // An optional repo may be absent or empty. An engine that needs one throws its own "required" message first.
 // A target that is no object would read as an absent repo, so the run would never name the one it was given.
-export const requireAbsoluteRepo = (target) => {
+export const checkTarget = (target) => {
   checkArg('target', target, RECORD, 'Pass { repo, lang, framework }.');
-  if (target?.repo === '') return;
-  checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  if (target?.repo !== '') checkArg('target.repo', target?.repo, ABSOLUTE_PATH, 'Pass the absolute path of the repo, since a relative one would resolve under root.');
+  for (const key of ['lang', 'framework']) checkArg(`target.${key}`, target?.[key], STRING);
 };
+export const checkGates = (gates) => {
+  checkArg('gates', gates, RECORD, 'Pass { build, test, testSetup }.');
+  for (const key of ['build', 'test', 'testSetup']) checkArg(`gates.${key}`, gates?.[key], STRING);
+};
+export const checkConventions = (value) => checkArg('conventions', value, STRING, 'Pass the rules as one string, or pass the paths of the files that hold them in conventionFiles.');
 // A lens or a source is a bare string or { id, focus }, and a missing part falls back to the other. A blank id
-// beside a focus stays blank, so the caller's slug falls back to the entry's position.
-export const focusEntryOf = (name, value) => {
+// beside a focus stays blank, so the caller's slug falls back to the entry's position. `keys` holds every key the
+// caller reads, and another key throws, since an entry with a misspelled `focus` would run on its id alone.
+export const focusEntryOf = (name, value, keys) => {
+  const unknown = RECORD.test(value) ? Object.keys(value).filter((key) => !keys.includes(key)) : [];
+  const knownKeys = { says: `a string, or an object whose keys are all among ${keys.join(', ')}`, test: () => !unknown.length };
+
+  requireArg(name, value, knownKeys, `Unknown key(s): ${unknown.map((key) => JSON.stringify(key)).join(', ')}.`);
   requireArg(name, value, FOCUS_ENTRY);
   if (typeof value === 'string') return { id: value, focus: value };
   const id = typeof value.id === 'number' ? String(value.id) : value.id;

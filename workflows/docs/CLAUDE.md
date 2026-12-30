@@ -189,7 +189,8 @@ sources/brief (and web access for `web` sources) and re-run.
 
 An entry with no `kind` is a `web` source, and any `kind` other than these three **throws**, naming the
 entry's position. Two legacy spellings stay legal: the kind value `docs` means `files`, and the key `source`
-is read when `kind` is absent.
+is read when `kind` is absent. An entry with a key other than `id`, `kind`, `focus` and `source` **throws**,
+naming the key.
 
 Match sources to the brief: an API integration usually needs **one** (the official reference); an
 upgrade or cross-system task needs **several**. The curator's gap loop backfills what you miss, but a
@@ -294,7 +295,8 @@ dwfb builds into `docs-cycle.mjs`). Pass `args` inline.
   Choose each role's model by the task and how much judgment the role needs, as the develop guide §3 says. One
   launch log line names each role's model and effort) · `agentTypes` (custom subagent per role — must exist in
   your registry. It takes the same role keys and **throws** at launch on a value that is not an object, a key
-  outside the role keys and a blank name) · `stateDir` (override `runs/<runId>`).
+  outside the role keys and a blank name) · `stateDir` (override `runs/<runId>`). A `testbed`,
+  `target.lang` or `target.framework` that is not a string **throws**.
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

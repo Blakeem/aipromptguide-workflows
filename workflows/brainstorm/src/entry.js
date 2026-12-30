@@ -7,7 +7,7 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, checkArg, requireAbsoluteRepo, focusEntryOf, TEXT, TEXT_LIST } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, checkArg, checkTarget, focusEntryOf, STRING, TEXT, TEXT_LIST } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
@@ -31,13 +31,13 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, launchDir, lenses, brief|planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (brainstorm often needs no repo)
-const CONSTRAINTS = A.constraints ?? '';                   // shared constraints every lens must respect
-const FORMAT      = A.outputFormat ?? 'a single self-contained Markdown document';   // what each variation IS
-const KIND        = A.kind ?? 'variation';                 // noun for the thing being produced (e.g. "web design", "product idea")
+const CONSTRAINTS = checkArg('constraints', A.constraints, STRING) ?? '';                   // shared constraints every lens must respect
+const FORMAT      = checkArg('outputFormat', A.outputFormat, STRING) ?? 'a single self-contained Markdown document';   // what each variation IS
+const KIND        = checkArg('kind', A.kind, STRING) ?? 'variation';                 // noun for the thing being produced (e.g. "web design", "product idea")
 
 // Per-role model tier + OPTIONAL custom subagent type. Default: no agentType (standard subagent).
 const ROLE_KEYS = ['generate'];
@@ -76,7 +76,7 @@ const REFERENCES  = (checkArg('references', A.references, TEXT_LIST) ?? []).map(
 
 // Lenses — the variation axes. Each becomes ONE generator → ONE folder. Accept strings or {id, focus}.
 const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
-  const { id, focus } = focusEntryOf(`lenses[${i}]`, l);
+  const { id, focus } = focusEntryOf(`lenses[${i}]`, l, ['id', 'focus']);
   return { id: slug(id) || `lens-${i + 1}`, focus };
 });
 if (!LENSES.length) {

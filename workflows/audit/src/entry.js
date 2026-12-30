@@ -9,7 +9,7 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, requireArg, checkArg, checkTarget, checkGates, checkConventions, focusEntryOf, RECORD, STRING, TEXT, TEXT_LIST } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder, isAbsolutePath, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
@@ -82,11 +82,12 @@ requireRoot(A, KIND === 'defects' ? ' The engine no longer spawns an agent to au
 if (KIND === 'defects' && (typeof A.target?.repo !== 'string' || !A.target.repo.trim())) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the git repo under review. There is no default — every path the reviewers read, and the inventory that feeds develop\'s fix mode, resolves against it.');
 }
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
+checkGates(A.gates);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
-const CONVENTIONS = A.conventions ?? (KIND === 'defects' ? '(none supplied — infer from the surrounding code)' : '(none supplied — infer from the code)');
+const CONVENTIONS = checkConventions(A.conventions) ?? (KIND === 'defects' ? '(none supplied — infer from the surrounding code)' : '(none supplied — infer from the code)');
 const GATES       = A.gates ?? {};                          // { build, test, testSetup } — informational context for reviewers
 
 // Severity floor. This pass reports >= reviewSeverity into the CLOSED inventory that develop's fix
@@ -104,8 +105,8 @@ const { CHANGE_POLICY, PROACTIVE } = changePolicyOf(A.changePolicy, 'it decides 
 const SEVERITY_SCALE = SEVERITY_GRADES;
 
 // -- kind enhancements: what better means and the impact floor ----------------------------------
-const GOALS       = A.goals ?? '';                         // what "better" MEANS for this system (the north star every lens serves)
-const CONTEXT     = A.context ?? '';                       // domain facts the agents will not infer
+const GOALS       = checkArg('goals', A.goals, STRING) ?? '';                         // what "better" MEANS for this system (the north star every lens serves)
+const CONTEXT     = checkArg('context', A.context, STRING) ?? '';                       // domain facts the agents will not infer
 
 // Impact floor — the "enhancement, not nit" gate. Marginal is below the default floor on purpose.
 const IMPACT_RANK = { marginal: 1, moderate: 2, high: 3, transformative: 4 };
@@ -235,7 +236,6 @@ const BASE_CATEGORIES = ['correctness', 'security', 'error-handling', 'resource-
 // A key outside these is refused, since a lens whose text sits under one would run the general review unseen.
 const LENS_KEYS = ['id', 'mandate', 'criteria', 'categories', 'findingNoun', 'matters'];
 const LENS = { says: `an object whose keys are all among ${LENS_KEYS.join(', ')}`, test: (v) => RECORD.test(v) && Object.keys(v).every((key) => LENS_KEYS.includes(key)) };
-const STRING = { says: 'a string', test: (v) => typeof v === 'string' };
 // `matters` may be empty, since it is the tail of a sentence.
 const LENS_FIELD_FORMS = { categories: TEXT_LIST, matters: STRING };
 const checkLens = (name, value, owner = '') => {
@@ -320,7 +320,7 @@ const candidatePrefix = (lensId) => `${lensSlug(lensId)}-`;
 
 // Lenses — the axes of enhancement. Each becomes ONE finder (+ verifier) → ONE proposal file.
 const LENSES = (Array.isArray(A.lenses) ? A.lenses : []).map((l, i) => {
-  const { id, focus } = focusEntryOf(`lenses[${i}]`, l);
+  const { id, focus } = focusEntryOf(`lenses[${i}]`, l, ['id', 'focus', 'criteria']);
   return { id: lensSlug(id) || `lens-${i + 1}`, focus, criteria: checkArg(`lenses[${i}].criteria`, l.criteria, STRING) ?? '' };
 });
 if (KIND === 'enhancements' && !LENSES.length) {

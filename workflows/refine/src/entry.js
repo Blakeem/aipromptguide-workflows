@@ -8,7 +8,7 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith, refuseRetiredArgs, requireAbsoluteRepo } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, refuseRetiredArgs, checkArg, checkTarget, checkConventions, STRING } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder, insideRepo } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
@@ -53,12 +53,12 @@ if (typeof A.planPath !== 'string' || !A.planPath.trim()) {
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
   throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo the plan builds in. There is no default - the critic verifies every block against real code, and an omitted repo would resolve under root, so the critic would clear a plan it never checked.');
 }
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework }
-const REFERENCE   = A.reference ?? '';                      // optional: a completed example the plan should mirror
-const CONVENTIONS = A.conventions ?? '(none supplied - infer from the surrounding code)';
+const REFERENCE   = checkArg('reference', A.reference, STRING) ?? '';                      // optional: a completed example the plan should mirror
+const CONVENTIONS = checkConventions(A.conventions) ?? '(none supplied - infer from the surrounding code)';
 
 // The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
 const num = numWith('It is not coerced - an arg that absorbs garbage runs zero rounds, and the run reports that as an ordinary exit.');

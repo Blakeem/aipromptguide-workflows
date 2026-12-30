@@ -9,7 +9,7 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith, checkArg, requireAbsoluteRepo, focusEntryOf, TEXT, ABSOLUTE_PATH } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, checkArg, checkTarget, focusEntryOf, STRING, TEXT, ABSOLUTE_PATH } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
@@ -53,14 +53,14 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, sources, brief|planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL (for repo sources)
 // fidelitySample: 0 is legal (spot-check off), so a coerced '' would silently skip the spot-check.
 const num = numWith('It is not coerced — a bound that absorbs garbage produces a zero-round run, or silently disables the fidelity spot-check, and reports either as an ordinary result.');
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 2, 50);    // curate passes: the initial one + gap-fill rounds
-const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically verify claims (e.g. read-only curl against a live API)
+const TESTBED     = checkArg('testbed', A.testbed, STRING) ?? '';                        // OPTIONAL: how agents may empirically verify claims (e.g. read-only curl against a live API)
 const FIDELITY_N  = num(A.fidelitySample, 'fidelitySample', 0, 3);     // files the curator spot-checks against their cited source (0 disables)
 
 // Per-role model tiers + OPTIONAL custom subagent types. Docs work is simple next to code — every role
@@ -113,7 +113,7 @@ const sourceId = (raw, i) => {
   return id || `source-${i + 1}`;
 };
 const SOURCES = (Array.isArray(A.sources) ? A.sources : []).map((s, i) => {
-  const { id, focus } = focusEntryOf(`sources[${i}]`, s);
+  const { id, focus } = focusEntryOf(`sources[${i}]`, s, ['id', 'kind', 'focus', 'source']);
   return { id: sourceId(id, i), kind: kindOf(s, i), focus };
 });
 if (!SOURCES.length) {

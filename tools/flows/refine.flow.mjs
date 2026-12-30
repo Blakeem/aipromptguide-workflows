@@ -53,7 +53,7 @@ export default {
     { name: 'no plan file', when: 'args.planPath is missing', args: { runId: 'flow', root: 'E:/flow', target: TARGET } },
     { name: 'no target repo', when: 'args.target.repo is missing', args: { runId: 'flow', root: 'E:/flow', planPath: 'plans/bus.md' } },
     // Every arg value check shares one throw site, so one scenario covers it. A relative repo would resolve under root.
-    { name: 'a relative target repo', when: 'args.root or target.repo is no absolute path', args: { ...base, target: { repo: 'my-app' } } },
+    { name: 'a relative target repo', when: 'args.root, target, conventions or reference is not of the form the engine reads, such as a relative target.repo', args: { ...base, target: { repo: 'my-app' } } },
     // One throw site serves every numeric bound. Without it `round < NaN` is false on the first test, the
     // loop never runs, and the engine reports `rounds-exhausted` after zero rounds.
     { name: 'non-numeric bound', when: 'maxRounds is not an integer', args: { ...base, maxRounds: 'three' } },

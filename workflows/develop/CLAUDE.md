@@ -1265,7 +1265,8 @@ dwfb builds into `develop-cycle.mjs`).
   outside the role keys, a value outside its set, and a blank `agentTypes` name. Choose the review roles'
   models as §3 says. Role settings saved in the repo's settings (§2 step 3) count as the user asking for them,
   as a saved memory preference does. One launch log line names each role's model and effort) · `stateDir` ·
-  `runOnly`.
+  `runOnly`. A `conventions`, `reference`, `target.lang`, `target.framework` or value in `gates` that is not
+  a string **throws**. Pass a list of rules as one `conventions` string or as files in `conventionFiles`.
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

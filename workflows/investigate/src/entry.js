@@ -9,7 +9,7 @@ export const meta = {
   ],
 };
 
-import { parseArgs, requireRoot, numWith, requireAbsoluteRepo, focusEntryOf } from '../../shared/args.mjs';
+import { parseArgs, requireRoot, numWith, checkArg, checkTarget, focusEntryOf, STRING } from '../../shared/args.mjs';
 import { roleSettingsOf, formatRoles } from '../../shared/role-maps.mjs';
 import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
@@ -32,7 +32,7 @@ if (!A || !A.runId) {
   throw new Error('args must include at least { runId, root, planPath }; got typeof=' + (typeof args));
 }
 requireRoot(A, '');
-requireAbsoluteRepo(A.target);
+checkTarget(A.target);
 
 const PHASE       = A.phase ?? 'run';                       // 'refine' (critique the criteria, stop) | 'run' (search)
 if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
@@ -40,8 +40,8 @@ if (A.phase != null && A.phase !== 'refine' && A.phase !== 'run') {
 }
 const RUN_ID      = A.runId;
 const TARGET      = A.target ?? {};                         // { repo, lang, framework } — OPTIONAL read-only context
-const CONTEXT     = A.context ?? '';                        // short extra framing (domain facts the agents won't know)
-const TESTBED     = A.testbed ?? '';                        // OPTIONAL: how agents may empirically test a candidate
+const CONTEXT     = checkArg('context', A.context, STRING) ?? '';                        // short extra framing (domain facts the agents won't know)
+const TESTBED     = checkArg('testbed', A.testbed, STRING) ?? '';                        // OPTIONAL: how agents may empirically test a candidate
 // The upper bound stops a fat-fingered maxRounds from spawning agents until something dies.
 const num = numWith('It is not coerced — an arg that absorbs garbage produces a zero-round run, misnumbered rounds that misorder the verdict lines and ledger tags, or a disabled budget stop, and the run reports each as an ordinary exit.');
 const MAX_ROUNDS  = num(A.maxRounds, 'maxRounds', 1, 5, 50);    // this invocation's investigator ⇄ critic rounds before "not exhaustive"
@@ -98,7 +98,7 @@ const resumedRound = (r) => PRIOR_ROUNDS > 0 && firstRound(r);
 // key: one investigator per round sweeps them all, because the ledger only stays consistent with a
 // single writer at a time.
 const SOURCES = (Array.isArray(A.sources) ? A.sources : A.sources ? [A.sources] : [])
-  .map((s, i) => focusEntryOf(`sources[${i}]`, s).focus);
+  .map((s, i) => focusEntryOf(`sources[${i}]`, s, ['id', 'focus']).focus);
 
 // A launch inside a user turn relays that turn's message to every agent (root CLAUDE.md, "Launch from a notification turn").
 // A new run-phase launch reserves its launch folder and keeps the option files as they were before it.

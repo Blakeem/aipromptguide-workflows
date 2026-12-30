@@ -89,24 +89,24 @@ flowchart TD
 | decided with flags (the final reviewer flags N judgment calls for the user) | the final reviewer flags judgment calls it cannot prove wrong | derived |
 | BLOCKED (an agent did not confirm writing its file) | the opening investigator does not confirm writing i1.md · a challenger does not confirm writing its investigation file · the decider does not confirm writing decision.md · the final reviewer does not confirm writing review.md | derived |
 | throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 47) |
-| throw: Invalid arg | target is no object, or args.root or target.repo is no absolute path | throw (line 69) |
-| throw: args.root is required | args.root is missing | throw (line 94) |
-| throw: Invalid numeric arg | maxInvestigators is not an integer | throw (line 104) |
-| throw: Retired arg | args carry an arg the chain retired, such as lenses or checkTool | throw (line 112) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 126) |
-| throw: Unknown role key in a role map | models carries a key outside investigate \| decide \| review, such as the retired research or check | throw (line 131) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 134) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside investigate \| decide \| review, or maps one to a blank name | throw (line 146) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 171) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 188) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 194) |
-| throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 236) |
-| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 590) |
-| throw: args.planPath is required | args carry no planPath | throw (line 639) |
-| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 761) |
-| throw: Challenger returned nothing | a challenger dies | throw (line 773) |
-| throw: Decider returned nothing | the decider dies | throw (line 794) |
-| throw: Reviewer returned nothing | the final reviewer dies | throw (line 808) |
+| throw: Invalid arg | args.root, target, context or testbed is not of the form the engine reads, such as a relative target.repo | throw (line 71) |
+| throw: args.root is required | args.root is missing | throw (line 106) |
+| throw: Invalid numeric arg | maxInvestigators is not an integer | throw (line 116) |
+| throw: Retired arg | args carry an arg the chain retired, such as lenses or checkTool | throw (line 124) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 138) |
+| throw: Unknown role key in a role map | models carries a key outside investigate \| decide \| review, such as the retired research or check | throw (line 143) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 146) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries a key outside investigate \| decide \| review, or maps one to a blank name | throw (line 158) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 183) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 200) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 206) |
+| throw: A user request was relayed into the context of the ... ahead of its task | the opening investigator reports a user request relayed into its context | throw (line 248) |
+| throw: args must include at least { runId, root, planPath, launchDir } | args carry no runId | throw (line 602) |
+| throw: args.planPath is required | args carry no planPath | throw (line 651) |
+| throw: Opening investigator returned nothing | the opening investigator dies | throw (line 773) |
+| throw: Challenger returned nothing | a challenger dies | throw (line 785) |
+| throw: Decider returned nothing | the decider dies | throw (line 806) |
+| throw: Reviewer returned nothing | the final reviewer dies | throw (line 820) |
 
 ## Coverage
 

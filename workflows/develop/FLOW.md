@@ -252,59 +252,59 @@ The thick unlabelled edge of each pair above is the next-item advance (the unit 
 | BLOCKED (acceptance failed a block but staged or committed it) | acceptance fails a block but reports a commit | derived |
 | BLOCKED (a user request was relayed into the developer, so the run was launched inside a user turn - nothing was reviewed) | the round-1 developer reports a user request relayed into its context | derived |
 | throw: Invalid args JSON | args is a string that is not valid JSON | throw (line 49) |
-| throw: Invalid arg | args.root or target.repo is no absolute path | throw (line 71) |
-| throw: args.root is required | args.root is missing | throw (line 96) |
-| throw: Invalid numeric arg | maxRounds is not an integer | throw (line 106) |
-| throw: Invalid role map | models is an array in place of an object | throw (line 128) |
-| throw: Unknown role key in a role map | models carries a key outside the five role keys | throw (line 133) |
-| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 136) |
-| throw: Invalid agentTypes arg | agentTypes is not an object, carries park or another key outside develop \| quality \| acceptance \| sweep, or maps one to a blank name | throw (line 148) |
-| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 173) |
-| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 190) |
-| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 209) |
-| throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 224) |
-| throw: Invalid args.changePolicy | changePolicy is outside focused \| proactive | throw (line 312) |
-| throw: args.plans must be a NON-EMPTY array of { id, planPath, mode, gate, status } entries | the plan-edit.mjs args object is nested under plans | throw (line 1630) |
-| throw: args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] } | a plans array arrives with no runId | throw (line 1633) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 1639) |
-| throw: Invalid commit arg | commit is the string "true" | throw (line 1658) |
-| throw: args.reviewSeverity is retired | args carry reviewSeverity, any value | throw (line 1663) |
-| throw: args.startAt is retired | args carry a top-level startAt | throw (line 1669) |
-| throw: The top-level args.planPath is retired | args carry a top-level planPath | throw (line 1672) |
-| throw: args.continueParked is retired | args carry continueParked, any value | throw (line 1675) |
-| throw: args.plans[].planContext is retired | a plans row carries planContext | throw (line 1681) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 1743) |
-| throw: Missing or relative args.backlogDir | backlogDir is missing or relative | throw (line 1757) |
-| throw: args.backlogDir is inside the target repo | backlogDir lies inside target.repo | throw (line 1760) |
-| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 1764) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1774) |
-| throw: args.notes.dir is inside the run-state folder | notes.dir lies inside runs/&lt;runId&gt;/ | throw (line 1778) |
-| throw: Invalid ordered key | ordered is the string "false" | throw (line 1806) |
-| throw: Invalid suite key | suite is outside green \| scoped | throw (line 1811) |
-| throw: Invalid sweep key | sweep is outside goal-coverage \| none | throw (line 1816) |
-| throw: Invalid goal key | goal is a number | throw (line 1820) |
-| throw: Missing goal key | sweep is goal-coverage and goal is empty | throw (line 1825) |
-| throw: plans entries at index [...] are not objects carrying a string id | a plans entry carries no id | throw (line 1844) |
-| throw: plan id(s) [...] are not kebab slugs | a plans entry id is not a kebab slug | throw (line 1852) |
-| throw: plan mode(s) [...] are not one of feature \| section \| fix | a block asks for an unknown mode | throw (line 1859) |
-| throw: pass entries [...] are malformed | a pass entry is not mode fix with two or more members | throw (line 1872) |
-| throw: plan continues value(s) [...] are not a boolean | a fix row carries continues that is not true or false | throw (line 1881) |
-| throw: plan issues value(s) [...] are not an array of entry ids | a fix row carries issues that is not an array of strings | throw (line 1889) |
-| throw: plan gate(s) [...] are not legal for their block's mode | a feature block asks for gate red-baseline | throw (line 1897) |
-| throw: plan model(s) [...] are not one of opus \| sonnet \| haiku \| fable | a block names a model outside opus \| sonnet \| haiku \| fable | throw (line 1904) |
-| throw: plan effort(s) [...] are not one of low \| medium \| high \| xhigh \| max | a block names an effort outside low \| medium \| high \| xhigh \| max | throw (line 1910) |
-| throw: plan status(es) [...] are not one of todo \| done \| skip \| backlogged \| parked \| blocked | a block names an unknown status | throw (line 1918) |
-| throw: plan title(s) [...] are not one line of text | commit is true and a block title spans two lines | throw (line 1927) |
-| throw: plans [...] carry no planPath | a plans row carries no planPath | throw (line 1948) |
-| throw: duplicate plan id(s) [...] in args.plans | two plans entries share one id | throw (line 1959) |
-| throw: args.gates.build is required | args.gates.build is missing | throw (line 3216) |
-| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3227) |
-| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3234) |
-| throw: args.runOnly names a block that is not todo beside one that is | runOnly holds a blocked block beside a todo one | throw (line 3238) |
-| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3245) |
+| throw: Invalid arg | args.root, target, gates, conventions or reference is not of the form the engine reads, such as a relative target.repo | throw (line 73) |
+| throw: args.root is required | args.root is missing | throw (line 108) |
+| throw: Invalid numeric arg | maxRounds is not an integer | throw (line 118) |
+| throw: Invalid role map | models is an array in place of an object | throw (line 140) |
+| throw: Unknown role key in a role map | models carries a key outside the five role keys | throw (line 145) |
+| throw: Illegal role value in a role map | models maps a role to a model outside opus \| sonnet \| haiku \| fable · efforts maps a role to a level outside low \| medium \| high \| xhigh \| max | throw (line 148) |
+| throw: Invalid agentTypes arg | agentTypes is not an object, carries park or another key outside develop \| quality \| acceptance \| sweep, or maps one to a blank name | throw (line 160) |
+| throw: Invalid notes arg | notes lacks dir or survey, or names a relative path | throw (line 185) |
+| throw: Invalid args.conventionFiles | args.conventionFiles is not an array of non-empty paths | throw (line 202) |
+| throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 221) |
+| throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 236) |
+| throw: Invalid args.changePolicy | changePolicy is outside focused \| proactive | throw (line 324) |
+| throw: args.plans must be a NON-EMPTY array of { id, planPath, mode, gate, status } entries | the plan-edit.mjs args object is nested under plans | throw (line 1642) |
+| throw: args must include at least { runId, root, target, gates, backlogDir, blockTool, launchDir, plans:[{id, planPath, mode, gate, status}] } | a plans array arrives with no runId | throw (line 1645) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 1651) |
+| throw: Invalid commit arg | commit is the string "true" | throw (line 1671) |
+| throw: args.reviewSeverity is retired | args carry reviewSeverity, any value | throw (line 1676) |
+| throw: args.startAt is retired | args carry a top-level startAt | throw (line 1682) |
+| throw: The top-level args.planPath is retired | args carry a top-level planPath | throw (line 1685) |
+| throw: args.continueParked is retired | args carry continueParked, any value | throw (line 1688) |
+| throw: args.plans[].planContext is retired | a plans row carries planContext | throw (line 1694) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 1756) |
+| throw: Missing or relative args.backlogDir | backlogDir is missing or relative | throw (line 1770) |
+| throw: args.backlogDir is inside the target repo | backlogDir lies inside target.repo | throw (line 1773) |
+| throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 1777) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 1787) |
+| throw: args.notes.dir is inside the run-state folder | notes.dir lies inside runs/&lt;runId&gt;/ | throw (line 1791) |
+| throw: Invalid ordered key | ordered is the string "false" | throw (line 1819) |
+| throw: Invalid suite key | suite is outside green \| scoped | throw (line 1824) |
+| throw: Invalid sweep key | sweep is outside goal-coverage \| none | throw (line 1829) |
+| throw: Invalid goal key | goal is a number | throw (line 1833) |
+| throw: Missing goal key | sweep is goal-coverage and goal is empty | throw (line 1838) |
+| throw: plans entries at index [...] are not objects carrying a string id | a plans entry carries no id | throw (line 1857) |
+| throw: plan id(s) [...] are not kebab slugs | a plans entry id is not a kebab slug | throw (line 1865) |
+| throw: plan mode(s) [...] are not one of feature \| section \| fix | a block asks for an unknown mode | throw (line 1872) |
+| throw: pass entries [...] are malformed | a pass entry is not mode fix with two or more members | throw (line 1885) |
+| throw: plan continues value(s) [...] are not a boolean | a fix row carries continues that is not true or false | throw (line 1894) |
+| throw: plan issues value(s) [...] are not an array of entry ids | a fix row carries issues that is not an array of strings | throw (line 1902) |
+| throw: plan gate(s) [...] are not legal for their block's mode | a feature block asks for gate red-baseline | throw (line 1910) |
+| throw: plan model(s) [...] are not one of opus \| sonnet \| haiku \| fable | a block names a model outside opus \| sonnet \| haiku \| fable | throw (line 1917) |
+| throw: plan effort(s) [...] are not one of low \| medium \| high \| xhigh \| max | a block names an effort outside low \| medium \| high \| xhigh \| max | throw (line 1923) |
+| throw: plan status(es) [...] are not one of todo \| done \| skip \| backlogged \| parked \| blocked | a block names an unknown status | throw (line 1931) |
+| throw: plan title(s) [...] are not one line of text | commit is true and a block title spans two lines | throw (line 1940) |
+| throw: plans [...] carry no planPath | a plans row carries no planPath | throw (line 1961) |
+| throw: duplicate plan id(s) [...] in args.plans | two plans entries share one id | throw (line 1972) |
+| throw: args.gates.build is required | args.gates.build is missing | throw (line 3229) |
+| throw: Invalid slice arg | runOnly is a bare block id string | throw (line 3240) |
+| throw: args.runOnly ... matches no plan id | runOnly holds an unknown block id | throw (line 3247) |
+| throw: args.runOnly names a block that is not todo beside one that is | runOnly holds a blocked block beside a todo one | throw (line 3251) |
+| throw: args.gates.test is required when any block being built has gate:"green" | a todo block wants gate green with no test command | throw (line 3258) |
 
 ## Coverage
 
 117 scenarios · 6/6 roles · 51/52 throw sites · 20/20 halt statuses · 78 terminal states.
 
-Uncovered throw (line 203): Missing args.launchDir (allowed: launchDirOf's missing-arg branch, in workflows/shared/launch-dir.mjs, which every launch-folder engine imports; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag)
+Uncovered throw (line 215): Missing args.launchDir (allowed: launchDirOf's missing-arg branch, in workflows/shared/launch-dir.mjs, which every launch-folder engine imports; develop's own check before it throws first, naming plan-edit.mjs's --reserve flag)

@@ -362,7 +362,8 @@ dwfb builds into `decide-cycle.mjs`). Pass `args` inline.
   role's model by the task and how much judgment the role needs, as the develop guide §3 says. One launch log
   line names each role's model and effort and the most agents the run starts) · `agentTypes` (custom subagent
   per role, which must exist in your registry. It takes the same role keys and **throws** on a value that is
-  not an object, a key outside the role keys and a blank name).
+  not an object, a key outside the role keys and a blank name). A `context`, `testbed`, `target.lang` or
+  `target.framework` that is not a string **throws**.
 - **Retired:** `lenses`, `checkTool`, `selection`, `shortlist`, `maxRounds`, `maxResearchRounds` and
   `maxResearchers` each **throw** at launch with a message that names the arg and says what replaced it.
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for the

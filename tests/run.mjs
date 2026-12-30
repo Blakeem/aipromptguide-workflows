@@ -56,6 +56,9 @@ function parseArgs(argv) {
       childFile = argv[++i] ?? '';
     } else if (arg.startsWith('--')) {
       fail(`unknown flag ${JSON.stringify(arg)}`);
+    } else if (!arg.trim()) {
+      // An unset shell variable in quotes gives this argument, and '' would read as no filter and run every file.
+      fail(`the filter is empty, got ${JSON.stringify(arg)}`);
     } else if (filter) {
       fail(`one filter at most, got ${JSON.stringify(filter)} and ${JSON.stringify(arg)}`);
     } else {

@@ -247,7 +247,9 @@ dwfb builds into `refine-cycle.mjs`).
   `toolForm` (`path|command`, default `path`, the value `node <launch.mjs> tools` prints, any other value
   **throws** naming that command. `command` renders the `plan-block.mjs` call of the editor prompt,
   `nextStep` and the log line as its `bin/` launcher `aipg-plan-block`, and `path` as
-  `node '<blockTool>'`. The `launch.mjs` call keeps the path form).
+  `node '<blockTool>'`. The `launch.mjs` call keeps the path form). A `conventions`, `reference`,
+  `target.lang` or `target.framework` that is not a string **throws**. Pass a list of rules as one
+  `conventions` string or as files in `conventionFiles`.
 - **Exit survey:** `notes` (`{ dir, survey }`, two absolute paths). Set it when the user asks for
   the agents' feedback on a run. `dir` is the folder the answers go to, outside the target repo and
   outside `runs/<runId>/`, such as `<root>/runs/<runId>-notes`. `survey` is `tools/EXIT-SURVEY.md` of

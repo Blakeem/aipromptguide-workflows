@@ -1,8 +1,9 @@
 // The shared modules under workflows/shared/ take every engine value as a parameter, so plain Node imports
 // them here and runs each export with no engine around it.
 import {
-  parseArgs, requireRoot, numWith, refuseRetiredArgs, requireArg, checkArg, requireAbsoluteRepo, focusEntryOf, RECORD, TEXT, TEXT_LIST, ABSOLUTE_PATH, FOCUS_ENTRY,
+  parseArgs, requireRoot, numWith, refuseRetiredArgs, requireArg, checkArg, focusEntryOf, RECORD, TEXT, TEXT_LIST, ABSOLUTE_PATH, FOCUS_ENTRY,
 } from '../workflows/shared/args.mjs';
+import * as argsUnit from '../workflows/shared/args.mjs';
 import * as toolForm from '../workflows/shared/tool-form.mjs';
 import { VALID_MODELS, VALID_EFFORTS, DEFAULT_EFFORT, roleMap, agentTypeMap, roleOptsOf, roleSettingsOf, formatRoles } from '../workflows/shared/role-maps.mjs';
 import { norm, absUnder, isAbsolutePath, pathKey, insideRepo } from '../workflows/shared/paths.mjs';
@@ -83,6 +84,7 @@ section('args.mjs: requireArg, checkArg and the shared forms');
   eq(checkArg('brief', null, TEXT), null, '...and null');
   eq(messageOf(() => checkArg('brief', 3, TEXT, 'Tail.')), 'Invalid arg: args.brief must be a string with text; got 3. Tail.', '...and refuses any other value the form refuses');
   const forms = [
+    ['STRING', argsUnit.STRING ?? { test: () => null }, ['', ' ', 'a'], [3, false, null, undefined, ['a'], {}]],
     ['TEXT', TEXT, ['a', ' a '], ['', ' ', 3, null, ['a'], {}]],
     ['TEXT_LIST', TEXT_LIST, [[], ['a', 'b']], ['a', null, [''], ['a', 3], [['a']], {}]],
     ['RECORD', RECORD, [{}, { a: 1 }], [null, undefined, [], 'a', 3]],
@@ -95,26 +97,49 @@ section('args.mjs: requireArg, checkArg and the shared forms');
   }
 }
 
-section('args.mjs: focusEntryOf and requireAbsoluteRepo');
+section('args.mjs: focusEntryOf, checkTarget, checkGates and checkConventions');
 {
-  same(focusEntryOf('lenses[0]', 'cost'), { id: 'cost', focus: 'cost' }, 'a string is both parts');
-  same(focusEntryOf('lenses[0]', { id: 'a', focus: 'b' }), { id: 'a', focus: 'b' }, 'an object keeps its parts');
-  same(focusEntryOf('lenses[0]', { id: 'a', focus: ' ' }), { id: 'a', focus: 'a' }, 'a blank focus falls back to the id');
-  for (const id of [undefined, null, '']) same(focusEntryOf('lenses[0]', { id, focus: 'b' }), { id: 'b', focus: 'b' }, `the id ${JSON.stringify(id)} falls back to the focus`);
-  same(focusEntryOf('lenses[0]', { id: ' ', focus: 'b' }), { id: ' ', focus: 'b' }, 'a blank id beside a focus stays blank');
-  for (const id of [1, 0]) same(focusEntryOf('lenses[0]', { id, focus: 'b' }), { id: String(id), focus: 'b' }, `the numeric id ${id} is kept as text`);
-  ok(messageOf(() => focusEntryOf('lenses[1]', {}))?.startsWith('Invalid arg: args.lenses[1] must be a string with text, or an object whose'), 'an entry with neither part throws naming its place');
-  for (const target of [undefined, null, {}, { repo: null }, { repo: '' }, { repo: 'E:/app' }, { repo: '\\srv\\app' }]) {
-    eq(messageOf(() => requireAbsoluteRepo(target)), null, `target ${JSON.stringify(target)} passes`);
+  const { checkTarget = () => {}, checkGates = () => {}, checkConventions = () => {} } = argsUnit;
+  const KEYS = ['id', 'focus'];
+  same(focusEntryOf('lenses[0]', 'cost', KEYS), { id: 'cost', focus: 'cost' }, 'a string is both parts');
+  same(focusEntryOf('lenses[0]', { id: 'a', focus: 'b' }, KEYS), { id: 'a', focus: 'b' }, 'an object keeps its parts');
+  same(focusEntryOf('lenses[0]', { id: 'a', focus: ' ' }, KEYS), { id: 'a', focus: 'a' }, 'a blank focus falls back to the id');
+  for (const id of [undefined, null, '']) same(focusEntryOf('lenses[0]', { id, focus: 'b' }, KEYS), { id: 'b', focus: 'b' }, `the id ${JSON.stringify(id)} falls back to the focus`);
+  same(focusEntryOf('lenses[0]', { id: ' ', focus: 'b' }, KEYS), { id: ' ', focus: 'b' }, 'a blank id beside a focus stays blank');
+  for (const id of [1, 0]) same(focusEntryOf('lenses[0]', { id, focus: 'b' }, KEYS), { id: String(id), focus: 'b' }, `the numeric id ${id} is kept as text`);
+  ok(messageOf(() => focusEntryOf('lenses[1]', {}, KEYS))?.startsWith('Invalid arg: args.lenses[1] must be a string with text, or an object whose'), 'an entry with neither part throws naming its place');
+  for (const value of [null, 3, ['a'], '']) {
+    ok(messageOf(() => focusEntryOf('lenses[1]', value, KEYS))?.startsWith('Invalid arg: args.lenses[1] must be a string with text, or an object whose'), `the entry ${JSON.stringify(value)}, which has no keys to check, throws for its form`);
+  }
+  eq(messageOf(() => focusEntryOf('lenses[1]', { id: 'a', foucs: 'b', note: null }, KEYS)),
+    'Invalid arg: args.lenses[1] must be a string, or an object whose keys are all among id, focus; got {"id":"a","foucs":"b","note":null}. Unknown key(s): "foucs", "note".',
+    'a key outside the list throws, naming each unknown key and the legal ones');
+  same(focusEntryOf('sources[0]', { id: 'a', kind: 'web' }, [...KEYS, 'kind']), { id: 'a', focus: 'a' }, 'a key the caller lists passes');
+  for (const target of [undefined, null, {}, { repo: null }, { repo: '' }, { repo: 'E:/app' }, { repo: '\\srv\\app' }, { lang: '', framework: null }, { repo: '', lang: 'js', framework: 'none' }]) {
+    eq(messageOf(() => checkTarget(target)), null, `target ${JSON.stringify(target)} passes`);
   }
   for (const target of ['E:/app', ['E:/app'], 3]) {
-    eq(messageOf(() => requireAbsoluteRepo(target)), `Invalid arg: args.target must be an object; got ${JSON.stringify(target)}. Pass { repo, lang, framework }.`, `target ${JSON.stringify(target)} throws`);
+    eq(messageOf(() => checkTarget(target)), `Invalid arg: args.target must be an object; got ${JSON.stringify(target)}. Pass { repo, lang, framework }.`, `target ${JSON.stringify(target)} throws`);
   }
   for (const repo of ['.', 'my-app', ' ', 3, false]) {
-    eq(messageOf(() => requireAbsoluteRepo({ repo })),
+    eq(messageOf(() => checkTarget({ repo })),
       `Invalid arg: args.target.repo must be an absolute path below the file system root; got ${JSON.stringify(repo)}. Pass the absolute path of the repo, since a relative one would resolve under root.`,
       `target.repo ${JSON.stringify(repo)} throws`);
   }
+  for (const key of ['lang', 'framework']) {
+    for (const value of [{ a: 1 }, ['js', 'ts'], 3, false]) {
+      eq(messageOf(() => checkTarget({ repo: '', [key]: value })), `Invalid arg: args.target.${key} must be a string; got ${JSON.stringify(value)}.`, `target.${key} ${JSON.stringify(value)} throws beside an empty repo`);
+    }
+  }
+  for (const gates of [undefined, null, {}, { build: '', test: null }, { build: 'b', test: 't', testSetup: 's' }]) eq(messageOf(() => checkGates(gates)), null, `gates ${JSON.stringify(gates)} passes`);
+  for (const gates of ['npm test', ['npm test'], 3]) {
+    eq(messageOf(() => checkGates(gates)), `Invalid arg: args.gates must be an object; got ${JSON.stringify(gates)}. Pass { build, test, testSetup }.`, `gates ${JSON.stringify(gates)} throws`);
+  }
+  for (const key of ['build', 'test', 'testSetup']) eq(messageOf(() => checkGates({ [key]: ['a', 'b'] })), `Invalid arg: args.gates.${key} must be a string; got ["a","b"].`, `a list as gates.${key} throws`);
+  eq(checkConventions('rules'), 'rules', 'a conventions string is returned');
+  eq(messageOf(() => checkConventions(['a', 'b'])),
+    'Invalid arg: args.conventions must be a string; got ["a","b"]. Pass the rules as one string, or pass the paths of the files that hold them in conventionFiles.',
+    'an array of rules throws, saying how to pass them');
 }
 
 section('tool-form.mjs: shq, shPath, dqPath and toolCall');

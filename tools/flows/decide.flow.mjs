@@ -109,7 +109,7 @@ export default {
     { name: 'agentTypes names an unknown role', when: 'agentTypes is not an object, carries a key outside investigate | decide | review, or maps one to a blank name', args: { ...base, agentTypes: { analyst: 'my-analyst' } } },
     { name: 'notes missing a path', when: 'notes lacks dir or survey, or names a relative path', args: { ...base, notes: { dir: 'E:/flow/notes' } } },
     // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
-    { name: 'a relative target repo', when: 'target is no object, or args.root or target.repo is no absolute path', args: { ...base, target: { repo: 'my-app' } } },
+    { name: 'a relative target repo', when: 'args.root, target, context or testbed is not of the form the engine reads, such as a relative target.repo', args: { ...base, target: { repo: 'my-app' } } },
     { name: 'no planPath', when: 'args carry no planPath', args: { runId: 'flow', root: 'E:/flow', launchDir: LAUNCH_DIR } },
     // Each launch writes every file in its own launch folder, so a launch without one, or with a folder
     // outside the stateDir, would write where another launch did.

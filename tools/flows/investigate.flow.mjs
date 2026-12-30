@@ -202,7 +202,7 @@ export default {
     { name: 'no runId', when: 'args carry no runId', args: {} },
     { name: 'no root', when: 'args.root is missing', args: { runId: 'flow' } },
     // Every arg value check shares one throw site, so one scenario covers it. A value the engine dropped or resolved elsewhere in its place would end in an ordinary result.
-    { name: 'a relative target repo', when: 'target is no object, args.root or target.repo is no absolute path, or a source has neither id nor focus', args: { ...base, target: { repo: 'my-app' } } },
+    { name: 'a relative target repo', when: 'args.root, target, context, testbed or a source is not of the form the engine reads, such as a relative target.repo', args: { ...base, target: { repo: 'my-app' } } },
     { name: 'no planPath', when: 'args carry no planPath', args: { runId: 'flow', root: 'E:/flow' } },
     { name: 'no priorRounds', when: 'phase:"run" without priorRounds', args: { runId: 'flow', root: 'E:/flow', planPath: base.planPath } },
     // Each run-phase launch writes its reviews and determination in its own launch folder, so a launch without
