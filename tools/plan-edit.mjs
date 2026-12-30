@@ -517,8 +517,9 @@ function fileKey(path) {
 /**
  * The plan with each edit applied in order, re-validated after each so every splice reads fresh positions. A null
  * value removes the key's line. An edit that carries `expectPulled` is skipped unless the entry's `- pulled:` value is
- * `expectPulled`, so a run never edits an entry its block did not mark. An edit that carries `expectNoOpen` applies only
- * to a `todo` block that holds no open entry, since the run that wrote it could not see the file's other entries.
+ * `expectPulled`, so a run never edits an entry its block did not mark, and an agent's wrong id, which the engine cannot
+ * check against the file, fails no fold. An edit that carries `expectNoOpen` applies only to a `todo` block that holds no
+ * open entry, since the run that wrote it could not see the file's other entries.
  * Returns the plan and the count of edits applied.
  */
 function applyEdits(plan, edits, source, note) {
@@ -528,6 +529,10 @@ function applyEdits(plan, edits, source, note) {
     const removes = value === null;
     try {
       if (!removes) checkOneLine(key, value);
+      if (expectPulled !== undefined && !everyId(next.blocks).includes(id)) {
+        note(`${source} leaves the ${key} line of ${id} in ${plan.path} as it is, since the file holds no entry "${id}"\n`);
+        continue;
+      }
       const mark = expectPulled === undefined ? null : findIssue(next, id).values.pulled ?? null;
       if (expectPulled !== undefined && mark !== expectPulled) {
         note(`${source} leaves the ${key} line of ${id} in ${plan.path} as it is, since its pulled line is ${mark === null ? 'absent' : `"${mark}"`}, not "${expectPulled}"\n`);
@@ -609,7 +614,7 @@ function foldRecords(plan, records, note) {
 function mergeArgs(plans, backlog = []) {
   const headOf = (p) => {
     const head = listObject(p.blocks, p.path, parseFileKeys(p.text));
-    const blocks = head.blocks.map((row, i) => (row.mode === 'fix' ? { ...row, continues: continuesPark(p.blocks[i]) } : row));
+    const blocks = head.blocks.map((row, i) => (row.mode === 'fix' ? { ...row, issues: p.blocks[i].issues.map((e) => e.id), continues: continuesPark(p.blocks[i]) } : row));
     return { path: p.path, ...head, blocks };
   };
   const heads = plans.map(headOf);

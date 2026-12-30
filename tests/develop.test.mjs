@@ -3880,7 +3880,7 @@ section('acceptance is handed STALE and SKIPPED ids beside the FIXED list, and c
 }
 
 section('a lone fix block that holds a closed entry: it needs no report and its status sync leaves it as it is');
-// Only a pass carries an `issues` filter, so a lone block's file hands the developer every entry, closed ones included.
+// Only a pass member's `issues` leaves closed entries out, so a lone block's file hands the developer every entry, closed ones included.
 {
   const { out, prompt } = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_PASS }, FIX_ONE);
   eq(syncOf(out), 'fix-a=done,i-1=fixed', 'an entry the developer never reported gets no status edit, so a fixed one stays fixed');
@@ -4164,6 +4164,40 @@ section('an issue a pass member does not list gets no status edit, and the log s
   }, PASS_ARGS);
   ok(!out.statusSync.some((e) => e.id === 'stray'), 'no edit names the stray id');
   ok(logs.some((l) => /issue stray was reported FIXED but belongs to no block in this pass/.test(l)), 'and the log names it');
+  ok(out.nextStep.includes('so no status edit holds their status: "stray" (status fixed) in fix-a-plus-1. For each,'), 'and nextStep names it with the status its confirmed fix would have synced');
+}
+
+section('an issue a single fix block\'s row does not list gets no status edit, and a row with no list says its ids were not checked');
+// plan-edit.mjs folds a run's edits all or nothing, so one edit of an unknown id would keep every status of the run out of its plan.
+{
+  const strayRun = (row) => run({
+    develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'fix-a-i-1', status: 'FAILED' }]), quality: CLEAN, acceptance: FIX_PASS,
+  }, { ...FIX_ONE, plans: [{ ...FIX_ONE.plans[0], ...row }] });
+  const listed = await strayRun({ issues: ['i-1', 'i-2'] });
+  eq(syncOf(listed.out), 'fix-a=done,i-1=fixed', 'the unknown id gets no edit, and the block and its own entry do');
+  ok(listed.logs.some((l) => l.includes('fix-a: issue fix-a-i-1 was reported FAILED but is no entry of this block — no status edit, so set the "- status:" of the entry it stands for to needs-attention by hand')), 'and the log names it with the status to set');
+  ok(!listed.logs.some((l) => /were not checked against the block/.test(l)), 'a row with a list logs no unchecked ids');
+  ok(listed.out.nextStep.includes('The developer reported these ids, which the block\'s args row does not list, so no status edit holds their status: "fix-a-i-1" (status needs-attention) in fix-a. For each, find the entry the id stands for in the plan file of its block and set its "- status:" to that status before you derive the next launch\'s args,'),
+    'and nextStep of a run that ended done says which status to set by hand');
+  eq(JSON.stringify(listed.out.ledger[0].droppedIssues), '[{"id":"fix-a-i-1","value":"needs-attention"}]', 'and the ledger row carries the dropped id');
+  // The heading shows an id in brackets, so a developer may return that form of a real id.
+  const bracketed = await run({
+    develop: fixDev([{ issue_id: '[i-1]', status: 'FIXED' }]), quality: CLEAN, acceptance: { ...FIX_PASS, fix_checks: [{ issue_id: '[i-1]', actually_fixed: true }] },
+  }, { ...FIX_ONE, plans: [{ ...FIX_ONE.plans[0], issues: ['i-1'] }] });
+  eq(syncOf(bracketed.out), 'fix-a=done', 'a landed block whose one id is bracketed syncs the block alone');
+  ok(bracketed.out.nextStep.includes('"[i-1]" (status fixed) in fix-a.'), 'and nextStep gives the status its entry is left without');
+  const parked = await run({ develop: fixDev([{ issue_id: '[i-1]', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_GAP, park: { ...PARK_OK, superseded_entries: ['[i-1]'] } },
+    { ...FIX_ONE, maxRounds: 1, plans: [{ ...FIX_ONE.plans[0], issues: ['i-1'] }] });
+  eq(syncOf(parked.out), 'fix-a=backlogged', 'a parked block syncs no edit of a dropped id its park superseded');
+  ok(parked.out.nextStep.includes('"[i-1]" (status stale) in fix-a.'), 'and nextStep says to set it stale');
+  const unlisted = await strayRun({});
+  eq(syncOf(unlisted.out), 'fix-a=done,i-1=fixed,fix-a-i-1=needs-attention', 'a row with no list keeps each edit');
+  ok(!unlisted.out.nextStep.includes('The developer reported these ids'), 'and its nextStep names no dropped id');
+  ok(unlisted.logs.some((l) => /fix-a: its args row lists no issue ids, so the ids of its 2 issue status edit\(s\) were not checked/.test(l)), 'and the log says the ids were not checked');
+  for (const issues of ['i-1', null, { 0: 'i-1' }, ['i-1', 2], [null]]) {
+    const msg = await throwsWith(ENGINE, { args: { ...FIX_ONE, plans: [{ ...FIX_ONE.plans[0], issues }] }, respond: {} });
+    ok(msg.includes(`plan issues value(s) [fix-a: ${JSON.stringify(issues)}] are not an array of entry ids`), `issues ${JSON.stringify(issues)} throws naming the row: ${msg.slice(0, 90)}`);
+  }
 }
 
 section('a malformed pass throws before any agent runs');

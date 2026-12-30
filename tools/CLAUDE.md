@@ -122,10 +122,11 @@ since which one a gate matches is unmeasured. An imported call, or a CLI run thr
 of its own file. After `blockTool` the output carries `toolForm`, `command` when the path of the process, or
 of the `env` an imported `run` takes as its fourth argument, runs this plugin's `bin/` launchers as bare
 commands, by `launchersOnPath` of `plugin-access.mjs`, and `path` otherwise. Each fix-mode row carries
-`continues`, true when an ACTIONABLE entry of its block whose `- status:` is absent, `open` or
-`needs-attention` carries a `- branch:`, `- origin:`, `- ledger:` or `- amended:` line, so develop can leave
-its park-continuation text out of every other block. develop logs each finished block's status edits as one
-`status-sync <json>` line. Claude Code writes every Workflow run to
+`issues`, the id of every entry of its block, closed ones included, so develop can drop a returned id that the
+block does not hold. It also carries `continues`, true when an ACTIONABLE entry of its block whose
+`- status:` is absent, `open` or `needs-attention` carries a `- branch:`, `- origin:`, `- ledger:` or
+`- amended:` line, so develop can leave its park-continuation text out of every other block. develop logs each
+finished block's status edits as one `status-sync <json>` line. Claude Code writes every Workflow run to
 `<config>/projects/<project>/<session>/workflows/wf_<id>.json` when it ends, logs included, for a completed,
 failed or stopped run alike. `args` reads every develop record newer than the plan's `synced:` file key,
 applies the edits naming that plan oldest first, and moves the key to the newest run applied, so a run applies
@@ -199,12 +200,12 @@ plan file that exists but fails to read or validate, or whose run records cannot
 command. A file named as a plan gets no cut. A status edit whose `value` is null removes its key's line, with
 the line's own ending, and is a no-op when the line is absent. develop removes a pulled entry's `- pulled:`
 line that way. A status edit that carries `expectPulled` applies only to an issue entry whose `- pulled:`
-value is `expectPulled`, and is skipped with a note otherwise. develop gives each status edit and removal of a
-pulled entry its block's mark, so a run never edits an entry its block did not mark. A status edit that
-carries `expectNoOpen` applies only to a `todo` block that holds no entry whose `- status:` is `open` or
-absent, and is skipped with a note otherwise, a file that holds no block of that id included. develop adds one
-such `done` edit for the backlog file of each pulled entry it closes, after that entry's edits, since the run
-cannot see the file's other entries.
+value is `expectPulled`, and is skipped with a note otherwise, a file that holds no entry of that id included.
+develop gives each status edit and removal of a pulled entry its block's mark, so a run never edits an entry
+its block did not mark. A status edit that carries `expectNoOpen` applies only to a `todo` block that holds no
+entry whose `- status:` is `open` or absent, and is skipped with a note otherwise, a file that holds no block
+of that id included. develop adds one such `done` edit for the backlog file of each pulled entry it closes,
+after that entry's edits, since the run cannot see the file's other entries.
 
 `--pack <repo>` groups the todo fix blocks into passes, so one set of agents builds several small ones.
 A block's weight is the line count of each distinct file its open ACTIONABLE issues name: the `- loc:`

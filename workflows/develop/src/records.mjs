@@ -27,9 +27,11 @@ const recordCheck = (confirmed, check) => confirmed.set(check.issue_id, check.ac
  */
 export function fixTracker(p, logLine) {
   const reported = new Map();     // issue id → the last status reported, across rounds
-  // A pass edits each issue in its own block's plan file. An id no member lists has no file to edit.
-  const owners = new Map((p.blocks ?? []).flatMap((b) => b.issues.map((id) => [id, b.planPath])));
-  const ownerOf = (id) => (p.blocks ? owners.get(id) : p.planPath);
+  // Each entry id's plan file, or null for a row that lists no ids. plan-edit.mjs applies a run's edits all or
+  // nothing, so one edit of an id its plan file lacks would block every status of the run.
+  const listed = p.blocks ?? (p.issues ? [p] : null);
+  const owners = listed && new Map(listed.flatMap((b) => b.issues.map((id) => [id, b.planPath])));
+  const ownerOf = (id) => (owners ? owners.get(id) : p.planPath);
   // Ever claimed FIXED, monotonic. A later round that re-reports an id STALE (its own round-1 fix closed
   // it) must not withdraw that fix from verification while its diff still sits unstaged: an empty claim
   // list makes the root-cause re-derivation vacuous and stages unverified code.
@@ -42,6 +44,10 @@ export function fixTracker(p, logLine) {
   // A later FAILED or SKIPPED report withdraws the fix, so acceptance must not hold the block open on it.
   const claimed = () => [...claimedEver].filter((id) => !['FAILED', 'SKIPPED'].includes(reported.get(id)));
   const unreported = (ids) => [...ids].filter((id) => !reported.has(id));
+  const changes = (landed, superseded = new Set()) => [...reported].map(([id, status]) => {
+    const mapped = issueSyncStatus(status, claimedEver.has(id), landed);
+    return { id, status, value: superseded.has(id) ? 'stale' : confirmedStatus(mapped, confirmed.get(id) === true) };
+  }).filter(({ value }) => value);
   return {
     /** This round's results, recorded before any halt so an escalated block still reaches the ledger. */
     record(dev) {
@@ -59,7 +65,7 @@ export function fixTracker(p, logLine) {
     stale,
     skipped: () => [...reported].filter(([, s]) => s === 'SKIPPED').map(([id]) => id),
     failed: () => [...reported].filter(([, s]) => s === 'FAILED').map(([id]) => id),
-    // Only a pass carries its entries' ids, so a single block's acceptance finds its unreported entries itself.
+    // A single block's ids include entries that are not ACTIONABLE, so its acceptance finds its unreported entries itself.
     unreportedIssues: () => (p.blocks ? unreported(p.blocks.flatMap((b) => b.issues)) : null),
     lastFixed: () => [...reported].filter(([, s]) => s === 'FIXED').map(([id]) => id),
     unreported,
@@ -89,17 +95,17 @@ export function fixTracker(p, logLine) {
      * One `{ planPath, id, value }` per entry whose status changes. A superseded entry syncs `stale` with no
      * check, since a newer park entry's branch holds its work.
      */
-    edits(landed, superseded = new Set()) {
+    edits(landed, superseded) {
       const out = [];
-      for (const [id, status] of reported) {
-        const mapped = issueSyncStatus(status, claimedEver.has(id), landed);
-        const value = superseded.has(id) ? 'stale' : confirmedStatus(mapped, confirmed.get(id) === true);
-        if (!value) continue;
+      for (const { id, status, value } of changes(landed, superseded)) {
         if (ownerOf(id)) out.push({ planPath: ownerOf(id), id, value });
-        else logLine(`  ⚠ ${p.id}: issue ${id} was reported ${status} but belongs to no block in this pass — no status edit`);
+        else logLine(`  ⚠ ${p.id}: issue ${id} was reported ${status} but ${p.blocks ? 'belongs to no block in this pass' : 'is no entry of this block'} — no status edit, so set the "- status:" of the entry it stands for to ${value} by hand`);
       }
+      if (!owners && out.length) logLine(`  ⚠ ${p.id}: its args row lists no issue ids, so the ids of its ${out.length} issue status edit(s) were not checked against the block`);
       return out;
     },
+    /** One `{ id, value }` per id that `edits` drops, so the run's return can say which status no edit holds. */
+    dropped: (landed, superseded) => changes(landed, superseded).filter(({ id }) => !ownerOf(id)).map(({ id, value }) => ({ id, value })),
   };
 }
 

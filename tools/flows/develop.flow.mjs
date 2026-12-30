@@ -204,6 +204,7 @@ export default {
     { name: 'block effort is not a known level', when: 'a block names an effort outside low | medium | high | xhigh | max', args: { ...base, plans: [{ id: 'block-a', mode: 'feature', effort: 'ultra' }] } },
     { name: 'block status is not a known status', when: 'a block names an unknown status', args: { ...base, plans: [{ id: 'block-a', mode: 'feature', status: 'wip' }] } },
     { name: 'block continues is not a boolean', when: 'a fix row carries continues that is not true or false', args: { ...base, plans: [{ id: 'block-a', mode: 'fix', continues: 'no' }] } },
+    { name: 'block issues is not a list of ids', when: 'a fix row carries issues that is not an array of strings', args: { ...base, plans: [{ id: 'block-a', mode: 'fix', issues: 'i-1' }] } },
     // In commit mode a title is its commit's entire message, and git joins a multi-line subject into one line.
     { name: 'block title is not one line', when: 'commit is true and a block title spans two lines', args: { ...base, commit: true, plans: [{ ...BLOCKS[0], title: 'one\ntwo' }] } },
     { name: 'a pass is malformed', when: 'a pass entry is not mode fix with two or more members', args: { ...base, plans: [{ id: 'pass-a', mode: 'feature', blocks: [] }] } },

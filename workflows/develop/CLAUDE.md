@@ -74,8 +74,8 @@ steps 39 to 44.
     printed args, and plan-file statuses that match the run.
 19. (when the run was killed mid-block and returned no result) Settle the killed block as §7, "Run killed
     mid-block", says. Output: a run worktree that holds no unstaged work, a grep of the backlog folder that
-    finds no `- pulled: <runId>#<that block id>` line, and in commit mode each commit of that block reverted
-    and none of its work staged.
+    finds no `- pulled: <runId>#<that block id>` line, each status a `no status edit` log line names set in
+    its plan file, and in commit mode each commit of that block reverted and none of its work staged.
 20. (when the run halted on a needs-user question, or `nextStep` names blocks that escalated one) Answer each
     question and record the answer where `nextStep` says (§6, "Research NEEDS-USER before asking", §10).
     Output: each answer in its block's backlog entry triage or in the block's own text.
@@ -87,9 +87,10 @@ steps 39 to 44.
 23. (in commit delivery, when `nextStep` names an unfinished branch that a landed block holds) Delete that
     branch with `git branch -D` (§5, "Acceptance Verifier", §7). Output: `git branch --list <branch>` prints
     nothing.
-24. (when `nextStep` names a fix block that closed no issue or could not restore an unfinished branch)
-    Resolve it as that line says, then set its `status:` back to `todo` (§2 step 5, §7). Output: the block's
-    `status: todo`.
+24. (when `nextStep` names a fix block that closed no issue or could not restore an unfinished branch, or
+    ids a developer reported that its block's args row does not list) Resolve each as its line says, then
+    set the `status:` of a block of the first two kinds back to `todo` (§2 step 5, §7). Output: the block's
+    `status: todo`, or the status of each entry such an id stands for.
 25. (when the run or a block halted) Resolve each halt as its reason says, then set each halted block's
     `status:` as §2 step 5 and §6 say (§4, §6, §7). Output: a settled run worktree and each halted block's
     new status.
@@ -1144,6 +1145,9 @@ from the backlog folder, since the set-aside patch holds their work. In commit m
 block's acceptance may have committed or staged its work, and no landing check read it. Before you
 relaunch, revert a commit that `git -C <repo> log -1 --stat` shows with the killed block's title as its
 subject, using `git -C <repo> revert <sha>`, and unstage what `git -C <repo> diff --cached --stat` lists.
+A killed run returns no `nextStep`, so once `args` has folded its record, set by hand each status that a
+`no status edit` line in the record's `logs` names. Leave an entry that the fold set or that already reads
+`fixed` or `stale` as it is.
 
 ## 8. State files (`runs/<runId>/`, outside every repo)
 
@@ -1177,18 +1181,21 @@ hash of the whole id, so two long ids that share a prefix get separate files.
 Full schema + defaults: the Config block atop `workflows/develop/src/entry.js` (the canonical source, which
 dwfb builds into `develop-cycle.mjs`).
 - **Required:** `runId` · `root` · `plans` (non-empty array of
-  `{ id, title?, planPath, mode, gate, status, model?, effort?, continues? }` rows that `plan-edit.mjs args`
-  prints, or a `--pack` pass `{ id, title?, mode: fix, gate, status, model?, effort?,
+  `{ id, title?, planPath, mode, gate, status, model?, effort?, issues?, continues? }` rows that
+  `plan-edit.mjs args` prints, or a `--pack` pass `{ id, title?, mode: fix, gate, status, model?, effort?,
   blocks: [{ id, title?, planPath, issues, continues? }] }`.
   Malformed **throws** naming the shape. A row with no `planPath` **throws** naming it. A `model`
   outside `opus | sonnet | haiku | fable` or an `effort` outside `low | medium | high | xhigh | max`
-  **throws** naming the row. `continues`, on a fix row or a pass member, is false when no entry of
-  that block continues a parked block's work, so round 1 skips the restore, acceptance skips the
-  park-entry checks and lands no branch, and the park supersedes no branch. Absent counts as true, and a
-  pass renders those steps when any member's is not false. Under `proactive`, a pulled entry may carry an
-  `- origin:` line but never a `- branch:` line, so a false row still keeps the origin, ledger and amended
-  text, without its branch text, until round 1 reports `pulled_results: []`. A non-boolean **throws**
-  naming the row.) ·
+  **throws** naming the row. `issues`, on a fix row, holds the id of every entry of the block. A returned
+  id outside it, or outside every member's `issues` in a pass, gets no status edit, and a log line and
+  `nextStep` name it. A fix row without `issues` gets its edits unchecked, and a log line says so. A value
+  that is not an array of strings **throws** naming the row. `continues`, on a fix row or a pass member, is
+  false when no entry of that block continues a parked block's work, so round 1 skips the restore,
+  acceptance skips the park-entry checks and lands no branch, and the park supersedes no branch. Absent
+  counts as true, and a pass renders those steps when any member's is not false. Under `proactive`, a
+  pulled entry may carry an `- origin:` line but never a `- branch:` line, so a false row still keeps the
+  origin, ledger and amended text, without its branch text, until round 1 reports `pulled_results: []`. A
+  non-boolean **throws** naming the row.) ·
   `target.repo` (absolute, **throws** if missing or relative) · `gates.build` (**throws** if missing) ·
   `gates.test` (**throws** when any PENDING block's gate is `green` — deliberately pending-scoped, so an
   all-done relaunch reaches its terminal) · `backlogDir` (the absolute folder `project-settings.mjs backlog`
@@ -1210,11 +1217,12 @@ dwfb builds into `develop-cycle.mjs`).
   when the block ran its closing pass, §6), `commit` (the sha of the block's commit, null in stage
   mode, on a no-op pass, when the commit did not land or failed the unverified sha check, and on a
   block acceptance rejected, whose commit the halt reason names), per-issue `results` in fix
-  mode, `pulled`, each pulled entry as `{ issue_id, status, confirmed }`, which is empty under `focused`,
-  and `nitReviews`, the non-closing nit-only reviews no develop round followed before the block passed, which
-  `nextStep` names) · `statusSync` (the plan-file edits, also logged per block for §2 step 5. An edit whose
-  `value` is null removes its key's line, which closes a pulled entry's `- pulled:` line. An edit with
-  `expectPulled` applies only to an entry whose `- pulled:` value is `expectPulled`. An edit with
+  mode, `droppedIssues`, the status no edit holds of each reported id its args row does not list, as
+  `{ id, value }`, `pulled`, each pulled entry as `{ issue_id, status, confirmed }`, which is empty under
+  `focused`, and `nitReviews`, the non-closing nit-only reviews no develop round followed before the block
+  passed, which `nextStep` names) · `statusSync` (the plan-file edits, also logged per block for §2 step 5.
+  An edit whose `value` is null removes its key's line, which closes a pulled entry's `- pulled:` line. An
+  edit with `expectPulled` applies only to an entry whose `- pulled:` value is `expectPulled`. An edit with
   `expectNoOpen`, which develop adds for the backlog file of each pulled entry it closes, applies only to
   a `todo` block that holds no open entry) · `sweep` ·
   `failed` (`{ id: 'sweep', stage: 'sweep' }` when the sweep ran and died, else empty, so

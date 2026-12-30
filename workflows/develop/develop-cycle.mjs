@@ -355,9 +355,11 @@ const recordCheck = (confirmed, check) => confirmed.set(check.issue_id, check.ac
  */
 function fixTracker(p, logLine) {
   const reported = new Map();     // issue id → the last status reported, across rounds
-  // A pass edits each issue in its own block's plan file. An id no member lists has no file to edit.
-  const owners = new Map((p.blocks ?? []).flatMap((b) => b.issues.map((id) => [id, b.planPath])));
-  const ownerOf = (id) => (p.blocks ? owners.get(id) : p.planPath);
+  // Each entry id's plan file, or null for a row that lists no ids. plan-edit.mjs applies a run's edits all or
+  // nothing, so one edit of an id its plan file lacks would block every status of the run.
+  const listed = p.blocks ?? (p.issues ? [p] : null);
+  const owners = listed && new Map(listed.flatMap((b) => b.issues.map((id) => [id, b.planPath])));
+  const ownerOf = (id) => (owners ? owners.get(id) : p.planPath);
   // Ever claimed FIXED, monotonic. A later round that re-reports an id STALE (its own round-1 fix closed
   // it) must not withdraw that fix from verification while its diff still sits unstaged: an empty claim
   // list makes the root-cause re-derivation vacuous and stages unverified code.
@@ -370,6 +372,10 @@ function fixTracker(p, logLine) {
   // A later FAILED or SKIPPED report withdraws the fix, so acceptance must not hold the block open on it.
   const claimed = () => [...claimedEver].filter((id) => !['FAILED', 'SKIPPED'].includes(reported.get(id)));
   const unreported = (ids) => [...ids].filter((id) => !reported.has(id));
+  const changes = (landed, superseded = new Set()) => [...reported].map(([id, status]) => {
+    const mapped = issueSyncStatus(status, claimedEver.has(id), landed);
+    return { id, status, value: superseded.has(id) ? 'stale' : confirmedStatus(mapped, confirmed.get(id) === true) };
+  }).filter(({ value }) => value);
   return {
     /** This round's results, recorded before any halt so an escalated block still reaches the ledger. */
     record(dev) {
@@ -387,7 +393,7 @@ function fixTracker(p, logLine) {
     stale,
     skipped: () => [...reported].filter(([, s]) => s === 'SKIPPED').map(([id]) => id),
     failed: () => [...reported].filter(([, s]) => s === 'FAILED').map(([id]) => id),
-    // Only a pass carries its entries' ids, so a single block's acceptance finds its unreported entries itself.
+    // A single block's ids include entries that are not ACTIONABLE, so its acceptance finds its unreported entries itself.
     unreportedIssues: () => (p.blocks ? unreported(p.blocks.flatMap((b) => b.issues)) : null),
     lastFixed: () => [...reported].filter(([, s]) => s === 'FIXED').map(([id]) => id),
     unreported,
@@ -417,17 +423,17 @@ function fixTracker(p, logLine) {
      * One `{ planPath, id, value }` per entry whose status changes. A superseded entry syncs `stale` with no
      * check, since a newer park entry's branch holds its work.
      */
-    edits(landed, superseded = new Set()) {
+    edits(landed, superseded) {
       const out = [];
-      for (const [id, status] of reported) {
-        const mapped = issueSyncStatus(status, claimedEver.has(id), landed);
-        const value = superseded.has(id) ? 'stale' : confirmedStatus(mapped, confirmed.get(id) === true);
-        if (!value) continue;
+      for (const { id, status, value } of changes(landed, superseded)) {
         if (ownerOf(id)) out.push({ planPath: ownerOf(id), id, value });
-        else logLine(`  ⚠ ${p.id}: issue ${id} was reported ${status} but belongs to no block in this pass — no status edit`);
+        else logLine(`  ⚠ ${p.id}: issue ${id} was reported ${status} but ${p.blocks ? 'belongs to no block in this pass' : 'is no entry of this block'} — no status edit, so set the "- status:" of the entry it stands for to ${value} by hand`);
       }
+      if (!owners && out.length) logLine(`  ⚠ ${p.id}: its args row lists no issue ids, so the ids of its ${out.length} issue status edit(s) were not checked against the block`);
       return out;
     },
+    /** One `{ id, value }` per id that `edits` drops, so the run's return can say which status no edit holds. */
+    dropped: (landed, superseded) => changes(landed, superseded).filter(({ id }) => !ownerOf(id)).map(({ id, value }) => ({ id, value })),
   };
 }
 
@@ -1853,12 +1859,14 @@ if (BAD_MODES.length) {
   throw new Error(`plan mode(s) [${BAD_MODES.join(', ')}] are not one of feature | section | fix. A mode picks the developer and acceptance frames, so it is required and never coerces.`);
 }
 
+const isIssueList = (value) => Array.isArray(value) && value.every((i) => typeof i === 'string');
+
 // A pass is several fix blocks built in one develop cycle (`plan-edit.mjs args --pack`). A member
 // without an id, a plan file or its issue ids would be edited nowhere.
 const BAD_PASSES = RAW.filter((p) => p.blocks !== undefined && !(
   p.mode === 'fix' && Array.isArray(p.blocks) && p.blocks.length > 1
   && p.blocks.every((b) => b && KEBAB_ID.test(b.id) && typeof b.planPath === 'string' && b.planPath.trim()
-    && Array.isArray(b.issues) && b.issues.every((i) => typeof i === 'string'))
+    && isIssueList(b.issues))
 )).map((p) => p.id);
 if (BAD_PASSES.length) {
   throw new Error(`pass entries [${BAD_PASSES.join(', ')}] are malformed: a pass is mode fix with a "blocks" array of two or more { id, planPath, issues: [ids] }. Take them from "plan-edit.mjs args --pack" rather than writing them by hand.`);
@@ -1871,6 +1879,14 @@ const BAD_CONTINUES = RAW.flatMap((p) => [p, ...(p.blocks ?? []).map((b) => ({ .
   .map((r) => `${r.id}: ${JSON.stringify(r.continues)}`);
 if (BAD_CONTINUES.length) {
   throw new Error(`plan continues value(s) [${BAD_CONTINUES.join(', ')}] are not a boolean. It says whether a block's prompts carry the park-continuation text (round 1's restore, acceptance's park-entry checks and branch landing, and the park's branch supersede), so it never coerces. Spread what "plan-edit.mjs args" prints.`);
+}
+
+// A fix row's `issues` decides which returned ids get a status edit. Absent, as on an older or hand-built row,
+// no id is checked.
+const BAD_ISSUES = RAW.filter((p) => p.issues !== undefined && !isIssueList(p.issues))
+  .map((p) => `${p.id}: ${JSON.stringify(p.issues)}`);
+if (BAD_ISSUES.length) {
+  throw new Error(`plan issues value(s) [${BAD_ISSUES.join(', ')}] are not an array of entry ids. It lists every entry of a fix block, so the engine drops a returned id that the block does not hold, and it never coerces. Spread what "plan-edit.mjs args" prints.`);
 }
 
 // Only a typed illegal value throws. Coercing `red_baseline` to 'green' would demand passing tests from a
@@ -1921,6 +1937,7 @@ const ALL_PLANS = RAW.map((p) => ({
   status: p.status ?? 'todo',
   model: p.model ?? null,
   effort: p.effort ?? null,
+  issues: p.issues ?? null,
   continues: p.continues !== false,
   blocks: p.blocks ? p.blocks.map((b) => ({ id: b.id, title: typeof b.title === 'string' ? b.title.trim() : '', planPath: abs(b.planPath), issues: b.issues, continues: b.continues !== false })) : null,
 }));
@@ -2645,8 +2662,8 @@ const sectionDevelop = (p, round, site) => sectionDevelopPrompt({
 // A pulled entry's own run syncs it, or its park entry carries its work, so the block built from its file never builds it.
 // args --backlog cuts a released parked-with entry's line, so a line that stands marks a held entry.
 const PULLED_ENTRY_RULE = 'An entry of this block that carries a "- pulled:" line counts as not ACTIONABLE, since another block\'s developer took it. An entry of this block that carries a line that starts with "**Parked with:**" counts as not ACTIONABLE too, since the code it names sits on that block\'s branch or is not built yet.';
-// A lone fix block's file lists every entry, closed ones included. Only a pass carries an `issues` filter, and a
-// closed entry reported STALE would sync over its `fixed` status.
+// A lone fix block's file and its row's `issues` list every entry, closed ones included. Only a pass member's `issues`
+// leaves the closed ones out, and a closed entry reported STALE would sync over its `fixed` status.
 const CLOSED_ENTRY_RULE = 'An entry of this block whose "- status:" reads fixed or stale was closed by an earlier run. In every step below the developer works no such entry and returns no result for it, and acceptance does not count one as left unreported. A SKIPPED result for such an entry is no gap.';
 // The backlog triage records the user's decision as a line after the entry's **Fix:** line (guide §10 step 3).
 const TRIAGE_RULE = 'An entry\'s **Triage:** line, when it has one, holds the user\'s decision on that entry. It settles each choice the entry\'s **Fix:** line leaves open, and it wins where the two differ.';
@@ -3422,9 +3439,11 @@ function inspectStatus(p, round, landing) {
  */
 function finishBlock(p, rec, blockStatus, fix, pulled, superseded, keptOnBranch = false) {
   const members = p.blocks ?? [{ id: p.id, planPath: p.planPath }];
-  const issueEdits = fix ? fix.edits(blockStatus === 'done', superseded) : [];
+  const landed = blockStatus === 'done';
+  const issueEdits = fix ? fix.edits(landed, superseded) : [];
   const statusEdits = [...members, ...issueEdits].map((e) => ({ planPath: e.planPath, id: e.id, key: 'status', value: e.value ?? blockStatus }));
-  const edits = [...statusEdits, ...pulled.edits(blockStatus === 'done', keptOnBranch)];
+  const edits = [...statusEdits, ...pulled.edits(landed, keptOnBranch)];
+  rec.droppedIssues = fix ? fix.dropped(landed, superseded) : [];
   rec.pulled = pulled.ledger();
   rec.pulledOnBranch = keptOnBranch ? pulled.onBranch() : [];
   ledger.push(rec);
@@ -3456,7 +3475,7 @@ for (const p of pending) {
   const devModel = p.model ?? M.develop;
   const devEffort = p.effort ?? EF.develop;
   logLine(`▶ block ${p.id} [mode=${p.mode}, gate=${p.gate}${p.model ? `, model=${p.model}` : ''}${p.effort ? `, effort=${p.effort}` : ''}]${p.blocks ? ` packing ${p.blocks.map((b) => b.id).join(', ')}` : ''}`);
-  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, saveUnclear: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], unappliedSuperseded: [], heldPark: false, backlogged: false, commit: null, pulled: [], pulledOnBranch: [], nitReviews: [] };
+  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, saveUnclear: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], unappliedSuperseded: [], heldPark: false, backlogged: false, commit: null, droppedIssues: [], pulled: [], pulledOnBranch: [], nitReviews: [] };
   const fix = p.mode === 'fix' ? fixTracker(p, logLine) : null;
   const pulled = pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine });
   const files = fileTracker();
@@ -4353,6 +4372,8 @@ const handBranchLine = (r) => {
 const unreportedSupersededPlans = parkedPlans.filter((r) => r.unreportedSuperseded?.length);
 // An entry this run did not set stale still links a branch that its park says it deleted.
 const unappliedSupersededPlans = parkedPlans.filter((r) => r.unappliedSuperseded.length);
+// A block may land done with its entry still open when its developer misspelled the entry's id.
+const droppedIssuePlans = ledger.filter((r) => r.droppedIssues.length);
 // Selected blocks that ended neither done nor parked: a fix block that closed no issue (no-changes) or whose
 // unfinished branch did not apply, or a block stopped by a halt that never parks (dirty-baseline,
 // staged-baseline, passed-unstaged, relayed-request).
@@ -4514,6 +4535,8 @@ return {
     ? `${restoreFailedPlans.length} fix block(s) could not restore an unfinished branch and are NOT done: ${restoreFailedPlans.map((r) => `${r.id} (${r.restoreError})`).join('; ')}. ${uncleanRestoreIds.length ? `${uncleanRestoreNote(uncleanRestoreIds)} Each branch still holds its work.` : 'Each developer reversed every restore, so the tree is clean, and each branch still holds its work.'} ${RESTORE_RECOVERY} `
     : ''}${haltedPlans.length
     ? `${haltedPlans.length} block(s) halted and are NOT done: ${haltedPlans.map((r) => r.id).join(', ')} - the halt reason above says what each needs. `
+    : ''}${droppedIssuePlans.length
+    ? `The developer reported these ids, which the block's args row does not list, so no status edit holds their status: ${droppedIssuePlans.map((r) => `${r.droppedIssues.map((d) => `${JSON.stringify(d.id)} (status ${d.value})`).join(', ')} in ${r.id}`).join('; ')}. For each, find the entry the id stands for in the plan file of its block and set its "- status:" to that status before you derive the next launch's args, since a later build otherwise takes the entry again. Leave an entry as it is when it already reads fixed or stale, or when \`statusSync\` or a line above sets its status. `
     : ''}${amendedIds.length
     ? `PLAN AMENDED for: ${amendedIds.join(', ')}. The developer overrode a plan clause it verified prescribes a real defect — read ${STATE_DIR}/AMENDED-<id>.md (and the pointer lines in ${DECISIONS})${COMMIT ? '' : ' before you commit'}, and fold anything you agree with back into the plan file. Skip each amendment whose heading starts with "## ${RETIRED_MARK('<n>')}" and each pointer line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it. `
     : ''}${nitReviewPlans.length

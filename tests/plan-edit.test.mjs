@@ -1174,6 +1174,21 @@ section('args marks each fix row and pass member that continues a parked block\'
   ok(!('continues' in JSON.parse(argsWith(configWith([]), feature).out).plans[0]), 'a feature row carries no continues');
 }
 
+section('args lists every entry id of each fix row, so develop can drop a returned id its block does not hold');
+{
+  const dir = tmpDir();
+  const mixed = inventory(dir, 'mixed', [
+    { id: 'm-1', file: 'a.js', loc: 10 }, { id: 'm-2', file: 'a.js', loc: 10, status: 'fixed' }, { id: 'm-3', file: 'a.js', loc: 10, decision: 'NEEDS_USER' },
+  ]);
+  const other = inventory(dir, 'other', [{ id: 'o-1', file: 'a.js', loc: 10 }]);
+  const feature = fixture('## Plan: feat - one\nmode: feature\ngate: green\n\nBuild it.\n', 'feat.md', dir);
+  const issuesOf = ({ out, err }) => (err ? err : JSON.stringify(JSON.parse(out).plans.map((r) => [r.id, r.issues ?? null, (r.blocks ?? []).map((m) => m.issues)])));
+  eq(issuesOf(argsWith(configWith([]), mixed, other, feature)), JSON.stringify([['mixed', ['m-1', 'm-2', 'm-3'], []], ['other', ['o-1'], []], ['feat', null, []]]),
+    'a fix row lists every entry, closed and NEEDS_USER ones included, and a feature row lists none');
+  eq(issuesOf(packed(configWith([]), dir, 3000, mixed, other)), JSON.stringify([['mixed-plus-1', null, [['m-1'], ['o-1']]]]),
+    'a pass carries no list of its own, and each member lists only its open ACTIONABLE entries');
+}
+
 section('--pack builds alone a block with an open large entry, and packs a block whose large entry is closed');
 {
   const dir = tmpDir();
@@ -1574,6 +1589,14 @@ section('a status edit with expectPulled applies only to an entry whose pulled l
   const path = fixture(marked('r1#blk'), 'inbox.md');
   const unmarked = argsWith(configWith([record({ blocks: [[{ planPath: path, id: 'inbox', key: 'status', value: 'done', expectPulled: 'r1#blk' }]] })]), path).err ?? '';
   ok(/sets inbox status=done in .*inbox\.md, which fails: no issue "inbox"/.test(unmarked), `an expectPulled on a block id fails, naming the edit: ${unmarked}`);
+  // The engine cannot check a pulled id against its file, so an agent's wrong id must not keep the run's other edits out.
+  const strayPath = fixture(marked('r1#blk'), 'inbox.md');
+  const strayEdits = edits(strayPath).map((e) => ({ ...e, id: 'inbox-9' }));
+  const stray = argsWith(configWith([record({ blocks: [[...strayEdits, ...edits(strayPath)]] })]), strayPath);
+  ok(!stray.err, `an expectPulled on an id the file does not hold fails no fold: ${stray.err ?? ''}`);
+  ok(read(strayPath).includes('- status: fixed') && !/pulled:/.test(read(strayPath)), 'and the edits of the marked entry beside it apply');
+  ok(['status', 'pulled'].every((key) => String(stray.notes ?? '').includes(`leaves the ${key} line of inbox-9 in ${strayPath} as it is, since the file holds no entry "inbox-9"`)),
+    `and a note names each skipped edit: ${String(stray.notes ?? '').trim()}`);
 }
 
 section('a status edit with expectNoOpen sets a todo block done only once it holds no open entry');

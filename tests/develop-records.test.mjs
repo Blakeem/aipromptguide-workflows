@@ -64,6 +64,31 @@ section('records.mjs: fixTracker');
   pass.record({ results: [{ issue_id: 'z-9', status: 'FIXED' }] });
   same(pass.edits(true), [], 'an id no member block lists gets no edit');
   ok(logged.length === 1 && logged[0].includes('issue z-9 was reported FIXED but belongs to no block in this pass'), `and the tracker logs it through the logLine it was given (got ${JSON.stringify(logged)})`);
+  // The edits and the log lines of one landed block that reports each id FIXED and confirmed.
+  const landedBlock = (issues, ids) => {
+    const lines = [];
+    const block = fixTracker({ id: 'blk', planPath: 'P.md', ...issues }, (line) => lines.push(line));
+    block.record({ results: ids.map((issue_id) => ({ issue_id, status: 'FIXED' })) });
+    block.judge({ fix_checks: ids.map((id) => check(id, true)) });
+    return { edits: block.edits(true), dropped: block.dropped?.(true) ?? null, lines, unreported: block.unreportedIssues() };
+  };
+  const stray = landedBlock({ issues: ['a-1', 'a-2'] }, ['a-1', 'blk-a-1', '[a-2]']);
+  same(stray.edits, [{ planPath: 'P.md', id: 'a-1', value: 'fixed' }], 'a single block edits only the ids its row lists');
+  same(stray.lines, ['blk-a-1', '[a-2]'].map((id) => `  ⚠ blk: issue ${id} was reported FIXED but is no entry of this block — no status edit, so set the "- status:" of the entry it stands for to fixed by hand`), 'and logs each id its row does not list, with the status to set, since a stopped run has no nextStep');
+  same(stray.dropped, [{ id: 'blk-a-1', value: 'fixed' }, { id: '[a-2]', value: 'fixed' }], 'and hands back each such id with the status it would have synced');
+  const mixed = fixTracker({ id: 'blk', planPath: 'P.md', issues: ['a-1'] }, () => {});
+  mixed.record({ results: [{ issue_id: 'x-1', status: 'FIXED' }, { issue_id: 'x-2', status: 'SKIPPED' }, { issue_id: 'x-3', status: 'FAILED' }, { issue_id: 'x-4', status: 'STALE' }] });
+  same(mixed.dropped?.(false, new Set(['x-4'])), [{ id: 'x-1', value: 'needs-attention' }, { id: 'x-3', value: 'needs-attention' }, { id: 'x-4', value: 'stale' }],
+    'a parked block hands back the park\'s statuses, a superseded id stale, and no id whose status stays as it is');
+  eq(stray.unreported, null, 'a single block lists no unreported entry, since its ids include entries that are not ACTIONABLE');
+  same(landedBlock({ issues: [] }, ['a-1']).edits, [], 'an empty list holds no id, so it drops each one');
+  for (const [what, issues] of [['no issues key', {}], ['issues null, as the engine maps an absent key', { issues: null }]]) {
+    const unchecked = landedBlock(issues, ['a-1', 'z-9']);
+    same(unchecked.edits.map((e) => e.id), ['a-1', 'z-9'], `a row with ${what} keeps each edit`);
+    same(unchecked.dropped, [], `a row with ${what} drops no id`);
+    same(unchecked.lines, ['  ⚠ blk: its args row lists no issue ids, so the ids of its 2 issue status edit(s) were not checked against the block'], `a row with ${what} logs that its ids were not checked`);
+  }
+  same(landedBlock({}, []).lines, [], 'a row with no list and no edit logs nothing');
 }
 
 section('records.mjs: reachedBuild and fileTracker');
