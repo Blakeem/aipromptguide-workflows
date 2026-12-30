@@ -680,14 +680,14 @@ export default {
       name: 'an ordered run stops at a branch that does not apply',
       when: 'a fix block\'s round-1 restore of an unfinished branch fails and ordered is true',
       args: { ...base, ordered: true, plans: [FIX_BLOCK, BLOCKS[1]] },
-      respond: { ...GREEN_RUN, develop: devFix([], { restore_failed: 'aipg-unfinished/flow-block-c: patch does not apply' }) },
+      respond: { ...GREEN_RUN, develop: devFix([], { restore_failed: 'aipg-unfinished/flow-block-c: patch does not apply', risk_snapshot: '' }) },
     },
     {
       // Unordered, no later block depends on it, so the run carries on: a second route into run complete.
       name: 'a branch that does not apply, and the run carries on',
       when: 'a fix block\'s round-1 restore of an unfinished branch fails and ordered is false',
       args: { ...base, plans: [FIX_BLOCK, BLOCKS[0]] },
-      respond: { ...GREEN_RUN, [`develop ${FIX_BLOCK.id} r1`]: devFix([], { restore_failed: 'aipg-unfinished/flow-block-c: patch does not apply' }) },
+      respond: { ...GREEN_RUN, [`develop ${FIX_BLOCK.id} r1`]: devFix([], { restore_failed: 'aipg-unfinished/flow-block-c: patch does not apply', risk_snapshot: '' }) },
     },
 
     // ---- the closing pass: one developer after the last round, with no develop round after it ------

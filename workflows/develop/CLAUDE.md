@@ -304,8 +304,8 @@ reason the code shows.
    A fix block whose reports were all STALE, or STALE plus SKIPPED, counts as accepted only
    once acceptance confirms each STALE claim. Fix issues map FIXED → `fixed` and STALE → `stale`
    only when their block landed and acceptance confirmed the claim. FAILED in any block →
-   `needs-attention`. FIXED or STALE in a block that did not land, or a claim acceptance refuted →
-   `needs-attention` too. SKIPPED keeps `open`. The plan file is the selection truth and git
+   `needs-attention`. FIXED or STALE in a block that did not land, or a claim that acceptance refuted or
+   did not check → `needs-attention` too. SKIPPED keeps `open`. The plan file is the selection truth and git
    staging, or HEAD in commit mode, is the landed truth. A `backlogged` block's work continues from
    its backlog entry (§10), never from the block. Set the block `done` once that entry is `fixed`
    and close has landed its fix block on the user's branch and that work is committed there (§10,
@@ -552,12 +552,13 @@ routing leaves unchanged as §5 Developer says (§10). The policies differ as fo
   whose fix block lands. A park that saved its block's work keeps the
   status and `- pulled:` line of each pulled entry whose last report is FIXED, or STALE after a FIXED
   report, since the park's branch holds its fix, and the park entry's `Pulled:` line names those
-  entries (§10 steps 3 and 5). Every other pulled entry of that park syncs `needs-attention` and loses
-  its line. No status edit closes the `- pulled:` line of an entry `PULLED-<id>.md` lists that no
-  report or verdict of the run names, such as an entry a developer marked before it died. A park
-  agent that returns closes such an entry. The park's `Pulled:` line names that entry when the park's
-  commit holds its fix, and the park removes its `- pulled:` line otherwise. A block that ends without
-  such a park, such as one that lands or one whose park agent died, leaves such an entry marked, and
+  entries (§10 steps 3 and 5). A park whose agent died, or whose report of its save contradicts itself,
+  keeps them too, since its branch may hold that fix. Every other pulled entry of either park syncs
+  `needs-attention` and loses its line. No status edit closes the `- pulled:` line of an entry
+  `PULLED-<id>.md` lists that no report or verdict of the run names, such as an entry a developer marked
+  before it died. A park agent that returns closes such an entry. The park's `Pulled:` line names that entry
+  when the park's commit holds its fix, and the park removes its `- pulled:` line otherwise. A block that ends
+  without such a park, such as one that lands or one whose park agent died, leaves such an entry marked, and
   no later build takes it. So the run's `nextStep` names each such block, with the
   `- pulled: <runId>#<block id>` line to grep the backlog folder for and the ids its ledger row's
   `pulled` names. Remove each such line on an entry those ids leave out. The developer and acceptance
@@ -706,8 +707,10 @@ The roles:
   after its `git add` when it stages, as `index_tree`, which the engine hands to the next acceptance.
   Before any acceptance of the launch has returned a usable id, and after one returns none, the next
   acceptance has nothing to compare unless a round-1 developer's report takes its place first. The tree
-  id that acceptance returns restores the check. A changed index halts `staging-unconfirmed`, and the
-  block parks with its work unstaged. The halt reason names `git diff --cached <tree id>` with the
+  id that acceptance returns restores the check. A failing verdict that staged and committed nothing but
+  returns another tree id counts as a changed index, whatever its own check says. A changed index halts
+  `staging-unconfirmed`, and the block parks with its work unstaged. The halt reason names
+  `git diff --cached <tree id>` with the
   recorded tree id, which lists only what changed in the index after it, since the index also holds the
   accepted blocks. In commit mode, an agent's own commit moves HEAD, which `git diff --cached` does not
   show. So the halt reason also names the last commit the launch landed, and says to revert each newer
@@ -1021,11 +1024,12 @@ run §2 step 3, set the block back to `todo`, run step 3 again, and relaunch fro
 `git diff --cached <tree id>` with the tree id the halt reason names, which lists only what that
 acceptance staged, and unstage that block's files before resuming. `passed-regression` means
 acceptance passed a block but flagged a regression and staged nothing. Its work is parked, and the
-block ends as §5 Park says. Never stage that work as it is. `acceptance-regression` means acceptance
-staged a block while its verdict flagged a regression, so inspect the view its halt reason names,
-`git diff --cached <tree id>` in stage delivery. To keep the work, run §2 step 3, then
-set the block's `status:` to `done`. Then set each fix issue that the acceptance file named in the
-halt reason confirmed closed to `fixed` or `stale`, as §2 step 5 maps a landed block's issues. Under
+block ends as §5 Park says. Never stage that work as it is. When its index tree id also differs from the
+recorded one, the run halts `staging-unconfirmed` in its place, which holds the park.
+`acceptance-regression` means acceptance staged a block while its verdict flagged a regression, so inspect
+the view its halt reason names, `git diff --cached <tree id>` in stage delivery. To keep the work, run
+§2 step 3, then set the block's `status:` to `done`. Then set each fix issue that the acceptance file named in
+the halt reason confirmed closed to `fixed` or `stale`, as §2 step 5 maps a landed block's issues. Under
 `proactive`, also run `plan-edit.mjs args --backlog <backlogDir> --fold-only`, which writes the run's
 statuses into the backlog files and prints nothing. Only then set each pulled entry that the
 acceptance file confirmed closed to `fixed` or `stale`, since a later fold overwrites a hand edit made
@@ -1198,8 +1202,8 @@ dwfb builds into `develop-cycle.mjs`).
 - **Return:** `status` · `halted`/`haltReason` · `regression` (true when any block's ledger entry
   reads true. An entry follows the last acceptance verdict that reports the field, and a passing
   verdict that omits the field sets it false) · `plansDone` · `parked` (per parked block, its
-  `branch`, null when the park made no commit, its `backlogFile`, and `entryWritten`, false when the
-  park did not confirm its entry) · `ledger` (per block, with a status of the form
+  `branch`, null when the park reported no full commit id, its `backlogFile`, and `entryWritten`, false when
+  the park did not confirm its entry) · `ledger` (per block, with a status of the form
   `<token> (<meaning>)`, the developer `model` and `effort` it ran on, `rounds`, `closingPass` (true
   when the block ran its closing pass, §6), `commit` (the sha of the block's commit, null in stage
   mode, on a no-op pass, when the commit did not land or failed the unverified sha check, and on a
@@ -1349,8 +1353,8 @@ from a
 file by four spaces, so a copied heading, fence or `- <key>:` line never ends the entry or starts
 another. These four kinds carry no `- severity:` line.
 An entry a developer pulled beside its block carries `- pulled: <runId>#<block id>` (§4). No launch
-builds it while that line stands, and the run's status edits remove the line, apart from a park whose
-branch holds the entry's fix, whose entry ends with a `Pulled: <ids>` line. That line says to set
+builds it while that line stands, and the run's status edits remove the line, apart from the parks §4
+names. The entry of a park whose branch holds the fix ends with a `Pulled: <ids>` line. That line says to set
 each id `fixed` once the park entry is fixed and landed, and to remove only each `- pulled:` line once
 the park entry is skipped, or set `stale` while its block is rebuilt from `todo`.
 An entry that a closing pass or an escalated default recorded may carry the line

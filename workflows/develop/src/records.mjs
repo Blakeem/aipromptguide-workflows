@@ -14,6 +14,12 @@ export function issueSyncStatus(status, claimedFixed, landed) {
   return '';   // SKIPPED: the entry stays open, and its decision, pulled or parked-with line already says why
 }
 
+// `fixed` and `stale` each drop an entry from every later run, so a claim closes only when the last verdict confirmed it.
+const confirmedStatus = (mapped, isConfirmed) => ((mapped === 'fixed' || mapped === 'stale') && !isConfirmed ? 'needs-attention' : mapped);
+
+// Two checks of one id that disagree confirm nothing.
+const recordCheck = (confirmed, check) => confirmed.set(check.issue_id, check.actually_fixed && confirmed.get(check.issue_id) !== false);
+
 /**
  * A fix block's per-issue record across rounds. The engine never parses a block, so the statuses the
  * developer reports are the only record of which entries were touched.
@@ -27,7 +33,8 @@ export function fixTracker(p, logLine) {
   // it) must not withdraw that fix from verification while its diff still sits unstaged: an empty claim
   // list makes the root-cause re-derivation vacuous and stages unverified code.
   const claimedEver = new Set();
-  const unclosed = new Set();     // ids the latest fix_check reported actually_fixed=false
+  // Only the latest verdict confirms, since each acceptance prompt asks for one check per live claim.
+  const confirmed = new Map();    // issue id → the latest verdict's actually_fixed
   // A STALE report closes its entry once the block lands, so acceptance confirms it too. One still in
   // claimedEver is this block's own fix and is already on the FIXED list.
   const stale = () => [...reported].filter(([id, s]) => s === 'STALE' && !claimedEver.has(id)).map(([id]) => id);
@@ -55,38 +62,37 @@ export function fixTracker(p, logLine) {
     unreportedIssues: () => (p.blocks ? unreported(p.blocks.flatMap((b) => b.issues)) : null),
     lastFixed: () => [...reported].filter(([, s]) => s === 'FIXED').map(([id]) => id),
     unreported,
-    /** The verdict's fix checks. Every verdict counts, not just a pass: the latest check per id wins. */
+    /** The verdict's fix checks. Each verdict, not just a pass, replaces the last one's checks, so a claim the latest verdict did not check stays unconfirmed. */
     judge(acc) {
-      const checks = acc?.fix_checks || [];
+      const checks = Array.isArray(acc?.fix_checks) ? acc.fix_checks : [];
+      confirmed.clear();
       for (const c of checks) {
-        if (typeof c?.issue_id !== 'string') continue;
-        if (c.actually_fixed === false) unclosed.add(c.issue_id);
-        else if (c.actually_fixed === true) unclosed.delete(c.issue_id);
+        if (typeof c?.issue_id === 'string' && typeof c?.actually_fixed === 'boolean') recordCheck(confirmed, c);
       }
       const openChecks = checks.filter((c) => c?.actually_fixed === false).length;
+      const claimedIds = claimed();
       const staleIds = stale();
-      const claimedCount = claimed().length;
+      // By id, since a check of an entry with no live claim, or a second check of one id, would fill a count.
+      const uncheckedIds = [...claimedIds, ...staleIds].filter((id) => !confirmed.has(id));
       return {
         reachable: null,
-        thin: checks.length < claimedCount + staleIds.length,
+        thin: uncheckedIds.length > 0,
         open: openChecks > 0,
-        evidence: `${checks.length} check(s) for ${claimedCount} claimed fix(es)${staleIds.length ? ` and ${staleIds.length} stale claim(s)` : ''}`,
+        evidence: `${checks.length} check(s) for ${claimedIds.length} claimed fix(es)${staleIds.length ? ` and ${staleIds.length} stale claim(s)` : ''}${uncheckedIds.length ? `, none for ${uncheckedIds.join(', ')}` : ''}`,
         contraDetail: `unclosed=${openChecks}`,
         score: `${checks.length} fix check(s)`,
         reachNote: '',
       };
     },
     /**
-     * One `{ planPath, id, value }` per entry whose status changes. An entry acceptance's own fix_check
-     * judged still open never syncs `fixed` or `stale`, even in a landed block: either value would drop a
-     * live defect from every later run. A superseded entry syncs `stale`, since a newer park entry's branch holds its work.
+     * One `{ planPath, id, value }` per entry whose status changes. A superseded entry syncs `stale` with no
+     * check, since a newer park entry's branch holds its work.
      */
     edits(landed, superseded = new Set()) {
       const out = [];
       for (const [id, status] of reported) {
         const mapped = issueSyncStatus(status, claimedEver.has(id), landed);
-        const synced = (mapped === 'fixed' || mapped === 'stale') && unclosed.has(id) ? 'needs-attention' : mapped;
-        const value = superseded.has(id) ? 'stale' : synced;
+        const value = superseded.has(id) ? 'stale' : confirmedStatus(mapped, confirmed.get(id) === true);
         if (!value) continue;
         if (ownerOf(id)) out.push({ planPath: ownerOf(id), id, value });
         else logLine(`  ⚠ ${p.id}: issue ${id} was reported ${status} but belongs to no block in this pass — no status edit`);
@@ -124,8 +130,8 @@ export function fileTracker() {
 /**
  * The backlog entries a proactive round-1 developer took beside its block. The engine never reads the PULLED file,
  * so the developer's reports and the verdicts' checks are its only record of them. An entry syncs as `issueSyncStatus`
- * maps a fix issue, and only when the last verdict confirmed its claim. Every outcome but a park branch that holds
- * the entry's fix also removes its `- pulled:` line, so a later run can take the entry again.
+ * maps a fix issue, and only when the last verdict confirmed its claim. Every outcome but a park branch that holds or
+ * may hold the entry's fix also removes its `- pulled:` line, so a later run can take the entry again.
  */
 export function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine }) {
   const reported = new Map();    // entry id → the developer's last status
@@ -164,7 +170,7 @@ export function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulle
       confirmed.clear();
       for (const c of checks) {
         if (!usable(c?.issue_id) || typeof c?.actually_fixed !== 'boolean') continue;
-        confirmed.set(c.issue_id, c.actually_fixed);
+        recordCheck(confirmed, c);
         checked.add(c.issue_id);
       }
       const unchecked = [...reported.keys()].filter((id) => !checks.some((c) => c?.issue_id === id));
@@ -179,7 +185,7 @@ export function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulle
     onBranch,
     ledger: () => ids().map((id) => ({ issue_id: id, status: reported.get(id) ?? 'UNREPORTED', confirmed: confirmed.get(id) === true })),
     /**
-     * The status edit and the `- pulled:` removal of each entry, apart from the entries a saved park's branch holds.
+     * The status edit and the `- pulled:` removal of each entry, apart from the entries a park's branch holds or may hold.
      * Each expects this block's mark, since a report or a verdict may name an entry this block never marked.
      */
     edits(landed, keptOnBranch) {
@@ -189,7 +195,8 @@ export function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulle
       const closedFiles = new Map();
       const entryEdits = ids().filter((id) => !held.has(id)).flatMap((id) => {
         const mapped = issueSyncStatus(reported.get(id), claimedEver.has(id), landed);
-        const value = (mapped === 'fixed' || mapped === 'stale') && confirmed.get(id) === true ? mapped : 'needs-attention';
+        // An id only a verdict named has no mapped status, and it waits for the user as an unconfirmed claim does.
+        const value = confirmedStatus(mapped, confirmed.get(id) === true) || 'needs-attention';
         const planPath = pulledEntryFile(id);
         if (value !== 'needs-attention') closedFiles.set(pulledEntryBlock(id), planPath);
         return [{ planPath, id, key: 'status', value, expectPulled }, { planPath, id, key: 'pulled', value: null, expectPulled }];

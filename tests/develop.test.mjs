@@ -322,7 +322,7 @@ section('fix mode: a later round cannot withdraw an earlier round\'s claimed fix
   }, FIX_BLOCK);
   ok(/- i-1/.test(prompt('acceptance')), 'round 2 still hands acceptance the id claimed FIXED in round 1');
   ok(!/none claimed fixed/.test(prompt('acceptance')), 'the claim list did not empty on the downgrade');
-  ok(logs.some((l) => /THIN EVIDENCE \(0 check\(s\) for 1 claimed fix\(es\)\)/.test(l)),
+  ok(logs.some((l) => /THIN EVIDENCE \(0 check\(s\) for 1 claimed fix\(es\), none for i-1\)/.test(l)),
     'a pass with no fix_check behind that claim is still flagged thin');
   eq(JSON.stringify(out.ledger[0].results), JSON.stringify([{ issue_id: 'i-1', status: 'STALE' }]),
     'the ledger still records the LATEST status per issue');
@@ -1783,6 +1783,53 @@ section('a self-contradictory park report halts and still surfaces the branch');
     'halt reason says so and names the command that shows the branch');
   eq(out.parked[0].branch, UNFINISHED('block-a'), 'the branch is surfaced, NOT reported as "nothing saved"');
   eq(syncOf(out), 'block-a=blocked', 'an unsafe park is blocked, never backlogged');
+  ok(out.nextStep.includes(`Park did NOT confirm a save or a clear for: block-a (${UNFINISHED('block-a')}).`) && !out.nextStep.includes('Work SAVED'),
+    'nextStep sends the operator to the tree and the branch, and never calls the work saved');
+  const unwritten = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: { ...PARK_OK, saved: false, entry_written: false } }, ONE_BLOCK);
+  ok(unwritten.out.nextStep.includes(`"- branch: ${UNFINISHED('block-a')}" only when`), 'an entry added by hand links the branch only once the operator finds the commit');
+}
+// saved=true beside no full commit id: nothing proves that the branch holds the work, so the run may not call the work saved.
+{
+  const BRANCH = UNFINISHED('block-a');
+  for (const [commit_sha, shown] of [['', '""'], ['none', '"none"'], ['d1e2f3a', '"d1e2f3a"'], [undefined, 'undefined']]) {
+    const { out, labels, logs } = await run({ ...GREEN_RUN, 'acceptance block-a': ACC_FAIL, park: { ...PARK_OK, commit_sha } });
+    eq(out.status, 'BLOCKED (a parked block left the tree unsafe)', `commit_sha ${shown}: a save with no full commit id halts an unordered run`);
+    ok(!labels.some((l) => l.includes('block-b')), `commit_sha ${shown}: block-b never starts`);
+    ok(out.haltReason.startsWith(`Park reported saved=true for block block-a beside commit_sha=${shown}, which is not the full commit id a save returns, so nothing confirms that the branch ${BRANCH} holds the work.`)
+      && out.haltReason.includes(`Inspect \`git -C E:/repo log -1 --stat ${BRANCH}\` before continuing (the tree was already cleared).`),
+      `commit_sha ${shown}: the reason names the value, the branch and the tree state`);
+    ok(logs.some((l) => l.includes('block-a: park returned saved true with no full commit id, which contradicts itself')) && logs.some((l) => l.includes('work saved to unknown: park\'s report of its save contradicts itself')),
+      `commit_sha ${shown}: the log names the contradiction and claims no saved work`);
+    eq(out.parked[0].branch, null, `commit_sha ${shown}: no branch is reported`);
+    eq(syncOf(out), 'block-a=blocked', `commit_sha ${shown}: the block is blocked, never backlogged`);
+    ok(out.nextStep.includes(`Park did NOT confirm a save or a clear for: block-a (${BRANCH}).`) && !/NO work was saved|Work SAVED/.test(out.nextStep),
+      `commit_sha ${shown}: nextStep sends the operator to the tree and the branch`);
+  }
+  const uncleared = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: { ...PARK_OK, commit_sha: '', cleared: false } }, ONE_BLOCK);
+  ok(uncleared.out.haltReason.includes('before continuing (the tree was left as-is).'), 'an uncleared park with no full commit id says the tree was left as it is');
+  const restored = { develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }], { restored_branches: 1 }), quality: CLEAN, acceptance: FIX_GAP };
+  const superseding = { ...PARK_OK, superseded_entries: ['i-1'] };
+  const fixed = await run({ ...restored, park: { ...superseding, commit_sha: '' } }, FIX_ONE);
+  eq(syncOf(fixed.out), 'fix-a=blocked,i-1=needs-attention', 'a fix block whose park gives no full commit id supersedes no entry, so the live entry stays');
+  eq(fixed.out.ledger[0].superseded.length, 0, 'and its ledger row lists none');
+  const deletedNote = `The park of fix-a reported that it deleted the branch of i-1, and this run set none of them stale. Before you build one, check that the branch its "- branch:" line names exists. When it is gone, its last commit is a parent of ${UNFINISHED('fix-a')}'s tip or a dangling commit that \`git -C E:/repo fsck --no-reflogs\` lists: recreate the branch with \`git -C E:/repo branch <branch> <that commit>\`.`;
+  ok(fixed.out.nextStep.includes(deletedNote) && fixed.logs.some((l) => l.includes('fix-a: park reported that it deleted the branch of i-1, but this park supersedes no entry')),
+    'nextStep and the log name each entry whose branch the park says it deleted');
+  const unsaved = await run({ ...restored, park: { ...superseding, saved: false } }, FIX_ONE);
+  ok(syncOf(unsaved.out) === 'fix-a=blocked,i-1=needs-attention' && unsaved.out.nextStep.includes(deletedNote), 'and so they do for saved=false beside a commit');
+  const applied = (await run({ ...restored, park: superseding }, FIX_ONE)).out;
+  ok(syncOf(applied) === 'fix-a=backlogged,i-1=stale' && !applied.nextStep.includes('set none of them stale'), 'a park that names its commit still supersedes the entry');
+
+  // The park deletes a restored branch only after its commit, so a deletion beside no commit leaves the work's place unknown.
+  const deleted = await run({ ...restored, park: { ...PARK_EMPTY, superseded_entries: ['i-1'] } }, { ...FIX_ONE, plans: [FIX_ONE.plans[0], BLOCKS[1]] });
+  eq(deleted.out.status, 'BLOCKED (a parked block left the tree unsafe)', 'a deleted branch beside no commit halts an unordered run');
+  ok(!deleted.labels.some((l) => l.includes('block-b')) && syncOf(deleted.out) === 'fix-a=blocked,i-1=needs-attention', 'no later block starts, and the live entry stays');
+  ok(deleted.out.haltReason.startsWith(`Park reported for block fix-a that it deleted the branch of i-1, beside saved=false and commit_sha="". It deletes such a branch only once its own commit holds that work, so nothing confirms where the work is. Inspect \`git -C E:/repo log -1 --stat ${UNFINISHED('fix-a')}\` before continuing (the tree was already cleared).`),
+    'the reason names the entry, both values and the branch');
+  ok(deleted.logs.some((l) => l.includes('fix-a: park returned superseded entries with no commit, which contradicts itself (saved=false, commit_sha="", superseded_entries=i-1)')), 'the log names the contradiction and the entry');
+  ok(deleted.out.nextStep.includes(deletedNote) && !/NO work was saved|Work SAVED/.test(deleted.out.nextStep), 'nextStep names the entry and never says that nothing was at stake');
+  const blankIds = await run({ ...restored, park: { ...PARK_EMPTY, superseded_entries: [' ', 7] } }, FIX_ONE);
+  eq(syncOf(blankIds.out), 'fix-a=backlogged,i-1=needs-attention', 'a list that names no entry is no contradiction');
 }
 
 section('a park that cannot clear the tree, or leaves the build red, halts the run');
@@ -2106,7 +2153,7 @@ section('a fix block that parks supersedes each branch its round 1 restored');
 
   const unsaved = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_GAP, park: { ...PARK_EMPTY, superseded_entries: ['i-1'] } },
     { ...FIX_ONE, maxRounds: 1 });
-  eq(syncOf(unsaved.out), 'fix-a=backlogged,i-1=needs-attention', 'a park that saved no commit supersedes no entry');
+  eq(syncOf(unsaved.out), 'fix-a=blocked,i-1=needs-attention', 'a park that saved no commit supersedes no entry');
   const unknown = await run({ develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), quality: CLEAN, acceptance: FIX_GAP, park: { ...PARK_OK, superseded_entries: ['i-9'] } },
     { ...FIX_ONE, maxRounds: 1 });
   eq(syncOf(unknown.out), 'fix-a=backlogged,i-1=needs-attention', 'an entry the developer never reported gets no status edit');
@@ -2131,6 +2178,7 @@ section('a fix block that parks supersedes each branch its round 1 restored');
   ok(!heldPk.includes('RESTORED') && heldPk.includes('Return superseded_entries=[], since the operator picks this park\'s route once its halt is resolved, so every branch its round 1 restored stays as it is.'),
     'a held halt supersedes no branch');
   eq(syncOf(held.out), 'fix-a=blocked,i-1=needs-attention', 'and the engine ignores a superseded list it returns anyway');
+  ok(held.out.nextStep.includes('The park of fix-a reported that it deleted the branch of i-1, and this run set none of them stale.'), 'but nextStep names the branch it says it deleted, which the block\'s next round 1 restores');
 }
 
 section('a landed fix block names each branch its acceptance could not delete');
@@ -2315,7 +2363,8 @@ section('a fix block restores each branch its ACTIONABLE entries link, in round 
 
 section('a branch that no longer applies blocks its fix block, with no park');
 {
-  const FAILED = { restore_failed: 'aipg-unfinished/x: error: patch failed: src/a.js:3' };
+  // The restore step stops its developer before the risk step, so a real failure returns no snapshot.
+  const FAILED = { restore_failed: 'aipg-unfinished/x: error: patch failed: src/a.js:3', risk_snapshot: '' };
   const carry = await run({ ...GREEN_RUN, develop: (label) => (label === 'develop fix-a r1' ? fixDev([], FAILED) : DEV_OK), park: PARK_OK },
     { ...baseArgs, plans: [FIX_ONE.plans[0], BLOCKS[1]] });
   ok(!carry.labels.some((l) => l.startsWith('park') || /quality fix-a|acceptance fix-a/.test(l)), 'no review and no park follow the failed restore');
@@ -2330,6 +2379,53 @@ section('a branch that no longer applies blocks its fix block, with no park');
   const later = await run({ develop: firstRound(fixDev([{ issue_id: 'i-1', status: 'FIXED' }]), fixDev([{ issue_id: 'i-1', status: 'FIXED' }], FAILED)), quality: firstRound(FLAGGED, CLEAN), acceptance: FIX_PASS },
     { ...FIX_ONE, maxRounds: 2 });
   eq(later.out.status, 'done (all blocks staged)', 'a later round\'s restore_failed is ignored, since only round 1 restores');
+}
+
+section('a restore_failed text that the rest of the return contradicts sends the block to its reviews');
+// The field is free text, so "none" beside built work once ended the block unreviewed and called its dirty tree clean.
+{
+  const NONE = { restore_failed: 'none', restored_branches: 0 };
+  const FIXED = [{ issue_id: 'i-1', status: 'FIXED' }];
+  const SKIP = [{ issue_id: 'i-1', status: 'SKIPPED' }];
+  const CONTINUES = { ...FIX_ONE, plans: [{ ...FIX_ONE.plans[0], continues: true }] };
+  const NO_PARK = { ...FIX_ONE, plans: [{ ...FIX_ONE.plans[0], continues: false }] };
+  const REVIEWED = 'develop fix-a r1,quality fix-a r1,acceptance fix-a r1';
+  const OTHER_TREE = 'with a risk_snapshot that differs from the index tree';
+  const landed = (dev, args, acceptance = FIX_PASS) => run({ develop: dev, quality: CLEAN, acceptance, park: PARK_OK }, args);
+  const warning = (says) => `fix-a r1: developer returned a restore_failed text ${says}, which contradicts itself (restore_failed="none")`;
+  for (const [what, results, extra, args, says] of [
+    ['a block that continues no parked work', FIXED, {}, NO_PARK, 'for a block that continues no parked work'],
+    ['a FIXED result', FIXED, {}, CONTINUES, 'with an entry reported FIXED or STALE'],
+    ['a STALE result', [{ issue_id: 'i-1', status: 'STALE' }], {}, CONTINUES, 'with an entry reported FIXED or STALE'],
+    ['a restored branch whose snapshot holds work', SKIP, { restored_branches: 1 }, CONTINUES, OTHER_TREE],
+    ['a SKIPPED result whose snapshot holds work', SKIP, {}, CONTINUES, OTHER_TREE],
+    ['no result and a snapshot that holds work', [], {}, CONTINUES, OTHER_TREE],
+    ['a FAILED result whose snapshot holds work', [{ issue_id: 'i-1', status: 'FAILED' }], {}, CONTINUES, OTHER_TREE],
+    ['a pulled entry', SKIP, { pulled_results: [{ issue_id: 'other-1', status: 'FIXED' }] }, { ...CONTINUES, changePolicy: 'proactive' }, 'with a pulled entry reported'],
+  ]) {
+    const r = await landed(fixDev(results, { ...NONE, ...extra }), args);
+    eq(r.labels.join(), REVIEWED, `${what}: both reviews judge the tree`);
+    ok(r.logs.some((l) => l.includes(warning(says))), `${what}: the log quotes the text and names what contradicts it`);
+    ok(r.out.status === 'done (all blocks staged)' && !r.out.nextStep.includes('could not restore an unfinished branch'), `${what}: the block lands and no text calls its tree clean`);
+  }
+  const idle = await landed(fixDev(SKIP, { ...NONE, risk_snapshot: DEV_OK.baseline_index_tree }), NO_PARK);
+  ok(idle.out.ledger[0].status.startsWith('no-changes'), 'a block that restores nothing and closed nothing ends on its own terminal');
+
+  // A failed restore stops its developer before VERIFY-FIRST with no risk file and no gate run, and FAILED fits the entry it could not reach.
+  const REAL = { restore_failed: 'aipg-unfinished/x: missing', restored_branches: 0, risk_snapshot: '', review_needed: false, build_passed: false, test_outcome: 'not-run', tests_run_count: 0, full_suite_outcome: 'not-run' };
+  for (const [what, results, extra] of [['no result', [], {}], ['a SKIPPED result', SKIP, {}], ['a FAILED result', [{ issue_id: 'i-1', status: 'FAILED' }], {}],
+    ['a FAILED result and the index tree as its snapshot', [{ issue_id: 'i-1', status: 'FAILED' }], { risk_snapshot: DEV_OK.baseline_index_tree }]]) {
+    const r = await landed(fixDev(results, { ...REAL, ...extra }), CONTINUES);
+    eq(r.labels.join(), 'develop fix-a r1', `a failed restore with ${what} still ends the block with no review`);
+    ok(r.out.nextStep.includes('could not restore an unfinished branch and are NOT done: fix-a (aipg-unfinished/x: missing). Each developer reversed every restore, so the tree is clean, and each branch still holds its work.'), `a failed restore with ${what} still names its error`);
+  }
+  // A developer may count a branch it applied and then undid, so the count alone never sends a real failure to a round 2 that restores nothing.
+  const counted = await landed(fixDev([], { ...REAL, restored_branches: 1 }), CONTINUES);
+  const COUNTED = 'The developer of fix-a also returned restored_branches above 0, so the tree may still hold restored work: inspect `git -C E:/repo status --porcelain` before you relaunch, since the relaunch halts on a dirty baseline.';
+  eq(counted.labels.join(), 'develop fix-a r1', 'a failed restore beside a restored_branches count still ends the block');
+  ok(counted.out.nextStep.includes(`fix-a (aipg-unfinished/x: missing). ${COUNTED} Each branch still holds its work.`) && !counted.out.nextStep.includes('so the tree is clean'), 'and nextStep never calls its tree clean');
+  const countedOrdered = String((await landed(fixDev([], { ...REAL, restored_branches: 1 }), { ...CONTINUES, ordered: true })).out.haltReason ?? '');
+  ok(countedOrdered.includes(`in round 1: aipg-unfinished/x: missing. ${COUNTED} The branch still holds the work.`) && !countedOrdered.includes('so the tree is clean'), 'nor does the halt reason of an ordered run');
 }
 
 section('an unordered run parks a needs-user block and continues');
@@ -2785,6 +2881,15 @@ section('a sweep gap count is read only as a non-negative integer, and a missing
     ok(logs.some((l) => /sweep: returned no gap count/.test(l)), `a ${name} count is logged as no gap count`);
     ok(!logs.some((l) => /0 potential gap/.test(l)), `a ${name} count never logs zero gaps`);
   }
+
+  // A complete=true beside a gap contradicts itself, and the gaps in its file would go unread.
+  const split = await run({ ...GREEN_RUN, 'final-sweep': { ...SWEEP_OK, gap_count: 3 } }, SWEPT);
+  eq(JSON.stringify(split.out.sweep), '{"complete":false,"gaps":3,"suite":"green"}', 'a complete=true beside three gaps is returned as not complete');
+  ok(split.logs.some((l) => l.includes('sweep: returned complete true with a gap_count above 0, which contradicts itself (complete=true, gap_count=3) → treated as NOT complete')), 'the log names the contradiction and both values');
+  ok(split.logs.some((l) => /sweep: 3 potential gap\(s\) — read .*SWEEP\.md/.test(l)) && !split.logs.some((l) => /no goal-coverage gaps found/.test(l)), 'the log counts the gaps and never says none were found');
+  ok(/The sweep reported goal-coverage gaps — read .*SWEEP\.md\./.test(split.out.nextStep), 'nextStep sends the operator to the sweep file');
+  const complete = await run({ ...GREEN_RUN, 'final-sweep': SWEEP_OK }, SWEPT);
+  ok(complete.out.sweep.complete === true && complete.logs.some((l) => /no goal-coverage gaps found/.test(l)) && !complete.out.nextStep.includes('goal-coverage gaps'), 'a complete sweep with no gap stays complete');
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -3622,7 +3727,7 @@ section('statusSync maps each fix entry by its report AND by whether its block l
 
   const accepted = await run({
     develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'STALE' }, { issue_id: 'i-3', status: 'SKIPPED' }]),
-    quality: CLEAN, acceptance: FIX_PASS,
+    quality: CLEAN, acceptance: { ...FIX_PASS, fix_checks: [{ issue_id: 'i-1', actually_fixed: true }, { issue_id: 'i-2', actually_fixed: true }] },
   }, FIX_ONE);
   eq(syncOf(accepted.out), 'fix-a=done,i-1=fixed,i-2=stale', 'an accepted block: FIXED is fixed, STALE is stale, SKIPPED has no edit');
 
@@ -3756,8 +3861,16 @@ section('acceptance is handed STALE and SKIPPED ids beside the FIXED list, and c
   ok(passed.out.ledger[0].contradicted === true, 'a pass carrying a refuted STALE check contradicts itself');
   eq(syncOf(passed.out), 'fix-a=done,i-1=fixed,i-2=needs-attention', 'and the refuted entry never syncs stale');
   const thin = await run({ ...reports, acceptance: FIX_PASS }, FIX_ONE);
-  ok(thin.logs.some((l) => /THIN EVIDENCE \(1 check\(s\) for 1 claimed fix\(es\) and 1 stale claim\(s\)\)/.test(l)),
+  ok(thin.logs.some((l) => /THIN EVIDENCE \(1 check\(s\) for 1 claimed fix\(es\) and 1 stale claim\(s\), none for i-2\)/.test(l)),
     'a pass with no check behind a STALE claim is flagged thin');
+  // A check of a SKIPPED entry makes the counts equal, so only the ids show the unchecked claim.
+  const miscounted = await run({
+    develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'FIXED' }, { issue_id: 'i-3', status: 'SKIPPED' }]), quality: CLEAN,
+    acceptance: { ...FIX_PASS, fix_checks: [{ issue_id: 'i-1', actually_fixed: true }, { issue_id: 'i-3', actually_fixed: true }] },
+  }, FIX_ONE);
+  eq(syncOf(miscounted.out), 'fix-a=done,i-1=fixed,i-2=needs-attention', 'a landed FIXED claim that no verdict checked never syncs fixed');
+  ok(miscounted.out.ledger[0].thinEvidence === true && miscounted.logs.some((l) => l.includes('THIN EVIDENCE (2 check(s) for 2 claimed fix(es), none for i-2)')),
+    'and the pass is flagged thin with the unchecked id named');
 }
 
 section('a lone fix block that holds a closed entry: it needs no report and its status sync leaves it as it is');
@@ -4212,10 +4325,11 @@ section('a park that did not clear, or a dead park, is never reported as having 
   ok(!notCleared.logs.some((l) => /work saved to nothing to save/.test(l)), 'an uncleared park log line does not claim nothing to save');
   ok(notCleared.logs.some((l) => /work saved to nowhere: park confirmed no save or clear/.test(l)), 'the log line says park confirmed neither');
 
-  for (const [what, park] of [['saved', { saved: true, cleared: false, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true }], ['contradictory', { saved: false, cleared: false, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true }]]) {
+  for (const [what, park, says] of [['saved', { saved: true, cleared: false, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true }, 'Work SAVED but NOT cleared from the tree for: block-a'], ['contradictory', { saved: false, cleared: false, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true }, 'Park did NOT confirm a save or a clear for: block-a']]) {
     const { out } = await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park }, { ...ONE_BLOCK, maxRounds: 1 });
     ok(!/SAVED and cleared/.test(out.nextStep), `${what}: a committed park that did not clear never reads as cleared`);
-    ok(/Work SAVED but NOT cleared from the tree for: block-a/.test(out.nextStep), `${what}: nextStep says the tree still holds it`);
+    ok(out.nextStep.includes(says), `${what}: nextStep says the tree may still hold it`);
+    eq(out.nextStep.includes('Clear the tree before resuming'), what === 'saved', `${what}: only a confirmed save lets the operator clear the tree`);
   }
 
   const dead =await run({ ...GREEN_RUN, acceptance: ACC_FAIL, park: null }, { ...ONE_BLOCK, maxRounds: 1 });
@@ -4236,11 +4350,16 @@ section('a quality clean:true that carries findings or contests is NOT clean');
 // The prompt defines clean as no findings and no contests. Trusted, the contested or counted findings went
 // to acceptance and never reached the developer.
 {
-  for (const [what, bad] of [['contested_dismissals', { ...CLEAN, contested_dismissals: 1 }], ['issue_count', { ...CLEAN, issue_count: 1 }]]) {
+  for (const [what, bad, counts] of [
+    ['contested_dismissals', { ...CLEAN, contested_dismissals: 1 }, 'issue_count=0, defect_count=undefined, contested_dismissals=1'],
+    ['issue_count', { ...CLEAN, issue_count: 1 }, 'issue_count=1, defect_count=undefined, contested_dismissals=0'],
+    ['defect_count', { ...CLEAN, defect_count: 2 }, 'issue_count=0, defect_count=2, contested_dismissals=0'],
+  ]) {
     const { labels, byLabel, logs } = await run({ ...GREEN_RUN, quality: firstRound(bad, CLEAN) }, ONE_BLOCK);
     ok(!labels.includes('acceptance block-a r1'), `${what}: no acceptance runs in round 1`);
     ok(byLabel('develop block-a r2')[0]?.prompt.includes('quality-review-block-a-r1.md'), `${what}: the next developer is sent to the quality file`);
-    ok(logs.some((l) => /quality returned clean=true with issue_count=\d+ and contested_dismissals=\d+ — self-contradictory/.test(l)), `${what}: the contradiction is logged`);
+    ok(logs.some((l) => l.includes(`quality returned clean true with a count above 0, which contradicts itself (clean=true, ${counts}) → treated as NOT clean`)), `${what}: the contradiction is logged with each count`);
+    ok(!logs.some((l) => /r1: quality review clean/.test(l)), `${what}: and the review is never logged clean`);
   }
 }
 
@@ -4331,7 +4450,7 @@ section('a quality review with no defect_count of 0 routes on its finding count'
   const contradicts = await run({ ...GREEN_RUN, quality: firstRound({ wrote_file: true, clean: false, issue_count: 0 }, CLEAN) }, PRO_ONE_BLOCK);
   ok(!contradicts.labels.includes('acceptance block-a r1') && contradicts.labels.includes('develop block-a r2'),
     'clean=false with no finding still goes back to the developer');
-  ok(contradicts.logs.some((l) => /quality returned clean=false with no finding and no contest — self-contradictory; treated as NOT clean/.test(l)),
+  ok(contradicts.logs.some((l) => /quality returned clean false with no finding and no contest, which contradicts itself \(.*\) → treated as NOT clean/.test(l)),
     'and logs the self-contradiction');
 
   const budget = await run({ ...GREEN_RUN, quality: FLAGGED, park: PARK_OK }, PRO_ONE_BLOCK);
@@ -4391,7 +4510,7 @@ section('a blind review whose every finding is a nit goes on to acceptance in it
     ok(!back.labels.includes('acceptance block-a r1') && back.labels.includes('develop block-a r2'), `${why}: the review goes back to the developer`);
     ok(!back.logs.some((l) => /found only \d+ nit/.test(l)) && !flat(back.prompt('acceptance block-a r2')).includes('graded every one of its findings nit'),
       `${why}: and is no nit-only review`);
-    eq(back.logs.some((l) => l.includes('block-a r1: quality returned defect_count=3 above issue_count=2 — self-contradictory; treated as NOT nit-only')),
+    eq(back.logs.some((l) => l.includes('block-a r1: quality returned a defect_count above its issue_count, which contradicts itself (clean=false, issue_count=2, defect_count=3, contested_dismissals=0) → treated as NOT clean')),
       why === 'a defect_count above issue_count', `${why}: only a defect_count above issue_count logs the contradiction`);
   }
 
@@ -5484,7 +5603,7 @@ section('the risk file is tied to the snapshot its developer returned');
   ok(flat(r.prompt('acceptance block-a r2')).includes(`--snapshot ${tree('b')} --base ${tree('a')}\``),
     "acceptance's SWEEP CHECK passes the snapshot of the round before the latest audited one as --base");
   const fallback = await run({
-    develop: firstRound({ ...DEV_OK, risk_snapshot: '' }, { ...DEV_OK, review_needed: false, risk_snapshot: tree('b') }),
+    develop: firstRound({ ...DEV_OK, risk_snapshot: '', baseline_index_tree: tree('d') }, { ...DEV_OK, review_needed: false, risk_snapshot: tree('b') }),
     quality: CLEAN, acceptance: firstRound({ ...ACC_FAIL, index_tree: tree('d') }, ACC_PASS),
   }, ONE_BLOCK);
   ok(flat(fallback.prompt('develop block-a r2')).includes(toolRun('block-a', 2, tree('d')))
@@ -5538,7 +5657,7 @@ section('acceptance audits no round that changed no file, and its regression ste
     'when the latest round changed no file, the SWEEP CHECK reads the latest round that stays in the audit');
   // Round 1 may have changed files and returned no snapshot, so round 2 matching the index tree may be a revert.
   const indexBase = await run({
-    develop: firstRound({ ...DEV_OK, risk_snapshot: '' }, { ...DEV_OK, review_needed: false, risk_snapshot: tree('d') }),
+    develop: firstRound({ ...DEV_OK, risk_snapshot: '', baseline_index_tree: tree('d') }, { ...DEV_OK, review_needed: false, risk_snapshot: tree('d') }),
     quality: CLEAN, acceptance: firstRound({ ...ACC_FAIL, index_tree: tree('d') }, ACC_PASS),
   }, ONE_BLOCK);
   const indexBaseA2 = flat(indexBase.prompt('acceptance block-a r2'));
@@ -5811,6 +5930,23 @@ section('a park that saved the block keeps its pulled entries, and every other u
 
   const empty = await run({ ...GREEN_RUN, develop: pulledDev([{ issue_id: PULL_A, status: 'FIXED' }]), acceptance: { ...ACC_FAIL, pulled_checks: pulledChecks([[PULL_A, true]]) }, park: PARK_EMPTY }, { ...PRO_ONE_BLOCK, maxRounds: 1 });
   eq(pulledSync(empty.out), `${PULL_A}:status=needs-attention,${PULL_A}:pulled=null`, 'a park that saved nothing returns each pulled entry to the backlog');
+  // The branch may hold the fix, and an entry without its mark could be built a second time.
+  for (const [what, park] of [['names an abbreviated commit id', { ...PARK_OK, commit_sha: 'd1e2f3a' }], ['died', null]]) {
+    const unknown = await run({ ...GREEN_RUN, develop: pulledDev([{ issue_id: PULL_A, status: 'FIXED' }]), acceptance: { ...ACC_FAIL, pulled_checks: pulledChecks([[PULL_A, true]]) }, park }, { ...PRO_ONE_BLOCK, maxRounds: 1 });
+    eq(pulledSync(unknown.out), '', `a park that ${what} leaves each pulled entry's status and mark`);
+    eq(unknown.out.ledger[0].pulledOnBranch.join(), PULL_A, `a park that ${what}: the ledger row lists the entry`);
+  }
+  // The park writes the "Pulled:" line only beside a commit, so an entry it wrote may lack the line that closes the mark.
+  const PULLED_RECOVERY = `The pulled entries ${PULL_A} keep their "- pulled:" lines, since the branch of block-a may hold their fixes. When \`git -C E:/repo log -1 ${UNFINISHED('block-a')}\` shows a commit this park made`;
+  for (const [what, extra] of [['saved=true with no commit id', { commit_sha: '' }], ['saved=false beside a commit id', { saved: false }]]) {
+    const written = String((await run({ ...GREEN_RUN, develop: pulledDev([{ issue_id: PULL_A, status: 'FIXED' }]), acceptance: { ...ACC_FAIL, pulled_checks: pulledChecks([[PULL_A, true]]) }, park: { ...PARK_OK, ...extra } }, { ...PRO_ONE_BLOCK, maxRounds: 1 })).out.nextStep ?? '');
+    ok(written.includes(PULLED_RECOVERY) && written.includes(`end that **What:** with the line \`Pulled: ${PULL_A}, whose work`) && written.includes('When it shows none, remove the "- pulled:" line of each.'),
+      `${what} beside a written entry: nextStep names each pulled entry and how to close its mark`);
+  }
+  const plainPark = await run({ ...GREEN_RUN, develop: pulledDev([{ issue_id: PULL_A, status: 'FIXED' }]), acceptance: { ...ACC_FAIL, pulled_checks: pulledChecks([[PULL_A, true]]) }, park: PARK_OK }, { ...PRO_ONE_BLOCK, maxRounds: 1 });
+  ok(!plainPark.out.nextStep.includes('keep their "- pulled:" lines'), 'a park whose save is confirmed adds no such line');
+  const unnamed = await run({ ...GREEN_RUN, develop: pulledDev([{ issue_id: PULL_A, status: 'FIXED' }]), acceptance: { ...ACC_FAIL, pulled_checks: pulledChecks([[PULL_A, true]]) }, park: { ...PARK_OK, commit_sha: '', entry_written: false } }, { ...PRO_ONE_BLOCK, maxRounds: 1 });
+  ok(String(unnamed.out.nextStep ?? '').includes(`Its pulled list is ${PULL_A}.`), 'and an entry added by hand for that park names the pulled entry');
 
   const held = await run({ ...GREEN_RUN, develop: pulledDev([{ issue_id: PULL_A, status: 'FIXED' }], { unstaged_confirmed: false }), park: PARK_OK }, PRO_ONE_BLOCK);
   eq(pulledSync(held.out), '', 'a held park whose commit holds the work keeps its pulled entries too');
@@ -5996,6 +6132,67 @@ section('acceptance confirms the staged index still holds the tree the run last 
     && refill.logs.some((l) => /block-a r1: acceptance did not report its index check \(index_matched=undefined\)/.test(l)),
   'an unusable index_tree and a missing index_matched are each logged');
   ok(flat(refill.prompt('acceptance block-b')).includes(INDEX_CHECK(TREE('d'))), 'the next block\'s round-1 developer refills a tree the last acceptance left unrecorded');
+
+  // A failing verdict that landed nothing returns the id its index check printed, so another id says the index changed.
+  const DEV_C_TREE = { ...DEV_OK, baseline_index_tree: TREE('c') };
+  for (const [what, acc] of [['index_matched=true', { ...ACC_FAIL, index_tree: TREE('e') }], ['no index_matched', { ...ACC_FAIL, index_matched: undefined, index_tree: TREE('e') }]]) {
+    const split = await run({ develop: DEV_C_TREE, quality: CLEAN, acceptance: firstRound(acc, ACC_PASS), park: PARK_OK }, ONE_BLOCK);
+    const reason = String(split.out.haltReason ?? '');
+    eq(split.out.status, 'BLOCKED (the staged index may hold work no reviewer read: the developer did not confirm its work stayed unstaged, or acceptance found the index changed outside acceptance)',
+      `a failing verdict with ${what} beside another tree halts as staging-unconfirmed`);
+    ok(!split.labels.includes('develop block-a r2') && split.labels.includes('park:block-a'), `${what}: no round 2 runs, and the block parks`);
+    ok(reason.includes(`returned index_matched=${JSON.stringify(acc.index_matched)} beside index_tree=${TREE('e')} in round 1, which shows that the staged index no longer holds tree ${TREE('c')}, the tree id this run last recorded for the index`)
+      && reason.includes(`Inspect \`git -C E:/repo diff --cached ${TREE('c')}\` and unstage`), `${what}: the reason names both ids and diffs against the recorded one`);
+    ok(split.logs.some((l) => l.includes(`beside index_tree=${TREE('e')}`)), `${what}: the log names the returned id`);
+  }
+  const same = await run({ develop: DEV_C_TREE, quality: CLEAN, acceptance: firstRound({ ...ACC_FAIL, index_tree: TREE('c') }, { ...ACC_PASS, index_tree: TREE('e') }) }, ONE_BLOCK);
+  eq(same.out.status, 'done (all blocks staged)', 'a failing verdict that returns the recorded tree re-rounds, and a staged pass may move it');
+  const blank = await run({ develop: DEV_C_TREE, quality: CLEAN, acceptance: firstRound({ ...ACC_FAIL, index_tree: 'none' }, ACC_PASS) }, ONE_BLOCK);
+  eq(blank.out.status, 'done (all blocks staged)', 'an unusable tree id on a failing verdict is logged and never halts');
+  const rejected = await run({ develop: DEV_C_TREE, quality: CLEAN, acceptance: { ...ACC_FAIL, staged: true, index_tree: TREE('e') }, park: PARK_OK }, ONE_BLOCK);
+  eq(rejected.out.status, 'BLOCKED (acceptance failed a block but staged it)', 'a failing verdict that says it staged keeps its own halt');
+  // A pass that staged nothing halts already, and the passed-unstaged remedy stages more work, so its reason names the moved index before that remedy.
+  for (const [what, extra] of [['a pass that staged nothing', {}], ['a pass that flagged a regression and staged nothing', { regression: true }]]) {
+    const halted = async (index_tree) => String((await run({ develop: DEV_C_TREE, quality: CLEAN, acceptance: { ...ACC_PASS, ...extra, staged: false, index_tree }, park: PARK_OK }, ONE_BLOCK)).out.haltReason ?? '');
+    ok((await halted(TREE('e'))).includes(`It also returned index tree ${TREE('e')}, while this run last recorded tree ${TREE('c')} for the index, so work that no reviewer read may sit there: inspect \`git -C E:/repo diff --cached ${TREE('c')}\``),
+      `${what} beside another tree names both ids and the diff`);
+    ok(!(await halted(TREE('c'))).includes('It also returned index tree'), `${what} beside the recorded tree keeps its plain reason`);
+  }
+  const unstaged = String((await run({ develop: DEV_C_TREE, quality: CLEAN, acceptance: { ...ACC_PASS, staged: false, index_tree: TREE('e') } }, ONE_BLOCK)).out.haltReason ?? '');
+  ok(unstaged.includes('its work was left UNSTAGED. It also returned index tree') && unstaged.indexOf('before you stage or resume anything.') < unstaged.indexOf('Stage its files'), 'the index check comes before the step that stages');
+  // The branch's diff omits what the index holds, so the park is held as at every other halt on a moved index.
+  const heldRegression = await run({ develop: DEV_C_TREE, quality: CLEAN, acceptance: { ...ACC_PASS, regression: true, staged: false, index_tree: TREE('e') }, park: PARK_OK }, ONE_BLOCK);
+  ok(heldRegression.out.status.startsWith('BLOCKED (the staged index may hold work no reviewer read') && heldRegression.out.haltReason.includes('flagged a regression and staged nothing'), 'a regression beside a moved index halts as a changed index and still names the regression');
+  eq(syncOf(heldRegression.out), 'block-a=blocked', 'its park is held, so the block syncs blocked');
+  ok(heldRegression.out.ledger[0].heldPark === true && heldRegression.out.nextStep.includes('These parked blocks stay blocked until you resolve their halt: block-a.'), 'and nextStep gives the held-park rule');
+  const heldPrompt = flat(heldRegression.prompt('park:block-a'));
+  ok(heldPrompt.includes(`inspect \`git -C E:/repo diff --cached ${TREE('c')}\` for self-staged work`) && heldPrompt.includes('Set "- decision: NEEDS_USER", since the operator picks'), 'and the park entry waits for the user and diffs against the recorded tree');
+}
+
+section('an acceptance with no plan that still landed work names that work in its halt');
+// It judged nothing, and the park saves only unstaged work, so the halt reason is the one text that can name it.
+{
+  const noPlan = async (acc, args) => String((await run({ ...C_RUN, acceptance: { ...acc, plan_obtained: false }, park: PARK_EMPTY }, args)).out.haltReason ?? '');
+  const committed = await run({ ...C_RUN, acceptance: { ...ACC_C, plan_obtained: false }, park: PARK_EMPTY }, COMMIT_ONE);
+  eq(committed.out.status, 'BLOCKED (an agent could not obtain its plan — nothing was built from a guess)', 'the halt keeps its kind');
+  ok(String(committed.out.haltReason ?? '').includes(`It still reported commit ${SHA}, which may carry this block's unjudged work: inspect \`git -C E:/repo show --stat ${SHA}\` and revert it with \`git -C E:/repo revert ${SHA}\`.`),
+    'a commit-mode verdict names the commit, how to view it and how to revert it');
+  ok(committed.prompt('park:block-a').includes(`It still reported commit ${SHA}`), 'and the park copies it into the entry');
+  ok((await noPlan({ ...ACC_C, commit_sha: 'none' }, COMMIT_ONE)).includes('It still reported commit "none", which may carry this block\'s unjudged work: inspect `git -C E:/repo log -1 --stat` and revert each commit it made'),
+    'a commit with no verified sha is found from HEAD');
+  const STAGED = 'It still reported staged=true, so this block\'s unjudged work may sit in the index: inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` and unstage what no acceptance judged.';
+  ok((await noPlan(ACC_PASS, ONE_BLOCK)).includes(STAGED), 'a stage-mode verdict names the staged work and its diff against the recorded tree');
+  ok((await noPlan({ ...ACC_C, committed: false, commit_sha: '' }, COMMIT_ONE)).includes(STAGED), 'so does a commit-mode verdict that staged and made no commit');
+  for (const [what, acc, args] of [['stage', ACC_FAIL, ONE_BLOCK], ['commit', { ...ACC_FAIL, committed: false, commit_sha: '' }, COMMIT_ONE]]) {
+    const plain = await noPlan(acc, args);
+    ok(!plain.includes('It still reported') && /A non-zero exit names the cause\. It had NOTHING to save/.test(plain), `a ${what}-mode verdict that landed nothing keeps the plain reason`);
+  }
+  // The developer's plan halt runs before its UNSTAGED check, so it names a missing attestation itself.
+  const devReason = async (dev, args) => String((await run({ develop: { ...DEV_C, plan_obtained: false, ...dev }, park: PARK_EMPTY }, args)).out.haltReason ?? '');
+  const UNCONFIRMED = 'It also did not confirm that its work stayed UNSTAGED (unstaged_confirmed=false), so inspect `git -C E:/repo diff --cached c0ffee0000000000000000000000000000000001` before resuming.';
+  ok((await devReason({ unstaged_confirmed: false }, ONE_BLOCK)).includes(UNCONFIRMED), 'a developer with no plan and no UNSTAGED attestation sends the operator to the staged index');
+  ok((await devReason({ unstaged_confirmed: false }, COMMIT_ONE)).includes(`${UNCONFIRMED} HEAD before this block was the HEAD this launch started from`), 'and in commit mode to a newer commit too');
+  ok(!(await devReason({}, ONE_BLOCK)).includes('It also did not confirm'), 'an attested developer keeps the plain reason');
 }
 
 section('an index halt names a reported commit and its revert, and says when no tree was recorded');

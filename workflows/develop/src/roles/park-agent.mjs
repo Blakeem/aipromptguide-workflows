@@ -1,6 +1,7 @@
 // The park agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds saved, cleared, gates_green, commit_sha and entry_written, for a fix block superseded_entries, and the optional notes. The parked work lives on its branch and in its backlog entry.
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
+import { SHA_PATTERN, trimmedText } from '../records.mjs';
 
 // Park saves then clears, so every exit leaves a clean tree and the round-1 clean-baseline check holds
 // unconditionally, resume included.
@@ -20,6 +21,16 @@ export const parkSchema = (mode) => ({
     notes:       { type: 'string' },
   },
 });
+
+const namesCommit = (ret) => SHA_PATTERN.test(trimmedText(ret.commit_sha));
+export const supersededIds = (value) => (Array.isArray(value) ? value.map(trimmedText).filter(Boolean) : []);
+// The rules contradictionIn reads. The commit id is the one proof that the branch holds the work, so each half without the other leaves that unknown.
+// Per mode, as parkSchema is: a park deletes a restored branch only after its commit holds that work.
+export const parkContradictions = (mode) => [
+  { says: 'saved false with a commit id', holds: (ret) => ret.saved !== true && namesCommit(ret) },
+  { says: 'saved true with no full commit id', holds: (ret) => ret.saved === true && !namesCommit(ret) },
+  ...(mode === 'fix' ? [{ says: 'superseded entries with no commit', holds: (ret) => !namesCommit(ret) && supersededIds(ret.superseded_entries).length > 0 }] : []),
+];
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.

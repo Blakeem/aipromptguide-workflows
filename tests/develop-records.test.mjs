@@ -25,12 +25,36 @@ section('records.mjs: fixTracker');
   fix.record({ results: [{ issue_id: 'a-1', status: 'STALE' }] });
   same(fix.claimed(), ['a-1'], 'an id once claimed FIXED stays claimed when a later round reports it STALE');
   same(fix.stale(), ['a-2'], 'a STALE report of an id never claimed FIXED is a stale claim');
-  same(fix.judge({ fix_checks: [{ issue_id: 'a-1', actually_fixed: true }] }), {
-    reachable: null, thin: true, open: false, evidence: '1 check(s) for 1 claimed fix(es) and 1 stale claim(s)',
+  const check = (issue_id, actually_fixed) => ({ issue_id, actually_fixed });
+  same(fix.judge({ fix_checks: [check('a-1', true)] }), {
+    reachable: null, thin: true, open: false, evidence: '1 check(s) for 1 claimed fix(es) and 1 stale claim(s), none for a-2',
     contraDetail: 'unclosed=0', score: '1 fix check(s)', reachNote: '',
-  }, 'one check for one claimed fix and one stale claim is thin');
+  }, 'one check for one claimed fix and one stale claim is thin, and the evidence names the unchecked id');
+  const needsAttention = (id) => ({ planPath: 'P.md', id, value: 'needs-attention' });
+  same(fix.edits(true), [{ planPath: 'P.md', id: 'a-1', value: 'fixed' }, needsAttention('a-2')], 'a claim with no check never closes its entry, although its block landed');
+  same(fix.edits(true, new Set(['a-2'])), [{ planPath: 'P.md', id: 'a-1', value: 'fixed' }, { planPath: 'P.md', id: 'a-2', value: 'stale' }], 'a superseded entry syncs stale with no check');
+  for (const [what, checks] of [
+    ['a check of a SKIPPED id', [check('a-1', true), check('a-3', true)]],
+    ['a second check of one id', [check('a-1', true), check('a-1', true)]],
+    ['a check with no boolean', [check('a-1', true), check('a-2', 'true')]],
+  ]) {
+    const judged = fix.judge({ fix_checks: checks });
+    eq(`${judged.thin} ${judged.evidence}`, 'true 2 check(s) for 1 claimed fix(es) and 1 stale claim(s), none for a-2', `${what} never fills the count of an unchecked claim`);
+    same(fix.edits(true), [{ planPath: 'P.md', id: 'a-1', value: 'fixed' }, needsAttention('a-2')], `${what} never closes the unchecked claim`);
+  }
+  for (const pair of [[true, false], [false, true]]) {
+    const judged = fix.judge({ fix_checks: [...pair.map((fixed) => check('a-1', fixed)), check('a-2', true)] });
+    eq(`${judged.thin} ${judged.open}`, 'false true', `two checks of one id that read ${pair.join(' and ')} leave the verdict open`);
+    same(fix.edits(true), [needsAttention('a-1'), { planPath: 'P.md', id: 'a-2', value: 'stale' }], `two checks of one id that read ${pair.join(' and ')} confirm nothing`);
+  }
+  eq(fix.judge({ fix_checks: 'none' }).evidence, '0 check(s) for 1 claimed fix(es) and 1 stale claim(s), none for a-1, a-2', 'a value that is no list holds no check');
+  same(fix.edits(true), [needsAttention('a-1'), needsAttention('a-2')], 'a later verdict with no check withdraws an earlier confirmation');
+  same(fix.judge({ fix_checks: [check('a-1', true), check('a-2', true)] }), {
+    reachable: null, thin: false, open: false, evidence: '2 check(s) for 1 claimed fix(es) and 1 stale claim(s)',
+    contraDetail: 'unclosed=0', score: '2 fix check(s)', reachNote: '',
+  }, 'one check for each claim is not thin');
   same(fix.edits(true), [{ planPath: 'P.md', id: 'a-1', value: 'fixed' }, { planPath: 'P.md', id: 'a-2', value: 'stale' }], 'a landed block syncs fixed and stale, and a SKIPPED entry gets no edit');
-  fix.judge({ fix_checks: [{ issue_id: 'a-1', actually_fixed: false }] });
+  fix.judge({ fix_checks: [check('a-1', false), check('a-2', true)] });
   same(fix.edits(true), [{ planPath: 'P.md', id: 'a-1', value: 'needs-attention' }, { planPath: 'P.md', id: 'a-2', value: 'stale' }], 'an entry whose latest fix check is open never syncs fixed');
   fix.record({ results: [{ issue_id: 'a-1', status: 'SKIPPED' }] });
   same(fix.claimed(), [], 'a later SKIPPED report withdraws the fix, as a FAILED one does');
@@ -86,6 +110,10 @@ section('records.mjs: pulledTracker');
     { planPath: 'E:/b/other.md', id: 'other-1', key: 'pulled', value: null, expectPulled: 'run#blk' },
   ], 'and it syncs needs-attention and leaves its file open');
   same(pulled.ledger(), [{ issue_id: 'other-1', status: 'FIXED', confirmed: false }], 'the ledger marks a refuted claim unconfirmed');
+  same(pulled.judge({ pulled_checks: [{ issue_id: 'other-1', actually_fixed: false }, { issue_id: 'other-1', actually_fixed: true }] }), ['other-1'], 'two checks of one id that disagree refute its claim');
+  const named = pulledTracker({ id: 'blk' }, config);
+  named.judge({ pulled_checks: [{ issue_id: 'other-1', actually_fixed: true }] });
+  same(named.edits(true, false).map((e) => `${e.id} ${e.key}=${e.value}`), ['other-1 status=needs-attention', 'other-1 pulled=null'], 'an id only a verdict named waits for the user');
   logged.length = 0;
   pulled.judge({ pulled_checks: [] });
   same(logged, ['  ⚠ blk: acceptance returned no pulled_check for other-1 → each stays unconfirmed'], 'a verdict that checks no reported id logs each one');

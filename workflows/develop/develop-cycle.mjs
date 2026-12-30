@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Develop', detail: 'Developer reads its own block (verbatim, via the plan-block command) + the latest review that flagged issues, and works within the run\'s changePolicy in six phases, in this order. PATTERNS follows the repo\'s existing patterns. BUILD builds the block, then runs the gate. In a round that answers a review, a feature or section block\'s BUILD routes each finding and gap in it through the decision matrix in place of the build, and a fix block\'s BUILD routes them beside its entry rules. HARDEN handles edge cases, failure messages, logging, a test per risky path and cleanup at every tier in the code its round added or changed. SIBLINGS covers each sibling path of a fix. SELF-REVIEW applies the blind reviewer\'s severity scale, reach step and checklist to the code its round changed or read, since each earlier round had its own self-review and each blind review judges the entire block diff. CLASSIFY answers four risk questions (systems, paths, critical code, assumptions) for each change its round made, writes risk-<id>-rN.md through tools/risk-check.mjs, which holds the file\'s format, reruns each search of its Sweep section in its plain and source-escaped forms and prints whether every answer is low risk. Its Sweep section holds a search for each changed name or phrase that a line outside the round\'s hunks holds (a changed or removed one by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps) and, when the round adds a member to a set that other text lists, such as a field of an agent\'s return schema, for an existing member of the set. With --base, the tree the round\'s diff starts from, the tool prints an uncovered: line for each name shaped like a code name that the round\'s removed lines hold and its added lines do not, that a line outside the hunks holds and that no search covers. A removed or renamed one needs a search with scope ., and one the round only stopped using needs none. CLASSIFY returns review_needed from the tool\'s last line, true when any change is not low risk. Each phase after BUILD runs a targeted test while it works, the gate runs once more after the last phase that changed code, and a phase with nothing to do for its round\'s changes is skipped. It leaves changes UNSTAGED. Owns the decision matrix; halts only for a user-only decision. changePolicy sets the routing over three code zones: task code (the code its block\'s required changes add or change, plus in a fix block the sibling paths of each ACTIONABLE entry\'s root cause, apart from code its block\'s text excludes or another block owns, plus under proactive the code each pulled backlog entry\'s fix adds or changes), connected code (what a reach step from the task code finds, apart from code its block\'s text excludes or another block owns) and other code. Under both policies it hunts only task code, fixes every finding there at every tier, a defect the accepted baseline already had included, and fixes each finding its diff introduces or exposes in connected code. Only a feature or section block also fixes a defect the accepted baseline already had in connected code that its diff neither introduces nor exposes, and only when that fix is low risk. A proactive block fixes any such defect, and a focused block only one in a function or method that holds task code. Other code is never changed. A finding its diff introduces or exposes there is closed at its source in task or connected code, or escalated when only a change in other code closes it. It logs to DECISIONS.md, as a FOCUSED or PROACTIVE line, each fix of a defect the accepted baseline already had that no requirement of its block names. Each real defect at low or above that the accepted baseline already had and that its zone routing leaves unchanged, under rule 2 or as a sibling path, apart from one in code another block owns, goes to its block\'s file in the project\'s backlog folder (args.backlogDir), a fix-mode plan file a later run builds, the ACTIONABLE entries without triage and the rest once the user triages them. A proactive developer also records there each cleanup outside task code that it noticed and did not make, such as a nit. Under both policies it also records a feature or refactor outside its block\'s scope, and each choice it escalated and proceeded past by a default. It sets each entry\'s decision by one rule: ACTIONABLE for a defect or cleanup with one clear, small fix that changes no user-visible behavior, stored data or public contract, and NEEDS_USER for every other entry. It writes each entry with tools/plan-entry.mjs, whose list command prints the entries that already name the file and the rule for a new one, and marks each entry its logged fix closes with that tool\'s closed-by command. When a block\'s last allowed round ends without a passed acceptance, one more developer, the closing pass, makes each fix of the last review\'s findings and gaps that is low risk and records each one that is not as a backlog entry naming the fix. No develop round follows it, and a blind review follows it only when its changes owe one. Under proactive, the round-1 developer also takes the ready backlog entries in the files its block changes that tools/plan-pull.mjs lists and that fit its capacity, marks each with a pulled line, lists them in PULLED-<id>.md and builds their fixes beside its block.' },
     { title: 'Quality', detail: 'BLIND pure-code critic: reads ONLY the unstaged diff (no plan, no spec, no goal), reports every finding the diff introduces or exposes at every tier, from critical down to nit, under both change policies, and writes quality-review-<id>-rN.md. Clean means no finding and no contested dismissal. It also returns defect_count, its findings at low or above. Outside the closing pass a nit-only review (findings, defect_count 0, no contested dismissal) goes on to acceptance in its own round, as a clean one does, and the develop round that answers a failed acceptance of that round gets its file too. Runs in a block\'s first round with a satisfied gate in a launch, and in a later round only when a round since the block\'s last blind review returned review_needed true or no boolean, or the previous acceptance verdict returned risk_misclassified. Otherwise the round goes from the developer straight to acceptance. The closing pass gets one by the same rule, whatever its gate, and its findings go to the closing acceptance with no develop round between.' },
-    { title: 'Acceptance', detail: 'Plan-aware gate: every acceptance criterion of THIS block met + reachable + the block gate satisfied + no regression (its regression step names a command that exports the index tree of the accepted baseline through a temporary index, tracked files only, to acceptance\'s scratch folder, so old behavior runs beside new) + every risk answer of each round since the block\'s last blind review or last clean risk audit that changed a file (a round whose snapshot equals the round before\'s is not audited, and when no round is left only the tree check runs) holds against that round\'s own hunks and the latest such round\'s Sweep section lists each changed name or phrase that a line outside that round\'s hunks holds, leaves out no hit a rerun of its search through tools/risk-check.mjs finds that the change left wrong, and has no unaffected hit that disagrees, the tool run with --base prints no uncovered: line for a name that round removed or renamed, and acceptance\'s own search of a changed or removed name or phrase by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, finds no hit the change left wrong (a wrong or missing one returns risk_misclassified, so the next round gets a blind review). It grades each finding of a nit-only review from a round before the closing pass itself: one it grades nit is no gap, and one at low or above is judged as any earlier finding. Writes acceptance-review-<id>-rN.md; on pass, STAGES that block (git add), and in commit mode (args.commit) commits it with the block\'s title as the entire message — the accepted baseline advances. Before it stages, it confirms the index still holds the tree this run last recorded for it, and a changed index halts the run and parks the block. The closing acceptance, which reads the closing blind review\'s file when one ran, sorts each gap as blocking (a regression, a red gate, an unmet criterion or unreachable change, in fix mode an ACTIONABLE entry whose root cause is open, a change made for an entry that is not ACTIONABLE or a change no FIXED claim accounts for, a defect at medium or higher the block\'s diff introduces, a wrong risk answer, a missing risk file or a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, in changes no blind review read, or a path that changed after its round\'s snapshot) or not blocking (every other gap). With no blocking gap it lands the block and appends each gap it leaves as one backlog entry. With a blocking gap, the block parks. Under proactive, it also judges each pulled backlog entry as fix acceptance judges an issue. A pulled entry\'s gap fails a round, and the closing acceptance reverts each pulled change it does not confirm before it stages the block. A pulled entry parks its block only when the gates fail after that revert, since the block\'s own work then depends on it. Each pulled entry syncs fixed or stale when its block lands and the last verdict confirmed it, else needs-attention, and loses its pulled line, apart from one whose fix a saved park\'s branch holds, which the park entry names.' },
+    { title: 'Acceptance', detail: 'Plan-aware gate: every acceptance criterion of THIS block met + reachable + the block gate satisfied + no regression (its regression step names a command that exports the index tree of the accepted baseline through a temporary index, tracked files only, to acceptance\'s scratch folder, so old behavior runs beside new) + every risk answer of each round since the block\'s last blind review or last clean risk audit that changed a file (a round whose snapshot equals the round before\'s is not audited, and when no round is left only the tree check runs) holds against that round\'s own hunks and the latest such round\'s Sweep section lists each changed name or phrase that a line outside that round\'s hunks holds, leaves out no hit a rerun of its search through tools/risk-check.mjs finds that the change left wrong, and has no unaffected hit that disagrees, the tool run with --base prints no uncovered: line for a name that round removed or renamed, and acceptance\'s own search of a changed or removed name or phrase by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, finds no hit the change left wrong (a wrong or missing one returns risk_misclassified, so the next round gets a blind review). It grades each finding of a nit-only review from a round before the closing pass itself: one it grades nit is no gap, and one at low or above is judged as any earlier finding. Writes acceptance-review-<id>-rN.md; on pass, STAGES that block (git add), and in commit mode (args.commit) commits it with the block\'s title as the entire message — the accepted baseline advances. Before it stages, it confirms the index still holds the tree this run last recorded for it, and a changed index halts the run and parks the block. The closing acceptance, which reads the closing blind review\'s file when one ran, sorts each gap as blocking (a regression, a red gate, an unmet criterion or unreachable change, in fix mode an ACTIONABLE entry whose root cause is open, a change made for an entry that is not ACTIONABLE or a change no FIXED claim accounts for, a defect at medium or higher the block\'s diff introduces, a wrong risk answer, a missing risk file or a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, in changes no blind review read, or a path that changed after its round\'s snapshot) or not blocking (every other gap). With no blocking gap it lands the block and appends each gap it leaves as one backlog entry. With a blocking gap, the block parks. Under proactive, it also judges each pulled backlog entry as fix acceptance judges an issue. A pulled entry\'s gap fails a round, and the closing acceptance reverts each pulled change it does not confirm before it stages the block. A pulled entry parks its block only when the gates fail after that revert, since the block\'s own work then depends on it. Each pulled entry syncs fixed or stale when its block lands and the last verdict confirmed it, else needs-attention, and loses its pulled line, apart from one whose fix a park\'s branch holds or may hold, which the park entry or nextStep names.' },
     { title: 'Park', detail: 'On a block that did not accept within its round budget, or one the developer escalated: SAVES its work as a commit on the branch aipg-unfinished/<the block\'s backlog file id>, built with git plumbing through a temporary index so the repo\'s index stays untouched and no commit hook runs, then clears it from the tree, and appends one backlog entry that links the branch and says why the block parked. The block\'s plan status becomes backlogged once the park clears the tree, keeps the build green and confirms its entry, after a halt that cannot leave the block\'s work staged or committed, for a block whose work a green fix block can build: not a red-baseline block, nor a build-only block in a run with no test gate. After such a halt, a fix block\'s park also takes as a parent the tip of each branch its round 1 restored whose every entry the developer\'s last report gave FIXED, or whose diff the working tree still holds, deletes that branch and syncs its entry stale. Every other park syncs blocked, and nextStep says whether the operator sets it backlogged or rebuilds it from todo. A closing acceptance that finds a blocking gap parks its block with the closing pass\'s work, and the park entry lists the blocking gaps first and names each backlog entry the closing pass listed. An UNORDERED run continues past a budget park or a needs-user escalation; an ORDERED run, or any other escalation, stops. Nothing is destroyed — a fix-mode block built from the entry restores the branch\'s work in its round 1.' },
     { title: 'Sweep', detail: 'Only when the plan file asks for it (sweep: goal-coverage) and every non-skip block is done: an independent agent re-greps the whole surface from the GOAL, runs the full gates, spot-checks the staged diff, or in commit mode this launch\'s commits, writes SWEEP.md. Advisory — a dead sweep never halts.' },
   ],
@@ -276,10 +276,10 @@ const __dwfb_shared_bus_attest_mjs_076f365c = Object.freeze(Object.definePropert
 // A write counts only when the agent's return attests it with the literal true, never a truthy value such as 'true' or 1.
 const isAttested = (ret, field) => ret?.[field] === true;
 
-
-
-;
-return { __proto__: null, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
+// Each rule is { says, holds }: `holds(ret)` is true when two fields of the return cannot both be true, and `says` names them.
+// It only detects, since the reaction differs by role: the caller logs `returned <says>, which contradicts itself` and takes its own failure path.
+const contradictionIn = (ret, rules) => rules.find((rule) => rule.holds(ret))?.says ?? '';
+return { __proto__: null, contradictionIn, isAttested }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/slug.mjs
 const __dwfb_shared_slug_mjs_5d72b87c = Object.freeze(Object.defineProperty((() => {
 // A slug names run-state files, plan ids and saved folders, so two engines that slug one id must apply one rule.
@@ -337,6 +337,12 @@ function issueSyncStatus(status, claimedFixed, landed) {
   return '';   // SKIPPED: the entry stays open, and its decision, pulled or parked-with line already says why
 }
 
+// `fixed` and `stale` each drop an entry from every later run, so a claim closes only when the last verdict confirmed it.
+const confirmedStatus = (mapped, isConfirmed) => ((mapped === 'fixed' || mapped === 'stale') && !isConfirmed ? 'needs-attention' : mapped);
+
+// Two checks of one id that disagree confirm nothing.
+const recordCheck = (confirmed, check) => confirmed.set(check.issue_id, check.actually_fixed && confirmed.get(check.issue_id) !== false);
+
 /**
  * A fix block's per-issue record across rounds. The engine never parses a block, so the statuses the
  * developer reports are the only record of which entries were touched.
@@ -350,7 +356,8 @@ function fixTracker(p, logLine) {
   // it) must not withdraw that fix from verification while its diff still sits unstaged: an empty claim
   // list makes the root-cause re-derivation vacuous and stages unverified code.
   const claimedEver = new Set();
-  const unclosed = new Set();     // ids the latest fix_check reported actually_fixed=false
+  // Only the latest verdict confirms, since each acceptance prompt asks for one check per live claim.
+  const confirmed = new Map();    // issue id → the latest verdict's actually_fixed
   // A STALE report closes its entry once the block lands, so acceptance confirms it too. One still in
   // claimedEver is this block's own fix and is already on the FIXED list.
   const stale = () => [...reported].filter(([id, s]) => s === 'STALE' && !claimedEver.has(id)).map(([id]) => id);
@@ -378,38 +385,37 @@ function fixTracker(p, logLine) {
     unreportedIssues: () => (p.blocks ? unreported(p.blocks.flatMap((b) => b.issues)) : null),
     lastFixed: () => [...reported].filter(([, s]) => s === 'FIXED').map(([id]) => id),
     unreported,
-    /** The verdict's fix checks. Every verdict counts, not just a pass: the latest check per id wins. */
+    /** The verdict's fix checks. Each verdict, not just a pass, replaces the last one's checks, so a claim the latest verdict did not check stays unconfirmed. */
     judge(acc) {
-      const checks = acc?.fix_checks || [];
+      const checks = Array.isArray(acc?.fix_checks) ? acc.fix_checks : [];
+      confirmed.clear();
       for (const c of checks) {
-        if (typeof c?.issue_id !== 'string') continue;
-        if (c.actually_fixed === false) unclosed.add(c.issue_id);
-        else if (c.actually_fixed === true) unclosed.delete(c.issue_id);
+        if (typeof c?.issue_id === 'string' && typeof c?.actually_fixed === 'boolean') recordCheck(confirmed, c);
       }
       const openChecks = checks.filter((c) => c?.actually_fixed === false).length;
+      const claimedIds = claimed();
       const staleIds = stale();
-      const claimedCount = claimed().length;
+      // By id, since a check of an entry with no live claim, or a second check of one id, would fill a count.
+      const uncheckedIds = [...claimedIds, ...staleIds].filter((id) => !confirmed.has(id));
       return {
         reachable: null,
-        thin: checks.length < claimedCount + staleIds.length,
+        thin: uncheckedIds.length > 0,
         open: openChecks > 0,
-        evidence: `${checks.length} check(s) for ${claimedCount} claimed fix(es)${staleIds.length ? ` and ${staleIds.length} stale claim(s)` : ''}`,
+        evidence: `${checks.length} check(s) for ${claimedIds.length} claimed fix(es)${staleIds.length ? ` and ${staleIds.length} stale claim(s)` : ''}${uncheckedIds.length ? `, none for ${uncheckedIds.join(', ')}` : ''}`,
         contraDetail: `unclosed=${openChecks}`,
         score: `${checks.length} fix check(s)`,
         reachNote: '',
       };
     },
     /**
-     * One `{ planPath, id, value }` per entry whose status changes. An entry acceptance's own fix_check
-     * judged still open never syncs `fixed` or `stale`, even in a landed block: either value would drop a
-     * live defect from every later run. A superseded entry syncs `stale`, since a newer park entry's branch holds its work.
+     * One `{ planPath, id, value }` per entry whose status changes. A superseded entry syncs `stale` with no
+     * check, since a newer park entry's branch holds its work.
      */
     edits(landed, superseded = new Set()) {
       const out = [];
       for (const [id, status] of reported) {
         const mapped = issueSyncStatus(status, claimedEver.has(id), landed);
-        const synced = (mapped === 'fixed' || mapped === 'stale') && unclosed.has(id) ? 'needs-attention' : mapped;
-        const value = superseded.has(id) ? 'stale' : synced;
+        const value = superseded.has(id) ? 'stale' : confirmedStatus(mapped, confirmed.get(id) === true);
         if (!value) continue;
         if (ownerOf(id)) out.push({ planPath: ownerOf(id), id, value });
         else logLine(`  ⚠ ${p.id}: issue ${id} was reported ${status} but belongs to no block in this pass — no status edit`);
@@ -447,8 +453,8 @@ function fileTracker() {
 /**
  * The backlog entries a proactive round-1 developer took beside its block. The engine never reads the PULLED file,
  * so the developer's reports and the verdicts' checks are its only record of them. An entry syncs as `issueSyncStatus`
- * maps a fix issue, and only when the last verdict confirmed its claim. Every outcome but a park branch that holds
- * the entry's fix also removes its `- pulled:` line, so a later run can take the entry again.
+ * maps a fix issue, and only when the last verdict confirmed its claim. Every outcome but a park branch that holds or
+ * may hold the entry's fix also removes its `- pulled:` line, so a later run can take the entry again.
  */
 function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine }) {
   const reported = new Map();    // entry id → the developer's last status
@@ -487,7 +493,7 @@ function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryF
       confirmed.clear();
       for (const c of checks) {
         if (!usable(c?.issue_id) || typeof c?.actually_fixed !== 'boolean') continue;
-        confirmed.set(c.issue_id, c.actually_fixed);
+        recordCheck(confirmed, c);
         checked.add(c.issue_id);
       }
       const unchecked = [...reported.keys()].filter((id) => !checks.some((c) => c?.issue_id === id));
@@ -502,7 +508,7 @@ function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryF
     onBranch,
     ledger: () => ids().map((id) => ({ issue_id: id, status: reported.get(id) ?? 'UNREPORTED', confirmed: confirmed.get(id) === true })),
     /**
-     * The status edit and the `- pulled:` removal of each entry, apart from the entries a saved park's branch holds.
+     * The status edit and the `- pulled:` removal of each entry, apart from the entries a park's branch holds or may hold.
      * Each expects this block's mark, since a report or a verdict may name an entry this block never marked.
      */
     edits(landed, keptOnBranch) {
@@ -512,7 +518,8 @@ function pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryF
       const closedFiles = new Map();
       const entryEdits = ids().filter((id) => !held.has(id)).flatMap((id) => {
         const mapped = issueSyncStatus(reported.get(id), claimedEver.has(id), landed);
-        const value = (mapped === 'fixed' || mapped === 'stale') && confirmed.get(id) === true ? mapped : 'needs-attention';
+        // An id only a verdict named has no mapped status, and it waits for the user as an unconfirmed claim does.
+        const value = confirmedStatus(mapped, confirmed.get(id) === true) || 'needs-attention';
         const planPath = pulledEntryFile(id);
         if (value !== 'needs-attention') closedFiles.set(pulledEntryBlock(id), planPath);
         return [{ planPath, id, key: 'status', value, expectPulled }, { planPath, id, key: 'pulled', value: null, expectPulled }];
@@ -672,6 +679,13 @@ const QUALITY_SCHEMA = {
   },
 };
 
+// The rules contradictionIn reads. `clean` and the three counts describe one review file, so a clean verdict beside a count would keep a finding from the developer.
+const QUALITY_CONTRADICTIONS = [
+  { says: 'clean true with a count above 0', holds: (ret) => ret.clean === true && [ret.issue_count, ret.defect_count, ret.contested_dismissals].some((count) => Number(count) > 0) },
+  { says: 'a defect_count above its issue_count', holds: (ret) => Number.isInteger(ret.defect_count) && ret.defect_count > Number(ret.issue_count) },
+  { says: 'clean false with no finding and no contest', holds: (ret) => ret.clean === false && !(Number(ret.issue_count) > 0) && !(Number(ret.contested_dismissals) > 0) },
+];
+
 // BLIND: no plan, spec, goal, criteria or inventory, so one frame serves every mode. The text names none of them,
 // since a mention tells the reviewer the document exists (principle "Hide by placement").
 const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
@@ -726,7 +740,7 @@ harm (for a finding at medium or above), and ${FIX_DIRECTION}. When you found no
 exactly "No findings." Then return wrote_file (true ONLY if you wrote that file), clean (true if you
 found no finding and contested no dismissal), issue_count (every finding you wrote, at every tier),
 defect_count (those you graded low or higher) and contested_dismissals via the schema. Do NOT modify source, stage, or commit.`;
-return { __proto__: null, QUALITY_SCHEMA, qualityPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, QUALITY_CONTRADICTIONS, QUALITY_SCHEMA, qualityPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/sweep-agent.mjs
 const __dwfb_roles_sweep_agent_mjs_75e91d5d = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
 // The sweep agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
@@ -743,6 +757,11 @@ const SWEEP_SCHEMA = {
     suite_result: { type: 'string', description: 'observed outcome of running the FULL gates (or why they were not run)' },
   },
 };
+
+// The rules contradictionIn reads. A complete sweep beside a gap would leave the gaps in its file unread.
+const SWEEP_CONTRADICTIONS = [
+  { says: 'complete true with a gap_count above 0', holds: (ret) => ret.complete === true && Number(ret.gap_count) > 0 },
+];
 
 const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep }, doneIds, commits) => `
 You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is ${COMMIT ? 'COMMITTED' : 'STAGED'}. Verify, against the
@@ -774,11 +793,12 @@ PROCEDURE (read-only except step 4):
 Report ONLY material, in-GOAL gaps — not improvements, not pre-existing issues. Return via the schema,
 with wrote_file=true ONLY if you wrote ${SWEEP_FILE}, and gap_count = the number of gaps you wrote to it
 (0 when none). Each gap's detail goes only in ${SWEEP_FILE}.`;
-return { __proto__: null, SWEEP_SCHEMA, sweepPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, SWEEP_CONTRADICTIONS, SWEEP_SCHEMA, sweepPrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
 // roles/park-agent.mjs
-const __dwfb_roles_park_agent_mjs_a44a3b9d = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9;
+const __dwfb_roles_park_agent_mjs_a44a3b9d = Object.freeze(Object.defineProperty((() => { const { REPLACE_NOTE_RELAUNCH, WROTE_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { SHA_PATTERN, trimmedText } = __dwfb_records_mjs_4cac6810;
 // The park agent role: its return schema and its prompt builder, which reads only its input record, its call values and the hand-off unit's exports.
 // Its return holds saved, cleared, gates_green, commit_sha and entry_written, for a fix block superseded_entries, and the optional notes. The parked work lives on its branch and in its backlog entry.
+;
 ;
 
 // Park saves then clears, so every exit leaves a clean tree and the round-1 clean-baseline check holds
@@ -799,6 +819,16 @@ const parkSchema = (mode) => ({
     notes:       { type: 'string' },
   },
 });
+
+const namesCommit = (ret) => SHA_PATTERN.test(trimmedText(ret.commit_sha));
+const supersededIds = (value) => (Array.isArray(value) ? value.map(trimmedText).filter(Boolean) : []);
+// The rules contradictionIn reads. The commit id is the one proof that the branch holds the work, so each half without the other leaves that unknown.
+// Per mode, as parkSchema is: a park deletes a restored branch only after its commit holds that work.
+const parkContradictions = (mode) => [
+  { says: 'saved false with a commit id', holds: (ret) => ret.saved !== true && namesCommit(ret) },
+  { says: 'saved true with no full commit id', holds: (ret) => ret.saved === true && !namesCommit(ret) },
+  ...(mode === 'fix' ? [{ says: 'superseded entries with no commit', holds: (ret) => !namesCommit(ret) && supersededIds(ret.superseded_entries).length > 0 }] : []),
+];
 
 // `needsUser` marks a block whose developer escalated a user-only question, whatever halt parked it.
 // `fixedIds` are the entries the developer's last report gave FIXED.
@@ -958,7 +988,7 @@ ${entryFill(parkFile, {
 Do NOT modify any file in the repo outside this block's work.
 Return saved + cleared + gates_green + commit_sha + entry_written${p.mode === 'fix' ? ' + superseded_entries' : ''} via the schema.`;
 };
-return { __proto__: null, parkPrompt, parkSchema }; })(), Symbol.toStringTag, { value: 'Module' }));
+return { __proto__: null, parkContradictions, parkPrompt, parkSchema, supersededIds }; })(), Symbol.toStringTag, { value: 'Module' }));
 // ../../shared/relay-field.mjs
 const __dwfb_shared_relay_field_mjs_c4915ae9 = Object.freeze(Object.defineProperty((() => {
 // Every engine asks its first agent this question, and relay-guard.test.mjs pins each built script's line to this one.
@@ -1550,7 +1580,7 @@ ${!ownContinues(p)
 Return wrote_file=true ONLY if you wrote ${acceptanceFile(p.id, round)} this round.
 Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTANCE_CHECK_RULE} Return ONLY the decision fields via the schema.`;
 return { __proto__: null, acceptancePrompt, acceptanceSchema, fixAcceptancePrompt, planAcceptancePrompt }; })(), Symbol.toStringTag, { value: 'Module' }));
-const { parseArgs, requireRoot, numWith, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
+const { parseArgs, requireRoot, numWith, requireAbsoluteRepo } = __dwfb_shared_args_mjs_1a74f874; const { VALID_MODELS, VALID_EFFORTS, roleSettingsOf, formatRoles } = __dwfb_shared_role_maps_mjs_7699d660; const { norm, absUnder, isAbsolutePath, pathKey, insideRepo } = __dwfb_shared_paths_mjs_7178bf99; const { notesArg, makeCallAgent } = __dwfb_shared_exit_survey_mjs_e5242336; const { conventionFilesOf } = __dwfb_shared_convention_files_mjs_e31222a6; const { launchDirOf } = __dwfb_shared_launch_dir_mjs_87bf9240; const { toolFormOf, toolCall, shq } = __dwfb_shared_tool_form_mjs_9a44726a; const { LAUNCH_STEP, RELAY_CAUSE, NOTIFICATION_TURN_RULE } = __dwfb_shared_launch_text_mjs_08ab0760; const { formatAddress, REPLACE_NOTE_ATTEMPT, FILE_WRITE_NOTE, READ_FIRST_NOTE } = __dwfb_shared_bus_file_transport_mjs_e1d916a9; const { isAttested, contradictionIn } = __dwfb_shared_bus_attest_mjs_076f365c; const { fnv1a, hashedSlug } = __dwfb_shared_slug_mjs_5d72b87c; const { changePolicyOf } = __dwfb_shared_change_policy_mjs_cd8e1aa3; const { SEVERITY_GRADES } = __dwfb_shared_severity_mjs_e34d935b; const { fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines } = __dwfb_records_mjs_4cac6810; const { QUALITY_SCHEMA, QUALITY_CONTRADICTIONS, qualityPrompt: qualityPromptOf } = __dwfb_roles_quality_reviewer_mjs_dabcd6d9; const { SWEEP_SCHEMA, SWEEP_CONTRADICTIONS, sweepPrompt: sweepPromptOf } = __dwfb_roles_sweep_agent_mjs_75e91d5d; const { parkSchema, supersededIds, parkContradictions, parkPrompt: parkPromptOf } = __dwfb_roles_park_agent_mjs_a44a3b9d; const { developSchema: developSchemaOf, developPrompt: developPromptOf, featureDevelopPrompt, sectionDevelopPrompt, fixDevelopPrompt } = __dwfb_roles_developer_mjs_faf35049; const { acceptanceSchema: acceptanceSchemaOf, acceptancePrompt: acceptancePromptOf, planAcceptancePrompt, fixAcceptancePrompt } = __dwfb_roles_acceptance_verifier_mjs_fbd609e3;
 
 ;
 ;
@@ -3251,6 +3281,8 @@ let haltKind = '';
 const doneIds = [];
 // Fix blocks that ended on the no-changes terminal. A value, so the result never parses a status.
 const noChangeIds = [];
+// The fix blocks whose failed restore came beside a restored_branches above 0, whose tree no text may call clean.
+const uncleanRestoreIds = [];
 // Each commit-mode pass's landing state by block id. A value, so the result never parses a status.
 const landingStates = new Map();
 // Every agent-dead halt parks first, so a cached replay would return rounds whose work is no longer in the
@@ -3292,6 +3324,38 @@ function unlandedCommitsNote() {
 function stagedSinceView(tree = indexTree) {
   return tree ? `git -C ${REPO} diff --cached ${tree}` : `git -C ${REPO} diff --cached`;
 }
+
+/**
+ * What a verdict that halts before its landing is read still reported as landed, or '' when it reported neither a
+ * commit nor staged=true. A commit sits on HEAD, which `git diff --cached` does not show, so it is named first.
+ * `carried` is what such a commit may carry, and `stagedNote` ends the sentence on staged work.
+ */
+function reportedLandingNote(acc, landing, carried, stagedNote) {
+  if (landing?.claimed) {
+    const { view, reject } = landedRecovery(landing, REPO, stagedSinceView(null));
+    return `It still reported commit ${landing.sha || JSON.stringify(acc.commit_sha)}, which may carry ${carried}: inspect \`${view}\` and ${reject}.`;
+  }
+  return acc.staged === true ? `It still reported staged=true, ${stagedNote}` : '';
+}
+
+const reportsStatus = (ret, status) => Array.isArray(ret.results) && ret.results.some((r) => r?.status === status);
+const holdsOtherTree = (ret) => indexTree !== null && SHA_PATTERN.test(trimmedText(ret.risk_snapshot)) && trimmedText(ret.risk_snapshot) !== indexTree;
+/**
+ * The rules contradictionIn reads for a round-1 return that reports a failed restore. They sit here and not beside
+ * the developer schema, since two of them read run values. A failed restore stops its developer before VERIFY-FIRST
+ * with every restore undone, so a sign of later work shows a text such as "none". A FAILED result alone is no sign,
+ * since it is the one status that fits an ACTIONABLE entry whose branch did not apply. A restored_branches above 0
+ * alone is none either, since a developer may count a branch it applied and then undid.
+ */
+const restoreContradictions = (p) => [
+  { says: 'a restore_failed text for a block that continues no parked work', holds: () => !ownContinues(p) },
+  { says: 'a restore_failed text with an entry reported FIXED or STALE', holds: (ret) => reportsStatus(ret, 'FIXED') || reportsStatus(ret, 'STALE') },
+  { says: 'a restore_failed text with a pulled entry reported', holds: (ret) => Array.isArray(ret.pulled_results) && ret.pulled_results.length > 0 },
+  { says: 'a restore_failed text with a risk_snapshot that differs from the index tree', holds: holdsOtherTree },
+];
+
+// A failed restore returns restored_branches 0, so a count above 0 leaves it open whether that developer undid every restore.
+const uncleanRestoreNote = (ids) => `The developer of ${ids.join(', ')} also returned restored_branches above 0, so the tree may still hold restored work: inspect \`git -C ${REPO} status --porcelain\` before you relaunch, since the relaunch halts on a dirty baseline.`;
 
 /**
  * What a dead acceptance verifier may have left past park's reach, which saves only unstaged work. It runs
@@ -3344,13 +3408,13 @@ function inspectStatus(p, round, landing) {
 
 /**
  * Records a finished block or pass: its ledger row, each member block's status, each changed fix entry's, and each
- * pulled entry's. A park that saved a commit keeps each pulled entry its branch holds the fix of as it is.
+ * pulled entry's. `keptOnBranch` is true when the park's branch holds the block's work or may hold it. Each pulled entry
+ * that work fixes then stays as it is.
  */
-function finishBlock(p, rec, blockStatus, fix, pulled, superseded) {
+function finishBlock(p, rec, blockStatus, fix, pulled, superseded, keptOnBranch = false) {
   const members = p.blocks ?? [{ id: p.id, planPath: p.planPath }];
   const issueEdits = fix ? fix.edits(blockStatus === 'done', superseded) : [];
   const statusEdits = [...members, ...issueEdits].map((e) => ({ planPath: e.planPath, id: e.id, key: 'status', value: e.value ?? blockStatus }));
-  const keptOnBranch = rec.parked && rec.branch !== null;
   const edits = [...statusEdits, ...pulled.edits(blockStatus === 'done', keptOnBranch)];
   rec.pulled = pulled.ledger();
   rec.pulledOnBranch = keptOnBranch ? pulled.onBranch() : [];
@@ -3383,7 +3447,7 @@ for (const p of pending) {
   const devModel = p.model ?? M.develop;
   const devEffort = p.effort ?? EF.develop;
   logLine(`▶ block ${p.id} [mode=${p.mode}, gate=${p.gate}${p.model ? `, model=${p.model}` : ''}${p.effort ? `, effort=${p.effort}` : ''}]${p.blocks ? ` packing ${p.blocks.map((b) => b.id).join(', ')}` : ''}`);
-  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], heldPark: false, backlogged: false, commit: null, pulled: [], pulledOnBranch: [], nitReviews: [] };
+  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, saveUnclear: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], unappliedSuperseded: [], heldPark: false, backlogged: false, commit: null, pulled: [], pulledOnBranch: [], nitReviews: [] };
   const fix = p.mode === 'fix' ? fixTracker(p, logLine) : null;
   const pulled = pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine });
   const files = fileTracker();
@@ -3566,7 +3630,10 @@ for (const p of pending) {
       halted = true;
       escalated = true;   // it may have touched the tree before giving up → park rather than abandon
       haltKind = 'plan-unreadable';
-      haltReason = `Developer for block ${p.id} could not obtain its plan (${roundName(round)}). ${planCommandsLine(p)}. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, or the command not permitted in this environment). Nothing was built from a guess.`;
+      // This halt runs before the UNSTAGED check below, so it names a missing attestation itself.
+      const stagingNote = dev.unstaged_confirmed === true ? ''
+        : ` It also did not confirm that its work stayed UNSTAGED (unstaged_confirmed=${JSON.stringify(dev.unstaged_confirmed)}), so inspect \`${stagedSinceView()}\` before resuming.${unlandedCommitsNote()}`;
+      haltReason = `Developer for block ${p.id} could not obtain its plan (${roundName(round)}). ${planCommandsLine(p)}. A non-zero exit names the cause (an id matching no "## Plan:" block, a pruned or mistyped plan file, or the command not permitted in this environment). Nothing was built from a guess.${stagingNote}`;
       rec.status = 'BLOCKED (plan unreadable)';
       logLine(`  ✋ ${p.id} r${round}: developer never got its plan → halting before any review agent`);
       break;
@@ -3615,16 +3682,23 @@ for (const p of pending) {
     // ---- FIX MODE, ROUND 1: a branch whose work no longer applies --------------------------------------
     // The developer reversed every restore and changed nothing, so the block ends without a park, which
     // would commit an empty tree, and the branch keeps the work for the user.
+    // The field is free text, and that end leaves built work in the tree with no saved copy, so a text the rest of
+    // the return contradicts takes the gate and the reviews, which judge the tree as it is.
     const restoreError = fix && round === 1 ? trimmedText(dev.restore_failed) : '';
-    if (restoreError) {
+    const restoreContradiction = restoreError ? contradictionIn(dev, restoreContradictions(p)) : '';
+    if (restoreContradiction) {
+      logLine(`  ⚠ ${p.id} r${round}: developer returned ${restoreContradiction}, which contradicts itself (restore_failed=${JSON.stringify(restoreError.slice(0, 300))}) → treated as no failed restore, so its gate and reviews judge the tree`);
+    } else if (restoreError) {
       fixTerminal = 'restore-failed';
       rec.restoreError = restoreError;
+      const uncleanRestore = Number.isInteger(dev.restored_branches) && dev.restored_branches > 0;
+      if (uncleanRestore) uncleanRestoreIds.push(p.id);
       rec.status = 'blocked (an unfinished branch did not apply)';
       logLine(`  ✋ ${p.id}: an unfinished branch did not apply onto the accepted baseline (${restoreError.slice(0, 300)}) → the block is blocked and every branch stays as it was`);
       if (ORDERED) {
         halted = true;
         haltKind = 'restore-failed';
-        haltReason = `Fix block ${p.id} could not restore an unfinished branch in round 1: ${restoreError}. Its developer reversed every restore, so the tree is clean, and the branch still holds the work. This is an ORDERED run, so the blocks after it were not attempted. ${RESTORE_RECOVERY}`;
+        haltReason = `Fix block ${p.id} could not restore an unfinished branch in round 1: ${restoreError}. ${uncleanRestore ? `${uncleanRestoreNote([p.id])} The branch still holds the work.` : 'Its developer reversed every restore, so the tree is clean, and the branch still holds the work.'} This is an ORDERED run, so the blocks after it were not attempted. ${RESTORE_RECOVERY}`;
       }
       break;
     }
@@ -3739,20 +3813,14 @@ for (const p of pending) {
         rec.contested += quality.contested_dismissals;
         logLine(`  ⚠ ${p.id} r${round}: quality CONTESTED ${quality.contested_dismissals} dismissal(s) — ${closing ? 'the closing acceptance sorts each contest' : 'developer must fix or escalate, not re-dismiss'} (${dismissedFile(p.id)})`);
       }
-      // clean means no finding and no contest, so a clean:true beside either count contradicts itself and is not clean.
-      const qualityClean = quality.clean === true && !(Number(quality.issue_count) > 0) && !(Number(quality.contested_dismissals) > 0);
-      if (quality.clean === true && !qualityClean) {
-        logLine(`  ⚠ ${p.id} r${round}: quality returned clean=true with issue_count=${quality.issue_count} and contested_dismissals=${quality.contested_dismissals} — self-contradictory; treated as NOT clean`);
-      }
-      if (quality.clean === false && !(Number(quality.issue_count) > 0) && !(Number(quality.contested_dismissals) > 0)) {
-        logLine(`  ⚠ ${p.id} r${round}: quality returned clean=false with no finding and no contest — self-contradictory; treated as NOT clean`);
+      // clean means no finding and no contest, so a clean:true beside any of the three counts is not clean.
+      const qualityContradiction = contradictionIn(quality, QUALITY_CONTRADICTIONS);
+      const qualityClean = quality.clean === true && !qualityContradiction;
+      if (qualityContradiction) {
+        logLine(`  ⚠ ${p.id} r${round}: quality returned ${qualityContradiction}, which contradicts itself (clean=${quality.clean}, issue_count=${quality.issue_count}, defect_count=${quality.defect_count}, contested_dismissals=${quality.contested_dismissals}) → treated as NOT clean`);
       }
       // A nit-only review needs the integer 0, so a missing or garbled defect_count routes its findings to the developer.
-      const defectCount = quality.defect_count;
-      if (Number.isInteger(defectCount) && defectCount > Number(quality.issue_count)) {
-        logLine(`  ⚠ ${p.id} r${round}: quality returned defect_count=${defectCount} above issue_count=${quality.issue_count} — self-contradictory; treated as NOT nit-only`);
-      }
-      const nitOnly = Number(quality.issue_count) > 0 && defectCount === 0 && !(Number(quality.contested_dismissals) > 0);
+      const nitOnly = Number(quality.issue_count) > 0 && quality.defect_count === 0 && !(Number(quality.contested_dismissals) > 0);
       if (!qualityClean) {
         // An unwritten review file would send the next developer, and park, to a path nobody wrote.
         if (!isAttested(quality, 'wrote_file')) {
@@ -3816,12 +3884,17 @@ for (const p of pending) {
       logLine(`  ✋ ${p.id} r${round}: acceptance verifier returned nothing (agent skipped or died) → halting`);
       break;
     }
+    const landing = COMMIT ? landingOf(acc) : null;
+    const landedSha = landing?.sha ?? '';
     // Without the block, the verifier's pass:false would park the block as a routine gap.
     if (acc?.plan_obtained === false) {
+      // It judged nothing, so work it still landed is unjudged, and the park, which saves only unstaged work, finds an empty tree.
+      const unjudgedNote = reportedLandingNote(acc, landing, "this block's unjudged work",
+        `so this block's unjudged work may sit in the index: inspect \`${stagedSinceView()}\` and unstage what no acceptance judged.`);
       halted = true;
       escalated = true;
       haltKind = 'plan-unreadable';
-      haltReason = `Acceptance verifier for block ${p.id} could not obtain its plan (${roundName(round)}), so it had no criteria to judge. ${planCommandsLine(p)}. A non-zero exit names the cause.`;
+      haltReason = `Acceptance verifier for block ${p.id} could not obtain its plan (${roundName(round)}), so it had no criteria to judge. ${planCommandsLine(p)}. A non-zero exit names the cause.${unjudgedNote ? ` ${unjudgedNote}` : ''}`;
       rec.status = 'BLOCKED (plan unreadable)';
       logLine(`  ✋ ${p.id} r${round}: acceptance never got its plan → halting`);
       break;
@@ -3831,31 +3904,32 @@ for (const p of pending) {
     if (isAttested(acc, 'wrote_file')) reviewPath = acceptanceFile(p.id, round);
     // Only a fix verifier and the closing acceptance append to the backlog. Counted before the index halt below.
     if (fix || closing) recordBacklog(p, round, 'acceptance', acc.backlog_entries, acc.backlog_blocks);
-    const landing = COMMIT ? landingOf(acc) : null;
-    const landedSha = landing?.sha ?? '';
     // ---- PRECONDITION: the index holds only what earlier acceptances staged ------------------------------
     // Self-staged work skips both reviewers, so a changed index halts before any pass handling can land it.
-    if (acc.index_matched === false) {
+    const reportedTree = trimmedText(acc.index_tree);
+    // A failing verdict that landed nothing returns the id its index check printed, so another id says the index changed.
+    const landedNothing = acc.pass !== true && acc.staged !== true && landing?.claimed !== true;
+    const indexDiffers = landedNothing && indexTree !== null && SHA_PATTERN.test(reportedTree) && reportedTree !== indexTree;
+    if (acc.index_matched === false || indexDiffers) {
       const changed = indexTree
         ? `no longer holds tree ${indexTree}, the tree id this run last recorded for the index`
         : 'changed, although this run recorded no tree id for the index, so that check had nothing to compare';
-      // A reported commit sits on HEAD, which `git diff --cached` does not show, so the recovery names the commit.
-      const { view, reject } = landedRecovery(landing, REPO, stagedSinceView(null));
-      let landedNote = `It staged nothing${COMMIT ? ' and committed nothing' : ''}.`;
-      if (landing?.claimed) landedNote = `It still reported commit ${landedSha || JSON.stringify(acc.commit_sha)}, which may carry that work: inspect \`${view}\` and ${reject}.`;
-      else if (acc.staged === true) landedNote = 'It still reported staged=true, so its own staging may sit there too.';
+      const found = acc.index_matched === false
+        ? `found in ${roundName(round)}`
+        : `returned index_matched=${JSON.stringify(acc.index_matched)} beside index_tree=${reportedTree} in ${roundName(round)}, which shows`;
+      const landedNote = reportedLandingNote(acc, landing, 'that work', 'so its own staging may sit there too.')
+        || `It staged nothing${COMMIT ? ' and committed nothing' : ''}.`;
       halted = true;
       escalated = true;   // park saves the unstaged work and leaves the index alone
       haltKind = 'staging-unconfirmed';
-      haltReason = `Acceptance for block ${p.id} found in ${roundName(round)} that the staged index ${changed}, so work that no reviewer read may sit in the accepted baseline (${acceptanceCite(acc, p.id, round)}). ${landedNote} Inspect \`${stagedSinceView()}\` and unstage what no acceptance staged before resuming.${unlandedCommitsNote()}`;
+      haltReason = `Acceptance for block ${p.id} ${found} that the staged index ${changed}, so work that no reviewer read may sit in the accepted baseline (${acceptanceCite(acc, p.id, round)}). ${landedNote} Inspect \`${stagedSinceView()}\` and unstage what no acceptance staged before resuming.${unlandedCommitsNote()}`;
       rec.status = 'BLOCKED (the index changed outside acceptance)';
-      logLine(`  ✋ ${p.id} r${round}: acceptance found the staged index changed outside acceptance → halting (inspect ${stagedSinceView()})`);
+      logLine(`  ✋ ${p.id} r${round}: acceptance ${found} that the staged index changed outside acceptance → halting (inspect ${stagedSinceView()})`);
       break;
     }
     if (acc.index_matched !== true) {
       logLine(`  ⚠ ${p.id} r${round}: acceptance did not report its index check (index_matched=${JSON.stringify(acc.index_matched)}) — the index was NOT confirmed before staging`);
     }
-    const reportedTree = trimmedText(acc.index_tree);
     const acceptedTree = indexTree;
     indexTree = SHA_PATTERN.test(reportedTree) ? reportedTree : null;
     if (indexTree === null) {
@@ -3956,14 +4030,24 @@ for (const p of pending) {
         }
         break;
       }
+      // Both halts below stop a pass that landed nothing, so an index that moved beside it holds work no acceptance judged.
+      const movedNote = indexMoved
+        ? ` It also returned index tree ${indexTree}, while this run last recorded tree ${acceptedTree} for the index, so work that no reviewer read may sit there: inspect \`${stagedSinceView(acceptedTree)}\` and unstage what no acceptance judged before you stage or resume anything.${unlandedCommitsNote()}`
+        : '';
       // The passed-unstaged remedy below stages the work, which would put a flagged regression into the baseline.
       if (acc?.regression === true) {
         halted = true;
         escalated = true;   // park saves the unstaged work and clears the tree
         haltKind = 'passed-regression';
         rec.status = 'BLOCKED (acceptance passed a flagged regression and staged nothing)';
-        haltReason = `Acceptance PASSED block ${p.id} in ${roundName(round)} but flagged a regression and staged nothing (${acceptanceCite(acc, p.id, round)}). Its work was left UNSTAGED and is flagged as a regression, so never stage it as it is.`;
-        logLine(`  ✋ ${p.id} r${round}: acceptance passed but flagged a REGRESSION and staged nothing → parking its work, halting${contraNote}`);
+        haltReason = `Acceptance PASSED block ${p.id} in ${roundName(round)} but flagged a regression and staged nothing (${acceptanceCite(acc, p.id, round)}). Its work was left UNSTAGED and is flagged as a regression, so never stage it as it is.${movedNote}`;
+        if (indexMoved) {
+          // The branch's diff omits what the index holds, so this halt holds the park, which diffs against the tree from before the move.
+          haltKind = 'staging-unconfirmed';
+          rec.status = 'BLOCKED (the index changed outside acceptance)';
+          indexTree = acceptedTree;
+        }
+        logLine(`  ✋ ${p.id} r${round}: acceptance passed but flagged a REGRESSION and staged nothing${indexMoved ? `, beside a changed index (inspect ${stagedSinceView(acceptedTree)})` : ''} → parking its work, halting${contraNote}`);
         break;
       }
       // Passed but NOT staged: the staging boundary is broken — the next block's blind diff would include
@@ -3973,7 +4057,7 @@ for (const p of pending) {
       // The operator stages this pass by hand, so its nit-only review stays as open as a staged pass's.
       rec.nitReviews = roundNitPath ? [roundNitPath] : [];
       haltKind = 'passed-unstaged';
-      haltReason = `Block ${p.id} passed acceptance but its work was left UNSTAGED. Stage its files (git -C ${REPO} add <files>)${COMMIT ? ` and commit them with the block's title as the entire message (git -C ${REPO} commit -F <a file holding that title>)` : ''} so the baseline advances, then relaunch with ${FRESH_ARGS}, which marks the block done.`;
+      haltReason = `Block ${p.id} passed acceptance but its work was left UNSTAGED.${movedNote} Stage its files (git -C ${REPO} add <files>)${COMMIT ? ` and commit them with the block's title as the entire message (git -C ${REPO} commit -F <a file holding that title>)` : ''} so the baseline advances, then relaunch with ${FRESH_ARGS}, which marks the block done.`;
       logLine(`  ✋ ${p.id}: acceptance passed but NOT staged → halting (staging boundary)`);
       break;
     }
@@ -4045,6 +4129,7 @@ for (const p of pending) {
   // Clearing gives the next block's blind reviewer a diff of its own. Skipped on a halt that sets no
   // `escalated`, such as a round-1 baseline halt (dirty-baseline, staged-baseline), whose tree is the operator's.
   let superseded = new Set();
+  let branchMayHoldWork = false;
   if (!(halted && !escalated)) {
     // Ordered blocks depend on their predecessors landing.
     if (ORDERED && !halted) {
@@ -4067,21 +4152,29 @@ for (const p of pending) {
     const branch = unfinishedBranch(p.id);
     const parkFile = backlogFile(p.id);
     const reportedSha = trimmedText(pk?.commit_sha);
-    // A commit id beside saved=false contradicts itself, and the tree may already be cleared: name the branch.
-    const contradictory = pk?.saved !== true && SHA_PATTERN.test(reportedSha);
-    // Null when park made no commit. Every later branch mention keys on this, never naming work that was not saved.
-    rec.branch = (pk?.saved === true || contradictory) ? branch : null;
+    const commitReported = SHA_PATTERN.test(reportedSha);
+    const reportedSuperseded = fix ? supersededIds(pk?.superseded_entries) : [];
+    // The tree may already be cleared, so each contradiction halts below.
+    const parkContradiction = pk ? contradictionIn(pk, parkContradictions(p.mode)) : '';
+    if (parkContradiction) logLine(`  ⚠ ${p.id}: park returned ${parkContradiction}, which contradicts itself (saved=${pk.saved}, commit_sha=${JSON.stringify(pk.commit_sha)}${reportedSuperseded.length ? `, superseded_entries=${reportedSuperseded.join(', ')}` : ''}) → the tree is unsafe for whatever runs next`);
+    // A dead park, or one whose report contradicts itself, leaves it open whether its branch holds the work.
+    rec.saveUnclear = !pk || parkContradiction !== '';
+    // Null when park reported no full commit id. No text calls the work on it saved while saveUnclear is true.
+    rec.branch = commitReported ? branch : null;
+    // A pulled entry whose fix may sit on the branch keeps its mark, or a later run could build it a second time.
+    branchMayHoldWork = commitReported || rec.saveUnclear;
     // A value, so parked[] never parses status prose.
     rec.parked = true;
     // Only a park agent that returned ran its RELEASE step, so a dead park leaves its pulled marks for nextStep.
     rec.parkReturned = pk != null;
-    // Only a confirmed clear proves a commitless park had nothing to save.
-    rec.parkCleared = pk?.cleared === true;
+    // Only a confirmed clear proves a commitless park had nothing to save, and a report that contradicts itself confirms none.
+    rec.parkCleared = pk?.cleared === true && !rec.saveUnclear;
     rec.entryWritten = isAttested(pk, 'entry_written');
     // Only a saved commit holds the restored work, so a park with no commit supersedes no entry.
-    if (fix && pk?.saved === true && !heldHalt && ownContinues(p) && Array.isArray(pk.superseded_entries)) {
-      superseded = new Set(pk.superseded_entries.map(trimmedText).filter(Boolean));
-    }
+    if (pk?.saved === true && !parkContradiction && !heldHalt && ownContinues(p)) superseded = new Set(reportedSuperseded);
+    // The report may be the only record that those branches are gone, so nextStep names them.
+    rec.unappliedSuperseded = superseded.size ? [] : [...new Set(reportedSuperseded)];
+    if (rec.unappliedSuperseded.length) logLine(`  ⚠ ${p.id}: park reported that it deleted the branch of ${rec.unappliedSuperseded.join(', ')}, but this park supersedes no entry → none of them syncs stale`);
     rec.superseded = [...superseded];
     if (superseded.size) logLine(`  ${p.id}: park superseded ${[...superseded].join(', ')}, whose branches ${branch} now holds`);
     // An id the developer never reported may not be in the block, and plan-edit rejects an unknown id, so nextStep names it.
@@ -4095,17 +4188,24 @@ for (const p of pending) {
       backlogUnknown = true;
       startedBacklogFiles.add(parkFile);
     }
-    const parkSavedTo = rec.branch
-      ? `${rec.branch}${reportedSha ? ` at ${reportedSha}` : ''}`
-      : (rec.parkCleared ? 'nothing to save' : pk ? 'nowhere: park confirmed no save or clear' : 'unknown: the park agent returned nothing');
+    let parkSavedTo = 'nowhere: park confirmed no save or clear';
+    if (!pk) parkSavedTo = 'unknown: the park agent returned nothing';
+    else if (parkContradiction) parkSavedTo = 'unknown: park\'s report of its save contradicts itself';
+    else if (rec.branch) parkSavedTo = `${rec.branch} at ${reportedSha}`;
+    else if (rec.parkCleared) parkSavedTo = 'nothing to save';
     // Park's notes are the only place an empty park explains itself. Logged, not returned.
     logLine(`  ⚠ ${p.id}: ${escalated ? 'escalated to the user' : `not accepted within ${MAX_ROUNDS} rounds and its closing pass`} — PARKED (work saved to ${parkSavedTo}, tree ${pk?.cleared === true ? 'cleared' : 'NOT CLEARED'}, build ${pk?.gates_green ? 'green' : 'RED'}, backlog entry ${rec.entryWritten ? 'written' : 'NOT CONFIRMED'}) — see ${parkFile}${pk?.notes ? ` — park note: ${String(pk.notes).slice(0, 300)}` : ''}`);
     const inspectBranch = `\`git -C ${REPO} log -1 --stat ${branch}\``;
     // A tree we could not clear (or a broken build) is unsafe for whatever comes next, so those DO halt
     // even in an unordered run, where a plain park does not.
+    const treeState = `the tree was ${pk?.cleared === true ? 'already cleared' : 'left as-is'}`;
     let parkFailure = '';
-    if (contradictory) {
-      parkFailure = `Park reported saved=false for block ${p.id} but reported commit ${reportedSha} on the branch ${branch} — the report contradicts itself. The commit may be real; inspect ${inspectBranch} before continuing (the tree was ${pk?.cleared === true ? 'already cleared' : 'left as-is'}).`;
+    if (parkContradiction && commitReported) {
+      parkFailure = `Park reported saved=false for block ${p.id} but reported commit ${reportedSha} on the branch ${branch} — the report contradicts itself. The commit may be real; inspect ${inspectBranch} before continuing (${treeState}).`;
+    } else if (parkContradiction && pk.saved === true) {
+      parkFailure = `Park reported saved=true for block ${p.id} beside commit_sha=${JSON.stringify(pk.commit_sha)}, which is not the full commit id a save returns, so nothing confirms that the branch ${branch} holds the work. Inspect ${inspectBranch} before continuing (${treeState}).`;
+    } else if (parkContradiction) {
+      parkFailure = `Park reported for block ${p.id} that it deleted the branch of ${reportedSuperseded.join(', ')}, beside saved=${pk.saved} and commit_sha=${JSON.stringify(pk.commit_sha)}. It deletes such a branch only once its own commit holds that work, so nothing confirms where the work is. Inspect ${inspectBranch} before continuing (${treeState}).`;
     } else if (!pk) {
       parkFailure = `The park agent for block ${p.id} returned nothing (skipped or died), so whether its work is on the branch ${branch} or still in the working tree is unknown: inspect both with ${inspectBranch} and \`git -C ${REPO} status --porcelain\`. The tree is unsafe for whatever runs next until you do.`;
     } else if (pk.cleared !== true) {
@@ -4154,7 +4254,7 @@ for (const p of pending) {
   if (rec.status === 'pending') rec.status = 'BLOCKED (engine bug: block finished with no status set)';
   let blockStatus = backlogged ? 'backlogged' : 'blocked';
   if (haltKind === 'passed-unstaged') blockStatus = 'done';
-  finishBlock(p, rec, blockStatus, fix, pulled, superseded);
+  finishBlock(p, rec, blockStatus, fix, pulled, superseded, branchMayHoldWork);
   if (halted) break;      // escalation / ordered park / unsafe tree stops the run; an unordered park carries on
 }
 
@@ -4166,6 +4266,7 @@ let sweep = null;
 let sweepDied = false;     // the sweep RAN and DIED, which the return's `failed` entry reports
 let sweepFileNote = '';
 let sweepGapCount = null;  // null when the sweep returned no valid count: unknown, never zero
+let sweepComplete = false; // true only for a complete=true that no gap count contradicts
 // Commit mode: each commit this launch made, in block order, for the sweep's spot check and nextStep.
 const launchCommits = ledger.filter((r) => r.commit).map((r) => ({ id: r.id, sha: r.commit }));
 const goalCovered = !halted && ALL_PLANS
@@ -4194,9 +4295,12 @@ if (SWEEP_MODE === 'goal-coverage' && goalCovered && statusPastCap) {
     ? `read ${SWEEP_FILE}`
     : `${SWEEP_FILE} was not written, so the gap count comes from the sweep's return alone`;
   sweepGapCount = Number.isInteger(sweep?.gap_count) && sweep.gap_count >= 0 ? sweep.gap_count : null;
+  const sweepContradiction = sweep ? contradictionIn(sweep, SWEEP_CONTRADICTIONS) : '';
+  sweepComplete = sweep?.complete === true && !sweepContradiction;
+  if (sweepContradiction) logLine(`  ⚠ sweep: returned ${sweepContradiction}, which contradicts itself (complete=${sweep.complete}, gap_count=${sweep.gap_count}) → treated as NOT complete`);
   logLine(sweepDied
     ? `  ⚠ sweep: the final completeness check DIED — it did not run, and ${SWEEP_FILE} was not written. Every block is ${COMMIT ? 'committed' : 'staged'}, but NOTHING verified the goal was fully covered: check coverage against the goal yourself.`
-    : sweep.complete
+    : sweepComplete
       ? `sweep: no goal-coverage gaps found (suite: ${sweep.suite_result || 'n/a'})`
       : sweepGapCount === null
         ? `  ⚠ sweep: returned no gap count, so the number of gaps is unknown — ${sweepFileNote}`
@@ -4221,23 +4325,25 @@ const dismissedLine = ledger.length
   : '';
 // Keyed on the branch and rec.parked, never the status string.
 const parkedPlans = ledger.filter((r) => r.branch || r.parked === true);
-// Split on rec.branch. An empty park is still a block not done.
-const savedPlans = parkedPlans.filter((r) => r.branch);
+// Split on rec.branch and rec.saveUnclear. An empty park is still a block not done.
+const savedPlans = parkedPlans.filter((r) => r.branch && !r.saveUnclear);
 const savedClearedPlans = savedPlans.filter((r) => r.parkCleared === true);
 const savedUnclearedPlans = savedPlans.filter((r) => r.parkCleared !== true);
 const emptyParkPlans = parkedPlans.filter((r) => !r.branch && r.parkCleared === true);
-// A commitless park that never confirmed a clear may still hold the work in the tree or on its branch.
-const unclearedParkPlans = parkedPlans.filter((r) => !r.branch && r.parkCleared !== true);
+// The work of a commitless park that never confirmed a clear, or of a park whose save is unclear, may be in the tree or on its branch.
+const unclearedParkPlans = parkedPlans.filter((r) => r.saveUnclear || (!r.branch && r.parkCleared !== true));
 // A park with no confirmed entry leaves its work on a branch that nothing in the backlog links.
 const unlinkedParkPlans = parkedPlans.filter((r) => r.entryWritten !== true);
 // The branch may hold an earlier park's work, so an entry added by hand links it only for this park's commit.
 const handBranchLine = (r) => {
-  if (r.branch) return `"- branch: ${r.branch}"`;
+  if (r.branch && !r.saveUnclear) return `"- branch: ${r.branch}"`;
   if (r.parkCleared === true) return 'no "- branch:" line, since this park made no commit';
   return `"- branch: ${unfinishedBranch(r.id)}" only when \`git -C ${REPO} log -1 ${unfinishedBranch(r.id)}\` shows a commit this park made`;
 };
 // A superseded entry the developer never reported got no status edit, while the park deleted its branch.
 const unreportedSupersededPlans = parkedPlans.filter((r) => r.unreportedSuperseded?.length);
+// An entry this run did not set stale still links a branch that its park says it deleted.
+const unappliedSupersededPlans = parkedPlans.filter((r) => r.unappliedSuperseded.length);
 // Selected blocks that ended neither done nor parked: a fix block that closed no issue (no-changes) or whose
 // unfinished branch did not apply, or a block stopped by a halt that never parks (dirty-baseline,
 // staged-baseline, passed-unstaged, relayed-request).
@@ -4266,8 +4372,10 @@ const heldParkPlans = parkedPlans.filter((r) => r.heldPark === true && parkBuild
 const unbuildableParkPlans = parkedPlans.filter((r) => !parkBuildable(r));
 // A park that superseded entries deleted their branches, so an entry written by hand carries their origins.
 const unlinkedSupersedingPlans = unlinkedParkPlans.filter((r) => r.superseded?.length);
-// A branch that holds pulled fixes, its own or a superseded entry's, needs an entry naming them, or their pulled lines never close.
-const unlinkedPullingPlans = unlinkedParkPlans.filter((r) => r.branch && (r.pulledOnBranch?.length || r.superseded?.length));
+// A branch that holds or may hold pulled fixes, its own or a superseded entry's, needs an entry naming them, or their pulled lines never close.
+const unlinkedPullingPlans = unlinkedParkPlans.filter((r) => r.pulledOnBranch.length || r.superseded.length);
+// A park writes the "Pulled:" line only beside a commit, so the entry of a park whose save is unclear may lack it.
+const unclearPullingPlans = parkedPlans.filter((r) => r.saveUnclear && r.entryWritten === true && r.pulledOnBranch.length);
 const unlinkedBuildablePlans = unlinkedParkPlans.filter((r) => r.heldPark !== true && parkBuildable(r));
 const backloggedPlans = parkedPlans.filter((r) => r.backlogged === true);
 // One rule for the two routes a held park leaves, so its entry and its block never both continue the same work.
@@ -4337,7 +4445,7 @@ return {
   stateDir: STATE_DIR,
   plansDone: doneIds,
   plansTotal: ALL_PLANS.length,
-  sweep: sweep ? { complete: sweep.complete === true, gaps: sweepGapCount, suite: sweep.suite_result || '' } : null,
+  sweep: sweep ? { complete: sweepComplete, gaps: sweepGapCount, suite: sweep.suite_result || '' } : null,
   // The sweep is develop's one auxiliary agent: its entry means it died, and `sweep: null` with no entry
   // means it did not run (sweep:none, an incomplete goal, or a halt).
   failed: sweepDied ? [{ id: 'sweep', stage: 'sweep' }] : [],
@@ -4380,11 +4488,11 @@ return {
       ? `Park did NOT confirm writing its backlog entry for: ${unlinkedParkPlans.map((r) => `${r.id} (${backlogFile(r.id)}, ${handBranchLine(r)})`).join(', ')}, so each stays blocked. When that file holds no "- category: unfinished" entry for this park, add one in the shape the develop guide's "Working the backlog" gives, with the "- branch:" line its block's note in this list gives. ${unlinkedSupersedingPlans.map((r) => `The park of ${r.id} superseded ${r.superseded.join(', ')} and deleted their branches, so end its entry's **What:** with the line "Supersedes: ${r.superseded.join(', ')}, whose branches this entry's branch now holds." and append each "- origin:" value of those entries to its "- origin:" line, and each "- amended:" value to its "- amended:" line, writing that line when it has none. `).join('')}${unlinkedPullingPlans.map((r) => `When the pulled list of ${r.id} is not empty, end its entry's **What:** with the line \`${pulledLine('<the pulled list>')}\` Its pulled list is ${r.pulledOnBranch.length ? r.pulledOnBranch.join(', ') : 'empty'}${r.superseded?.length ? `, plus each id that the "Pulled:" line of ${r.superseded.join(', ')} names, since its branch now holds that work too` : ''}. `).join('')}${unlinkedBuildablePlans.length
         ? `Once that entry exists and ${RUN_FOLDED}, set ${unlinkedBuildablePlans.map((r) => r.id).join(', ')} backlogged, so the entry is the one place its work continues from. `
         : ''}`
-      : ''}${heldParkPlans.length
+      : ''}${unclearPullingPlans.map((r) => `The pulled entries ${r.pulledOnBranch.join(', ')} keep their "- pulled:" lines, since the branch of ${r.id} may hold their fixes. When \`git -C ${REPO} log -1 ${unfinishedBranch(r.id)}\` shows a commit this park made and the **What:** of its entry in ${backlogFile(r.id)} has no "Pulled:" line, end that **What:** with the line \`${pulledLine(r.pulledOnBranch.join(', '))}\` When it shows none, remove the "- pulled:" line of each. `).join('')}${heldParkPlans.length
       ? `These parked blocks stay blocked until you resolve their halt: ${heldParkPlans.map((r) => r.id).join(', ')}. ${HELD_PARK_RULE} `
       : ''}${unbuildableParkPlans.length
       ? `These parked blocks stay blocked, since the fix mode that builds a backlog entry takes only gate green: ${unbuildableParkPlans.map((r) => `${r.id} (${r.gate === 'red-baseline' ? 'its red-baseline tests fail by design' : 'gate build-only, and this run has no test gate'}${r.heldPark === true ? ', and its halt holds the park, so resolve that halt first' : ''})`).join(', ')}. For each, set its park entry's "- status:" to stale and, once ${RUN_FOLDED}, set the block back to todo, which rebuilds it under its own gate. Its branch keeps the earlier work until you delete it with \`git -C ${REPO} branch -D <branch>\`. `
-      : ''}${unreportedSupersededPlans.map((r) => `The park of ${r.id} deleted the branches of ${r.unreportedSuperseded.join(', ')}, entries its developer never reported, so no status edit reached them: set each one's "- status:" to stale, since ${r.branch} holds their work. `).join('')}${backloggedPlans.length
+      : ''}${unreportedSupersededPlans.map((r) => `The park of ${r.id} deleted the branches of ${r.unreportedSuperseded.join(', ')}, entries its developer never reported, so no status edit reached them: set each one's "- status:" to stale, since ${r.branch} holds their work. `).join('')}${unappliedSupersededPlans.map((r) => `The park of ${r.id} reported that it deleted the branch of ${r.unappliedSuperseded.join(', ')}, and this run set none of them stale. Before you build one, check that the branch its "- branch:" line names exists. When it is gone, its last commit is a parent of ${unfinishedBranch(r.id)}'s tip or a dangling commit that \`git -C ${REPO} fsck --no-reflogs\` lists: recreate the branch with \`git -C ${REPO} branch <branch> <that commit>\`. `).join('')}${backloggedPlans.length
       ? `Each backlogged block's entry in its backlog file says why it parked and links its branch when it has one: triage and build it like any other entry, as the develop guide's "Working the backlog" says${ORDERED ? ', before you relaunch the blocks after it, since they depend on it' : ''}. Once that entry is fixed and close has landed its fix block on the user's branch and that work is committed there, set the backlogged block done, as that section's step 5 says. `
       : ''}`
     : ''}${keptBranches.length
@@ -4394,14 +4502,14 @@ return {
     : ''}${noChangePlans.length
     ? `${noChangePlans.length} block(s) closed NO issue and are NOT done: ${noChangePlans.map((r) => r.id).join(', ')}. statusSync marks each blocked: read its entries' \`- decision:\`, \`- pulled:\` and \`**Parked with:**\` lines (only an ACTIONABLE entry with neither of the last two gets fixed), then flip it back to todo once ${RUN_FOLDED}. `
     : ''}${restoreFailedPlans.length
-    ? `${restoreFailedPlans.length} fix block(s) could not restore an unfinished branch and are NOT done: ${restoreFailedPlans.map((r) => `${r.id} (${r.restoreError})`).join('; ')}. Each developer reversed every restore, so the tree is clean, and each branch still holds its work. ${RESTORE_RECOVERY} `
+    ? `${restoreFailedPlans.length} fix block(s) could not restore an unfinished branch and are NOT done: ${restoreFailedPlans.map((r) => `${r.id} (${r.restoreError})`).join('; ')}. ${uncleanRestoreIds.length ? `${uncleanRestoreNote(uncleanRestoreIds)} Each branch still holds its work.` : 'Each developer reversed every restore, so the tree is clean, and each branch still holds its work.'} ${RESTORE_RECOVERY} `
     : ''}${haltedPlans.length
     ? `${haltedPlans.length} block(s) halted and are NOT done: ${haltedPlans.map((r) => r.id).join(', ')} - the halt reason above says what each needs. `
     : ''}${amendedIds.length
     ? `PLAN AMENDED for: ${amendedIds.join(', ')}. The developer overrode a plan clause it verified prescribes a real defect — read ${STATE_DIR}/AMENDED-<id>.md (and the pointer lines in ${DECISIONS})${COMMIT ? '' : ' before you commit'}, and fold anything you agree with back into the plan file. Skip each amendment whose heading starts with "## ${RETIRED_MARK('<n>')}" and each pointer line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it. `
     : ''}${nitReviewPlans.length
     ? `These blocks passed acceptance with the open nits of a blind review that found only nits: ${nitReviewPlans.map((r) => `${r.id} (${r.nitReviews.join(', ')})`).join(', ')}. Read each file and report its nits to the user. `
-    : ''}${sweep && sweep.complete !== true
+    : ''}${sweep && !sweepComplete
     ? `The sweep reported goal-coverage gaps — ${sweepFileNote}. `
     : ''}${backlogFiles.size || backlogUnknown
     ? `${backlogUnknown

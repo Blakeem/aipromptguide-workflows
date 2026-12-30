@@ -13,6 +13,11 @@ export const SWEEP_SCHEMA = {
   },
 };
 
+// The rules contradictionIn reads. A complete sweep beside a gap would leave the gaps in its file unread.
+export const SWEEP_CONTRADICTIONS = [
+  { says: 'complete true with a gap_count above 0', holds: (ret) => ret.complete === true && Number(ret.gap_count) > 0 },
+];
+
 export const sweepPrompt = ({ COMMIT, STATE_DIR, LAUNCH_DIR, PLAN_FILES, DECISIONS, SWEEP_FILE, RETIRED_LINES, RETIRED_AMENDMENTS, ENV, GATE_RUN, FIX_DIRECTION, spotCheckStep }, doneIds, commits) => `
 You are the FINAL COMPLETENESS SWEEP. Every block is done and its work is ${COMMIT ? 'COMMITTED' : 'STAGED'}. Verify, against the
 repo itself, that the GOAL is fully achieved. Find what the plan MISSED.

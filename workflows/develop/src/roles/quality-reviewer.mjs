@@ -14,6 +14,13 @@ export const QUALITY_SCHEMA = {
   },
 };
 
+// The rules contradictionIn reads. `clean` and the three counts describe one review file, so a clean verdict beside a count would keep a finding from the developer.
+export const QUALITY_CONTRADICTIONS = [
+  { says: 'clean true with a count above 0', holds: (ret) => ret.clean === true && [ret.issue_count, ret.defect_count, ret.contested_dismissals].some((count) => Number(count) > 0) },
+  { says: 'a defect_count above its issue_count', holds: (ret) => Number.isInteger(ret.defect_count) && ret.defect_count > Number(ret.issue_count) },
+  { says: 'clean false with no finding and no contest', holds: (ret) => ret.clean === false && !(Number(ret.issue_count) > 0) && !(Number(ret.contested_dismissals) > 0) },
+];
+
 // BLIND: no plan, spec, goal, criteria or inventory, so one frame serves every mode. The text names none of them,
 // since a mention tells the reviewer the document exists (principle "Hide by placement").
 export const qualityPrompt = ({ CONVENTIONS, GATES, COMMIT, REPO, CONVENTION_FILES_BLOCK, GATE_DIR, QUALITY_DIR, qualityFile, dismissedFile, SETTLED, DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST }, p, round, absent) => `
