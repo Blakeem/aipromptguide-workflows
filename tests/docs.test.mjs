@@ -354,6 +354,76 @@ section('nextStep states the set\'s counts and leads with the foreign-content wa
   eq(foreign.out.nextStep.split(LAUNCH).length - 1, 1, 'and a run-state set with foreign content names that path once');
 }
 
+const UNCOVERED = (n) => `WARN THE USER FIRST: at least ${n} failed verbatim check(s) had no recapture gap returned in their own round, so the set may hold text that is no verbatim copy of its source. A later round, when one ran, may have recaptured a failed file, so read the Coverage notes in E:/r/runs/t/docs/INDEX.md for each entry still open before relying on the set. `;
+const LEFT_OUT = (failures, n) => `${failures} failed, at least ${n} of them with no recapture gap returned in its own round, so check the Coverage notes for an entry still open)`;
+const COVERED_LOG = 'returned as recapture gap(s)';
+const gapsNamed = (...ids) => ids.map((id) => ({ kind: 'web', id }));
+const runCurates = (curates, args = baseArgs) => run({ 'gather': GATHER, 'scrub': { files_cleaned: 1 }, ...curates }, args);
+
+section('a curator that counts more verbatim failures than it returns gaps warns the user, and no extra round runs');
+{
+  const CONTRADICTED = (failures, gaps, leftOut) => `⚠ curate:r1 returned fidelity_failures above its number of gaps, which contradicts itself (fidelity_failures=${failures}, gaps=${gaps}) — at least ${leftOut} failed file(s) have no recapture gap; read the Coverage notes in E:/r/runs/t/docs/INDEX.md`;
+  const none = await runCurates({ curate: { ...CURATE, fidelity_failures: 2 } });
+  eq(none.labels.filter((l) => l.startsWith('curate')).join(), 'curate:r1', 'no gap starts no second round');
+  ok(none.logs.some((l) => l.includes(CONTRADICTED(2, 0, 2))), 'the log names the contradiction and the uncovered count');
+  ok(!none.logs.some((l) => l.includes(COVERED_LOG)), 'and no log line says the failures were returned as gaps');
+  ok(none.out.nextStep.startsWith(`${UNCOVERED(2)}Present the set`), `nextStep opens with the warning: ${none.out.nextStep.slice(0, 260)}`);
+  ok(none.out.nextStep.includes(LEFT_OUT(2, 2)), 'and its fidelity result claims no gap for each failure');
+  eq(none.out.fidelity.uncovered, 2, 'and the return holds the count');
+
+  // A repeated or blank id reaches no gatherer, so it covers no failed file.
+  const repeated = await runCurates({ 'curate:r1': { ...CURATE, fidelity_failures: 2, gaps: gapsNamed('gap-r1-1', 'gap-r1-1') }, 'curate:r2': CURATE });
+  ok(repeated.logs.some((l) => l.includes(CONTRADICTED(2, 1, 1))) && repeated.out.nextStep.startsWith(UNCOVERED(1)), 'a repeated gap id covers one failed file only');
+
+  // A clean return names no file, so it cannot show that the file round 1 left out was recaptured.
+  const later = await runCurates({ 'curate:r1': { ...CURATE, fidelity_failures: 3, gaps: gapsNamed('gap-r1-1') }, 'curate:r2': CURATE });
+  eq(later.labels.filter((l) => l.startsWith('curate')).join(), 'curate:r1,curate:r2', 'the returned gap still drives round 2');
+  ok(later.out.nextStep.startsWith(`${UNCOVERED(2)}Present the set`), `a clean round 2 keeps the warning of round 1: ${later.out.nextStep.slice(0, 200)}`);
+  const both = await runCurates({ 'curate:r1': { ...CURATE, fidelity_failures: 2, gaps: gapsNamed('gap-r1-1') }, 'curate:r2': { ...CURATE, fidelity_failures: 1 } });
+  ok(both.out.nextStep.startsWith(UNCOVERED(2)), 'and the count sums every round');
+
+  // Round 2 returns the entry round 1 left out of its return, so round 3 recaptures it, and the warning claims no more than round 1 showed.
+  const carried = await runCurates({
+    'curate:r1': { ...CURATE, fidelity_failures: 2, gaps: gapsNamed('gap-r1-1') },
+    'curate:r2': { ...CURATE, gaps: gapsNamed('gap-r1-2') },
+    'curate:r3': CURATE,
+  }, { ...baseArgs, maxRounds: 3 });
+  ok(carried.logs.some((l) => l.includes('gap-fill round 3: gap-r1-2')), 'a carried gap drives round 3');
+  ok(carried.out.nextStep.startsWith(`${UNCOVERED(1)}Present the set`) && carried.out.nextStep.includes('0 unresolved gap(s)'), `and the warning allows for the recapture: ${carried.out.nextStep.slice(0, 200)}`);
+}
+
+section('a verbatim failure that a gap covers, or that a full gap list leaves out, is no contradiction');
+{
+  const covered = await runCurates({ 'curate:r1': { ...CURATE, fidelity_failures: 1, gaps: gapsNamed('gap-r1-1') }, 'curate:r2': CURATE });
+  ok(covered.logs.some((l) => l.includes(`⚠ 1 file(s) failed the verbatim check — ${COVERED_LOG}`)), 'a covered failure logs its recapture gap');
+  ok(covered.out.nextStep.startsWith('Present the set') && covered.out.nextStep.includes('1 failed, each failure returned as a recapture gap)'), 'and nextStep carries no warning');
+  eq(covered.out.fidelity.uncovered, 0, 'and the return counts none as uncovered');
+
+  const SIX = gapsNamed('gap-r1-1', 'gap-r1-2', 'gap-r1-3', 'gap-r1-4', 'gap-r1-5', 'gap-r1-6');
+  const full = await runCurates({ 'curate:r1': { ...CURATE, fidelity_checked: 7, fidelity_failures: 7, gaps: SIX }, 'curate:r2': CURATE });
+  eq(full.calls.find((c) => c.label === 'curate:r1').opts.schema.properties.gaps.maxItems, SIX.length, 'six gaps fill the list the schema allows');
+  ok(!full.logs.some((l) => l.includes('contradicts itself')) && full.out.nextStep.startsWith('Present the set'), 'seven failures beside six gaps draw no contradiction and no warning');
+  ok(full.logs.some((l) => l.includes('⚠ 7 file(s) failed the verbatim check — 6 gap(s) returned, the most one return holds; look for at least 1 more in the Coverage notes in E:/r/runs/t/docs/INDEX.md')),
+    'the log says where the seventh is');
+  ok(!full.logs.some((l) => l.includes(COVERED_LOG)) && full.out.nextStep.includes(LEFT_OUT(7, 1)), 'and nextStep counts it and says where it is');
+  eq(full.out.fidelity.uncovered, 1, 'and so does the return');
+}
+
+section('a foreign path marks the folder as shared, whatever foreign_content says');
+{
+  const NOTES = 'E:/r/runs/t/docs/old-notes.md';
+  const { out, logs } = await runCurates({ curate: { ...CURATE, foreign_paths: [NOTES] } });
+  ok(logs.some((l) => l.includes('⚠ curate:r1 returned foreign_content false with a foreign path, which contradicts itself — E:/r/runs/t/docs is treated as a shared folder')), 'the log names the contradiction');
+  ok(logs.some((l) => l.includes('is NOT a dedicated folder')) && logs.some((l) => l.includes(`- ${NOTES}`)), 'and the foreign-folder lines name the path');
+  eq(out.foreignContent, true, 'the return reports foreign content');
+  ok(out.nextStep.startsWith('WARN THE USER FIRST: E:/r/runs/t/docs held 1 file(s)/folder(s)') && out.nextStep.includes(NOTES), `nextStep opens with the warning: ${out.nextStep.slice(0, 120)}`);
+
+  const blank = await runCurates({ curate: { ...CURATE, foreign_paths: ['', ' '] } });
+  ok(blank.out.foreignContent === false && !blank.logs.some((l) => l.includes('contradicts itself')), 'a blank path names no foreign content');
+  const agreed = await runCurates({ curate: { ...CURATE, foreign_content: true, foreign_paths: [NOTES] } });
+  ok(agreed.out.foreignContent === true && !agreed.logs.some((l) => l.includes('contradicts itself')), 'a flag that agrees with its paths logs no contradiction');
+}
+
 section('a dead curator throws with the resume instruction and the notification-turn launch path');
 {
   const msg = await throwsWith(ENGINE, { args: baseArgs, respond: { 'gather': GATHER, 'scrub': { files_cleaned: 1 }, 'curate': null } });

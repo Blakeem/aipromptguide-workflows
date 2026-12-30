@@ -20,7 +20,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/workflows/develop/CLAUDE.md` and follow it exactly.
 When the task is to work the project's backlog, work only the steps its `## 0. Checklist` names for a
 session that only works the backlog.
 Otherwise, work its `## 0. Checklist` top to bottom.
-Use these paths wherever the guide says "this checkout" or "the tool's own directory":
+Use these paths wherever the guide says "this checkout":
 
 - Engine `scriptPath`: `${CLAUDE_PLUGIN_ROOT}/workflows/develop/develop-cycle.mjs`
 - `root` arg: `${CLAUDE_PLUGIN_DATA}`. Runs land in its `runs/<runId>/`, plan files in its

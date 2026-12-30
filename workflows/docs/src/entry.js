@@ -15,11 +15,11 @@ import { norm, absUnder } from '../../shared/paths.mjs';
 import { notesArg, makeCallAgent } from '../../shared/exit-survey.mjs';
 import { LAUNCH_STEP, NOTIFICATION_TURN_RULE, refuseRelayedRequest } from '../../shared/launch-text.mjs';
 import { formatAddress } from '../../shared/bus/file-transport.mjs';
-import { isAttested } from '../../shared/bus/attest.mjs';
+import { isAttested, contradictionIn } from '../../shared/bus/attest.mjs';
 import { cutSlug } from '../../shared/slug.mjs';
 import { GATHER_SCHEMA, gatherPrompt as gatherPromptOf, gapGatherPrompt as gapGatherPromptOf } from './roles/gatherer.mjs';
 import { SCRUB_SCHEMA, scrubPrompt as scrubPromptOf } from './roles/scrubber.mjs';
-import { CURATE_SCHEMA, curatePrompt as curatePromptOf } from './roles/curator.mjs';
+import { CURATE_SCHEMA, CURATE_CONTRADICTIONS, curatePrompt as curatePromptOf } from './roles/curator.mjs';
 
 // =============================================================================
 // Config — everything project-specific arrives via args so the engine stays general.
@@ -192,7 +192,9 @@ const failed = [];   // { id: source or gap dir id, stage: 'gather' | 'scrub' } 
 // The last agent each round-1 source reached. A thrown agent call, such as one at the token target, drops its
 // source from the pipeline's results with no return to read. Null prototype, so a source id never reads an inherited value.
 const lastStage = Object.create(null);
-const fidelity = { checked: 0, failures: 0 };   // summed over rounds: a gap-fill curator samples only its own captures
+const fidelity = { checked: 0, failures: 0, uncovered: 0 };   // summed over rounds: a gap-fill curator samples only its own captures
+// Kept after a clean round, since no return names the failed file, so no later one can show that a round recaptured it.
+let fidelityContradicted = false;
 // A curator that repeats a gap id would send two directories after one entry, so the first one wins.
 const gapsOf = (gaps) => {
   const seen = new Set();
@@ -309,7 +311,18 @@ while (rounds < MAX_ROUNDS) {
   fidelity.failures += fidFailed;
   log(`  ✓ curated r${rounds}: ${curate?.files ?? '?'} file(s)${curate?.deleted ? `, ${curate.deleted} deleted` : ''}, ${curate?.inconsistencies ?? 0} inconsistency(ies)${FIDELITY_N > 0 || fidChecked > 0 ? `, fidelity ${Math.max(0, fidChecked - fidFailed)}/${fidChecked}` : ''}, ${gaps.length} gap(s)`);
   if (FIDELITY_N > 0 && fidChecked === 0) log(`  ⚠ no file was checked against its source this round — the verbatim promise is unverified; see Coverage notes for why`);
-  if (fidFailed) log(`  ⚠ ${fidFailed} file(s) failed the verbatim check — returned as recapture gap(s)`);
+  // A lower bound, since a returned gap may name missing coverage and no failed file.
+  const failuresLeftOut = Math.max(0, fidFailed - gaps.length);
+  const fidelityContradiction = contradictionIn({ ...curate, gaps }, CURATE_CONTRADICTIONS.fidelity);
+  fidelity.uncovered += failuresLeftOut;
+  if (fidelityContradiction) {
+    fidelityContradicted = true;
+    log(`  ⚠ curate:r${rounds} returned ${fidelityContradiction}, which contradicts itself (fidelity_failures=${fidFailed}, gaps=${gaps.length}) — at least ${failuresLeftOut} failed file(s) have no recapture gap; read the Coverage notes in ${INDEX_FILE}`);
+  } else if (failuresLeftOut) {
+    log(`  ⚠ ${fidFailed} file(s) failed the verbatim check — ${gaps.length} gap(s) returned, the most one return holds; look for at least ${failuresLeftOut} more in the Coverage notes in ${INDEX_FILE}`);
+  } else if (fidFailed) {
+    log(`  ⚠ ${fidFailed} file(s) failed the verbatim check — returned as recapture gap(s)`);
+  }
 
   if (!gaps.length) break;
   if (rounds >= MAX_ROUNDS) {
@@ -333,8 +346,10 @@ if (!curate?.wrote_index) log(`  ⚠ curator did not confirm writing ${INDEX_FIL
 // it). If the curator found content that is neither a source-headed capture for this set nor a
 // curator-written file, the operator pointed at a shared folder — it was left untouched, but say so
 // loudly: the next run against this outDir may not be so lucky.
-const foreignPaths = (curate?.foreign_paths ?? []).filter(Boolean);
-const foreignFound = curate?.foreign_content === true;
+const foreignPaths = (curate?.foreign_paths ?? []).filter((p) => typeof p === 'string' && p.trim());
+const foreignFound = curate?.foreign_content === true || foreignPaths.length > 0;
+const foreignContradiction = contradictionIn({ ...curate, foreign_paths: foreignPaths }, CURATE_CONTRADICTIONS.foreign);
+if (foreignContradiction) log(`  ⚠ curate:r${rounds} returned ${foreignContradiction}, which contradicts itself — ${OUT_DIR} is treated as a shared folder`);
 if (foreignFound) {
   log(`  ⚠⚠ ${OUT_DIR} is NOT a dedicated folder: the curator found content that is neither a source-headed capture for this set nor a curator-written file (left in place, NOT deleted):`);
   for (const p of foreignPaths) log(`       - ${p}`);
@@ -353,6 +368,12 @@ const degradedWarning = failed.length
 const foreignWarning = foreignFound
   ? `WARN THE USER FIRST: ${OUT_DIR} held ${foreignPaths.length || 'some'} file(s)/folder(s) that are neither a source-headed capture for this set (this or an earlier run) nor a curator-written file (${foreignPaths.join(', ') || 'paths not reported'}). They were left alone, but outDir must be a fresh directory dedicated to one doc set — move that content out or pick a different outDir before re-running. To relaunch, ${LAUNCH_STEP}. `
   : '';
+const uncoveredWarning = fidelityContradicted
+  ? `WARN THE USER FIRST: at least ${fidelity.uncovered} failed verbatim check(s) had no recapture gap returned in their own round, so the set may hold text that is no verbatim copy of its source. A later round, when one ran, may have recaptured a failed file, so read the Coverage notes in ${INDEX_FILE} for each entry still open before relying on the set. `
+  : '';
+const failuresReturned = fidelity.uncovered
+  ? `at least ${fidelity.uncovered} of them with no recapture gap returned in its own round, so check the Coverage notes for an entry still open`
+  : 'each failure returned as a recapture gap';
 const fileCount = curate?.files ?? 0;
 const inconsistencyCount = curate?.inconsistencies ?? 0;
 const unresolvedGaps = gapsOf(curate?.gaps).length;
@@ -371,5 +392,5 @@ return {
   unresolvedGaps,
   failed,
   stateDir: STATE_DIR,
-  nextStep: `${degradedWarning}${isAttested(curate, 'wrote_index') ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, each failure returned as a recapture gap) — a low or zero check count means the verbatim promise went untested, not that it held. The gap count holds only the gaps a new gather could fix, so Coverage notes may also hold a recapture or a file whose source could not be reached for its check. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH_STEP}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
+  nextStep: `${degradedWarning}${isAttested(curate, 'wrote_index') ? '' : `WARN THE USER FIRST: the curator did not confirm writing ${INDEX_FILE} — verify it exists before relying on the set. `}${foreignWarning}${uncoveredWarning}Present the set (${fileCount} file(s), ${inconsistencyCount} cross-source inconsistency(ies), ${unresolvedGaps} unresolved gap(s)): read ${INDEX_FILE} (including Coverage notes) and relay what was gathered, any cross-source inconsistencies, unresolved gaps, and the fidelity spot-check result (${fidelity.checked} file(s) compared against their source across all ${rounds} curate round(s), ${fidelity.failures} failed, ${failuresReturned}) — a low or zero check count means the verbatim promise went untested, not that it held. The gap count holds only the gaps a new gather could fix, so Coverage notes may also hold a recapture or a file whose source could not be reached for its check. ${A.outDir ? '' : `The set lives in gitignored run-state — copy ${OUT_DIR}/ into the project (or re-run with outDir) if it should persist. ${foreignFound ? '' : `To relaunch, ${LAUNCH_STEP}. `}`}Point the working agent or plan at the INDEX. Nothing is staged or committed.`,
 };

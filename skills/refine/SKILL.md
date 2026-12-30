@@ -15,7 +15,7 @@ once the cause is fixed.
 
 Read `${CLAUDE_PLUGIN_ROOT}/workflows/refine/CLAUDE.md` and follow it exactly.
 Work its `## 0. Checklist` top to bottom.
-Use these paths wherever the guide says "this checkout" or "the tool's own directory":
+Use these paths wherever the guide says "this checkout":
 
 - Engine `scriptPath`: `${CLAUDE_PLUGIN_ROOT}/workflows/refine/refine-cycle.mjs`
 - `root` arg: `${CLAUDE_PLUGIN_DATA}`. Refine state lands in its `runs/<runId>-refine/`, plan files in

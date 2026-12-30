@@ -78,22 +78,26 @@ condition in parentheses runs only under it.
     left in place, and that a re-run needs that content moved out or another `outDir`. When `foreignPaths`
     is empty, list that content of `outDir` yourself (§3, §6, the return's `nextStep`). Output: the warning,
     with each path.
-23. Present the set from the file the return's `index` names, its Coverage notes included: what was
+23. (when `fidelity.uncovered` is above 0) Read the Coverage notes for each recapture entry still open before
+    anyone relies on the set. When `nextStep` holds a warning with that count, warn the user first with it
+    (§6, the return's `nextStep`). Output: each file those entries name, or that the notes hold none, and
+    the warning when `nextStep` holds it.
+24. Present the set from the file the return's `index` names, its Coverage notes included: what was
     gathered, each cross-source inconsistency and each unresolved gap, and each file, a recapture included,
     whose source could not be reached for its check, which the gap count leaves out (§2 step 3, §6,
     the return's `nextStep`). Output: each of them presented.
-24. Present the fidelity spot-check result from `fidelity`, where a low or zero `checked` count means the
+25. Present the fidelity spot-check result from `fidelity`, where a low or zero `checked` count means the
     verbatim promise went untested, not that it held (§6, the return's `nextStep`). Output: the result
     presented.
-25. (when the run had no `outDir`) Tell the user that the set lives in gitignored run-state, in the folder
+26. (when the run had no `outDir`) Tell the user that the set lives in gitignored run-state, in the folder
     the return's `outDir` names (§3, the return's `nextStep`). Output: the user told.
-26. (when the run had no `outDir` and the set should persist) Copy that folder into the project, or
+27. (when the run had no `outDir` and the set should persist) Copy that folder into the project, or
     relaunch through steps 14 and 15 with `outDir` set. A relaunch stops this pass of the list, and the
     list runs again from step 16 once that run ends (§3, the return's `nextStep`). Output: the copied
     folder's path, or the relaunch's Workflow run id.
-27. (when a plan file or a working agent builds against the set) Point it at the file the return's `index`
+28. (when a plan file or a working agent builds against the set) Point it at the file the return's `index`
     names (§1, §6, the return's `nextStep`). Output: that path in the plan file or the agent's prompt.
-28. (when `notes` is set) Run `node <survey's folder>/survey.mjs <notes.dir>` and report the themes (§7).
+29. (when `notes` is set) Run `node <survey's folder>/survey.mjs <notes.dir>` and report the themes (§7).
     Output: the themes of the `SURVEY.md` it writes.
 
 ## 1. Scope (check FIRST)
@@ -231,6 +235,10 @@ code, so every role defaults to a fast tier (override via `models`).
   for word — up to `fidelitySample` files, default 3. Round 1 samples the whole set. A gap-fill round
   samples only the files its gap-fill gatherer captured, and the return's `fidelity` counts sum every
   round. A reworded, condensed or reordered passage fails and re-enters the gap loop as a recapture.
+  `fidelity.uncovered` sums the failures above each round's number of returned gaps. It is a lower bound,
+  since a gap may name missing coverage. It stays after a later round recaptures such a file, since no
+  return names the file. Such a failure starts no extra round. A curator that leaves one out with its gap
+  list below the schema's limit contradicts itself, and `nextStep` then opens with a warning.
   An unreachable source is skipped honestly: `fidelity.checked: 0` is valid and means *untested*, not
   clean. `fidelitySample: 0` removes the sample.
 - **Each recapture is checked before it replaces a file.** Before the curator deletes a file a newer
@@ -260,7 +268,8 @@ code, so every role defaults to a fast tier (override via `models`).
   index and never touches, stages, or commits any repo. Inside `outDir` the curator has full delete
   authority — which is why it must be a fresh directory per doc set (§3). Foreign content there is
   reported (`foreignContent`/`foreignPaths`), never deleted: a signal that the folder was wrong, not a
-  guard that makes a shared one safe.
+  guard that makes a shared one safe. A path in the curator's `foreign_paths` sets `foreignContent`,
+  whatever its `foreign_content` says.
 
 ## 7. Args reference
 

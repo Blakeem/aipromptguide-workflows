@@ -2,6 +2,8 @@
 // The index attestation, the counts of files, deletions, inconsistencies, fidelity checks and fidelity failures, the foreign content flag with its paths, and the gaps. A gap is a kind and the id of its Coverage-notes entry, which holds its file, source and reason for the gatherer to read.
 import { REPLACE_NOTE_RELAUNCH, WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bus/file-transport.mjs';
 
+const MAX_GAPS = 6;
+
 export const CURATE_SCHEMA = {
   type: 'object',
   required: ['wrote_index', 'files', 'inconsistencies', 'gaps', 'fidelity_checked', 'foreign_content'],
@@ -16,7 +18,7 @@ export const CURATE_SCHEMA = {
     foreign_paths:     { type: 'array', maxItems: 20, items: { type: 'string' }, description: 'paths of that content ([] when foreign_content is false)' },
     gaps: {
       type: 'array',
-      maxItems: 6,
+      maxItems: MAX_GAPS,
       description: 'holes a NEW gather could fix — missing coverage, or a file needing recapture (paraphrased, wrong version); [] when the set covers the brief; judgment calls belong in Coverage notes, not here',
       items: {
         type: 'object',
@@ -28,6 +30,17 @@ export const CURATE_SCHEMA = {
       },
     },
   },
+};
+
+// The rules contradictionIn reads, one list per pair, since the entry reacts to each pair in its own way. The entry passes only the gaps and foreign paths it can use.
+// A curator with more failures than MAX_GAPS must leave some out, so a full gap list contradicts nothing.
+export const CURATE_CONTRADICTIONS = {
+  fidelity: [
+    { says: 'fidelity_failures above its number of gaps', holds: (ret) => ret.fidelity_failures > ret.gaps.length && ret.gaps.length < MAX_GAPS },
+  ],
+  foreign: [
+    { says: 'foreign_content false with a foreign path', holds: (ret) => ret.foreign_content === false && ret.foreign_paths.length > 0 },
+  ],
 };
 
 // The Coverage-notes entry a gap travels as. The gap-fill gatherer reads it, and the next curator keeps it.
