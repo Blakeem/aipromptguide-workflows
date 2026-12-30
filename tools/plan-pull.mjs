@@ -13,10 +13,9 @@
 // Ordinary Node, not an engine: no harness globals, no deps, `node --check` applies.
 
 import { realpathSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { entryPath, findRunRecords, foldBacklog, isBacklogBlock, isOneRepoPath, isReady, keyOf, readRunRecord, repoPath } from './plan-edit.mjs';
+import { entryPath, foldBacklog, isBacklogBlock, isOneRepoPath, isReady, keyOf, readRunRecords, repoPath } from './plan-edit.mjs';
 
 const USAGE = `usage:
   node tools/plan-pull.mjs pullable --backlog <dir> --files <path,...> [--exclude <plan.md,...>]
@@ -54,8 +53,7 @@ function runPullable(argv, note) {
   const unmatchable = [...files].filter((path) => !isOneRepoPath(path));
   if (unmatchable.length) throw new Error(`--files takes repo paths, got "${unmatchable.join('", "')}". Give each path relative to the repo root with no line suffix, since no entry matches another form`);
   const excluded = listOf(flags['--exclude']).map((path) => ({ path }));
-  const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
-  const records = findRunRecords(configDir).map(readRunRecord).filter(Boolean);
+  const { records } = readRunRecords();
 
   // Process — the fold runs in memory, and only a chosen file is one `args --backlog` would build. The fold's
   // notes say "applied", so each is marked, since this tool writes nothing.

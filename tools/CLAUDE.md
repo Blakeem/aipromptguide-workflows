@@ -422,9 +422,9 @@ Drives the Chrome already on the machine via `--dump-dom` — no puppeteer, no p
 collision avoidance on edge labels, and that failure is invisible to every text assertion, so this
 measures the real bounding boxes instead of guessing.
 
-**Deliberately not part of `node tests/run.mjs`**: it needs a browser and, once, the network, and the
-suite has to stay runnable anywhere. Run it by hand after anything that affects layout. Raise the spacing
-constants in `gen-flows.mjs` before shortening label text — room is free, dropped information is not.
+**Measuring is deliberately not part of `node tests/run.mjs`**: it needs a browser and, once, the network,
+and the suite has to stay runnable anywhere. Run it by hand after anything that affects layout. Raise the
+spacing constants in `gen-flows.mjs` before shortening label text — room is free, dropped information is not.
 
 ## The gates these feed
 

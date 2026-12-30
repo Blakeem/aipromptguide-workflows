@@ -85,8 +85,9 @@ export function renderSurvey(sets, questions, fileCount) {
 
 export function run(argv) {
   // Input
-  const [dir] = argv;
+  const [dir, ...extra] = argv;
   if (!dir) throw new Error(USAGE);
+  if (extra.length) throw new Error(`unexpected argument "${extra.join('", "')}". ${USAGE}`);
   let isDir = false;
   try { isDir = statSync(dir).isDirectory(); } catch { isDir = false; }
   if (!isDir) throw new Error(`${dir} is not a folder. Pass the notes folder the run's notes.dir named.`);

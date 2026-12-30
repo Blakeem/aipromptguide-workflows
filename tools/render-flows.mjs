@@ -47,6 +47,11 @@ const argv = process.argv.slice(2);
 const WANT_PNG = argv.includes('--png');
 const WANT_JSON = argv.includes('--json');
 const names = argv.filter((a) => !a.startsWith('--'));
+const unknown = argv.filter((a) => a.startsWith('--') && a !== '--png' && a !== '--json');
+if (unknown.length) {
+  console.error(`unknown flag ${unknown.join(', ')}. Usage: node tools/render-flows.mjs [<name>...] [--png] [--json]`);
+  process.exit(1);
+}
 
 // A few pixels of contact is just anti-aliasing; a real collision buries text.
 const OVERLAP_MIN_PX = 4;
@@ -175,6 +180,12 @@ const page = (mermaidJs, code) => `<!doctype html>
 // ---------------------------------------------------------------------------------------------
 // Process: drive Chrome once per map (measure), and once more per map when PNGs were asked for.
 // ---------------------------------------------------------------------------------------------
+const maps = collectMaps();
+const unmatched = names.filter((n) => !n || !maps.some((x) => x.id.includes(n)));
+if (!maps.length || unmatched.length) {
+  console.error(names.length ? `no FLOW map matches "${unmatched.join('", "')}"` : 'no FLOW maps found');
+  process.exit(1);
+}
 const CHROME = findChrome();
 const chrome = (args) => execFileSync(CHROME, [
   '--headless', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1',
@@ -192,11 +203,6 @@ function measure(map, html) {
 }
 
 const mermaidJs = await mermaidSource();
-const maps = collectMaps();
-if (!maps.length) {
-  console.error(names.length ? `no FLOW map matches "${names.join(' ')}"` : 'no FLOW maps found');
-  process.exit(1);
-}
 mkdirSync(OUT, { recursive: true });
 
 const results = [];

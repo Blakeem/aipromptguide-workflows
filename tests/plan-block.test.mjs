@@ -541,6 +541,11 @@ section('the CLI itself: exit codes and where the message goes');
 
   eq(cli(join(REPO_ROOT, 'tests/fixtures/does-not-exist.md'), 'x').code, 1, 'exit 1 on a missing file');
   eq(cli(SAMPLE).code, 1, 'exit 1 with usage when the selector is missing');
+  for (const [extra, named] of [[[''], '""'], [['session-store', '--list'], '"session-store", "--list"']]) {
+    const refused = cli(SAMPLE, 'login-endpoint', ...extra);
+    ok(refused.code === 1 && refused.stdout === '' && refused.stderr.startsWith(`plan-block: unexpected argument ${named}. usage:`),
+      `an argument past the selector is refused, not dropped: ${refused.stderr.split('\n')[0]}`);
+  }
 }
 
 section('a plan file that is no UTF-8 text exits 1 and prints nothing, for one block and for --list');

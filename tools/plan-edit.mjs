@@ -401,7 +401,7 @@ export function findRunRecords(configDir) {
 }
 
 /** The Claude Code config folder and every develop run record under it, as { configDir, records }. */
-function readRunRecords() {
+export function readRunRecords() {
   const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
   return { configDir, records: findRunRecords(configDir).map(readRunRecord).filter(Boolean) };
 }
@@ -438,7 +438,7 @@ const UNREAD_KINDS = {
  * reason }: a line the runtime cut short (reason null), a line that is not JSON, or an edit that fails the type check,
  * which a develop engine of another aipg version may write. Only a plan an item names fails its fold.
  */
-export function readRunRecord(path) {
+function readRunRecord(path) {
   let data = null;
   try {
     data = JSON.parse(readFileSync(path, 'utf8'));

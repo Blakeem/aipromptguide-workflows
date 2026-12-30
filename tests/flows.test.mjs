@@ -3,7 +3,7 @@
 // between two concurrent agents, folds two terminal states into one node, or mints a second node for
 // one throw site still renders beautifully — it just lies, and nothing else in this repo would notice.
 // The committed FLOW.md files are checked against a fresh generation here, so drift turns the gate red.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildGraph, firstClause, generate, loadSpecs, whenLabel } from '../tools/gen-flows.mjs';
@@ -550,4 +550,20 @@ section('--check beside --json is a usage error, since --json compares nothing')
   }
   const json = result('--json');
   ok(json.code === 0 && json.stdout.trim().startsWith('{'), '--json alone still prints the graph');
+}
+
+section('render-flows.mjs refuses an unknown flag or name before the browser starts');
+{
+  // CHROME names a program that is no browser, so a refusal that is lost fails here instead of measuring maps.
+  const refusal = (...argv) => {
+    const r = spawnSync(process.execPath, [join(REPO_ROOT, 'tools/render-flows.mjs'), ...argv],
+      { encoding: 'utf8', env: { ...process.env, CHROME: process.execPath } });
+    return `${r.status}|${r.stdout}|${r.stderr.trim()}`;
+  };
+  const usage = 'Usage: node tools/render-flows.mjs [<name>...] [--png] [--json]';
+  eq(refusal('develop', '--jsn'), `1||unknown flag --jsn. ${usage}`, 'a mistyped --json is named');
+  eq(refusal('--png', '--pgn', '--jsn'), `1||unknown flag --pgn, --jsn. ${usage}`, 'every unknown flag is named, and --png is known');
+  eq(refusal('develop', '-png', '--json'), '1||no FLOW map matches "-png"', 'a name that matches no map is refused beside one that does, and --json is known');
+  eq(refusal('nope', 'nada'), '1||no FLOW map matches "nope", "nada"', 'every unmatched name is named');
+  eq(refusal('develop', ''), '1||no FLOW map matches ""', 'an empty name is refused, though every map id includes it');
 }

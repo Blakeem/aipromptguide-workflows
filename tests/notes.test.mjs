@@ -160,6 +160,9 @@ section('survey.mjs keeps a wrapped answer, labels a question the survey no long
     msg = '';
     try { survey([]); } catch (e) { msg = e.message; }
     ok(msg.startsWith('usage:'), 'no argument prints the usage');
+    msg = '';
+    try { survey([dir, '--json', '']); } catch (e) { msg = e.message; }
+    ok(msg.startsWith('unexpected argument "--json", "". usage:'), `an argument past the folder is refused and named, an empty one too (${msg})`);
   } finally {
     removeTree(dir);
   }

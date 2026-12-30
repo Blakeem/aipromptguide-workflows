@@ -592,8 +592,9 @@ const RETIRED_KIND = '--kind is retired: the section and component aliases are g
 export function run(argv) {
   // Input
   if (argv.some((a) => a === '--kind' || a.startsWith('--kind='))) throw new Error(RETIRED_KIND);
-  const [rawPath, selector] = argv;
+  const [rawPath, selector, ...extra] = argv;
   if (!rawPath || !selector) throw new Error(USAGE);
+  if (extra.length) throw new Error(`unexpected argument "${extra.join('", "')}". ${USAGE}`);
 
   // Process
   const path = resolveRoadmap(rawPath);

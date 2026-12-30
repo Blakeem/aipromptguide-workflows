@@ -399,7 +399,7 @@ node tools/render-flows.mjs --png      # also write PNGs to tools/.cache/render/
 ```
 
 It drives the Chrome already on the machine with `--dump-dom` — no puppeteer, no playwright, and no npm
-dependency of its own. Mermaid itself is fetched once into `tools/.cache/`. **It is not wired into
+dependency of its own. Mermaid itself is fetched once into `tools/.cache/`. **Measuring is not wired into
 `node tests/run.mjs`**, deliberately: it needs a browser and (once) the network, and the suite must stay
 runnable anywhere. Run it by hand after changing anything that affects layout.
 
