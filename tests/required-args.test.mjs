@@ -1,9 +1,10 @@
 // Every engine × every documented-required arg: delete it and the engine must THROW before it works.
 //
 // WHY A SWEEP RATHER THAN A CASE PER ENGINE. "Documented-Required-but-defaulted" is this repo's worst
-// historical defect class: `target.repo ?? '.'` resolves against ROOT, which is the TOOL's directory, so
-// an omitted repo pointed park's `git checkout --` and delete at the workflow checkout itself. It was
-// found in migrate and turned out to be in feature, resolve, review and enhance too (tests/CLAUDE.md §1).
+// historical defect class: `target.repo ?? '.'` resolves against ROOT, the run-state base, so an omitted
+// repo pointed park's `git checkout --` and delete at that folder. In a checkout run that is the workflow
+// checkout itself. It was found in migrate and turned out to be in feature, resolve, review and enhance too
+// (tests/CLAUDE.md §1).
 // A per-engine case cannot catch the sibling that never got one; a table that must name every engine can.
 //
 // It is BEHAVIORAL on purpose — each row RUNS the engine (tests/CLAUDE.md §6). A source grep for the

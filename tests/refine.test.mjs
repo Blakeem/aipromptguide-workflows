@@ -891,6 +891,9 @@ section('a payload the loop cannot trust throws instead of running a round');
     ok(terminal.kind === 'throw' && calls.length === 0,
       `${name} throws before the first critic: ${terminal.message.slice(0, 45)}`);
   }
+  const noRepo = await throwsWith(ENGINE, { args: { ...baseArgs, target: {} } });
+  ok(noRepo.startsWith('args.target.repo is required') && noRepo.endsWith('an omitted repo would resolve under root, so the critic would clear a plan it never checked.'),
+    `a missing repo names the folder it would resolve to: ${noRepo}`);
 }
 
 await pinRoleMaps({

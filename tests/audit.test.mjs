@@ -96,13 +96,13 @@ section('the missing-runId message lists the kind\'s own required args');
   ok(enhancements.includes('scope, lenses') && !enhancements.includes('units'), `kind: enhancements names scope and lenses: ${enhancements.slice(0, 90)}`);
 }
 
-section('the missing-root message keeps each kind\'s pre-merge wording');
+section('the missing-root message names the retired root agent only for kind defects');
 {
   // Only the pre-merge defects engine ever spawned a root-detecting agent, so only that kind says it no longer does.
   const defects = await throwsWith(ENGINE, { args: { runId: 't' } });
   ok(defects.startsWith('args.root is required') && defects.endsWith('The engine no longer spawns an agent to auto-detect it.'), `kind defects names the retired agent: ${defects}`);
   const enhancements = await throwsWith(ENGINE, { args: { kind: 'enhancements', runId: 't' } });
-  ok(enhancements.startsWith('args.root is required') && enhancements.endsWith('own directory).'), `kind enhancements ends at the directory: ${enhancements}`);
+  ok(enhancements.startsWith('args.root is required') && enhancements.endsWith('never the plugin install dir).'), `kind enhancements ends at the folders root may be: ${enhancements}`);
 }
 
 section('kind enhancements runs with no target.repo when every scope path is absolute, and kind defects never does');

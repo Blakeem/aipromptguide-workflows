@@ -52,7 +52,7 @@ if (!A.runId) {
 requireRoot(A, ' The engine no longer spawns an agent to auto-detect it.');
 // No default: '.' would aim every git -C, park and gate command at ROOT.
 if (typeof A.target?.repo !== 'string' || !A.target.repo.trim()) {
-  throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo. There is no default — an omitted repo would silently run every git command (including park\'s checkout/delete) against this workflow tool\'s own directory.');
+  throw new Error('args.target.repo is required: pass the ABSOLUTE path to the TARGET git repo. There is no default — an omitted repo would resolve under root, so every git command (including park\'s checkout/delete) would silently run there.');
 }
 requireAbsoluteRepo(A.target);
 
@@ -1684,7 +1684,7 @@ if (!pending.length) {
     backlogEntries: 0,
     backlogFiles: [],
     reviewTrail,
-    nextStep: `No block in args.plans has status:"todo"${runOnly ? ` within runOnly [${runOnly.join(', ')}]` : ''}. Nothing was built and nothing was changed. To build a blocked block, resolve its halt and set its \`status:\` back to \`todo\` as the develop guide §2 step 5 says. An older engine's parked block continues as its §7 says. Once every block is done or skip, this roadmap is finished. To relaunch, ${LAUNCH}. When a run worktree still holds work, land it with \`wt.mjs close\` once the develop guide says the run lands, and report to the user.${sweepNote}${backloggedNote}`,
+    nextStep: `No block in args.plans has status:"todo"${runOnly ? ` within runOnly [${runOnly.join(', ')}]` : ''}. Nothing was built and nothing was changed. To build a blocked block, resolve its halt and set its \`status:\` back to \`todo\` as the develop guide §2 step 5 says. An older engine's parked block continues as the develop guide §7 says. Once every block is done or skip, this roadmap is finished. To relaunch, ${LAUNCH}. When a run worktree still holds work, land it with \`wt.mjs close\` once the develop guide says the run lands, and report to the user.${sweepNote}${backloggedNote}`,
   };
 }
 

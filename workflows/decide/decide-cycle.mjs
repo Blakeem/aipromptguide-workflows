@@ -91,7 +91,7 @@ const ROOT_FOLDER = { says: 'an absolute path other than a bare /', test: (v) =>
 // `extra` is the sentence an engine adds to the message, or the empty text.
 const requireRoot = (A, extra) => {
   if (!A.root) {
-    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool's own directory).${extra}`);
+    throw new Error(`args.root is required: pass the ABSOLUTE path the run-state should hang off (the checkout, or the plugin data dir the skill resolved, never the plugin install dir).${extra}`);
   }
   requireArg('root', A.root, ROOT_FOLDER, 'Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.');
 };

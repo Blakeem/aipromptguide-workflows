@@ -72,7 +72,7 @@ if (!A || !A.runId) {
   throw new Error(`args must include at least { runId, root, target, launchDir, ${KIND === 'defects' ? 'conventions, units' : 'scope, lenses'} }; got typeof=` + (typeof args));
 }
 // `root` is REQUIRED setup the main agent supplies (no in-engine "find my cwd" agent). It is the
-// absolute path the run-state dir hangs off, normally this workflow tool's own directory.
+// absolute path the run-state dir hangs off, the checkout or an installed plugin's data dir.
 requireRoot(A, KIND === 'defects' ? ' The engine no longer spawns an agent to auto-detect it.' : '');
 
 // -- kind defects: the repo and the floors ------------------------------------------------------
@@ -157,8 +157,8 @@ const abs       = (p) => absUnder(ROOT, p);
 const NOTES = notesArg(A.notes);
 // Every agent call goes through callAgent, so a notes run reaches each prompt and a run without notes changes none.
 const callAgent = makeCallAgent(NOTES);
-// No `?? '.'` default. `abs()` resolves a relative path against ROOT, the TOOL's directory, so a default
-// would audit the tool. kind defects requires target.repo above. kind enhancements requires it only when
+// No `?? '.'` default. `abs()` resolves a relative path against ROOT, the run-state base, so a default
+// would audit that folder. kind defects requires target.repo above. kind enhancements requires it only when
 // a scope path is relative (checked below), since an all-absolute scope needs no repo.
 const REPO      = TARGET.repo ? abs(TARGET.repo) : '';
 // A relaunch with the same runId finds the earlier launch's issue and proposal files in the stateDir, so each of their replace sites sends the relaunch note of the hand-off unit.
@@ -183,7 +183,7 @@ if (KIND === 'enhancements' && !SCOPE.length) {
 // every finder to read the wrong tree and return a confidently wrong proposal list.
 const RELATIVE_SCOPE = SCOPE.filter((p) => !isAbsolutePath(norm(p)));
 if (RELATIVE_SCOPE.length && !REPO) {
-  throw new Error(`args.target.repo is required when any args.scope path is relative (${RELATIVE_SCOPE.join(', ')}): pass the ABSOLUTE path to the system under audit — the directory holding its .git — since relative scope paths resolve against it. There is no default: args.root is THIS tool's directory, so defaulting would audit the tool. Give every scope path as an absolute path instead if the audit target is not one repo.`);
+  throw new Error(`args.target.repo is required when any args.scope path is relative (${RELATIVE_SCOPE.join(', ')}): pass the ABSOLUTE path to the system under audit — the directory holding its .git — since relative scope paths resolve against it. There is no default: an omitted repo would resolve under root, so the run would audit the wrong folder. Give every scope path as an absolute path instead if the audit target is not one repo.`);
 }
 // With no repo, conventionFilesOf would resolve a relative entry to a root-level path such as /CLAUDE.md.
 const RELATIVE_CONVENTION_FILES = (Array.isArray(A.conventionFiles) ? A.conventionFiles : [])

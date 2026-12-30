@@ -43,10 +43,10 @@ section('args.mjs: requireRoot');
   eq(messageOf(() => requireRoot({ root: 'E:/' }, '')), null, 'a drive root passes, since the run-state paths under it are absolute');
   ok(messageOf(() => requireRoot({ root: '/' }, ''))?.startsWith('Invalid arg: args.root must be an absolute path other than a bare /; got "/".'), 'a bare / throws, since norm() cuts it to an empty root');
   eq(messageOf(() => requireRoot({}, ' The engine no longer spawns an agent to auto-detect it.')),
-    'args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory). The engine no longer spawns an agent to auto-detect it.',
+    'args.root is required: pass the ABSOLUTE path the run-state should hang off (the checkout, or the plugin data dir the skill resolved, never the plugin install dir). The engine no longer spawns an agent to auto-detect it.',
     'a missing root throws with the engine sentence appended');
   eq(messageOf(() => requireRoot({ root: '' }, '')),
-    'args.root is required: pass the ABSOLUTE path the run-state should hang off (normally this workflow tool\'s own directory).',
+    'args.root is required: pass the ABSOLUTE path the run-state should hang off (the checkout, or the plugin data dir the skill resolved, never the plugin install dir).',
     'an empty root throws, and an empty extra adds nothing');
   eq(messageOf(() => requireRoot({ root: 'aipg' }, ' Extra.')),
     'Invalid arg: args.root must be an absolute path other than a bare /; got "aipg". Every run-state path hangs off it, and an agent would resolve a relative one against its own working directory.',

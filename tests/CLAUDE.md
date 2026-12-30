@@ -178,10 +178,10 @@ control plane), or the operator cannot tell the knob from the verdict. enhance r
 the cut: every finder candidate now reaches the verifier, which rejects a sub-floor one by name in its
 lens file's `## Rejected` section.
 
-**Documented-Required-but-defaulted.** `abs()` resolves a relative path against `ROOT`, and `ROOT` is the
-*tool's* directory — so `TARGET.repo ?? '.'` silently means "operate on the workflow tool itself." For an
-engine that runs `git checkout --` and deletes files, that is the destructive case. If a doc says
-Required, the engine must throw.
+**Documented-Required-but-defaulted.** `abs()` resolves a relative path against `ROOT`, the run-state base,
+which is this checkout or an installed plugin's data dir. So `TARGET.repo ?? '.'` silently means "operate on
+the run-state base." For an engine that runs `git checkout --` and deletes files, that is the destructive
+case. If a doc says Required, the engine must throw.
 
 **Self-contradictory agent returns.** `{pass: true, regression: true}` violates `pass`'s own schema
 description. Decide deliberately whether each contradiction halts or is merely flagged — the test we

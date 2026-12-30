@@ -164,6 +164,13 @@ section('conventionFiles reach the finder and the verifier, and a bad or unresol
   ok(absOnly.prompt('find').includes(`${HEAD}\n  - E:/repo/CLAUDE.md\n`), 'an absolute entry needs no target.repo');
 }
 
+section('a relative scope path with no target.repo throws, saying the repo would resolve under root');
+{
+  const msg = await throwsWith(ENGINE, { args: { ...baseArgs, target: {}, scope: ['E:/repo/a/', 'src/'] } });
+  ok(msg.startsWith('args.target.repo is required when any args.scope path is relative (src/)')
+    && msg.includes('There is no default: an omitted repo would resolve under root, so the run would audit the wrong folder.'), msg);
+}
+
 section('a lens, category list or scope the engine cannot read throws before any agent, and is never dropped');
 // A dropped entry left no trace: the lens was in no count, no log line and no failed entry.
 {

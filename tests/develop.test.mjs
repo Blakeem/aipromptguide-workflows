@@ -1155,6 +1155,12 @@ section('the engine\'s and this test\'s copies of WRITER_TITLE equal plan-edit\'
   eq(String(WRITER_TITLE), reference, 'the test copy backlogFileId reads holds plan-edit\'s WRITER_TITLE');
 }
 
+section('a launch without a target.repo throws, saying the repo would resolve under root');
+{
+  const msg = await throwsWith(ENGINE, { args: { ...baseArgs, target: {} } });
+  ok(msg.startsWith('args.target.repo is required') && msg.endsWith('an omitted repo would resolve under root, so every git command (including park\'s checkout/delete) would silently run there.'), msg);
+}
+
 section('a launch without an absolute backlog folder outside the target repo throws, naming the command that prints one');
 // The developer, fix acceptance and closing acceptance have nowhere to record what a block leaves without the
 // folder, and a folder inside the repo would put their writes in the diff the reviewers judge.
@@ -2655,7 +2661,7 @@ section('only todo blocks are built: done, skip, backlogged, parked and blocked 
   eq(calls.length, 0, 'nothing was spawned');
   eq(out.status, 'nothing to run (no todo blocks)', 'status');
   ok(out.halted === false, 'and it is not a halt');
-  ok(String(out.nextStep ?? '').includes("To build a blocked block, resolve its halt and set its `status:` back to `todo` as the develop guide §2 step 5 says. An older engine's parked block continues as its §7 says."),
+  ok(String(out.nextStep ?? '').includes("To build a blocked block, resolve its halt and set its `status:` back to `todo` as the develop guide §2 step 5 says. An older engine's parked block continues as the develop guide §7 says."),
     'nextStep sends only a blocked block back to todo');
   ok(String(out.nextStep ?? '').includes('Once every block is done or skip, this roadmap is finished. To relaunch, start the pre-launch command with run_in_background, end the turn, and call the Workflow tool in the turn its notification starts.'),
     'and names the notification-turn launch path for the re-run');
