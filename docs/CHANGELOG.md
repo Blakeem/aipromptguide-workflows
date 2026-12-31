@@ -69,6 +69,15 @@ describe the fixes.
   stage files at wrong paths. A failed `git status` counted as a clean worktree.
 - **`gen-units.mjs` refuses an argument that no flag takes.** `--src tools bin` used to leave `bin` out of the
   manifest. An empty value is an error too, except for `--skip` and `--exclude`, where it means none.
+- **An engine refuses a text argument that is not text.** An object or a list in `conventions`, `context`,
+  `testbed`, `reference`, `constraints` or `target.lang` used to reach the agents as `[object Object]` or as
+  one joined line. The same check covers every other free-text argument and the commands in `gates`. An empty
+  or missing value still runs. Pass a list of rules as one string, or as files in `conventionFiles`.
+- **A lens or source with an unknown key stops the launch.** A lens such as `{ id: "cost", foucs: "token
+  spend" }` used to run on its `id` alone. The message names the unknown key and the keys the engine reads, so
+  an extra note key also stops a launch now.
+- **`node tests/run.mjs` refuses an empty filter.** An unset shell variable in quotes used to run the entire
+  suite.
 
 ### 2026-12-11
 
