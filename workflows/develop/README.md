@@ -72,16 +72,18 @@ it sits at a path the run changed.
 
 ## How it works
 
-Every block runs the same loop, up to `maxRounds`.
+Every block runs the same loop, up to `maxRounds`. In rounds 1 and 2, every problem acceptance finds sends
+the block to another round. From round 3 on, a problem that the code before the block already had may go to
+the backlog, as step 3 describes.
 
 1. A **developer** works in six phases and leaves its work unstaged.
    - **Patterns.** It finds how the repo already does the same kind of thing.
    - **Build.** It builds the block and runs the gates. In a round that answers a review, it fixes or
-     logs each finding in that review. It first confirms each finding against the code and treats a
-     suggested fix as a hint. A feature or section block does not build the block again in
-     that round, and a fix block still works through its entries. Each later phase runs only a
-     targeted test of its changes. The gates run once more after the last phase that changed code, and
-     a phase with nothing to do is skipped.
+     logs each finding in that review, or only the blocking ones where step 3 says so. It first confirms
+     each finding against the code and treats a suggested fix as a hint. A feature or section block does
+     not build the block again in that round, and a fix block still works through its entries. Each
+     later phase runs only a targeted test of its changes. The gates run once more after the last phase
+     that changed code, and a phase with nothing to do is skipped.
    - **Harden.** It handles edge cases, gives each expected failure a message that names its cause and
      adds a test for each risky path. It also cleans up the code its round wrote.
    - **Siblings.** It fixes every repeat of a problem it fixed inside the code its policy lets it
@@ -110,12 +112,18 @@ Every block runs the same loop, up to `maxRounds`.
    amendment excuses a requirement only once acceptance reproduces the defect the amendment names.
    In a fix block, an entry the developer did not report counts as open. Before it stages,
    acceptance confirms that the staged changes hold only work an earlier acceptance staged.
+   From round 3 on, acceptance runs right after the blind review, whatever that review found, and sorts
+   each problem as blocking or not blocking. A problem is not blocking when two things hold. It needs a
+   condition the block's text does not name, such as a setting or a file name. The code before the
+   block also gave the same result or a worse one when acceptance ran it. With no blocking problem,
+   acceptance lands the block and records each other problem in the backlog. Otherwise the next round
+   works on the blocking problems alone.
 4. If the last round fails, a **closing pass** runs one more developer, and no develop round follows
    it. It makes each fix that is low risk and records each risky fix in the project's backlog. A blind
    review follows it when its changes need one. Then acceptance runs once more and sorts each problem
-   it finds as blocking or not blocking. A regression, a failing gate, an unmet requirement and a
-   serious defect the block adds are blocking. With no blocking problem, acceptance lands the block
-   and records each other problem in the backlog.
+   it finds. Here a small problem or a cleanup is not blocking either. A regression, a failing gate, an
+   unmet requirement and a serious defect the block adds are blocking. With no blocking problem,
+   acceptance lands the block and records each other problem in the backlog.
 5. A block that cannot pass is **parked**. Its work is saved as a commit on a branch and cleared from
    the tree, so nothing is lost and the next block starts clean. One entry in the project's backlog
    links the branch and says why the block parked. Once that entry is ready to build, a later fix run
@@ -171,16 +179,16 @@ pointer line that no longer applies with `RETIRED launch <n>:`, where `<n>` is t
 
 The project's backlog folder (`backlog/<project>/`) holds the defects found outside each block's work,
 in one file per block of each run. From a block's closing pass, it holds the findings whose fixes need
-a blind review and each problem that acceptance did not count as blocking. Under `proactive`, it also
-holds the cleanups the developer noticed and did not make. Under both policies, it holds each
-feature or refactor the developer noticed outside a block's scope, each choice it escalated and
-proceeded past by a default, and one entry per parked block. Each entry says whether it is ready to
-build. An entry is `ACTIONABLE` when it is a defect or a cleanup with one clear, small fix that
-changes no user-visible behavior, stored data or public contract. Develop builds it without triage.
-Every other entry is `NEEDS_USER` and waits for you. An entry from a closing pass is held until its
-block lands or you drop the block, since until then the code it names is not on your branch. Then
-it is ready or waits for you by the same rule. To work the backlog, run
-`/aipg:develop work the backlog`, or tell Claude to work the backlog with the develop workflow. You
+a blind review. From a block that landed in round 3 or later, or after its closing pass, it holds each problem
+that acceptance did not count as blocking. Under `proactive`, it also holds the cleanups the developer
+noticed and did not make. Under both policies, it holds each feature or refactor the developer noticed
+outside a block's scope, each choice it escalated and proceeded past by a default, and one entry per
+parked block. Each entry says whether it is ready to build. An entry is `ACTIONABLE` when it is a defect
+or a cleanup with one clear, small fix that changes no user-visible behavior, stored data or public
+contract. Develop builds it without triage. Every other entry is `NEEDS_USER` and waits for you. An
+entry from a closing pass is held until its block lands or you drop the block, since until then the code
+it names is not on your branch. Then it is ready or waits for you by the same rule. To work the backlog,
+run `/aipg:develop work the backlog`, or tell Claude to work the backlog with the develop workflow. You
 triage the `NEEDS_USER` entries with Claude. Then develop builds the `ACTIONABLE` entries and the
 entries you approve.
 

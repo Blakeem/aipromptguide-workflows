@@ -277,10 +277,10 @@ export const LANDED_STATUS = {
   'no-op': 'done (no-op, nothing to commit)',
 };
 
-// A block the closing acceptance landed names in its ledger status the gaps it left, which the operator reports.
-export const closingEntriesNote = (count) => (Number.isInteger(count) && count >= 0
-  ? `the closing acceptance left ${count} backlog entr${count === 1 ? 'y' : 'ies'}`
-  : 'the closing acceptance gave no usable count of the backlog entries it left');
+// A block landed by an acceptance that sorts its gaps names in its ledger status the entries it left, which the operator reports.
+export const entriesLeftNote = (acceptance, count) => (Number.isInteger(count) && count >= 0
+  ? `${acceptance} left ${count} backlog entr${count === 1 ? 'y' : 'ies'}`
+  : `${acceptance} gave no usable count of the backlog entries it left`);
 
 /** What an accepted pass did with its work, for its log line. `landing` is null in stage mode. */
 export function landedNote(landing) {

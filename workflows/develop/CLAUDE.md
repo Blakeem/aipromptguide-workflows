@@ -101,8 +101,9 @@ steps 39 to 44.
     the plan file holds each one.
 28. Name to the user `NEEDS-USER.md`, `DECISIONS.md`, the `SWEEP.md` in this launch's `launchDir`, each
     file in `backlogFiles` and the path of each `DISMISSED-<id>.md` that `nextStep` names, each one that
-    exists, and report each backlog entry the run added with the fields `nextStep` names and the nits of
-    each nit-only review `nextStep` names (§6, §8). Output: those paths, entries and nits, told to the user.
+    exists, and report each backlog entry the run added with the fields `nextStep` names and each finding
+    that acceptance graded nit in the reviews `nextStep` names (§6, §8). Output: those paths, entries and
+    nits, told to the user.
 29. (when `nextStep` names blocks that ended without a returned park) Remove the `- pulled:` line it names
     from each entry that the ids of the block's ledger row's `pulled` leave out (§4, "Pulling"). Output: a
     grep of the backlog folder finds that line only on entries those ids name.
@@ -378,7 +379,8 @@ reason the code shows.
      landed block, each backlog entry the run added with its severity, or its category when it has no
      severity line, its title and its decision, each `DECISIONS.md` line that is not retired (§5), showing
      a logged fix line only after you confirm the landed code still holds its change, the path of each
-     `DISMISSED-<id>.md` that `nextStep` names and that exists, and the nits of each nit-only review it names.
+     `DISMISSED-<id>.md` that `nextStep` names and that exists, and each finding that acceptance graded nit
+     in the reviews it names.
    - `20`: the rebase conflicted with commits the branch gained during the run, or the branch moved
      while close ran. Resolve it yourself in the run worktree: run `git rebase <branch>`, read both
      sides of each conflicted file and keep both intents, `git add` it, run `git rebase --continue`,
@@ -622,7 +624,8 @@ The roles:
   repo already does the same kind of thing before it writes. BUILD builds the block, then runs the
   gate. In a feature or section block, a round that answers a review routes each finding and gap in
   that review through the decision matrix in place of the build. A fix block's round routes them
-  beside its entry rules. A round after a red gate with no review builds again. It treats each review
+  beside its entry rules. When a late round's acceptance wrote the review, the blocking gaps alone are the
+  round's work (§6). A round after a red gate with no review builds again. It treats each review
   finding as another agent's claim. It confirms the finding against the current code before it acts
   and drops a finding it refutes as a false positive, apart from a contested dismissal, which it fixes
   or escalates. It reads a suggested fix as a hint and checks it
@@ -747,14 +750,14 @@ The roles:
   Each gap it writes gives a fix direction it checked against the code it would change. A line whose
   reason starts `ESCALATED:` records a default routed to the user, and acceptance holds it. It audits
   the risk file of each round since the block's last blind review or last clean risk audit that changed
-  a file, against that round's own hunks (§6). A nit of a nit-only review is no earlier-finding gap (§6).
-  In the closing pass it sorts each gap as
-  blocking or not blocking, and it lands the block when no gap blocks. Otherwise the block parks
-  (§6). Every defect it writes in its review file counts as a gap, including a regression the block
-  prescribes or no current caller reaches. A change counts as required only when the block's text or
-  the ACTIONABLE entry names it, so a break that a prescribed construction causes and the text does
-  not name is a regression. A change that removes a defect a review finding named, or the same
-  defect on a sibling path of a required fix or of such a finding, is not a regression when the code
+  a file, against that round's own hunks (§6). It grades the findings of a nit-only review and of a late
+  round's blind review itself, and one it grades nit is no gap (§6). In a late round and in the
+  closing pass, it sorts each gap as blocking or not blocking, and it lands the block when no gap blocks
+  (§6). Every defect it writes in its review file counts as a gap, including
+  a regression the block prescribes or no current caller reaches. A change counts as required only when
+  the block's text or the ACTIONABLE entry names it, so a break that a prescribed construction causes and
+  the text does not name is a regression. A change that removes a defect a review finding named, or the
+  same defect on a sibling path of a required fix or of such a finding, is not a regression when the code
   shows the removed behavior was a real defect, the change alters no other behavior, the block's
   text does not exclude that code, no other block of this run owns it, and it lies in a zone the
   policy lets the developer change (§4). Under `proactive`, a change that closes a pulled backlog
@@ -869,16 +872,36 @@ The roles:
 
 ## 6. Loop, gates & verification
 
-`develop → quality (clean or nit-only outside the closing pass) → acceptance (stages on pass, and commits in
+`develop → quality (clean or nit-only in rounds 1 and 2) → acceptance (stages on pass, and commits in
 commit mode)`, up to `maxRounds` (default 5) per block, then one closing pass when the last round fails.
 Acceptance's regression step names a command that exports the index tree the engine holds, the accepted
 baseline, through a temporary index to its scratch folder, tracked files only, so it can run old behavior
 beside new.
 
 **Nit-only review.** A blind review is nit-only when `issue_count` is above 0, `defect_count` is the integer
-0 and it contests no dismissal. Outside the closing pass it goes on to acceptance in its own round, which
+0 and it contests no dismissal. In rounds 1 and 2 it goes on to acceptance in its own round, which
 names its file apart and grades each finding there itself. One it grades nit is no gap, in the closing
-acceptance too. The develop round that answers a failed acceptance of that round also reads that file.
+acceptance too, and its review file names it. The develop round that answers a failed acceptance of that
+round also reads that file.
+
+**Late rounds.** A block gets two full rounds, in which every gap fails acceptance. A late round is each round
+from round 3 on that is not the closing pass, so a run with `maxRounds` 1 or 2 has none. The goal of its bar
+is that the block does its own job and makes nothing worse, while an old defect it only came across waits in
+the backlog. Acceptance lists each gap under `## Blocking gaps` or `## Not blocking gaps`, and an old defect
+is the one gap that does not block. A gap is an old defect when both of these hold:
+- Its input needs a condition the block's text does not name, such as a setting, a state or a file name.
+- Acceptance ran that input on the accepted baseline, found the same defect there with the same result or a
+  worse one, and wrote both results in its review file. An earlier review file of the block may supply the
+  results while the code the gap names is unchanged.
+
+A regression, a red gate, an unmet requirement on an input the block's text names and a pulled entry's gap
+block in every late round. After a late round's blind review, acceptance runs in the same round whatever the
+review found. It judges each finding, a contested dismissal included, as an earlier finding, and one it grades
+nit itself is no gap. So its review file holds everything the next developer answers. With no blocking gap, a
+late round lands the block as the closing acceptance does. It appends each gap that does not block to the
+block's backlog file, and the ledger status names the round and the count of those entries. With a blocking
+gap it appends none, and the next developer, the closing pass included, works on the blocking gaps alone. The
+next acceptance sorts each open gap again.
 
 **Risk-gated review.** The developer's CLASSIFY phase answers four risk questions for each change its
 round made:
@@ -962,17 +985,16 @@ acceptance audits only the rounds after them.
 
 **Closing pass.** When round `maxRounds` ends without a passed acceptance, one more developer runs,
 and no develop round follows it. It takes round number `maxRounds + 1` in its file names. It makes each
-fix of the last review's findings and gaps that is low risk, and records each one whose fix is not as
-an entry in its block's backlog file (§10), with a `**Fix:**` line naming the fix, a
-`**Parked with:**` line naming the block and no DISMISSED line, under both policies. Each entry takes
-its decision by §10's rule, and its line holds it out of every build until the block is `done` or
-`skip` (§10). It returns those
-entries' ids in `recorded_entries`. When the dedup forbids an append, it returns the id of the entry
-that holds the item instead. The closing acceptance confirms that each listed id names an entry in
-its backlog file before it relies on it, and a missing entry, or a list that is not usable, is a
-gap. A blind review follows the closing pass when its changes owe one by the
-rule above, whatever its gate, and the closing acceptance reads that review's file. A block never
-lands with a change that needs a blind review and has none.
+fix of the last review's findings and gaps, or of its blocking gaps alone when a late round's acceptance
+wrote it, that is low risk, and records each one whose fix is not as an entry in its block's backlog file
+(§10), with a `**Fix:**` line naming the fix, a `**Parked with:**` line naming the block and no DISMISSED
+line, under both policies. Each entry takes its decision by §10's rule, and its line holds it out of every
+build until the block is `done` or `skip` (§10). It returns those entries' ids in `recorded_entries`. When
+the dedup forbids an append, it returns the id of the entry that holds the item instead. The closing
+acceptance confirms that each listed id names an entry in its backlog file before it relies on it, and a
+missing entry, or a list that is not usable, is a gap. A blind review follows the closing pass when its
+changes owe one by the rule above, whatever its gate, and the closing acceptance reads that review's file.
+A block never lands with a change that needs a blind review and has none.
 
 The closing acceptance sorts each gap into one of two kinds. A blocking gap is a regression, a red
 gate, an unmet criterion of a feature or section block, an ACTIONABLE entry of a fix block whose root
@@ -980,14 +1002,14 @@ cause is not closed, a change made for an entry that is not ACTIONABLE or a chan
 accounts for, a defect at medium severity or higher that the block's diff introduces, a wrong risk
 answer, a missing risk file or a sweep line that is missing, leaves out a hit the change left wrong, or
 disagrees with the change, in changes no blind review has read, or a path the tree check finds changed
-after its round's snapshot. Every other gap is not blocking, such as a low or nit finding or a cleanup.
-A finding the closing blind review raises against a dismissal is a gap of either kind by the same rule,
-unless it contests an `ESCALATED:` line acceptance holds. With no blocking gap, the closing acceptance
-stages the block, commits it in commit mode, and appends each gap that is not blocking as one entry in
-the block's backlog file, with a `- decision:` by §10's rule. The block syncs `done`, and its ledger
-status names the count of those entries. With a blocking gap, the block parks, and its park entry lists
-the blocking gaps first and names each entry the closing pass listed. Every round before the closing
-pass keeps the bar where every gap fails acceptance.
+after its round's snapshot. Every other gap is not blocking, such as a low or nit finding or a cleanup. A gap
+that is an old defect by the late rounds' rule above never blocks. A finding the closing blind review
+raises against a dismissal is a gap of either kind by the same rule, unless it contests an `ESCALATED:`
+line acceptance holds. With no blocking gap, the closing acceptance stages the block, commits it in commit
+mode, and appends each gap that is not blocking as one entry in the block's backlog file, with a
+`- decision:` by §10's rule. The block syncs `done`, and its ledger status names the count of those entries.
+With a blocking gap, the block parks, and its park entry lists the blocking gaps first and names each
+entry the closing pass listed.
 
 Gate semantics per block: `green` = build + the block's verification passed
 (`tests_run_count==0` is a false green) — and when `suite: green`, a reddened existing suite fails it
@@ -1051,8 +1073,8 @@ reason names the tree dirty check, and a `park-unsafe` halt whose park did not c
 run, grep integration points, read every `AMENDED-<id>.md` and surface `NEEDS-USER.md`,
 `DECISIONS.md`, the files in `backlogFiles`, this launch's `SWEEP.md` (§8) and the path of each
 `DISMISSED-<id>.md` that `nextStep` names and that exists, so the user can audit every judgment call.
-Before landing, do not re-run the gates, read the review files, apart from each nit-only review `nextStep`
-names, or audit those ledgers yourself, since acceptance and the gate of `wt.mjs close` cover them. Do not
+Before landing, do not re-run the gates, read the review files, apart from those `nextStep` names, or
+audit those ledgers yourself, since acceptance and the gate of `wt.mjs close` cover them. Do not
 view the accepted diff, apart from a record a guide asks for, such as debug's stat record in stage delivery.
 Once §2 step 6 says the run lands, land it there and report its summary.
 
@@ -1219,21 +1241,23 @@ dwfb builds into `develop-cycle.mjs`).
   block acceptance rejected, whose commit the halt reason names), per-issue `results` in fix
   mode, `droppedIssues`, the status no edit holds of each reported id its args row does not list, as
   `{ id, value }`, `pulled`, each pulled entry as `{ issue_id, status, confirmed }`, which is empty under
-  `focused`, and `nitReviews`, the non-closing nit-only reviews no develop round followed before the block
-  passed, which `nextStep` names) · `statusSync` (the plan-file edits, also logged per block for §2 step 5.
+  `focused`, and `landingReviews`, the blind review with findings of the round that passed the block, when
+  that round is not the closing pass, then that round's acceptance review when its verifier confirmed
+  writing it, which `nextStep` names so you can read the nits left open) ·
+  `statusSync` (the plan-file edits, also logged per block for §2 step 5.
   An edit whose `value` is null removes its key's line, which closes a pulled entry's `- pulled:` line. An
   edit with `expectPulled` applies only to an entry whose `- pulled:` value is `expectPulled`. An edit with
   `expectNoOpen`, which develop adds for the backlog file of each pulled entry it closes, applies only to
   a `todo` block that holds no open entry) · `sweep` ·
   `failed` (`{ id: 'sweep', stage: 'sweep' }` when the sweep ran and died, else empty, so
   `sweep: null` with no entry means the sweep did not run) · `backlogEntries` (every mode, the
-  entries developers, fix verifiers and closing acceptances added to the backlog this run, null when
-  one returned no usable report) · `backlogFiles` (the sorted backlog files the developers, fix
-  verifiers and closing acceptances named, null when `backlogEntries` is null) · `nextStep` (when
-  the run added entries, it names the folder, the files and the count, and asks you to report each
-  added entry's severity, or its category when it has no severity line, its title and its decision
-  to the user. In commit mode it names each committed block with its sha. It says nothing is staged
-  when the run did not halt, and otherwise points at `git diff --cached --stat`).
+  entries developers, fix verifiers and acceptances that sort their gaps, those of a late round and of
+  the closing pass (§6), added to the backlog this run, null when one returned no usable report) ·
+  `backlogFiles` (the sorted backlog files those agents named, null when `backlogEntries` is null) ·
+  `nextStep` (when the run added entries, it names the folder, the files and the count, and asks you to
+  report each added entry's severity, or its category when it has no severity line, its title and its
+  decision to the user. In commit mode it names each committed block with its sha. It says nothing is
+  staged when the run did not halt, and otherwise points at `git diff --cached --stat`).
 - **Optional:** `conventions` (the project's house rules, and each fact about the project that the blind
   reviewer cannot read from the code, such as a fixture file whose rows are measured outcomes or the platforms
   the project targets, since that reviewer reads no plan) · `conventionFiles` (an array of the project's
@@ -1381,11 +1405,13 @@ keeps the hold, since its code sits on a branch or is not built. A line that nam
 `block <id>`, a block no run record names, a plan file that is gone and a plan file that no longer
 holds the block keep the hold too, and the note `args` prints says to delete the line by hand once
 that block is `done` or `skip`.
-Before the developer, fix acceptance or the closing acceptance appends an entry (§5, §6), it runs
+Before the developer or an acceptance appends an entry (§5, §6), it runs
 `plan-entry.mjs list` on the path the entry names, which prints each entry whose `- file:` names that
 path and the rule for a new one. It never appends a defect that an entry with `- status: open` or
-`- status: needs-attention` already holds. A defect whose only entries say `fixed` or `stale` is
-back in the code, so it gets a new entry whose `**What:**` names theirs.
+`- status: needs-attention` already holds. For the gaps a landing acceptance appends (§6), an entry
+whose `fix_check` it returns true does not count, since that entry closes with the landing. A defect whose
+only entries say `fixed` or `stale` is back in the code, so it gets a new entry whose `**What:**` names
+theirs.
 
 When the user asks to work the backlog:
 

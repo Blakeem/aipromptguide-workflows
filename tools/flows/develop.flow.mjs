@@ -84,6 +84,9 @@ const ACC_FIX    = { plan_obtained: true, wrote_file: true, pass: true, staged: 
 const GREEN_RUN = { develop: DEV_OK, 'develop-closing': CLOSING_OK, quality: CLEAN, acceptance: ACC_PASS, 'final-sweep': SWEEP_OK };
 
 const firstRound = (a, b) => (label) => (/r1$/.test(label) ? a : b);
+// Rounds 1 and 2 are the full rounds of a block, and round 3 is its first late round.
+const lateRound = (full, late) => (label) => (/r[12]$/.test(label) ? full : late(label));
+const blockOf = (label) => label.split(' ')[1];
 
 // Commit mode: the round-1 developer also counts staged files, and acceptance reports the commit it made. A
 // row with no title takes its id as the title, so a landed commit's subject is the block id.
@@ -170,7 +173,7 @@ export default {
     { name: 'no block tool', when: 'blockTool is missing or blank', args: { ...base, blockTool: '' } },
     // A coerced form would hand every agent a tool call its shell cannot run or its allow rules do not cover.
     { name: 'unknown tool form', when: 'toolForm is outside path | command', args: { ...base, toolForm: 'bare' } },
-    // The developer, fix acceptance and closing acceptance append to the backlog folder, so a run without one
+    // The developer and acceptance append to the backlog folder, so a run without one
     // has nowhere to record what a block leaves, and a folder inside the repo would join the diff the reviewers judge.
     { name: 'no backlog folder', when: 'backlogDir is missing or relative', args: { ...base, backlogDir: 'backlog' } },
     { name: 'backlog folder inside the repo', when: 'backlogDir lies inside target.repo', args: { ...base, backlogDir: 'E:/repo/backlog' } },
@@ -371,6 +374,33 @@ export default {
       when: 'a block parks and ordered is true',
       args: { ...base, ordered: true },
       respond: { ...GREEN_RUN, acceptance: ACC_FAIL, park: PARK_OK },
+    },
+
+    // ---- late rounds: from round 3 on acceptance sorts its gaps, and an old defect does not block -----
+    {
+      // The late blind review holds findings, so its path to acceptance in the same round draws here too.
+      name: 'a late round lands the block beside a backlog entry',
+      when: 'two rounds fail, the round-3 blind review finds defects and the round-3 acceptance finds no blocking gap',
+      args: base,
+      respond: { ...GREEN_RUN, quality: lateRound(CLEAN, () => FLAGGED), acceptance: lateRound(ACC_FAIL, (label) => ({ ...ACC_PASS, backlog_entries: 1, backlog_blocks: [blockOf(label)] })) },
+    },
+    {
+      // Puts the developer prompt that answers a sorted review in the prompt snapshot.
+      name: 'a late acceptance sends the block to another round',
+      when: 'the round-3 acceptance finds a blocking gap and the round-4 acceptance finds none',
+      args: { ...base, plans: [BLOCKS[0]] },
+      respond: { ...GREEN_RUN, acceptance: (label) => (/r[1-3]$/.test(label) ? ACC_FAIL : ACC_PASS) },
+    },
+    {
+      // Puts the fix frame of a late acceptance and the closing pass that answers one in the prompt snapshot.
+      name: 'a closing pass answers a late acceptance of a fix block',
+      when: 'every round fails, the last one a late round, and the closing acceptance finds no blocking gap',
+      args: { ...base, changePolicy: 'proactive', maxRounds: 3, plans: [FIX_BLOCK] },
+      respond: {
+        develop: FIX_DONE, 'develop-closing': { ...FIX_DONE, review_needed: false, risk_snapshot: CHANGED_SNAPSHOT, recorded_entries: [] }, quality: CLEAN,
+        acceptance: (label) => (/r[1-3]$/.test(label) ? { ...ACC_FIX, pass: false, staged: false, gap_count: 1, fix_checks: [{ issue_id: 'i-1', actually_fixed: false }] } : ACC_FIX),
+        'final-sweep': SWEEP_OK,
+      },
     },
 
     // ---- fix mode: the third frame, and the two fix terminals only it can reach -------------------

@@ -17,11 +17,11 @@
     "review": 10361
   },
   "develop": {
-    "develop": 46869,
+    "develop": 46878,
     "quality": 9909,
-    "acceptance": 25468,
+    "acceptance": 31981,
     "final-sweep": 5770,
-    "develop-closing": 33830,
+    "develop-closing": 38060,
     "park": 11134
   },
   "docs": {

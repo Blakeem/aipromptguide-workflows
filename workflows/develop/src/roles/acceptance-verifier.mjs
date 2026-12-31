@@ -6,8 +6,9 @@
 // The reasons of the verdict live in the review file.
 import { REPLACE_NOTE_ATTEMPT, WROTE_NOTE } from '../../../shared/bus/file-transport.mjs';
 
-// `closing` marks the closing acceptance, whose pass bar is no blocking gap and which writes each gap it leaves to the backlog.
-export const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_TERM, SWEEP_GAP }, mode, closing) => {
+// `sorts` marks an acceptance whose pass bar is no blocking gap and which writes each gap it leaves to the backlog. `closing`
+// marks the closing acceptance, which reverts a pulled entry's change in place of failing on its gap.
+export const acceptanceSchema = ({ PROACTIVE, COMMIT, SORTED_PASS_TERM, STAGED_TERM, SWEEP_GAP }, mode, sorts, closing) => {
   // Per mode, because the descriptions are each frame's acceptance contract.
   // `|| {}` lets tests/static.test.mjs evaluate the schema with no mode to read its field names.
   const terms = {
@@ -37,7 +38,7 @@ export const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_
     type: 'object',
     required: [...(mode === 'fix'
       ? ['plan_obtained', 'wrote_file', 'pass', 'staged', 'earlier_reviews_read', 'risk_misclassified', 'fix_checks', 'backlog_entries', 'backlog_blocks', 'branches_kept']
-      : ['plan_obtained', 'wrote_file', 'pass', 'staged', 'earlier_reviews_read', 'risk_misclassified', 'reachable', 'evidence_recorded', ...(closing ? ['backlog_entries', 'backlog_blocks'] : [])]),
+      : ['plan_obtained', 'wrote_file', 'pass', 'staged', 'earlier_reviews_read', 'risk_misclassified', 'reachable', 'evidence_recorded', ...(sorts ? ['backlog_entries', 'backlog_blocks'] : [])]),
     'index_matched', 'index_tree', ...(COMMIT ? ['committed', 'commit_sha', 'commit_subject', 'tree_matches', 'tree_clean'] : []), ...(PROACTIVE ? ['pulled_checks'] : [])],
     properties: {
       // The engine passes index_tree to the next acceptance's INDEX CHECK, and a false index_matched halts the run.
@@ -68,7 +69,7 @@ export const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_
       } : {}),
       plan_obtained: { type: 'boolean', description: 'true if you HAVE the block text you judge against: the plan-block command exited 0 and printed it. A failed command means FALSE. FALSE halts the run.' },
       wrote_file:  { type: 'boolean', description: 'true ONLY if you wrote your review file this round' },
-      pass:        { type: 'boolean', description: `${closing ? CLOSING_PASS_TERM : terms.pass}${PROACTIVE && !closing ? '. It is false when a pulled entry leaves a gap' : ''}` },
+      pass:        { type: 'boolean', description: `${sorts ? SORTED_PASS_TERM : terms.pass}${PROACTIVE && !closing ? '. It is false when a pulled entry leaves a gap' : ''}` },
       staged:      { type: 'boolean', description: terms.staged },
       earlier_reviews_read: { type: 'integer', description: 'how many of the earlier review files your prompt lists you read in full (0 when it lists none)' },
       risk_misclassified: { type: 'boolean', description: `true if your RISK AUDIT found a risk file or its Snapshot line missing, a change it judges not low risk, an answer the hunks of its round contradict, ${SWEEP_GAP}, or a TREE CHECK path that changed after the snapshot your prompt names` },
@@ -81,7 +82,7 @@ export const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_
             required: ['issue_id', 'actually_fixed'],
             properties: {
               issue_id: { type: 'string' },
-              actually_fixed: { type: 'boolean', description: 'for a FIXED claim: the diff CLOSES THE ROOT CAUSE completely (not just the literal edit the issue described). For a STALE claim: you confirmed the defect is absent from the current code' },
+              actually_fixed: { type: 'boolean', description: `for a FIXED claim: the diff CLOSES THE ROOT CAUSE completely (not just the literal edit the issue described). For a STALE claim: you confirmed the defect is absent from the current code${sorts ? '. A path your GAP BAR sorts as not blocking leaves either true' : ''}` },
             },
           },
         },
@@ -90,21 +91,21 @@ export const acceptanceSchema = ({ PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_
       } : {
         reachable:   { type: 'boolean', description: terms.reachable },
         evidence_recorded: { type: 'boolean', description: 'true ONLY if EVERY met criterion carries a locator (file:line / test name / command output) written in the review file' },
-        ...(closing ? backlogFields : {}),
+        ...(sorts ? backlogFields : {}),
       }),
       regression:  { type: 'boolean', description: 'true if the unstaged diff regressed previously-staged/accepted behavior' },
-      gap_count:   { type: 'integer', description: closing ? 'number of blocking gaps written to the review file (0 on pass)' : 'number of unmet criteria / gaps written to the review file (0 on pass)' },
+      gap_count:   { type: 'integer', description: sorts ? 'number of blocking gaps written to the review file (0 on pass)' : 'number of unmet criteria / gaps written to the review file (0 on pass)' },
       suite_result:{ type: 'string', description: terms.suite },
     },
   };
 };
 
-// `closingRecorded` is the closing pass's recorded_entries, null when its list was unusable. `nitReviews` lists the
-// earlier reviews that held only nits, and `nitOnly` marks a round whose own blind review did.
-export const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], nitReviews = [], nitOnly = false, riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
-  ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
+// `closingRecorded` is the closing pass's recorded_entries, null when its list was unusable. `gradedReviews` lists the blind
+// reviews whose findings acceptance grades itself, and `reviewListed` marks a round whose own blind review is one of them.
+export const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], gradedReviews = [], reviewListed = false, riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
+  ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, gradedReviews, reviewListed, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
 
-export const planAcceptancePrompt = ({ GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
+export const planAcceptancePrompt = ({ GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, sortsGaps, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, gapBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, gradedReviews, reviewListed, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
   const isSection = p.mode === 'section';
   const reachStep = isSection
     ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
@@ -126,7 +127,7 @@ export const planAcceptancePrompt = ({ GATES, GIT, LAUNCH_DIR, blockRef, accepta
    and return pass=false.`;
   return `
 You are the ACCEPTANCE VERIFIER — the final, plan-aware gate for ONE block.
-${reviewStatus(round, riskRounds, nitOnly)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
+${reviewStatus(round, riskRounds, reviewListed)} Read ${blockRef(p)}. You judge the work against that block; you never implement it.
 ${ENV}
 BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
 ${ROUND_NOTE(round)}
@@ -135,7 +136,7 @@ ${TOOLS_LINE}
 ${SETTLED(p.id, false, false, absent.dismissed)}${absent.dismissed ? '' : `
 OVERRIDE: ${dismissedFile(p.id)} entries are the developer's judgment calls. A dismissed item that
 ACTUALLY breaks one of this block's acceptance criteria, leaves it unreachable, or causes a regression
-OVERRIDES the dismissal: fail acceptance for it and record it in your review file.
+OVERRIDES the dismissal: it is a gap, so record it in your review file.
 ${LEDGER_LINES}`}
 
 ${amendmentsSection(p.id, { overridden: 'plan clauses', judged: 'criterion', unexcused: 'that criterion stays UNMET' }, absent.amended)}
@@ -143,8 +144,8 @@ ${pulledAcceptance(p, round, pulledReported, absent.pulled)}
 EVERY DEFECT YOU WRITE COUNTS. A gap is a criterion not met, a change not reachable, a gate not
 satisfied, an earlier finding that is neither closed nor declined, a failed risk audit, or a regression.
 ${regressionRule(p.id, p.mode, absent.dismissed, absent.pulled)}
-Drop any other concern silently. ${round === CLOSING_ROUND
-    ? `Your file holds no notes or observations.\n${closingBar(p.mode, absent.dismissed)}${recordedEntriesCheck(closingRecorded)}`
+Drop any other concern silently. ${sortsGaps(round)
+    ? `Your file holds no notes or observations.\n${gapBar(p.mode, round, absent.dismissed)}${recordedEntriesCheck(closingRecorded)}`
     : 'Your file holds no notes, observations or non-blocking section.'}
 
 SCOPE — this cycle's work is the UNSTAGED diff plus new files:
@@ -157,7 +158,7 @@ PROCEDURE:
    (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
    test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
    locator in your review file. A criterion asserted without one is not met.
-2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed, nitReviews)}
+2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed, gradedReviews)}
 3. ${reachStep}
 4. ${regressionStep(p, round, indexTree)}
 5. ${gateStep}
@@ -182,9 +183,9 @@ Do NOT modify source code${PULLED_REVERT_NOTE(round, absent.pulled)}. ${ACCEPTAN
 
 // The root cause is re-derived from current code, not checked against the entry's **Fix:** line, because
 // the entry may have under-scoped the defect.
-export const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, nitReviews, nitOnly, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
+export const fixAcceptancePrompt = ({ PROACTIVE, COMMIT, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, sortsGaps, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE, RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE, LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, gapBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, gradedReviews, reviewListed, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => `
 You are the ACCEPTANCE VERIFIER — the final, issue-aware gate for ONE fix block or pass of blocks.
-${reviewStatus(round, riskRounds, nitOnly)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
+${reviewStatus(round, riskRounds, reviewListed)} Read ${blockRef(p)}. Each block printed IS an inventory: one "### [<id>]" entry per issue, each with a \`- decision:\` line, a **Fix:**
 instruction and, from a review, an **Evidence:** line with what the review confirmed. You judge the work against it; you never implement it. ${TRIAGE_RULE} ${PULLED_ENTRY_RULE} ${CLOSED_ENTRY_RULE}
 ${ENV}
 BLOCK: ${p.id}   (mode: ${p.mode}, gate: ${p.gate})
@@ -193,18 +194,18 @@ ${TOOLS_LINE}
 
 ${SETTLED(p.id, false, originMayApply(p, absent.pulled), absent.dismissed)}${absent.dismissed ? '' : `
 OVERRIDE: ${dismissedFile(p.id)} entries are the developer's judgment calls. A dismissed item that
-actually leaves a claimed fix incomplete or causes a regression OVERRIDES the dismissal: fail
-acceptance for it and record it in your review file. ${LEDGER_LINES}`}
+actually leaves a claimed fix incomplete or causes a regression OVERRIDES the dismissal: it is
+a gap, so record it in your review file. ${LEDGER_LINES}`}
 
 ${amendmentsSection(p.id, { overridden: '**Fix:** instructions', judged: 'issue', unexcused: 'that issue stays actually_fixed=false', origin: originMayApply(p, absent.pulled) }, absent.amended)}
 ${pulledAcceptance(p, round, pulledReported, absent.pulled)}
-EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a residual path
-(actually_fixed=false), an unconfirmed STALE claim, an ACTIONABLE entry reported SKIPPED or left unreported, a touched entry that is not ACTIONABLE,
+EVERY DEFECT YOU WRITE IN YOUR REVIEW FILE COUNTS. A gap is a claimed fix with a residual path,
+an unconfirmed STALE claim, an ACTIONABLE entry reported SKIPPED or left unreported, a touched entry that is not ACTIONABLE,
 a non-empty diff with no FIXED claim${PROACTIVE ? ' of an entry or a pulled entry' : ''}, a gate not satisfied, an earlier finding that is neither closed
 nor declined, a failed risk audit, or a regression.
 ${regressionRule(p.id, 'fix', absent.dismissed, absent.pulled)}
-Drop any other concern silently, except a new issue (step 1). ${round === CLOSING_ROUND
-    ? `Your file holds no notes or observations.\n${closingBar('fix', absent.dismissed)}${recordedEntriesCheck(closingRecorded)}`
+Drop any other concern silently, except a new issue (step 1). ${sortsGaps(round)
+    ? `Your file holds no notes or observations.\n${gapBar('fix', round, absent.dismissed)}${recordedEntriesCheck(closingRecorded)}`
     : 'Your file holds no notes, observations or\nnon-blocking section.'}
 
 SCOPE — this cycle's work is the UNSTAGED diff plus new files:
@@ -220,7 +221,8 @@ ${claimedFixed.map((id) => `     - ${id}`).join('\n') || '     (none claimed fix
    COMPLETELY. If the same mechanism still has a live residual path the diff left open (a sibling code
    path, an already-started async chain that still writes the bad state, an untouched branch or caller
    with the identical defect), that is actually_fixed=false — EVEN IF the described edit was made — and
-   its residual path goes in your review file at step 7. Return one fix_check per claimed issue.${originMayApply(p, absent.pulled) ? `
+   its residual path goes in your review file at step 7. Return one fix_check per claimed issue.${sortsGaps(round) ? ` A path
+   the GAP BAR above sorts as not blocking leaves its entry's fix_check true, for a STALE claim below too.` : ''}${originMayApply(p, absent.pulled) ? `
    An entry with an "- origin:" line holds a parked block's unfinished work.${ownContinues(p) ? ` When it also carries a
    "- branch:" line, the developer restored that branch's work into the unstaged diff in round 1, unless
    the accepted baseline already held it, and its fix is that entire branch work and every change made on
@@ -248,8 +250,8 @@ ${claimedFixed.map((id) => `     - ${id}`).join('\n') || '     (none claimed fix
 ${claimedStale.map((id) => `     - ${id}`).join('\n') || '     (none reported stale)'}
    For EACH, read its full entry and confirm against the CURRENT code that the defect is truly absent.
    Return a fix_check for it too. A STALE
-   claim you cannot confirm is actually_fixed=false and fails acceptance exactly like an unclosed FIXED claim.
-2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed, nitReviews)}
+   claim you cannot confirm is actually_fixed=false and is a gap exactly like an unclosed FIXED claim.
+2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed, gradedReviews)}
 3. TRIAGE HELD. Confirm the diff touched NOTHING on behalf of an entry whose \`- decision:\` is not
    ACTIONABLE. A fix applied to one fails acceptance even when the code change looks right, since that
    entry is the user's call. The developer reports these issues SKIPPED:

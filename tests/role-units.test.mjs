@@ -687,20 +687,21 @@ const DEVELOPER_INPUT = {
   RETIRED_LINES: 'RETIRED-LINES', RETIRED_AMENDMENTS: 'RETIRED-AMENDMENTS', CLOSING_ROUND: 4, CODE_ZONES: (mode) => `CODE-ZONES ${mode}`,
   POLICY_STANCE: { focused: 'STANCE-FOCUSED', proactive: 'STANCE-PROACTIVE' }, ZONE_ROUTING: (mode) => `ZONE-ROUTING ${mode}`,
   REVIEW_CLAIMS: 'REVIEW-CLAIMS', DEVELOP_FRAME: { feature: devFrame('feature'), section: devFrame('section'), fix: devFrame('fix') },
-  fixOpening: (p) => `FIX-OPENING ${p.id}`, RISK_GAP_NOTE: 'RISK-GAP-NOTE', closingRework: (id, reviewPath) => `CLOSING-REWORK ${id} ${reviewPath}`,
+  fixOpening: (p) => `FIX-OPENING ${p.id}`, RISK_GAP_NOTE: 'RISK-GAP-NOTE', SORTED_REVIEW_NOTE: 'SORTED-REVIEW-NOTE',
+  closingRework: (id, reviewPath, reviewSorted) => `CLOSING-REWORK ${id} ${reviewPath} ${reviewSorted}`,
   pullStep: (p) => `PULL-STEP ${p.id}`, ledgerRecheckStep: (p) => `LEDGER-RECHECK ${p.id}`,
   pulledLaterNote: (p, lastPulled, none) => `PULLED-LATER ${p.id} ${lastPulled.map(([id, status]) => `${id}:${status}`).join(' ')} ${none}`,
 };
 const DEVELOPER_REVIEW = formatAddress(DEV_LAUNCH_DIR, 'quality-review-blk-r2.md');
 const DEVELOPER_NIT_REVIEW = formatAddress(DEV_LAUNCH_DIR, 'quality-review-blk-r1.md');
-// A nit-only review comes only beside the acceptance review that reviewPath names, so a case with a review hands one on alternate COMMIT values.
+// A nit-only review comes only beside an acceptance review that sorts no gaps, so a case with a review alternates the two on COMMIT.
 const DEVELOPER_CASES = ['feature', 'section', 'fix'].flatMap((mode) => [1, 2, DEVELOPER_INPUT.CLOSING_ROUND].flatMap((round) =>
   [DEVELOPER_REVIEW, null].flatMap((reviewPath) => [false, true].flatMap((dismissedNone) => [false, true].flatMap((amendedNone) =>
     [true, false].flatMap((PROACTIVE) => [true, false].map((COMMIT) => ({
       p: { id: `blk-${mode}`, mode }, round, reviewPath, values: { PROACTIVE, COMMIT },
       site: {
         lastFix: [['e-1', 'FIXED']], lastPulled: [['e-2', 'STALE']], pulledNone: false, dismissedNone, amendedNone, base: 'BASE-TREE', carryFrom: 'CARRY-FROM',
-        nitPath: reviewPath && COMMIT ? DEVELOPER_NIT_REVIEW : '',
+        nitPath: reviewPath && COMMIT ? DEVELOPER_NIT_REVIEW : '', reviewSorted: Boolean(reviewPath) && !COMMIT,
       },
     }))))))));
 // A branch value overrides only a name its record holds, so a name left out of a record stays out in every branch.
@@ -746,12 +747,12 @@ const ACCEPTANCE_INPUT = {
   NOTHING_ABSENT: { dismissed: 'NOTHING-ABSENT' },
 };
 const ACCEPTANCE_DEFAULTS = {
-  claimedFixed: [], claimedStale: [], reportedSkipped: [], reportedFailed: [], unreportedIssues: null, earlierReviews: [], nitReviews: [],
-  nitOnly: false, riskRounds: [], riskSnapshots: {}, closingRecorded: [], pulledReported: [], indexTree: null, absent: ACCEPTANCE_INPUT.NOTHING_ABSENT,
+  claimedFixed: [], claimedStale: [], reportedSkipped: [], reportedFailed: [], unreportedIssues: null, earlierReviews: [], gradedReviews: [],
+  reviewListed: false, riskRounds: [], riskSnapshots: {}, closingRecorded: [], pulledReported: [], indexTree: null, absent: ACCEPTANCE_INPUT.NOTHING_ABSENT,
 };
 const ACCEPTANCE_SET = {
   claimedFixed: ['e-1'], claimedStale: ['e-2'], reportedSkipped: ['e-3'], reportedFailed: ['e-4'], unreportedIssues: ['e-5'],
-  earlierReviews: ['REVIEW-1'], nitReviews: ['REVIEW-1'], nitOnly: true, riskRounds: [1], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'],
+  earlierReviews: ['REVIEW-1'], gradedReviews: ['REVIEW-1'], reviewListed: true, riskRounds: [1], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'],
   pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent: { dismissed: true, amended: true, pulled: true },
 };
 const ACCEPTANCE_SET_NO_ABSENT = Object.fromEntries(Object.entries(ACCEPTANCE_SET).filter(([name]) => name !== 'absent'));
@@ -765,8 +766,8 @@ const ACCEPTANCE_ROLE = {
   name: 'acceptance verifier', record: ACCEPTANCE_INPUT,
   renders: (r) => ACCEPTANCE_CASES.map((c) => acceptancePrompt(r, c.p, c.round, c.site)),
 };
-// The plan acceptance record holds the names its entry wrapper passes. The frame renders each mode, a later round and the
-// closing round, a DISMISSED file present and absent, and the gates with a test and without one. `absent.pulled` differs
+// The plan acceptance record holds the names its entry wrapper passes. The frame renders each mode, a full round and one that
+// sorts its gaps, a DISMISSED file present and absent, and the gates with a test and without one. `absent.pulled` differs
 // from `absent.dismissed` in every case, so a frame that hands a function the wrong one renders another text.
 const PLAN_ACCEPTANCE_INPUT = {
   GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, GIT: 'git -C E:/repo', LAUNCH_DIR: DEV_LAUNCH_DIR, blockRef: (p) => `BLOCK-REF ${p.id}`,
@@ -774,40 +775,40 @@ const PLAN_ACCEPTANCE_INPUT = {
   dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`),
   SETTLED: (id, canContest, originLedgers = false, dismissedAbsent = false) => `SETTLED ${id} ${canContest} ${originLedgers} ${dismissedAbsent}`,
   ENV: 'ENV-TEXT', roundGateRun: (role, id, round) => `ROUND-GATE-RUN ${role} ${id} r${round}`, ACC_SUITE_LINE: 'ACC-SUITE-LINE',
-  ACC_BASELINE_LINE: 'ACC-BASELINE-LINE', DIFF_READ_ORDER: 'DIFF-READ-ORDER', PROSE_HUNK_READ: 'PROSE-HUNK-READ', CLOSING_ROUND: 4,
+  ACC_BASELINE_LINE: 'ACC-BASELINE-LINE', DIFF_READ_ORDER: 'DIFF-READ-ORDER', PROSE_HUNK_READ: 'PROSE-HUNK-READ', sortsGaps: (round) => round > 2,
   ROUND_NOTE: (round, dir = DEV_LAUNCH_DIR) => `ROUND-NOTE ${round} ${dir}`, TOOLS_LINE: 'TOOLS-LINE', FIX_DIRECTION: 'FIX-DIRECTION',
   regressionRule: (id, mode, dismissedAbsent, pulledNone) => `REGRESSION-RULE ${id} ${mode} ${dismissedAbsent} ${pulledNone}`,
   regressionStep: (p, round, indexTree) => `REGRESSION-STEP ${p.id} r${round} ${indexTree}`,
-  earlierFindingsStep: (p, earlierReviews, dismissedAbsent, nitReviews) =>
-    `EARLIER-FINDINGS ${p.id} ${earlierReviews.join(' ')} ${dismissedAbsent} NITS ${nitReviews.join(' ')}`,
+  earlierFindingsStep: (p, earlierReviews, dismissedAbsent, gradedReviews) =>
+    `EARLIER-FINDINGS ${p.id} ${earlierReviews.join(' ')} ${dismissedAbsent} GRADED ${gradedReviews.join(' ')}`,
   riskAuditStep: (id, riskRounds, round, riskSnapshots, indexTree) =>
     `RISK-AUDIT ${id} ${riskRounds.join(',')} r${round} ${JSON.stringify(riskSnapshots)} ${indexTree}`,
   LEDGER_LINES: 'LEDGER-LINES',
   amendmentsSection: (id, { overridden, judged, unexcused, origin = false }, amendedAbsent = false) =>
     `AMENDMENTS ${id} ${overridden}/${judged}/${unexcused}/${origin} ${amendedAbsent}`,
   failBullet: (round) => `FAIL-BULLET r${round}`, ADD_NOTE: ' ADD-NOTE', indexCheck: (indexTree) => `INDEX-CHECK ${indexTree}`,
-  closingBar: (mode, dismissedAbsent) => `CLOSING-BAR ${mode} ${dismissedAbsent}`,
+  gapBar: (mode, round, dismissedAbsent) => `GAP-BAR ${mode} r${round} ${dismissedAbsent}`,
   recordedEntriesCheck: (recorded) => ` RECORDED-CHECK ${JSON.stringify(recorded)}`,
   passBullet: (p, round, own, pulledNone) => `PASS-BULLET ${p.id} r${round} ${pulledNone} ${own}`,
   STEP8_GAP_NOTE: (round, pulledNone) => ` STEP8-GAP r${round} ${pulledNone}`, NO_OP_GAPS: (round) => ` NO-OP-GAPS r${round}`,
   NO_OP_COMMIT: ' NO-OP-COMMIT', commitStep: (p, round) => `\nCOMMIT-STEP ${p.id} r${round}`,
   pulledAcceptance: (p, round, reported, none = false) => `PULLED-ACCEPTANCE ${p.id} r${round} ${reported.join(' ')} ${none}`,
-  PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round, riskRounds, nitOnly) => `REVIEW-STATUS r${round} ${riskRounds.join(',')} ${nitOnly}`,
+  PULLED_REVERT_NOTE: (round, none) => ` PULLED-REVERT r${round} ${none}`, reviewStatus: (round, riskRounds, reviewListed) => `REVIEW-STATUS r${round} ${riskRounds.join(',')} ${reviewListed}`,
   ACCEPTANCE_CHECK_RULE: 'ACCEPTANCE-CHECK-RULE',
 };
-const PLAN_ACCEPTANCE_CASES = ['feature', 'section'].flatMap((mode) => [2, PLAN_ACCEPTANCE_INPUT.CLOSING_ROUND].flatMap((round) => [
+const PLAN_ACCEPTANCE_CASES = ['feature', 'section'].flatMap((mode) => [2, 3].flatMap((round) => [
   { dismissed: false, amended: false, pulled: true },
   { dismissed: true, amended: true, pulled: false },
 ].flatMap((absent) => [PLAN_ACCEPTANCE_INPUT.GATES, { build: 'BUILD-CMD' }].map((GATES) => ({
   p: { id: `blk-${mode}`, mode, gate: 'green' }, round, values: { GATES },
-  site: { earlierReviews: ['REVIEW-1'], nitReviews: ['REVIEW-1'], nitOnly: true, riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
+  site: { earlierReviews: ['REVIEW-1'], gradedReviews: ['REVIEW-1'], reviewListed: true, riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
 })))));
 const PLAN_ACCEPTANCE_ROLE = {
   name: 'plan acceptance frame', record: PLAN_ACCEPTANCE_INPUT,
   renders: (r) => PLAN_ACCEPTANCE_CASES.map((c) => planAcceptancePrompt(withBranch(r, c.values), c.p, c.round, c.site)),
 };
 // The fix acceptance record holds the names its entry wrapper passes. The frame renders PROACTIVE and COMMIT on and off,
-// a later round and the closing round, a DISMISSED file present and absent, a block that continues parked work, one whose
+// a full round and one that sorts its gaps, a DISMISSED file present and absent, a block that continues parked work, one whose
 // origin text a pull may bring and one with neither, and an unreported list and the four reported lists empty and set.
 // `absent.pulled` differs from `absent.dismissed` in every case,
 // so a frame that hands a function the wrong one renders another text.
@@ -831,12 +832,12 @@ const FIX_ACCEPTANCE_LISTS = [
   { claimedFixed: ['e-1'], claimedStale: [], reportedSkipped: ['e-3'], reportedFailed: [], unreportedIssues: null },
 ];
 const FIX_ACCEPTANCE_CASES = [true, false].flatMap((PROACTIVE) => [true, false].flatMap((COMMIT) =>
-  [2, FIX_ACCEPTANCE_INPUT.CLOSING_ROUND].flatMap((round) => [
+  [2, 3].flatMap((round) => [
     { dismissed: false, amended: false, pulled: true },
     { dismissed: true, amended: true, pulled: false },
   ].flatMap((absent) => FIX_ACCEPTANCE_BLOCKS.flatMap((p) => FIX_ACCEPTANCE_LISTS.map((lists) => ({
     p, round, values: { PROACTIVE, COMMIT },
-    site: { ...lists, earlierReviews: ['REVIEW-1'], nitReviews: ['REVIEW-1'], nitOnly: true, riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
+    site: { ...lists, earlierReviews: ['REVIEW-1'], gradedReviews: ['REVIEW-1'], reviewListed: true, riskRounds: [1, 2], riskSnapshots: { 1: 'SNAP-1' }, closingRecorded: ['e-6'], pulledReported: ['e-7'], indexTree: 'INDEX-TREE', absent },
   })))))));
 const FIX_ACCEPTANCE_ROLE = {
   name: 'fix acceptance frame', record: FIX_ACCEPTANCE_INPUT,
@@ -945,10 +946,12 @@ section('developer.mjs: developPrompt');
   ok(each(() => true, (text, c) => text.includes(`READ ${DEVELOPER_INPUT.amendedFile(c.p.id)} too, if it exists. RETIRED-AMENDMENTS Treat each amendment in force`) === (c.round > 1 && !c.site.amendedNone)),
     'a later round reads its AMENDED file with the retire rule unless the engine knows the file is absent, and round 1 leaves it to its re-check');
   ok(each((c) => c.round === DEVELOPER_INPUT.CLOSING_ROUND, (text, c) => text.includes('Round 3 ended without a passed acceptance')
-    && text.includes(`rework=CLOSING-REWORK ${c.p.id} ${c.reviewPath}`)), 'the closing round opens as the closing pass and takes the closing rework');
+    && text.includes(`rework=CLOSING-REWORK ${c.p.id} ${c.reviewPath} ${c.site.reviewSorted}`)), 'the closing round opens as the closing pass and takes the closing rework');
   ok(each((c) => c.round === 2, (text, c) => (c.reviewPath
     ? text.includes(`A prior review flagged issues in ${c.reviewPath}.`) && text.includes(`rework=READ ${c.reviewPath}`) && text.includes('REVIEW-CLAIMS RISK-GAP-NOTE')
-    : text.includes('was not green') && text.includes('\nrework=\n'))), 'a later round reads its review when one flagged issues and reruns the gate when none did');
+      && text.includes('gap under its "## Blocking gaps" heading through the DECISION MATRIX below: fix it or\n   log it. SORTED-REVIEW-NOTE REVIEW-CLAIMS') === c.site.reviewSorted
+      && text.includes('every finding and gap in it, at every tier,') === !c.site.reviewSorted
+    : text.includes('was not green') && text.includes('\nrework=\n'))), 'a later round reads its review when one flagged issues, works on the blocking gaps alone of one that sorts them, and reruns the gate when none did');
   ok(each(() => true, (text, c) => text.includes(`\n   READ ${DEVELOPER_NIT_REVIEW} too, a blind review that found only nits, and route each of its findings the same way.\n`)
     === Boolean(c.site.nitPath)), 'a nit-only review handed on beside the review ends the rework, in the closing pass too, and is absent when none is');
   ok(each(() => true, (text, c) => text.includes(c.values.COMMIT ? 'never commit, reset or revert' : 'never unstage, restage or revert')),
@@ -1025,9 +1028,9 @@ section('acceptance-verifier.mjs: planAcceptancePrompt');
   const each = (has) => PLAN_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
   ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the\n`)),
     'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
-  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed} NITS REVIEW-1\n`)
+  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed} GRADED REVIEW-1\n`)
     && text.includes(`REVIEW-STATUS r${c.round} 1,2 true`)),
-  'the earlier-findings step gets the block, the earlier reviews, whether the DISMISSED file is absent and the nit-only reviews, and the review status whether the round\'s review held only nits');
+  'the earlier-findings step gets the block, the earlier reviews, whether the DISMISSED file is absent and the reviews it grades, and the review status whether the round\'s review held findings');
   ok(each((text, c) => text.includes(`\n6. RISK-AUDIT ${c.p.id} 1,2 r${c.round} {"1":"SNAP-1"} INDEX-TREE\n`)),
     'the risk audit step gets the block id, the risk rounds, the round, the snapshots and the index tree');
   ok(each((text, c) => {
@@ -1043,9 +1046,9 @@ section('acceptance-verifier.mjs: fixAcceptancePrompt');
   const each = (has) => FIX_ACCEPTANCE_CASES.every((c, i) => has(renders[i], c));
   ok(each((text, c) => text.includes(`\n7. WRITE ${DEV_LAUNCH_DIR}/acceptance-review-${c.p.id}-r${c.round}.md (create ${DEV_LAUNCH_DIR}/ if needed) BEFORE step 8 STEP8-GAP r${c.round} ${c.site.absent.pulled}. ${REPLACE_NOTE_ATTEMPT} ${WROTE_NOTE} It holds the\n`)),
     'step 7 names the acceptance file of the block and round, the launch folder, the launch note and the wrote note in every branch');
-  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed} NITS REVIEW-1\n`)
+  ok(each((text, c) => text.includes(`\n2. EARLIER-FINDINGS ${c.p.id} REVIEW-1 ${c.site.absent.dismissed} GRADED REVIEW-1\n`)
     && text.includes(`REVIEW-STATUS r${c.round} 1,2 true`)),
-  'the fix frame hands the earlier-findings step the nit-only reviews and the review status whether the round\'s review held only nits');
+  'the fix frame hands the earlier-findings step the reviews it grades and the review status whether the round\'s review held findings');
   const listed = (ids, none) => ids.map((id) => `     - ${id}`).join('\n') || `     (${none})`;
   const lists = [
     ['claimedFixed', 'none claimed fixed', 'The developer claims these issues FIXED:\n', '\n   For EACH, read its full entry in its block'],
@@ -1068,8 +1071,8 @@ section('acceptance-verifier.mjs: fixAcceptancePrompt');
   ok(each((text, c) => text.includes('An entry with an "- origin:" line holds') === (c.p.continues || (c.p.pulls === true && !c.site.absent.pulled))
     && text.includes('the developer restored that branch') === c.p.continues), 'the origin text follows originMayApply and the branch text follows ownContinues');
   ok(each((text, c) => text.includes('OVERRIDE: ') === !c.site.absent.dismissed && text.includes(' of an entry or a pulled entry') === c.values.PROACTIVE
-    && text.includes('CLOSING-BAR fix') === (c.round === FIX_ACCEPTANCE_INPUT.CLOSING_ROUND)),
-  'the override follows the DISMISSED file, the pulled-entry wording follows PROACTIVE and the closing bar follows the closing round');
+    && text.includes(`GAP-BAR fix r3 ${c.site.absent.dismissed}`) === (c.round === 3) && text.includes('the GAP BAR above sorts as not blocking') === (c.round === 3)),
+  'the override follows the DISMISSED file, the pulled-entry wording follows PROACTIVE, and the gap bar and its fix_check rule follow a round that sorts gaps');
 }
 
 section('develop role units: schemas');
@@ -1126,27 +1129,32 @@ section('developer.mjs: developSchema');
 
 section('acceptance-verifier.mjs: acceptanceSchema');
 {
-  const TERMS = { CLOSING_PASS_TERM: 'CLOSING-PASS-TERM', STAGED_TERM: 'STAGED-TERM', SWEEP_GAP: 'SWEEP-GAP' };
+  const TERMS = { SORTED_PASS_TERM: 'SORTED-PASS-TERM', STAGED_TERM: 'STAGED-TERM', SWEEP_GAP: 'SWEEP-GAP' };
   const optional = ['regression', 'gap_count', 'suite_result'];
   const commitFields = ['committed', 'commit_sha', 'commit_subject', 'tree_matches', 'tree_clean'];
   const backlogFields = ['backlog_entries', 'backlog_blocks'];
   // The fields the schema holds for each set of its inputs.
-  const fieldsOf = ({ PROACTIVE, COMMIT }, mode, closing) => [
+  const fieldsOf = ({ PROACTIVE, COMMIT }, mode, sorts) => [
     'index_matched', 'index_tree', 'plan_obtained', 'wrote_file', 'pass', 'staged', 'earlier_reviews_read', 'risk_misclassified', ...optional,
     ...(PROACTIVE ? ['pulled_checks'] : []), ...(COMMIT ? commitFields : []),
-    ...(mode === 'fix' ? ['fix_checks', 'branches_kept', ...backlogFields] : ['reachable', 'evidence_recorded', ...(closing ? backlogFields : [])]),
+    ...(mode === 'fix' ? ['fix_checks', 'branches_kept', ...backlogFields] : ['reachable', 'evidence_recorded', ...(sorts ? backlogFields : [])]),
   ].sort();
-  const calls = ['feature', 'section', 'fix'].flatMap((mode) => [false, true].flatMap((closing) => [false, true].flatMap((PROACTIVE) =>
-    [false, true].map((COMMIT) => ({ values: { PROACTIVE, COMMIT }, mode, closing, schema: acceptanceSchema({ ...TERMS, PROACTIVE, COMMIT }, mode, closing) })))));
+  // A full round, a late round and the closing pass, by whether the round sorts its gaps and whether it is the closing pass.
+  const calls = ['feature', 'section', 'fix'].flatMap((mode) => [[false, false], [true, false], [true, true]].flatMap(([sorts, closing]) => [false, true].flatMap((PROACTIVE) =>
+    [false, true].map((COMMIT) => ({ values: { PROACTIVE, COMMIT }, mode, sorts, closing, schema: acceptanceSchema({ ...TERMS, PROACTIVE, COMMIT }, mode, sorts, closing) })))));
   for (const c of calls) {
-    const name = `${c.mode}${c.closing ? ' closing' : ''} PROACTIVE=${c.values.PROACTIVE} COMMIT=${c.values.COMMIT}`;
-    const expected = fieldsOf(c.values, c.mode, c.closing);
+    const name = `${c.mode}${c.sorts ? ' sorting' : ''}${c.closing ? ' closing' : ''} PROACTIVE=${c.values.PROACTIVE} COMMIT=${c.values.COMMIT}`;
+    const expected = fieldsOf(c.values, c.mode, c.sorts);
     eq(JSON.stringify(Object.keys(c.schema.properties).sort()), JSON.stringify(expected), `the ${name} schema holds the fields its inputs gate and no other`);
     eq(JSON.stringify([...c.schema.required].sort()), JSON.stringify(expected.filter((f) => !optional.includes(f))),
       `the ${name} schema requires each of them but regression, gap_count and suite_result`);
   }
   ok(calls.every((c) => c.schema.properties.staged.description === TERMS.STAGED_TERM), 'the staged description is STAGED_TERM of the record in every mode');
-  ok(calls.every((c) => (c.schema.properties.pass.description === TERMS.CLOSING_PASS_TERM) === c.closing),
-    'the pass description is CLOSING_PASS_TERM of the record in a closing acceptance alone');
+  ok(calls.every((c) => c.schema.properties.pass.description.startsWith(TERMS.SORTED_PASS_TERM) === c.sorts
+    && c.schema.properties.pass.description.includes('It is false when a pulled entry leaves a gap') === (c.values.PROACTIVE && !c.closing)),
+  'the pass description is SORTED_PASS_TERM of the record in a round that sorts gaps, and a pulled gap fails every acceptance but the closing one');
+  ok(calls.filter((c) => c.mode === 'fix').every((c) =>
+    c.schema.properties.fix_checks.items.properties.actually_fixed.description.includes('A path your GAP BAR sorts as not blocking leaves either true') === c.sorts),
+  'a fix_check stays true for a path that does not block only in a round that sorts gaps');
   ok(calls.every((c) => c.schema.properties.risk_misclassified.description.includes(TERMS.SWEEP_GAP)), 'the risk_misclassified description holds SWEEP_GAP of the record');
 }

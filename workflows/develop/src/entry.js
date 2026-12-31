@@ -1,11 +1,11 @@
 export const meta = {
   name: 'develop-cycle',
-  description: 'Plan-driven build engine, one approved plan FILE as the bus: implement the todo BLOCKS of that file — each a "## Plan: <id>" block the user approved — where the block\'s `mode` picks the frame the engine holds (feature = one bounded feature, wired in and reachable; section = one slice of a breadth-spanning goal, every call site converted; fix = a triaged issue inventory, every ACTIONABLE entry verified and closed). Per block: develop → BLIND pure-code review (must pass or hold only nits, apart from the closing pass, whose acceptance sorts its findings) on the block\'s first build and wherever the developer judges a change not low risk → plan-aware acceptance + regression review + an audit of the developer\'s risk judgment (stages on pass, and in commit mode commits), looped per round, then one closing pass when the last round fails, whose acceptance lands the block when no gap it finds is blocking and sends each gap it leaves to the backlog; the accepted baseline advances block by block. A block whose closing acceptance finds a blocking gap is PARKED — its work saved as a commit on a branch that one backlog entry links, and cleared from the tree — after which an UNORDERED run CONTINUES and an ORDERED one STOPS (its later blocks depend on this one). Each launch writes its round files (the reviews, the risk files, PULLED-<id>.md, commit-<id>.txt and SWEEP.md) in its own launch folder, the required launchDir arg that `plan-edit.mjs args --reserve <stateDir>` reserves in the stateDir, so no launch replaces a round file an earlier launch wrote, while the ledgers and questions stay in the stateDir. Agents exchange messages as verbatim files; the harness only routes block ids, paths + verdicts.',
+  description: 'Plan-driven build engine, one approved plan FILE as the bus: implement the todo BLOCKS of that file — each a "## Plan: <id>" block the user approved — where the block\'s `mode` picks the frame the engine holds (feature = one bounded feature, wired in and reachable; section = one slice of a breadth-spanning goal, every call site converted; fix = a triaged issue inventory, every ACTIONABLE entry verified and closed). Per block: develop → BLIND pure-code review (must pass or hold only nits in rounds 1 and 2, while from round 3 on and in the closing pass its findings go to that round\'s acceptance) on the block\'s first build and wherever the developer judges a change not low risk → plan-aware acceptance + regression review + an audit of the developer\'s risk judgment (stages on pass, and in commit mode commits), looped per round, then one closing pass when the last round fails. In rounds 1 and 2 every gap fails acceptance. From round 3 on and in the closing pass, acceptance sorts its gaps, lands the block when none is blocking and sends each gap it leaves to the backlog; the accepted baseline advances block by block. A block whose closing acceptance finds a blocking gap is PARKED — its work saved as a commit on a branch that one backlog entry links, and cleared from the tree — after which an UNORDERED run CONTINUES and an ORDERED one STOPS (its later blocks depend on this one). Each launch writes its round files (the reviews, the risk files, PULLED-<id>.md, commit-<id>.txt and SWEEP.md) in its own launch folder, the required launchDir arg that `plan-edit.mjs args --reserve <stateDir>` reserves in the stateDir, so no launch replaces a round file an earlier launch wrote, while the ledgers and questions stay in the stateDir. Agents exchange messages as verbatim files; the harness only routes block ids, paths + verdicts.',
   whenToUse: 'Build the todo blocks of ONE approved plan file: bounded features (mode:"feature" — a new MCP tool/API endpoint/page/form, a contained enhancement, a design-needing bugfix), the ordered sections of a breadth-spanning goal (mode:"section" — a migration, upgrade, port, subsystem refactor), and/or triaged issue inventories (mode:"fix" — a block whose "### [<id>]" entries are the verified defects to close). The orchestrating agent authors the plan file OUTSIDE this engine (plan mode, then refine, then the user approves the final text), and the operator derives the args with `tools/plan-edit.mjs args <planPath> --reserve <stateDir>`, spreads the object it prints, launchDir included, and adds backlogDir, the folder `tools/project-settings.mjs backlog` prints. Requires a CLEAN unstaged working tree; each accepted block is STAGED, and committed only when args.commit is true. Reuse one runId across resumes.',
   phases: [
-    { title: 'Develop', detail: 'Developer reads its own block (verbatim, via the plan-block command) + the latest review that flagged issues, and works within the run\'s changePolicy in six phases, in this order. PATTERNS follows the repo\'s existing patterns. BUILD builds the block, then runs the gate. In a round that answers a review, a feature or section block\'s BUILD routes each finding and gap in it through the decision matrix in place of the build, and a fix block\'s BUILD routes them beside its entry rules. HARDEN handles edge cases, failure messages, logging, a test per risky path and cleanup at every tier in the code its round added or changed. SIBLINGS covers each sibling path of a fix. SELF-REVIEW applies the blind reviewer\'s severity scale, reach step and checklist to the code its round changed or read, since each earlier round had its own self-review and each blind review judges the entire block diff. CLASSIFY answers four risk questions (systems, paths, critical code, assumptions) for each change its round made, writes risk-<id>-rN.md through tools/risk-check.mjs, which holds the file\'s format, reruns each search of its Sweep section in its plain and source-escaped forms and prints whether every answer is low risk. Its Sweep section holds a search for each changed name or phrase that a line outside the round\'s hunks holds (a changed or removed one by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps) and, when the round adds a member to a set that other text lists, such as a field of an agent\'s return schema, for an existing member of the set. With --base, the tree the round\'s diff starts from, the tool prints an uncovered: line for each name shaped like a code name that the round\'s removed lines hold and its added lines do not, that a line outside the hunks holds and that no search covers. A removed or renamed one needs a search with scope ., and one the round only stopped using needs none. CLASSIFY returns review_needed from the tool\'s last line, true when any change is not low risk. Each phase after BUILD runs a targeted test while it works, the gate runs once more after the last phase that changed code, and a phase with nothing to do for its round\'s changes is skipped. It leaves changes UNSTAGED. Owns the decision matrix; halts only for a user-only decision. changePolicy sets the routing over three code zones: task code (the code its block\'s required changes add or change, plus in a fix block the sibling paths of each ACTIONABLE entry\'s root cause, apart from code its block\'s text excludes or another block owns, plus under proactive the code each pulled backlog entry\'s fix adds or changes), connected code (what a reach step from the task code finds, apart from code its block\'s text excludes or another block owns) and other code. Under both policies it hunts only task code, fixes every finding there at every tier, a defect the accepted baseline already had included, and fixes each finding its diff introduces or exposes in connected code. Only a feature or section block also fixes a defect the accepted baseline already had in connected code that its diff neither introduces nor exposes, and only when that fix is low risk. A proactive block fixes any such defect, and a focused block only one in a function or method that holds task code. Other code is never changed. A finding its diff introduces or exposes there is closed at its source in task or connected code, or escalated when only a change in other code closes it. It logs to DECISIONS.md, as a FOCUSED or PROACTIVE line, each fix of a defect the accepted baseline already had that no requirement of its block names. Each real defect at low or above that the accepted baseline already had and that its zone routing leaves unchanged, under rule 2 or as a sibling path, apart from one in code another block owns, goes to its block\'s file in the project\'s backlog folder (args.backlogDir), a fix-mode plan file a later run builds, the ACTIONABLE entries without triage and the rest once the user triages them. A proactive developer also records there each cleanup outside task code that it noticed and did not make, such as a nit. Under both policies it also records a feature or refactor outside its block\'s scope, and each choice it escalated and proceeded past by a default. It sets each entry\'s decision by one rule: ACTIONABLE for a defect or cleanup with one clear, small fix that changes no user-visible behavior, stored data or public contract, and NEEDS_USER for every other entry. It writes each entry with tools/plan-entry.mjs, whose list command prints the entries that already name the file and the rule for a new one, and marks each entry its logged fix closes with that tool\'s closed-by command. When a block\'s last allowed round ends without a passed acceptance, one more developer, the closing pass, makes each fix of the last review\'s findings and gaps that is low risk and records each one that is not as a backlog entry naming the fix. No develop round follows it, and a blind review follows it only when its changes owe one. Under proactive, the round-1 developer also takes the ready backlog entries in the files its block changes that tools/plan-pull.mjs lists and that fit its capacity, marks each with a pulled line, lists them in PULLED-<id>.md and builds their fixes beside its block.' },
-    { title: 'Quality', detail: 'BLIND pure-code critic: reads ONLY the unstaged diff (no plan, no spec, no goal), reports every finding the diff introduces or exposes at every tier, from critical down to nit, under both change policies, and writes quality-review-<id>-rN.md. Clean means no finding and no contested dismissal. It also returns defect_count, its findings at low or above. Outside the closing pass a nit-only review (findings, defect_count 0, no contested dismissal) goes on to acceptance in its own round, as a clean one does, and the develop round that answers a failed acceptance of that round gets its file too. Runs in a block\'s first round with a satisfied gate in a launch, and in a later round only when a round since the block\'s last blind review returned review_needed true or no boolean, or the previous acceptance verdict returned risk_misclassified. Otherwise the round goes from the developer straight to acceptance. The closing pass gets one by the same rule, whatever its gate, and its findings go to the closing acceptance with no develop round between.' },
-    { title: 'Acceptance', detail: 'Plan-aware gate: every acceptance criterion of THIS block met + reachable + the block gate satisfied + no regression (its regression step names a command that exports the index tree of the accepted baseline through a temporary index, tracked files only, to acceptance\'s scratch folder, so old behavior runs beside new) + every risk answer of each round since the block\'s last blind review or last clean risk audit that changed a file (a round whose snapshot equals the round before\'s is not audited, and when no round is left only the tree check runs) holds against that round\'s own hunks and the latest such round\'s Sweep section lists each changed name or phrase that a line outside that round\'s hunks holds, leaves out no hit a rerun of its search through tools/risk-check.mjs finds that the change left wrong, and has no unaffected hit that disagrees, the tool run with --base prints no uncovered: line for a name that round removed or renamed, and acceptance\'s own search of a changed or removed name or phrase by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, finds no hit the change left wrong (a wrong or missing one returns risk_misclassified, so the next round gets a blind review). It grades each finding of a nit-only review from a round before the closing pass itself: one it grades nit is no gap, and one at low or above is judged as any earlier finding. Writes acceptance-review-<id>-rN.md; on pass, STAGES that block (git add), and in commit mode (args.commit) commits it with the block\'s title as the entire message — the accepted baseline advances. Before it stages, it confirms the index still holds the tree this run last recorded for it, and a changed index halts the run and parks the block. The closing acceptance, which reads the closing blind review\'s file when one ran, sorts each gap as blocking (a regression, a red gate, an unmet criterion or unreachable change, in fix mode an ACTIONABLE entry whose root cause is open, a change made for an entry that is not ACTIONABLE or a change no FIXED claim accounts for, a defect at medium or higher the block\'s diff introduces, a wrong risk answer, a missing risk file or a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, in changes no blind review read, or a path that changed after its round\'s snapshot) or not blocking (every other gap). With no blocking gap it lands the block and appends each gap it leaves as one backlog entry. With a blocking gap, the block parks. Under proactive, it also judges each pulled backlog entry as fix acceptance judges an issue. A pulled entry\'s gap fails a round, and the closing acceptance reverts each pulled change it does not confirm before it stages the block. A pulled entry parks its block only when the gates fail after that revert, since the block\'s own work then depends on it. Each pulled entry syncs fixed or stale when its block lands and the last verdict confirmed it, else needs-attention, and loses its pulled line, apart from one whose fix a park\'s branch holds or may hold, which the park entry or nextStep names.' },
+    { title: 'Develop', detail: 'Developer reads its own block (verbatim, via the plan-block command) + the latest review that flagged issues, and works within the run\'s changePolicy in six phases, in this order. PATTERNS follows the repo\'s existing patterns. BUILD builds the block, then runs the gate. In a round that answers a review, a feature or section block\'s BUILD routes each finding and gap in it through the decision matrix in place of the build, and a fix block\'s BUILD routes them beside its entry rules. When a late round\'s acceptance wrote that review, only its blocking gaps are the round\'s work. HARDEN handles edge cases, failure messages, logging, a test per risky path and cleanup at every tier in the code its round added or changed. SIBLINGS covers each sibling path of a fix. SELF-REVIEW applies the blind reviewer\'s severity scale, reach step and checklist to the code its round changed or read, since each earlier round had its own self-review and each blind review judges the entire block diff. CLASSIFY answers four risk questions (systems, paths, critical code, assumptions) for each change its round made, writes risk-<id>-rN.md through tools/risk-check.mjs, which holds the file\'s format, reruns each search of its Sweep section in its plain and source-escaped forms and prints whether every answer is low risk. Its Sweep section holds a search for each changed name or phrase that a line outside the round\'s hunks holds (a changed or removed one by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps) and, when the round adds a member to a set that other text lists, such as a field of an agent\'s return schema, for an existing member of the set. With --base, the tree the round\'s diff starts from, the tool prints an uncovered: line for each name shaped like a code name that the round\'s removed lines hold and its added lines do not, that a line outside the hunks holds and that no search covers. A removed or renamed one needs a search with scope ., and one the round only stopped using needs none. CLASSIFY returns review_needed from the tool\'s last line, true when any change is not low risk. Each phase after BUILD runs a targeted test while it works, the gate runs once more after the last phase that changed code, and a phase with nothing to do for its round\'s changes is skipped. It leaves changes UNSTAGED. Owns the decision matrix; halts only for a user-only decision. changePolicy sets the routing over three code zones: task code (the code its block\'s required changes add or change, plus in a fix block the sibling paths of each ACTIONABLE entry\'s root cause, apart from code its block\'s text excludes or another block owns, plus under proactive the code each pulled backlog entry\'s fix adds or changes), connected code (what a reach step from the task code finds, apart from code its block\'s text excludes or another block owns) and other code. Under both policies it hunts only task code, fixes every finding there at every tier, a defect the accepted baseline already had included, and fixes each finding its diff introduces or exposes in connected code. Only a feature or section block also fixes a defect the accepted baseline already had in connected code that its diff neither introduces nor exposes, and only when that fix is low risk. A proactive block fixes any such defect, and a focused block only one in a function or method that holds task code. Other code is never changed. A finding its diff introduces or exposes there is closed at its source in task or connected code, or escalated when only a change in other code closes it. It logs to DECISIONS.md, as a FOCUSED or PROACTIVE line, each fix of a defect the accepted baseline already had that no requirement of its block names. Each real defect at low or above that the accepted baseline already had and that its zone routing leaves unchanged, under rule 2 or as a sibling path, apart from one in code another block owns, goes to its block\'s file in the project\'s backlog folder (args.backlogDir), a fix-mode plan file a later run builds, the ACTIONABLE entries without triage and the rest once the user triages them. A proactive developer also records there each cleanup outside task code that it noticed and did not make, such as a nit. Under both policies it also records a feature or refactor outside its block\'s scope, and each choice it escalated and proceeded past by a default. It sets each entry\'s decision by one rule: ACTIONABLE for a defect or cleanup with one clear, small fix that changes no user-visible behavior, stored data or public contract, and NEEDS_USER for every other entry. It writes each entry with tools/plan-entry.mjs, whose list command prints the entries that already name the file and the rule for a new one, and marks each entry its logged fix closes with that tool\'s closed-by command. When a block\'s last allowed round ends without a passed acceptance, one more developer, the closing pass, makes each fix of the last review\'s findings and gaps, or of its blocking gaps alone when a late round\'s acceptance wrote it, that is low risk and records each one that is not as a backlog entry naming the fix. No develop round follows it, and a blind review follows it only when its changes owe one. Under proactive, the round-1 developer also takes the ready backlog entries in the files its block changes that tools/plan-pull.mjs lists and that fit its capacity, marks each with a pulled line, lists them in PULLED-<id>.md and builds their fixes beside its block.' },
+    { title: 'Quality', detail: 'BLIND pure-code critic: reads ONLY the unstaged diff (no plan, no spec, no goal), reports every finding the diff introduces or exposes at every tier, from critical down to nit, under both change policies, and writes quality-review-<id>-rN.md. Clean means no finding and no contested dismissal. It also returns defect_count, its findings at low or above. In rounds 1 and 2 a nit-only review (findings, defect_count 0, no contested dismissal) goes on to acceptance in its own round, as a clean one does, and the develop round that answers a failed acceptance of that round gets its file too. In a late round, which is each round from round 3 on that is not the closing pass, every review does, whatever it found, and that acceptance\'s own review file is all the next developer gets. Runs in a block\'s first round with a satisfied gate in a launch, and in a later round only when a round since the block\'s last blind review returned review_needed true or no boolean, or the previous acceptance verdict returned risk_misclassified. Otherwise the round goes from the developer straight to acceptance. The closing pass gets one by the same rule, whatever its gate, and its findings go to the closing acceptance with no develop round between.' },
+    { title: 'Acceptance', detail: 'Plan-aware gate: every acceptance criterion of THIS block met + reachable + the block gate satisfied + no regression (its regression step names a command that exports the index tree of the accepted baseline through a temporary index, tracked files only, to acceptance\'s scratch folder, so old behavior runs beside new) + every risk answer of each round since the block\'s last blind review or last clean risk audit that changed a file (a round whose snapshot equals the round before\'s is not audited, and when no round is left only the tree check runs) holds against that round\'s own hunks and the latest such round\'s Sweep section lists each changed name or phrase that a line outside that round\'s hunks holds, leaves out no hit a rerun of its search through tools/risk-check.mjs finds that the change left wrong, and has no unaffected hit that disagrees, the tool run with --base prints no uncovered: line for a name that round removed or renamed, and acceptance\'s own search of a changed or removed name or phrase by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, finds no hit the change left wrong (a wrong or missing one returns risk_misclassified, so the next round gets a blind review). It grades each finding of a nit-only review and of a late round\'s blind review itself: one it grades nit is no gap, and one at low or above is judged as any earlier finding. Writes acceptance-review-<id>-rN.md; on pass, STAGES that block (git add), and in commit mode (args.commit) commits it with the block\'s title as the entire message — the accepted baseline advances. Before it stages, it confirms the index still holds the tree this run last recorded for it, and a changed index halts the run and parks the block. The closing acceptance, which reads the closing blind review\'s file when one ran, sorts each gap as blocking (a regression, a red gate, an unmet criterion or unreachable change, in fix mode an ACTIONABLE entry whose root cause is open, a change made for an entry that is not ACTIONABLE or a change no FIXED claim accounts for, a defect at medium or higher the block\'s diff introduces, a wrong risk answer, a missing risk file or a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, in changes no blind review read, or a path that changed after its round\'s snapshot) or not blocking (every other gap, and any gap that is an old defect). An old defect is a gap whose input needs a condition the block\'s text does not name, and which acceptance ran on the accepted baseline with the same result or a worse one, both results written in its review file. A late round\'s acceptance sorts its gaps too, and there only an old defect does not block. With no blocking gap, either acceptance lands the block and appends each gap it leaves as one backlog entry. With a blocking gap, a late round is followed by the next round, and after the closing acceptance the block parks. Under proactive, it also judges each pulled backlog entry as fix acceptance judges an issue. A pulled entry\'s gap fails a round, and the closing acceptance reverts each pulled change it does not confirm before it stages the block. A pulled entry parks its block only when the gates fail after that revert, since the block\'s own work then depends on it. Each pulled entry syncs fixed or stale when its block lands and the last verdict confirmed it, else needs-attention, and loses its pulled line, apart from one whose fix a park\'s branch holds or may hold, which the park entry or nextStep names.' },
     { title: 'Park', detail: 'On a block that did not accept within its round budget, or one the developer escalated: SAVES its work as a commit on the branch aipg-unfinished/<the block\'s backlog file id>, built with git plumbing through a temporary index so the repo\'s index stays untouched and no commit hook runs, then clears it from the tree, and appends one backlog entry that links the branch and says why the block parked. The block\'s plan status becomes backlogged once the park clears the tree, keeps the build green and confirms its entry, after a halt that cannot leave the block\'s work staged or committed, for a block whose work a green fix block can build: not a red-baseline block, nor a build-only block in a run with no test gate. After such a halt, a fix block\'s park also takes as a parent the tip of each branch its round 1 restored whose every entry the developer\'s last report gave FIXED, or whose diff the working tree still holds, deletes that branch and syncs its entry stale. Every other park syncs blocked, and nextStep says whether the operator sets it backlogged or rebuilds it from todo. A closing acceptance that finds a blocking gap parks its block with the closing pass\'s work, and the park entry lists the blocking gaps first and names each backlog entry the closing pass listed. An UNORDERED run continues past a budget park or a needs-user escalation; an ORDERED run, or any other escalation, stops. Nothing is destroyed — a fix-mode block built from the entry restores the branch\'s work in its round 1.' },
     { title: 'Sweep', detail: 'Only when the plan file asks for it (sweep: goal-coverage) and every non-skip block is done: an independent agent re-greps the whole surface from the GOAL, runs the full gates, spot-checks the staged diff, or in commit mode this launch\'s commits, writes SWEEP.md. Advisory — a dead sweep never halts.' },
   ],
@@ -26,7 +26,7 @@ import { changePolicyOf } from '../../shared/change-policy.mjs';
 import { SEVERITY_GRADES } from '../../shared/severity.mjs';
 import {
   fixTracker, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText, landingOf, landedRecovery,
-  LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines,
+  LANDED_STATUS, entriesLeftNote, landedNote, landingChecks, landingText, statusLines,
 } from './records.mjs';
 import { QUALITY_SCHEMA, QUALITY_CONTRADICTIONS, qualityPrompt as qualityPromptOf } from './roles/quality-reviewer.mjs';
 import { SWEEP_SCHEMA, SWEEP_CONTRADICTIONS, sweepPrompt as sweepPromptOf } from './roles/sweep-agent.mjs';
@@ -171,7 +171,7 @@ const operatorCall = (name) => toolCall('path', name, toolPath(name));
 const backlogCommand = (root) => `${operatorCall('project-settings.mjs')} backlog --root ${shq(root)} --repo ${shq(REPO)}`;
 const BACKLOG_DIR = typeof A.backlogDir === 'string' ? norm(A.backlogDir) : '';
 if (!isAbsolutePath(BACKLOG_DIR)) {
-  throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer, fix acceptance and closing acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
+  throw new Error(`Missing or relative args.backlogDir: pass the ABSOLUTE folder that \`${backlogCommand(ROOT)}\` prints. The developer and acceptance append there what a block leaves for later. Got ${JSON.stringify(A.backlogDir)}.`);
 }
 if (insideRepo(REPO, BACKLOG_DIR)) {
   throw new Error(`args.backlogDir is inside the target repo. The developer's writes there would join the unstaged diff that the blind reviewer judges, acceptance stages and park clears. Got ${BACKLOG_DIR}, inside ${REPO}. Pass the folder that \`${backlogCommand('<dir>')}\` prints for a <dir> outside the target repo.`);
@@ -555,11 +555,11 @@ const developSchema = (mode, closing, round1) => developSchemaOf({
   PROACTIVE, COMMIT, PULLED_STATUSES,
 }, mode, closing, round1);
 
-const CLOSING_PASS_TERM = 'true if your review file holds no blocking gap under the CLOSING BAR your prompt states, nothing regressed, and you appended each not blocking gap that no open backlog entry already holds';
+const SORTED_PASS_TERM = 'true if your review file holds no blocking gap under the GAP BAR your prompt states, nothing regressed, and you appended each not blocking gap to the backlog as step 8 of your prompt says';
 const STAGED_TERM = `true if you ran \`git add\` on this block's files, or on a LEGITIMATE NO-OP pass whose diff is empty (only on pass; ${COMMIT ? 'then commit as your prompt says' : 'NEVER commit'})`;
-const acceptanceSchema = (mode, closing) => acceptanceSchemaOf({
-  PROACTIVE, COMMIT, CLOSING_PASS_TERM, STAGED_TERM, SWEEP_GAP,
-}, mode, closing);
+const acceptanceSchema = (mode, sorts, closing) => acceptanceSchemaOf({
+  PROACTIVE, COMMIT, SORTED_PASS_TERM, STAGED_TERM, SWEEP_GAP,
+}, mode, sorts, closing);
 
 // =============================================================================
 // Shared prompt fragments + decision matrix (developer-owned)
@@ -616,6 +616,11 @@ const PROSE_HUNK_READ = `Check a hunk that changes only prose, such as comments,
 
 // The closing pass takes the number after the last round, so its files sort after every round's.
 const CLOSING_ROUND = MAX_ROUNDS + 1;
+// The rounds in which every gap fails acceptance. A block that still has gaps after them often loops on rare
+// defects the accepted baseline already has, so each later round sorts its gaps as the closing pass does.
+const FULL_ROUNDS = 2;
+const isLateRound = (round) => round > FULL_ROUNDS && round !== CLOSING_ROUND;
+const sortsGaps = (round) => isLateRound(round) || round === CLOSING_ROUND;
 // A halt reason names the closing pass, since its file-name number exceeds the round budget the operator set.
 const roundName = (round) => (round === CLOSING_ROUND ? `the closing pass (round ${round} in its file names)` : `round ${round}`);
 // Names the round so an agent that finds no file for a round does not take the gap for an error. The blind
@@ -704,7 +709,7 @@ const SCOPE_LINE = {
   fix: 'NO scope creep beyond what each fix requires and the fixes the ZONE ROUTING below allows',
 };
 
-// The developer, fix acceptance and closing acceptance each append to the project's backlog. A pass
+// The developer, fix acceptance and an acceptance that sorts its gaps each append to the project's backlog. A pass
 // member's file holds only what its own entries led to, so each block's file is triaged on its own.
 // `indent` is the caller's continuation indent, so the lines sit inside the caller's step or bullet.
 const backlogRoute = (p, owner, { indent = '   ' } = {}) => p.blocks
@@ -766,7 +771,7 @@ const MATRIX = (p, round) => {
   8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it)
       against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not
       clearly ahead, or a different block's work → DROP + LOG.
-  • Every finding a review names ends FIXED, LOGGED to the DISMISSED file, AMENDED (6a) or ESCALATED (7)${round === CLOSING_ROUND ? `,
+  • Every finding and gap BUILD hands you ends FIXED, LOGGED to the DISMISSED file, AMENDED (6a) or ESCALATED (7)${round === CLOSING_ROUND ? `,
     or, in this closing pass, RECORDED as BUILD says` : ''}. None is dropped silently.
   • A finding a reviewer RE-RAISED as "CONTESTS DISMISSAL": do NOT re-drop it — FIX it, or if it is
     truly a user-only call, ESCALATE it. A contested pre-existing finding that the ZONE ROUTING above
@@ -852,7 +857,7 @@ Make THIS block correct, testable and production-safe, make the
 fixes the ZONE ROUTING allows, and touch nothing else.`;
 };
 
-// Acceptance grades the findings of a nit-only review on this text, so it and the blind reviewer draw one line.
+// Acceptance grades blind reviews on this text too, so it and the blind reviewer draw one line.
 const NIT_GRADE = `  nit      - not wrong and no effect on behavior, but it hurts clarity or maintainability.
 A comment, docstring, string or doc that is wrong, or that misleads a reader, is a defect graded low or
 higher by what the misled reader would do. It is never a nit.
@@ -871,7 +876,7 @@ condition; control flow nested deeper than its logic needs; a function that mixe
 against the CONVENTIONS.`;
 
 // The gap kinds of acceptance's risk audit each return risk_misclassified, and the blind review that verdict triggers
-// reads the entire block diff. RISK_GAPS (the developer's rule for a listed gap), closingBar and, for
+// reads the entire block diff. RISK_GAPS (the developer's rule for a listed gap), gapBar and, for
 // SWEEP_GAP, the risk_misclassified schema description render them. riskAuditStep and sweepCheck state them in their own words.
 const WRONG_RISK_ANSWER = 'a wrong risk answer';
 const SWEEP_HEADING = '## Sweep';
@@ -955,7 +960,7 @@ OVERRIDE rule above governs it.`}`;
 // export, and `--reset`, unlike `-m`, still writes every file over the stale index an interrupted export leaves.
 const baselineExport = (p, round, indexTree) => {
   const folder = `${STATE_DIR}/scratch/${roundScratch(p, round, 'acc')}baseline`;
-  return ` \`(b=${dqPath(folder)}; mkdir "$b" && GIT_INDEX_FILE="$b.i" ${GIT} --work-tree="$b" read-tree --reset -u ${indexTree} && rm "$b.i")\` exports it, tracked files only, no installed dependencies or build output. Delete the export after this step.`;
+  return ` \`(b=${dqPath(folder)}; mkdir "$b" && GIT_INDEX_FILE="$b.i" ${GIT} --work-tree="$b" read-tree --reset -u ${indexTree} && rm "$b.i")\` exports it, tracked files only, no installed dependencies or build output. Delete the export ${sortsGaps(round) ? 'once every gap is sorted' : 'after this step'}.`;
 };
 const regressionStep = (p, round, indexTree) => `REGRESSION: compare the unstaged diff against the accepted baseline.${indexTree ? baselineExport(p, round, indexTree) : ''} Confirm that no
    previously-accepted behavior was changed or broken, apart from a change that meets an item of the
@@ -1188,10 +1193,13 @@ const fixOpening = (p) => (ownContinues(p) ? restoreOpening(p)
 
 // The misclassified verdict itself sends the next round to a blind review, so the gap holds no work.
 const RISK_GAP_NOTE = `${RISK_GAPS} takes no fix and no log, since the blind review its verdict triggers judges the entire block diff.`;
+// Only a late round's acceptance hands a developer a sorted review, so each of its other gaps is an old defect.
+const SORTED_REVIEW_NOTE = `Change nothing for its other gaps, in this phase or a later one, since the
+   accepted baseline has each of those defects too, and acceptance records them in the backlog when the block lands.`;
 // A recorded item keeps no DISMISSED line, since the closing acceptance must sort it as an open gap. Its entry
 // names the park, since a park moves the code it describes to the branch.
-const closingRework = (id, reviewPath) => `CLOSING PASS. ${reviewPath ? `READ ${reviewPath}. Every finding and gap in it, and each failure
-   the gate run below shows, is` : 'Each failure the gate run below shows is'} your work list. Route each item through the DECISION
+const closingRework = (id, reviewPath, reviewSorted) => `CLOSING PASS. ${reviewPath ? `READ ${reviewPath}. ${reviewSorted ? 'Each gap under its "## Blocking gaps" heading' : 'Every finding and gap in it'}, and each failure
+   the gate run below shows, is` : 'Each failure the gate run below shows is'} your work list.${reviewSorted ? ` ${SORTED_REVIEW_NOTE}` : ''} Route each item through the DECISION
    MATRIX below.${reviewPath ? ` ${REVIEW_CLAIMS}` : ''} Where the matrix says FIX, answer the RISK QUESTIONS in CLASSIFY below
    for that fix before you write any code for it. When the fix is not low risk, change no code for it. Append one entry for it instead, in RECORD's shape below,
    routed, deduped and numbered as a RECORD entry, with a **Fix:** line naming the fix you would make.
@@ -1266,7 +1274,7 @@ Report each listed status again unless this round's work changes it.`);
 const developPrompt = (p, round, reviewPath, site) => developPromptOf({
   MAX_ROUNDS, CHANGE_POLICY, PROACTIVE, COMMIT, GIT, STEP0_TREE, dismissedFile, amendedFile, RETIRED_LINES,
   RETIRED_AMENDMENTS, CLOSING_ROUND, CODE_ZONES, POLICY_STANCE, ZONE_ROUTING, REVIEW_CLAIMS, DEVELOP_FRAME,
-  fixOpening, RISK_GAP_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote,
+  fixOpening, RISK_GAP_NOTE, SORTED_REVIEW_NOTE, closingRework, pullStep, ledgerRecheckStep, pulledLaterNote,
 }, p, round, reviewPath, site);
 
 const qualityPrompt = (p, round, absent) => qualityPromptOf({
@@ -1274,26 +1282,29 @@ const qualityPrompt = (p, round, absent) => qualityPromptOf({
   DIFF_READ_ORDER, ROUND_NOTE, TOOLS_LINE, SEVERITY_SCALE, FIX_DIRECTION, REACH, CHECKLIST,
 }, p, round, absent);
 
-// Read after step 1, so the verifier's own first judgment stays unanchored. `nitReviews` lists the earlier
-// reviews whose blind reviewer graded every finding nit, which went to acceptance with no develop round.
-const earlierFindingsStep = (p, earlierReviews, dismissedAbsent, nitReviews) => {
+// Read after step 1, so the verifier's own first judgment stays unanchored. `gradedReviews` lists the blind
+// reviews that went to acceptance with no develop round between, which are a nit-only one and each one of a late round.
+const earlierFindingsStep = (p, earlierReviews, dismissedAbsent, gradedReviews) => {
   const closed = `the current code closes it, the edit that closes it breaks nothing under the
    REGRESSION step below, and a grep finds no
    sibling path that carries the same mechanism`;
-  const nitNote = nitReviews.length ? `
-   The blind reviewer that wrote each file below graded every one of its findings nit:
-${nitReviews.map((path) => `     ${path}`).join('\n')}
-   Grade each finding in those files yourself on the lines below. A finding you grade nit counts as
+  const gradeNote = gradedReviews.length ? `
+   Grade each finding in these blind reviews yourself, whatever grade it carries:
+${gradedReviews.map((path) => `     ${path}`).join('\n')}
+   Grade on the lines below. A finding you grade nit counts as
    declined, so it is no gap, and one you grade low or higher is judged as a finding of any other file above.
+   Name each finding you grade nit in the earlier-findings result of your review file, also when that file
+   holds no gap, since the user reads the open nits there. A nit an earlier acceptance review names there
+   is no finding of its own, since you grade it from its blind review.
 ${NIT_GRADE.replace(/^/gm, '   ')}` : '';
   return `EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
 ${earlierReviews.map((path) => `     ${path}`).join('\n') || '     (none: no review in this run has flagged this block)'}
    For each finding or gap in them, confirm ${dismissedAbsent ? `that ${closed}.` : `one of: (a) ${closed} and that no line in force in ${dismissedFile(p.id)} covers, or (b)
    ${dismissedFile(p.id)} holds a line in force for it, with the OVERRIDE rule and its ledger-line rules above deciding whether that declined
-   item still fails acceptance.`} Every other finding or gap counts as a gap. ${RISK_GAPS} is closed, since the engine runs a blind review
+   item is still a gap.`} Every other finding or gap counts as a gap. ${RISK_GAPS} is closed, since the engine runs a blind review
    after the verdict that names it and before any later acceptance. A blind review that came back clean,
-   this round's included, is never on this list, since it found nothing.${nitNote}`;
+   this round's included, is never on this list, since it found nothing.${gradeNote}`;
 };
 
 // A round's base is the round before it. Round 1 is never audited, since the block's first blind review
@@ -1403,9 +1414,12 @@ Reproduce its defect yourself against the file:line it cites and the text it quo
 amendments the same way before it excuses`} a criterion of a block that entry's "- origin:" line names. A
 criterion that no amendment you confirmed excuses must hold as its block's text states it.` : ''}`;
 // A closing pass has no later round, so a blocking gap in the closing acceptance parks the block.
-const failBullet = (round) => `${round === CLOSING_ROUND ? 'Any blocking gap' : 'Otherwise'} → return pass=false (do NOT stage${COMMIT ? ' or commit, and return committed=false and commit_sha ""' : ''}); ${round === CLOSING_ROUND
-  ? 'append no gap to the backlog, since the block parks and its backlog entry copies your blocking gaps first, then every other gap.'
-  : 'the gaps you wrote drive the next develop round.'}`;
+const failEffect = (round) => {
+  if (round === CLOSING_ROUND) return 'append no gap to the backlog, since the block parks and its backlog entry copies your blocking gaps first, then every other gap.';
+  if (isLateRound(round)) return 'append no gap to the backlog, since your blocking gaps drive the next develop round and the acceptance after it sorts every open gap again.';
+  return 'the gaps you wrote drive the next develop round.';
+};
+const failBullet = (round) => `${sortsGaps(round) ? 'Any blocking gap' : 'Otherwise'} → return pass=false (do NOT stage${COMMIT ? ' or commit, and return committed=false and commit_sha ""' : ''}); ${failEffect(round)}`;
 // Follows each pass bullet's `git add`: stage mode never commits, and commit mode commits by step 9.
 const ADD_NOTE = COMMIT ? ', then COMMIT as step 9 says' : ' (NEVER commit)';
 // The developer's unstaged_confirmed is its own claim, so acceptance confirms the index itself before it adds to it.
@@ -1418,20 +1432,39 @@ const indexCheck = (indexTree) => `INDEX CHECK, before any \`git add\`: run \`${
    return index_matched=true.`} Return index_tree as the tree id \`${GIT} write-tree\` prints once you
    finish step 8: run it again after your \`git add\` when you stage, and otherwise return the id this check printed.`;
 
+// A baseline result is the one proof that the block did not cause the defect, so a gap without one blocks.
+const OLD_DEFECT_RULE = `OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
+waits in the backlog. A gap is an old defect only when both of these hold:
+  • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
+    one, and wrote both results with the gap in your review file. When an earlier review file of this block
+    holds both results and the code the gap names is unchanged since, copy them in place of a new run.
+A gap with no baseline result in your review file is no old defect. Neither is a regression, a gate not
+satisfied, or a requirement of this block not met on an input its text names.`;
+const SORT_GAPS = `Sort each gap into one of two kinds, and list
+each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:`;
+// The next develop round fixes what blocks here, so only an old defect does not.
+const lateBar = (dismissedAbsent) => `GAP BAR. ${SORT_GAPS}
+  • Not blocking: an old defect, by the rule below${PROACTIVE ? ", unless it is a pulled entry's gap" : ''}.
+  • Blocking: every other gap, at any tier.
+${OLD_DEFECT_RULE}${dismissedAbsent ? '' : `
+A gap for a finding that a blind review raised as "CONTESTS DISMISSAL" keeps that prefix in your review file,
+since the next developer's rule for a contested dismissal matches on it.`}`;
 // No develop round follows the closing acceptance, so it lands a block whose open gaps are not blocking. A
 // wrong risk answer is blocking only when no blind review read its changes, since the review is what the answer gated.
 // A tree-check gap blocks whether or not a blind review ran, since the tree it finds is not the one the round handed on.
-const closingBar = (mode, dismissedAbsent) => `CLOSING BAR. No develop round follows this verdict. Sort each gap into one of two kinds, and list
-each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
-  • Blocking: a regression, a gate not satisfied, ${mode === 'fix'
+const closingBar = (mode, dismissedAbsent) => `GAP BAR. No develop round follows this verdict. ${SORT_GAPS}
+  • Blocking, unless it is an old defect by the rule below: a regression, a gate not satisfied, ${mode === 'fix'
     ? `an ACTIONABLE entry whose root cause is not closed (an incomplete claimed fix, an unconfirmed STALE claim or an ACTIONABLE entry reported SKIPPED or left unreported), a change made for an entry that is not ACTIONABLE or a change that no FIXED claim${PROACTIVE ? ' of an entry or a pulled entry' : ''} accounts for`
     : 'a criterion of this block not met, such as a change that is not reachable'}, a defect at
     medium severity or higher that this block's diff introduces, ${WRONG_RISK_ANSWER} or ${SWEEP_GAP}, in
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or ${CHANGED_PATH},
     which is every gap your TREE CHECK finds.
-  • Not blocking: every other gap, such as a low or nit finding or a cleanup.${dismissedAbsent ? '' : `
+  • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
+${OLD_DEFECT_RULE}${dismissedAbsent ? '' : `
 A finding this pass's blind review raised as "CONTESTS DISMISSAL" is neither closed nor declined, so it is a
 gap, sorted by the kinds above, unless the line it contests is a held escalation.`}`;
+const gapBar = (mode, round, dismissedAbsent) => (round === CLOSING_ROUND ? closingBar(mode, dismissedAbsent) : lateBar(dismissedAbsent));
 
 // The park entry names each id the closing pass listed, so an id that names no entry would point the user nowhere.
 // `recorded` is null when the closing pass gave no usable list.
@@ -1444,9 +1477,11 @@ Before you rely on one, confirm that ${BACKLOG_DIR}/<the id without its last "-<
 id with no such entry is a gap.`;
 };
 
-// A park entry copies every gap of a parked block, so only a landing writes its gaps as entries of their own.
-const closingAppend = (p) => `APPEND each not blocking gap as ONE backlog entry ${backlogRoute(p, 'whose entry the gap concerns (the first block below when it concerns no single entry)', { indent: '     ' })}
-     ${BACKLOG_LIST}
+// A park entry copies every gap of a parked block, and a later acceptance sorts a gap again, so only a landing
+// writes its gaps as entries of their own. A fix block's own entry reads open until the run ends.
+const landWithGaps = (p) => `APPEND each not blocking gap as ONE backlog entry ${backlogRoute(p, 'whose entry the gap concerns (the first block below when it concerns no single entry)', { indent: '     ' })}
+     ${BACKLOG_LIST}${p.mode === 'fix' ? `
+     An entry whose fix_check is true never holds the gap, since it closes when the block lands.` : ''}
      ${backlogEntryTool(p, 'gap', '     ')}
      A nit or a cleanup takes "- category: cleanup" and no "- severity:" line. ${DECISION_RULE}
      Then \`${GIT} add <this block's changed AND newly-created files>\`${ADD_NOTE}; return pass=true,
@@ -1454,20 +1489,20 @@ const closingAppend = (p) => `APPEND each not blocking gap as ONE backlog entry 
 // No developer follows the closing acceptance, so it reverts each unconfirmed pulled change itself. The revert
 // runs before any gap is appended, since a revert the gates need turns the pass into a park.
 const closingReverts = (round, pulledNone) => PROACTIVE && !pulledNone && round === CLOSING_ROUND;
-const closingPassBullet = (p, pulledNone) => (closingReverts(CLOSING_ROUND, pulledNone)
+const landingBullet = (p, round, pulledNone) => (closingReverts(round, pulledNone)
   ? `No blocking gap → take these steps in order:
      (a) Revert, surgically, the change of each pulled entry whose pulled_check has actually_fixed=false,
      keeping every other change. When no pulled_check has actually_fixed=false, go to (d).
      (b) Run the full gates once more.
      (c) When they fail, the block's own work depends on a reverted change: put that change back, add a
      blocking gap for it under "## Blocking gaps" in your review file, and take the last bullet.
-     (d) Otherwise ${closingAppend(p)}
+     (d) Otherwise ${landWithGaps(p)}
      Return regression=true only for a regression that remains after the reverts of (a).`
-  : `No blocking gap → ${closingAppend(p)}`);
-// The closing acceptance's bar is no blocking gap, so its pass bullet replaces each frame's own.
-const passBullet = (p, round, own, pulledNone) => (round === CLOSING_ROUND ? closingPassBullet(p, pulledNone) : own);
+  : `No blocking gap → ${landWithGaps(p)}`);
+// The bar of an acceptance that sorts its gaps is no blocking gap, so its pass bullet replaces each frame's own.
+const passBullet = (p, round, own, pulledNone) => (sortsGaps(round) ? landingBullet(p, round, pulledNone) : own);
 const STEP8_GAP_NOTE = (round, pulledNone) => (closingReverts(round, pulledNone) ? ', which may add a blocking gap to it once' : '');
-const NO_OP_GAPS = (round) => (round === CLOSING_ROUND ? ' Append each not blocking gap to the backlog as the first bullet says.' : '');
+const NO_OP_GAPS = (round) => (sortsGaps(round) ? ' Append each not blocking gap to the backlog as the first bullet says.' : '');
 const NO_OP_COMMIT = COMMIT ? ' Make no commit, and return committed=true, commit_sha "", commit_subject "", tree_matches=true and tree_clean as step 9 says.' : '';
 // The title goes through a file, so no shell quoting touches it. A hook or signing that refuses the commit halts
 // the run, so the step never skips one. The tree id kept before the commit catches a hook that rewrites and
@@ -1513,8 +1548,8 @@ const PULLED_REVERT_NOTE = (round, none) => (closingReverts(round, none) ? ", ap
 const NO_REVIEW_NOTE = `since the developer judged each change since the block's last blind review or last clean risk audit
 low risk. Your RISK AUDIT names each risk file to read.`;
 // riskRounds is empty exactly when this round's blind review ran, since a review empties the unreviewed rounds.
-// `nitOnly` marks a round whose blind review graded every finding nit.
-const reviewStatus = (round, riskRounds, nitOnly) => {
+// `reviewListed` marks a round whose blind review held findings, so step 2 lists its file.
+const reviewStatus = (round, riskRounds, reviewListed) => {
   const reviewed = riskRounds.length === 0;
   if (round === CLOSING_ROUND) {
     return reviewed
@@ -1523,7 +1558,7 @@ your read. Step 2 lists its file when it found issues.`
       : `This closing pass had no blind code review, ${NO_REVIEW_NOTE}`;
   }
   if (!reviewed) return `This round had no blind code review, ${NO_REVIEW_NOTE}`;
-  return `This round's blind code review ran and found ${nitOnly ? 'only nits, which step 2 lists' : 'nothing'}, and it judged the entire block diff, so no risk
+  return `This round's blind code review ran and found ${reviewListed ? 'issues, whose file step 2 lists' : 'nothing'}, and it judged the entire block diff, so no risk
 file needs your read.`;
 };
 const ACCEPTANCE_CHECK_RULE = `Any command that writes nothing in the repo, such as a tool's check mode, is allowed.`;
@@ -1531,18 +1566,18 @@ const ACCEPTANCE_CHECK_RULE = `Any command that writes nothing in the repo, such
 const fixAcceptance = (p, round, site) => fixAcceptancePrompt({
   PROACTIVE, COMMIT, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED,
   ENV: env(roundScratch(p, round, 'acc')), roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER,
-  PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE,
+  PROSE_HUNK_READ, sortsGaps, ROUND_NOTE, TOOLS_LINE, backlogRoute, BACKLOG_LIST, backlogEntryTool, DECISION_RULE,
   RISK_GAPS, FIX_DIRECTION, regressionRule, regressionStep, PULLED_ENTRY_RULE, CLOSED_ENTRY_RULE, TRIAGE_RULE,
   LANDED_BRANCHES, ORIGIN_CRITERIA, ownContinues, originMayApply, earlierFindingsStep, riskAuditStep, LEDGER_LINES,
-  amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE,
+  amendmentsSection, failBullet, ADD_NOTE, indexCheck, gapBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE,
   NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
 const planAcceptance = (p, round, site) => planAcceptancePrompt({
   GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV: env(roundScratch(p, round, 'acc')),
-  roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, CLOSING_ROUND, ROUND_NOTE,
+  roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, sortsGaps, ROUND_NOTE,
   TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES,
-  amendmentsSection, failBullet, ADD_NOTE, indexCheck, closingBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE,
+  amendmentsSection, failBullet, ADD_NOTE, indexCheck, gapBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE,
   NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE,
 }, p, round, site);
 
@@ -1711,7 +1746,7 @@ const ledger = [];               // in-memory, returned to the orchestrator (NOT
 const statusSync = [];
 let backlogEntries = 0;
 let backlogUnknown = false;          // a writer's report was unusable, so a file it never named may hold entries
-const backlogFiles = new Set();        // the files developers, fix verifiers and closing acceptances named in backlog_blocks
+const backlogFiles = new Set();        // the files developers and acceptances named in backlog_blocks
 const startedBacklogFiles = new Set(); // every started block's file: what to check when a report is unknown
 const keptBranches = [];               // { id, branch } a landed fix block holds the work of and that still exists
 // The index's tree id after the last acceptance, or the round-1 developer's report before any acceptance. Each
@@ -1892,12 +1927,12 @@ for (const p of pending) {
   const devModel = p.model ?? M.develop;
   const devEffort = p.effort ?? EF.develop;
   logLine(`▶ block ${p.id} [mode=${p.mode}, gate=${p.gate}${p.model ? `, model=${p.model}` : ''}${p.effort ? `, effort=${p.effort}` : ''}]${p.blocks ? ` packing ${p.blocks.map((b) => b.id).join(', ')}` : ''}`);
-  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, saveUnclear: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], unappliedSuperseded: [], heldPark: false, backlogged: false, commit: null, droppedIssues: [], pulled: [], pulledOnBranch: [], nitReviews: [] };
+  const rec = { id: p.id, mode: p.mode, gate: p.gate, model: devModel, effort: devEffort, status: 'pending', rounds: 0, closingPass: false, qualityRounds: 0, contested: 0, planAmendments: 0, staged: false, reachable: false, regression: false, results: null, thinEvidence: false, contradicted: false, parked: false, parkReturned: false, parkCleared: false, saveUnclear: false, branch: null, entryWritten: false, superseded: [], unreportedSuperseded: [], unappliedSuperseded: [], heldPark: false, backlogged: false, commit: null, droppedIssues: [], pulled: [], pulledOnBranch: [], landingReviews: [] };
   const fix = p.mode === 'fix' ? fixTracker(p, logLine) : null;
   const pulled = pulledTracker(p, { PLAN_FILES, PULLED_ID, PULLED_STATUSES, pulledEntryFile, pulledEntryBlock, pulledMark, logLine });
   const files = fileTracker();
   const absentFiles = () => ({ ...files.absent(), pulled: pulled.none() });
-  const lastReports = (round, carryFrom) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree), carryFrom, nitPath: reviewNitPath });
+  const lastReports = (round, carryFrom) => ({ lastFix: fix ? fix.reported() : [], lastPulled: pulled.reported(), pulledNone: pulled.none(), dismissedNone: files.absent().dismissed, amendedNone: files.absent().amended, base: roundBase(round, riskSnapshots, indexTree), carryFrom, nitPath: reviewNitPath, reviewSorted: sortedReviews.has(reviewPath) });
   for (const b of p.blocks ?? [p]) startedBacklogFiles.add(backlogFile(b.id));
   // The fix terminal this block ended on: 'no-changes' or 'restore-failed' ('' = none). Neither
   // parks: the tree is clean, so park would have nothing to save.
@@ -1916,12 +1951,14 @@ for (const p of pending) {
   // The latest review file the next stage must read. Empty until a reviewer writes one, and never replaced
   // by a path nobody wrote. Only an escalated park can see it empty, and its entry then names no review file.
   let reviewPath = '';
-  // The nit-only blind review of the round whose failed acceptance reviewPath names, handed to the next developer beside it, or ''.
+  // The nit-only blind review of the full round whose failed acceptance reviewPath names, handed to the next developer beside it, or ''.
   let reviewNitPath = '';
-  // Every reviewPath routed to the developer in this block, and every nit-only review, in round order, for acceptance to re-check.
+  // The acceptance reviews that sort their gaps, whose blocking gaps alone are the next developer's work.
+  const sortedReviews = new Set();
+  // Every review of this block that holds findings or gaps, in round order, for acceptance to re-check.
   const earlierReviews = new Set();
-  // The nit-only reviews of rounds before the closing pass, which acceptance names apart and grades itself.
-  const nitReviews = new Set();
+  // The blind reviews outside the closing pass that went to acceptance with findings, which it names apart and grades itself.
+  const gradedReviews = new Set();
   // The rounds since the block's last blind review or last clean acceptance audit. Acceptance audits the risk
   // file of each one that changed a file. The tree is CUMULATIVE, so a skipped review leaves each of them
   // unjudged until one of those runs.
@@ -1961,8 +1998,9 @@ for (const p of pending) {
   while (round < MAX_ROUNDS || closingDue) {
     round++;
     const closing = round === CLOSING_ROUND;
-    // This round's nit-only blind review outside the closing pass, or '', since the closing acceptance sorts its own review's nits.
-    let roundNitPath = '';
+    const late = isLateRound(round);
+    // This round's blind review when acceptance grades its findings, or ''. The closing acceptance sorts its own review's nits instead.
+    let roundReviewPath = '';
     closingDue = false;
     if (closing) rec.closingPass = true;
     else rec.rounds = round;
@@ -2229,9 +2267,9 @@ for (const p of pending) {
       }
     }
 
-    // ---- QUALITY REVIEW (blind, must be clean or nit-only before acceptance outside the closing pass) ----------
-    // The closing pass reaches it whatever its gate, since no later round could review its changes before they land,
-    // and its findings go to the closing acceptance, since no develop round follows to fix them.
+    // ---- QUALITY REVIEW (blind, must be clean or nit-only before acceptance in a full round) ----------------
+    // The closing pass reaches it whatever its gate, since no later round could review its changes before they land.
+    // Its findings and a late round's go to the same round's acceptance, which sorts what blocks.
     const reviewOwed = reviewDueReason() !== '';
     if (reviewOwed) {
       phase('Quality');
@@ -2255,8 +2293,10 @@ for (const p of pending) {
       riskDue = false;
       misclassified = false;
       if (quality?.contested_dismissals) {
+        const contestRoute = closing ? 'the closing acceptance sorts each contest'
+          : late ? 'acceptance judges each contest this round' : 'developer must fix or escalate, not re-dismiss';
         rec.contested += quality.contested_dismissals;
-        logLine(`  ⚠ ${p.id} r${round}: quality CONTESTED ${quality.contested_dismissals} dismissal(s) — ${closing ? 'the closing acceptance sorts each contest' : 'developer must fix or escalate, not re-dismiss'} (${dismissedFile(p.id)})`);
+        logLine(`  ⚠ ${p.id} r${round}: quality CONTESTED ${quality.contested_dismissals} dismissal(s) — ${contestRoute} (${dismissedFile(p.id)})`);
       }
       // clean means no finding and no contest, so a clean:true beside any of the three counts is not clean.
       const qualityContradiction = contradictionIn(quality, QUALITY_CONTRADICTIONS);
@@ -2264,7 +2304,7 @@ for (const p of pending) {
       if (qualityContradiction) {
         logLine(`  ⚠ ${p.id} r${round}: quality returned ${qualityContradiction}, which contradicts itself (clean=${quality.clean}, issue_count=${quality.issue_count}, defect_count=${quality.defect_count}, contested_dismissals=${quality.contested_dismissals}) → treated as NOT clean`);
       }
-      // A nit-only review needs the integer 0, so a missing or garbled defect_count routes its findings to the developer.
+      // A nit-only review needs the integer 0, so in a full round a missing or garbled defect_count routes its findings to the developer.
       const nitOnly = Number(quality.issue_count) > 0 && quality.defect_count === 0 && !(Number(quality.contested_dismissals) > 0);
       if (!qualityClean) {
         // An unwritten review file would send the next developer, and park, to a path nobody wrote.
@@ -2277,26 +2317,30 @@ for (const p of pending) {
           logLine(`  ✋ ${p.id} r${round}: quality reviewer did not confirm writing ${qualityFile(p.id, round)} → halting`);
           break;
         }
-        // Outside the closing pass a nit-only review goes on to acceptance, as a clean one does, and acceptance grades its findings.
-        if (nitOnly && !closing) {
-          roundNitPath = qualityFile(p.id, round);
-          nitReviews.add(roundNitPath);
-          earlierReviews.add(roundNitPath);
-          logLine(`  ⓘ ${p.id} r${round}: quality review found only ${quality.issue_count} nit(s) → acceptance runs this round and grades them (see ${roundNitPath})`);
-        } else {
-          reviewPath = qualityFile(p.id, round);
+        const reviewFile = qualityFile(p.id, round);
+        earlierReviews.add(reviewFile);
+        if (closing || !nitOnly) {
+          reviewPath = reviewFile;
           reviewNitPath = '';
-          earlierReviews.add(reviewPath);
-          if (closing) {
-            logLine(`  ⚠ ${p.id}: the closing blind review found ${quality.issue_count ?? '?'} issue(s) → the closing acceptance sorts them (see ${reviewPath})`);
-          } else if (round >= MAX_ROUNDS) {
-            logLine(`  ⚠ ${p.id} r${round}: quality review left ${quality.issue_count ?? '?'} issue(s) open at round budget (see ${reviewPath})`);
-            closingDue = true;
-            continue;
-          } else {
-            logLine(`  ↻ ${p.id} r${round}: quality review found ${quality.issue_count ?? '?'} issue(s) → develop addresses ${reviewPath}`);
-            continue;
-          }
+        }
+        if (late || (nitOnly && !closing)) {
+          roundReviewPath = reviewFile;
+          gradedReviews.add(reviewFile);
+        }
+        const found = `${quality.issue_count ?? '?'} issue(s)`;
+        if (closing) {
+          logLine(`  ⚠ ${p.id}: the closing blind review found ${found} → the closing acceptance sorts them (see ${reviewFile})`);
+        } else if (nitOnly) {
+          logLine(`  ⓘ ${p.id} r${round}: quality review found only ${quality.issue_count} nit(s) → acceptance runs this round and grades them (see ${reviewFile})`);
+        } else if (late) {
+          logLine(`  ⚠ ${p.id} r${round}: quality review found ${found} → acceptance runs this round and judges them (see ${reviewFile})`);
+        } else if (round >= MAX_ROUNDS) {
+          logLine(`  ⚠ ${p.id} r${round}: quality review left ${found} open at round budget (see ${reviewFile})`);
+          closingDue = true;
+          continue;
+        } else {
+          logLine(`  ↻ ${p.id} r${round}: quality review found ${found} → develop addresses ${reviewFile}`);
+          continue;
         }
       } else {
         if (!isAttested(quality, 'wrote_file')) logLine(`  ⚠ ${p.id} r${round}: quality reviewer did not confirm writing ${qualityFile(p.id, round)}`);
@@ -2311,10 +2355,10 @@ for (const p of pending) {
     // ---- ACCEPTANCE REVIEW (plan-aware; stages on pass; baseline advances) ---
     phase('Acceptance');
     const acc = await callAgent(acceptancePrompt(p, round, {
-      claimedFixed: fix?.claimed(), claimedStale: fix?.stale(), reportedSkipped: fix?.skipped(), reportedFailed: fix?.failed(), unreportedIssues: fix?.unreportedIssues(), earlierReviews: [...earlierReviews], nitReviews: [...nitReviews], nitOnly: roundNitPath !== '', pulledReported: pulled.reported(),
+      claimedFixed: fix?.claimed(), claimedStale: fix?.stale(), reportedSkipped: fix?.skipped(), reportedFailed: fix?.failed(), unreportedIssues: fix?.unreportedIssues(), earlierReviews: [...earlierReviews], gradedReviews: [...gradedReviews], reviewListed: roundReviewPath !== '', pulledReported: pulled.reported(),
       riskRounds: [...unreviewedRounds], riskSnapshots, closingRecorded, indexTree, absent: absentFiles(),
     }), roleOpts('acceptance', {
-      schema: acceptanceSchema(p.mode, closing), phase: 'Acceptance', label: `acceptance ${p.id} r${round}`,
+      schema: acceptanceSchema(p.mode, sortsGaps(round), closing), phase: 'Acceptance', label: `acceptance ${p.id} r${round}`,
     }));
     // A dead verifier is not a gap verdict, and the next round would read a review file nobody wrote.
     if (!acc) {
@@ -2324,8 +2368,8 @@ for (const p of pending) {
       haltReason = `Acceptance verifier for block ${p.id} returned nothing in ${roundName(round)} (agent skipped or died) — that is NOT a gap verdict. ${deadAcceptanceCheck(p)}`;
       deadRecovery = ` ${deadAgentRecovery(p)}`;
       rec.status = 'BLOCKED (agent died)';
-      // A fix verifier or the closing acceptance may have appended a backlog entry before it died.
-      if (fix || closing) backlogUnknown = true;
+      // A fix verifier or an acceptance that sorts its gaps may have appended a backlog entry before it died.
+      if (fix || sortsGaps(round)) backlogUnknown = true;
       logLine(`  ✋ ${p.id} r${round}: acceptance verifier returned nothing (agent skipped or died) → halting`);
       break;
     }
@@ -2346,9 +2390,12 @@ for (const p of pending) {
     }
     // Set before every halt below, so a park copies this verdict's gaps and not those of a review the developer
     // already answered. An unconfirmed file keeps the earlier path.
-    if (isAttested(acc, 'wrote_file')) reviewPath = acceptanceFile(p.id, round);
-    // Only a fix verifier and the closing acceptance append to the backlog. Counted before the index halt below.
-    if (fix || closing) recordBacklog(p, round, 'acceptance', acc.backlog_entries, acc.backlog_blocks);
+    if (isAttested(acc, 'wrote_file')) {
+      reviewPath = acceptanceFile(p.id, round);
+      if (sortsGaps(round)) sortedReviews.add(reviewPath);
+    }
+    // Only a fix verifier and an acceptance that sorts its gaps append to the backlog. Counted before the index halt below.
+    if (fix || sortsGaps(round)) recordBacklog(p, round, 'acceptance', acc.backlog_entries, acc.backlog_blocks);
     // ---- PRECONDITION: the index holds only what earlier acceptances staged ------------------------------
     // Self-staged work skips both reviewers, so a changed index halts before any pass handling can land it.
     const reportedTree = trimmedText(acc.index_tree);
@@ -2395,6 +2442,9 @@ for (const p of pending) {
     // Per mode: a fix schema has no evidence_recorded or reachable, which would flag every fix pass as thin.
     const verdict = fix ? fix.judge(acc) : judgePlanAcceptance(acc);
     if (acc?.pass === true) {
+      // Only the landing round's blind review had no develop round after it, so its nits stay open. Acceptance's own
+      // file says which findings it graded nit.
+      const landingReviews = roundReviewPath ? [roundReviewPath, ...(isAttested(acc, 'wrote_file') ? [acceptanceFile(p.id, round)] : [])] : [];
       rec.reachable = verdict.reachable;
       // A thin pass is flagged for audit, not failed: acceptance already staged.
       rec.thinEvidence = verdict.thin;
@@ -2450,14 +2500,15 @@ for (const p of pending) {
       if (reportsLanding) {
         accepted = true;
         rec.staged = true;
-        // Only the landing round's nit-only review had no develop round after it, so its nits stay open.
-        rec.nitReviews = roundNitPath ? [roundNitPath] : [];
+        rec.landingReviews = landingReviews;
         // One function names every failed check, so the regression and commit-unverified reasons cannot drift.
         const failedChecks = landing ? landingChecks(p, round, acc, landing, { GIT, acceptanceFile, commitFile }) : [];
         rec.commit = landedSha || null;
         if (landing) landingStates.set(p.id, landing.state);
         const landedStatus = landing ? LANDED_STATUS[landing.state] : 'done (staged)';
-        rec.status = closing ? landedStatus.replace(/\)$/, `, and ${closingEntriesNote(acc.backlog_entries)})`) : landedStatus;
+        rec.status = sortsGaps(round)
+          ? landedStatus.replace(/\)$/, `, and ${entriesLeftNote(closing ? 'the closing acceptance' : `the round ${round} acceptance`, acc.backlog_entries)})`)
+          : landedStatus;
         logLine(`  ✓ ${p.id}: acceptance PASSED${scoreNote} — ${landedNote(landing)} (${verdict.reachNote}gate=${acc?.suite_result || 'n/a'})${thinNote}${contraNote}`);
         // Halt, not re-round (the next blind diff cannot see accepted work) and not park (park never
         // touches the baseline). The block stays "done".
@@ -2499,8 +2550,8 @@ for (const p of pending) {
       // this block's unstaged work. Do NOT advance; halt for manual staging, then relaunch.
       halted = true;
       rec.status = 'done-unstaged (verifier passed but did NOT stage)';
-      // The operator stages this pass by hand, so its nit-only review stays as open as a staged pass's.
-      rec.nitReviews = roundNitPath ? [roundNitPath] : [];
+      // The operator stages this pass by hand, so its blind review's nits stay as open as a staged pass's.
+      rec.landingReviews = landingReviews;
       haltKind = 'passed-unstaged';
       haltReason = `Block ${p.id} passed acceptance but its work was left UNSTAGED.${movedNote} Stage its files (${GIT} add <files>)${COMMIT ? ` and commit them with the block's title as the entire message (${GIT} commit -F <a file holding that title>)` : ''} so the baseline advances, then relaunch with ${FRESH_ARGS}, which marks the block done.`;
       logLine(`  ✋ ${p.id}: acceptance passed but NOT staged → halting (staging boundary)`);
@@ -2537,7 +2588,8 @@ for (const p of pending) {
     // found every listed round clean, so the next acceptance audits only the rounds after it.
     if (acc.risk_misclassified === true) misclassified = true;
     else if (acc.risk_misclassified === false) unreviewedRounds.length = 0;
-    reviewNitPath = roundNitPath;
+    // A late acceptance writes every finding that blocks in its own review, so the next developer reads that file alone.
+    reviewNitPath = late ? '' : roundReviewPath;
     earlierReviews.add(reviewPath);
     const gaps = `${acc?.gap_count ?? '?'} gap(s)${acc?.regression ? ' [REGRESSION]' : ''}${acc.risk_misclassified === true ? ' [RISK MISCLASSIFIED]' : ''}`;
     if (closing) {
@@ -2762,8 +2814,10 @@ const contestedTotal = ledger.reduce((s, r) => s + (r.contested || 0), 0);
 // Blocks whose developer overrode a plan clause under MATRIX 6a. Named here because AMENDED-<id>.md is
 // reachable by acceptance and the sweep alone — without this the user would have to already know the file exists.
 const amendedIds = ledger.filter((r) => r.planAmendments > 0).map((r) => r.id);
-// A passed block's nit-only review is the one record of the nits it leaves open, since no backlog entry holds them.
-const nitReviewPlans = ledger.filter((r) => r.nitReviews.length > 0);
+// The reviews of a passed block's last round are the one record of the nits it leaves open, since no backlog entry holds them.
+const landingReviewPlans = ledger.filter((r) => r.landingReviews.length > 0);
+const landingReviewNote = ({ id, landingReviews: [blindReview, acceptanceReview] }) =>
+  `${id} (${blindReview}, ${acceptanceReview ? `graded in ${acceptanceReview}` : 'and acceptance did not confirm writing its grades'})`;
 // Each block's declined findings, the user's audit of every judgment call. The engine cannot see which files exist.
 const dismissedLine = ledger.length
   ? ` Name to the user each of these ledgers that exists, each holding the findings a block's developer declined with a reason, so the user can audit every judgment call: ${ledger.map((r) => dismissedFile(r.id)).join(', ')}.`
@@ -2904,7 +2958,7 @@ return {
   // entry's "- pulled:" value must equal for it to apply, then a `done` edit with `expectNoOpen` per backlog file
   // whose pulled entry it closed. A block the run never reached has none.
   statusSync,
-  // null when a developer's or fix verifier's report was unusable: a file may then hold entries the total would hide.
+  // null when a developer's or an acceptance's report was unusable: a file may then hold entries the total would hide.
   backlogEntries: backlogUnknown ? null : backlogEntries,
   backlogFiles: backlogUnknown ? null : [...backlogFiles].sort(),
   reviewTrail,
@@ -2956,13 +3010,13 @@ return {
     ? `The developer reported these ids, which the block's args row does not list, so no status edit holds their status: ${droppedIssuePlans.map((r) => `${r.droppedIssues.map((d) => `${JSON.stringify(d.id)} (status ${d.value})`).join(', ')} in ${r.id}`).join('; ')}. For each, find the entry the id stands for in the plan file of its block and set its "- status:" to that status before you derive the next launch's args, since a later build otherwise takes the entry again. Leave an entry as it is when it already reads fixed or stale, or when \`statusSync\` or a line above sets its status. `
     : ''}${amendedIds.length
     ? `PLAN AMENDED for: ${amendedIds.join(', ')}. The developer overrode a plan clause it verified prescribes a real defect — read ${STATE_DIR}/AMENDED-<id>.md (and the pointer lines in ${DECISIONS})${COMMIT ? '' : ' before you commit'}, and fold anything you agree with back into the plan file. Skip each amendment whose heading starts with "## ${RETIRED_MARK('<n>')}" and each pointer line that starts with "${RETIRED_MARK('<n>')}", since a relaunch's re-check retired it. `
-    : ''}${nitReviewPlans.length
-    ? `These blocks passed acceptance with the open nits of a blind review that found only nits: ${nitReviewPlans.map((r) => `${r.id} (${r.nitReviews.join(', ')})`).join(', ')}. Read each file and report its nits to the user. `
+    : ''}${landingReviewPlans.length
+    ? `These blocks passed acceptance in a round whose blind review held findings, so each finding there that acceptance graded nit is still open: ${landingReviewPlans.map(landingReviewNote).join(', ')}. Read each file and report the nits left open to the user. `
     : ''}${sweep && !sweepComplete
     ? `The sweep reported goal-coverage gaps — ${sweepFileNote}. `
     : ''}${backlogFiles.size || backlogUnknown
     ? `${backlogUnknown
-      ? `A developer, fix verifier or closing acceptance returned no usable backlog report, so check these files in the project's backlog folder ${BACKLOG_DIR}/ for entries this run added: ${[...startedBacklogFiles].sort().join(', ')}.`
+      ? `A developer or an acceptance verifier returned no usable backlog report, so check these files in the project's backlog folder ${BACKLOG_DIR}/ for entries this run added: ${[...startedBacklogFiles].sort().join(', ')}.`
       : `This run added ${backlogEntries} entr${backlogEntries === 1 ? 'y' : 'ies'} to the project's backlog folder ${BACKLOG_DIR}/, in: ${[...backlogFiles].sort().join(', ')}.`} Report each added entry's severity, or its category for an entry with no severity line, its title and its decision to the user. Work the backlog as the develop guide's "Working the backlog" says once each file's block is done, skip or backlogged, since a relaunch of a blocked block may still append to its file. `
     : ''}${unparkedPullPlans.length
     ? `These blocks ended without a park that returned, so no status edit closes the "- pulled:" line of an entry that a block's round-1 developer marked and that no report or verdict of this run names. ${unparkedPullPlans.map((r) => `For ${r.id}, grep ${shPath(`${BACKLOG_DIR}/`)} for the line "- pulled: ${pulledMark(r.id)}" and remove each one ${r.pulled.length ? `on an entry that is not one of ${r.pulled.map((e) => e.issue_id).join(', ')}, the ids its ledger row's \`pulled\` names` : 'you find, since its ledger row\'s `pulled` names no entry'}. `).join('')}`

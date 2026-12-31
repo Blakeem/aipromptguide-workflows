@@ -92,7 +92,7 @@ const run = (respond, args = baseArgs, budget) => runEngine(ENGINE, { args: with
 const DEV_OK   = { baseline_dirty_files: 0, build_passed: true, test_outcome: 'passed', tests_run_count: 5, full_suite_outcome: 'passed', unstaged_confirmed: true, needs_user: false, plan_amendments: 0, dismissed_count: 0, backlog_entries: 0, backlog_blocks: [], review_needed: true, risk_snapshot: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', baseline_index_tree: 'c0ffee0000000000000000000000000000000001', earlier_files: true };
 const CLEAN    = { wrote_file: true, clean: true, issue_count: 0, contested_dismissals: 0 };
 const FLAGGED  = { wrote_file: true, clean: false, issue_count: 2, contested_dismissals: 0 };
-// The backlog fields are what a closing acceptance reports, and an earlier round ignores them.
+// The backlog fields are what an acceptance that sorts its gaps reports, and a full round ignores them.
 const ACC_PASS = { wrote_file: true, pass: true, staged: true, index_matched: true, index_tree: 'c0ffee0000000000000000000000000000000001', earlier_reviews_read: 0, reachable: true, regression: false, evidence_recorded: true, gap_count: 0, backlog_entries: 0, backlog_blocks: [] };
 const ACC_FAIL = { wrote_file: true, pass: false, staged: false, index_matched: true, index_tree: 'c0ffee0000000000000000000000000000000001', earlier_reviews_read: 0, reachable: false, regression: false, evidence_recorded: true, gap_count: 2, backlog_entries: 0, backlog_blocks: [] };
 const PARK_OK  = { saved: true, cleared: true, gates_green: true, commit_sha: 'd1e2f3a4b5c60718293a4b5c6d7e8f9012345678', entry_written: true };
@@ -122,7 +122,8 @@ const HOLD_ESCALATED = 'A line whose reason starts `ESCALATED:` records a defaul
 const FAIL_NEXT_ROUND = '• Otherwise → return pass=false (do NOT stage); the gaps you wrote drive the next develop round.';
 const FAIL_PARKS = '• Any blocking gap → return pass=false (do NOT stage); append no gap to the backlog, since the block parks and its backlog entry copies your blocking gaps first, then every other gap.';
 // The closing acceptance's two gap kinds, per frame: a blocking gap parks the block, and every other gap goes to the backlog.
-const closingBar = (kinds) => `CLOSING BAR. No develop round follows this verdict. Sort each gap into one of two kinds, and list each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file: • Blocking: a regression, a gate not satisfied, ${kinds}, a defect at medium severity or higher that this block's diff introduces, a wrong risk answer or a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, in changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot, which is every gap your TREE CHECK finds. • Not blocking: every other gap, such as a low or nit finding or a cleanup. A finding this pass's blind review raised as "CONTESTS DISMISSAL" is neither closed nor declined, so it is a gap, sorted by the kinds above, unless the line it contests is a held escalation.`;
+const OLD_DEFECT = "OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across waits in the backlog. A gap is an old defect only when both of these hold: • Its input needs a condition this block's text does not name, such as a setting, a state or a file name. • You ran that input on the accepted baseline, found the same defect there with the same result or a worse one, and wrote both results with the gap in your review file. When an earlier review file of this block holds both results and the code the gap names is unchanged since, copy them in place of a new run. A gap with no baseline result in your review file is no old defect. Neither is a regression, a gate not satisfied, or a requirement of this block not met on an input its text names.";
+const closingBar = (kinds) => `GAP BAR. No develop round follows this verdict. Sort each gap into one of two kinds, and list each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file: • Blocking, unless it is an old defect by the rule below: a regression, a gate not satisfied, ${kinds}, a defect at medium severity or higher that this block's diff introduces, a wrong risk answer or a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, in changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot, which is every gap your TREE CHECK finds. • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup. ${OLD_DEFECT} A finding this pass's blind review raised as "CONTESTS DISMISSAL" is neither closed nor declined, so it is a gap, sorted by the kinds above, unless the line it contests is a held escalation.`;
 const CLOSING_BAR = {
   feature: closingBar('a criterion of this block not met, such as a change that is not reachable'),
   fix: closingBar('an ACTIONABLE entry whose root cause is not closed (an incomplete claimed fix, an unconfirmed STALE claim or an ACTIONABLE entry reported SKIPPED or left unreported), a change made for an entry that is not ACTIONABLE or a change that no FIXED claim accounts for'),
@@ -436,7 +437,7 @@ section('acceptance audits the risk file of each round since the block\'s last b
     'a wrong, missing, snapshotless or not-low-risk answer is a gap that sets risk_misclassified');
   ok(a3.includes('RISK QUESTIONS - answer each one for a change:') && a3.includes('A doubtful answer counts as yes. A change is low risk when every answer is no.'),
     'the audit renders the same risk questions');
-  ok(a3.includes('a failed risk audit, or a regression') && a3.includes('risk audit clean, no regression →'),
+  ok(a1.includes('a failed risk audit, or a regression') && a1.includes('risk audit clean, no regression →'),
     'a failed risk audit is a gap, and a pass needs a clean one');
   ok(a3.includes("A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, is closed, since the engine runs a blind review after the verdict that names it and before any later acceptance."),
     'an earlier risk gap or tree-check gap counts as closed');
@@ -459,7 +460,7 @@ section('acceptance audits the risk file of each round since the block\'s last b
   'after a clean audit of round 2, the acceptance of round 3 audits only round 3, with the snapshot of round 2 as its base');
   ok(a3.includes('round 2, base in') && a3.includes('developer judged each change low risk: E:/r/runs/t/launch-2/risk-block-a-r2.md E:/r/runs/t/launch-2/risk-block-a-r3.md'),
     'a verdict that returns no risk_misclassified boolean drops no round from the next audit');
-  const accSchema = r.byLabel('acceptance block-a r3')[0]?.opts?.schema ?? {};
+  const accSchema = r.byLabel('acceptance block-a r1')[0]?.opts?.schema ?? {};
   ok(String(accSchema.required ?? '').includes('risk_misclassified') && accSchema.properties?.risk_misclassified?.type === 'boolean', 'risk_misclassified is a required boolean');
   // The sweep: the developer records it in CLASSIFY and acceptance's risk audit checks the latest audited round's.
   const d1 = flat(r.prompt('develop block-a r1'));
@@ -703,20 +704,20 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
     'and a gap of that audit blocks the landing, since no round follows to send to a blind review');
   ok(closingAcc.includes(`Your file holds no notes or observations. ${CLOSING_BAR.feature}`) && !closingAcc.includes('non-blocking section'),
     'the closing acceptance sorts each gap into the blocking and the not blocking kind');
-  ok(!earlyAcc.includes('CLOSING BAR') && earlyAcc.includes('Your file holds no notes, observations or non-blocking section.'),
-    'an earlier round keeps the bar where every gap fails acceptance');
+  ok(!earlyAcc.includes('GAP BAR') && earlyAcc.includes('Your file holds no notes, observations or non-blocking section.'),
+    'a full round keeps the bar where every gap fails acceptance');
   ok(closingAcc.includes(`• No blocking gap → APPEND each not blocking gap as ONE backlog entry to ${backlogFile('block-a')} only. Count it in backlog_entries and name "block-a" in backlog_blocks.`)
     && closingAcc.includes(LIST) && closingAcc.includes(DECISION_RULE)
     && closingAcc.includes('its **What:** holds <the gap, the input or path that reaches it, and its harm>')
     && closingAcc.includes('A nit or a cleanup takes "- category: cleanup" and no "- severity:" line.')
     && closingAcc.includes('Then `git -C E:/repo add <this block\'s changed AND newly-created files>` (NEVER commit); return pass=true, staged=true, gap_count=0.'),
     'with no blocking gap it appends each not blocking gap as one backlog entry with its decision, then stages the block');
-  ok(!earlyAcc.includes('APPEND each not blocking gap'), 'an earlier round appends no gap to the backlog');
+  ok(!earlyAcc.includes('APPEND each not blocking gap'), 'a full round appends no gap to the backlog');
   ok(closingAcc.includes('Append each not blocking gap to the backlog as the first bullet says.'), 'a closing no-op pass appends its gaps too');
   const accSchema = (r, label) => r.byLabel(label)[0]?.opts?.schema ?? {};
   ok(String(accSchema(lands, 'acceptance block-a r2').required ?? '').includes('backlog_entries')
     && !('backlog_entries' in (accSchema(lands, 'acceptance block-a r1').properties ?? {})),
-    'only the closing acceptance of a feature block reports backlog entries');
+    'the closing acceptance of a feature block reports backlog entries, and that of a full round does not');
   ok(String(accSchema(lands, 'acceptance block-a r2').properties?.gap_count?.description ?? '').startsWith('number of blocking gaps'),
     'and its gap_count counts the blocking gaps alone');
   ok(closingAcc.includes("This closing pass had no blind code review, since the developer judged each change since the block's last blind review or last clean risk audit low risk. Your RISK AUDIT names each risk file to read.")
@@ -827,6 +828,117 @@ section('a block whose last round fails gets one closing pass, whose acceptance 
     ok(r.out.halted === true && r.out.haltReason.includes(CLOSING_NAME) && !/\bround 2\b(?! in its file names)/.test(r.out.haltReason),
       `${kind}: the halt reason names the closing pass: ${r.out.haltReason.slice(0, 120)}`);
   }
+}
+
+section('from round 3 on, acceptance sorts its gaps, and a defect the accepted baseline has too does not hold the block back');
+// Rounds 1 and 2 keep the bar where every gap fails acceptance. A late round is each later one before the closing pass.
+{
+  const FIX_DEV = fixDev([{ issue_id: 'i-1', status: 'FIXED' }]);
+  const CLOSE = { review_needed: false, risk_snapshot: roundTree(9), recorded_entries: [] };
+  const inRound = (returns, other) => (label) => {
+    const round = Number(/r(\d+)$/.exec(label)?.[1]);
+    return round in returns ? returns[round] : other;
+  };
+  const FAILS_TWICE = (late) => inRound({ 1: ACC_FAIL, 2: ACC_FAIL, 3: late }, ACC_PASS);
+  const LANDS = { ...ACC_PASS, backlog_entries: 2, backlog_blocks: ['block-a'] };
+  const HAS_RULE = (prompt) => prompt.includes('## Not blocking gaps') && prompt.includes(OLD_DEFECT);
+  const NO_RULE = (prompt) => !prompt.includes('## Not blocking gaps') && !prompt.includes('OLD DEFECT') && !prompt.includes('GAP BAR');
+  const reviewFile = (round) => `E:/r/runs/t/launch-2/gate/quality-review-block-a-r${round}.md`;
+  const accFile = (round, id = 'block-a') => `E:/r/runs/t/launch-2/acceptance-review-${id}-r${round}.md`;
+
+  // The two full rounds send a review above nit back to the developer, and round 3 runs acceptance beside it.
+  const flagged = await run({ ...GREEN_RUN, quality: FLAGGED, acceptance: LANDS }, ONE_BLOCK);
+  eq(flagged.labels.join(), 'develop block-a r1,quality block-a r1,develop block-a r2,quality block-a r2,develop block-a r3,quality block-a r3,acceptance block-a r3',
+    'a finding above nit goes to the next develop round in rounds 1 and 2, and to acceptance in round 3');
+  eq(flagged.out.status, 'done (all blocks staged)', 'whose pass lands the block, and no round 4 runs');
+  eq(String(flagged.out.ledger[0]?.status), 'done (staged, and the round 3 acceptance left 2 backlog entries)', 'the ledger status names the round and its two entries');
+  ok(flagged.out.backlogEntries === 2 && String(flagged.out.backlogFiles) === backlogFile('block-a'), 'and the return counts them in the block\'s own backlog file');
+  ok(flagged.logs.some((l) => l.includes(`block-a r3: quality review found 2 issue(s) → acceptance runs this round and judges them (see ${reviewFile(3)})`)), 'the log says acceptance judges the findings');
+  const lateAcc = flat(flagged.prompt('acceptance block-a r3'));
+  ok(lateAcc.includes(`${reviewFile(1)} ${reviewFile(2)} ${reviewFile(3)} For each finding`)
+    && lateAcc.includes(`Grade each finding in these blind reviews yourself, whatever grade it carries: ${reviewFile(3)} Grade on the lines below. A finding you grade nit counts as declined, so it is no gap`),
+    'acceptance judges the round\'s findings as earlier findings, and grades those of the late review alone itself');
+  ok(lateAcc.includes("This round's blind code review ran and found issues, whose file step 2 lists"), 'and it is told that the review holds findings');
+  ok(flagged.out.nextStep.includes(`so each finding there that acceptance graded nit is still open: block-a (${reviewFile(3)}, graded in ${accFile(3)}).`)
+    && !flagged.out.nextStep.includes(reviewFile(2)), 'nextStep names the blind review of the landing round alone, beside the acceptance review that grades it');
+  ok(flat(flagged.prompt('develop block-a r3')).includes('route every finding and gap in it, at every tier, through the DECISION MATRIX below'),
+    'the round 3 developer answers every finding of round 2\'s review');
+
+  const contest = await run({ ...GREEN_RUN, quality: inRound({ 3: { ...FLAGGED, contested_dismissals: 1 } }, CLEAN), acceptance: FAILS_TWICE(LANDS) }, ONE_BLOCK);
+  ok(contest.labels.join().endsWith('develop block-a r3,quality block-a r3,acceptance block-a r3'), 'a contested dismissal in round 3 goes to acceptance in the same round');
+  ok(contest.logs.some((l) => /r3: quality CONTESTED 1 dismissal\(s\) — acceptance judges each contest this round/.test(l)), 'and the log says who judges it');
+  // The developer's contest rules match on the prefix, so a gap that loses it would be declined again in silence.
+  const KEEPS_CONTEST = `${OLD_DEFECT} A gap for a finding that a blind review raised as "CONTESTS DISMISSAL" keeps that prefix in your review file, since the next developer's rule for a contested dismissal matches on it.`;
+  ok(flat(contest.prompt('acceptance block-a r3')).includes(KEEPS_CONTEST) && !flat(contest.prompt('acceptance block-a r2')).includes('CONTESTS DISMISSAL'),
+    'round 3 acceptance keeps the contest prefix for the next developer, and round 2 acceptance, which judges no contest, names none');
+  const noLedger = await run({ ...GREEN_RUN, develop: { ...DEV_OK, earlier_files: false }, acceptance: FAILS_TWICE(LANDS) }, ONE_BLOCK);
+  ok(flat(noLedger.prompt('acceptance block-a r3')).includes(OLD_DEFECT) && !flat(noLedger.prompt('acceptance block-a r3')).includes('CONTESTS DISMISSAL'),
+    'a round 3 acceptance with no ledger to contest leaves the sentence out');
+
+  // A fix block takes the same route, and its residual path that does not block leaves the fix_check true.
+  const fixLands = await run({ develop: FIX_DEV, quality: CLEAN, acceptance: inRound({ 1: FIX_GAP, 2: FIX_GAP }, { ...FIX_PASS, backlog_entries: 2, backlog_blocks: ['fix-a'] }) }, FIX_ONE);
+  eq(`${fixLands.out.ledger[0]?.status} | ${syncOf(fixLands.out)} | ${fixLands.out.backlogEntries}`,
+    'done (staged, and the round 3 acceptance left 2 backlog entries) | fix-a=done,i-1=fixed | 2', 'a fix block lands beside two entries and its issue syncs fixed');
+  ok(!fixLands.labels.includes('develop fix-a r4'), 'with no round 4');
+  const fixAcc = flat(fixLands.prompt('acceptance fix-a r3'));
+  ok(fixAcc.includes("A path the GAP BAR above sorts as not blocking leaves its entry's fix_check true, for a STALE claim below too.")
+    && fixAcc.includes('An entry whose fix_check is true never holds the gap, since it closes when the block lands.'),
+    'its acceptance keeps the fix_check true, and records the gap although the entry that closes still reads open');
+
+  // The bar holds in each frame from round 3 on and in the closing pass, and in neither full round.
+  const LATE_BAR = `GAP BAR. Sort each gap into one of two kinds, and list each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file: • Not blocking: an old defect, by the rule below. • Blocking: every other gap, at any tier. ${OLD_DEFECT}`;
+  const LATE_FAIL = '• Any blocking gap → return pass=false (do NOT stage); append no gap to the backlog, since your blocking gaps drive the next develop round and the acceptance after it sorts every open gap again.';
+  for (const [mode, plan, dev, fail, pass] of [
+    ['feature', BLOCKS[0], DEV_OK, ACC_FAIL, ACC_PASS], ['section', BLOCKS[1], DEV_OK, ACC_FAIL, ACC_PASS], ['fix', FIX_ONE.plans[0], FIX_DEV, { ...FIX_GAP, index_tree: ACC_FAIL.index_tree }, FIX_PASS],
+  ]) {
+    const r = await run({ develop: (label) => (label.startsWith('develop-closing') ? { ...dev, ...CLOSE } : dev), quality: CLEAN, acceptance: inRound({ 4: pass }, fail) },
+      { ...baseArgs, maxRounds: 3, plans: [plan] });
+    const [full, late, closing] = [2, 3, 4].map((round) => flat(r.prompt(`acceptance ${plan.id} r${round}`)));
+    ok(full !== '' && NO_RULE(full) && full.includes('non-blocking section'), `${mode}: round 2 sorts no gap`);
+    ok(late.includes(LATE_BAR) && HAS_RULE(closing) && !late.includes('non-blocking section'), `${mode}: round 3 and the closing pass sort their gaps by the one rule`);
+    ok(late.includes(LATE_FAIL) && late.includes('• No blocking gap → APPEND each not blocking gap as ONE backlog entry') && late.includes('Append each not blocking gap to the backlog as the first bullet says.'),
+      `${mode}: round 3 appends its other gaps only when it lands the block`);
+    ok(late.includes('Delete the export once every gap is sorted.') && full.includes('Delete the export after this step.'), `${mode}: the baseline export lasts until the gaps of round 3 are sorted`);
+    const closer = flat(r.prompt(`develop-closing ${plan.id}`));
+    ok(closer.includes(`CLOSING PASS. READ ${accFile(3, plan.id)}. Each gap under its "## Blocking gaps" heading, and each failure the gate run below shows, is your work list. Change nothing for its other gaps, in this phase or a later one,`),
+      `${mode}: the closing pass works on the blocking gaps of round 3's review alone`);
+    const fields = (round) => r.byLabel(`acceptance ${plan.id} r${round}`)[0]?.opts?.schema?.required ?? [];
+    ok(fields(3).includes('backlog_entries') && fields(3).includes('backlog_blocks') && fields(2).includes('backlog_entries') === (mode === 'fix'),
+      `${mode}: round 3 reports its backlog entries, and round 2 does so for a fix block alone`);
+  }
+
+  const two = await run({ develop: (label) => (label.startsWith('develop-closing') ? { ...DEV_OK, ...CLOSE } : DEV_OK), quality: CLEAN, acceptance: inRound({ 1: ACC_FAIL, 2: ACC_FAIL }, ACC_PASS) }, { ...ONE_BLOCK, maxRounds: 2 });
+  ok(HAS_RULE(flat(two.prompt('acceptance block-a r3'))) && flat(two.prompt('acceptance block-a r3')).includes('GAP BAR. No develop round follows this verdict.'), 'with maxRounds 2 the closing acceptance holds the rule, as the closing pass and not as a late round');
+  ok(flat(two.prompt('develop-closing block-a')).includes('Every finding and gap in it, and each failure'), 'and its closing pass answers every gap of round 2\'s review');
+
+  // A failing late acceptance sends its review file alone to the next developer, also past a red gate.
+  const MIXED = { ...FLAGGED, defect_count: 1 };
+  const NITS = { ...FLAGGED, defect_count: 0 };
+  for (const [what, review] of [['a review above nit', MIXED], ['a nit-only review', NITS]]) {
+    const again = await run({ develop: inRound({ 4: { ...DEV_OK, build_passed: false } }, DEV_OK), quality: inRound({ 3: review }, CLEAN), acceptance: inRound({ 1: ACC_FAIL, 2: ACC_FAIL, 3: ACC_FAIL }, ACC_PASS) }, ONE_BLOCK);
+    for (const round of [4, 5]) {
+      const dev = flat(again.prompt(`develop block-a r${round}`));
+      ok(dev.includes(`READ ${accFile(3)} and route every gap under its "## Blocking gaps" heading through the DECISION MATRIX below: fix it or log it. Change nothing for its other gaps, in this phase or a later one, since the accepted baseline has each of those defects too, and acceptance records them in the backlog when the block lands.`)
+        && !dev.includes(reviewFile(3)), `${what}: the round ${round} developer works on the blocking gaps of the acceptance review alone`);
+    }
+    ok(flat(again.prompt('acceptance block-a r5')).includes(`whatever grade it carries: ${reviewFile(3)} Grade`), `${what}: a later acceptance still grades its findings itself`);
+    ok(!again.out.nextStep.includes('graded nit is still open'), `${what}: a landing two rounds later names no review`);
+  }
+
+  // The blind reviewer must not learn that a finding may be set aside.
+  const asRound = (round) => flagged.prompt(`quality block-a r${round}`).replaceAll(`-r${round}.md`, '-rN.md').replaceAll(`round ${round} of`, 'round N of');
+  ok(asRound(3) !== '' && asRound(3) === asRound(2), 'the blind reviewer\'s prompt of round 3 differs from that of round 2 in its round number and file names alone');
+
+  const dead = await run({ ...GREEN_RUN, quality: inRound({ 3: FLAGGED }, CLEAN), acceptance: FAILS_TWICE(null), park: PARK_OK }, ONE_BLOCK);
+  eq(dead.out.backlogEntries, null, 'a late acceptance that dies may have appended entries, so the count is unknown');
+  ok(flat(dead.prompt('park:block-a')).includes(`every finding and gap in ${reviewFile(3)}`), 'and its park copies the findings of the round\'s blind review');
+  const noCount = await run({ ...GREEN_RUN, acceptance: FAILS_TWICE({ ...LANDS, backlog_entries: 'x' }) }, ONE_BLOCK);
+  ok(noCount.out.backlogEntries === null && /the round 3 acceptance gave no usable count of the backlog entries it left/.test(noCount.out.ledger[0]?.status), 'a landing with no usable count says so');
+
+  // Only the closing acceptance reverts a pulled change, so a late round fails on a pulled entry's gap.
+  const pulled = flat((await run({ ...GREEN_RUN, acceptance: FAILS_TWICE(ACC_PASS) }, PRO_ONE_BLOCK)).prompt('acceptance block-a r3'));
+  ok(pulled.includes("• Not blocking: an old defect, by the rule below, unless it is a pulled entry's gap.") && !pulled.includes('is never blocking') && !pulled.includes('Revert, surgically'),
+    'a pulled entry\'s gap blocks a late round, which reverts nothing');
 }
 
 section('fix acceptance records a harm with a separate cause in its block\'s backlog file, never a gap');
@@ -1032,7 +1144,7 @@ section('a developer records each real defect its zone routing leaves unchanged 
     const unknown = await run({ ...GREEN_RUN, develop }, ONE_BLOCK);
     eq(unknown.out.backlogEntries, null, `${what} makes the count unknown`);
     eq(unknown.out.backlogFiles, null, `${what} makes the file list unknown too`);
-    ok(unknown.out.nextStep.includes(`A developer, fix verifier or closing acceptance returned no usable backlog report, so check these files in the project's backlog folder ${BACKLOG}/ for entries this run added: ${ONE_FILE}.`),
+    ok(unknown.out.nextStep.includes(`A developer or an acceptance verifier returned no usable backlog report, so check these files in the project's backlog folder ${BACKLOG}/ for entries this run added: ${ONE_FILE}.`),
       `and the nextStep lists the feature block's file to check (${what})`);
   }
   const dead = await run({ develop: null, park: PARK_OK }, ONE_BLOCK);
@@ -1162,7 +1274,7 @@ section('a launch without a target.repo throws, saying the repo would resolve un
 }
 
 section('a launch without an absolute backlog folder outside the target repo throws, naming the command that prints one');
-// The developer, fix acceptance and closing acceptance have nowhere to record what a block leaves without the
+// The developer and acceptance have nowhere to record what a block leaves without the
 // folder, and a folder inside the repo would put their writes in the diff the reviewers judge.
 {
   const COMMAND = "node 'E:/r/tools/project-settings.mjs' backlog --root 'E:/r' --repo 'E:/repo'";
@@ -3320,7 +3432,7 @@ section('the developer weighs any other open choice and accounts for every findi
       `${mode}: rule 7 escalates only a choice nothing the developer can read or check settles`);
     ok(dev !== '' && !dev.includes('A genuine DESIGN/BUSINESS choice'), `${mode}: the old rule 7 bar is gone`);
     ok(dev.includes(RULE_8), `${mode}: rule 8 weighs an open choice's benefit against its cost and logs a drop`);
-    ok(dev.includes('Every finding a review names ends FIXED, LOGGED to the DISMISSED file, AMENDED (6a) or ESCALATED (7). None is dropped silently.'),
+    ok(dev.includes('Every finding and gap BUILD hands you ends FIXED, LOGGED to the DISMISSED file, AMENDED (6a) or ESCALATED (7). None is dropped silently.'),
       `${mode}: every finding is accounted for`);
     ok(dev.includes(SIBLINGS_STEP),
       `${mode}: a fix, found or required, covers every sibling path with the same mechanism that the zone routing fixes, and any other, excluded or other-block code included, is logged by place or class`);
@@ -3429,7 +3541,7 @@ section('every scratch file an agent writes goes under scratch/, never into the 
   }
 }
 
-section('the blind reviewer never hears of an amendment; only it carries CONTESTS DISMISSAL');
+section('the blind reviewer never hears of an amendment, and in round 1 only it carries CONTESTS DISMISSAL');
 // An amendment quotes the plan verbatim. The acceptance schema has no contest field, so a contest
 // paragraph there would ask for a report nothing reads.
 {
@@ -3854,8 +3966,8 @@ section('acceptance is handed STALE and SKIPPED ids beside the FIXED list, and c
   ok(/claims these issues FIXED:\n\s+- i-1\n/.test(acc), 'the FIXED list carries only the fixed id');
   ok(/reports these issues STALE[^\n]*\n\s+- i-2\n/.test(acc), 'the STALE id is listed for confirmation');
   ok(/reports these issues SKIPPED:\n\s+- i-3\n/.test(acc), 'the SKIPPED id is listed for the triage check');
-  ok(/STALE\s+claim you cannot confirm is actually_fixed=false and fails acceptance/.test(acc),
-    'an unconfirmed STALE claim fails acceptance like an unclosed FIXED claim');
+  ok(/STALE\s+claim you cannot confirm is actually_fixed=false and is a gap exactly like an unclosed FIXED claim/.test(acc),
+    'an unconfirmed STALE claim is a gap like an unclosed FIXED claim');
 }
 {
   const reports = { develop: fixDev([{ issue_id: 'i-1', status: 'FIXED' }, { issue_id: 'i-2', status: 'STALE' }]), quality: CLEAN };
@@ -4493,10 +4605,11 @@ section('a quality review with no defect_count of 0 routes on its finding count'
   ok(contradicts.logs.some((l) => /quality returned clean false with no finding and no contest, which contradicts itself \(.*\) → treated as NOT clean/.test(l)),
     'and logs the self-contradiction');
 
-  const budget = await run({ ...GREEN_RUN, quality: FLAGGED, park: PARK_OK }, PRO_ONE_BLOCK);
+  const budget = await run({ ...GREEN_RUN, quality: FLAGGED, acceptance: ACC_FAIL, park: PARK_OK }, PRO_ONE_BLOCK);
   ok(budget.labels.includes('develop block-a r5') && !budget.labels.includes('develop block-a r6') && budget.labels.includes('develop-closing block-a'),
     'maxRounds defaults to 5, and the closing pass follows round 5');
-  ok(budget.logs.some((l) => /r5: quality review left 2 issue\(s\) open at round budget/.test(l)),
+  const twoRounds = await run({ ...GREEN_RUN, quality: FLAGGED, park: PARK_OK }, { ...PRO_ONE_BLOCK, maxRounds: 2 });
+  ok(twoRounds.logs.some((l) => /r2: quality review left 2 issue\(s\) open at round budget/.test(l)),
     'the round-budget line names the count');
 }
 
@@ -4505,38 +4618,42 @@ section('a blind review whose every finding is a nit goes on to acceptance in it
 {
   const NITS = { wrote_file: true, clean: false, issue_count: 2, defect_count: 0, contested_dismissals: 0 };
   const reviewOf = (r, round) => new RegExp(`see (\\S*quality-review-block-a-r${round}\\.md)`).exec(r.logs.join('\n'))?.[1] ?? 'none';
-  const nitRule = 'A finding you grade nit counts as declined, so it is no gap, and one you grade low or higher is judged as a finding of any other file above.';
-  const nitList = (path) => `The blind reviewer that wrote each file below graded every one of its findings nit: ${path} `;
+  const nitRule = 'A finding you grade nit counts as declined, so it is no gap, and one you grade low or higher is judged as a finding of any other file above. Name each finding you grade nit in the earlier-findings result of your review file, also when that file holds no gap, since the user reads the open nits there. A nit an earlier acceptance review names there is no finding of its own, since you grade it from its blind review.';
+  const nitList = (path) => `Grade each finding in these blind reviews yourself, whatever grade it carries: ${path} Grade on the lines below. `;
   const nitRead = (path) => `READ ${path} too, a blind review that found only nits, and route each of its findings the same way.`;
   const json = (v) => JSON.stringify(v);
 
   const nits = await run({ ...GREEN_RUN, quality: NITS }, ONE_BLOCK);
   const nitPath = reviewOf(nits, 1);
+  const accPath = nitPath.replace('gate/quality-review', 'acceptance-review');
   eq(nits.labels.join(), 'develop block-a r1,quality block-a r1,acceptance block-a r1', 'a nit-only review starts no develop round, and acceptance runs in its round');
   ok(nits.logs.some((l) => l.includes(`block-a r1: quality review found only 2 nit(s) → acceptance runs this round and grades them (see ${nitPath})`)),
     'the log line names the block, the count of nits and the review file');
   const acc = flat(nits.prompt('acceptance block-a r1'));
-  ok(acc.includes("This round's blind code review ran and found only nits, which step 2 lists, and it judged the entire block diff"),
-    'acceptance is told its round\'s blind review found only nits');
+  ok(acc.includes("This round's blind code review ran and found issues, whose file step 2 lists, and it judged the entire block diff"),
+    'acceptance is told its round\'s blind review holds findings');
   ok(acc.includes(`fresh: ${nitPath} For each finding`) && acc.includes(nitList(nitPath)) && acc.includes(nitRule),
     'acceptance reads the nit-only file among the earlier reviews, names it apart and grades its findings by one rule');
   ok(acc.includes('nit - not wrong and no effect on behavior') && acc.includes('A risky path the diff adds with no test, such as an error path, a branch on outside input or a write to stored state, is a defect graded low or higher. It is never a nit.'),
     'acceptance grades on the blind reviewer\'s nit line and the defects it never holds');
-  eq(json(nits.out.ledger[0]?.nitReviews), json([nitPath]), 'the landed block\'s ledger entry lists its nit-only review');
-  ok(nits.out.nextStep.includes(`These blocks passed acceptance with the open nits of a blind review that found only nits: block-a (${nitPath}).`),
-    'nextStep names the nit-only review the block landed with');
+  eq(json(nits.out.ledger[0]?.landingReviews), json([nitPath, accPath]), 'the landed block\'s ledger entry lists its nit-only review and the acceptance review that grades it');
+  ok(nits.out.nextStep.includes(`These blocks passed acceptance in a round whose blind review held findings, so each finding there that acceptance graded nit is still open: block-a (${nitPath}, graded in ${accPath}). Read each file and report the nits left open to the user.`),
+    'nextStep names the nit-only review the block landed with, and the acceptance review');
+  const unwritten = await run({ ...GREEN_RUN, quality: NITS, acceptance: { ...ACC_PASS, wrote_file: false } }, ONE_BLOCK);
+  ok(json(unwritten.out.ledger[0]?.landingReviews) === json([nitPath]) && unwritten.out.nextStep.includes(`block-a (${nitPath}, and acceptance did not confirm writing its grades).`),
+    'an acceptance review its verifier did not confirm writing is not named as a file to read');
 
   const unstaged = await run({ ...GREEN_RUN, quality: NITS, acceptance: { ...ACC_PASS, staged: false } }, ONE_BLOCK);
   const unstagedNit = reviewOf(unstaged, 1);
   eq(unstaged.out.status, 'BLOCKED (a block passed but was not staged)', 'a pass that stages nothing halts for the operator to stage it');
-  eq(json(unstaged.out.ledger[0]?.nitReviews), json([unstagedNit]), 'a block the operator stages by hand lists its nit-only review');
-  ok(unstaged.out.nextStep.includes(`block-a (${unstagedNit})`), 'and nextStep names it');
+  eq(json(unstaged.out.ledger[0]?.landingReviews), json([unstagedNit, accPath]), 'a block the operator stages by hand lists the same two reviews');
+  ok(unstaged.out.nextStep.includes(`block-a (${unstagedNit}, graded in ${accPath})`), 'and nextStep names them');
   const regressed = await run({ ...GREEN_RUN, quality: NITS, acceptance: { ...ACC_PASS, staged: false, regression: true }, park: PARK_OK }, ONE_BLOCK);
-  eq(json(regressed.out.ledger[0]?.nitReviews), '[]', 'a block that parks lists no nit-only review');
+  eq(json(regressed.out.ledger[0]?.landingReviews), '[]', 'a block that parks lists no nit-only review');
 
   const clean = await run(GREEN_RUN, ONE_BLOCK);
-  eq(json(clean.out.ledger[0]?.nitReviews), '[]', 'a block with no nit-only review lists none');
-  ok(!clean.out.nextStep.includes('open nits') && !flat(clean.prompt('acceptance block-a r1')).includes('graded every one of its findings nit'),
+  eq(json(clean.out.ledger[0]?.landingReviews), '[]', 'a block with no nit-only review lists none');
+  ok(!clean.out.nextStep.includes('graded nit is still open') && !flat(clean.prompt('acceptance block-a r1')).includes('Grade each finding in these blind reviews yourself'),
     'and neither nextStep nor acceptance names one');
 
   for (const [why, ret] of [
@@ -4548,7 +4665,7 @@ section('a blind review whose every finding is a nit goes on to acceptance in it
   ]) {
     const back = await run({ ...GREEN_RUN, quality: firstRound(ret, CLEAN) }, ONE_BLOCK);
     ok(!back.labels.includes('acceptance block-a r1') && back.labels.includes('develop block-a r2'), `${why}: the review goes back to the developer`);
-    ok(!back.logs.some((l) => /found only \d+ nit/.test(l)) && !flat(back.prompt('acceptance block-a r2')).includes('graded every one of its findings nit'),
+    ok(!back.logs.some((l) => /found only \d+ nit/.test(l)) && !flat(back.prompt('acceptance block-a r2')).includes('Grade each finding in these blind reviews yourself'),
       `${why}: and is no nit-only review`);
     eq(back.logs.some((l) => l.includes('block-a r1: quality returned a defect_count above its issue_count, which contradicts itself (clean=false, issue_count=2, defect_count=3, contested_dismissals=0) → treated as NOT clean')),
       why === 'a defect_count above issue_count', `${why}: only a defect_count above issue_count logs the contradiction`);
@@ -4560,8 +4677,8 @@ section('a blind review whose every finding is a nit goes on to acceptance in it
   ok(/READ \S*acceptance-review-block-a-r1\.md and route every finding/.test(dev2) && dev2.includes(nitRead(failedNit)),
     'the round that answers a failed acceptance gets the nit-only review beside the acceptance review');
   ok(flat(fails.prompt('acceptance block-a r2')).includes(nitList(failedNit)), 'a later acceptance still names the nit-only review apart');
-  eq(json(fails.out.ledger[0]?.nitReviews), '[]', 'a nit-only review a later develop round read is not listed');
-  ok(!fails.out.nextStep.includes('open nits'), 'and nextStep names none');
+  eq(json(fails.out.ledger[0]?.landingReviews), '[]', 'a nit-only review a later develop round read is not listed');
+  ok(!fails.out.nextStep.includes('graded nit is still open'), 'and nextStep names none');
 
   const replaced = await run({ ...GREEN_RUN, quality: (l) => (/r1$/.test(l) ? NITS : /r2$/.test(l) ? FLAGGED : CLEAN), acceptance: firstRound(ACC_FAIL, ACC_PASS) }, ONE_BLOCK);
   ok(flat(replaced.prompt('develop block-a r2')).includes(nitRead(reviewOf(replaced, 1)))
@@ -4583,9 +4700,9 @@ section('a blind review whose every finding is a nit goes on to acceptance in it
   ok(closingNits.logs.some((l) => l.includes(`the closing blind review found 2 issue(s) → the closing acceptance sorts them (see ${closingNit})`)),
     'which sorts its findings as any closing review\'s');
   const closingAcc = flat(closingNits.prompt('acceptance block-a r2'));
-  ok(closingAcc.includes(closingNit) && !closingAcc.includes('graded every one of its findings nit'), 'the closing acceptance does not name its own round\'s review apart');
-  eq(json(closingNits.out.ledger[0]?.nitReviews), '[]', 'a block that lands after a nit-only closing review lists none, since the closing acceptance sorts its nits');
-  ok(!closingNits.out.nextStep.includes('open nits'), 'and nextStep names none');
+  ok(closingAcc.includes(closingNit) && !closingAcc.includes('Grade each finding in these blind reviews yourself'), 'the closing acceptance does not name its own round\'s review apart');
+  eq(json(closingNits.out.ledger[0]?.landingReviews), '[]', 'a block that lands after a nit-only closing review lists none, since the closing acceptance sorts its nits');
+  ok(!closingNits.out.nextStep.includes('graded nit is still open'), 'and nextStep names none');
 }
 
 section('a failing reviewer that did not attest its review file halts instead of routing a missing path');
@@ -6449,7 +6566,7 @@ section('an acceptance prompt leaves out every rule that judges a DISMISSED line
     const what = `present ledger, ${id} ${round}`;
     ok(ledgerRules(id).every((t) => a.includes(t)), `${what}: every rule that judges a ledger line renders`);
     ok(!a.includes(CLOSED_ONLY), `${what}: the earlier-findings step keeps its ledger clause`);
-    ok(a.includes(CONTEST) === (round === 'r2'), `${what}: the CONTESTS DISMISSAL sentence renders only in the closing bar`);
+    ok(a.includes(CONTEST) === (round === 'r2'), `${what}: the sentence that sorts this pass's contest renders only in the closing bar`);
     if (id === 'fix-a') ok(a.includes(ORIGIN) && !a.includes(ORIGIN_GONE), `${what}: the origin clause keeps its DISMISSED alternative`);
   }
 }

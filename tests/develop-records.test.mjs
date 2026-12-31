@@ -2,7 +2,7 @@
 // imports it here and calls each function with no engine around it.
 import {
   issueSyncStatus, fixTracker, reachedBuild, fileTracker, pulledTracker, judgePlanAcceptance, SHA_PATTERN, trimmedText,
-  landingOf, landedRecovery, LANDED_STATUS, closingEntriesNote, landedNote, landingChecks, landingText, statusLines,
+  landingOf, landedRecovery, LANDED_STATUS, entriesLeftNote, landedNote, landingChecks, landingText, statusLines,
 } from '../workflows/develop/src/records.mjs';
 import { section, ok, eq } from './harness.mjs';
 
@@ -177,11 +177,12 @@ section('records.mjs: landingOf, the landing notes and landedRecovery');
   eq(landedNote({ state: 'refused' }), 'STAGED, its commit NOT made', 'a refused commit');
   eq(landedNote({ state: 'unverified' }), 'COMMIT UNVERIFIED', 'an unverified commit');
   eq(landedNote({ state: 'no-op' }), 'NO-OP, no commit', 'a no-op');
-  eq(closingEntriesNote(0), 'the closing acceptance left 0 backlog entries', 'no entry');
-  eq(closingEntriesNote(1.5), 'the closing acceptance gave no usable count of the backlog entries it left', 'a fraction is no usable count');
-  eq(closingEntriesNote(1), 'the closing acceptance left 1 backlog entry', 'one entry');
-  eq(closingEntriesNote(2), 'the closing acceptance left 2 backlog entries', 'two entries');
-  eq(closingEntriesNote(-1), 'the closing acceptance gave no usable count of the backlog entries it left', 'no usable count');
+  const closing = (count) => entriesLeftNote('the closing acceptance', count);
+  eq(closing(0), 'the closing acceptance left 0 backlog entries', 'no entry');
+  eq(closing(1.5), 'the closing acceptance gave no usable count of the backlog entries it left', 'a fraction is no usable count');
+  eq(closing(1), 'the closing acceptance left 1 backlog entry', 'one entry');
+  eq(closing(2), 'the closing acceptance left 2 backlog entries', 'two entries');
+  eq(closing(-1), 'the closing acceptance gave no usable count of the backlog entries it left', 'no usable count');
   same(landedRecovery({ sha }, 'git -C E:/repo', 'VIEW'), { landed: `COMMITTED as ${sha}`, view: `git -C E:/repo show --stat ${sha}`, reject: `revert it with \`git -C E:/repo revert ${sha}\`` }, 'a verified commit is shown and reverted by its sha');
   same(landedRecovery({ claimed: true }, 'git -C E:/repo', 'VIEW'), { landed: 'COMMITTED with no verified sha', view: 'git -C E:/repo log -1 --stat', reject: 'revert each commit it made with `git -C E:/repo revert <sha>`' }, 'a claimed commit with no verified sha is found from HEAD');
   same(landedRecovery(null, 'git -C E:/repo', 'VIEW'), { landed: 'STAGED', view: 'VIEW', reject: 'unstage and set its files aside' }, 'staged work is shown by the view the caller passes');
