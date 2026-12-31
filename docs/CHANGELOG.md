@@ -87,6 +87,10 @@ describe the fixes.
   message says how to restore the hook.
 - **Fixed: `wt.mjs prep` named a cleanup command that could refuse to run.** After a failed post-checkout
   hook, its message now also gives the commands for that case.
+- **A develop block no longer loops on rare defects the old code already has.** From round 3 on, a problem
+  goes to the backlog when it needs a condition the block's text does not name and acceptance reproduces it on
+  the code before the block. The block then lands. Each problem that the block itself causes or leaves undone
+  still sends it to another round.
 
 ### 2026-12-11
 
