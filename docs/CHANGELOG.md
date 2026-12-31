@@ -78,6 +78,15 @@ describe the fixes.
   an extra note key also stops a launch now.
 - **`node tests/run.mjs` refuses an empty filter.** An unset shell variable in quotes used to run the entire
   suite.
+- **`wt.mjs land` runs the gate for every chain.** It used to skip the gate for the first chain of a batch,
+  and a squash merge in that chain could land untested. A batch now runs one more gate.
+- **`wt.mjs close` refuses a rebase that could lose a file.** When a rebase stops on a conflict, its abort
+  resets an edit that an `assume-unchanged` mark hides, and deletes an ignored file at the old path of a file
+  that both branches renamed. `close` now exits 40 before the rebase and names the file.
+- **`wt.mjs open` exits 40 when its provision command switches off the stash hook of an active batch.** The
+  message says how to restore the hook.
+- **Fixed: `wt.mjs prep` named a cleanup command that could refuse to run.** After a failed post-checkout
+  hook, its message now also gives the commands for that case.
 
 ### 2026-12-11
 
