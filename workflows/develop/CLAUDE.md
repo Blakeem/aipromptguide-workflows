@@ -886,10 +886,11 @@ round also reads that file.
 
 **Late rounds.** A block gets two full rounds, in which every gap fails acceptance. A late round is each round
 from round 3 on that is not the closing pass, so a run with `maxRounds` 1 or 2 has none. The goal of its bar
-is that the block does its own job and makes nothing worse, while an old defect it only came across waits in
-the backlog. Acceptance lists each gap under `## Blocking gaps` or `## Not blocking gaps`, and an old defect
-is the one gap that does not block. A gap is an old defect when both of these hold:
+is that the block does its own job and makes nothing worse, while a rare, harmless old defect it only came
+across waits in the backlog. Acceptance lists each gap under `## Blocking gaps` or `## Not blocking gaps`, and
+an old defect is the one gap that does not block. A gap counts as an old defect when all of these hold:
 - Its input needs a condition the block's text does not name, such as a setting, a state or a file name.
+- That input is unlikely in normal use, and the defect loses no work or data.
 - Acceptance ran that input on the accepted baseline, found the same defect there with the same result or a
   worse one, and wrote both results in its review file. An earlier review file of the block may supply the
   results while the code the gap names is unchanged.
@@ -1002,14 +1003,15 @@ cause is not closed, a change made for an entry that is not ACTIONABLE or a chan
 accounts for, a defect at medium severity or higher that the block's diff introduces, a wrong risk
 answer, a missing risk file or a sweep line that is missing, leaves out a hit the change left wrong, or
 disagrees with the change, in changes no blind review has read, or a path the tree check finds changed
-after its round's snapshot. Every other gap is not blocking, such as a low or nit finding or a cleanup. A gap
-that is an old defect by the late rounds' rule above never blocks. A finding the closing blind review
-raises against a dismissal is a gap of either kind by the same rule, unless it contests an `ESCALATED:`
-line acceptance holds. With no blocking gap, the closing acceptance stages the block, commits it in commit
-mode, and appends each gap that is not blocking as one entry in the block's backlog file, with a
-`- decision:` by §10's rule. The block syncs `done`, and its ledger status names the count of those entries.
-With a blocking gap, the block parks, and its park entry lists the blocking gaps first and names each
-entry the closing pass listed.
+after its round's snapshot. Every other gap is not blocking, such as a low or nit finding or a cleanup. So is
+a likely or harmful defect the accepted baseline already has outside the block's own task, since no develop
+round is left to fix it. A gap that is an old defect by the late rounds' rule above never blocks. A finding
+the closing blind review raises against a dismissal is a gap of either kind by the same rule, unless it
+contests an `ESCALATED:` line acceptance holds. With no blocking gap, the closing acceptance stages the
+block, commits it in commit mode, and appends each gap that is not blocking as one entry in the block's
+backlog file, with a `- decision:` by §10's rule. The block syncs `done`, and its ledger status names the
+count of those entries. With a blocking gap, the block parks, and its park entry lists the blocking gaps
+first and names each entry the closing pass listed.
 
 Gate semantics per block: `green` = build + the block's verification passed
 (`tests_run_count==0` is a false green) — and when `suite: green`, a reddened existing suite fails it

@@ -113,16 +113,17 @@ the backlog, as step 3 describes.
    In a fix block, an entry the developer did not report counts as open. Before it stages,
    acceptance confirms that the staged changes hold only work an earlier acceptance staged.
    From round 3 on, acceptance runs right after the blind review, whatever that review found, and sorts
-   each problem as blocking or not blocking. A problem is not blocking when two things hold. It needs a
-   condition the block's text does not name, such as a setting or a file name. The code before the
-   block also gave the same result or a worse one when acceptance ran it. With no blocking problem,
-   acceptance lands the block and records each other problem in the backlog. Otherwise the next round
-   works on the blocking problems alone.
+   each problem as blocking or not blocking. A problem is not blocking when three things hold. It needs a
+   condition the block's text does not name, such as a setting or a file name. It is unlikely in normal
+   use and loses no work or data. The code before the block also gave the same result or a worse one
+   when acceptance ran it. With no blocking problem, acceptance lands the block and records each other
+   problem in the backlog. Otherwise the next round works on the blocking problems alone.
 4. If the last round fails, a **closing pass** runs one more developer, and no develop round follows
    it. It makes each fix that is low risk and records each risky fix in the project's backlog. A blind
    review follows it when its changes need one. Then acceptance runs once more and sorts each problem
-   it finds. Here a small problem or a cleanup is not blocking either. A regression, a failing gate, an
-   unmet requirement and a serious defect the block adds are blocking. With no blocking problem,
+   it finds. Here a small problem or a cleanup is not blocking either. Nor is an old problem outside the
+   block's own task, even a serious one, since no round is left to fix it. A regression, a failing gate,
+   an unmet requirement and a serious defect the block adds are blocking. With no blocking problem,
    acceptance lands the block and records each other problem in the backlog.
 5. A block that cannot pass is **parked**. Its work is saved as a commit on a branch and cleared from
    the tree, so nothing is lost and the next block starts clean. One entry in the project's backlog

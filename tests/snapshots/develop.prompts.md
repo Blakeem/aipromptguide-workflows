@@ -38,37 +38,37 @@ this file is stale.
 | develop | 10 | 3 | 30662 | the gate never goes green |
 | develop-closing | 1 | 1 | 32236 | the gate never goes green |
 | quality | 3 | 1 | 9058 | the gate never goes green |
-| acceptance | 17 | 4 | 18158 | the gate never goes green |
+| acceptance | 17 | 4 | 18258 | the gate never goes green |
 | park | 1 | 1 | 10599 | the gate never goes green |
 | develop | 11 | 3 | 31087 | the gate never goes green |
 | develop-closing | 2 | 1 | 32606 | the gate never goes green |
-| acceptance | 18 | 5 | 18346 | the gate never goes green |
-| acceptance | 19 | 4 | 17471 | a parked block, and the run carries on |
+| acceptance | 18 | 5 | 18446 | the gate never goes green |
+| acceptance | 19 | 4 | 17571 | a parked block, and the run carries on |
 | develop | 12 | 3 | 32431 | a parked block, and the run carries on |
-| acceptance | 20 | 4 | 17535 | a parked block, and the run carries on |
-| acceptance | 21 | 4 | 17599 | a parked block, and the run carries on |
+| acceptance | 20 | 4 | 17635 | a parked block, and the run carries on |
+| acceptance | 21 | 4 | 17699 | a parked block, and the run carries on |
 | develop-closing | 3 | 1 | 33658 | a parked block, and the run carries on |
-| acceptance | 22 | 4 | 23234 | a parked block, and the run carries on |
+| acceptance | 22 | 4 | 23334 | a parked block, and the run carries on |
 | develop | 13 | 1 | 33797 | an ordered run stops at a parked block |
 | acceptance | 23 | 1 | 14721 | an ordered run stops at a parked block |
 | develop | 14 | 3 | 32218 | an ordered run stops at a parked block |
 | acceptance | 24 | 1 | 14727 | an ordered run stops at a parked block |
-| acceptance | 25 | 4 | 17465 | an ordered run stops at a parked block |
+| acceptance | 25 | 4 | 17565 | an ordered run stops at a parked block |
 | develop | 15 | 3 | 32413 | an ordered run stops at a parked block |
-| acceptance | 26 | 4 | 17529 | an ordered run stops at a parked block |
-| acceptance | 27 | 4 | 17593 | an ordered run stops at a parked block |
+| acceptance | 26 | 4 | 17629 | an ordered run stops at a parked block |
+| acceptance | 27 | 4 | 17693 | an ordered run stops at a parked block |
 | develop-closing | 4 | 1 | 33640 | an ordered run stops at a parked block |
-| acceptance | 28 | 4 | 23228 | an ordered run stops at a parked block |
+| acceptance | 28 | 4 | 23328 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10611 | an ordered run stops at a parked block |
-| acceptance | 29 | 4 | 18733 | a late round lands the block beside a backlog entry |
-| acceptance | 30 | 5 | 18921 | a late round lands the block beside a backlog entry |
+| acceptance | 29 | 4 | 18833 | a late round lands the block beside a backlog entry |
+| acceptance | 30 | 5 | 19021 | a late round lands the block beside a backlog entry |
 | develop | 16 | 4 | 46878 | a closing pass answers a late acceptance of a fix block |
 | acceptance | 31 | 6 | 23268 | a closing pass answers a late acceptance of a fix block |
 | develop | 17 | 5 | 36638 | a closing pass answers a late acceptance of a fix block |
 | acceptance | 32 | 6 | 23274 | a closing pass answers a late acceptance of a fix block |
-| acceptance | 33 | 7 | 26163 | a closing pass answers a late acceptance of a fix block |
+| acceptance | 33 | 7 | 26263 | a closing pass answers a late acceptance of a fix block |
 | develop-closing | 5 | 2 | 38060 | a closing pass answers a late acceptance of a fix block |
-| acceptance | 34 | 8 | 31981 | a closing pass answers a late acceptance of a fix block |
+| acceptance | 34 | 8 | 32081 | a closing pass answers a late acceptance of a fix block |
 | final-sweep | 3 | 1 | 5449 | a closing pass answers a late acceptance of a fix block |
 | develop | 18 | 6 | 43447 | a fix block closes its issues |
 | acceptance | 35 | 9 | 22984 | a fix block closes its issues |
@@ -104,16 +104,16 @@ this file is stale.
 | park | 16 | 1 | 10432 | developer escalates in an ordered run |
 | acceptance | 45 | 9 | 25437 | log line cap before the sweep |
 | develop-closing | 6 | 1 | 33448 | a closing acceptance lands the block |
-| acceptance | 46 | 4 | 22978 | a closing acceptance lands the block |
+| acceptance | 46 | 4 | 23078 | a closing acceptance lands the block |
 | develop-closing | 7 | 1 | 33818 | a closing acceptance lands the block |
-| acceptance | 47 | 5 | 23166 | a closing acceptance lands the block |
+| acceptance | 47 | 5 | 23266 | a closing acceptance lands the block |
 | develop-closing | 8 | 1 | 33839 | a closing pass reads the amendments |
-| acceptance | 48 | 4 | 23797 | a closing pass reads the amendments |
-| acceptance | 49 | 4 | 18230 | a closing pass gets a blind review |
-| acceptance | 50 | 5 | 18418 | a closing pass gets a blind review |
-| acceptance | 51 | 4 | 23271 | a closing acceptance finds a blocking gap |
+| acceptance | 48 | 4 | 23897 | a closing pass reads the amendments |
+| acceptance | 49 | 4 | 18330 | a closing pass gets a blind review |
+| acceptance | 50 | 5 | 18518 | a closing pass gets a blind review |
+| acceptance | 51 | 4 | 23371 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10749 | a closing acceptance finds a blocking gap |
-| acceptance | 52 | 5 | 23459 | a closing acceptance finds a blocking gap |
+| acceptance | 52 | 5 | 23559 | a closing acceptance finds a blocking gap |
 | park | 18 | 1 | 10749 | a closing acceptance finds a blocking gap |
 | develop | 25 | 8 | 33986 | every block commits first time |
 | quality | 4 | 1 | 9004 | every block commits first time |
@@ -8886,9 +8886,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -10073,9 +10074,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -10316,9 +10318,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -10955,9 +10958,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -11198,9 +11202,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -11863,9 +11868,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -13390,9 +13396,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -14029,9 +14036,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -14272,9 +14280,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -14937,9 +14946,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -15339,9 +15349,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -15596,9 +15607,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -17597,9 +17609,10 @@ GAP BAR. Sort each gap into one of two kinds, and list
 each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" in your review file:
   • Not blocking: an old defect, by the rule below, unless it is a pulled entry's gap.
   • Blocking: every other gap, at any tier.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -18448,9 +18461,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -28358,9 +28372,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -29055,9 +29070,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -29758,9 +29774,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -30034,9 +30051,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -30279,9 +30297,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -30526,9 +30545,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
@@ -30931,9 +30951,10 @@ each under the heading "## Blocking gaps" or, after it, "## Not blocking gaps" i
     changes no blind review has read, which is every gap your RISK AUDIT finds outside its TREE CHECK, a missing risk file included, or a path that changed after its round's snapshot,
     which is every gap your TREE CHECK finds.
   • Not blocking: every other gap, such as an old defect, a low or nit finding or a cleanup.
-OLD DEFECT. The block must do its own job and make nothing worse, and an old defect it only came across
-waits in the backlog. A gap is an old defect only when both of these hold:
+OLD DEFECT. The block must do its own job and make nothing worse, and a rare, harmless old defect it only
+came across waits in the backlog. A gap counts as an old defect only when all of these hold:
   • Its input needs a condition this block's text does not name, such as a setting, a state or a file name.
+  • That input is unlikely in normal use, and the defect loses no work or data.
   • You ran that input on the accepted baseline, found the same defect there with the same result or a worse
     one, and wrote both results with the gap in your review file. When an earlier review file of this block
     holds both results and the code the gap names is unchanged since, copy them in place of a new run.
