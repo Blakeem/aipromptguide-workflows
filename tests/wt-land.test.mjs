@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { section, ok, eq } from './harness.mjs';
-import { runCli, wtStubbed, wtDuring, stageRecordedResolutions, GIT_OVERFLOW_STUB, at, git, norm, firstLine, readOr, sha, gitDirOf, recordOf, withFixture, land, batchOf, stage, commitFile, gateCmd, GATE_GREEN, GATE_ONE_OWNER, lockOf, hookIn, hasGit } from './wt-helpers.mjs';
+import { runCli, wtStubbed, wtDuring, stageRecordedResolutions, GIT_OVERFLOW_STUB, at, git, norm, firstLine, readOr, sha, gitDirOf, withFixture, land, batchOf, stage, commitFile, gateCmd, GATE_GREEN, GATE_ONE_OWNER, lockOf, hookIn, hasGit } from './wt-helpers.mjs';
 
 if (!hasGit) {
   console.log('  ! SKIPPED — git is not on PATH, and every check in this file drives a real repo');
@@ -15,10 +15,10 @@ function landUnlisted(repo, key, gate) {
     ['land', '--repo', repo, '--batch', 'b1', '--key', key, '--gate', gate]);
 }
 
-section('land: two chains with disjoint edits, in order — the first skips the sync, the second merges it');
+section('land: two chains with disjoint edits land in order, the first with no sync and the second past one, and both are gated');
 await withFixture(({ root, repo }) => {
   const { intWt, chains } = batchOf(root, repo, ['alpha', 'beta']);
-  // Counts its own runs, so "the gate was skipped" is an assertion rather than an absence of complaint.
+  // Counts its own runs, so "the gate ran once" is an assertion rather than an absence of complaint.
   const ledger = join(root, 'gate-runs.txt');
   const gate = gateCmd(root, 'count', `require('fs').appendFileSync(${JSON.stringify(ledger)}, process.cwd() + '\\n');\n`);
   stage(chains.alpha, 'alpha.txt', 'alpha\n');
@@ -26,14 +26,14 @@ await withFixture(({ root, repo }) => {
 
   const a = land(repo, 'alpha', gate);
   eq(a.code, 0, `land alpha exits 0 (${firstLine(a.stderr)})`);
-  ok(/sync skipped/.test(a.stderr), '...the FIRST lander finds integration already an ancestor and skips the sync (M28)');
-  eq(readOr(ledger), '', '...and the gate too: it merged nothing, so there is no combined state its own run did not already gate');
+  ok(/sync not needed: aipg\/int-b1 is already in aipg\/b1\/alpha/.test(a.stderr), '...the FIRST lander finds integration already an ancestor and merges nothing');
+  eq(norm(readOr(ledger).trim()), norm(chains.alpha), '...and is gated once all the same, in its own worktree');
   eq(norm(a.stdout.trim()), norm(intWt), '...and prints the integration worktree it landed into');
 
   const b = land(repo, 'beta', gate);
   eq(b.code, 0, `land beta exits 0 (${firstLine(b.stderr)})`);
   ok(/synced aipg\/int-b1/.test(b.stderr), '...the SECOND lander syncs integration in first');
-  const gateRuns = readOr(ledger).split('\n').filter(Boolean);
+  const gateRuns = readOr(ledger).split('\n').filter(Boolean).slice(1);
   eq(gateRuns.length, 1, '...and gates exactly once, on the merge it just made');
   eq(norm(gateRuns[0]), norm(chains.beta), '...in the CHAIN worktree, on the merged state');
 
@@ -148,7 +148,7 @@ await withFixture(({ root, repo }) => {
   const { intWt, chains } = batchOf(root, repo, ['alpha', 'beta']);
   const gate = gateCmd(root, 'needs-fixed', "if (!require('fs').readFileSync('a.txt', 'utf8').includes('fixed')) process.exit(1);\n");
   stage(chains.alpha, 'alpha.txt', 'alpha\n');
-  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first (ancestor skip), so beta must sync and gate');
+  eq(land(repo, 'alpha', gateCmd(root, 'green', GATE_GREEN)).code, 0, 'alpha lands first, so beta must sync');
 
   // The gate passes only because of the UNSTAGED edit, which the land would never carry into integration.
   stage(chains.beta, 'b.txt', 'accepted\n');
@@ -173,7 +173,7 @@ await withFixture(({ root, repo }) => {
   const { intWt, chains } = batchOf(root, repo, ['alpha', 'beta']);
   const gate = gateCmd(root, 'needs-c', "if (!require('fs').existsSync('c.txt')) process.exit(1);\n");
   stage(chains.alpha, 'alpha.txt', 'alpha\n');
-  eq(land(repo, 'alpha', gateCmd(root, 'green', GATE_GREEN)).code, 0, 'alpha lands first, so beta must sync and gate');
+  eq(land(repo, 'alpha', gateCmd(root, 'green', GATE_GREEN)).code, 0, 'alpha lands first, so beta must sync');
 
   // The repo config reaches every worktree, and it hides untracked files from a plain `git status`.
   eq(git(repo, ['config', 'status.showUntrackedFiles', 'no']).code, 0, 'the operator hides untracked files');
@@ -197,7 +197,7 @@ await withFixture(({ root, repo }) => {
   stage(chains.alpha, 'a.txt', 'OWNER\n');
   stage(chains.beta, 'b.txt', 'OWNER\n');
 
-  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first (ancestor skip — its own run already gated that state)');
+  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first, since it is green alone');
   const before = sha(repo, 'refs/heads/aipg/int-b1');
 
   const r = land(repo, 'beta', gate);
@@ -225,9 +225,10 @@ if (has('a.txt') && has('b.txt')) { console.error('two files claim OWNER'); proc
 
   stage(chains.alpha, 'a.txt', 'OWNER\n');
   stage(chains.beta, 'b.txt', 'OWNER\n');
-  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first (ancestor skip, no sync merge on it yet)');
+  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first');
+  eq(gateRuns(), 1, '...gated once');
   eq(land(repo, 'beta', gate).code, 30, 'beta exits 30 on the merged state');
-  eq(gateRuns(), 1, '...having gated exactly once');
+  eq(gateRuns(), 2, '...having gated exactly once');
   const before = sha(repo, 'refs/heads/aipg/int-b1');
 
   // Exit 30 deliberately KEEPS the sync merge on the branch, so from here on integration is an ancestor
@@ -237,14 +238,14 @@ if (has('a.txt') && has('b.txt')) { console.error('two files claim OWNER'); proc
   stage(chains.beta, 'unrelated.txt', 'a change that fixes nothing\n');
   const retry = land(repo, 'beta', gate);
   eq(retry.code, 30, 'a retry that does NOT fix the breakage exits 30 again');
-  ok(!/sync skipped/.test(retry.stderr), '...the kept sync merge is not mistaken for an already-gated state');
-  eq(gateRuns(), 2, '...because the gate really ran a second time');
+  ok(/sync not needed: aipg\/int-b1 is already in aipg\/b1\/beta/.test(retry.stderr), '...though the kept sync merge leaves nothing to sync');
+  eq(gateRuns(), 3, '...because the gate really ran a second time');
   eq(sha(repo, 'refs/heads/aipg/int-b1'), before, '...and integration is still untouched (SHA)');
 
   stage(chains.beta, 'b.txt', 'no claim here\n');
   const fixed = land(repo, 'beta', gate);
   eq(fixed.code, 0, `a retry that DOES fix it lands (${firstLine(fixed.stderr)})`);
-  eq(gateRuns(), 3, '...gated a third time, on the exact state it landed');
+  eq(gateRuns(), 4, '...gated a third time, on the exact state it landed');
   ok(sha(repo, 'refs/heads/aipg/int-b1') !== before, '...and only now does integration move');
   eq(runCli(process.execPath, [join(root, 'gate-counted-owner.cjs')], { cwd: intWt }).code, 0,
     "...leaving integration's own gate green, which is the invariant the retry path had been breaking");
@@ -262,7 +263,7 @@ await withFixture(({ root, repo }) => {
   stage(chains.alpha, 'alpha.txt', 'alpha\n');
   stage(chains.beta, 'beta.txt', 'beta\n');
 
-  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first (ancestor skip — its gate never runs)');
+  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first');
   const before = sha(repo, 'refs/heads/aipg/int-b1');
 
   // No firstLine() on this stderr: it carries the gate's 2 MiB of output, relayed verbatim.
@@ -279,8 +280,8 @@ await withFixture(({ root, repo }) => {
   const { chains } = batchOf(root, repo, ['c1', 'c2', 'c3']);
   const gate = gateCmd(root, 'green', GATE_GREEN);
 
-  const nothing = land(repo, 'c1', gate);
-  eq(nothing.code, 10, 'an untouched chain exits 10 nothing-to-land');
+  const nothing = land(repo, 'c1', gateCmd(root, 'red', 'process.exit(1);\n'));
+  eq(nothing.code, 10, 'an untouched chain exits 10 nothing-to-land, with no run of its red gate');
   ok(/nothing to land/.test(nothing.stderr), `...saying so: ${firstLine(nothing.stderr)}`);
 
   // develop-cycle's passed-but-unstaged halt: the work is GOOD and one `git add` fixes it. Reporting 10
@@ -331,7 +332,7 @@ syncBuiltinESMExports();`)}`;
 /** A hook body that writes 2 MiB, past Node's 1 MiB default for a child's output. */
 const LOUD_HOOK = "#!/bin/sh\nnode -e \"process.stdout.write('x'.repeat(2 * 1024 * 1024))\"\n";
 const FAILING_HOOK = '#!/bin/sh\necho "lint: tool missing" >&2\nexit 1\n';
-/** Lands alpha, which adds alpha.txt, so the next land must sync and gate. Returns the integration commit after it. */
+/** Lands alpha, which adds alpha.txt, so the next land must sync. Returns the integration commit after it. */
 function alphaLanded(repo, chains, gate) {
   stage(chains.alpha, 'alpha.txt', 'alpha\n');
   eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first');
@@ -357,36 +358,15 @@ await withFixture(({ root, repo }) => {
 
   const r = land(repo, 'beta', owner);
   eq(r.code, 30, `the rebased chain is gated, and the gate is red on the combined state (${firstLine(r.stderr)})`);
-  ok(/sync not needed: .*aipg\/int-b1 has moved since aipg\/b1\/beta was cut from it, so the gate runs/.test(r.stderr), `...saying why it is gated: ${firstLine(r.stderr)}`);
+  ok(/sync not needed: aipg\/int-b1 is already in aipg\/b1\/beta/.test(r.stderr), `...saying that nothing was left to sync: ${firstLine(r.stderr)}`);
   ok(/aipg\/b1\/beta KEEPS that combined state/.test(r.stderr), '...and naming no sync merge, since there is none');
   eq(sha(repo, 'refs/heads/aipg/int-b1'), before, '...integration is untouched (SHA)');
   eq(land(repo, 'beta', green).code, 0, 'the same chain lands once the gate is green');
 });
 
-section('land: a first lander whose cut commit is not recorded, or that holds a merge of another branch, is gated');
+section('land: a first lander is gated whatever way it took in another branch, a squash merge included, also once the branch or tag that held the work is gone');
 await withFixture(({ root, repo }) => {
-  const { chains } = batchOf(root, repo, ['alpha', 'beta']);
-  const red = gateCmd(root, 'red', 'process.exit(1);\n');
-  const before = sha(repo, 'refs/heads/aipg/int-b1');
-  const record = recordOf(chains.alpha);
-  eq(readOr(record), `${before}\naipg/b1/alpha\n`, 'prep recorded the commit the chain was cut from and its branch');
-  rmSync(record, { force: true });
-  stage(chains.alpha, 'alpha.txt', 'alpha\n');
-  const unrecorded = land(repo, 'alpha', red);
-  eq(unrecorded.code, 30, 'a chain with no record is gated');
-  ok(/no record holds the commit aipg\/b1\/alpha was cut from/.test(unrecorded.stderr), `...saying so: ${firstLine(unrecorded.stderr)}`);
-
-  commitFile(repo, 'm.txt', 'main\n');
-  eq(git(chains.beta, ['merge', '-q', '--no-ff', '-m', 'hand merge', 'main']).code, 0, 'the operator merges main into beta by hand');
-  const merged = land(repo, 'beta', red);
-  eq(merged.code, 30, 'a chain that holds a hand merge is gated while integration stayed put');
-  ok(/aipg\/b1\/beta holds a merge commit/.test(merged.stderr), `...saying so: ${firstLine(merged.stderr)}`);
-  eq(sha(repo, 'refs/heads/aipg/int-b1'), before, '...and integration never moved');
-});
-
-section('land: a first lander that holds commits made off its branch is gated, also once the branch or tag that held them is gone');
-await withFixture(({ root, repo }) => {
-  const { chains } = batchOf(root, repo, ['alpha', 'beta', 'gamma', 'delta']);
+  const { chains } = batchOf(root, repo, ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta']);
   const red = gateCmd(root, 'red', 'process.exit(1);\n');
   const before = sha(repo, 'refs/heads/aipg/int-b1');
   const gated = (key, what) => {
@@ -394,7 +374,7 @@ await withFixture(({ root, repo }) => {
     // Defensive, so a skip that lands the chain fails its assertions and not every later case.
     if (r.code === 0) git(repo, ['update-ref', 'refs/heads/aipg/int-b1', before]);
     eq(r.code, 30, `${what} is gated while integration stayed put`);
-    ok(r.stderr.includes(`aipg/b1/${key} holds a commit its reflog does not show as made there by git commit, so the gate runs`), `...saying so: ${firstLine(r.stderr)}`);
+    ok(/aipg\/int-b1 is untouched\./.test(r.stderr) && !/green/.test(r.stderr), `...and the message does not call integration green, since no gate ran there: ${firstLine(r.stderr)}`);
     eq(sha(repo, 'refs/heads/aipg/int-b1'), before, '...and integration never moved');
   };
   commitFile(chains.alpha, 'alpha.txt', 'alpha\n');
@@ -404,6 +384,16 @@ await withFixture(({ root, repo }) => {
   commitFile(repo, 'm.txt', 'main\n');
   eq(git(chains.alpha, ['rebase', '-q', 'main']).code, 0, 'the operator rebases alpha onto main');
   gated('alpha', 'a chain rebased onto a moved main');
+
+  for (const [key, how] of [['epsilon', ['--no-ff', '-m', 'hand merge']], ['zeta', ['--squash']], ['eta', ['--squash']]]) {
+    commitFile(chains[key], `${key}.txt`, `${key}\n`);
+    eq(git(chains[key], ['merge', '-q', ...how, 'main']).code, 0, `the operator merges main into ${key} with ${how[0]}`);
+  }
+  gated('epsilon', 'a chain that holds a hand merge');
+  eq(git(chains.zeta, ['commit', '-qm', 'take main']).code, 0, 'the operator commits the squash in zeta');
+  gated('zeta', 'a chain that holds a committed squash merge');
+  ok(git(chains.eta, ['diff', '--cached', '--quiet']).code !== 0, 'the squash in eta is staged, not committed');
+  gated('eta', 'a chain whose squash merge land itself commits');
 
   commitFile(chains.gamma, 'gamma.txt', 'gamma\n');
   eq(git(repo, ['switch', '-q', '--detach', 'main~1']).code, 0, 'the main checkout is detached');
@@ -419,7 +409,7 @@ await withFixture(({ root, repo }) => {
   gated('delta', 'a chain whose amended commit replaced one made elsewhere');
 });
 
-section("land: a chain checked out in another chain's worktree is gated, since the record there is not its own");
+section("land: a chain checked out in another chain's worktree is gated there");
 await withFixture(({ root, repo }) => {
   const { chains } = batchOf(root, repo, ['alpha', 'beta']);
   const red = gateCmd(root, 'red', 'process.exit(1);\n');
@@ -429,7 +419,6 @@ await withFixture(({ root, repo }) => {
   eq(git(chains.beta, ['switch', '-q', 'aipg/b1/alpha']).code, 0, "beta's worktree takes it");
   const r = land(repo, 'alpha', red);
   eq(r.code, 30, `alpha is gated (${firstLine(r.stderr)})`);
-  ok(/no record holds the commit aipg\/b1\/alpha was cut from/.test(r.stderr), '...saying why');
   eq(sha(repo, 'refs/heads/aipg/int-b1'), before, '...and integration never moved');
 });
 
@@ -574,7 +563,6 @@ await withFixture(({ root, repo }) => {
     ['switched to another branch', inInt('to-userb', 'switch', '-q', 'userb'), 'branch userb'],
     ['detached', inInt('to-detached', 'switch', '-q', '--detach', 'aipg/int-b1'), 'a detached HEAD'],
   ]) {
-    // The combined state is gated on each run, since the sync merge stays in beta.
     const r = land(repo, 'beta', gate);
     eq(r.code, 40, `an integration worktree ${what} during the gate exits 40 (${firstLine(r.stderr)})`);
     ok(r.stderr.includes(`has ${held} checked out, so land leaves it in place`) && /switch aipg\/int-b1, then run land again/.test(r.stderr), '...naming what it has checked out and the switch back');
@@ -623,7 +611,7 @@ await withFixture(({ root, repo }) => {
   const inGate = (name, commands) => gateCmd(root, name, `const git = (...args) => require('child_process').execFileSync('git', args, { stdio: 'ignore' });\n${commands}\n`);
   // A formatter: it rewrites the file it judges, so it passes on its own edit.
   const format = gateCmd(root, 'format', "require('fs').writeFileSync('beta.txt', 'formatted\\n');\n");
-  const before = alphaLanded(repo, chains, format);
+  const before = alphaLanded(repo, chains, gateCmd(root, 'green', GATE_GREEN));
   stage(chains.beta, 'beta.txt', 'beta\n');
 
   const edited = land(repo, 'beta', format);
@@ -1009,7 +997,7 @@ await withFixture(({ root, repo }) => {
   const r = land(repo, 'beta', red, ['--scope-file', scope]);
   eq(r.code, 30, `the second lander syncs and is gated (${firstLine(r.stderr)})`);
   ok(/AIPG scope: beta touched beta\.txt outside/.test(r.stderr), '...and its scope report reads the branch');
-  eq(land(repo, 'beta', red).code, 30, '...and is gated again, since the sync merge is found on the branch');
+  eq(land(repo, 'beta', red).code, 30, '...and is gated again');
   eq(land(repo, 'beta', green).code, 0, 'it lands once the gate is green');
   ok(existsSync(at(intWt, 'beta.txt')), '...with its work in integration');
 });

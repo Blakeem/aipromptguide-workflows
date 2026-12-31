@@ -26,7 +26,7 @@ const CAPTURE_MAX_BUFFER = 64 * 1024 * 1024;
  *
  * spawnSync, not execFileSync: execFileSync surfaces stderr only through the exception it throws, so a
  * SUCCESSFUL run's stderr is unreachable — and stderr is where this tool writes everything a human reads
- * (`sync skipped`, `TAKING OVER`, every `AIPG scope:` warning). Asserted through execFileSync, those
+ * (`sync not needed`, `TAKING OVER`, every `AIPG scope:` warning). Asserted through execFileSync, those
  * lines all read as absent on the exit-0 paths that are the only place they appear.
  */
 export function runCli(cmd, args, opts = {}) {
@@ -110,7 +110,7 @@ export const worktreePaths = (repo) => git(repo, ['worktree', 'list', '--porcela
 
 export const sha = (repo, ref) => git(repo, ['rev-parse', '--verify', '--quiet', ref]).stdout.trim();
 export const gitDirOf = (worktree) => abs(git(worktree, ['rev-parse', '--absolute-git-dir']).stdout.trim(), 'git dir');
-/** The file in which prep records the commit a chain was cut from and the chain's branch. */
+/** The file in which prep records the branch of a chain. */
 export const recordOf = (worktree) => join(gitDirOf(worktree), 'aipg-cut');
 export const hookOf = (linkedWorktree) => git(linkedWorktree, ['rev-parse', '--git-path', 'hooks/reference-transaction']).stdout.trim();
 

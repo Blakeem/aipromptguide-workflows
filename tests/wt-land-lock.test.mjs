@@ -132,7 +132,7 @@ await withFixture(({ root, repo }) => {
   stage(chains.alpha, 'alpha.txt', 'alpha\n');
   stage(chains.beta, 'beta.txt', 'beta\n');
 
-  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first (ancestor skip — its gate never runs)');
+  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first');
   const b = land(repo, 'beta', gate);
   eq(b.code, 0, `beta lands, gating the merged state (${firstLine(b.stderr)})`);
 
@@ -167,7 +167,7 @@ await withFixture(({ root, repo }) => {
   stage(chains.alpha, 'alpha.txt', 'alpha\n');
   stage(chains.beta, 'beta.txt', 'beta\n');
 
-  eq(land(repo, 'alpha', gate).code, 0, 'alpha lands first (ancestor skip — its gate never runs, so nothing is stolen yet)');
+  eq(land(repo, 'alpha', gateCmd(root, 'green', GATE_GREEN)).code, 0, 'alpha lands first, past a gate that steals nothing');
   const before = sha(repo, 'refs/heads/aipg/int-b1');
 
   const r = land(repo, 'beta', gate);

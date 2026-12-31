@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { section, ok, eq } from './harness.mjs';
 import { HOOK } from '../tools/wt.mjs';
-import { SCRIPT, wt, GIT_OVERFLOW_STUB, GIT_RACE_STUB, wtStubbed, wtDuring, at, git, norm, firstLine, worktreePaths, sha, hookOf, withFixture, commitFile, spawnCli, hasGit, under, batchOf, gateCmd, hookIn, land, stage, runCli, fixtureEnv, Q } from './wt-helpers.mjs';
+import { SCRIPT, wt, GIT_OVERFLOW_STUB, GIT_RACE_STUB, wtStubbed, wtDuring, at, git, norm, firstLine, readOr, worktreePaths, sha, hookOf, recordOf, withFixture, commitFile, spawnCli, hasGit, under, batchOf, gateCmd, hookIn, runCli, fixtureEnv, Q } from './wt-helpers.mjs';
 
 if (!hasGit) {
   console.log('  ! SKIPPED — git is not on PATH, and every check in this file drives a real repo');
@@ -502,16 +502,20 @@ await withFixture(({ repo }) => {
   ok(!existsSync(under(repo)), '...with no folder made');
 });
 
-section('prep that cannot record the commit a chain was cut from says so, and the first land is gated');
+section('prep records the branch of a chain, and one that cannot says so and leaves clean the folder name');
 await withFixture(({ root, repo }) => {
+  const { chains } = batchOf(root, repo, ['beta']);
+  eq(readOr(recordOf(chains.beta)), 'aipg/b1/beta\n', 'prep recorded the branch of beta');
   // A folder at the record's path makes the write fail, and git runs this hook before prep writes it.
-  hookIn(repo, 'post-checkout', '#!/bin/sh\nmkdir -p "$(git rev-parse --git-dir)/aipg-cut"\n');
-  batchOf(root, repo, []);
+  const hook = hookIn(repo, 'post-checkout', '#!/bin/sh\nmkdir -p "$(git rev-parse --git-dir)/aipg-cut"\n');
   const r = wt(['prep', '--repo', repo, '--batch', 'b1', '--key', 'alpha']);
+  rmSync(hook);
   eq(r.code, 0, 'prep exits 0');
-  ok(/recording the commit .*aipg-alpha was cut from failed \(.*\), so its first land runs the gate/.test(r.stderr), `...naming the failed write: ${firstLine(r.stderr)}`);
-  stage(under(repo, 'aipg-alpha'), 'alpha.txt', 'alpha\n');
-  eq(land(repo, 'alpha', gateCmd(root, 'red', 'process.exit(1);\n')).code, 30, 'the first land runs the gate');
+  ok(/recording aipg\/b1\/alpha as the branch of .*aipg-alpha failed \(.*\), so once that worktree is off its branch, clean finds it by its folder name alone/.test(r.stderr), `...naming the failed write: ${firstLine(r.stderr)}`);
+  eq(git(under(repo, 'aipg-alpha'), ['checkout', '-q', '--detach']).code, 0, 'the worktree is taken off its branch');
+  const off = wt(['clean', '--repo', repo, '--key', 'alpha']);
+  eq(off.code, 40, 'clean then exits 40');
+  ok(/the worktree of aipg\/b1\/alpha at .* has a detached HEAD checked out/.test(off.stderr), `...finding it by its folder name: ${firstLine(off.stderr)}`);
 });
 
 section('init re-uses the kept branch of an earlier batch and says so, and exits 40 when it lacks the --base commit');

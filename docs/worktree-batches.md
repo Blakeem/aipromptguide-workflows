@@ -60,13 +60,10 @@ the folder that each chain's pre-launch command reserves in its own stateDir, su
 same runs/ area under distinct runIds.
 
 At stage 4, `land` commits the chain's staged work, merges the integration branch into the chain, runs the gate in the
-chain worktree and merges the gated commit into the integration branch. It skips the gate only when the
-integration branch is still at the commit `prep` cut the chain from, the chain holds no merge commit, and the reflog of
-the chain branch shows each of its commits as made there by `git commit`, since the chain's own run gated that state. A
-chain rebased onto a moved integration branch or a moved `main` is gated, and so is one that holds an amended or
-cherry-picked commit. The sync merge turns off directory rename
-detection, as the rebase of `close` does. `land` exits 40 and leaves the integration branch where it was in cases
-such as these:
+chain worktree and merges the gated commit into the integration branch. It gates every chain it merges, the first of a
+batch too, since the chain may hold work from another branch that its own run never gated. The sync merge turns off
+directory rename detection, as the rebase of `close` does. `land` exits 40 and leaves the integration branch where it
+was in cases such as these:
 
 - the gate moved the chain branch, switched the worktree off it, or left changes in the worktree. Commit a change
   that belongs to the work, such as a formatter's edit,
@@ -163,13 +160,16 @@ way, with its `runId` as the name (`workflows/develop/CLAUDE.md` §2 steps 4 and
 does. With `--base` omitted, it cuts from the current branch. It records that branch in the
 config of `aipg/<name>`, and `close` lands on it when `--into` is omitted. `--dir` names another parent
 folder, as the develop guide's §2 step 4 says. `close` removes the project folder once it holds no entry, and then a
-derived worktree root folder that holds none. `--provision` runs as it does for `prep`. Since the hook and the land lock guard the
-chains of a batch, `open` installs no hook and `close` takes no lock. A branch that already exists is refused. So is a
-name that starts with `int-` in any case, since `aipg/int-<x>` is the integration branch of batch
-`<x>`. When git creates the worktree and then exits nonzero, as it does on a failed post-checkout
-hook, `open` exits 40 and keeps the worktree. Its stderr relays git's output and names the commands
-that remove the worktree. `prep` does the same. `init` names a rerun of `init`, which re-uses the
-worktree.
+derived worktree root folder that holds none. `--provision` runs as it does for `prep`. When it changes
+`core.hooksPath` so that git no longer finds the hook of a batch whose integration worktree is registered, on its
+branch or off it, `open` exits 40 and keeps the worktree. Its stderr names the batch, both values and how to restore
+the old one. `open` finds an integration worktree that is off its branch by its folder name. Since the hook and the land
+lock guard the chains of a batch, `open` installs no hook and `close` takes no lock. A branch that already exists is
+refused. So is a name that starts with `int-` in any case, since `aipg/int-<x>` is the integration branch of batch
+`<x>`. When git creates the worktree and then exits nonzero, as it does on a failed post-checkout hook, `open` exits 40
+and keeps the worktree. Its stderr relays git's output and names the commands that remove the worktree. `prep` does the
+same, and also names the way on when `clean` refuses the files that hook left. `init` names a rerun of `init`, which
+re-uses the worktree.
 
 `close --into` runs these steps in order:
 
@@ -215,8 +215,14 @@ a commit whose change it already staged while the `--into` branch stayed where i
 - `--into` is omitted and `open` recorded no base for `aipg/<name>`,
 - the rebase would drop a merge commit of `aipg/<name>` and any change made only in that merge,
 - the rebase or the fast-forward would overwrite an ignored file, which git deletes without a word,
-- git refused the rebase or the fast-forward, such as over an edit that a `skip-worktree` or `assume-unchanged`
-  mark hides from `git status`. The stderr of `close` relays git's output, which names the file,
+- an ignored file sits at the old path of a file both branches renamed, where the abort of a rebase that conflicts
+  deletes it. `close` also refuses over one at a path both branches only deleted, which the abort keeps. It does not
+  check the name git gives a displaced file, such as `foo~HEAD`, and the abort may delete an ignored file there,
+- the rebase would run over an edit in the worktree that an `assume-unchanged` mark hides from `git status`, at any
+  path, since the abort of a rebase that stops replaces each such edit,
+- git refused the rebase, such as over an edit that a `skip-worktree` mark hides from `git status`, or the
+  fast-forward, such as over an edit that a `skip-worktree` or `assume-unchanged` mark hides. The stderr of `close`
+  relays git's output, which names the file,
 - the rebase left uncommitted changes in the worktree, such as files a hook wrote,
 - the gate moved `aipg/<name>`, switched the worktree off it, or left changes in the worktree.
 

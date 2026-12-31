@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:f
 import { join } from 'node:path';
 import { section, ok, eq } from './harness.mjs';
 import { HOOK } from '../tools/wt.mjs';
-import { DATA_HOME, recordOf, wt, GIT_OVERFLOW_STUB, cleanStubbed, abs, at, git, norm, firstLine, Q, rx, readOr, worktreePaths, hookOf, otherRepo, withFixture, trashedName, batchOf, stage, gateCmd, GATE_GREEN, opened, lockOf, writeLock, deadPid, hasGit } from './wt-helpers.mjs';
+import { DATA_HOME, recordOf, wt, GIT_OVERFLOW_STUB, cleanStubbed, abs, at, git, norm, firstLine, Q, rx, readOr, worktreePaths, sha, hookOf, otherRepo, withFixture, trashedName, batchOf, stage, gateCmd, GATE_GREEN, opened, lockOf, writeLock, deadPid, hasGit } from './wt-helpers.mjs';
 
 if (!hasGit) {
   console.log('  ! SKIPPED — git is not on PATH, and every check in this file drives a real repo');
@@ -285,6 +285,8 @@ await withFixture(({ root, repo }) => {
   eq(git(chains.alpha, ['branch', '-m', 'other']).code, 0, 'the branch of alpha is renamed');
   eq(git(chains.beta, ['checkout', '-q', '--detach']).code, 0, 'beta is detached');
   eq(git(repo, ['branch', '-D', 'aipg/b1/beta']).code, 0, '...and its branch deleted');
+  // An older version of the tool wrote the commit it cut the chain from above the branch.
+  writeFileSync(recordOf(chains.beta), `${sha(repo, 'refs/heads/main')}\naipg/b1/beta\n`);
 
   for (const [key, held] of [['alpha', 'branch other'], ['beta', 'a detached HEAD']]) {
     refusedIntact(root, repo, key, chains[key],

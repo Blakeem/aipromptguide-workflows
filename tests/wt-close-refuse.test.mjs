@@ -1,6 +1,6 @@
 // tools/wt.mjs close: what it refuses, with nothing changed.
 import { appendFileSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { section, ok, eq } from './harness.mjs';
 import { wt, GIT_OVERFLOW_STUB, wtStubbed, abs, at, git, norm, firstLine, Q, rx, readOr, worktreePaths, sha, otherRepo, withFixture, trashedName, trashedAt, land, commitFile, gateCmd, GATE_GREEN, closeIn, discardIn, opened, unchanged, hasGit } from './wt-helpers.mjs';
 
@@ -286,6 +286,101 @@ await withFixture(({ root, repo }) => {
   eq(readOr(at(later, 'a.txt')), 'local edit\n', '...and the edit is kept');
 });
 
+section('close REFUSES a rebase in a worktree with an edit that an assume-unchanged mark hides, since the abort of a rebase that stops replaces it');
+await withFixture(({ root, repo }) => {
+  const gate = gateCmd(root, 'green', GATE_GREEN);
+  const feat = opened(repo, 'feat');
+  const featTip = commitFile(feat, 'c.txt', 'branch\n');
+  eq(git(feat, ['update-index', '--assume-unchanged', 'a.txt', 'c.txt']).code, 0, 'two files are marked assume-unchanged');
+  writeFileSync(at(feat, 'a.txt'), 'local edit\n');
+  // Both sides add c.txt, so without the refusal the rebase stops and its abort resets a.txt.
+  const mainAt = commitFile(repo, 'c.txt', 'main\n');
+  const r = closeIn(repo, 'feat', 'main', gate);
+  eq(r.code, 40, `a rebase over a hidden edit exits 40 (${firstLine(r.stderr)})`);
+  ok(/rebasing aipg\/feat onto main may replace edits in .* that an assume-unchanged mark hides from git status \(a\.txt\), so that rebase did not run\. Take the mark off with git -C .* update-index --no-assume-unchanged <file>, .*, then run close again/.test(r.stderr), '...naming the edited file alone and the way on');
+  eq(readOr(at(feat, 'a.txt')), 'local edit\n', '...and the edit is kept');
+  unchanged(root, repo, feat, 'feat', mainAt, featTip);
+
+  eq(git(feat, ['update-index', '--no-assume-unchanged', 'a.txt']).code, 0, 'the mark of a.txt is taken off');
+  eq(git(feat, ['checkout', '--', 'a.txt']).code, 0, '...and its edit reverted');
+  eq(closeIn(repo, 'feat', 'main', gate).code, 20, 'with a mark but no hidden edit left, the rebase runs and conflicts');
+
+  const ship = opened(repo, 'ship');
+  commitFile(ship, 's.txt', 'ship\n');
+  eq(git(ship, ['update-index', '--assume-unchanged', 'a.txt']).code, 0, 'a.txt is marked in a worktree whose branch needs no rebase');
+  writeFileSync(at(ship, 'a.txt'), 'local edit\n');
+  eq(closeIn(repo, 'ship', 'main', gate).code, 0, '...and close lands it');
+  eq(readOr(trashedAt(root, ship, 'a.txt')), 'local edit\n', '...with the hidden edit in the trash');
+});
+
+section('close REFUSES a rebase over an ignored file at a path both branches renamed or deleted');
+await withFixture(({ root, repo }) => {
+  const gate = gateCmd(root, 'green', GATE_GREEN);
+  for (const name of ['old', 'both', 'spot']) commitFile(repo, `${name}.txt`, `${name}\n`.repeat(20));
+  commitFile(repo, 'edited.txt', 'one\n');
+  commitFile(repo, 'clone/moved.txt', 'moved\n'.repeat(20));
+  commitFile(repo, 'vendor/gone.txt', 'gone\n'.repeat(20));
+  // info/exclude lives in the common git directory, so it applies in every worktree of the repo.
+  appendFileSync(join(repo, '.git', 'info', 'exclude'), '/old.txt\n/both.txt\n/spot.txt/\n/clone/\n/vendor/\n*~*\n');
+  const branches = {};
+  for (const name of ['old', 'both', 'spot', 'beside', 'clone', 'vendor']) branches[name] = opened(repo, name);
+  const commits = (cwd, what, ...args) => {
+    eq(git(cwd, args).code, 0, `git ${args.join(' ')} exits 0`);
+    eq(git(cwd, ['commit', '-qm', what]).code, 0, '...and is committed');
+  };
+  const refused = (name, file, what, named = file) => {
+    const tip = sha(repo, `refs/heads/aipg/${name}`);
+    mkdirSync(dirname(at(branches[name], file)), { recursive: true });
+    writeFileSync(at(branches[name], file), 'mine\n');
+    const r = closeIn(repo, name, 'main', gate);
+    eq(r.code, 40, `${what} exits 40 (${firstLine(r.stderr)})`);
+    ok(r.stderr.includes('may delete ignored files in ') && r.stderr.includes(`(${named})`), `...naming ${named}`);
+    eq(readOr(at(branches[name], file)), 'mine\n', '...and the file is intact');
+    unchanged(root, repo, branches[name], name, mainAt, tip);
+  };
+  commits(branches.old, 'rename', 'mv', 'old.txt', 'old-branch.txt');
+  commits(branches.both, 'drop', 'rm', '-q', 'both.txt');
+  commits(branches.spot, 'rename', 'mv', 'spot.txt', 'spot-branch.txt');
+  commits(branches.clone, 'rename', 'mv', 'clone/moved.txt', 'moved-branch.txt');
+  commits(branches.vendor, 'drop', 'rm', '-q', 'vendor/gone.txt');
+  commitFile(branches.beside, 'edited.txt', 'two\n');
+  commitFile(branches.beside, 'docs/n.md', 'n\n');
+
+  commits(repo, 'rename', 'mv', 'old.txt', 'old-main.txt');
+  commits(repo, 'drop', 'rm', '-q', 'both.txt');
+  commits(repo, 'rename', 'mv', 'spot.txt', 'spot-main.txt');
+  commits(repo, 'rename', 'mv', 'clone/moved.txt', 'moved-main.txt');
+  commits(repo, 'drop', 'rm', '-q', 'vendor/gone.txt');
+  const mainAt = sha(repo, 'refs/heads/main');
+
+  refused('old', 'old.txt', 'a rebase that conflicts on a file both branches renamed, over an ignored file at its old path,');
+  refused('both', 'both.txt', 'a rebase over an ignored file at a path both branches deleted');
+
+  // git lists an ignored folder that holds its own repository as one entry, such as clone/.
+  for (const name of ['clone', 'vendor']) {
+    mkdirSync(at(branches[name], name), { recursive: true });
+    eq(git(at(branches[name], name), ['init', '-q']).code, 0, `the worktree of ${name} holds an ignored repository at ${name}/`);
+  }
+  refused('clone', 'clone/moved.txt', 'a rebase that conflicts on a file both branches renamed, over a file at its old path in an ignored repository,', 'clone/');
+  rmSync(at(branches.clone, 'clone', 'moved.txt'));
+  mkdirSync(at(branches.clone, 'clone', 'moved.txt'));
+  writeFileSync(at(branches.clone, 'clone', 'moved.txt', 'in.txt'), 'mine\n');
+  eq(closeIn(repo, 'clone', 'main', gate).code, 20, 'a folder at that path in the repository stops no rebase');
+  eq(readOr(at(branches.clone, 'clone', 'moved.txt', 'in.txt')), 'mine\n', '...since the abort keeps it');
+
+  mkdirSync(at(branches.spot, 'spot.txt'));
+  writeFileSync(at(branches.spot, 'spot.txt', 'in.txt'), 'mine\n');
+  eq(closeIn(repo, 'spot', 'main', gate).code, 20, 'an ignored folder at the old path of both renames stops no rebase');
+  eq(readOr(at(branches.spot, 'spot.txt', 'in.txt')), 'mine\n', '...since the abort keeps it');
+  mkdirSync(at(branches.beside, 'docs~old'));
+  for (const file of ['edited.txt~', 'edited.txt~old', 'edited.txt~HEAD.bak', 'docs/~$n.docx', 'docs~old/n.md']) writeFileSync(at(branches.beside, file), 'mine\n');
+  const beside = closeIn(repo, 'beside', 'main', gate);
+  eq(beside.code, 0, `an editor's backup, copies of a file, an Office lock file and a copy of a folder, each ignored beside what the branch wrote, stop no close (${firstLine(beside.stderr)})`);
+  writeFileSync(at(branches.vendor, 'vendor', 'other.txt'), 'mine\n');
+  const vendor = closeIn(repo, 'vendor', 'main', gate);
+  eq(vendor.code, 0, `an ignored repository that holds no file at a path both branches deleted stops no close (${firstLine(vendor.stderr)})`);
+});
+
 section('close REFUSES a rebase or fast-forward that would delete an ignored file, or a fast-forward an untracked file is in the way of, and changes nothing');
 await withFixture(({ root, repo }) => {
   const gate = gateCmd(root, 'green', GATE_GREEN);
@@ -301,7 +396,7 @@ await withFixture(({ root, repo }) => {
   const mainAt = sha(repo, 'refs/heads/main');
   const rebase = closeIn(repo, 'feat', 'main', gate);
   eq(rebase.code, 40, "a rebase whose checkout of main would overwrite the worktree's ignored local.cfg exits 40");
-  ok(/would delete ignored files .*\(local\.cfg\)/.test(rebase.stderr), `...naming it: ${firstLine(rebase.stderr)}`);
+  ok(/may delete ignored files .*\(local\.cfg\)/.test(rebase.stderr), `...naming it: ${firstLine(rebase.stderr)}`);
   eq(readOr(at(feat, 'local.cfg')), 'mine\n', '...and the ignored file is intact');
   unchanged(root, repo, feat, 'feat', mainAt, featTip);
   rmSync(at(feat, 'local.cfg'), { force: true });
@@ -352,7 +447,7 @@ await withFixture(({ root, repo }) => {
   const mainAt = vendor(repo, 'lib', 'x.js');
   const rebase = closeIn(repo, 'feat', 'main', gate);
   eq(rebase.code, 40, "a rebase whose checkout of main would overwrite a file inside the worktree's ignored repository deps/lib exits 40");
-  ok(/would delete ignored files .*\(deps\/lib\/\)/.test(rebase.stderr), `...naming it: ${firstLine(rebase.stderr)}`);
+  ok(/may delete ignored files .*\(deps\/lib\/\)/.test(rebase.stderr), `...naming it: ${firstLine(rebase.stderr)}`);
   eq(readOr(at(feat, 'deps', 'lib', 'x.js')), 'my uncommitted edit\n', '...and the file inside it is intact');
   unchanged(root, repo, feat, 'feat', mainAt, featTip);
 
@@ -379,7 +474,7 @@ await withFixture(({ root, repo }) => {
   const mainAt = commitFile(repo, 'm.txt', 'main moved\n');
   const replay = closeIn(repo, 'feat', 'main', gate);
   eq(replay.code, 40, "a rebase whose replay of the commit that adds the file cache would delete the worktree's ignored cache/x exits 40");
-  ok(/would delete ignored files .*\(cache\/x\)/.test(replay.stderr), `...naming it: ${firstLine(replay.stderr)}`);
+  ok(/may delete ignored files .*\(cache\/x\)/.test(replay.stderr), `...naming it: ${firstLine(replay.stderr)}`);
   eq(readOr(at(feat, 'cache', 'x')), 'mine\n', '...and the ignored file is intact');
   unchanged(root, repo, feat, 'feat', mainAt, featTip);
 });
@@ -399,7 +494,7 @@ await withFixture(({ root, repo }) => {
   const mainAt = sha(repo, 'refs/heads/main');
   const replay = closeIn(repo, 'feat', 'main', gate);
   eq(replay.code, 40, "a rebase whose replay of the commit that modifies p would delete the worktree's ignored p exits 40");
-  ok(/would delete ignored files .*\(p\)/.test(replay.stderr), `...naming it: ${firstLine(replay.stderr)}`);
+  ok(/may delete ignored files .*\(p\)/.test(replay.stderr), `...naming it: ${firstLine(replay.stderr)}`);
   eq(readOr(at(feat, 'p')), 'mine\n', '...and the ignored file is intact');
   unchanged(root, repo, feat, 'feat', mainAt, featTip);
 });

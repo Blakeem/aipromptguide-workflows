@@ -303,7 +303,7 @@ await withFixture(({ root, repo }) => {
 
 // The git calls one close with a rebase onto its recorded base started on this fixture once each repeated question
 // was removed.
-const CLOSE_GIT_CALLS = 44;
+const CLOSE_GIT_CALLS = 45;
 
 section(`one close with a rebase onto its recorded base starts at most ${CLOSE_GIT_CALLS} git processes, so a call that asks git a fact the close already holds is seen`);
 await withFixture(({ root, repo }) => {
