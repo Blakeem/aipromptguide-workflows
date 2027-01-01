@@ -216,6 +216,11 @@ reason the code shows.
    probe. These records are the requirement text and the sourced method text that §1 lets a block hold.
    Routine work in an existing repo pattern skips this, and its method stays out of the block, since the
    developer writes it anyway. A large open question goes to the investigate or docs workflow first.
+   A block that relies on the reply of an outside service rests on a real reply. The planner makes a call
+   that only reads, replaces each secret and each piece of personal data in the reply, and then saves it in
+   the plan's folder. The block names that file by its absolute path, and the developer copies it into the
+   repo's test data. When no such call is possible, such as when the service needs a key, costs money or
+   only accepts writes, the block says that the form of the reply is unverified.
 
    **Name the input's sender.** A block that touches a network, an authentication path or a shared
    resource names who sends its input and what limits that input.
@@ -637,7 +642,8 @@ The roles:
   plan. In a fix block, VERIFY-FIRST checks each entry's `**Fix:**` line the same way, and a line it
   verifies is defective goes under that case. HARDEN handles edge cases, gives each expected failure a
   message that names its cause, logs where the repo logs, adds a test for each risky path and cleans up
-  the code its round added or changed, at every tier.
+  the code its round added or changed, at every tier. Each test it adds, in any phase, follows
+  `TEST_RULES` in `workflows/develop/src/entry.js`.
   SIBLINGS is the sibling rule below. SELF-REVIEW applies the blind reviewer's severity scale, reach
   step and checklist to the code its round changed or read. Code that earlier rounds changed and
   that its round neither changed nor read is outside the self-review, since each earlier round's

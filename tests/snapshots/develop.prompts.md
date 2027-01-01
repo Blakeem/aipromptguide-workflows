@@ -6,86 +6,86 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 33815 | every block accepts first time |
-| quality | 1 | 1 | 8998 | every block accepts first time |
+| develop | 1 | 1 | 35519 | every block accepts first time |
+| quality | 1 | 1 | 9058 | every block accepts first time |
 | acceptance | 1 | 1 | 14727 | every block accepts first time |
-| develop | 2 | 1 | 34240 | every block accepts first time |
+| develop | 2 | 1 | 35944 | every block accepts first time |
 | acceptance | 2 | 2 | 14915 | every block accepts first time |
 | final-sweep | 1 | 1 | 5458 | every block accepts first time |
-| develop | 3 | 2 | 37347 | a feature block accepts under the proactive policy |
+| develop | 3 | 2 | 39051 | a feature block accepts under the proactive policy |
 | acceptance | 3 | 3 | 14804 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5449 | a feature block accepts under the proactive policy |
 | acceptance | 4 | 3 | 16242 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 32240 | quality flags the first round |
+| develop | 4 | 3 | 33944 | quality flags the first round |
 | acceptance | 5 | 1 | 14735 | quality flags the first round |
-| develop | 5 | 3 | 32610 | quality flags the first round |
+| develop | 5 | 3 | 34314 | quality flags the first round |
 | acceptance | 6 | 2 | 14923 | quality flags the first round |
-| develop | 6 | 3 | 32236 | acceptance finds gaps, then passes |
+| develop | 6 | 3 | 33940 | acceptance finds gaps, then passes |
 | acceptance | 7 | 1 | 14733 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 32606 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 34310 | acceptance finds gaps, then passes |
 | acceptance | 8 | 2 | 14921 | acceptance finds gaps, then passes |
 | acceptance | 9 | 1 | 15931 | a nit-only review goes to acceptance |
-| develop | 8 | 3 | 32392 | a nit-only review whose acceptance fails |
+| develop | 8 | 3 | 34096 | a nit-only review whose acceptance fails |
 | acceptance | 10 | 1 | 15971 | a nit-only review whose acceptance fails |
 | acceptance | 11 | 1 | 15546 | a later round reads the amendments |
-| develop | 9 | 3 | 32627 | a later round reads the amendments |
+| develop | 9 | 3 | 34331 | a later round reads the amendments |
 | acceptance | 12 | 1 | 15552 | a later round reads the amendments |
 | acceptance | 13 | 1 | 19575 | a later round is judged low risk |
 | acceptance | 14 | 2 | 19763 | a later round is judged low risk |
 | acceptance | 15 | 1 | 14893 | a round that changes no file carries the gate |
-| quality | 2 | 1 | 9909 | the developer declines a finding |
+| quality | 2 | 1 | 9969 | the developer declines a finding |
 | acceptance | 16 | 1 | 16638 | the developer declines a finding |
-| develop | 10 | 3 | 30662 | the gate never goes green |
-| develop-closing | 1 | 1 | 32236 | the gate never goes green |
-| quality | 3 | 1 | 9058 | the gate never goes green |
+| develop | 10 | 3 | 32366 | the gate never goes green |
+| develop-closing | 1 | 1 | 33940 | the gate never goes green |
+| quality | 3 | 1 | 9118 | the gate never goes green |
 | acceptance | 17 | 4 | 18258 | the gate never goes green |
 | park | 1 | 1 | 10599 | the gate never goes green |
-| develop | 11 | 3 | 31087 | the gate never goes green |
-| develop-closing | 2 | 1 | 32606 | the gate never goes green |
+| develop | 11 | 3 | 32791 | the gate never goes green |
+| develop-closing | 2 | 1 | 34310 | the gate never goes green |
 | acceptance | 18 | 5 | 18446 | the gate never goes green |
 | acceptance | 19 | 4 | 17571 | a parked block, and the run carries on |
-| develop | 12 | 3 | 32431 | a parked block, and the run carries on |
+| develop | 12 | 3 | 34135 | a parked block, and the run carries on |
 | acceptance | 20 | 4 | 17635 | a parked block, and the run carries on |
 | acceptance | 21 | 4 | 17699 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 33658 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 35362 | a parked block, and the run carries on |
 | acceptance | 22 | 4 | 23334 | a parked block, and the run carries on |
-| develop | 13 | 1 | 33797 | an ordered run stops at a parked block |
+| develop | 13 | 1 | 35501 | an ordered run stops at a parked block |
 | acceptance | 23 | 1 | 14721 | an ordered run stops at a parked block |
-| develop | 14 | 3 | 32218 | an ordered run stops at a parked block |
+| develop | 14 | 3 | 33922 | an ordered run stops at a parked block |
 | acceptance | 24 | 1 | 14727 | an ordered run stops at a parked block |
 | acceptance | 25 | 4 | 17565 | an ordered run stops at a parked block |
-| develop | 15 | 3 | 32413 | an ordered run stops at a parked block |
+| develop | 15 | 3 | 34117 | an ordered run stops at a parked block |
 | acceptance | 26 | 4 | 17629 | an ordered run stops at a parked block |
 | acceptance | 27 | 4 | 17693 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 33640 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 35344 | an ordered run stops at a parked block |
 | acceptance | 28 | 4 | 23328 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10611 | an ordered run stops at a parked block |
 | acceptance | 29 | 4 | 18833 | a late round lands the block beside a backlog entry |
 | acceptance | 30 | 5 | 19021 | a late round lands the block beside a backlog entry |
-| develop | 16 | 4 | 46878 | a closing pass answers a late acceptance of a fix block |
+| develop | 16 | 4 | 48582 | a closing pass answers a late acceptance of a fix block |
 | acceptance | 31 | 6 | 23268 | a closing pass answers a late acceptance of a fix block |
-| develop | 17 | 5 | 36638 | a closing pass answers a late acceptance of a fix block |
+| develop | 17 | 5 | 38342 | a closing pass answers a late acceptance of a fix block |
 | acceptance | 32 | 6 | 23274 | a closing pass answers a late acceptance of a fix block |
 | acceptance | 33 | 7 | 26263 | a closing pass answers a late acceptance of a fix block |
-| develop-closing | 5 | 2 | 38060 | a closing pass answers a late acceptance of a fix block |
+| develop-closing | 5 | 2 | 39764 | a closing pass answers a late acceptance of a fix block |
 | acceptance | 34 | 8 | 32081 | a closing pass answers a late acceptance of a fix block |
 | final-sweep | 3 | 1 | 5449 | a closing pass answers a late acceptance of a fix block |
-| develop | 18 | 6 | 43447 | a fix block closes its issues |
+| develop | 18 | 6 | 45151 | a fix block closes its issues |
 | acceptance | 35 | 9 | 22984 | a fix block closes its issues |
-| develop | 19 | 6 | 37051 | a fix block that continues no park closes its issues |
+| develop | 19 | 6 | 38755 | a fix block that continues no park closes its issues |
 | acceptance | 36 | 9 | 20040 | a fix block that continues no park closes its issues |
-| develop | 20 | 4 | 43541 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| develop | 20 | 4 | 45245 | a proactive fix block that continues no park closes its issues and a pulled entry |
 | acceptance | 37 | 6 | 23584 | a proactive fix block that continues no park closes its issues and a pulled entry |
 | acceptance | 38 | 6 | 20324 | a proactive fix block that continues no park and pulled nothing closes its issues |
 | acceptance | 39 | 6 | 24523 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 21 | 5 | 37064 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 21 | 5 | 38768 | a proactive fix block starts round 2 from the statuses it last reported |
 | acceptance | 40 | 6 | 24019 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 22 | 6 | 43998 | a pass of two fix blocks closes its issues |
+| develop | 22 | 6 | 45702 | a pass of two fix blocks closes its issues |
 | acceptance | 41 | 9 | 23438 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5479 | a pass of two fix blocks closes its issues |
 | acceptance | 42 | 9 | 22983 | every issue is already fixed |
-| develop | 23 | 6 | 43429 | an ordered run stops on a fix block that closes nothing |
-| develop | 24 | 7 | 34017 | acceptance passes a fix block that closed nothing |
+| develop | 23 | 6 | 45133 | an ordered run stops on a fix block that closes nothing |
+| develop | 24 | 7 | 35721 | acceptance passes a fix block that closed nothing |
 | acceptance | 43 | 9 | 21934 | acceptance passes a fix block that closed nothing |
 | acceptance | 44 | 9 | 20037 | acceptance passes a fix block that closed nothing but may hold work |
 | park | 3 | 2 | 11134 | acceptance passes a fix block that closed nothing but may hold work |
@@ -103,11 +103,11 @@ this file is stale.
 | park | 15 | 1 | 10442 | developer escalates |
 | park | 16 | 1 | 10432 | developer escalates in an ordered run |
 | acceptance | 45 | 9 | 25437 | log line cap before the sweep |
-| develop-closing | 6 | 1 | 33448 | a closing acceptance lands the block |
+| develop-closing | 6 | 1 | 35152 | a closing acceptance lands the block |
 | acceptance | 46 | 4 | 23078 | a closing acceptance lands the block |
-| develop-closing | 7 | 1 | 33818 | a closing acceptance lands the block |
+| develop-closing | 7 | 1 | 35522 | a closing acceptance lands the block |
 | acceptance | 47 | 5 | 23266 | a closing acceptance lands the block |
-| develop-closing | 8 | 1 | 33839 | a closing pass reads the amendments |
+| develop-closing | 8 | 1 | 35543 | a closing pass reads the amendments |
 | acceptance | 48 | 4 | 23897 | a closing pass reads the amendments |
 | acceptance | 49 | 4 | 18330 | a closing pass gets a blind review |
 | acceptance | 50 | 5 | 18518 | a closing pass gets a blind review |
@@ -115,13 +115,13 @@ this file is stale.
 | park | 17 | 1 | 10749 | a closing acceptance finds a blocking gap |
 | acceptance | 52 | 5 | 23559 | a closing acceptance finds a blocking gap |
 | park | 18 | 1 | 10749 | a closing acceptance finds a blocking gap |
-| develop | 25 | 8 | 33986 | every block commits first time |
-| quality | 4 | 1 | 9004 | every block commits first time |
+| develop | 25 | 8 | 35690 | every block commits first time |
+| quality | 4 | 1 | 9064 | every block commits first time |
 | acceptance | 53 | 10 | 16381 | every block commits first time |
-| develop | 26 | 8 | 34411 | every block commits first time |
+| develop | 26 | 8 | 36115 | every block commits first time |
 | acceptance | 54 | 11 | 16569 | every block commits first time |
 | final-sweep | 5 | 1 | 5770 | every block commits first time |
-| develop | 27 | 9 | 43649 | a fix block commits |
+| develop | 27 | 9 | 45353 | a fix block commits |
 | acceptance | 55 | 12 | 24855 | a fix block commits |
 | final-sweep | 6 | 1 | 5677 | a fix block commits |
 | park | 19 | 1 | 10457 | acceptance commits a rejected block |
@@ -215,6 +215,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement the plan's steps. WIRE IT IN so the feature is actually reachable
@@ -288,8 +305,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -644,8 +662,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -1005,6 +1024,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement this block's steps. WIRE IT IN so the change is actually reachable — convert
@@ -1081,8 +1117,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -1760,6 +1797,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement the plan's steps. WIRE IT IN so the feature is actually reachable
@@ -1833,8 +1887,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -2754,6 +2809,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
@@ -2827,8 +2899,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -3359,6 +3432,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/gate/quality-review-block-b-r1.md
@@ -3435,8 +3525,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -3968,6 +4059,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -4041,8 +4149,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -4573,6 +4682,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md
@@ -4649,8 +4775,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -5404,6 +5531,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -5478,8 +5622,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -6240,6 +6385,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -6313,8 +6475,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -7568,8 +7731,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -7918,6 +8082,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement the plan's steps. WIRE IT IN so the feature is actually reachable
@@ -7991,8 +8172,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -8315,6 +8497,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: CLOSING PASS. Each failure the gate run below shows is your work list. Route each item through the DECISION
@@ -8398,8 +8597,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -8748,8 +8948,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -9242,6 +9443,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement this block's steps. WIRE IT IN so the change is actually reachable — convert
@@ -9318,8 +9536,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -9643,6 +9862,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: CLOSING PASS. Each failure the gate run below shows is your work list. Route each item through the DECISION
@@ -9729,8 +9965,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -10551,6 +10788,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 3's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r3.md
@@ -10625,8 +10879,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -11438,6 +11693,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: CLOSING PASS. READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r5.md. Each gap under its "## Blocking gaps" heading, and each failure
@@ -11523,8 +11795,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -12163,6 +12436,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement the plan's steps. WIRE IT IN so the feature is actually reachable
@@ -12236,8 +12526,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -12782,6 +13073,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -12855,8 +13163,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -13629,6 +13938,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 3's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r3.md
@@ -13703,8 +14029,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -14516,6 +14843,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: CLOSING PASS. READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r5.md. Each gap under its "## Blocking gaps" heading, and each failure
@@ -14601,8 +14945,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -15962,6 +16307,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -16050,8 +16412,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -16784,6 +17147,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -16880,8 +17260,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -17938,6 +18319,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -18046,8 +18444,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -18974,6 +19373,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -19062,8 +19478,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -19769,6 +20186,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -19857,8 +20291,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -20584,6 +21019,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -20672,8 +21124,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -22059,6 +22512,23 @@ code, BUILD's run is the one you report.
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round 1's gate result when your CLASSIFY snapshot shows the tree unchanged.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -22155,8 +22625,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -22955,6 +23426,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -23043,8 +23531,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -24188,6 +24677,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -24276,8 +24782,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -24650,6 +25157,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -24743,8 +25267,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -27943,6 +28468,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: CLOSING PASS. READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md. Every finding and gap in it, and each failure
@@ -28027,8 +28569,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -28638,6 +29181,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: CLOSING PASS. READ E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md. Every finding and gap in it, and each failure
@@ -28725,8 +29285,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -29339,6 +29900,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: CLOSING PASS. READ E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md. Every finding and gap in it, and each failure
@@ -29423,8 +30001,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -31374,6 +31953,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement the plan's steps. WIRE IT IN so the feature is actually reachable
@@ -31447,8 +32043,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -31808,8 +32405,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -32207,6 +32805,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.
 2. BUILD: Implement this block's steps. WIRE IT IN so the change is actually reachable — convert
@@ -32283,8 +32898,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -33032,6 +33648,23 @@ When any phase after BUILD changed code, run the gate once more under BUILD's ru
 phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed
 code, BUILD's run is the one you report.
 Use the tools you have, such as web search or a browser, to check how something behaves, and run the project to see a change working when the project says how to run it and the run writes nothing in the repo.
+TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.
 1. VERIFY-FIRST: the entries come from a PAST snapshot. For EACH ACTIONABLE entry that is not closed, read the CURRENT code and confirm the
    issue still exists. If it is already fixed or no longer applies, record it STALE. An entry's
    **Evidence:** line names the input, probe or document a review confirmed it with. It is a claim to
@@ -33120,8 +33753,9 @@ CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,

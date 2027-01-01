@@ -11,6 +11,14 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
   them in `limitsCut`, and `nextStep` says to show the lines with the plan. Mark a number that you chose as
   yours, so that refine keeps it.
 - **develop: the guide says how to write a limit in a criterion.** The limit names its source beside it.
+- **develop: the tests of a build are more likely to find a fault.** The developer picks test data in which a
+  wrong result differs from the right one, and checks that each new test fails while the behavior that the test
+  covers is missing or broken. One test covers every item of a kind, read from the code's own list. A stored
+  value with several writers gets one test that runs its events in random orders from a fixed seed. A stand-in
+  replaces only what a test cannot run. The blind reviewer reports test data that hides a wrong result.
+- **develop: a plan rests on a real reply of an outside service.** Claude saves one reply beside the plan, with
+  secrets and personal data replaced, and the developer copies it into the test data. When no read-only call is
+  possible, the plan says that the form of the reply is unverified.
 
 ### 2026-12-30
 

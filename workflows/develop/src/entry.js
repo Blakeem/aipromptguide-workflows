@@ -919,8 +919,9 @@ const CHECKLIST = `CHECKLIST:
     (cite the counterpart's file:line), a problem the repo already solves re-solved another way;
   - completeness: behavior the diff gives some inputs or sibling paths and skips for others, such as
     a container, an enum value, a domain or a cleanup step;
-  - tests the diff adds or changes: a test that still passes with the code under test broken, a stub
-    that replaces the behavior under test, a risky path the diff adds with no test;
+  - tests the diff adds or changes: a test that still passes with the code under test broken, test data in
+    which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path
+    the diff adds with no test;
   - prose accuracy: a comment, docstring, string or doc the diff adds or leaves that the code
     contradicts or that now misleads;
   - security, where the diff touches a trust boundary: untrusted input reaching a path, command,
@@ -1022,6 +1023,25 @@ ${snapshotCommands(snapshotIndexArg(id, round))}
 ${RISK_QUESTIONS}`;
 const PATTERN_STEP = `PATTERNS: before you write code, find how the repo already does the same kind of thing, such
    as its names, data shapes and error path, and follow it where the block does not prescribe otherwise.`;
+// PHASE_NOTES renders it, since BUILD, HARDEN and a later phase's fix each add tests. An edit restores a break because
+// the block's work is unstaged, so a git restore of the file would drop it.
+const TEST_RULES = `TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.
+  - Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different
+    value in each row, more items than a limit, and settings that differ from their defaults.
+  - All items: behavior that holds for every item of a kind gets one test over all of them, taken from the
+    code's own list, so a new item is covered without a new test.
+  - Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a
+    reply was saved from an outside service, such as in a file the block names, copy it into the repo's test
+    data with each secret and each piece of personal data replaced, and the service's stand-in gives back that
+    reply. A case that needs other values changes a copy of that reply and keeps its field names and types,
+    unless it tests an error reply or a malformed one.
+  - Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It
+    runs the value's events in random orders from a fixed seed on the real code, and checks after each event
+    the rules that must hold. Use the property testing library the repo has, and add no dependency.
+  - Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code
+    with an edit, never with git, before the next break. One break per behavior is enough. When the test
+    still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its
+    code was built or fixed needs no break.`;
 // A phase after BUILD changes code after BUILD's gate run, so the reported outcome must come from a later run.
 // One run after the last such phase, since a re-run in each phase repeats a slow suite.
 // A carry round (`carryFrom` set) starts on a tree whose gate the round before already satisfied.
@@ -1033,7 +1053,8 @@ phase and before CLASSIFY. That run's outcome is the one you report. When no pha
 code, BUILD's run is the one you report.${carryFrom === null ? '' : `
 A round that changes no file of the TARGET REPO runs no gate and reports test_outcome "not-run". The engine
 then carries round ${carryFrom}'s gate result when your CLASSIFY snapshot shows the tree unchanged.`}
-${TOOLS_LINE}`;
+${TOOLS_LINE}
+${TEST_RULES}`;
 const HARDEN_STEP = `HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure
    with a message that names its cause, log where the repo logs, add a test for each risky path, and
    clean up the code you wrote, at every tier of the SEVERITY scale below.`;

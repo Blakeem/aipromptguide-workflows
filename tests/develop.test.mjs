@@ -4858,6 +4858,8 @@ section('every developer frame works in six phases in every mode, policy and rou
     && reachAndChecklist.includes('CHECKLIST: - build and tests: anything that breaks the build or tests;')
     && reachAndChecklist.includes('a secret reaching a log, result or error; - maintainability: the nit list in the scale above.'),
     'qualityPrompt still carries the reach step and the checklist');
+  ok(reachAndChecklist.includes('- tests the diff adds or changes: a test that still passes with the code under test broken, test data in which a wrong result equals the right one, a stub that replaces the behavior under test, a risky path the diff adds with no test;'),
+    'qualityPrompt: the checklist item on tests names test data that hides a wrong result');
 
   // The two rules sit after the wrong-prose rule, so no reviewer grades a disagreement or an untested risky path as a nit.
   const gradeRules = [
@@ -4879,6 +4881,14 @@ section('every developer frame works in six phases in every mode, policy and rou
   const phaseHeads = [pattern, 'BUILD: ', 'HARDEN: ', 'SIBLINGS: ', 'SELF-REVIEW: ', 'CLASSIFY: '];
   // A phase after BUILD changes code after BUILD's gate run, so one gate run follows the last such phase and its outcome is reported.
   const phaseNotes = "Each phase after BUILD, while it works, runs only a targeted test of the code it changes, such as one test file, when the repo has one, and never the gate. A phase with nothing to do for this round's changes is skipped, such as HARDEN after a change to comments alone, or SIBLINGS when the round made no fix. When any phase after BUILD changed code, run the gate once more under BUILD's rules after the last such phase and before CLASSIFY. That run's outcome is the one you report. When no phase after BUILD changed code, BUILD's run is the one you report.";
+  const testRules = [
+    'TESTS: each test you add, in any phase, fails when the behavior it covers is wrong.',
+    '- Data: pick input that makes a wrong result differ from the right one, such as unsorted values, a different value in each row, more items than a limit, and settings that differ from their defaults.',
+    "- All items: behavior that holds for every item of a kind gets one test over all of them, taken from the code's own list, so a new item is covered without a new test.",
+    "- Real code: a stand-in replaces only what a test cannot run, such as a network, a clock or a window. When a reply was saved from an outside service, such as in a file the block names, copy it into the repo's test data with each secret and each piece of personal data replaced, and the service's stand-in gives back that reply. A case that needs other values changes a copy of that reply and keeps its field names and types, unless it tests an error reply or a malformed one.",
+    "- Order: a stored value that more than one part writes gets one test, in place of tests of single orders. It runs the value's events in random orders from a fixed seed on the real code, and checks after each event the rules that must hold. Use the property testing library the repo has, and add no dependency.",
+    '- Seen to fail: break the behavior the test covers, run that test alone, see it fail, and restore the code with an edit, never with git, before the next break. One break per behavior is enough. When the test still passes, improve it, or DROP + LOG why the break changes no behavior. A test you saw fail before its code was built or fixed needs no break.',
+  ];
   const fullSuite = 'Also run the FULL suite to confirm you did not redden it (report full_suite_outcome). When the verification command is already the full suite, its one run counts for both, and full_suite_outcome reports that run.';
   const harden = 'HARDEN: in the code this round added or changed, handle edge cases, handle each expected failure with a message that names its cause, log where the repo logs, add a test for each risky path, and clean up the code you wrote, at every tier of the SEVERITY scale below.';
   const reachSkip = 'In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.';
@@ -4919,6 +4929,8 @@ section('every developer frame works in six phases in every mode, policy and rou
         const procedureAt = at(procedure[mode]);
         ok(count(dev, phaseNotes) === 1 && at(`${procedure[mode]} ${phaseNotes}`) === procedureAt && procedureAt < at(pattern),
           `${where}: the procedure states once, beside the phase list, the targeted test, the skip rule and the one final gate run`);
+        ok(testRules.every((rule) => count(dev, rule) === 1) && at(testRules[0]) > at(phaseNotes) && at(testRules[testRules.length - 1]) < at(pattern),
+          `${where}: the procedure states each rule for an added test once, before the phases that add tests`);
         ok([['HARDEN: ', 'SIBLINGS: '], ['SIBLINGS: ', 'SELF-REVIEW: '], ['SELF-REVIEW: ', 'CLASSIFY: ']].every(([from, to]) => !gateRerunText.test(between(dev, from, to))),
           `${where}: HARDEN, SIBLINGS and SELF-REVIEW tell no re-run of the gate`);
         ok(dev.includes(reachSkip) && at(reachSkip) > at('SELF-REVIEW: ') && at(reachSkip) < at('REACH: for every function'),

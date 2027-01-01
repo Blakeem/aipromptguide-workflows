@@ -76,7 +76,10 @@ Every block runs the same loop, up to `maxRounds`. In rounds 1 and 2, every prob
 the block to another round. From round 3 on, a problem that the code before the block already had may go to
 the backlog, as step 3 describes.
 
-1. A **developer** works in six phases and leaves its work unstaged.
+1. A **developer** works in six phases and leaves its work unstaged. It picks test data in which a wrong
+   result differs from the right one. It checks that each new test fails while the behavior that the test
+   covers is missing or broken. When several parts of the code write one stored value, a test runs
+   their events in random orders.
    - **Patterns.** It finds how the repo already does the same kind of thing.
    - **Build.** It builds the block and runs the gates. In a round that answers a review, it fixes or
      logs each finding in that review, or only the blocking ones where step 3 says so. It first confirms
@@ -149,7 +152,9 @@ Install the `aipg` plugin, or clone the repo as `aipg/` and drive it by path.
 
 Claude reads `workflows/develop/CLAUDE.md` and follows it.
 
-1. Claude writes the plan file with you in plan mode.
+1. Claude writes the plan file with you in plan mode. When a block relies on the reply of an outside service,
+   Claude saves a real reply beside the plan, with secrets and personal data replaced. When it cannot get one,
+   the block says that the form of the reply is unverified.
 2. The [refine](../refine/) workflow reviews the plan until it has no defects left.
 3. You approve the final plan text.
 4. develop builds the blocks.
