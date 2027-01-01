@@ -154,9 +154,16 @@ Claude reads `workflows/develop/CLAUDE.md` and follows it.
 
 1. Claude writes the plan file with you in plan mode. When a block relies on the reply of an outside service,
    Claude saves a real reply beside the plan, with secrets and personal data replaced. When it cannot get one,
-   the block says that the form of the reply is unverified.
+   the block says that the form of the reply is unverified. Each `feature` and `section` block holds two
+   small tables. One names the part that owns each thing that several parts write. The other shows each
+   event that can go wrong and what must happen then. For a block that shares state or takes input, a
+   separate agent first checks the block against the code. It fills both tables in full in
+   `design-check-<block id>.md` beside the plan. `plan-block.mjs --list` and `plan-edit.mjs args` refuse a
+   plan while a cell or a note of the section is open.
 2. The [refine](../refine/) workflow reviews the plan until it has no defects left.
-3. You approve the final plan text.
+3. You approve the final plan text. The approval summary lists each outcome that Claude chose for you, marked
+   `(default)`. The developer may build another outcome in place of a default, and logs each one with its
+   reason.
 4. develop builds the blocks.
 5. Before each launch, `tools/plan-edit.mjs args` writes the results of every finished run into the
    plan file's `status:` lines. A relaunch then builds only what is still `todo`. Its `--reserve` flag
@@ -176,9 +183,9 @@ snapshot and ends with its sweep of each changed name), the backlog entries a bl
 `proactive` (`PULLED-<id>.md`), and the sweep result (`SWEEP.md`). The run folder itself holds each block's
 declined findings (`gate/DISMISSED-<id>.md`), any plan amendment (`AMENDED-<id>.md`), the questions that
 stopped an ordered run (`NEEDS-USER.md`), an unordered run's question for one block (`question-<id>.md`,
-which the park also copies into that block's backlog entry), and the defaults the developer took, a
-pointer to each plan amendment and each fix the developer made to a problem the code already had that its
-block did not require (`DECISIONS.md`).
+which the park also copies into that block's backlog entry), and the defaults the developer took, each
+`(default)` outcome of the plan that it replaced, a pointer to each plan amendment and each fix the developer
+made to a problem the code already had that its block did not require (`DECISIONS.md`).
 The run's summary names each `DISMISSED-<id>.md` file, so you can audit every finding a developer
 declined. A relaunch removes no line from these files. It marks a declined finding, an amendment or a
 pointer line that no longer applies with `RETIRED launch <n>:`, where `<n>` is the launch that retired it.

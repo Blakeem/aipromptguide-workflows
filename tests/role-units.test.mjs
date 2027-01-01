@@ -770,6 +770,7 @@ const ACCEPTANCE_ROLE = {
 // sorts its gaps, a DISMISSED file present and absent, and the gates with a test and without one. `absent.pulled` differs
 // from `absent.dismissed` in every case, so a frame that hands a function the wrong one renders another text.
 const PLAN_ACCEPTANCE_INPUT = {
+  designNotes: (id) => `DESIGN-NOTES ${id}`,
   GATES: { build: 'BUILD-CMD', test: 'TEST-CMD' }, GIT: 'git -C E:/repo', LAUNCH_DIR: DEV_LAUNCH_DIR, blockRef: (p) => `BLOCK-REF ${p.id}`,
   acceptanceFile: (id, r) => formatAddress(DEV_LAUNCH_DIR, `acceptance-review-${id}-r${r}.md`),
   dismissedFile: (id) => formatAddress(DEV_GATE_DIR, `DISMISSED-${id}.md`),
@@ -813,7 +814,7 @@ const PLAN_ACCEPTANCE_ROLE = {
 // `absent.pulled` differs from `absent.dismissed` in every case,
 // so a frame that hands a function the wrong one renders another text.
 const FIX_ACCEPTANCE_INPUT = {
-  ...Object.fromEntries(Object.entries(PLAN_ACCEPTANCE_INPUT).filter(([name]) => name !== 'GATES')),
+  ...Object.fromEntries(Object.entries(PLAN_ACCEPTANCE_INPUT).filter(([name]) => !['GATES', 'designNotes'].includes(name))),
   PROACTIVE: true, COMMIT: true,
   backlogRoute: (p, owner, { indent = '   ' } = {}) => `BACKLOG-ROUTE ${p.id} ${owner} [${indent}]`,
   BACKLOG_LIST: 'BACKLOG-LIST', backlogEntryTool: (p, item, indent) => `BACKLOG-ENTRY-TOOL ${p.id} ${item} [${indent}]`,

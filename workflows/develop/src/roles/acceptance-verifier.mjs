@@ -105,7 +105,7 @@ export const acceptanceSchema = ({ PROACTIVE, COMMIT, SORTED_PASS_TERM, STAGED_T
 export const acceptancePrompt = ({ ACCEPTANCE_FRAME, NOTHING_ABSENT }, p, round, { claimedFixed = [], claimedStale = [], reportedSkipped = [], reportedFailed = [], unreportedIssues = null, earlierReviews = [], gradedReviews = [], reviewListed = false, riskRounds = [], riskSnapshots = {}, closingRecorded = [], pulledReported = [], indexTree = null, absent = NOTHING_ABSENT } = {}) =>
   ACCEPTANCE_FRAME[p.mode](p, round, { claimedFixed, claimedStale, reportedSkipped, reportedFailed, unreportedIssues, earlierReviews, gradedReviews, reviewListed, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent });
 
-export const planAcceptancePrompt = ({ GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, sortsGaps, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, gapBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, gradedReviews, reviewListed, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
+export const planAcceptancePrompt = ({ GATES, GIT, LAUNCH_DIR, blockRef, acceptanceFile, dismissedFile, SETTLED, ENV, roundGateRun, ACC_SUITE_LINE, ACC_BASELINE_LINE, DIFF_READ_ORDER, PROSE_HUNK_READ, sortsGaps, ROUND_NOTE, TOOLS_LINE, FIX_DIRECTION, designNotes, regressionRule, regressionStep, earlierFindingsStep, riskAuditStep, LEDGER_LINES, amendmentsSection, failBullet, ADD_NOTE, indexCheck, gapBar, recordedEntriesCheck, passBullet, STEP8_GAP_NOTE, NO_OP_GAPS, NO_OP_COMMIT, commitStep, pulledAcceptance, PULLED_REVERT_NOTE, reviewStatus, ACCEPTANCE_CHECK_RULE }, p, round, { earlierReviews, gradedReviews, reviewListed, riskRounds, riskSnapshots, closingRecorded, pulledReported, indexTree, absent }) => {
   const isSection = p.mode === 'section';
   const reachStep = isSection
     ? `REACHABILITY: prove every integration point this block owns is satisfied — every call site
@@ -154,10 +154,11 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   ${ACC_BASELINE_LINE}
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. ${designNotes(p.id)}
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. ${earlierFindingsStep(p, earlierReviews, absent.dismissed, gradedReviews)}
 3. ${reachStep}
 4. ${regressionStep(p, round, indexTree)}

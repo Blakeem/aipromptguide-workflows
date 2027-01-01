@@ -31,8 +31,10 @@ steps 39 to 44.
    Output: each block it informs records the repo's pattern, the chosen method and their sources.
 5. (for a fix-mode file from debug's review) Triage it as `workflows/audit/CLAUDE.md`, kind defects, says
    (§2 step 1). Output: each issue file triaged, with its developer model set.
-6. (for a plan file you write) Author it at `<root>/plans/<runId>/` (§1, §2 step 1, §3). Output: the plan
-   file, whose blocks hold requirement text and only the method text §1 lets a block hold.
+6. (for a plan file you write) Author it at `<root>/plans/<runId>/`. Once every block is written, send one
+   subagent per block that owes the design check, and settle each block's `### Design` section from its
+   tables (§1, §2 step 1, §3). Output: the plan file, whose blocks hold requirement text and only the method
+   text §1 lets a block hold, and one `design-check-<block id>.md` beside it per block that owes the check.
 7. (for a plan file you write) Fit each block inside its round-1 context size, splitting a block by §1's
    rule (§1). Output: every block inside §1's context size.
 8. (for a plan file you write) Refine the plan once, relaunching only a terminal that is not `converged`
@@ -46,7 +48,7 @@ steps 39 to 44.
     names, in the foreground (§2 step 3). Output: the printed args and each `packed` note, which give each
     pass row's model and effort and each member the pass raises.
 12. (for a plan file you write) Get the user's approval of the plan's final text, shown with the approval
-    summary that §2 step 3, §3 and §4 describe (§2 step 2). Output: the user's approval.
+    summary that §2 steps 1 and 3, §3 and §4 describe (§2 step 2). Output: the user's approval.
 13. Check that the `MEMORY.md` index this session loaded at its start, and each topic file it points to,
     holds no line on this run's plan or goal, and when one does, remove the line and launch from a new
     session. Then run `node <plan-edit.mjs> args <planPath>`, with the flags §2 step 3 names and
@@ -128,11 +130,11 @@ steps 39 to 44.
 35. (once step 34 landed the run) Run the full gate in the user's checkout (§2 step 6). Output: the gate's
     result.
 36. (once step 34 landed the run) Confirm that the landed code still holds the change of each
-    `PROACTIVE <id>:` or `FOCUSED <id>:` line in `DECISIONS.md` (§2 step 6, §4). Output: each such line
-    confirmed or left out of the report.
+    `PROACTIVE <id>:`, `FOCUSED <id>:` or `DEPARTED <id>:` line in `DECISIONS.md` (§2 step 6, §4, §5).
+    Output: each such line confirmed or left out of the report.
 37. (once step 34 landed the run) Report the run's summary to the user: each landed block, the gate's result
     step 35 gave, each backlog entry, nit and `DISMISSED-<id>.md` path step 28 named, each `DECISIONS.md`
-    line that is not retired (§5), with a `PROACTIVE` or `FOCUSED` line only once step 36 confirmed it, each
+    line that is not retired (§5), with a line step 36 names only once that step confirmed it, each
     file you resolved at a close exit 20, each file you changed at a close exit 30 with the reason, a skipped
     backlog build and, in stage delivery, each unfinished branch that `nextStep` says to delete once the user
     commits the staged work, with its `git branch -D` command (§2 step 6, §7). Output: the summary.
@@ -222,8 +224,25 @@ reason the code shows.
    repo's test data. When no such call is possible, such as when the service needs a key, costs money or
    only accepts writes, the block says that the form of the reply is unverified.
 
-   **Name the input's sender.** A block that touches a network, an authentication path or a shared
-   resource names who sends its input and what limits that input.
+   **Check the design.** A `feature` or `section` block holds a `### Design` section (§3). Once every block
+   is written, send one fresh subagent for each block that owes the design check. A block owes it when it
+   adds or changes a stored value, a mode, a file, a resource or an output that other code also touches, or
+   when it takes input from a user, a file or a service. Any other block gets no subagent, and its section
+   holds `None:` with that reason. Tell each subagent to read and follow the `DESIGN-CHECK.md` beside this
+   guide, by its absolute path, and give it the plan path, the block id, the repo and the output path,
+   `design-check-<block id>.md` in the plan's folder. It fills both tables in full in that file, with
+   every thing and event it looked at. Then:
+   1. (when a file is missing or holds an empty cell) Send that block's subagent again. Output: a file with
+      no empty cell for each block that owes the check.
+   2. Copy the rows that §3 names into each block, with their notes. A part with a `W` in the subagent's table
+      goes under `Written by`. Output: the block's `### Design` section.
+   3. Settle each open cell from the code or the user's words. Mark each note they do not settle `(default)`,
+      with the outcome you recommend, so no run stops for it. Output: `plan-block.mjs <planPath> --list`
+      exits 0, and it prints `"design": "missing"` for no block you wrote.
+
+   The approval summary lists every `(default)` note. A block is checked once, so a later split or another
+   change by refine or by the user sends no second subagent. Each block a split makes takes the rows and notes
+   that concern it, and the `design-check` file of the block it came from stands for it.
 2. **Refine it, then get approval.** Run the refine workflow on the file until it returns `converged`,
    under the run-once rule in `workflows/refine/CLAUDE.md` §2 step 3, then the user approves the FINAL
    text.
@@ -384,7 +403,7 @@ reason the code shows.
      files and the ignored files that provision copied. Report the result with the run's summary: each
      landed block, each backlog entry the run added with its severity, or its category when it has no
      severity line, its title and its decision, each `DECISIONS.md` line that is not retired (§5), showing
-     a logged fix line only after you confirm the landed code still holds its change, the path of each
+     a line §0 step 36 names only after you confirm the landed code still holds its change, the path of each
      `DISMISSED-<id>.md` that `nextStep` names and that exists, and each finding that acceptance graded nit
      in the reviews it names.
    - `20`: the rebase conflicted with commits the branch gained during the run, or the branch moved
@@ -426,6 +445,44 @@ are what the fix worker verifies and fixes (ACTIONABLE decisions only, verify-fi
 marked stale). It works no entry whose `- status:` is `fixed` or `stale` and returns no result for one.
 `--list` fails on a `todo` fix block with no `### [<id>]` entry. audit.mjs's defects kind writes these
 files, and hand-authored external inventories use the same shape.
+
+**The Design section.** A `feature` or `section` block holds two tables and their numbered notes, in this
+form:
+
+```
+### Design
+
+**Who touches what**
+
+| Thing | Written by | Wins |
+|---|---|---|
+| The saved volume | the settings page, the sync job (1) | the settings page |
+
+**What can go wrong**
+
+| Event | Missing | Twice | Out of order | Odd value | Halfway |
+|---|---|---|---|---|---|
+| The app loads the saved volume | 2 | ok | ok | 2, 3 | ok |
+
+1. The sync job brings another volume while the page is open → the page keeps its own. (owner)
+2. No volume is saved, or it is no number → the app starts at the default volume. (repo: settings.js, defaults)
+3. The volume is above the maximum → the app uses the maximum. (default)
+```
+
+- A line `None: <reason>` under a title stands in for a table that has no row. Above both titles it stands
+  in for both tables.
+- **Who touches what** lists only the things with more than one writer. A thing is a stored value, a mode,
+  a file, a list, a resource or an output that a user sees. `Wins` names one part. "Last writer" is no
+  answer, since it means that nobody owns the thing.
+- **What can go wrong** lists only the events with an open or decided case. `DESIGN-CHECK.md` says what each
+  column covers. Under `Odd value`, a block that touches a network, an authentication path or a shared
+  resource says who sends its input and what limits that input. A cell holds `ok` or note numbers.
+- A note is one short sentence: the case, an arrow, the outcome, and its source as `(owner)` for the user's
+  words, `(repo: <place>)`, `(source: <doc>)` or `(default)`. Write one only where a wrong guess changes
+  what a user sees, loses data or breaks another part. The form of the code stays the developer's choice.
+
+`--list` and `plan-edit.mjs args` fail on a `todo` block whose section holds an open place
+(`tools/CLAUDE.md`). §5 says how the developer and acceptance treat each note.
 
 **Choosing a block's developer model.** Set `model:` on each block while writing the plan. The user
 may override it. Read the repo's saved `models.develop` first (`project-settings.mjs roles`, §2 step
@@ -694,7 +751,9 @@ The roles:
   proceed without goes to `NEEDS-USER.md` in an ordered run, which halts on it, and to the block's
   own `question-<id>.md` in an unordered run, under the heading `## Question: <id> rN, launch <n>`. Park
   copies the latest such entry of its launch into the block's backlog entry either way. A default it
-  took goes to `DECISIONS.md`, beside each plan amendment pointer. In SIBLINGS, for each finding it
+  took goes to `DECISIONS.md`, beside each plan amendment pointer. It may depart from a `(default)` note of
+  the block's `### Design` section (§3) without proof of a defect, and logs the outcome it built and the
+  reason there as one `DEPARTED <id>:` line. In SIBLINGS, for each finding it
   fixes in any phase and each fix the block requires, it greps for every sibling
   path with the same mechanism and fixes each one, at any tier, that its zone routing fixes (§4). It
   logs every other sibling, and a sibling in code the block's text excludes or that another block of
@@ -753,7 +812,10 @@ The roles:
   accepts, its review file, which the blind reviewer never reads, names the case that holds. An amendment in
   `AMENDED-<id>.md` is the developer's claim too. Acceptance reproduces its defect against the file:line
   and the clause it cites before the amendment excuses a criterion, and an amendment whose defect it
-  cannot confirm leaves that criterion unmet. Acceptance may also override a line whose reason holds.
+  cannot confirm leaves that criterion unmet. It checks each note of the block's `### Design` section as a
+  criterion. A `(default)` note the developer departed from is met only when a `DEPARTED <id>:` line names the
+  outcome the change gives and acceptance finds that its reason holds. Acceptance may also override a line
+  whose reason holds.
   Each gap it writes gives a fix direction it checked against the code it would change. A line whose
   reason starts `ESCALATED:` records a default routed to the user, and acceptance holds it. It audits
   the risk file of each round since the block's last blind review or last clean risk audit that changed
@@ -797,8 +859,9 @@ The roles:
   4). In fix mode, an entry with an `- origin:` line holds a parked block's unfinished work. When it also
   carries a `- branch:` line, the round-1 developer restored that branch's work (§7), unless the accepted
   baseline already holds it, so acceptance judges that entire branch work as the entry's fix. Every such
-  entry's fix also meets every acceptance criterion of each block its `- origin:` line names, and for a
-  feature or section block its reachability. The gaps the entry's `**What:**` copies are another agent's
+  entry's fix also meets every acceptance criterion of each block its `- origin:` line names, each note of
+  that block's `### Design` section not marked `(default)`, and for a feature or section block its
+  reachability. The gaps the entry's `**What:**` copies are another agent's
   claims. The round-1 developer confirms each against the code as it confirms a review finding, closes each
   one it confirms and declines each one it refutes with a DISMISSED line. Acceptance counts a listed gap
   closed when the code closes it or a ledger line declines it. A listed gap for a wrong risk answer,

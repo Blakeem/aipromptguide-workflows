@@ -162,7 +162,8 @@ cutoff encodes what one model could judge, and a more capable model then does wo
 ### Process is explicit, and problem solving is the agent's
 A text that directs an agent, such as a prompt or a plan, states what agents share: the goal and
 requirements, the user's decisions, the tools and how to run them, each name, shape or location that must
-agree across parts, the place and form of each output, and who reads it. A sentence that says to do
+agree across parts, the place and form of each output, and who reads it. A plan also states the owner of
+each shared thing and the outcome of each case that can go wrong. A sentence that says to do
 something names what to do it with and where the result goes. Each action that must happen is a numbered
 step that names its output, and each point where the agent decides is labeled as its choice. How to meet
 the requirements is left to the agent. A method is written down only when the agent's model lacks it, with

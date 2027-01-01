@@ -88,9 +88,9 @@ section('--list derives the control object, so nothing about the roadmap is hand
   eq(JSON.stringify(listed), JSON.stringify({
     goal: '', ordered: false, suite: 'green', sweep: 'none',
     blocks: [
-      { id: 'session-store', title: 'redis-backed session table', mode: 'feature', gate: 'green', status: 'todo' },
-      { id: 'login-endpoint', title: 'POST /session', mode: 'feature', gate: 'green', status: 'todo' },
-      { id: 'logout-endpoint', title: 'DELETE /session', mode: 'feature', gate: 'build-only', status: 'todo' },
+      { id: 'session-store', title: 'redis-backed session table', mode: 'feature', gate: 'green', status: 'todo', design: 'missing' },
+      { id: 'login-endpoint', title: 'POST /session', mode: 'feature', gate: 'green', status: 'todo', design: 'missing' },
+      { id: 'logout-endpoint', title: 'DELETE /session', mode: 'feature', gate: 'build-only', status: 'todo', design: 'missing' },
     ],
   }), 'the file keys, then one row per block, every default already applied');
 }
@@ -338,6 +338,118 @@ section('--list rejects a todo fix block with no issue entry, and validate() doe
   eq(failsWith0(fixBlock('status: todo\n')), '', 'validate() still accepts a todo fix block with no entry');
 }
 
+// Each row differs in every cell and the notes stand out of order, so a fault read from a wrong row, column or note shows.
+const DESIGN = [
+  '### Design', '', '**Who touches what**', '', '| Thing | Written by | Wins |', '|---|:---|---:|',
+  '| The saved volume | the page, the sync job (4) | the page |', '| The log `a|b` | the tool | the tool, at exit |', '',
+  '**What can go wrong**', '', '| Event | Missing | Twice | Out of order | Odd value | Halfway |', '|---|---|---|---|---|---|',
+  '| The page loads | 2 | ok | OK | 1, 3 | ok |', '| A \\| B is saved (1) | ok | 4 | ok | ok | 2 |', '',
+  '3. Case three → outcome. (owner)', '1. Case one → outcome. (default)', '4) Case four → outcome. (repo: a.mjs)', '2. Is it there? → outcome. (default)', '',
+  '### Acceptance criteria', '', '- It works?', '',
+].join('\n');
+const designFault = (from, to, preamble) => {
+  if (!DESIGN.includes(from)) throw new Error(`the Design fixture lacks "${from}"`);
+  return planFails(ONE(preamble, DESIGN.replace(from, to)));
+};
+
+section('--list fails on an open place in a todo block\'s Design section, naming the block, the table, the row and the column, or the note');
+{
+  eq(planFails(ONE(undefined, DESIGN)), '', 'settled tables list, with a quoted and an escaped "|" read as text');
+  const WHO = 'plan "a", table "Who touches what"';
+  const CASES = 'plan "a", table "What can go wrong"';
+  const kinds = [
+    ['| the tool, at exit |', '| |', `${WHO}, row "The log \`a|b\`", column "Wins": the cell is empty`, 'an empty cell'],
+    ['| 4 | ok | ok | 2 |', '| 4 | ok | ok |', `${CASES}, row "A \\| B is saved (1)", column "Halfway": the cell is empty`, 'a row with too few cells'],
+    ['| The page loads |', '| |', `${CASES}, row 1, column "Event": the cell is empty`, 'an empty first cell'],
+    ['| 1, 3 |', '| ? |', `${CASES}, row "The page loads", column "Odd value": "?" holds a "?"`, 'a "?"'],
+    ['| the page |', '| the page? |', `${WHO}, row "The saved volume", column "Wins": "the page?" holds a "?"`, 'a winner with a "?"'],
+    ['| the page |', '| Last writer |', `${WHO}, row "The saved volume", column "Wins": "Last writer" names no owner`, 'the winner "last writer"'],
+    ['| the page |', '| the last write wins |', `${WHO}, row "The saved volume", column "Wins": "the last write wins" names no owner`, 'the last writer in other words'],
+    ['| the page |', '| - |', `${WHO}, row "The saved volume", column "Wins": "-" names no owner`, 'a dash as the winner'],
+    ['| 1, 3 |', '| 1, 5, 3 |', `${CASES}, row "The page loads", column "Odd value": no note 5 stands below the tables`, 'a case note that does not exist'],
+    ['the sync job (4)', 'the sync job (4, 6)', `${WHO}, row "The saved volume", column "Written by": no note 6 stands below the tables`, 'a writer note that does not exist'],
+    ['4) Case four', 'Case four', `${CASES}, row "A \\| B is saved (1)", column "Twice": no note 4 stands below the tables`, 'a note that lost its number'],
+    ['| OK |', '| later |', `${CASES}, row "The page loads", column "Out of order": "later" is neither "ok" nor note numbers`, 'a case that is neither ok nor a note'],
+    ['`a|b`', 'a|b', `${WHO}, row "The log a": it has 4 cells for 3 columns.`, 'a "|" that is neither quoted nor escaped'],
+    ['| Out of order | Odd value |', '| Odd value | Out of order |', `${CASES}: it does not open with the header "| Event | Missing | Twice | Out of order | Odd value | Halfway |"`, 'swapped columns'],
+    ['|---|:---|---:|\n', '', `${WHO}: it does not open with the header "| Thing | Written by | Wins |" and a divider line`, 'a table with no divider line'],
+    ['**What can go wrong**', '**What can fail**', `${CASES}: it holds no row, and no "None: <reason>" line stands in for it under the title "**What can go wrong**"`, 'a missing table'],
+    ['2. Is it there?', '4. Is it there?', 'plan "a", note 4: an earlier note has the same number', 'a repeated note number'],
+    ['3. Case three → outcome. (owner)', '3. Case three → outcome. (ASK)', 'plan "a", note 3: "(ASK)" marks an outcome that nobody chose yet', 'a note left for the owner'],
+    ['4) Case four → outcome. (repo: a.mjs)', '4) Case four → outcome.\n   (ASK)', 'plan "a", note 4: "(ASK)" marks an outcome that nobody chose yet', 'the same mark on a wrapped line'],
+    ['| the page |', '| the page (ASK) |', `${WHO}, row "The saved volume", column "Wins": "the page (ASK)" holds a "(ASK)"`, 'a winner left for the owner'],
+    ['| the page |', '| — |', `${WHO}, row "The saved volume", column "Wins": "—" names no owner`, 'an em dash as the winner'],
+    ['| the page |', '| –– |', `${WHO}, row "The saved volume", column "Wins": "––" names no owner`, 'a run of en dashes as the winner'],
+    ['1. Case one → outcome. (default)', '1. Case one → ? (default)', 'plan "a", note 1: its outcome holds a "?"', 'a note with an open outcome'],
+    ['1. Case one → outcome. (default)', '1. Case one →\n   the page, or the job? (default)', 'plan "a", note 1: its outcome holds a "?"', 'the same on a wrapped line'],
+    ['1. Case one → outcome. (default)', '1. Case one → keep a (repo: x.js) or use b? (default)', 'plan "a", note 1: its outcome holds a "?"', 'an open outcome after a cited place'],
+    ['1. Case one → outcome. (default)', '1. Case one?', 'plan "a", note 1: it gives no outcome after an arrow', 'a note with no arrow'],
+    ['1. Case one → outcome. (default)', '1. Case one → (default)', 'plan "a", note 1: it gives no outcome after an arrow', 'a note whose arrow leads to its source alone'],
+  ];
+  for (const [from, to, want, what] of kinds) {
+    const msg = designFault(from, to);
+    ok(msg.startsWith('open "### Design" section(s) in test:') && msg.includes(want), `${what}: ${msg}`);
+  }
+  const both = designFault('| ok | OK | 1, 3 | ok |', '| | OK | ? | ok |');
+  ok(both.includes('column "Twice": the cell is empty\n') && both.includes('column "Odd value": "?" holds a "?"\n'), `one error names every open place: ${both}`);
+
+  const NOTE = '3. Case three → outcome. (owner)';
+  eq(designFault(NOTE, '3. Case three → the check runs\n   a || b in the shell. (owner)'), '', 'a "|" in a wrapped note is text');
+  eq(designFault(NOTE, '3. Case three → the check runs with the\n| b flag. (owner)'), '', 'and so is one that opens the wrapped line');
+  eq(designFault('### Acceptance criteria', 'Each case runs a | b.\n\n### Acceptance criteria'), '', 'and one in prose below the notes');
+  eq(designFault(NOTE, '3. Case three → `(ASK)` shows. (owner)'), '', 'a quoted (ASK) is text');
+  eq(designFault('| The log `a|b` |', '| The log `a|b?` |'), '', 'a quoted "?" in a cell is text');
+  eq(designFault(NOTE, '3. Case three → `?`. (owner)'), '', 'an outcome that is a code span alone is an outcome, and its "?" is text');
+  eq(designFault(NOTE, '3. Is a->b null? -> outcome. (source: https://example.com/?page=1)'), '', 'a "?" before the arrow or in the source opens no note, and an ASCII arrow counts');
+  eq(designFault(NOTE, '3. Case three → (repo: x.js) already keeps it. (owner)'), '', 'an outcome may open with a cited place');
+  eq(designFault(NOTE, '3. Case three → follow (source: https://example.com/A_(b)?page=1) as it stands. (owner)'), '', 'a "?" in a source inside the outcome is text, also after a parenthesis in its address');
+  ok(designFault('| The log `a|b` | the tool | the tool, at exit |', '\n| The log `a|b` | the tool | |').includes('row "The log `a|b`", column "Wins": the cell is empty'), 'a row below a blank line is still checked');
+
+  ok(/column "Twice": the cell is empty/.test(designFault('| ok | OK |', '| | OK |', 'gate: green\nstatus: todo\n')), 'a status: todo line is checked as an absent one is');
+  for (const status of ['done', 'skip', 'backlogged', 'parked', 'blocked']) {
+    eq(designFault('| ok | OK |', '| | OK |', `gate: green\nstatus: ${status}\n`), '', `a ${status} block is not checked`);
+  }
+  ok(/column "Twice": the cell is empty/.test(planFails(ONE(undefined, DESIGN.replace('| ok | OK |', '| | OK |').replace(/\n/g, '\r\n')))), 'a CRLF file is checked too');
+  ok(!failsWith0(ONE(undefined, DESIGN.replace('| ok | OK |', '| | OK |'))), 'validate() accepts an open cell, so plan-edit set can still edit the file');
+}
+
+section('a None line stands in for a table that has no row, and a block with no Design section lists as missing');
+{
+  const designOf = (body, preamble) => { const plan = ONE(preamble, body); return planFails(plan) || (listOf(plan).blocks[0].design ?? 'present'); };
+  const [, who, cases] = DESIGN.match(/(\*\*Who[^]*?)(\*\*What[^]*?)3\. Case/);
+  const notes = DESIGN.slice(DESIGN.indexOf('3. Case'));
+  const whoNone = '**Who touches what**\n\nNone: one part writes each thing.\n\n';
+  const casesNone = '**What can go wrong**\n\nNone: the block takes no input.\n\n';
+  eq(designOf(DESIGN), 'present', 'a block with settled tables carries no design field');
+  eq(designOf('### Design\n\nNone: the block changes one comment.\n'), 'present', 'one None line above the titles stands in for both tables');
+  eq(designOf(`### Design\n\n${whoNone}${cases}${notes}`), 'present', 'a None line under the first title stands in for that table');
+  eq(designOf(`### Design\n\n${who}${casesNone}${notes}`), 'present', 'and one under the second title for that one');
+  eq(designOf(`### Design\n\n${whoNone.replace('thing.', 'thing, as in\n  a | b.')}${cases}${notes}`), 'present', 'a "|" in a wrapped None line is text');
+  const openWho = who.replace('**Who touches what**\n\n', '').replace('| the page |', '| |');
+  ok(/row "The saved volume", column "Wins": the cell is empty/.test(designOf(`### Design\n\n${whoNone}${openWho}${cases}${notes}`)), 'a table below a None line is still checked');
+  ok(/column "Missing": the cell is empty/.test(designOf(`### Design\n\n${whoNone.trimEnd()}\n${cases.replace(/\n\n/g, '\n').replace('| 2 |', '| |')}\n${notes}`)), 'and so is one whose title follows that line with no blank line between');
+  ok(/table "What can go wrong": it holds no row/.test(designOf(`### Design\n\n${whoNone}`)), 'a None line of one table leaves the other open');
+  ok(/table "Who touches what": it holds no row, and no "None: <reason>" line/.test(designOf(`### Design\n\n**Who touches what**\n\nNone:\n\n${casesNone}`)), 'a None line with no reason stands in for nothing');
+  ok(/table "Who touches what": it holds no row\. Write "None: <reason>"/.test(designOf(`### Design\n\n**Who touches what**\n\n| Thing | Written by | Wins |\n|---|---|---|\n\n${casesNone}`)), 'a table with a header alone is open');
+
+  eq(designOf(''), 'missing', 'a feature block with no section passes, and its row says so');
+  eq(listOf(`goal: g\n\n${ONE('mode: section\ngate: green\n')}`).blocks[0].design, 'missing', 'and so does a section block');
+  eq(designOf('### Design\n\nUse the existing cache. Who wins?\n'), 'missing', 'prose under the heading, as an older plan may hold, passes as missing');
+  eq(designOf('### Design\n\n**Approach**\n\n1. Use the existing cache.\n'), 'missing', 'and so does prose under a bold line that names neither table');
+  eq(designOf(`\`\`\`\n${DESIGN.replace('| ok | OK |', '| | OK |')}\`\`\`\n`), 'missing', 'a fenced section is an example');
+  eq(designOf(`### Repo state\n\n${cases.replace('| ok | OK |', '| | OK |')}`), 'missing', 'a table under another heading is not read');
+  const fix = listOf('## Plan: f - t\nmode: fix\ngate: green\n\n### [x-y] t\n- status: open\n').blocks[0];
+  ok(!Object.hasOwn(fix, 'design'), 'a fix block owes no section, so its row says nothing');
+}
+
+section('the develop guide shows the Design section in a form --list accepts');
+{
+  const guide = readFileSync(join(REPO_ROOT, 'workflows/develop/CLAUDE.md'), 'utf8');
+  const example = (/\n```\n(### Design\n[^]*?)```\n/.exec(guide) ?? [])[1] ?? '';
+  ok(example.includes('**Who touches what**') && example.includes('**What can go wrong**'), 'the guide holds an example section with both tables');
+  eq(planFails(ONE(undefined, example)), '', 'and the tool accepts it');
+}
+
 section('every metadata fault exits 1 naming the offending key, value or id');
 {
   ok(/unknown file key "goa"/.test(planFails(`goa: x\n\n${ONE()}`)), 'an unknown file key names it');
@@ -419,7 +531,7 @@ section('a preamble model line names the block\'s developer, and its --list row 
   const SONNET = ONE('gate: green\nmodel: sonnet\n');
   let text = '';
   try { text = emitList(validate(parseBlocks(SONNET), 'test'), 'test', parseFileKeys(SONNET)); } catch (e) { text = e.message; }
-  ok(/"status": "todo", "model": "sonnet" \}/.test(text), 'a model: sonnet block parses, and --list prints "model" after "status"');
+  ok(/"status": "todo", "model": "sonnet", "design": "missing" \}/.test(text), 'a model: sonnet block parses, and --list prints "model" after "status"');
   eq(String(planFails(SONNET) || listOf(SONNET).blocks[0].model), 'sonnet', 'and the parsed row carries model: sonnet');
 
   const fault = planFails(ONE('gate: green\nmodel: gpt\n'));
@@ -447,8 +559,8 @@ section('a preamble effort line names the block\'s developer reasoning level, an
   const listText = (plan) => {
     try { return emitList(validate(parseBlocks(plan), 'test'), 'test', parseFileKeys(plan)); } catch (e) { return e.message; }
   };
-  ok(/"status": "todo", "effort": "xhigh" \}/.test(listText(ONE('gate: green\neffort: xhigh\n'))), 'an effort: xhigh block parses, and --list prints "effort" after "status"');
-  ok(/"model": "sonnet", "effort": "low" \}/.test(listText(ONE('gate: green\nmodel: sonnet\neffort: low\n'))), 'a block with both lines prints "effort" after "model"');
+  ok(/"status": "todo", "effort": "xhigh", "design": "missing" \}/.test(listText(ONE('gate: green\neffort: xhigh\n'))), 'an effort: xhigh block parses, and --list prints "effort" after "status"');
+  ok(/"model": "sonnet", "effort": "low", "design": "missing" \}/.test(listText(ONE('gate: green\nmodel: sonnet\neffort: low\n'))), 'a block with both lines prints "effort" after "model"');
 
   const rowEffort = (e) => { const plan = ONE(`gate: green\neffort: ${e}\n`); return planFails(plan) || listOf(plan).blocks[0].effort; };
   eq(['low', 'medium', 'high', 'xhigh', 'max'].map(rowEffort).join(','), 'low,medium,high,xhigh,max', 'all five levels parse and reach the row');

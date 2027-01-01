@@ -114,7 +114,7 @@ const baselineExport = (id, round) => `\`(b="E:/r/runs/t/scratch/${id}-r${round}
 // The entries whose branch a fix block restores and its landing deletes, and what that restored work must meet.
 const BRANCH_ENTRIES = 'each ACTIONABLE entry whose "- status:" is absent, open or needs-attention and that carries a "- branch:" line';
 const LANDED_BRANCHES = `each distinct branch that the "- branch:" line of ${BRANCH_ENTRIES} names, when this verdict returned a fix_check with actually_fixed=true for every such entry that names it`;
-const ORIGIN_CRITERIA = 'every acceptance criterion of each block its "- origin:" line names (`node \'E:/r/tools/plan-block.mjs\' \'<plan file>\' \'<block id>\'` prints a block), and, for a feature or section block, the reachability of its work from real entry points';
+const ORIGIN_CRITERIA = 'every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node \'E:/r/tools/plan-block.mjs\' \'<plan file>\' \'<block id>\'` prints a block), and, for a feature or section block, the reachability of its work from real entry points';
 // Both kinds of reason in the developer's DISMISSED file, as each acceptance frame names them.
 const OVERRIDE_SKIPPED = 'A line whose reason starts `SKIPPED:` declines a finding, and the OVERRIDE applies to it.';
 const HOLD_ESCALATED = 'A line whose reason starts `ESCALATED:` records a default routed to the user, and the hold applies to it: hold it unless its stated reason is false. The hold wins over this OVERRIDE, so a held escalation never fails acceptance. Name it in your file as held.';
@@ -3371,6 +3371,32 @@ const RULE_3 = '3. Stops the build/tests/verification → FIX it where the ZONE 
 const RULE_8 = "8. Any other open choice: weigh its benefit (what it improves, and how likely an input reaches it) against its cost (diff size, regression risk, scope). Benefit clearly ahead → FIX. Benefit not clearly ahead, or a different block's work → DROP + LOG.";
 const SIBLINGS_STEP = "SIBLINGS: when you FIX a finding in any phase or make a fix this block requires, grep for every sibling path with the same mechanism, and fix each one the ZONE ROUTING above fixes. DROP + LOG every other sibling by its file:line, or log the class it belongs to. A sibling in code this block's text excludes, or that another block of this run owns, is DROP + LOG wherever it lies, in the LATER reason form below, apart from a regression, which the REGRESSION bullet of the DECISION MATRIX routes.";
 
+section('a developer may depart from a default note of the Design section with a logged reason, and acceptance judges each note');
+// A fix block holds no Design section, so its prompts name none of this, apart from the notes of an origin block.
+for (const frames of Object.values(FRAMES_BY_POLICY)) for (const [mode, id, r] of frames) {
+  const dev = flat(r.prompt(`develop ${id}`));
+  const acc = flat(r.prompt(`acceptance ${id}`));
+  const line = `DEPARTED ${id}:`;
+  const rules = {
+    dev: [
+      'A note of the block\'s `### Design` section marked `(default)` is a recommendation. When another outcome is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This bullet wins over 6a, 6b and 7 for such a note.',
+      `• DEPART: append ONE line to ${STATE}/DECISIONS.md for each \`(default)\` note you departed from, unless a line there already names the outcome you built and the reason you give: \`${line} note <n> — <the outcome you built> — <why it is better>\``,
+      'acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator,',
+    ],
+    acc: [
+      `1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its \`### Design\` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked \`(default)\` is also met when a "${line}" line in ${STATE}/DECISIONS.md names the outcome the change gives instead and you judge that its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet. For EACH criterion, find concrete evidence it holds`,
+    ],
+  };
+  const held = mode === 'fix' ? 0 : 1;
+  for (const rule of rules.dev) eq(dev.split(rule).length - 1, held, `${mode}: the developer prompt holds "${rule.slice(0, 60)}" ${held} time(s)`);
+  for (const rule of rules.acc) eq(acc.split(rule).length - 1, held, `${mode}: the acceptance prompt holds the rule for each note ${held} time(s)`);
+  ok(mode !== 'fix' || !(dev + acc).includes('DEPARTED'), `${mode}: a fix block's prompts name no DEPARTED line`);
+  ok(mode === 'fix' || dev.indexOf(rules.dev[0]) < dev.indexOf('LOGGING is your ONLY output'), `${mode}: the rule stands in the decision matrix`);
+  const next = String(r.out.nextStep ?? '');
+  ok(next.includes('a `(default)` outcome of the plan it replaced, a plan amendment,') && /Show a DEPARTED or (?:PROACTIVE|FOCUSED) line only after you confirm the landed code still holds its change/.test(next),
+    `${mode}: nextStep tells the operator to report each departure the landed code holds`);
+}
+
 section('MATRIX case 6 is SPLIT in every mode: 6a fixes a VERIFIED plan defect, 6b keeps the drop');
 // The plan-defect wedge: a finding that indicts the plan's own prescription routed to a DROP, the
 // reviewer re-raised it as CONTESTS DISMISSAL, and the round budget burned with neither side converging.
@@ -3477,7 +3503,7 @@ section('case 7 proceeding also writes an ESCALATED: line to the ledger the blin
     ok(esc.includes(`Write to ${STATE}/question-${id}.md only a question the user must answer before a block can finish. Never write an informational note, a test observation, a chore or a default you took to it.`),
       `${mode}: the developer writes only questions to the question file`);
     const accDecisions = flat(r.prompt(`acceptance ${id}`));
-    ok(accDecisions.includes(`${STATE}/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per `) && accDecisions.includes(', a record.'),
+    ok(accDecisions.includes(`${STATE}/DECISIONS.md — defaults the developer took, each \`(default)\` outcome of the plan it replaced, plan amendment pointers, and one line per `) && accDecisions.includes(', a record.'),
       `${mode}: acceptance reads DECISIONS as a settled-decision record`);
     const q = r.prompt(`quality ${id}`);
     ok(q !== '' && !q.includes('NEEDS-USER.md') && !q.includes('DECISIONS.md'), `${mode}: the blind reviewer is handed neither file`);
@@ -3770,7 +3796,7 @@ section('a recorded amendment is logged, summed into the ledger and named in nex
   ok(!none.logs.some((l) => /plan amendment\(s\) recorded/.test(l)), 'a zero report logs nothing');
   eq(none.out.ledger[0].planAmendments, 0, 'the ledger record still carries the field');
   ok(!/PLAN AMENDED/.test(none.out.nextStep), 'and nextStep says nothing about amendments');
-  ok(String(none.out.nextStep ?? '').includes('each entry in E:/r/runs/t/DECISIONS.md if it exists, since each is a default the developer took, a plan amendment, or a fix'),
+  ok(String(none.out.nextStep ?? '').includes('each entry in E:/r/runs/t/DECISIONS.md if it exists, since each is a default the developer took, a `(default)` outcome of the plan it replaced, a plan amendment, or a fix'),
     'the closing sentence still names DECISIONS, since an escalated default lands there with no amendment');
 }
 
@@ -5015,8 +5041,8 @@ section('changePolicy defaults to focused, sets the developer\'s build aim and z
   const loggedFixRule = (tag, id, mode) => `${tag} (this run's change policy): append ONE line to ${STATE}/DECISIONS.md for each ${FIX_NOUN} that you made, in any zone, without ${REQUIRED_BY[mode]} requiring it, and that no earlier round logged, naming its file:line, what changed and why: \`${tag} ${id}: <file:line> — <what changed> — <why>\``;
   const lastItems = (mode, tag, id, zones) => `${removedDefectItem(mode, tag, id, zones)}${tag === 'PROACTIVE' ? ` ${pulledRegressionItem(id)}` : ''} Every other such break or change is a regression.`;
   const step4 = (id) => `4. REGRESSION: compare the unstaged diff against the accepted baseline. ${baselineExport(id, 1)} Confirm that no previously-accepted behavior was changed or broken, apart from a change that meets an item of the "Not a regression" list above.`;
-  const settled = (tag, policy) => `${STATE}/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per ${FIX_NOUN} that this run's ${policy} change policy let the developer make, a record. A ${tag} line is never skipped for its stated reason, since the regression rule below judges each one.`;
-  const decisionsNext = (tag, policy) => `each entry in ${STATE}/DECISIONS.md if it exists, since each is a default the developer took, a plan amendment, or a ${FIX_NOUN} that the ${policy} change policy allowed. Show a ${tag} line only after you confirm the landed code still holds its change, since a later round or a park can undo it`;
+  const settled = (tag, policy) => `${STATE}/DECISIONS.md — defaults the developer took, each \`(default)\` outcome of the plan it replaced, plan amendment pointers, and one line per ${FIX_NOUN} that this run's ${policy} change policy let the developer make, a record. A ${tag} line is never skipped for its stated reason, since the regression rule below judges each one.`;
+  const decisionsNext = (tag, policy) => `each entry in ${STATE}/DECISIONS.md if it exists, since each is a default the developer took, a \`(default)\` outcome of the plan it replaced, a plan amendment, or a ${FIX_NOUN} that the ${policy} change policy allowed. Show a DEPARTED or ${tag} line only after you confirm the landed code still holds its change, since a later round or a park can undo it`;
 
   ok(bus.logs.some((l) => l.startsWith('develop: 2/2 block(s) to build') && l.endsWith(', changePolicy=focused, commit=false]')), 'the default run\'s start line names focused');
   ok(proBus.logs.some((l) => l.startsWith('develop: 2/2 block(s) to build') && l.endsWith(', changePolicy=proactive, commit=false]')), 'a proactive run\'s start line names proactive');

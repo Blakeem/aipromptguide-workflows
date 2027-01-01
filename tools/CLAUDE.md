@@ -58,12 +58,13 @@ the key was renamed to `size`. `plan-edit.mjs set` refuses `effort=` on an issue
 `model` takes `opus | sonnet | haiku | fable` and names the block's developer model. `effort` takes `low |
 medium | high | xhigh | max` and names the block's developer reasoning level. `--list` emits the file keys
 except `synced`, plus a `blocks` array of `{ id, title, mode, gate, status }`, defaults applied, and a row
-carries `model` or `effort` only when its block sets one. The file keys are the first lines of the file, after
-any frontmatter and before any heading, and a file key anywhere else above the first block (outside a code
-fence) fails the parse. Each other metadata run is the contiguous `key: value` lines under its heading,
-leading blank lines crossed. A blank line above a run is crossed to find it, never to continue one, and body
-prose never registers as metadata. Every block's gate is its preamble `gate:` line. A bare plan-name resolves
-against `<CLAUDE_CONFIG_DIR | ~/.claude>/plans/`.
+carries `model` or `effort` only when its block sets one. A `feature` or `section` row also carries
+`design`, with the value `missing`, when its block holds no Design section. The file keys are the first
+lines of the file, after any frontmatter and before any heading, and a file key anywhere else above the first
+block (outside a code fence) fails the parse. Each other metadata run is the contiguous `key: value` lines
+under its heading, leading blank lines crossed. A blank line above a run is crossed to find it, never to
+continue one, and body prose never registers as metadata. Every block's gate is its preamble `gate:` line. A
+bare plan-name resolves against `<CLAUDE_CONFIG_DIR | ~/.claude>/plans/`.
 
 **Every failure is loud** — unknown id, duplicate id (across the block AND issue namespaces), empty
 body, missing or invalid gate, a gate outside its mode's set, an unknown or illegal metadata key or
@@ -78,6 +79,19 @@ inside a **fenced code block** is an example, never a block, and the gate is rea
 preamble**, never from prose. A line that starts with three or more backticks and holds a later backtick is
 inline code, which opens no fence, and a fence closes only at a run of its own character, at least as long,
 with only spaces or tabs after it.
+
+**The Design tables.** `--list` and `plan-edit.mjs args` read the `### Design` section of each `todo` block,
+in the form develop §3 shows, and fail on each open place. One error names every open place by its block,
+table, row and column, or by its block and note number. Open places are an empty cell, a `?` in a cell or in
+the outcome of a note, `(ASK)` in a cell or a note, a winner that says "last writer" or "last write" or is a
+dash, a note number with no note below the tables, a case that is neither `ok` nor note numbers, two notes
+with one number, and a note with no outcome after an arrow. A `?` or `(ASK)` in a code span is text. So is a
+`?` in the case of a note, before its arrow, or in a source that the note gives. A table with no row and no
+`None: <reason>` line, other columns than its header needs, and a row with more cells than columns fail too. A
+`|` in a code span or after a backslash is text, and so is one below the first note or in a wrapped `None:`
+line. A block whose section is absent, or holds neither a table title nor a `None:` line, passes, and its
+`--list` row says `missing`. The rows of `args` carry no `design` field. `set`, `move` and the print of one
+block do not read the section, so an operator can still edit such a file.
 
 The engines cannot verify the command ran — the harness has no tools. `plan_obtained` on develop's developer
 and acceptance schemas is that signal, and develop halts on an explicit `false`. The refine editor's

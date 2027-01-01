@@ -1022,6 +1022,46 @@ section('several plans make one args object, and plans that disagree on a file k
   ok(/disagree on ordered/.test(argsWith(configWith([]), a, odd).err), 'a mismatched file key names the key');
 }
 
+section('args fails on an open place in the Design section of a todo block, writes nothing, and keeps the design field out of its rows');
+{
+  const design = (cell) => ['### Design', '', '**Who touches what**', '', '| Thing | Written by | Wins |', '|---|---|---|',
+    '| The index | the build, the watcher | the build |', '', '**What can go wrong**', '',
+    '| Event | Missing | Twice | Out of order | Odd value | Halfway |', '|---|---|---|---|---|---|', `| A build stops | ok | 1 | ok | ok | ${cell} |`, '',
+    '1. Two builds start → the second one waits. (default)', '', ''].join('\n');
+  const planWith = (cell) => fixture(PLAN.replace('## Plan: inventory', () => `${design(cell)}## Plan: inventory`));
+  const kinds = [['', 'the cell is empty'], ['?', '"?" holds a "?"'], ['2', 'no note 2 stands below the tables']];
+  for (const [cell, fault] of kinds) {
+    const plan = planWith(cell);
+    const before = read(plan);
+    // The finished run settles another block, so a write of its fold would show.
+    const { err } = argsWith(configWith([record({ blocks: [[status('triage', 'skip', plan)]] })]), plan);
+    ok((err ?? '').includes(`plan "bus-parser", table "What can go wrong", row "A build stops", column "Halfway": ${fault}`), `a cell "${cell}" fails args: ${err}`);
+    eq(read(plan), before, `a cell "${cell}": the plan file was not written`);
+  }
+  const places = [
+    ['| the build |', '| the last writer |', 'row "The index", column "Wins": "the last writer" names no owner'],
+    ['| the build |', '| - |', 'row "The index", column "Wins": "-" names no owner'],
+    ['| the build |', '| (ASK) |', 'row "The index", column "Wins": "(ASK)" holds a "(ASK)"'],
+    ['the second one waits.', '?', 'plan "bus-parser", note 1: its outcome holds a "?"'],
+    ['→ the second one waits.', '', 'plan "bus-parser", note 1: it gives no outcome after an arrow'],
+    ['(default)', '(ASK)', 'plan "bus-parser", note 1: "(ASK)" marks an outcome that nobody chose yet'],
+    ['(default)', '(default)\n1. The disk is full → the build stops. (default)', 'plan "bus-parser", note 1: an earlier note has the same number'],
+  ];
+  for (const [from, to, fault] of places) {
+    const plan = fixture(PLAN.replace('## Plan: inventory', () => `${design('ok').replace(from, to)}## Plan: inventory`));
+    const { err } = argsWith(configWith([]), plan);
+    ok((err ?? '').includes(fault), `${JSON.stringify(to)} fails args: ${err}`);
+  }
+
+  const open = planWith('?');
+  const { out, err } = argsWith(configWith([record({ blocks: [[status('bus-parser', 'done', open)]] })]), open);
+  eq(err ?? '', '', 'a finished run that set the block done is folded first, so its open cell no longer fails args');
+  ok(!/"design"/.test(out ?? ''), 'args rows carry no design field');
+  const settled = argsWith(configWith([]), planWith('ok'));
+  ok(!settled.err && !/"design"/.test(settled.out), `settled tables pass: ${settled.err ?? ''}`);
+  ok(!/"design"/.test(argsWith(configWith([]), fixture()).out ?? '"design"'), 'nor does a row of a block with no section');
+}
+
 section('every args failure writes no file, and names what to do');
 {
   const plan = fixture();

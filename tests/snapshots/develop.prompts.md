@@ -6,88 +6,88 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| develop | 1 | 1 | 35519 | every block accepts first time |
+| develop | 1 | 1 | 36085 | every block accepts first time |
 | quality | 1 | 1 | 9058 | every block accepts first time |
-| acceptance | 1 | 1 | 14727 | every block accepts first time |
-| develop | 2 | 1 | 35944 | every block accepts first time |
-| acceptance | 2 | 2 | 14915 | every block accepts first time |
+| acceptance | 1 | 1 | 15297 | every block accepts first time |
+| develop | 2 | 1 | 36510 | every block accepts first time |
+| acceptance | 2 | 2 | 15485 | every block accepts first time |
 | final-sweep | 1 | 1 | 5458 | every block accepts first time |
-| develop | 3 | 2 | 39051 | a feature block accepts under the proactive policy |
-| acceptance | 3 | 3 | 14804 | a feature block accepts under the proactive policy |
+| develop | 3 | 2 | 39617 | a feature block accepts under the proactive policy |
+| acceptance | 3 | 3 | 15374 | a feature block accepts under the proactive policy |
 | final-sweep | 2 | 1 | 5449 | a feature block accepts under the proactive policy |
-| acceptance | 4 | 3 | 16242 | a proactive feature block accepts with a pulled entry |
-| develop | 4 | 3 | 33944 | quality flags the first round |
-| acceptance | 5 | 1 | 14735 | quality flags the first round |
-| develop | 5 | 3 | 34314 | quality flags the first round |
-| acceptance | 6 | 2 | 14923 | quality flags the first round |
-| develop | 6 | 3 | 33940 | acceptance finds gaps, then passes |
-| acceptance | 7 | 1 | 14733 | acceptance finds gaps, then passes |
-| develop | 7 | 3 | 34310 | acceptance finds gaps, then passes |
-| acceptance | 8 | 2 | 14921 | acceptance finds gaps, then passes |
-| acceptance | 9 | 1 | 15931 | a nit-only review goes to acceptance |
-| develop | 8 | 3 | 34096 | a nit-only review whose acceptance fails |
-| acceptance | 10 | 1 | 15971 | a nit-only review whose acceptance fails |
-| acceptance | 11 | 1 | 15546 | a later round reads the amendments |
-| develop | 9 | 3 | 34331 | a later round reads the amendments |
-| acceptance | 12 | 1 | 15552 | a later round reads the amendments |
-| acceptance | 13 | 1 | 19575 | a later round is judged low risk |
-| acceptance | 14 | 2 | 19763 | a later round is judged low risk |
-| acceptance | 15 | 1 | 14893 | a round that changes no file carries the gate |
+| acceptance | 4 | 3 | 16812 | a proactive feature block accepts with a pulled entry |
+| develop | 4 | 3 | 34510 | quality flags the first round |
+| acceptance | 5 | 1 | 15305 | quality flags the first round |
+| develop | 5 | 3 | 34880 | quality flags the first round |
+| acceptance | 6 | 2 | 15493 | quality flags the first round |
+| develop | 6 | 3 | 34506 | acceptance finds gaps, then passes |
+| acceptance | 7 | 1 | 15303 | acceptance finds gaps, then passes |
+| develop | 7 | 3 | 34876 | acceptance finds gaps, then passes |
+| acceptance | 8 | 2 | 15491 | acceptance finds gaps, then passes |
+| acceptance | 9 | 1 | 16501 | a nit-only review goes to acceptance |
+| develop | 8 | 3 | 34662 | a nit-only review whose acceptance fails |
+| acceptance | 10 | 1 | 16541 | a nit-only review whose acceptance fails |
+| acceptance | 11 | 1 | 16116 | a later round reads the amendments |
+| develop | 9 | 3 | 34897 | a later round reads the amendments |
+| acceptance | 12 | 1 | 16122 | a later round reads the amendments |
+| acceptance | 13 | 1 | 20145 | a later round is judged low risk |
+| acceptance | 14 | 2 | 20333 | a later round is judged low risk |
+| acceptance | 15 | 1 | 15463 | a round that changes no file carries the gate |
 | quality | 2 | 1 | 9969 | the developer declines a finding |
-| acceptance | 16 | 1 | 16638 | the developer declines a finding |
-| develop | 10 | 3 | 32366 | the gate never goes green |
-| develop-closing | 1 | 1 | 33940 | the gate never goes green |
+| acceptance | 16 | 1 | 17208 | the developer declines a finding |
+| develop | 10 | 3 | 32932 | the gate never goes green |
+| develop-closing | 1 | 1 | 34506 | the gate never goes green |
 | quality | 3 | 1 | 9118 | the gate never goes green |
-| acceptance | 17 | 4 | 18258 | the gate never goes green |
+| acceptance | 17 | 4 | 18828 | the gate never goes green |
 | park | 1 | 1 | 10599 | the gate never goes green |
-| develop | 11 | 3 | 32791 | the gate never goes green |
-| develop-closing | 2 | 1 | 34310 | the gate never goes green |
-| acceptance | 18 | 5 | 18446 | the gate never goes green |
-| acceptance | 19 | 4 | 17571 | a parked block, and the run carries on |
-| develop | 12 | 3 | 34135 | a parked block, and the run carries on |
-| acceptance | 20 | 4 | 17635 | a parked block, and the run carries on |
-| acceptance | 21 | 4 | 17699 | a parked block, and the run carries on |
-| develop-closing | 3 | 1 | 35362 | a parked block, and the run carries on |
-| acceptance | 22 | 4 | 23334 | a parked block, and the run carries on |
-| develop | 13 | 1 | 35501 | an ordered run stops at a parked block |
-| acceptance | 23 | 1 | 14721 | an ordered run stops at a parked block |
-| develop | 14 | 3 | 33922 | an ordered run stops at a parked block |
-| acceptance | 24 | 1 | 14727 | an ordered run stops at a parked block |
-| acceptance | 25 | 4 | 17565 | an ordered run stops at a parked block |
-| develop | 15 | 3 | 34117 | an ordered run stops at a parked block |
-| acceptance | 26 | 4 | 17629 | an ordered run stops at a parked block |
-| acceptance | 27 | 4 | 17693 | an ordered run stops at a parked block |
-| develop-closing | 4 | 1 | 35344 | an ordered run stops at a parked block |
-| acceptance | 28 | 4 | 23328 | an ordered run stops at a parked block |
+| develop | 11 | 3 | 33357 | the gate never goes green |
+| develop-closing | 2 | 1 | 34876 | the gate never goes green |
+| acceptance | 18 | 5 | 19016 | the gate never goes green |
+| acceptance | 19 | 4 | 18141 | a parked block, and the run carries on |
+| develop | 12 | 3 | 34701 | a parked block, and the run carries on |
+| acceptance | 20 | 4 | 18205 | a parked block, and the run carries on |
+| acceptance | 21 | 4 | 18269 | a parked block, and the run carries on |
+| develop-closing | 3 | 1 | 35928 | a parked block, and the run carries on |
+| acceptance | 22 | 4 | 23904 | a parked block, and the run carries on |
+| develop | 13 | 1 | 36067 | an ordered run stops at a parked block |
+| acceptance | 23 | 1 | 15291 | an ordered run stops at a parked block |
+| develop | 14 | 3 | 34488 | an ordered run stops at a parked block |
+| acceptance | 24 | 1 | 15297 | an ordered run stops at a parked block |
+| acceptance | 25 | 4 | 18135 | an ordered run stops at a parked block |
+| develop | 15 | 3 | 34683 | an ordered run stops at a parked block |
+| acceptance | 26 | 4 | 18199 | an ordered run stops at a parked block |
+| acceptance | 27 | 4 | 18263 | an ordered run stops at a parked block |
+| develop-closing | 4 | 1 | 35910 | an ordered run stops at a parked block |
+| acceptance | 28 | 4 | 23898 | an ordered run stops at a parked block |
 | park | 2 | 1 | 10611 | an ordered run stops at a parked block |
-| acceptance | 29 | 4 | 18833 | a late round lands the block beside a backlog entry |
-| acceptance | 30 | 5 | 19021 | a late round lands the block beside a backlog entry |
-| develop | 16 | 4 | 48582 | a closing pass answers a late acceptance of a fix block |
-| acceptance | 31 | 6 | 23268 | a closing pass answers a late acceptance of a fix block |
+| acceptance | 29 | 4 | 19403 | a late round lands the block beside a backlog entry |
+| acceptance | 30 | 5 | 19591 | a late round lands the block beside a backlog entry |
+| develop | 16 | 4 | 48636 | a closing pass answers a late acceptance of a fix block |
+| acceptance | 31 | 6 | 23372 | a closing pass answers a late acceptance of a fix block |
 | develop | 17 | 5 | 38342 | a closing pass answers a late acceptance of a fix block |
-| acceptance | 32 | 6 | 23274 | a closing pass answers a late acceptance of a fix block |
-| acceptance | 33 | 7 | 26263 | a closing pass answers a late acceptance of a fix block |
+| acceptance | 32 | 6 | 23378 | a closing pass answers a late acceptance of a fix block |
+| acceptance | 33 | 7 | 26367 | a closing pass answers a late acceptance of a fix block |
 | develop-closing | 5 | 2 | 39764 | a closing pass answers a late acceptance of a fix block |
-| acceptance | 34 | 8 | 32081 | a closing pass answers a late acceptance of a fix block |
+| acceptance | 34 | 8 | 32185 | a closing pass answers a late acceptance of a fix block |
 | final-sweep | 3 | 1 | 5449 | a closing pass answers a late acceptance of a fix block |
-| develop | 18 | 6 | 45151 | a fix block closes its issues |
-| acceptance | 35 | 9 | 22984 | a fix block closes its issues |
+| develop | 18 | 6 | 45205 | a fix block closes its issues |
+| acceptance | 35 | 9 | 23088 | a fix block closes its issues |
 | develop | 19 | 6 | 38755 | a fix block that continues no park closes its issues |
-| acceptance | 36 | 9 | 20040 | a fix block that continues no park closes its issues |
-| develop | 20 | 4 | 45245 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 37 | 6 | 23584 | a proactive fix block that continues no park closes its issues and a pulled entry |
-| acceptance | 38 | 6 | 20324 | a proactive fix block that continues no park and pulled nothing closes its issues |
-| acceptance | 39 | 6 | 24523 | a proactive fix block starts round 2 from the statuses it last reported |
+| acceptance | 36 | 9 | 20090 | a fix block that continues no park closes its issues |
+| develop | 20 | 4 | 45299 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 37 | 6 | 23688 | a proactive fix block that continues no park closes its issues and a pulled entry |
+| acceptance | 38 | 6 | 20374 | a proactive fix block that continues no park and pulled nothing closes its issues |
+| acceptance | 39 | 6 | 24627 | a proactive fix block starts round 2 from the statuses it last reported |
 | develop | 21 | 5 | 38768 | a proactive fix block starts round 2 from the statuses it last reported |
-| acceptance | 40 | 6 | 24019 | a proactive fix block starts round 2 from the statuses it last reported |
-| develop | 22 | 6 | 45702 | a pass of two fix blocks closes its issues |
-| acceptance | 41 | 9 | 23438 | a pass of two fix blocks closes its issues |
+| acceptance | 40 | 6 | 24123 | a proactive fix block starts round 2 from the statuses it last reported |
+| develop | 22 | 6 | 45756 | a pass of two fix blocks closes its issues |
+| acceptance | 41 | 9 | 23542 | a pass of two fix blocks closes its issues |
 | final-sweep | 4 | 1 | 5479 | a pass of two fix blocks closes its issues |
-| acceptance | 42 | 9 | 22983 | every issue is already fixed |
-| develop | 23 | 6 | 45133 | an ordered run stops on a fix block that closes nothing |
+| acceptance | 42 | 9 | 23087 | every issue is already fixed |
+| develop | 23 | 6 | 45187 | an ordered run stops on a fix block that closes nothing |
 | develop | 24 | 7 | 35721 | acceptance passes a fix block that closed nothing |
-| acceptance | 43 | 9 | 21934 | acceptance passes a fix block that closed nothing |
-| acceptance | 44 | 9 | 20037 | acceptance passes a fix block that closed nothing but may hold work |
+| acceptance | 43 | 9 | 22038 | acceptance passes a fix block that closed nothing |
+| acceptance | 44 | 9 | 20087 | acceptance passes a fix block that closed nothing but may hold work |
 | park | 3 | 2 | 11134 | acceptance passes a fix block that closed nothing but may hold work |
 | park | 4 | 1 | 10907 | passed with a regression, not staged |
 | park | 5 | 1 | 10451 | acceptance stages a rejected block |
@@ -102,27 +102,27 @@ this file is stale.
 | park | 14 | 1 | 10678 | the acceptance verifier dies |
 | park | 15 | 1 | 10442 | developer escalates |
 | park | 16 | 1 | 10432 | developer escalates in an ordered run |
-| acceptance | 45 | 9 | 25437 | log line cap before the sweep |
-| develop-closing | 6 | 1 | 35152 | a closing acceptance lands the block |
-| acceptance | 46 | 4 | 23078 | a closing acceptance lands the block |
-| develop-closing | 7 | 1 | 35522 | a closing acceptance lands the block |
-| acceptance | 47 | 5 | 23266 | a closing acceptance lands the block |
-| develop-closing | 8 | 1 | 35543 | a closing pass reads the amendments |
-| acceptance | 48 | 4 | 23897 | a closing pass reads the amendments |
-| acceptance | 49 | 4 | 18330 | a closing pass gets a blind review |
-| acceptance | 50 | 5 | 18518 | a closing pass gets a blind review |
-| acceptance | 51 | 4 | 23371 | a closing acceptance finds a blocking gap |
+| acceptance | 45 | 9 | 25541 | log line cap before the sweep |
+| develop-closing | 6 | 1 | 35718 | a closing acceptance lands the block |
+| acceptance | 46 | 4 | 23648 | a closing acceptance lands the block |
+| develop-closing | 7 | 1 | 36088 | a closing acceptance lands the block |
+| acceptance | 47 | 5 | 23836 | a closing acceptance lands the block |
+| develop-closing | 8 | 1 | 36109 | a closing pass reads the amendments |
+| acceptance | 48 | 4 | 24467 | a closing pass reads the amendments |
+| acceptance | 49 | 4 | 18900 | a closing pass gets a blind review |
+| acceptance | 50 | 5 | 19088 | a closing pass gets a blind review |
+| acceptance | 51 | 4 | 23941 | a closing acceptance finds a blocking gap |
 | park | 17 | 1 | 10749 | a closing acceptance finds a blocking gap |
-| acceptance | 52 | 5 | 23559 | a closing acceptance finds a blocking gap |
+| acceptance | 52 | 5 | 24129 | a closing acceptance finds a blocking gap |
 | park | 18 | 1 | 10749 | a closing acceptance finds a blocking gap |
-| develop | 25 | 8 | 35690 | every block commits first time |
+| develop | 25 | 8 | 36256 | every block commits first time |
 | quality | 4 | 1 | 9064 | every block commits first time |
-| acceptance | 53 | 10 | 16381 | every block commits first time |
-| develop | 26 | 8 | 36115 | every block commits first time |
-| acceptance | 54 | 11 | 16569 | every block commits first time |
+| acceptance | 53 | 10 | 16951 | every block commits first time |
+| develop | 26 | 8 | 36681 | every block commits first time |
+| acceptance | 54 | 11 | 17139 | every block commits first time |
 | final-sweep | 5 | 1 | 5770 | every block commits first time |
-| develop | 27 | 9 | 45353 | a fix block commits |
-| acceptance | 55 | 12 | 24855 | a fix block commits |
+| develop | 27 | 9 | 45407 | a fix block commits |
+| acceptance | 55 | 12 | 24959 | a fix block commits |
 | final-sweep | 6 | 1 | 5677 | a fix block commits |
 | park | 19 | 1 | 10457 | acceptance commits a rejected block |
 
@@ -262,7 +262,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -392,6 +392,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -439,6 +442,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
@@ -756,7 +762,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -806,10 +812,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -1074,7 +1085,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -1204,6 +1215,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-b.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -1251,6 +1265,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-b: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r1, launch 1`, and set
@@ -1424,7 +1441,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -1474,10 +1491,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -1844,7 +1866,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code or in connected code. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a PROACTIVE line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code or in connected code. Nor does it count a change that closes the defect of a pulled backlog entry and alters no other behavior.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -1974,6 +1996,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -2025,6 +2050,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
@@ -2224,7 +2252,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -2276,10 +2304,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -2532,7 +2565,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -2598,10 +2631,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -2856,7 +2894,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -2986,6 +3024,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -3033,6 +3074,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -3191,7 +3235,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -3241,10 +3285,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
@@ -3482,7 +3531,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -3612,6 +3661,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-b.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -3659,6 +3711,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-b: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
@@ -3817,7 +3872,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -3867,10 +3922,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/gate/quality-review-block-b-r1.md
@@ -4106,7 +4166,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -4236,6 +4296,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -4283,6 +4346,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -4441,7 +4507,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -4491,10 +4557,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -4732,7 +4803,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -4862,6 +4933,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-b.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -4909,6 +4983,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-b: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
@@ -5067,7 +5144,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -5117,10 +5194,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md
@@ -5277,7 +5359,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -5327,10 +5409,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
@@ -5579,7 +5666,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -5709,6 +5796,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -5756,6 +5846,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -5914,7 +6007,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -5964,10 +6057,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
@@ -6137,7 +6235,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -6193,10 +6291,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -6432,7 +6535,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -6562,6 +6665,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -6609,6 +6715,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -6767,7 +6876,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -6823,10 +6932,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -6981,7 +7095,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -7031,10 +7145,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/gate/quality-review-block-a-r1.md
@@ -7221,7 +7340,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -7271,10 +7390,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/gate/quality-review-block-b-r1.md
@@ -7463,7 +7587,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -7513,10 +7637,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -7827,7 +7956,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     It exists only once the developer has declined something, so a missing file or folder means nothing
     is settled yet. Do not search for it elsewhere.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -7892,10 +8021,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -8129,7 +8263,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -8259,6 +8393,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -8306,6 +8443,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -8554,7 +8694,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -8685,6 +8825,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -8732,6 +8875,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r6, launch 1`, and set
@@ -9042,7 +9188,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -9108,10 +9254,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -9493,7 +9644,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -9623,6 +9774,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-b.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -9670,6 +9824,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-b: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
@@ -9922,7 +10079,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -10053,6 +10210,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-b.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -10100,6 +10260,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-b: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r6, launch 1`, and set
@@ -10266,7 +10429,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -10332,10 +10495,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -10513,7 +10681,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -10576,10 +10744,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -10836,7 +11009,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -10966,6 +11139,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -11013,6 +11189,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r4, launch 1`, and set
@@ -11171,7 +11350,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -11234,10 +11413,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -11415,7 +11599,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -11478,10 +11662,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -11752,7 +11941,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -11883,6 +12072,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -11930,6 +12122,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r6, launch 1`, and set
@@ -12096,7 +12291,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -12162,10 +12357,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -12483,7 +12683,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -12613,6 +12813,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/NEEDS-USER.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -12660,6 +12863,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
@@ -12833,7 +13039,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/NEEDS-USER.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -12883,10 +13089,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -13120,7 +13331,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -13250,6 +13461,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/NEEDS-USER.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -13297,6 +13511,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -13455,7 +13672,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/NEEDS-USER.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -13505,10 +13722,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -13663,7 +13885,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/NEEDS-USER.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -13726,10 +13948,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -13986,7 +14213,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -14116,6 +14343,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/NEEDS-USER.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -14163,6 +14393,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r4, launch 1`, and set
@@ -14321,7 +14554,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/NEEDS-USER.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -14384,10 +14617,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -14565,7 +14803,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/NEEDS-USER.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -14628,10 +14866,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -14902,7 +15145,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -15033,6 +15276,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/NEEDS-USER.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -15080,6 +15326,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/NEEDS-USER.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r6, launch 1`, and set
@@ -15246,7 +15495,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/NEEDS-USER.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -15312,10 +15561,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -15652,7 +15906,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -15715,10 +15969,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -15910,7 +16169,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -15973,10 +16232,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md
@@ -16206,7 +16470,7 @@ The branch of each ACTIONABLE entry whose "- status:" is absent, open or needs-a
 The restored diff is THIS block's own unstaged work, and it is the work of the entry whose branch it is.
 An ACTIONABLE entry with an "- origin:" line holds a parked block's unfinished work. On top of its
 branch's work, which step b restored or the accepted baseline already holds, or on the accepted baseline
-when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
 Those gaps are copied from a review. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. A gap you refute gets its DISMISSED line under
 rule 1. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since this block's first blind review judges the entire
@@ -16791,7 +17055,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -16865,7 +17129,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -17614,7 +17878,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -17688,7 +17952,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -17940,7 +18204,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -18027,7 +18291,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -18807,7 +19071,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -18897,7 +19161,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -19299,7 +19563,7 @@ The branch of each ACTIONABLE entry whose "- status:" is absent, open or needs-a
 The restored diff is THIS block's own unstaged work, and it is the work of the entry whose branch it is.
 An ACTIONABLE entry with an "- origin:" line holds a parked block's unfinished work. On top of its
 branch's work, which step b restored or the accepted baseline already holds, or on the accepted baseline
-when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
 Those gaps are copied from a review. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. A gap you refute gets its DISMISSED line under
 rule 1. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since this block's first blind review judges the entire
@@ -19827,7 +20091,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -19899,7 +20163,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -20636,7 +20900,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-c.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -20928,7 +21192,7 @@ restored_branches 0, and go on to VERIFY-FIRST.
 An entry you pull below may still carry an "- origin:" line, so the next two paragraphs apply to it.
 An ACTIONABLE entry with an "- origin:" line holds a parked block's unfinished work. On top of its
 branch's work, or on the accepted baseline
-when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
 Those gaps are copied from a review. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. A gap you refute gets its DISMISSED line under
 rule 1. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since this block's first blind review judges the entire
@@ -21503,7 +21767,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -21586,7 +21850,7 @@ PROCEDURE:
    its residual path goes in your review file at step 7. Return one fix_check per claimed issue.
    An entry with an "- origin:" line holds a parked block's unfinished work. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -21830,7 +22094,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-c.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -22137,7 +22401,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -22225,7 +22489,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -22979,7 +23243,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's proactive change policy let the developer make, a record. A
     PROACTIVE line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -23067,7 +23331,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -23352,7 +23616,7 @@ The branch of each ACTIONABLE entry whose "- status:" is absent, open or needs-a
 The restored diff is THIS block's own unstaged work, and it is the work of the entry whose branch it is.
 An ACTIONABLE entry with an "- origin:" line holds a parked block's unfinished work. On top of its
 branch's work, which step b restored or the accepted baseline already holds, or on the accepted baseline
-when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
 Those gaps are copied from a review. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. A gap you refute gets its DISMISSED line under
 rule 1. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since this block's first blind review judges the entire
@@ -23885,7 +24149,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c-plus-1.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c-plus-1.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -23958,7 +24222,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -24269,7 +24533,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -24341,7 +24605,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -24603,7 +24867,7 @@ The branch of each ACTIONABLE entry whose "- status:" is absent, open or needs-a
 The restored diff is THIS block's own unstaged work, and it is the work of the entry whose branch it is.
 An ACTIONABLE entry with an "- origin:" line holds a parked block's unfinished work. On top of its
 branch's work, which step b restored or the accepted baseline already holds, or on the accepted baseline
-when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
 Those gaps are copied from a review. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. A gap you refute gets its DISMISSED line under
 rule 1. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since this block's first blind review judges the entire
@@ -25591,7 +25855,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/NEEDS-USER.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -25663,7 +25927,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -25881,7 +26145,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-c.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -27939,7 +28203,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -28011,7 +28275,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.
@@ -28526,7 +28790,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -28657,6 +28921,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -28704,6 +28971,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -28870,7 +29140,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -28936,10 +29206,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -29242,7 +29517,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -29373,6 +29648,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-b.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -29420,6 +29698,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-b: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r2, launch 1`, and set
@@ -29586,7 +29867,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -29652,10 +29933,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md
@@ -29958,7 +30244,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -30089,6 +30375,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -30136,6 +30425,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r2, launch 1`, and set
@@ -30302,7 +30594,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -30374,10 +30666,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -30585,7 +30882,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -30651,10 +30948,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -30831,7 +31133,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -30897,10 +31199,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md
@@ -31079,7 +31386,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -31149,10 +31456,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-a-r1.md
@@ -31485,7 +31797,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -31555,10 +31867,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   `git -C E:/repo diff --staged` = accepted baseline (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      E:/flow/runs/flow/launch-1/acceptance-review-block-b-r1.md
@@ -32000,7 +32317,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that the feature is reachable from real entry points, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that the gate is satisfied. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -32130,6 +32447,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-a.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-a.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -32177,6 +32497,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-a.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-a: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-a.md (all
       the detail the user needs to decide) under the heading `## Question: block-a r1, launch 1`, and set
@@ -32499,7 +32822,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-a.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-a.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -32549,10 +32872,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   HEAD = accepted baseline, each accepted block one commit (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-a:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -32855,7 +33183,7 @@ TESTS: each test you add, in any phase, fails when the behavior it covers is wro
    In the REACH step, skip a sibling grep that the SIBLINGS phase already ran on the same code in this round.
    A regression here is a behavior of the accepted baseline that the acceptance check below counts as
    regressed, or a comment or doc sentence that was true in the accepted baseline and that this cycle's diff made false.
-   After the blind review, when one runs, acceptance checks that every acceptance criterion of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
+   After the blind review, when one runs, acceptance checks that every acceptance criterion and `### Design` note of this block holds with a file:line, test or command-output locator, that every call site this block owns is converted, that every earlier review finding is closed or declined, that no behavior of the accepted baseline regressed, that each risk answer of a round no blind review judged holds against that round's own hunks, that the sweep of the latest such round lists each changed name or phrase of that round's hunks that a line outside them holds, leaves no `uncovered:` line of the risk tool for a name that round removed or renamed, and each hit it marks unaffected still agrees with the change and a rerun of each line's search finds no hit the line leaves out that the change left wrong, that a search of each changed or removed rule phrase, message or name by its old wording, and by its new wording too when other text must repeat it, each search holding only the part that every copy holds, since copies differ in the text around it and in where a line wraps finds no hit the sweep leaves out that the change left wrong, and that the tree it stages differs from the snapshot your CLASSIFY phase returns only in untracked build output or a cache that a gate or test run regenerates, and that this block's gate meets its expectation. Acceptance does not count as regressed a removed defect (a real defect that an earlier review finding or a FOCUSED line in DECISIONS.md names, or the same defect on a sibling path of such a finding or of a fix this block requires) that lies in code this block's text does not exclude and in code no other block of this run owns, and in task code, in connected code where the change closes a defect the diff introduces or exposes, or in connected code that lies in a function or method that holds task code.
 SEVERITY - grade by impact, never by the size of the fix. When two grades fit, take the higher.
   critical - loses or corrupts data, opens a security hole, or breaks the main path on every input.
   high     - crashes or gives wrong output on an input the code accepts.
@@ -32985,6 +33313,9 @@ or touches, or is "no". A doubtful answer counts as yes. A change is low risk wh
     amendment that cites the regression as its defect evidence. When that fix would change a choice that
     the block's text says the user made, it goes to rule 7's branch that cannot proceed, so the
     block parks with the user's question in E:/flow/runs/flow/question-block-b.md.
+  • A note of the block's `### Design` section marked `(default)` is a recommendation. When another outcome
+    is better, build that one, with no proof of a defect and no amendment, and log it under DEPART below. This
+    bullet wins over 6a, 6b and 7 for such a note.
 
 LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
   • DROP (1, 2, 6b or 8): append ONE terse line to E:/flow/runs/flow/gate/DISMISSED-block-b.md (create E:/flow/runs/flow/gate/ if it does not exist) when no line there that is in force covers the finding yet. A retired line covers nothing, so decline again with a new line:
@@ -33032,6 +33363,9 @@ LOGGING is your ONLY output besides code. Keep it minimal and unambiguous:
       real), and what you built instead.
     Then append ONE POINTER line to E:/flow/runs/flow/DECISIONS.md: the block id, the round, the launch, the defect's
     file:line, and the path E:/flow/runs/flow/AMENDED-block-b.md, with NO plan text. Count every entry you wrote in plan_amendments.
+  • DEPART: append ONE line to E:/flow/runs/flow/DECISIONS.md for each `(default)` note you departed from, unless a line
+    there already names the outcome you built and the reason you give:
+      `DEPARTED block-b: note <n> — <the outcome you built> — <why it is better>`
   • ESCALATE (7), in one of two branches:
     - You CANNOT proceed without the answer: append a FULL, self-contained entry to E:/flow/runs/flow/question-block-b.md (all
       the detail the user needs to decide) under the heading `## Question: block-b r1, launch 1`, and set
@@ -33210,7 +33544,7 @@ Use the tools you have, such as web search or a browser, to check how something 
 Before reviewing, READ these if they exist. They hold the settled decisions:
   • E:/flow/runs/flow/gate/DISMISSED-block-b.md does not exist, so no finding of this block is declined.
   • E:/flow/runs/flow/question-block-b.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -33260,10 +33594,15 @@ SCOPE — this cycle's work is the UNSTAGED diff plus new files:
   HEAD = accepted baseline, each accepted block one commit (compare against it for regressions).
 
 PROCEDURE:
-1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. For EACH, find concrete evidence it holds
-   (a diff hunk, a passing test, an observed behavior) and mark it met / not-met with a file:line /
-   test-name / command-output LOCATOR. evidence_recorded=true only if EVERY met criterion carries such a
-   locator in your review file. A criterion asserted without one is not met.
+1. ENUMERATE THIS block's acceptance criteria FIRST, numbered. Each note of its
+   `### Design` section is a criterion too, met when the change gives the outcome after the note's arrow. A note marked `(default)` is also met when
+   a "DEPARTED block-b:" line in E:/flow/runs/flow/DECISIONS.md names the outcome the change gives instead and you judge that
+   its reason holds. Judge that line, and never skip it as a settled decision. A departure you accept is a
+   change this block requires. A departure with no such line, or whose reason fails, leaves its note unmet.
+   For EACH criterion, find concrete evidence it holds (a diff hunk, a passing test, an observed
+   behavior) and mark it met / not-met with a file:line / test-name / command-output LOCATOR.
+   evidence_recorded=true only if EVERY met criterion carries such a locator in your review file. A
+   criterion asserted without one is not met.
 2. EARLIER FINDINGS. Read each file below in full, after step 1, so your own step-1 judgment stays
    fresh:
      (none: no review in this run has flagged this block)
@@ -33574,7 +33913,7 @@ The branch of each ACTIONABLE entry whose "- status:" is absent, open or needs-a
 The restored diff is THIS block's own unstaged work, and it is the work of the entry whose branch it is.
 An ACTIONABLE entry with an "- origin:" line holds a parked block's unfinished work. On top of its
 branch's work, which step b restored or the accepted baseline already holds, or on the accepted baseline
-when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+when it carries no "- branch:" line, close the gaps its **What:** lists and meet every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
 Those gaps are copied from a review. A review is another agent's claim. For each finding and gap, confirm it yourself against the current code, by reading the place it cites and following the input or path it names, or by running the check it names. A finding you refute is dropped under the DECISION MATRIX's false-positive rule (1), with the file:line that refutes it. Its suggested fix is a hint, never an instruction. Before you apply any part of it, check it against the text it changes, the block's text and every sibling text that must agree with it, such as other call sites, the same string or rule elsewhere, and the docs that describe the behavior. Confirm any command, flag or behavior it relies on that the repo does not already use the same way. Build the fix that closes the confirmed cause, which may differ from the suggestion. A suggested fix that changes what the block's text states, or adds an exception to it, is applied only under the DECISION MATRIX's rule 6a, since a blind reviewer never reads the plan. A finding raised as "CONTESTS DISMISSAL" follows the DECISION MATRIX's rule for a contested dismissal, never rule 1. A gap you refute gets its DISMISSED line under
 rule 1. A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, takes no fix and no log, since this block's first blind review judges the entire
@@ -34107,7 +34446,7 @@ Before reviewing, READ these if they exist. They hold the settled decisions:
     re-checked each of its lines against the code and copied each one it kept into E:/flow/runs/flow/gate/DISMISSED-block-c.md,
     so a line that only such a file holds settles nothing.
   • E:/flow/runs/flow/question-block-c.md — items already escalated to the user.
-  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
+  • E:/flow/runs/flow/DECISIONS.md — defaults the developer took, each `(default)` outcome of the plan it replaced, plan amendment pointers, and one line per fix of a defect already in the accepted baseline that
     this run's focused change policy let the developer make, a record. A
     FOCUSED line is never skipped for its stated reason, since the regression rule below judges each one.
 A line that starts with "RETIRED launch <n>: " is retired. Launch <n>'s re-check found that it no longer applies, so it is no longer in force and settles nothing.
@@ -34179,7 +34518,7 @@ PROCEDURE:
    `git -C E:/repo diff <branch>^1 <branch> -- <file>` for each file it lists, one file per command, in the unstaged diff or the accepted
    baseline. The gaps its **What:** lists are another agent's claims, which the developer confirmed or
    refuted. Return actually_fixed=true for an entry with an "- origin:" line only when the accepted
-   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
+   baseline with the unstaged diff closes each gap its **What:** lists and meets every acceptance criterion and every `### Design` outcome not marked `(default)` of each block its "- origin:" line names (`node 'E:/flow/tools/plan-block.mjs' '<plan file>' '<block id>'`
 prints a block), and, for a feature or section block, the reachability of its work from real entry points.
    A gap for a wrong risk answer, for a sweep line that is missing, leaves out a hit the change left wrong, or disagrees with the change, or for a path that changed after its round's snapshot, that its **What:** lists counts as closed, since this block's first blind review, which
    runs before any acceptance, judges the entire restored work.

@@ -696,7 +696,7 @@ section('audit guide advises one unit with a lens array for a small codebase');
 section('WORKFLOW-PRINCIPLES.md holds the text its owner approved');
 // The owner keeps the principles short and general, so every change to them is the owner's own act.
 {
-  const PRINCIPLES_SHA256 = 'af65378d73afd9807da5f1830ea2da129f440c54186b4f3984bbbcc73d831d34';
+  const PRINCIPLES_SHA256 = 'c9c2f11bdf026176cab82ddebcc6b05cdd60e98bb303c00cf77996cdc6b05930';
   const text = readFileSync(join(REPO_ROOT, 'principles/WORKFLOW-PRINCIPLES.md'), 'utf8').replace(/\r\n/g, '\n');
   const actual = createHash('sha256').update(text).digest('hex');
   ok(actual === PRINCIPLES_SHA256, `principles/WORKFLOW-PRINCIPLES.md matches the SHA-256 its owner approved${actual === PRINCIPLES_SHA256 ? ''

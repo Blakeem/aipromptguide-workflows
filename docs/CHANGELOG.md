@@ -19,6 +19,16 @@ What's changed, newest first: new workflows, changes to how they work, and bugs 
 - **develop: a plan rests on a real reply of an outside service.** Claude saves one reply beside the plan, with
   secrets and personal data replaced, and the developer copies it into the test data. When no read-only call is
   possible, the plan says that the form of the reply is unverified.
+- **develop: a plan shows who owns each shared thing and what can go wrong.** Each `feature` and `section` block
+  holds a `### Design` section with two small tables and short notes. Before refine, one agent per block that
+  shares state or takes input checks the block against the code and fills both tables in full beside the plan.
+  Claude copies the rows that matter into the block. An outcome that Claude chose is marked `(default)`, and the
+  approval summary lists it. Acceptance checks each note. The developer may build another outcome in place of a
+  default, and logs it as a `DEPARTED` line in `DECISIONS.md`.
+- **plan-block: an open cell or note stops a plan.** `--list`, and with it `plan-edit.mjs args`, refuses a `todo`
+  block whose Design section leaves a place open, such as an empty cell, a `?`, the winner "last writer", a note
+  number with no note or a note still marked `(ASK)`. A block with no `### Design` section still
+  passes, and its `--list` row says `"design": "missing"`.
 
 ### 2026-12-30
 

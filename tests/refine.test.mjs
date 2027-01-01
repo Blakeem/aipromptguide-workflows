@@ -203,7 +203,7 @@ section('the critic prompt settles gates, grading and one-fix-per-gap');
     'the critic may read a file the plan cites');
   ok(p.includes('a finding whose fix is a text edit inside ONE todo block is a GAP, whatever its class'),
     'a text edit inside one block is a gap');
-  ok(p.includes('A WRONG PRESCRIPTION is major or higher, since the developer can depart from it only through a plan amendment.'),
+  ok(p.includes('A WRONG PRESCRIPTION is major or higher, since the developer builds what the text prescribes.'),
     'a wrong prescription is major, with no clause about the gate');
   ok(!p.includes('whether or not the gate would catch it'), 'and no grade rule names the gate');
   ok(!p.includes('An OMISSION the block\'s own green gate') && !p.includes('Only the gate counts as a catch'),
@@ -380,7 +380,7 @@ section('both roles sort plan text into requirement text and method text, and a 
   const editor = byLabel('plan-editor')[0].prompt.replace(/\s+/g, ' ');
   const kinds = [
     'THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user\'s decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:',
-    '- REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, text the block gives the developer to write word for word, a choice that must agree across blocks or with the repo and that a developer working one block cannot see (a name, a data shape, a file location, which existing pattern to follow), and a tool, dependency, command or API that the user chose or that research for the plan chose.',
+    '- REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, the tables and notes of the `### Design` section, text the block gives the developer to write word for word, a choice that must agree across blocks or with the repo and that a developer working one block cannot see (a name, a data shape, a file location, which existing pattern to follow), and a tool, dependency, command or API that the user chose or that research for the plan chose.',
     '- METHOD TEXT: every other statement of how the developer builds the block, such as a step order, an internal structure, an algorithm or code.',
     'A block\'s preamble `key: value` lines, such as `gate` and `test_selector`, are REQUIREMENT TEXT.',
   ];

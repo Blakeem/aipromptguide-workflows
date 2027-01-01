@@ -6,8 +6,8 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| plan-critic | 1 | 1 | 14601 | a clean first round |
-| plan-editor | 1 | 1 | 7723 | gaps folded, then a clean round |
+| plan-critic | 1 | 1 | 14630 | a clean first round |
+| plan-editor | 1 | 1 | 7773 | gaps folded, then a clean round |
 
 ## plan-critic · variant 1 · schema 1
 
@@ -89,11 +89,11 @@ The gap's evidence is the plan line and the places you searched.
 
 THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
-  - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, text the block gives the
-    developer to write word for word, a choice that must agree across blocks or with the repo and that a
-    developer working one block cannot see (a name, a data shape, a file location, which existing pattern
-    to follow), and a tool, dependency, command or API that the user chose or that research for the plan
-    chose.
+  - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, the tables and notes of the
+    `### Design` section, text the block gives the developer to write word for word, a choice that must
+    agree across blocks or with the repo and that a developer working one block cannot see (a name, a data
+    shape, a file location, which existing pattern to follow), and a tool, dependency, command or API that
+    the user chose or that research for the plan chose.
   - METHOD TEXT: every other statement of how the developer builds the block, such as a step order, an
     internal structure, an algorithm or code.
 A sentence the REQUIREMENT TEXT list does not plainly name is REQUIREMENT TEXT when, without it, a
@@ -148,8 +148,7 @@ THE SEVERITY FLOOR is major. Grade every gap by what the code built from the blo
              build, or it prescribes a bad practice.
   minor    - any other real defect.
 These rules settle the grade, and each wins over the definitions above:
-  - A WRONG PRESCRIPTION is major or higher, since the developer can depart from it only through a plan
-    amendment.
+  - A WRONG PRESCRIPTION is major or higher, since the developer builds what the text prescribes.
   - The size of the fix never lowers a grade. A one-word fix to a crash on an accepted input is major.
   - When an earlier block's steps make an existing sentence false and a LATER block rewrites it, that is
     a DEPENDENCY-ORDERING ERROR graded major, since the earlier block's acceptance counts the sentence
@@ -243,11 +242,11 @@ A limit's source is the one addition allowed, here and in the CHECK step.
 
 THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
-  - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, text the block gives the
-    developer to write word for word, a choice that must agree across blocks or with the repo and that a
-    developer working one block cannot see (a name, a data shape, a file location, which existing pattern
-    to follow), and a tool, dependency, command or API that the user chose or that research for the plan
-    chose.
+  - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, the tables and notes of the
+    `### Design` section, text the block gives the developer to write word for word, a choice that must
+    agree across blocks or with the repo and that a developer working one block cannot see (a name, a data
+    shape, a file location, which existing pattern to follow), and a tool, dependency, command or API that
+    the user chose or that research for the plan chose.
   - METHOD TEXT: every other statement of how the developer builds the block, such as a step order, an
     internal structure, an algorithm or code.
 A sentence the REQUIREMENT TEXT list does not plainly name is REQUIREMENT TEXT when, without it, a

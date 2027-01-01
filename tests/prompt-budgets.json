@@ -17,9 +17,9 @@
     "review": 10361
   },
   "develop": {
-    "develop": 48582,
+    "develop": 48636,
     "quality": 9969,
-    "acceptance": 32081,
+    "acceptance": 32185,
     "final-sweep": 5770,
     "develop-closing": 39764,
     "park": 11134
@@ -35,7 +35,7 @@
     "critique": 8319
   },
   "refine": {
-    "plan-critic": 14601,
-    "plan-editor": 7723
+    "plan-critic": 14630,
+    "plan-editor": 7773
   }
 }

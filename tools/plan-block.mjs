@@ -470,6 +470,158 @@ function validateMetadata(block, source, seen) {
 }
 
 // =============================================================================
+// The Design section: the two tables that show who owns each shared thing and which cases are open
+// =============================================================================
+
+const WHO_TABLE = { title: 'Who touches what', columns: ['Thing', 'Written by', 'Wins'] };
+const CASE_TABLE = { title: 'What can go wrong', columns: ['Event', 'Missing', 'Twice', 'Out of order', 'Odd value', 'Halfway'] };
+const DESIGN_TABLES = [WHO_TABLE, CASE_TABLE];
+
+const DESIGN_HEADING_RE = /^###[ \t]+Design[ \t]*$/;
+const DESIGN_END_RE = /^#{1,3}[ \t]/;
+const TABLE_TITLE_RE = /^\*\*(.+)\*\*[ \t]*$/;
+const NONE_RE = /^None:[ \t]*\S/;
+const NOTE_RE = /^[ \t]*(\d+)[.)][ \t]+\S/;
+const CODE_SPAN = '(?<!`)(`+)(?!`).*?(?<!`)\\1(?!`)';
+const CODE_SPAN_RE = new RegExp(CODE_SPAN, 'gs');
+// One part of a table line: a code span, an escaped character or a single character, so a cell may hold a "|" as text.
+const CELL_PART_RE = new RegExp(`${CODE_SPAN}|\\\\.|.`, 'gs');
+const NUMBERS = '\\d+(?:[ \\t]*,[ \\t]*\\d+)*';
+const NUMBERS_RE = new RegExp(`^${NUMBERS}$`);
+const NOTE_REF_RE = new RegExp(`\\((${NUMBERS})\\)`, 'g');
+const LAST_WRITER_RE = /\blast[- ]writ(?:er|e)\b/i;
+const DASH_RE = /^[-–—]+$/;
+const ASK_MARK = '(ASK)';   // DESIGN-CHECK.md puts it on an outcome that only the owner can choose
+const ARROW_RE = /→|\s[-=]+>\s/;
+// A source is no outcome, and a document's address may hold a "?". It ends at its own closing parenthesis, since an
+// outcome may cite a place before its last words.
+const SOURCE_RE = /\((?:owner|default|(?:repo|source):(?:[^()]|\([^()]*\))*)\)/g;
+
+/** The trimmed cells of one table line, without the empty ends that its outer pipes make. */
+function tableCells(line) {
+  const cells = [''];
+  for (const [part] of line.trim().matchAll(CELL_PART_RE)) {
+    if (part === '|') cells.push('');
+    else cells[cells.length - 1] += part;
+  }
+  if (cells.length > 1 && cells[0] === '') cells.shift();
+  if (cells.length > 1 && cells[cells.length - 1] === '') cells.pop();
+  return cells.map((cell) => cell.trim());
+}
+
+/**
+ * Null when the section holds neither a table title nor a `None:` line, since an older plan may hold prose under the
+ * same heading.
+ */
+function readDesign(text) {
+  const tables = DESIGN_TABLES.map((table) => ({ ...table, lines: [], none: false }));
+  const notes = [];
+  let found = false;
+  let inside = false;
+  let current = tables;   // both tables above the first title, one below its own title, none below a note
+  let paragraph = null;   // the note or `None:` line that the next lines continue up to a blank one, where a "|" is text
+  let fence = '';
+
+  for (const { text: line } of eachLine(text)) {
+    const was = fence;
+    fence = fenceState(line, fence);
+    if (was || fence) continue;
+    if (DESIGN_END_RE.test(line)) {
+      inside = DESIGN_HEADING_RE.test(line);
+      current = tables;
+      continue;
+    }
+    if (!inside) continue;
+
+    const title = line.match(TABLE_TITLE_RE);
+    const note = line.match(NOTE_RE);
+    const cells = tableCells(line);
+    if (title) {
+      current = tables.filter((t) => t.title === title[1]);
+      found ||= current.length > 0;
+      paragraph = null;
+    } else if (NONE_RE.test(line)) {
+      for (const t of current) t.none = true;
+      found = true;
+      paragraph = { text: line };
+    } else if (note) {
+      paragraph = { number: Number(note[1]), text: line };
+      notes.push(paragraph);
+      current = [];
+    } else if (!line.trim()) paragraph = null;
+    else if (paragraph) paragraph.text += `\n${line}`;
+    else if (current.length === 1 && (cells.length > 1 || /^[ \t]*\|/.test(line))) current[0].lines.push(cells);
+  }
+  return found ? { tables, notes } : null;
+}
+
+/** What keeps a cell open, or '' for a settled one. */
+function openCell(table, index, cell, numbers) {
+  const prose = cell.replace(CODE_SPAN_RE, '');
+  const isCase = table.title === CASE_TABLE.title && index > 0;
+  const mark = ['?', ASK_MARK].find((text) => prose.includes(text));
+
+  if (!cell) return 'the cell is empty';
+  if (mark) return `"${cell}" holds a "${mark}"`;
+  if (table.columns[index] === 'Wins' && (LAST_WRITER_RE.test(prose) || DASH_RE.test(cell))) return `"${cell}" names no owner`;
+  if (isCase && !/^ok$/i.test(cell) && !NUMBERS_RE.test(cell)) return `"${cell}" is neither "ok" nor note numbers`;
+
+  const refs = NUMBERS_RE.test(cell) ? [cell] : [...prose.matchAll(NOTE_REF_RE)].map((hit) => hit[1]);
+  const missing = refs.flatMap((ref) => ref.split(',').map(Number)).filter((n) => !numbers.has(n));
+  return missing.length ? `no note ${missing.join(', ')} stands below the tables` : '';
+}
+
+/** Each open place of one table, as the text that follows the block's name in the error. */
+function openTablePlaces(table, numbers) {
+  const [header = [], divider = [], ...rows] = table.lines;
+  const where = `table "${table.title}"`;
+
+  if (!table.lines.length) return table.none ? [] : [`${where}: it holds no row, and no "None: <reason>" line stands in for it under the title "**${table.title}**"`];
+  if (header.join('|') !== table.columns.join('|') || !divider.length || !divider.every((cell) => /^:?-+:?$/.test(cell))) {
+    return [`${where}: it does not open with the header "| ${table.columns.join(' | ')} |" and a divider line`];
+  }
+  if (!rows.length && !table.none) return [`${where}: it holds no row. Write "None: <reason>" in place of an empty table`];
+  return rows.flatMap((cells, n) => {
+    const row = `${where}, row ${cells[0] ? `"${cells[0]}"` : n + 1}`;
+    if (cells.length > table.columns.length) return [`${row}: it has ${cells.length} cells for ${table.columns.length} columns. Write a "|" inside a cell as "\\|"`];
+    return table.columns.flatMap((column, i) => {
+      const fault = openCell(table, i, cells[i] ?? '', numbers);
+      return fault ? [`${row}, column "${column}": ${fault}`] : [];
+    });
+  });
+}
+
+/** What keeps a note open, or '' for a settled one. A "?" before the arrow is part of the case. */
+function openNote(text) {
+  const prose = text.replace(CODE_SPAN_RE, 'code');   // a word, since an outcome may be a code span alone
+  const arrow = ARROW_RE.exec(prose);
+  const outcome = arrow ? prose.slice(arrow.index + arrow[0].length).replace(SOURCE_RE, '') : '';
+
+  if (prose.includes(ASK_MARK)) return `"${ASK_MARK}" marks an outcome that nobody chose yet`;
+  if (outcome.includes('?')) return 'its outcome holds a "?"';
+  return /[\p{L}\p{N}]/u.test(outcome) ? '' : 'it gives no outcome after an arrow, as in "<case> → <outcome>"';
+}
+
+/** Each open place of the notes, in the same form. */
+function openNotePlaces(notes) {
+  const seen = new Set();
+  return notes.flatMap(({ number, text }) => {
+    const repeated = seen.has(number);
+    const fault = openNote(text);
+    seen.add(number);
+    return [
+      ...(repeated ? [`note ${number}: an earlier note has the same number`] : []),
+      ...(fault ? [`note ${number}: ${fault}`] : []),
+    ];
+  });
+}
+
+function openPlaces({ tables, notes }) {
+  const numbers = new Set(notes.map((note) => note.number));
+  return [...tables.flatMap((table) => openTablePlaces(table, numbers)), ...openNotePlaces(notes)];
+}
+
+// =============================================================================
 // Input resolution
 // =============================================================================
 
@@ -545,6 +697,14 @@ export function listObject(blocks, source, fileKeys = null) {
     throw new Error(`no issue entry in todo fix block(s): ${emptyFix.map((r) => r.id).join(', ')} in ${source} — a todo fix block needs at least one "### [<id>]" entry: add one, delete the block, or set its "status:" to skip`);
   }
 
+  const open = blocks.filter((b, i) => rows[i].status === 'todo').flatMap((b) => {
+    const design = readDesign(b.text);
+    return design ? openPlaces(design).map((place) => `plan "${b.id}", ${place}`) : [];
+  });
+  if (open.length) {
+    throw new Error(`open "### Design" section(s) in ${source}:\n  - ${open.join('\n  - ')}\nSettle each place in the plan, since the developer would otherwise decide it alone: "Wins" names one part, and a case is "ok" or the number of a note below the tables`);
+  }
+
   // A section-mode block anywhere in the file moves the DEFAULTS only; an explicit file key still wins.
   const defaults = blocks.some((b) => b.mode === 'section') ? { ...FILE_DEFAULTS, ...SECTION_FILE_DEFAULTS } : FILE_DEFAULTS;
   const values = fileKeys?.values ?? {};
@@ -565,8 +725,10 @@ export function emitList(blocks, source, fileKeys = null) {
   const { blocks: rows, ...head } = listObject(blocks, source, fileKeys);
   const model = (r) => (r.model ? `, "model": ${JSON.stringify(r.model)}` : '');
   const effort = (r) => (r.effort ? `, "effort": ${JSON.stringify(r.effort)}` : '');
-  const row = (r) => `    { "id": ${JSON.stringify(r.id)}, "title": ${JSON.stringify(r.title)}`
-    + `, "mode": ${JSON.stringify(r.mode)}, "gate": ${JSON.stringify(r.gate)}, "status": ${JSON.stringify(r.status)}${model(r)}${effort(r)} }`;
+  // Printed here and left out of listObject's rows, since those rows become the engine's args. A fix block owes no section.
+  const design = (r, i) => (r.mode !== 'fix' && !readDesign(blocks[i].text) ? ', "design": "missing"' : '');
+  const row = (r, i) => `    { "id": ${JSON.stringify(r.id)}, "title": ${JSON.stringify(r.title)}`
+    + `, "mode": ${JSON.stringify(r.mode)}, "gate": ${JSON.stringify(r.gate)}, "status": ${JSON.stringify(r.status)}${model(r)}${effort(r)}${design(r, i)} }`;
   return `{\n  "goal": ${JSON.stringify(head.goal)}, "ordered": ${head.ordered}`
     + `, "suite": ${JSON.stringify(head.suite)}, "sweep": ${JSON.stringify(head.sweep)},\n`
     + `  "blocks": [\n${rows.map(row).join(',\n')}\n  ]\n}\n`;
@@ -582,7 +744,9 @@ const USAGE = `usage:
 
   Blocks are "## Plan: <id>", with file keys (goal, ordered, suite, sweep, synced), a block preamble
   (mode, gate, status, test_selector, depends_on, model, effort) and, under a fix-mode block, "### [<id>]"
-  issue entries. --list emits { goal, ordered, suite, sweep, blocks: [...] }.
+  issue entries. --list emits { goal, ordered, suite, sweep, blocks: [...] }. It fails on a todo block
+  whose "### Design" section holds an open place, and a feature or section row with no such section
+  carries "design": "missing".
 
 a bare plan-name resolves to <CLAUDE_CONFIG_DIR | ~/.claude>/plans/<name>.md`;
 
