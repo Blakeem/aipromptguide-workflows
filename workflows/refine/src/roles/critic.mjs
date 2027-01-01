@@ -18,7 +18,7 @@ export const CRITIC_SCHEMA = {
 const SEVERITY_RANK = { blocking: 3, major: 2, minor: 1 };
 
 // The critic must see the plan it judges, so refine's review is not blind.
-export const criticPrompt = ({ ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile }, round) => {
+export const criticPrompt = ({ ENV, TEXT_KINDS, LIMITS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile }, round) => {
   const COUNTED = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] >= SEVERITY_RANK[SEVERITY]);
   const BELOW = VALID_SEVERITY.filter((s) => SEVERITY_RANK[s] < SEVERITY_RANK[SEVERITY]);
   return `
@@ -72,18 +72,22 @@ names plan text that is wrong. Exactly four classes qualify:
      source cited in the plan.
   3. A BAD PRACTICE BY PRESCRIPTION: the plan's text tells the developer to build an anti-pattern,
      technical debt or a breach of the CONVENTIONS, such as duplicating logic the repo already has,
-     swallowing an error, or hard-coding what the repo configures.
+     swallowing an error, hard-coding what the repo configures, or holding the work to A LIMIT THAT NAMES
+     NO SOURCE, as defined below.
   4. A DEPENDENCY-ORDERING ERROR between blocks: a block needs something a later block creates.
 WHAT THE PLAN DOES NOT SAY IS NEVER A GAP. A missing step, test, wiring point, edge case, file, doc update
 or detail is the developer's call, and develop's own reviews catch what it misses. A lean block that
 states its requirements and leaves the how to the developer passes. Every gap's change corrects or
 removes the wrong text, as A GAP'S CHANGE BY KIND below says. It never adds a requirement, step, file,
 test or detail the plan does not already state. In requirement text, a clause that makes a stated
-sentence true is a correction, and a new obligation is an addition.
+sentence true is a correction, and a new obligation is an addition. A limit's source is the one addition
+allowed.
 IMPROVEMENTS, ALTERNATIVES and STYLE are OUT OF SCOPE, with no exceptions: a better design, a nicer name,
 an extra safeguard you would have added, a different approach.
 EVERY gap carries evidence - the plan line it is about, and the repo line, plan line, cited file's line,
 dependency doc or probe output that contradicts it. NO EVIDENCE, NO GAP. Grep the repo; never trust the plan's own lists.
+Before you name a limit gap, look for the source in the plan, the files it cites, the repo and its history.
+The gap's evidence is the plan line and the places you searched.
 
 ${TEXT_KINDS}
 A GAP'S CHANGE BY KIND:
@@ -94,6 +98,8 @@ A GAP'S CHANGE BY KIND:
     plan or a file the plan cites settles. When that evidence leaves more than one correction and they
     differ in user-visible behavior, stored data or a public contract, the gap is a QUESTION under SCOPE
     RULE 5.
+
+${LIMITS}
 
 BLOCK METADATA is part of what you judge. Each \`## Plan: <id>\` block opens with a preamble run of
 \`key: value\` lines: \`mode\` (feature | section | fix), \`gate\`, \`status\` (todo | done | skip | backlogged |
@@ -152,9 +158,11 @@ ${BELOW.length ? `  - One subsection per block that has below-floor findings, he
   - "Outside the plan": a real defect that no plan text holds, in a file you read to judge the plan, with
     its file and line. Write it at every floor, minor included. Never search further for one.
 
-SETTLED DECISIONS - ${DISMISSED} is the editor's ledger, one line each with a reason: a declined gap, or a
-part of a folded gap's change that the editor left out, marked \`PART-DROPPED:\`.
-SKIP every item listed there FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
+SETTLED DECISIONS - ${DISMISSED} is the editor's ledger. A line marked \`LIMIT-CUT\` names a limit the
+editor chose to take out of the plan. That choice is settled, so raise no gap because the plan lacks the
+limit. Judge a limit the plan still holds as any other. Every other line holds a reason: a declined gap, or
+a part of a folded gap's change that the editor left out, marked \`PART-DROPPED:\`.
+SKIP each such item FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
 genuinely clears the defect bar, raise it ONCE for the whole run, prefixed "CONTESTS DISMISSAL:", saying
 why the reason does not hold. A line marked \`USER-RULED:\` is the user's own ruling: never contest it.`;
 };

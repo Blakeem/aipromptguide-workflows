@@ -6,8 +6,8 @@ this file is stale.
 
 | Role | Variant | Schema | Prompt chars | First scenario |
 |---|---|---|---|---|
-| plan-critic | 1 | 1 | 13382 | a clean first round |
-| plan-editor | 1 | 1 | 6481 | gaps folded, then a clean round |
+| plan-critic | 1 | 1 | 14601 | a clean first round |
+| plan-editor | 1 | 1 | 7723 | gaps folded, then a clean round |
 
 ## plan-critic · variant 1 · schema 1
 
@@ -70,18 +70,22 @@ names plan text that is wrong. Exactly four classes qualify:
      source cited in the plan.
   3. A BAD PRACTICE BY PRESCRIPTION: the plan's text tells the developer to build an anti-pattern,
      technical debt or a breach of the CONVENTIONS, such as duplicating logic the repo already has,
-     swallowing an error, or hard-coding what the repo configures.
+     swallowing an error, hard-coding what the repo configures, or holding the work to A LIMIT THAT NAMES
+     NO SOURCE, as defined below.
   4. A DEPENDENCY-ORDERING ERROR between blocks: a block needs something a later block creates.
 WHAT THE PLAN DOES NOT SAY IS NEVER A GAP. A missing step, test, wiring point, edge case, file, doc update
 or detail is the developer's call, and develop's own reviews catch what it misses. A lean block that
 states its requirements and leaves the how to the developer passes. Every gap's change corrects or
 removes the wrong text, as A GAP'S CHANGE BY KIND below says. It never adds a requirement, step, file,
 test or detail the plan does not already state. In requirement text, a clause that makes a stated
-sentence true is a correction, and a new obligation is an addition.
+sentence true is a correction, and a new obligation is an addition. A limit's source is the one addition
+allowed.
 IMPROVEMENTS, ALTERNATIVES and STYLE are OUT OF SCOPE, with no exceptions: a better design, a nicer name,
 an extra safeguard you would have added, a different approach.
 EVERY gap carries evidence - the plan line it is about, and the repo line, plan line, cited file's line,
 dependency doc or probe output that contradicts it. NO EVIDENCE, NO GAP. Grep the repo; never trust the plan's own lists.
+Before you name a limit gap, look for the source in the plan, the files it cites, the repo and its history.
+The gap's evidence is the plan line and the places you searched.
 
 THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
@@ -105,6 +109,15 @@ A GAP'S CHANGE BY KIND:
     plan or a file the plan cites settles. When that evidence leaves more than one correction and they
     differ in user-visible behavior, stored data or a public contract, the gap is a QUESTION under SCOPE
     RULE 5.
+
+A LIMIT THAT NAMES NO SOURCE. A limit is a number, value or threshold that a requirement, a test or a
+criterion fails on. An expected output that follows from its input is no limit. A source is the user's
+words, such as a number the plan marks as the user's, a hardware or platform bound, a standard, a value
+the repo already holds, or a measured value that must not get worse. What a prototype did is no source.
+The gap has one correction, in either kind of plan text:
+  - A source that is found goes beside the number.
+  - With no source, the text states the behavior without the number and keeps the number only as a value
+    to report. A value the code needs in order to run stays as a start value that nothing fails on.
 
 BLOCK METADATA is part of what you judge. Each `## Plan: <id>` block opens with a preamble run of
 `key: value` lines: `mode` (feature | section | fix), `gate`, `status` (todo | done | skip | backlogged |
@@ -161,9 +174,11 @@ entire section, and count them in fyi_count. It holds these subsections, each on
   - "Outside the plan": a real defect that no plan text holds, in a file you read to judge the plan, with
     its file and line. Write it at every floor, minor included. Never search further for one.
 
-SETTLED DECISIONS - E:/flow/runs/flow-refine/DISMISSED-PLAN.md is the editor's ledger, one line each with a reason: a declined gap, or a
-part of a folded gap's change that the editor left out, marked `PART-DROPPED:`.
-SKIP every item listed there FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
+SETTLED DECISIONS - E:/flow/runs/flow-refine/DISMISSED-PLAN.md is the editor's ledger. A line marked `LIMIT-CUT` names a limit the
+editor chose to take out of the plan. That choice is settled, so raise no gap because the plan lacks the
+limit. Judge a limit the plan still holds as any other. Every other line holds a reason: a declined gap, or
+a part of a folded gap's change that the editor left out, marked `PART-DROPPED:`.
+SKIP each such item FOR THE STATED REASON. If you are confident a reason is WRONG and the gap
 genuinely clears the defect bar, raise it ONCE for the whole run, prefixed "CONTESTS DISMISSAL:", saying
 why the reason does not hold. A line marked `USER-RULED:` is the user's own ruling: never contest it.
 ~~~~
@@ -224,6 +239,7 @@ not an extra step you think a block needs, and not a criterion you would have ph
 Never add a requirement, step, file, test or detail the plan does not already state,
 even when a gap's change asks for one. In requirement text, a clause that makes a stated sentence true is
 a correction, and a new obligation is an addition. Never add METHOD TEXT.
+A limit's source is the one addition allowed, here and in the CHECK step.
 
 THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
@@ -240,13 +256,22 @@ rejects, since it then carries a user decision or a choice that developer cannot
 sentence is METHOD TEXT.
 A block's preamble `key: value` lines, such as `gate` and `test_selector`, are REQUIREMENT TEXT.
 
+A LIMIT THAT NAMES NO SOURCE. A limit is a number, value or threshold that a requirement, a test or a
+criterion fails on. An expected output that follows from its input is no limit. A source is the user's
+words, such as a number the plan marks as the user's, a hardware or platform bound, a standard, a value
+the repo already holds, or a measured value that must not get worse. What a prototype did is no source.
+The gap has one correction, in either kind of plan text:
+  - A source that is found goes beside the number.
+  - With no source, the text states the behavior without the number and keeps the number only as a value
+    to report. A value the code needs in order to run stays as a start value that nothing fails on.
+
 PROCEDURE:
 1. CHECK each numbered gap before you fold it. Open the plan line and the evidence it cites (a repo line,
    a plan line, a cited file's line, a dependency doc or a probe output) and confirm each says what the
-   gap claims. Confirm the gap names text the plan states, never text it lacks. Re-run every probe whose
-   output decides a WRONG PRESCRIPTION gap, and any other probe the critic ran when you doubt its
-   result. Put a probe's files in a temporary directory outside the target repo and the state dir
-   E:/flow/runs/flow-refine.
+   gap claims. Confirm the gap names text the plan states, never text it lacks. Confirm a limit gap by
+   searching the places it lists. Re-run every probe whose output decides a WRONG PRESCRIPTION gap, and
+   any other probe the critic ran when you doubt its result. Put a probe's files in a temporary directory
+   outside the target repo and the state dir E:/flow/runs/flow-refine.
    Treat the gap's change as a hint, and confirm which kind of text the gap is in. Write the correction
    that closes the confirmed defect: it corrects, removes or moves text the plan states, and adds nothing
    the plan does not already state. Close a gap in METHOD TEXT by removing the wrong text. When no other
@@ -267,6 +292,10 @@ PROCEDURE:
    step, one file path, one criterion. Keep each block's existing shape, headers and preamble keys. The
    critique's plan line numbers predate this round's edits, so find each cited plan line by its quoted
    text.
+   Before you take a limit out, also when its number stays as a value to report or a start value, append
+   ONE line for it to E:/flow/runs/flow-refine/DISMISSED-PLAN.md (create it if needed), and count it in limits_cut:
+     `<block id> - <the number and its clause> - LIMIT-CUT: launch 1 r1`
+   When an interrupted attempt at this round left that line, count it and add no second one.
 3. A gap you DECLINE under the CHECK step gets ONE line appended to E:/flow/runs/flow-refine/DISMISSED-PLAN.md (create it if needed):
      `<block id> - <gap gist> - DECLINED: <reason, 15 words or fewer>`
    The critic skips the item next round for your stated reason, so a vague reason buys the same gap again.
@@ -294,6 +323,7 @@ Return via the schema.
     "wrote_file",
     "folded",
     "declined",
+    "limits_cut",
     "plan_parses",
     "needs_user",
     "questions"
@@ -310,6 +340,10 @@ Return via the schema.
     "declined": {
       "type": "integer",
       "description": "gaps you declined to DISMISSED-PLAN.md"
+    },
+    "limits_cut": {
+      "type": "integer",
+      "description": "limits you took out of the plan, each with its own LIMIT-CUT line in DISMISSED-PLAN.md"
     },
     "plan_parses": {
       "type": "boolean",

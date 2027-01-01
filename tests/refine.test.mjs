@@ -21,7 +21,7 @@ const baseArgs = { runId: 't', root: 'E:/r', target: { repo: 'E:/repo' }, planPa
 const run = (respond, args = baseArgs, budget) => runEngine(ENGINE, { args, respond, budget });
 
 // The healthy returns of tools/flows/refine.flow.mjs less fyi_count, relayed_request and the editor's
-// needs_user and questions, with the editor's `declined` pinned to 0 so the ledger-sum case below is the
+// needs_user, limits_cut and questions, with the editor's `declined` pinned to 0 so the ledger-sum case below is the
 // only place that varies it.
 const CLEAN     = { wrote_file: true, gap_count: 0, question_count: 0 };
 const GAPS      = { wrote_file: true, gap_count: 2, question_count: 0 };
@@ -367,8 +367,8 @@ section('the editor checks every gap against the plan and the repo before it fol
     const flat = c.prompt.replace(/\s+/g, ' ');
     ok(flat.includes('its evidence with the plan line quoted verbatim'),
       `critic round ${n + 1}: each gap quotes its plan line, so the editor can find it after earlier folds`);
-    ok(flat.includes(`SETTLED DECISIONS - ${STATE}/DISMISSED-PLAN.md is the editor's ledger, one line each with a reason: a declined gap, or a part of a folded gap's change that the editor left out, marked \`PART-DROPPED:\`. SKIP every item listed there FOR THE STATED REASON.`),
-      `critic round ${n + 1}: the ledger holds declined gaps and left-out parts, and the critic skips both`);
+    ok(flat.includes(`SETTLED DECISIONS - ${STATE}/DISMISSED-PLAN.md is the editor's ledger. A line marked \`LIMIT-CUT\` names a limit the editor chose to take out of the plan. That choice is settled, so raise no gap because the plan lacks the limit. Judge a limit the plan still holds as any other. Every other line holds a reason: a declined gap, or a part of a folded gap's change that the editor left out, marked \`PART-DROPPED:\`. SKIP each such item FOR THE STATED REASON.`),
+      `critic round ${n + 1}: the critic skips declined gaps and left-out parts, and still judges a cut limit that the plan holds`);
   }
 }
 
@@ -412,6 +412,62 @@ section('both roles sort plan text into requirement text and method text, and a 
     ok(!p.includes('. A clause that makes a stated sentence true is a correction'),
       `the ${name} prompt no longer calls an unqualified clause a correction, which would let a method sentence grow`);
   }
+}
+
+section('a limit that names no source is a bad practice, and both roles close it by one rule');
+{
+  const { byLabel } = await run({ 'plan-critic': firstRound(GAPS, CLEAN), 'plan-editor': FOLD_OK });
+  const critic = byLabel('plan-critic')[0].prompt.replace(/\s+/g, ' ');
+  const editor = byLabel('plan-editor')[0].prompt.replace(/\s+/g, ' ');
+  const class3 = critic.slice(critic.indexOf('3. A BAD PRACTICE BY PRESCRIPTION:'), critic.indexOf('4. A DEPENDENCY-ORDERING ERROR'));
+  ok(class3.includes('or holding the work to A LIMIT THAT NAMES NO SOURCE, as defined below.'), 'class 3 covers a limit that names no source');
+  const rule = [
+    'A LIMIT THAT NAMES NO SOURCE. A limit is a number, value or threshold that a requirement, a test or a criterion fails on. An expected output that follows from its input is no limit.',
+    'A source is the user\'s words, such as a number the plan marks as the user\'s, a hardware or platform bound, a standard, a value the repo already holds, or a measured value that must not get worse. What a prototype did is no source.',
+    'The gap has one correction, in either kind of plan text:',
+    '- A source that is found goes beside the number.',
+    '- With no source, the text states the behavior without the number and keeps the number only as a value to report. A value the code needs in order to run stays as a start value that nothing fails on.',
+  ];
+  for (const [name, p] of [['critic', critic], ['editor', editor]]) {
+    for (const r of rule) eq(p.split(r).length - 1, 1, `the ${name} prompt holds "${r.slice(0, 50)}" once`);
+  }
+  ok(critic.includes('Before you name a limit gap, look for the source in the plan, the files it cites, the repo and its history. The gap\'s evidence is the plan line and the places you searched.'),
+    'the critic searches for the source first, and its evidence is the plan line and the places it searched');
+  ok(critic.includes('a new obligation is an addition. A limit\'s source is the one addition allowed.')
+    && editor.includes('Never add METHOD TEXT. A limit\'s source is the one addition allowed, here and in the CHECK step.'),
+    'a source beside a limit is the one addition each role allows');
+  ok(editor.includes('Confirm a limit gap by searching the places it lists.'), 'the editor confirms a limit gap by a search of its own');
+  // The line comes ahead of the edit, since the replay of an editor that died after the edit no longer finds the number.
+  const { byLabel: third } = await run({ 'plan-critic': (label) => (/r3$/.test(label) ? CLEAN : GAPS), 'plan-editor': FOLD_OK },
+    { ...baseArgs, launchDir: `${STATE}/launch-3` });
+  for (const [n, c] of third('plan-editor').entries()) {
+    ok(c.prompt.replace(/\s+/g, ' ').includes(`Before you take a limit out, also when its number stays as a value to report or a start value, append ONE line for it to ${STATE}/DISMISSED-PLAN.md (create it if needed), and count it in limits_cut: \`<block id> - <the number and its clause> - LIMIT-CUT: launch 3 r${n + 1}\` When an interrupted attempt at this round left that line, count it and add no second one.`),
+      `editor round ${n + 1}: the editor logs each limit with its launch and round before it takes the limit out`);
+  }
+  eq(third('plan-editor').length, 2, 'both editors of the third launch ran');
+}
+
+section('a converge names the limits the editors of the launch took out, summed over its rounds');
+{
+  const thirdLaunch = { ...baseArgs, launchDir: `${STATE}/launch-3` };
+  const CUT_CLAUSE = (n) => `Show the user each LIMIT-CUT line of that file with the plan, since it names a limit an editor took out because no source was found. This launch's editors counted ${n}, and each of their lines ends with "LIMIT-CUT: launch 3 r<round>", so tell the user when fewer are there. The file also keeps the lines of earlier launches. The user can put a limit back, marked as the user's.`;
+  const { out, logs } = await run({
+    'plan-critic': (label) => (/r3$/.test(label) ? { ...CLEAN, fyi_count: 1 } : GAPS),
+    'plan-editor r1': { ...FOLD_OK, limits_cut: 2 },
+    'plan-editor r2': { ...FOLD_OK, limits_cut: 1 },
+  }, thirdLaunch);
+  eq(out.status, CONVERGED, 'status');
+  eq(out.limitsCut, 3, 'the return sums the cut limits of both folds');
+  ok(logs.some((l) => l.includes('r1: folded 2, declined 0, took out 2 limit(s)')), 'the round line names the round\'s own count');
+  const step = String(out.nextStep ?? '');
+  const at = ['Audit ', CUT_CLAUSE(3), 'Show the user the FYI section', DEVELOP_CLAUSE].map((c) => step.indexOf(c));
+  ok(at.every((i) => i !== -1) && at.every((i, n) => n === 0 || i > at[n - 1]),
+    `nextStep shows the cut limits after the audit and before the FYI section and the approval: ${at}`);
+
+  // An earlier launch may have cut limits, and the engine cannot read the ledger, so the clause stands at 0 too.
+  const { out: none } = await run({ 'plan-critic': CLEAN }, thirdLaunch);
+  eq(none.limitsCut, 0, 'a launch with no fold took out no limit');
+  ok(String(none.nextStep ?? '').includes(CUT_CLAUSE(0)), 'and nextStep still points at the lines of earlier launches');
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -808,12 +864,13 @@ section('garbage counts from the editor do not poison the ledger total');
 // `dismissedCount += NaN` is permanently NaN, and every later round adds to a number that can no longer
 // report anything. The coercion guards must survive a null, a string and a negative alike.
 {
-  for (const bad of [{ folded: null, declined: 'two' }, { folded: 'nine', declined: null }, { folded: -3, declined: -4 }]) {
+  for (const bad of [{ folded: null, declined: 'two', limits_cut: 'one' }, { folded: 'nine', declined: null, limits_cut: null }, { folded: -3, declined: -4, limits_cut: -2 }]) {
     const { out, logs } = await run({
       'plan-critic': GAPS,
       'plan-editor': { wrote_file: true, plan_parses: true, ...bad },
     }, { ...baseArgs, maxRounds: 2 });
     eq(out.dismissedCount, 0, `${JSON.stringify(bad)} collapses to 0, never NaN`);
+    eq(out.limitsCut, 0, `${JSON.stringify(bad)} leaves no limit counted`);
     ok(out.status === EXHAUSTED && logs.some((l) => /folded 0, declined 0/.test(l)),
       'the run reaches its normal terminal and the round line reports the coerced numbers');
   }

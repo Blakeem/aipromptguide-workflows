@@ -1,10 +1,10 @@
 export const meta = {
   name: 'refine-cycle',
-  description: 'Converging plan review, file-bus design: a read-only CRITIC judges every todo block of ONE plan file against the REAL repo under a fixed DEFECT BAR (it judges only whether the plan\'s text is correct, and what the plan does not say is never a gap - improvements, alternatives and style are excluded unconditionally), grades each gap against a severity FLOOR, names whether each gap is in requirement text or method text, and writes its findings verbatim to plan-critique-<round>.md; a minimal-fold EDITOR then checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it (a gap in method text closes by removing text, never by a corrected method, and a gap in requirement text is corrected in place) and changes NOTHING a gap does not name, declining to DISMISSED-PLAN.md and re-validating the file through the plan-block tool. The loop ends on ONE clean round. maxRounds counts one launch\'s critic rounds, and its last is a confirm round that no editor follows, so a launch that spends its budget ends on a critic. Each launch counts its rounds from 1 and writes its critique files in its own launch folder, the required launchDir arg that tools/launch.mjs reserves in the stateDir, so no launch overwrites an earlier critique file. The harness routes only counts, paths and an explicit halt kind.',
+  description: 'Converging plan review, file-bus design: a read-only CRITIC judges every todo block of ONE plan file against the REAL repo under a fixed DEFECT BAR (it judges only whether the plan\'s text is correct, and what the plan does not say is never a gap - improvements, alternatives and style are excluded unconditionally), grades each gap against a severity FLOOR, names whether each gap is in requirement text or method text, and writes its findings verbatim to plan-critique-<round>.md; a minimal-fold EDITOR then checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it (a gap in method text closes by removing text, never by a corrected method, a gap in requirement text is corrected in place, and in both a limit with no source gets its source or is taken out) and changes NOTHING a gap does not name, declining to DISMISSED-PLAN.md and re-validating the file through the plan-block tool. The loop ends on ONE clean round. maxRounds counts one launch\'s critic rounds, and its last is a confirm round that no editor follows, so a launch that spends its budget ends on a critic. Each launch counts its rounds from 1 and writes its critique files in its own launch folder, the required launchDir arg that tools/launch.mjs reserves in the stateDir, so no launch overwrites an earlier critique file. The harness routes only counts, paths and an explicit halt kind.',
   whenToUse: 'Converge a plan file BEFORE develop-cycle builds from it: the plan is authored, and you want its gaps closed until a critic finds none. It is built to converge: a refine loop without its defect bar, floor, dismissal ledger and minimal-fold editor, run five times on one plan, keeps adding code and detail and never stops. Questions (a dependency-ordering error whose fix splits, merges, adds or reorders blocks, a gap in a closed block, which is a block with any status but todo, a defect in a file key at or above the floor, or a gap in requirement text at or above the floor whose corrections differ in user-visible behavior, stored data or a public contract) END the run needs-answers for the operator to settle with the user, because none of them is the editor\'s to fold. Nothing here builds, stages or commits.',
   phases: [
     { title: 'Critique', detail: 'A read-only critic reads the plan file verbatim, greps the target repo, and judges every todo block against the defect bar and the severity floor. Writes plan-critique-<round>.md every round (gaps with file:line evidence and the kind of text each is in, questions, and an FYI section only in a round with no gaps and no questions, or "No gaps." in a round with nothing) and returns counts plus a wrote_file attestation and a relayed_request flag, nothing else.' },
-    { title: 'Fold', detail: 'Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch\'s confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user\'s choice to NEEDS-USER.md, and re-runs the plan-block tool to prove the file still parses.' },
+    { title: 'Fold', detail: 'Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch\'s confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, apart from a limit with no source, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user\'s choice to NEEDS-USER.md, and re-runs the plan-block tool to prove the file still parses.' },
   ],
 };
 
@@ -116,7 +116,7 @@ const LAUNCH_TOOL = `${BLOCK_TOOL.slice(0, BLOCK_TOOL.lastIndexOf('/'))}/launch.
 const TOOL_FORM   = toolFormOf(A.toolForm, '`node <launch.mjs> tools`');
 
 const critiqueFile = (r) => formatAddress(LAUNCH_DIR, `plan-critique-${r}.md`);  // one per round of this launch, the critic's full findings
-const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps and left-out parts, one line each, kept across launches
+const DISMISSED    = formatAddress(STATE_DIR, 'DISMISSED-PLAN.md');              // the editor's declined gaps, left-out parts and cut limits, one line each, kept across launches
 const NEEDS_USER   = formatAddress(STATE_DIR, 'NEEDS-USER.md');                  // questions in full, kept across launches; ends the run needs-answers
 
 // Placement guard, ported from the build engines. Run-state and the plan file must both live OUTSIDE
@@ -150,7 +150,7 @@ const LIST_CMD = `${toolCall(TOOL_FORM, 'plan-block.mjs', BLOCK_TOOL)} ${shq(PLA
 // Only the operator runs launch.mjs, and the plugin ships no launcher for it.
 const LAUNCH = `run ${LIST_CMD} in the foreground, and once it exits 0, ${formatReserveStep(`${toolCall('path', 'launch.mjs', LAUNCH_TOOL)} reserve ${shq(STATE_DIR)} --keep ${shq(PLAN_PATH)}`)}`;
 const REPLAY = formatReplayStep(LIST_CMD);
-// A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text.
+// A run launched from another project loads no guide, so each role's prompt carries the two kinds of plan text and the limit rule.
 const TEXT_KINDS = `THE TWO KINDS OF PLAN TEXT. A plan block states the end goal, the requirements and the user's
 decisions, and leaves the method to the developer. Every plan sentence is one of two kinds:
   - REQUIREMENT TEXT: the goal, a user decision, an acceptance criterion, text the block gives the
@@ -165,16 +165,24 @@ developer who reads only this block and the repo would build something the user 
 rejects, since it then carries a user decision or a choice that developer cannot see. Any other such
 sentence is METHOD TEXT.
 A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`, are REQUIREMENT TEXT.`;
+const LIMITS = `A LIMIT THAT NAMES NO SOURCE. A limit is a number, value or threshold that a requirement, a test or a
+criterion fails on. An expected output that follows from its input is no limit. A source is the user's
+words, such as a number the plan marks as the user's, a hardware or platform bound, a standard, a value
+the repo already holds, or a measured value that must not get worse. What a prototype did is no source.
+The gap has one correction, in either kind of plan text:
+  - A source that is found goes beside the number.
+  - With no source, the text states the behavior without the number and keeps the number only as a value
+    to report. A value the code needs in order to run stays as a start value that nothing fails on.`;
 
 // =============================================================================
 // Role inputs - a role unit reads no name of the entry, so each wrapper builds its role's input record at each call.
 // =============================================================================
 const criticPrompt = (round) => criticPromptOf({
-  ENV, TEXT_KINDS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile,
+  ENV, TEXT_KINDS, LIMITS, SEVERITY, VALID_SEVERITY, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, critiqueFile,
 }, round);
 
 const editorPrompt = (round, critiquePath) => editorPromptOf({
-  ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD,
+  ENV, TEXT_KINDS, LIMITS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD,
 }, round, critiquePath);
 
 // =============================================================================
@@ -194,6 +202,7 @@ let questions = 0;              // the LAST round's question count
 let questionsBy = 'critic';     // the role whose questions ended the run needs-answers
 let belowFloor = 0;             // the LAST round's FYI count
 let dismissedCount = 0;         // gaps the editor declined across the whole run
+let limitsCut = 0;              // limits this launch's editors took out of the plan
 let lastCritique = '';          // the last critique file this launch's critic CONFIRMED writing - never one nothing wrote
 
 while (round < MAX_ROUNDS) {
@@ -272,9 +281,11 @@ while (round < MAX_ROUNDS) {
   }
   const folded   = Math.max(0, Number(fold.folded) || 0);
   const declined = Math.max(0, Number(fold.declined) || 0);
+  const cut      = Math.max(0, Number(fold.limits_cut) || 0);
   questions = Math.max(0, Number(fold.questions) || 0);
   dismissedCount += declined;
-  log(`  r${round}: folded ${folded}, declined ${declined} (ledger: ${DISMISSED})`);
+  limitsCut += cut;
+  log(`  r${round}: folded ${folded}, declined ${declined}, took out ${cut} limit(s) (ledger: ${DISMISSED})`);
 
   // Folded gaps with no write attestation means the plan file is UNCHANGED while the engine believes the
   // round made progress - the next critic would re-find the same gaps and the loop would burn its budget
@@ -343,6 +354,7 @@ const foldingRelaunch = MAX_ROUNDS > 1 ? 'a relaunch folds it' : 'a relaunch wit
 const critiqueQuestions = questionsBy === 'critic' ? `the QUESTIONS section of ${lastCritique} and ` : '';
 const NEXT_STEP = {
   'converged': `Audit ${DISMISSED} before trusting the converge, since each declined gap and each part of a folded gap the editor left out is a judgment call.`
+    + ` Show the user each LIMIT-CUT line of that file with the plan, since it names a limit an editor took out because no source was found. This launch's editors counted ${limitsCut}, and each of their lines ends with "LIMIT-CUT: launch ${LAUNCH_N} r<round>", so tell the user when fewer are there. The file also keeps the lines of earlier launches. The user can put a limit back, marked as the user's.`
     + (belowFloor > 0 ? ` Show the user the FYI section of ${lastCritique} with the plan, since no editor folded its ${belowFloor} item(s). The user can add an item to a block before approving.` : '')
     + ` Then build the plan through the develop guide's §0, which takes the user's approval of ${PLAN_PATH} at its step 12, once its steps 10 and 11 give the approval summary's values: continue at develop §0 step 9 when develop §0 step 8 started this refine run, or else work develop §0 from its step 1.`,
   'rounds': `The confirm round's critic found ${openGaps} gap(s), and no editor folded them, so they are open in ${PLAN_PATH}. Show the user ${lastCritique} and relaunch only on the user's ruling. The user rules each gap one of three ways: ${foldingRelaunch}, a "<block id> - <gap gist> - USER-RULED: <reason>" line appended to ${DISMISSED} declines it, or the user edits the plan. ${relaunch}`,
@@ -368,6 +380,7 @@ return {
   questions,
   belowFloor,
   dismissedCount,
+  limitsCut,
   // Set only on a write this launch's critic confirmed, since a critique-unwritten round leaves the previous
   // round's file as the last one written.
   lastCritique,

@@ -4,19 +4,21 @@ import { WROTE_NOTE, FILE_WRITE_NOTE, READ_FIRST_NOTE } from '../../../shared/bu
 
 export const EDITOR_SCHEMA = {
   type: 'object',
-  required: ['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions'],
+  required: ['wrote_file', 'folded', 'declined', 'limits_cut', 'plan_parses', 'needs_user', 'questions'],
   properties: {
     wrote_file:  { type: 'boolean', description: 'true if you actually wrote your edits to the plan file. Reporting folded gaps with false HALTS the run - the fold would exist nowhere' },
     folded:      { type: 'integer', description: 'numbered gaps you closed with an edit to the plan file' },
     declined:    { type: 'integer', description: 'gaps you declined to DISMISSED-PLAN.md' },
+    limits_cut:  { type: 'integer', description: 'limits you took out of the plan, each with its own LIMIT-CUT line in DISMISSED-PLAN.md' },
     plan_parses: { type: 'boolean', description: 'true ONLY if the plan-block --list command you ran AFTER your edits exited 0' },
     needs_user:  { type: 'boolean', description: 'true ONLY if you appended an entry to NEEDS-USER.md for a contested dismissal' },
     questions:   { type: 'integer', description: 'REQUIREMENT TEXT gaps you left to the user, each appended in full to NEEDS-USER.md. Above 0 ENDS the run needs-answers' },
   },
 };
 
-// The CHECK step closes a gap in method text by removal, since a corrected method gives the next critic more to prove.
-export const editorPrompt = ({ ENV, TEXT_KINDS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD }, round, critiquePath) => `
+// The CHECK step closes a gap in method text by removal, apart from a limit gap, since a corrected method gives the next critic more to prove.
+// The LIMIT-CUT line goes ahead of its plan edit, since the replay of an editor that died after the edit no longer finds the number.
+export const editorPrompt = ({ ENV, TEXT_KINDS, LIMITS, MAX_ROUNDS, STATE_DIR, NEEDS_USER, DISMISSED, LAUNCH_N, PLAN_PATH, LIST_CMD }, round, critiquePath) => `
 You are the PLAN EDITOR. Fold this round's gaps into the plan file.
 ${ENV}
 THE GAPS TO FOLD (read it verbatim): ${critiquePath}
@@ -27,16 +29,19 @@ not an extra step you think a block needs, and not a criterion you would have ph
 Never add a requirement, step, file, test or detail the plan does not already state,
 even when a gap's change asks for one. In requirement text, a clause that makes a stated sentence true is
 a correction, and a new obligation is an addition. Never add METHOD TEXT.
+A limit's source is the one addition allowed, here and in the CHECK step.
 
 ${TEXT_KINDS}
+
+${LIMITS}
 
 PROCEDURE:
 1. CHECK each numbered gap before you fold it. Open the plan line and the evidence it cites (a repo line,
    a plan line, a cited file's line, a dependency doc or a probe output) and confirm each says what the
-   gap claims. Confirm the gap names text the plan states, never text it lacks. Re-run every probe whose
-   output decides a WRONG PRESCRIPTION gap, and any other probe the critic ran when you doubt its
-   result. Put a probe's files in a temporary directory outside the target repo and the state dir
-   ${STATE_DIR}.
+   gap claims. Confirm the gap names text the plan states, never text it lacks. Confirm a limit gap by
+   searching the places it lists. Re-run every probe whose output decides a WRONG PRESCRIPTION gap, and
+   any other probe the critic ran when you doubt its result. Put a probe's files in a temporary directory
+   outside the target repo and the state dir ${STATE_DIR}.
    Treat the gap's change as a hint, and confirm which kind of text the gap is in. Write the correction
    that closes the confirmed defect: it corrects, removes or moves text the plan states, and adds nothing
    the plan does not already state. Close a gap in METHOD TEXT by removing the wrong text. When no other
@@ -57,6 +62,10 @@ PROCEDURE:
    step, one file path, one criterion. Keep each block's existing shape, headers and preamble keys. The
    critique's plan line numbers predate this round's edits, so find each cited plan line by its quoted
    text.
+   Before you take a limit out, also when its number stays as a value to report or a start value, append
+   ONE line for it to ${DISMISSED} (create it if needed), and count it in limits_cut:
+     \`<block id> - <the number and its clause> - LIMIT-CUT: launch ${LAUNCH_N} r${round}\`
+   When an interrupted attempt at this round left that line, count it and add no second one.
 3. A gap you DECLINE under the CHECK step gets ONE line appended to ${DISMISSED} (create it if needed):
      \`<block id> - <gap gist> - DECLINED: <reason, 15 words or fewer>\`
    The critic skips the item next round for your stated reason, so a vague reason buys the same gap again.

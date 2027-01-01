@@ -82,7 +82,7 @@ flowchart TD
 | Phase | What happens |
 |---|---|
 | Critique | A read-only critic reads the plan file verbatim, greps the target repo, and judges every todo block against the defect bar and the severity floor. Writes plan-critique-&lt;round&gt;.md every round (gaps with file:line evidence and the kind of text each is in, questions, and an FYI section only in a round with no gaps and no questions, or "No gaps." in a round with nothing) and returns counts plus a wrote_file attestation and a relayed_request flag, nothing else. |
-| Fold | Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch's confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user's choice to NEEDS-USER.md, and re-runs the plan-block tool to prove the file still parses. |
+| Fold | Runs only when the round returned at-or-above-floor gaps and no questions, and never in the launch's confirm round, its last. The editor checks each gap against the plan and the repo first, folds each gap that passes into the plan file with the smallest edit that closes it, removing wrong method text rather than correcting it, apart from a limit with no source, changes nothing a gap does not name, declines to DISMISSED-PLAN.md, sends a requirement gap that is the user's choice to NEEDS-USER.md, and re-runs the plan-block tool to prove the file still parses. |
 
 ## Terminal states
 
@@ -111,13 +111,13 @@ flowchart TD
 | throw: Missing args.launchDir | args.launchDir is missing or blank | throw (line 212) |
 | throw: Invalid args.launchDir | args.launchDir is not a launch-&lt;n&gt; folder directly inside the stateDir | throw (line 218) |
 | throw: Invalid args.toolForm | toolForm is outside path \| command | throw (line 233) |
-| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 575) |
-| throw: args.planPath is required | args.planPath is missing | throw (line 584) |
-| throw: args.target.repo is required | args.target.repo is missing | throw (line 590) |
-| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 613) |
-| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 647) |
-| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 669) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 748) |
+| throw: args must include at least { runId, root, planPath, blockTool, launchDir, target:{repo} } | args.runId is missing | throw (line 592) |
+| throw: args.planPath is required | args.planPath is missing | throw (line 601) |
+| throw: args.target.repo is required | args.target.repo is missing | throw (line 607) |
+| throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 630) |
+| throw: Missing args.blockTool | blockTool is missing or blank | throw (line 664) |
+| throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 686) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 774) |
 
 ## Coverage
 

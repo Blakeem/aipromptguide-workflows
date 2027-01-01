@@ -77,8 +77,9 @@ condition in parentheses runs only under it.
     there, and work it again from step 7 once that run ends (§2 step 2, §2 step 3, §4, §5, the return's
     `nextStep`). Output: the relaunch's Workflow run id.
 17. (when the plan converged) Audit `DISMISSED-PLAN.md`, since each declined gap and each part of a folded
-    gap the editor left out is a judgment call (§1, the return's `nextStep`). Output: each declined gap and
-    each left-out part checked.
+    gap the editor left out is a judgment call, and show the user its `LIMIT-CUT` lines with the plan (§1,
+    the return's `nextStep`). Output: each declined gap and each left-out part checked, and each
+    `LIMIT-CUT` line shown.
 18. (when the plan converged and `belowFloor` is above 0) Show the user the FYI section of `lastCritique`
     with the plan, since no editor folded its items (§1, §3, the return's `nextStep`). Output: the FYI
     section shown.
@@ -98,7 +99,8 @@ Four things together — remove any one and the plan grows every round instead o
   text is correct. A gap names plan text that is wrong, in one of four classes: a contradiction within
   the plan or with the repo or a file the plan cites, a wrong prescription (built as written, the code
   crashes, loses or corrupts data, or gives wrong output on an input the repo or the plan accepts), a bad
-  practice the text prescribes, or a dependency-ordering error. Text a block tells the developer to write is
+  practice the text prescribes, which includes a limit that names no source, or a dependency-ordering error.
+  Text a block tells the developer to write is
   output, so a sentence the repo contradicts is a wrong prescription. The critic confirms a prescribed
   command, flag or dependency behavior the repo does not already use the same way, against the
   dependency's docs or source or a probe in a temporary directory outside the repo and the stateDir.
@@ -109,10 +111,12 @@ Four things together — remove any one and the plan grows every round instead o
   detail is the developer's call, so a lean block passes. A gap's change corrects or removes the wrong
   text and never adds a requirement, step, file, test or detail the plan does not already state. In
   requirement text, a clause that makes a stated sentence true is a correction, and a new obligation is
-  an addition. Improvements, alternatives, and style are excluded unconditionally.
+  an addition. The source of a limit is the one addition allowed. Improvements, alternatives, and style are
+  excluded unconditionally.
   The bar sorts plan text into requirement text and method text, and each gap names its kind and
   closes by that kind's rule. Both prompts carry the two kinds, from `TEXT_KINDS` in
   `workflows/refine/src/entry.js`, since a run launched from another project loads no guide.
+  A limit gap closes by its own rule, `LIMITS` in the same file, which says what a limit and a source are.
 - **The severity floor** (`critiqueSeverity`: `blocking | major | minor`, default `major`).
   The critic grades a gap by what the built code would do. A crash, lost or corrupted data, or wrong
   output on an input the repo or the plan accepts is major, and so is a contradiction about what to
@@ -126,8 +130,13 @@ Four things together — remove any one and the plan grows every round instead o
   that section with the plan. `belowFloor` returns the section's item count.
 - **The dismissal ledger** (`DISMISSED-PLAN.md`). A declined gap stays declined. The ledger also holds one
   `PART-DROPPED:` line for each part of a folded gap's change that the editor left out as an addition, and
-  the approver may add such a part to the plan before approving. The critic skips settled items and may
-  contest one once. It never contests a line marked `USER-RULED:`, which records the user's own ruling.
+  the approver may add such a part to the plan before approving. For each limit the editor took out, it
+  holds one `LIMIT-CUT` line with the launch and round. `limitsCut` returns the editors' own count of this
+  launch, so a missing line shows. When the user puts a limit back, mark the number as the user's in the
+  plan, and before a relaunch also append a `USER-RULED:` line for it. The critic skips settled items and
+  may contest one once. It never contests a line marked `USER-RULED:`, which records the user's own ruling.
+  A `LIMIT-CUT` line settles only that the plan lacks the limit, so the critic still judges a limit the plan
+  holds.
 - **The minimal-fold editor.** It confirms each gap's defect against the plan and the repo first, and
   treats the critic's change as a hint. It writes the correction that closes the confirmed defect by its
   kind of text, and declines a gap only when the defect is not confirmed, when no correction, as opposed
@@ -262,5 +271,6 @@ dwfb builds into `refine-cycle.mjs`).
   empty: both roles are solo, so a dead critic throws and a dead editor halts) · `rounds` (this launch's
   critic rounds) · `openGaps`/`questions` (the LAST round's counts — on `rounds-exhausted` they are the
   confirm round's, open in the plan) · `belowFloor` (the LAST round's FYI item count, written only in a
-  converged round) · `dismissedCount` · `lastCritique` (the last critique file this launch's critic
+  converged round) · `dismissedCount` · `limitsCut` (the limits this launch's editors took out of the
+  plan) · `lastCritique` (the last critique file this launch's critic
   confirmed writing) · `planPath` · `stateDir`.

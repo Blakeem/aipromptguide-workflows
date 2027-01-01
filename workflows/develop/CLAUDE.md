@@ -188,7 +188,8 @@ edit. A block may edit hand-written documentation. Acceptance judges a doc edit 
 block's acceptance criteria or fix entries, so name each doc change a block owes in one of them.
 Write each criterion as something acceptance can observe or run, such as a command and what it prints,
 a test by name, or a file and the text it holds. A criterion that asks for a report names the file the
-report goes to.
+report goes to. A limit, as `LIMITS` in `workflows/refine/src/entry.js` defines it, names its source beside
+it, and the user's own number is marked as the user's. Refine takes out a limit for which it finds no source.
 Generated files, such as a flow map regenerated from an engine a block changes, belong to that
 block. Locate code in a block body by section title or grep pattern, not line number, since earlier
 blocks shift lines. Make each block self-contained. Every agent reads only its own block, so a path

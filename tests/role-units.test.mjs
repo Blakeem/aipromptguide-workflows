@@ -32,7 +32,7 @@ import { section, ok, eq } from './harness.mjs';
 
 const STATE_DIR = 'E:/state/runs/r-refine';
 const SHARED = {
-  ENV: 'ENV-TEXT\n', TEXT_KINDS: 'TEXT-KINDS', STATE_DIR, LAUNCH_N: 2,
+  ENV: 'ENV-TEXT\n', TEXT_KINDS: 'TEXT-KINDS', LIMITS: 'LIMIT-RULE', STATE_DIR, LAUNCH_N: 2,
   NEEDS_USER: formatAddress(STATE_DIR, 'NEEDS-USER.md'), DISMISSED: formatAddress(STATE_DIR, 'DISMISSED-PLAN.md'),
 };
 const CRITIC_INPUT = {
@@ -81,8 +81,8 @@ section('editor.mjs: editorPrompt');
 
 section('editor.mjs: EDITOR_SCHEMA');
 {
-  eq(JSON.stringify(EDITOR_SCHEMA.required), JSON.stringify(['wrote_file', 'folded', 'declined', 'plan_parses', 'needs_user', 'questions']),
-    'the schema requires its six fields');
+  eq(JSON.stringify(EDITOR_SCHEMA.required), JSON.stringify(['wrote_file', 'folded', 'declined', 'limits_cut', 'plan_parses', 'needs_user', 'questions']),
+    'the schema requires its seven fields');
 }
 
 // Each decide record holds only the names its entry wrapper passes, so a builder that reads another name renders undefined or throws.

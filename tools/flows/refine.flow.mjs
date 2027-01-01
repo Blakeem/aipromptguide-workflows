@@ -33,7 +33,7 @@ const QUESTIONS = { wrote_file: true, gap_count: 0, question_count: 1, fyi_count
 // A round with no file confirmed has no record, whatever its counts.
 const UNWRITTEN = { wrote_file: false, gap_count: 2, question_count: 0, fyi_count: 0, relayed_request: false };
 
-const FOLD_OK = { wrote_file: true, folded: 2, declined: 1, plan_parses: true, needs_user: false, questions: 0 };
+const FOLD_OK = { wrote_file: true, folded: 2, declined: 1, limits_cut: 0, plan_parses: true, needs_user: false, questions: 0 };
 
 const firstRound = (a, b) => (label) => (/r1$/.test(label) ? a : b);
 

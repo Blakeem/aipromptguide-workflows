@@ -19,14 +19,19 @@ copy of the plan as it was before the run.
 2. An **editor** checks each gap against the plan and the code. It takes the critic's change as a hint
    and writes its own correction, the smallest edit that closes the defect. It removes wrong method
    text, which says how to build, and never rewrites it. It corrects wrong requirement text in place.
-   It declines a gap only when the defect is not real or only an addition or new method text would
-   close it, and records the reason in `DISMISSED-PLAN.md`. When the correction is your choice to make,
-   it asks you and the run ends. Then it checks that the plan still parses.
+   A limit with no source is the exception in both kinds of text. The editor adds the source that it
+   finds, or else takes the limit out. It declines a gap only when the defect is not real or only
+   another addition or new method text would close it, and records the reason in `DISMISSED-PLAN.md`.
+   When the correction is your choice to make, it asks you and the run ends. Then it checks that the
+   plan still parses.
 
 A plan review that keeps adding detail never ends. Four rules make this one finish.
 
 - **Defects only.** A gap names plan text that is wrong, such as a contradiction, an instruction that
-  builds broken code, a prescribed bad practice, or a wrong block order.
+  builds broken code, a prescribed bad practice, a limit with no source, or a wrong block order.
+  A limit is a number that a requirement, a test or a criterion fails on. Its source can be your own
+  words, a hardware or platform bound, a standard, a value in the repo, or a measured value that must
+  not get worse.
   A missing detail, an improvement, an alternative or a style choice is not a gap.
 - **A severity floor.** Gaps below `critiqueSeverity` (default `major`) are never folded and count for
   nothing.
@@ -67,6 +72,11 @@ A plan review that keeps adding detail never ends. Four rules make this one fini
 Read `DISMISSED-PLAN.md` before you approve a converged plan, since each declined gap is a judgment call.
 The file also holds a `PART-DROPPED:` line for each part of a gap's change that the editor left out when
 it folded the gap. You can add such a part to the plan before you approve.
+
+A `LIMIT-CUT` line names a limit that the editor took out because no source was found. The plan keeps the
+behavior, and nothing fails on the number. `limitsCut` counts the limits that the run took out. To keep a
+limit, put it back in the plan and mark the number as yours. If you run refine again, also add a
+`USER-RULED:` line for it.
 
 Ask for an [exit survey](../../README.md#exit-survey) to have each agent of the run report on the workflow.
 

@@ -2,6 +2,16 @@
 
 What's changed, newest first: new workflows, changes to how they work, and bugs worth knowing about.
 
+### 2027-01-01
+
+- **refine: a limit in a plan needs a source.** A limit is a number that a requirement, a test or a criterion
+  fails on. The critic looks for its source in the plan, the files it cites, the repo and its history. The
+  editor puts a source it finds beside the number. With no source, the plan keeps the behavior and nothing
+  fails on the number. Each limit taken out gets one `LIMIT-CUT` line in `DISMISSED-PLAN.md`. The return counts
+  them in `limitsCut`, and `nextStep` says to show the lines with the plan. Mark a number that you chose as
+  yours, so that refine keeps it.
+- **develop: the guide says how to write a limit in a criterion.** The limit names its source beside it.
+
 ### 2026-12-30
 
 An audit of this repo looked for code paths that no line handles. It proved 61 defects. The entries below
