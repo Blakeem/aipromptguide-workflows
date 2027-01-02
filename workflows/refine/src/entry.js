@@ -167,8 +167,10 @@ sentence is METHOD TEXT.
 A block's preamble \`key: value\` lines, such as \`gate\` and \`test_selector\`, are REQUIREMENT TEXT.`;
 const LIMITS = `A LIMIT THAT NAMES NO SOURCE. A limit is a number, value or threshold that a requirement, a test or a
 criterion fails on. An expected output that follows from its input is no limit. A source is the user's
-words, such as a number the plan marks as the user's, a hardware or platform bound, a standard, a value
-the repo already holds, or a measured value that must not get worse. What a prototype did is no source.
+words, such as a number the plan marks as the user's, a hardware or platform bound, a standard, a value of
+the repo that covers this behavior, such as a shared constant the new code reuses, or a measured value
+that must not get worse. What a prototype did is no source, and neither is a number that the repo holds
+for another thing, such as the time limit of a similar test.
 The gap has one correction, in either kind of plan text:
   - A source that is found goes beside the number.
   - With no source, the text states the behavior without the number and keeps the number only as a value

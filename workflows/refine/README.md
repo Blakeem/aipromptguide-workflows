@@ -30,8 +30,8 @@ A plan review that keeps adding detail never ends. Four rules make this one fini
 - **Defects only.** A gap names plan text that is wrong, such as a contradiction, an instruction that
   builds broken code, a prescribed bad practice, a limit with no source, or a wrong block order.
   A limit is a number that a requirement, a test or a criterion fails on. Its source can be your own
-  words, a hardware or platform bound, a standard, a value in the repo, or a measured value that must
-  not get worse.
+  words, a hardware or platform bound, a standard, a value in the repo that covers the same behavior, or a
+  measured value that must not get worse.
   A missing detail, an improvement, an alternative or a style choice is not a gap.
 - **A severity floor.** Gaps below `critiqueSeverity` (default `major`) are never folded and count for
   nothing.

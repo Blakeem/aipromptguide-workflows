@@ -117,7 +117,7 @@ flowchart TD
 | throw: Invalid severity floor | critiqueSeverity is outside blocking \| major \| minor | throw (line 629) |
 | throw: Missing args.blockTool | blockTool is missing or blank | throw (line 663) |
 | throw: args.notes.dir is inside the target repo | notes.dir lies inside target.repo | throw (line 685) |
-| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 773) |
+| throw: Plan critic returned nothing in round ... | the plan critic dies | throw (line 775) |
 
 ## Coverage
 
